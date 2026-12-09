@@ -1193,8 +1193,11 @@ export function evalueerMetPimc(
         const match = exactEvals.find(
           (e) => e.isLegaal && zijnKaartenGelijk(e.kaart, rep)
         );
-        const nsSlagen = match ? match.nsSlagen : 0;
-        const eigenSlagen = isAanZetNs ? nsSlagen : effRemTricks - nsSlagen;
+        const eigenSlagen = match
+          ? isAanZetNs
+            ? match.nsSlagen
+            : effRemTricks - match.nsSlagen
+          : 0;
         const schaalBonus = Math.max(0, info.remTricks - effRemTricks);
         const totaalResterendVoorPartij = eigenSlagen + schaalBonus;
 

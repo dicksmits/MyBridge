@@ -397,17 +397,20 @@ export function berekenSpeelplanTraceOverzicht(
     const tegenspelers = (['north', 'east', 'south', 'west'] as const).filter(
       (s) => s !== contract.leider && s !== effectieveDummyPos
     );
-    const beideTegenspelersRenonceInTroef =
-      gespeeldeSlagen.length > 0 &&
-      tegenspelers.every((tp) =>
-        gespeeldeSlagen.some(
-          (slag) =>
-            slag.voorgespeeldeKleur === troef &&
-            slag.kaarten?.some(
-              (item) => item.speler === tp && item.kaart.kleur !== troef
+    const tegenspelersRenonceInTroefAantal =
+      gespeeldeSlagen.length > 0
+        ? tegenspelers.filter((tp) =>
+            gespeeldeSlagen.some(
+              (slag) =>
+                slag.voorgespeeldeKleur === troef &&
+                slag.kaarten?.some(
+                  (item) => item.speler === tp && item.kaart.kleur !== troef
+                )
             )
-        )
-      );
+          ).length
+        : 0;
+    const beideTegenspelersRenonceInTroef = tegenspelersRenonceInTroefAantal === tegenspelers.length && tegenspelers.length > 0;
+    const eenTegenspelerRenonceInTroef = tegenspelersRenonceInTroefAantal === 1;
 
     remainingTrumpsEstimate = beideTegenspelersRenonceInTroef ? 0 : overigeTroeven;
 
@@ -427,15 +430,17 @@ export function berekenSpeelplanTraceOverzicht(
       }
     }
 
-    // Sessie 333: Onderdruk troef trekken bij een dunne of zwaar ongelijke troeffit
-    // (zoals een 5-1 fit tegen 7 vijandelijke troeven met 2+ ontbrekende tophonneurs A/H/V/B)
-    // zodat eerst sterke nevenkleuren en troefcontrole worden benut.
+    // Sessie 333 + 335: Onderdruk troef trekken bij een dunne/ongelijke troeffit
+    // of dreigende troef-uitputting (zoals 1-1 eigen troeven tegen 3 bewezen troeven bij één verdediger,
+    // ook bij ontbrekendeTopTroeven === 1) zodat troefcontrole en vrije nevenkleuren behouden blijven.
     const ontbrekendeTopTroeven = [14, 13, 12, 11].filter(
       (w) => !uniekeTroefWaarden.has(w)
     ).length;
     const korteHandTroeven = Math.min(leiderTroeven.length, dummyTroeven.length);
+    const maxHandTroeven = Math.max(leiderTroeven.length, dummyTroeven.length);
     const vijandHeeftTroefMeerderheid = remainingTrumpsEstimate > eigenTroeven.length;
     const isZwaarOngelijk = korteHandTroeven <= 1 && eigenTroeven.length <= 7;
+    const zelfUitputtingDoorRonde = maxHandTroeven <= 1;
     const nevenDirecteSlagenTotaal = ALLE_KLEUREN.filter((k) => k !== troef).reduce(
       (sum, k) => sum + kleurPlannen[k].directeSlagen,
       0
@@ -450,13 +455,26 @@ export function berekenSpeelplanTraceOverzicht(
 
     stopWegensDunneTroeffit =
       eigenTroeven.length > 0 &&
-      ontbrekendeTopTroeven >= 2 &&
-      (vijandHeeftTroefMeerderheid || (isZwaarOngelijk && heeftSterkeNevenkleur));
+      ((ontbrekendeTopTroeven >= 2 &&
+        (vijandHeeftTroefMeerderheid || (isZwaarOngelijk && heeftSterkeNevenkleur))) ||
+        (ontbrekendeTopTroeven >= 1 &&
+          vijandHeeftTroefMeerderheid &&
+          eenTegenspelerRenonceInTroef &&
+          heeftSterkeNevenkleur));
+
+    const stopWegensTroefUitputting =
+      eigenTroeven.length > 0 &&
+      remainingTrumpsEstimate >= 2 &&
+      ((eenTegenspelerRenonceInTroef &&
+        remainingTrumpsEstimate > maxHandTroeven &&
+        (zelfUitputtingDoorRonde || vijandHeeftTroefMeerderheid)) ||
+        (zelfUitputtingDoorRonde && vijandHeeftTroefMeerderheid));
 
     troefTrekkenNodig =
       remainingTrumpsEstimate > 0 &&
       !stopWegensMeesterTroef &&
-      !stopWegensDunneTroeffit;
+      !stopWegensDunneTroeffit &&
+      !stopWegensTroefUitputting;
   }
 
   // SA-analyse voor werkkleur en hold-up advies

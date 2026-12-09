@@ -47,6 +47,7 @@ import {
 } from './double-dummy';
 import {
   berekenViaDdsWorkerAsync,
+  getCachedDdsMatrix,
   setCachedDdsMatrix,
 } from './wasm/ddsLoader';
 import { bepaalOptimaalContract } from './ddsOptimalContract';
@@ -661,7 +662,7 @@ function isZelfdeKaart(a: Kaart, b: Kaart): boolean {
   return a.kleur === b.kleur && a.rang === b.rang;
 }
 
-function analyseerSlagPotentieel(
+export function analyseerSlagPotentieel(
   deal: Deal,
   contract: FinalContract,
   slagen: readonly SlagVoltooid[],
@@ -685,15 +686,19 @@ function analyseerSlagPotentieel(
     west: [...deal.west],
   };
 
+  interface BevrorenSlagSnapshot {
+    stapIndex: number;
+    handen: Deal;
+    winnaar: Speler;
+    reedsBehaaldLeider: number;
+    resterendeSlagen: number;
+  }
+
+  const bevrorenSnapshots: BevrorenSlagSnapshot[] = [];
   const stappen: SlagPotentieelStap[] = [];
   let vorigPotentieel = ddsInitieleSlagen;
   let reedsBehaaldLeider = 0;
   let reedsBehaaldVerdediging = 0;
-  let afspelFouten = 0;
-  let afspelSlagVerlies = 0;
-  let tegenspelFouten = 0;
-  let tegenspelSlagVerlies = 0;
-  let grootsteSlagFout: SlagPotentieelStap | null = null;
 
   for (let i = 0; i < slagen.length; i++) {
     const slag = slagen[i];
@@ -739,7 +744,10 @@ function analyseerSlagPotentieel(
           Math.min(reedsBehaaldLeider + resterendeSlagen, vorigPotentieel)
         );
       }
-    } else if (resterendeSlagen >= 10) {
+    } else if (
+      resterendeSlagen >= 10 &&
+      getCachedDdsMatrix(converteerDealNaarPbn(deal)) !== undefined
+    ) {
       const status = berekenAnalyseDdsSlagenStatus({
         actieveDeal: deal,
         displayDeal: resterendeHanden,
@@ -752,45 +760,116 @@ function analyseerSlagPotentieel(
         spelerAanZet: slag.winnaar,
       });
       nieuwPotentieel = status.totaalVerwachtLeider;
+    } else if (resterendeSlagen >= 10) {
+      nieuwPotentieel = Math.max(
+        reedsBehaaldLeider,
+        Math.min(reedsBehaaldLeider + resterendeSlagen, vorigPotentieel)
+      );
     } else {
       // Slag 4 en 5 (9 en 8 resterende slagen): bewaar huidige potentieel begrensd binnen [reedsBehaald, reedsBehaald + rest]
-      // zodat eventuele vroege afwijkingen direct exact zichtbaar worden bij het ingaan van de 7-slagen exacte eindspel-DDS.
+      // én maak een snapshot zodat we bij een non-zero delta op Slag 6 exact kunnen terugrekenen welke slag de fout veroorzaakte.
+      bevrorenSnapshots.push({
+        stapIndex: i,
+        handen: {
+          north: [...resterendeHanden.north],
+          east: [...resterendeHanden.east],
+          south: [...resterendeHanden.south],
+          west: [...resterendeHanden.west],
+        },
+        winnaar: slag.winnaar,
+        reedsBehaaldLeider,
+        resterendeSlagen,
+      });
       nieuwPotentieel = Math.max(
         reedsBehaaldLeider,
         Math.min(reedsBehaaldLeider + resterendeSlagen, vorigPotentieel)
       );
     }
 
-    const delta = nieuwPotentieel - vorigPotentieel;
-    let type: SlagPotentieelStap['type'] = 'optimaal';
-    if (delta < 0) {
-      type = 'afspel_fout';
-      afspelFouten += 1;
-      afspelSlagVerlies += Math.abs(delta);
-    } else if (delta > 0) {
-      type = 'tegenspel_fout';
-      tegenspelFouten += 1;
-      tegenspelSlagVerlies += delta;
+    // Sessie 335: Zodra Slag 6 (7 resterende slagen) een delta != 0 toont t.o.v. de bevroren Slag 4–5,
+    // los Slag 4 en 5 gericht exact op met exactPartialDds zodat de echte foutslag wordt toegewezen.
+    if (
+      resterendeSlagen === 7 &&
+      nieuwPotentieel !== vorigPotentieel &&
+      bevrorenSnapshots.length > 0
+    ) {
+      let lopendPotentieel =
+        bevrorenSnapshots[0].stapIndex > 0
+          ? stappen[bevrorenSnapshots[0].stapIndex - 1].potentieelNa
+          : ddsInitieleSlagen;
+      for (const snap of bevrorenSnapshots) {
+        const exactSnap = berekenExactePartieleDds({
+          deal: snap.handen,
+          troef: troefDenom,
+          aanZet: snap.winnaar,
+          huidigeSlag: [],
+          maxNodes: snap.resterendeSlagen <= 8 ? 400_000 : 900_000,
+        });
+        const opgelostPotentieel =
+          exactSnap !== null
+            ? snap.reedsBehaaldLeider +
+              (leiderIsNs ? exactSnap.nsSlagen : exactSnap.ewSlagen)
+            : Math.max(
+                snap.reedsBehaaldLeider,
+                Math.min(
+                  snap.reedsBehaaldLeider + snap.resterendeSlagen,
+                  lopendPotentieel
+                )
+              );
+        const snapDelta = opgelostPotentieel - lopendPotentieel;
+        stappen[snap.stapIndex] = {
+          slagNummer: snap.stapIndex + 1,
+          potentieelVoor: lopendPotentieel,
+          potentieelNa: opgelostPotentieel,
+          delta: snapDelta,
+          type:
+            snapDelta < 0
+              ? 'afspel_fout'
+              : snapDelta > 0
+                ? 'tegenspel_fout'
+                : 'optimaal',
+        };
+        lopendPotentieel = opgelostPotentieel;
+      }
+      vorigPotentieel = lopendPotentieel;
     }
 
-    const stap: SlagPotentieelStap = {
+    const delta = nieuwPotentieel - vorigPotentieel;
+    const type: SlagPotentieelStap['type'] =
+      delta < 0 ? 'afspel_fout' : delta > 0 ? 'tegenspel_fout' : 'optimaal';
+
+    stappen.push({
       slagNummer,
       potentieelVoor: vorigPotentieel,
       potentieelNa: nieuwPotentieel,
       delta,
       type,
-    };
-    stappen.push(stap);
+    });
 
+    vorigPotentieel = nieuwPotentieel;
+  }
+
+  let afspelFouten = 0;
+  let afspelSlagVerlies = 0;
+  let tegenspelFouten = 0;
+  let tegenspelSlagVerlies = 0;
+  let grootsteSlagFout: SlagPotentieelStap | null = null;
+
+  for (const stap of stappen) {
+    if (stap.delta < 0) {
+      afspelFouten += 1;
+      afspelSlagVerlies += Math.abs(stap.delta);
+    } else if (stap.delta > 0) {
+      tegenspelFouten += 1;
+      tegenspelSlagVerlies += stap.delta;
+    }
     if (
-      delta !== 0 &&
+      stap.delta !== 0 &&
       (grootsteSlagFout === null ||
-        Math.abs(delta) > Math.abs(grootsteSlagFout.delta))
+        Math.abs(stap.delta) > Math.abs(grootsteSlagFout.delta))
     ) {
       grootsteSlagFout = stap;
     }
-
-    vorigPotentieel = nieuwPotentieel;
   }
 
   return {

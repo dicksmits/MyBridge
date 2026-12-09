@@ -571,6 +571,24 @@ Status: actief
 Bron: sessie 334
 Besluit: Stopperbescherming beperken tot `tekort > 0` en `tegenpartijInK >= 2` —
 Reden: wanneer het contract al binnen is (`tekort = 0`), mag de leider wél vrij cashen.
+
+### PLAY-S335-1
+Status: actief
+Bron: sessie 335
+Besluit: Troef-uitputtingsrem alleen activeren bij gezamenlijke uitputting (`<= 1` per hand) of bewezen verdedigers-troefmeerderheid —
+Reden: behoudt normaal troeftrekken bij 1-1 troeven tegen 2 onbekende troeven.
+
+### PLAY-S335-2
+Status: actief
+Bron: sessie 335
+Besluit: `evalueerMetPimc` symmetrisch maken voor niet-geëvalueerde kaarten na compressie —
+Reden: voorkomt dat OW op 8-kaarts standen een kunstmatige maximale score toekent aan weggelaten kaarten.
+
+### PLAY-S335-3
+Status: actief
+Bron: sessie 335
+Besluit: Alleen terugrekenen voor Slag 4–5 bij non-zero delta op Slag 6 —
+Reden: houdt grote benchmarks snel terwijl Slag-5 fouten exact aan Slag 5 worden toegewezen.
 <!-- END GENERATED DECISIONS -->
 
 ---

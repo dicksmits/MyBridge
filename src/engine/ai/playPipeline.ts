@@ -1832,9 +1832,11 @@ function evalueerUitkomstOfVoorspelen(
       : [];
     const moetTroefTrekkenVolgensPlan = Boolean(planVanAanpak?.troefTrekkenNodig);
 
-    // Sessie 333: Heuristiek-rem tegen troeftrekken / Aas kaaltrekken op dunne of zwaar ongelijke
-    // troeffitten (bijv. 5-1 fit tegen 7 vijandelijke troeven met 2+ ontbrekende tophonneurs A/H/V/B).
+    // Sessie 333 + 335: Heuristiek-rem tegen troeftrekken / Aas kaaltrekken op dunne/ongelijke
+    // troeffitten én bij dreigende troef-uitputting (bijv. 1-1 eigen troeven tegen 3 bewezen
+    // troeven bij één verdediger, ook bij ontbrekendeTopTroeven === 1).
     let stopWegensDunneTroeffit = false;
+    let stopWegensTroefUitputting = false;
     if (
       troef &&
       overkantHand.length > 0 &&
@@ -1844,6 +1846,10 @@ function evalueerUitkomstOfVoorspelen(
       const totaalEigenTroeven =
         troevenVoorTrekken.length + overkantTroevenVoorTrekken.length;
       const korteHandTroeven = Math.min(
+        troevenVoorTrekken.length,
+        overkantTroevenVoorTrekken.length
+      );
+      const maxHandTroeven = Math.max(
         troevenVoorTrekken.length,
         overkantTroevenVoorTrekken.length
       );
@@ -1863,6 +1869,19 @@ function evalueerUitkomstOfVoorspelen(
       const vijandHeeftTroefMeerderheid =
         resterendeVijandelijkeTroeven > totaalEigenTroeven;
       const isZwaarOngelijk = korteHandTroeven <= 1 && totaalEigenTroeven <= 7;
+      const zelfUitputtingDoorRonde = maxHandTroeven <= 1;
+
+      const tegenspelersTroefCheck =
+        eigenPositie && overkantPositie
+          ? (['north', 'east', 'south', 'west'] as const).filter(
+              (sp) => sp !== eigenPositie && sp !== overkantPositie
+            )
+          : [];
+      const eenTegenspelerRenonceInTroef =
+        tegenspelersTroefCheck.filter((tp) =>
+          heeftSpelerRenonceGetoondInKleur(context, tp, troef)
+        ).length === 1;
+
       const heeftSterkeNevenkleur = ALLE_KLEUREN.some((kl) => {
         if (kl === troef) return false;
         const eigenKl = eigenHand.filter((k) => k.kleur === kl);
@@ -1876,8 +1895,21 @@ function evalueerUitkomstOfVoorspelen(
 
       stopWegensDunneTroeffit =
         totaalEigenTroeven > 0 &&
-        ontbrekendeTopTroeven >= 2 &&
-        (vijandHeeftTroefMeerderheid || (isZwaarOngelijk && heeftSterkeNevenkleur));
+        ((ontbrekendeTopTroeven >= 2 &&
+          (vijandHeeftTroefMeerderheid ||
+            (isZwaarOngelijk && heeftSterkeNevenkleur))) ||
+          (ontbrekendeTopTroeven >= 1 &&
+            vijandHeeftTroefMeerderheid &&
+            eenTegenspelerRenonceInTroef &&
+            heeftSterkeNevenkleur));
+
+      stopWegensTroefUitputting =
+        totaalEigenTroeven > 0 &&
+        resterendeVijandelijkeTroeven >= 2 &&
+        ((eenTegenspelerRenonceInTroef &&
+          resterendeVijandelijkeTroeven > maxHandTroeven &&
+          (zelfUitputtingDoorRonde || vijandHeeftTroefMeerderheid)) ||
+          (zelfUitputtingDoorRonde && vijandHeeftTroefMeerderheid));
     }
 
     if (
@@ -1885,6 +1917,7 @@ function evalueerUitkomstOfVoorspelen(
       troef &&
       !stopWegensHogereMeesterTroef &&
       !stopWegensDunneTroeffit &&
+      !stopWegensTroefUitputting &&
       !stelTroefTrekkenUitVoorIntroef &&
       (resterendeVijandelijkeTroeven === undefined ||
         resterendeVijandelijkeTroeven > 0)
@@ -2076,7 +2109,18 @@ function evalueerUitkomstOfVoorspelen(
               overkantIsLangeTroefhand &&
               (eigenTroevenAantal > 0 ||
                 isHoogsteResterendeKaartInKleur(hoogsteInKleur, context));
-            if (vermijdIntroefInLangeTroefhand) {
+            const kleurAangevallenDoorTegenstander = gespeeldeSlagen.some(
+              (s) =>
+                s.voorgespeeldeKleur === kleur &&
+                s.uitkomer !== undefined &&
+                s.uitkomer !== eigenPositie &&
+                s.uitkomer !== overkantPositie
+            );
+            const vermijdIntroefBijTroefUitputting =
+              stopWegensTroefUitputting &&
+              overkantTroevenAantal <= 1 &&
+              kleurAangevallenDoorTegenstander;
+            if (vermijdIntroefInLangeTroefhand || vermijdIntroefBijTroefUitputting) {
               continue;
             }
             const gekozen = handInKleur[handInKleur.length - 1];
@@ -3136,6 +3180,7 @@ function evalueerUitkomstOfVoorspelen(
         troef &&
         k.kleur === troef &&
         (stopWegensDunneTroeffit ||
+          stopWegensTroefUitputting ||
           (resterendeVijandelijkeTroeven !== undefined &&
             resterendeVijandelijkeTroeven <= 0))
       ) {
@@ -3233,7 +3278,8 @@ function evalueerUitkomstOfVoorspelen(
       troef !== undefined &&
       (resterendeVijandelijkeTroeven === 0 ||
         stopWegensHogereMeesterTroef ||
-        stopWegensDunneTroeffit);
+        stopWegensDunneTroeffit ||
+        stopWegensTroefUitputting);
     const perKleurFallback = groepeerPerKleur(legaleKaarten);
     const overkantPerKleurFallback = groepeerPerKleur(overkantHand);
     const kandidaatFallbackKleuren = ALLE_KLEUREN.filter(
@@ -6077,6 +6123,51 @@ function evalueerLaag2Beslissing(
         return signaal2e;
       }
 
+      // Sessie 335: Als leider/dummy in een troefcontract in 2e hand met renonce + troef aan de overkant:
+      // dek een 10+ uitkomst (bijv. ♥B over ♥10 terwijl dummy renonce is in ♥ en ♦5 heeft) om dummy's troef te sparen.
+      if (
+        (role === 'DECLARER' || role === 'DUMMY') &&
+        context.troef !== undefined &&
+        context.troef !== voorgespeeld
+      ) {
+        const { overkantHand: overkant2eDek } = losLeiderEnDummyHandenOp(context, role);
+        const overkantInKleur2e = overkant2eDek.filter(
+          (k) => k.kleur === voorgespeeld
+        );
+        const overkantHeeftTroef2e = overkant2eDek.some(
+          (k) => k.kleur === context.troef
+        );
+        const voorgespeeldeKaart2e = huidigeSlag[0];
+        if (
+          overkant2eDek.length > 0 &&
+          overkantInKleur2e.length === 0 &&
+          overkantHeeftTroef2e &&
+          voorgespeeldeKaart2e &&
+          rangWaarde(voorgespeeldeKaart2e.rang) >= rangWaarde(Rang.Tien)
+        ) {
+          const winnend2e = inKleurOplopend.filter(
+            (k) => rangWaarde(k.rang) > rangWaarde(voorgespeeldeKaart2e.rang)
+          );
+          if (winnend2e.length > 0) {
+            const gekozenDek = winnend2e[0];
+            return {
+              kaart: gekozenDek,
+              decisionSource: 'RULE_BASED',
+              matchedRuleId: 'DEF_FOURTH_HAND_CHEAPEST_WIN',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Dek in 2e hand met ${formatCardToTraceString(gekozenDek)} boven ${formatCardToTraceString(voorgespeeldeKaart2e)} (overkant renonce in ${formatSuitSymbol(voorgespeeld)}) om de slag direct te winnen of troef aan de overkant te sparen.`,
+              developerSummary: `2nd hand declarer/dummy cover ${formatCardToTraceString(gekozenDek)} over ${formatCardToTraceString(voorgespeeldeKaart2e)} with opposite hand void in ${voorgespeeld}.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                gekozenDek,
+                'DEF_FOURTH_HAND_CHEAPEST_WIN',
+                'Dekken in 2e hand met renonce aan de overkant'
+              ),
+            };
+          }
+        }
+      }
+
       const gekozen = inKleurOplopend[0];
       return {
         kaart: gekozen,
@@ -6532,6 +6623,185 @@ function kiesExacteKaartNaGeweigerdeClaim(
 }
 
 /**
+ * Sessie 335: Gerichte PIMC-toetsing in het middenspel voor kritieke uitkomsten van leider/dummy
+ * (wanneer een Laag-2 heuristiek dreigt een laatste troef, troefcontrole of enkele honneur-entree
+ * op te geven tegenover resterende tegenstanderkaarten). Gebruikt uitsluitend publieke informatie.
+ */
+function toetsMiddenspelUitkomstMetPimc(
+  beslissing: InternalPlayDecision,
+  context: SpeelContext,
+  role: PlayRole
+): InternalPlayDecision {
+  if (role !== 'DECLARER' && role !== 'DUMMY') {
+    return beslissing;
+  }
+  if (context.huidigeSlag.length !== 0 || context.legaleKaarten.length < 2) {
+    return beslissing;
+  }
+  const gespeeldeSlagenAantal = context.gespeeldeSlagen?.length ?? 0;
+  const trickNumber = context.trickNumber ?? gespeeldeSlagenAantal + 1;
+  if (gespeeldeSlagenAantal < 3 || trickNumber < 4 || trickNumber > 10) {
+    return beslissing;
+  }
+
+  const { eigenHand, overkantHand, eigenPositie, overkantPositie } =
+    losLeiderEnDummyHandenOp(context, role);
+  if (overkantHand.length === 0 || eigenHand.length < 2) {
+    return beslissing;
+  }
+
+  const legaleKleuren = new Set(context.legaleKaarten.map((k) => k.kleur));
+  if (legaleKleuren.size < 2) {
+    return beslissing;
+  }
+
+  const gekozen = beslissing.kaart;
+  const troef = context.troef;
+  const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
+
+  let isKritiekMiddenspelMoment = false;
+
+  if (troef && gekozen.kleur === troef) {
+    const eigenTroeven = eigenHand.filter((k) => k.kleur === troef);
+    const overkantTroeven = overkantHand.filter((k) => k.kleur === troef);
+    const totaalEigenTroeven = eigenTroeven.length + overkantTroeven.length;
+    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(context);
+    const tegenspelers =
+      eigenPositie && overkantPositie
+        ? (['north', 'east', 'south', 'west'] as const).filter(
+            (sp) => sp !== eigenPositie && sp !== overkantPositie
+          )
+        : [];
+    const eenTegenspelerRenonce =
+      tegenspelers.filter((tp) =>
+        heeftSpelerRenonceGetoondInKleur(context, tp, troef)
+      ).length === 1;
+
+    const maxHandTroeven = Math.max(eigenTroeven.length, overkantTroeven.length);
+
+    if (
+      resterendeVijandelijkeTroeven !== undefined &&
+      resterendeVijandelijkeTroeven >= 2 &&
+      ((eigenTroeven.length <= 1 && overkantTroeven.length <= 1) ||
+        maxHandTroeven <= resterendeVijandelijkeTroeven ||
+        resterendeVijandelijkeTroeven > totaalEigenTroeven ||
+        (eenTegenspelerRenonce &&
+          maxHandTroeven <= resterendeVijandelijkeTroeven + 1))
+    ) {
+      isKritiekMiddenspelMoment = true;
+    }
+  } else if (troef && beslissing.matchedRuleId === 'DEC_RUFF_IN_SHORT_HAND') {
+    const overkantTroeven = overkantHand.filter((k) => k.kleur === troef);
+    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(context);
+    if (
+      overkantTroeven.length <= 1 &&
+      resterendeVijandelijkeTroeven !== undefined &&
+      resterendeVijandelijkeTroeven >= 2
+    ) {
+      isKritiekMiddenspelMoment = true;
+    }
+  } else if (
+    beslissing.matchedRuleId === 'DEC_CASH_WINNING_HONORS' ||
+    beslissing.matchedRuleId === 'DEC_UNBLOCK_ENTRIES' ||
+    beslissing.matchedRuleId === 'DEC_DEVELOP_LONG_SUIT' ||
+    beslissing.matchedRuleId === 'DEC_SA_PLAN'
+  ) {
+    const eigenInKleur = eigenHand.filter((k) => k.kleur === gekozen.kleur);
+    const overkantInKleur = overkantHand.filter((k) => k.kleur === gekozen.kleur);
+    const gespeeldInKleur = gespeeldeKaarten.filter(
+      (k) => k.kleur === gekozen.kleur
+    ).length;
+    const tegenpartijInKleur = Math.max(
+      0,
+      13 - eigenInKleur.length - overkantInKleur.length - gespeeldInKleur
+    );
+    // Kritieke singleton-honneur / laatste entree in een kleur waarin de tegenpartij nog 2+ kaarten heeft
+    if (
+      eigenInKleur.length === 1 &&
+      rangWaarde(gekozen.rang) >= rangWaarde(Rang.Boer) &&
+      tegenpartijInKleur >= 2
+    ) {
+      isKritiekMiddenspelMoment = true;
+    }
+  }
+
+  if (!isKritiekMiddenspelMoment) {
+    return beslissing;
+  }
+
+  try {
+    const pimc = evalueerMetPimc(context, {
+      scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
+      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 10,
+      maxTijdMs: context.ddsOpties?.maxTijdMs ?? 35,
+      seed: 335,
+    });
+    const aanbevolen = pimc.aanbevolenKaart;
+    if (
+      !aanbevolen ||
+      zijnKaartenGelijk(aanbevolen, gekozen) ||
+      !context.legaleKaarten.some((k) => zijnKaartenGelijk(k, aanbevolen))
+    ) {
+      return beslissing;
+    }
+
+    const heurCand = pimc.kandidaten.find((c) => zijnKaartenGelijk(c.kaart, gekozen));
+    const besteCand = pimc.kandidaten.find((c) =>
+      zijnKaartenGelijk(c.kaart, aanbevolen)
+    );
+    if (!heurCand || !besteCand) {
+      return beslissing;
+    }
+
+    const slagVoordeel = besteCand.verwachteSlagen - heurCand.verwachteSlagen;
+    const kansVoordeel = besteCand.kansContract - heurCand.kansContract;
+    const duidelijkBeter =
+      slagVoordeel >= 0.65 || (kansVoordeel >= 0.15 && slagVoordeel >= 0.3);
+
+    if (!duidelijkBeter) {
+      return beslissing;
+    }
+
+    const maxSlagen = Math.max(
+      ...pimc.kandidaten.map((c) => c.verwachteSlagen),
+      besteCand.verwachteSlagen
+    );
+    const candidateTraces: CandidatePlayTrace[] = [...pimc.kandidaten]
+      .sort((a, b) => b.verwachteSlagen - a.verwachteSlagen)
+      .slice(0, 6)
+      .map((c) => ({
+        card: c.cardString,
+        score:
+          zijnKaartenGelijk(c.kaart, aanbevolen)
+            ? 100
+            : Math.max(10, Math.round(100 - (maxSlagen - c.verwachteSlagen) * 18 - 4)),
+        expectedTricks: c.verwachteSlagen,
+        ruleId: zijnKaartenGelijk(c.kaart, aanbevolen)
+          ? 'SOLVER_DDS_OPTIMAL'
+          : undefined,
+        reason: zijnKaartenGelijk(c.kaart, aanbevolen)
+          ? `PIMC middenspel-voorkeur (${c.verwachteSlagen.toFixed(2)} slagen, ${Math.round(c.kansContract * 100)}% kans)`
+          : `PIMC alternatief (${c.verwachteSlagen.toFixed(2)} slagen)`,
+      }));
+
+    const gekozenStr = formatCardToTraceString(aanbevolen);
+    const heurStr = formatCardToTraceString(gekozen);
+    return {
+      kaart: aanbevolen,
+      decisionSource: 'DDS_SIMULATION',
+      matchedRuleId: 'SOLVER_DDS_OPTIMAL',
+      signalMeaning: 'NONE',
+      candidates: candidateTraces,
+      trainerExplanation: pimc.uitlegTekst,
+      developerSummary: `Middlegame PIMC override of ${beslissing.matchedRuleId} (${heurStr}: ${heurCand.verwachteSlagen.toFixed(2)} -> ${gekozenStr}: ${besteCand.verwachteSlagen.toFixed(2)} expected tricks, +${slagVoordeel.toFixed(2)}).`,
+      simulationSummary: `PIMC middenspel (${pimc.aantalWerelden} werelden): ${gekozenStr} (${besteCand.verwachteSlagen.toFixed(2)}) > ${heurStr} (${heurCand.verwachteSlagen.toFixed(2)})`,
+    };
+  } catch {
+    return beslissing;
+  }
+}
+
+/**
  * Evalueert de kaartkeuze volgens de 3-laags pipeline én genereert inline
  * de bijbehorende CardPlayTrace (Single Source of Truth).
  *
@@ -6631,11 +6901,16 @@ export async function evalueerSpeelKaartMetTrace(
     }
   }
 
-  // LAAG 2: Heuristieken, Uitkomsten, Signalen & Leider-technieken
-  const beslissing = evalueerLaag2Beslissing(
+  // LAAG 2: Heuristieken, Uitkomsten, Signalen & Leider-technieken (+ middenspel PIMC-toetsing)
+  const ruweBeslissing = evalueerLaag2Beslissing(
     context,
     snapshot.role,
     snapshot.activeSignalSystem
+  );
+  const beslissing = toetsMiddenspelUitkomstMetPimc(
+    ruweBeslissing,
+    context,
+    snapshot.role
   );
   const cardStr = formatCardToTraceString(beslissing.kaart);
 
@@ -6700,10 +6975,14 @@ export function evalueerSpeelKaartSync(context: SpeelContext): PlayEvaluationRes
   const geweigerdeClaimBeslissing = kiesExacteKaartNaGeweigerdeClaim(context);
   const beslissing =
     geweigerdeClaimBeslissing ??
-    evalueerLaag2Beslissing(
+    toetsMiddenspelUitkomstMetPimc(
+      evalueerLaag2Beslissing(
+        context,
+        snapshot.role,
+        snapshot.activeSignalSystem
+      ),
       context,
-      snapshot.role,
-      snapshot.activeSignalSystem
+      snapshot.role
     );
   const cardStr = formatCardToTraceString(beslissing.kaart);
 
