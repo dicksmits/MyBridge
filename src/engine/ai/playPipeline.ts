@@ -1745,14 +1745,91 @@ function evalueerUitkomstOfVoorspelen(
       }
     }
 
-    // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
-    //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy,
-    //     of stel verder troef trekken uit wanneer een noodzakelijke introef in de korte troefhand dreigt te verdwijnen).
+    // 0b. Sessie 336: Lange nevenkleur (6+ kaart met Aas) tegenover singleton eerst vrijspelen/vrijtroeven
+    //     vóór troef trekken of strip-cashen (bijv. ♣AJ87432 tegenover ♣6 met ♠7/♠JT7 als troefentrees).
     const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
       context,
       eigenHand,
       overkantHand
     );
+    if (
+      troef &&
+      overkantHand.length > 0 &&
+      resterendeVijandelijkeTroeven !== undefined &&
+      resterendeVijandelijkeTroeven > 0
+    ) {
+      const eigenTroevenAantal = eigenHand.filter((k) => k.kleur === troef).length;
+      const overkantTroevenAantal = overkantHand.filter((k) => k.kleur === troef).length;
+      if (eigenTroevenAantal >= 1 && overkantTroevenAantal >= 1) {
+        const perKleur = groepeerPerKleur(legaleKaarten);
+        const overkantPerKleur = groepeerPerKleur(overkantHand);
+        const gespeeldeSlagen = context.gespeeldeSlagen ?? [];
+
+        for (const kleur of ALLE_KLEUREN) {
+          if (kleur === troef) continue;
+          const eigenInKleur = perKleur[kleur];
+          const overkantInKleur = overkantPerKleur[kleur];
+          const kleurNogNietGespeeld = gespeeldeSlagen.every(
+            (s) => s.voorgespeeldeKleur !== kleur
+          );
+          if (!kleurNogNietGespeeld) continue;
+
+          // Geval 1: eigen hand heeft singleton tegenover 6+ kaart met Aas aan de overkant (bijv. ♣6 -> ♣AJ87432)
+          if (
+            eigenInKleur.length === 1 &&
+            overkantInKleur.length >= 6 &&
+            overkantInKleur.some((k) => k.rang === Rang.Aas) &&
+            eigenTroevenAantal >= 2 &&
+            overkantTroevenAantal >= 1
+          ) {
+            const gekozen = eigenInKleur[0];
+            return {
+              kaart: gekozen,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEC_DEVELOP_LONG_SUIT',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Speel eerst singleton ${formatCardToTraceString(gekozen)} naar de lange ${formatSuitSymbol(kleur)}-kleur aan de overkant om die vrij te troeven zolang de troefentrees intact zijn.`,
+              developerSummary: `Declarer side-suit establishment before trumps: lead singleton ${formatCardToTraceString(gekozen)} to ${overkantInKleur.length}-card ${kleur} with Ace.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                gekozen,
+                'DEC_DEVELOP_LONG_SUIT',
+                'Lange nevenkleur vrijtroeven vóór troef trekken'
+              ),
+            };
+          }
+
+          // Geval 2: eigen hand heeft 6+ kaart met Aas tegenover singleton aan de overkant (bijv. ♣AJ87432 -> ♣6)
+          if (
+            eigenInKleur.length >= 6 &&
+            overkantInKleur.length === 1 &&
+            eigenInKleur[0].rang === Rang.Aas &&
+            overkantTroevenAantal >= 2 &&
+            eigenTroevenAantal >= 1
+          ) {
+            const gekozen = eigenInKleur[0];
+            return {
+              kaart: gekozen,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEC_DEVELOP_LONG_SUIT',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Incasseer eerst ${formatCardToTraceString(gekozen)} in de lange ${formatSuitSymbol(kleur)}-kleur om de kleur tegenover een singleton vrij te troeven voordat dummy's troefentrees op raken.`,
+              developerSummary: `Declarer side-suit establishment before trumps: cash ${formatCardToTraceString(gekozen)} from ${eigenInKleur.length}-card ${kleur} opposite singleton.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                gekozen,
+                'DEC_DEVELOP_LONG_SUIT',
+                'Lange nevenkleur met Aas eerst vrijtroeven'
+              ),
+            };
+          }
+        }
+      }
+    }
+
+    // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
+    //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy,
+    //     of stel verder troef trekken uit wanneer een noodzakelijke introef in de korte troefhand dreigt te verdwijnen).
     const stopWegensHogereMeesterTroef = isEnigeVijandelijkeTroefHogerDanEigen(
       context,
       eigenHand,
@@ -1793,6 +1870,17 @@ function evalueerUitkomstOfVoorspelen(
           }
           const laagsteEigen = eigenInKleur[eigenInKleur.length - 1];
           if (isHoogsteResterendeKaartInKleur(laagsteEigen, context)) {
+            continue;
+          }
+
+          // Sessie 336: Sla nooit een hoge honneur (A/H/V) aan de overkant dood om de korte hand te strippen
+          // (bijv. ♥A in West slaat singleton ♥Q in Oost dood -> verlies van een volwaardige honneurslag).
+          const vernietigtHogeOverkantHonneur = overkantInKleur.some(
+            (k) =>
+              rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw) &&
+              rangWaarde(k.rang) < rangWaarde(eigenInKleur[0].rang)
+          );
+          if (vernietigtHogeOverkantHonneur) {
             continue;
           }
 
@@ -3188,6 +3276,21 @@ function evalueerUitkomstOfVoorspelen(
       }
       if (!isHoogsteResterendeKaartInKleur(k, context)) {
         return false;
+      }
+      // Sessie 336: Sla geen Aas uit 2+ kaarten op wanneer de overkant een singleton Heer
+      // of (zonder eigen Heer) een singleton Vrouw bezit — dat slaat de eigen honneur dood.
+      if (k.rang === Rang.Aas && k.kleur !== troef && overkantHand.length > 0) {
+        const eigenInK = eigenHand.filter((ek) => ek.kleur === k.kleur);
+        const overkantInK = overkantHand.filter((ok) => ok.kleur === k.kleur);
+        if (eigenInK.length >= 2 && overkantInK.length === 1) {
+          const okRang = overkantInK[0].rang;
+          if (
+            okRang === Rang.Heer ||
+            (okRang === Rang.Vrouw && !eigenInK.some((ek) => ek.rang === Rang.Heer))
+          ) {
+            return false;
+          }
+        }
       }
       // In een troefcontract: incasseer geen niet-Aas nevenkleur-winnaar wanneer de overkant al renonce is
       // en er nog vijandelijke troeven uitstaan terwijl eigen hand troeven bezit.
@@ -6665,7 +6768,11 @@ function toetsMiddenspelUitkomstMetPimc(
     const eigenTroeven = eigenHand.filter((k) => k.kleur === troef);
     const overkantTroeven = overkantHand.filter((k) => k.kleur === troef);
     const totaalEigenTroeven = eigenTroeven.length + overkantTroeven.length;
-    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(context);
+    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
+      context,
+      eigenHand,
+      overkantHand
+    );
     const tegenspelers =
       eigenPositie && overkantPositie
         ? (['north', 'east', 'south', 'west'] as const).filter(
@@ -6692,7 +6799,11 @@ function toetsMiddenspelUitkomstMetPimc(
     }
   } else if (troef && beslissing.matchedRuleId === 'DEC_RUFF_IN_SHORT_HAND') {
     const overkantTroeven = overkantHand.filter((k) => k.kleur === troef);
-    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(context);
+    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
+      context,
+      eigenHand,
+      overkantHand
+    );
     if (
       overkantTroeven.length <= 1 &&
       resterendeVijandelijkeTroeven !== undefined &&
@@ -6715,12 +6826,18 @@ function toetsMiddenspelUitkomstMetPimc(
       0,
       13 - eigenInKleur.length - overkantInKleur.length - gespeeldInKleur
     );
-    // Kritieke singleton-honneur / laatste entree in een kleur waarin de tegenpartij nog 2+ kaarten heeft
-    if (
+    // 1) Kritieke singleton-honneur / laatste entree in eigen hand tegen 2+ kaarten van tegenpartij
+    const isSingletonHonneurRisico =
       eigenInKleur.length === 1 &&
       rangWaarde(gekozen.rang) >= rangWaarde(Rang.Boer) &&
-      tegenpartijInKleur >= 2
-    ) {
+      tegenpartijInKleur >= 2;
+    // 2) Sessie 336: Risico op wegslaan van hoge honneur (H/V) aan de overkant (bijv. ♥A op singleton ♥Q)
+    const isOverkantHonneurCrashRisico =
+      rangWaarde(gekozen.rang) >= rangWaarde(Rang.Heer) &&
+      overkantInKleur.length === 1 &&
+      rangWaarde(overkantInKleur[0].rang) >= rangWaarde(Rang.Vrouw) &&
+      rangWaarde(overkantInKleur[0].rang) < rangWaarde(gekozen.rang);
+    if (isSingletonHonneurRisico || isOverkantHonneurCrashRisico) {
       isKritiekMiddenspelMoment = true;
     }
   }
@@ -6733,11 +6850,15 @@ function toetsMiddenspelUitkomstMetPimc(
     const pimc = evalueerMetPimc(context, {
       scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
       aantalWerelden: context.ddsOpties?.aantalWerelden ?? 10,
-      maxTijdMs: context.ddsOpties?.maxTijdMs ?? 35,
+      maxTijdMs: context.ddsOpties?.maxTijdMs ?? 45,
       seed: 335,
     });
     const aanbevolen = pimc.aanbevolenKaart;
+    const heeftGeldigeEvaluatie = pimc.kandidaten.some(
+      (c) => c.verwachteSlagen > 0
+    );
     if (
+      !heeftGeldigeEvaluatie ||
       !aanbevolen ||
       zijnKaartenGelijk(aanbevolen, gekozen) ||
       !context.legaleKaarten.some((k) => zijnKaartenGelijk(k, aanbevolen))

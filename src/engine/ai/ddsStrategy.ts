@@ -1016,7 +1016,8 @@ function comprimeerWereldVoorExacteDds(
   wereld: Deal,
   huidigeSlag: GespeeldeSlagKaart[],
   troef: Denominatie,
-  maxRest = 7
+  maxRest = 7,
+  aanZet?: Speler
 ): Deal {
   const gespeeldInSlag = new Set(huidigeSlag.map((s) => s.speler));
   const actieveKleur =
@@ -1031,7 +1032,7 @@ function comprimeerWereldVoorExacteDds(
   };
 
   for (const sp of ALLE_SPELERS) {
-    const doelLengte = gespeeldInSlag.has(sp) ? maxRest - 1 : maxRest;
+    const doelLengte = Math.max(1, gespeeldInSlag.has(sp) ? maxRest - 1 : maxRest);
     const hand = wereld[sp] ?? [];
     if (hand.length <= doelLengte) {
       gecomprimeerd[sp] = [...hand];
@@ -1050,10 +1051,33 @@ function comprimeerWereldVoorExacteDds(
       return rangWaarde(b.rang) - rangWaarde(a.rang);
     });
 
-    gecomprimeerd[sp] = gesorteerd.slice(0, Math.max(1, doelLengte));
+    // Sessie 336: Behoud voor aanZet bij uitkomst minstens de hoogste kaart van elke beschikbare kleur
+    // (zodat een singleton nevenkleur zoals ♣6 niet uit de compressie wegvalt).
+    if (aanZet && sp === aanZet && huidigeSlag.length === 0 && doelLengte >= 4) {
+      const geselecteerd: Kaart[] = [];
+      const gezienKleur = new Set<Kleur>();
+      const perKleurHoog = [...hand].sort(
+        (a, b) => rangWaarde(b.rang) - rangWaarde(a.rang)
+      );
+      for (const kaart of perKleurHoog) {
+        if (!gezienKleur.has(kaart.kleur) && geselecteerd.length < doelLengte) {
+          gezienKleur.add(kaart.kleur);
+          geselecteerd.push(kaart);
+        }
+      }
+      for (const kaart of gesorteerd) {
+        if (geselecteerd.length >= doelLengte) break;
+        if (!geselecteerd.some((g) => zijnKaartenGelijk(g, kaart))) {
+          geselecteerd.push(kaart);
+        }
+      }
+      gecomprimeerd[sp] = geselecteerd;
+      continue;
+    }
+
+    gecomprimeerd[sp] = gesorteerd.slice(0, doelLengte);
   }
 
-  // Zorg dat alle legale kandidaatkaarten van aanZet aanwezig zijn
   return gecomprimeerd;
 }
 
@@ -1156,6 +1180,43 @@ export function evalueerMetPimc(
   let totaalGewicht = 0;
   let geëvalueerdeWerelden = 0;
 
+  const verwerkEvaluaties = (
+    exactEvals: NonNullable<ReturnType<typeof evalueerKaartenMetExacteDds>>,
+    effRemTricks: number,
+    gewicht: number
+  ) => {
+    totaalGewicht += gewicht;
+    geëvalueerdeWerelden += 1;
+
+    for (const gr of groepen) {
+      const rep = gr.representant;
+      const repKey = kaartSleutel(rep);
+      const match = exactEvals.find(
+        (e) => e.isLegaal && zijnKaartenGelijk(e.kaart, rep)
+      );
+      const eigenSlagen = match
+        ? isAanZetNs
+          ? match.nsSlagen
+          : effRemTricks - match.nsSlagen
+        : 0;
+      const schaalBonus = Math.max(0, info.remTricks - effRemTricks);
+      const totaalResterendVoorPartij = eigenSlagen + schaalBonus;
+
+      gewogenSlagenSom.set(
+        repKey,
+        (gewogenSlagenSom.get(repKey) ?? 0) + gewicht * totaalResterendVoorPartij
+      );
+      if (totaalResterendVoorPartij >= contractDoel) {
+        gewogenContractSom.set(
+          repKey,
+          (gewogenContractSom.get(repKey) ?? 0) + gewicht
+        );
+      }
+    }
+  };
+
+  const basisMaxNodes = info.remTricks <= 6 ? 15_000 : 6_000;
+
   for (let w = 0; w < werelden.length; w++) {
     if (w >= 6 && Number.isFinite(maxTijdMs) && performance.now() - t0 > maxTijdMs) {
       break;
@@ -1171,7 +1232,8 @@ export function evalueerMetPimc(
             wereld,
             info.huidigeSlag,
             troefDenom,
-            7
+            7,
+            info.aanZet
           );
     const effRemTricks = dealVoorDds[info.aanZet]?.length ?? info.remTricks;
 
@@ -1180,37 +1242,90 @@ export function evalueerMetPimc(
       troef: troefDenom,
       aanZet: info.aanZet,
       huidigeSlag: info.huidigeSlag,
-      maxNodes: info.remTricks <= 6 ? 15_000 : 6_000,
+      maxNodes: basisMaxNodes,
     });
 
     if (exactEvals && exactEvals.length > 0) {
-      totaalGewicht += gewicht;
-      geëvalueerdeWerelden += 1;
+      verwerkEvaluaties(exactEvals, effRemTricks, gewicht);
+    }
+  }
 
-      for (const gr of groepen) {
-        const rep = gr.representant;
-        const repKey = kaartSleutel(rep);
-        const match = exactEvals.find(
-          (e) => e.isLegaal && zijnKaartenGelijk(e.kaart, rep)
-        );
-        const eigenSlagen = match
-          ? isAanZetNs
-            ? match.nsSlagen
-            : effRemTricks - match.nsSlagen
-          : 0;
-        const schaalBonus = Math.max(0, info.remTricks - effRemTricks);
-        const totaalResterendVoorPartij = eigenSlagen + schaalBonus;
+  // Sessie 336: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
+  // 0 werelden wist op te lossen (bijv. complexe middenspelstanden op 7–9 kaarten).
+  if (geëvalueerdeWerelden === 0 && werelden.length > 0) {
+    const maxVervolgWerelden = Math.min(werelden.length, 4);
+    const totaalVervolgNodePlafond = 160_000;
+    const vervolgTijdPlafondMs = Number.isFinite(maxTijdMs)
+      ? Math.max(maxTijdMs, 90)
+      : 150;
+    let verbruikteVervolgNodes = 0;
 
-        gewogenSlagenSom.set(
-          repKey,
-          (gewogenSlagenSom.get(repKey) ?? 0) + gewicht * totaalResterendVoorPartij
+    for (let w = 0; w < maxVervolgWerelden; w++) {
+      if (
+        verbruikteVervolgNodes >= totaalVervolgNodePlafond ||
+        (w >= 1 && performance.now() - t0 > vervolgTijdPlafondMs)
+      ) {
+        break;
+      }
+
+      const wereld = werelden[w];
+      const gewicht = berekenWereldGewicht(wereld, context);
+
+      const deal7 =
+        info.remTricks <= 7
+          ? wereld
+          : comprimeerWereldVoorExacteDds(
+              wereld,
+              info.huidigeSlag,
+              troefDenom,
+              7,
+              info.aanZet
+            );
+      const restBudget7 = Math.min(
+        40_000,
+        totaalVervolgNodePlafond - verbruikteVervolgNodes
+      );
+      let exactEvals =
+        restBudget7 >= 10_000
+          ? evalueerKaartenMetExacteDds({
+              deal: deal7,
+              troef: troefDenom,
+              aanZet: info.aanZet,
+              huidigeSlag: info.huidigeSlag,
+              maxNodes: restBudget7,
+            })
+          : null;
+      verbruikteVervolgNodes += restBudget7;
+
+      let effRemTricks = deal7[info.aanZet]?.length ?? info.remTricks;
+
+      if ((!exactEvals || exactEvals.length === 0) && info.remTricks > 6) {
+        const deal6 = comprimeerWereldVoorExacteDds(
+          wereld,
+          info.huidigeSlag,
+          troefDenom,
+          6,
+          info.aanZet
         );
-        if (totaalResterendVoorPartij >= contractDoel) {
-          gewogenContractSom.set(
-            repKey,
-            (gewogenContractSom.get(repKey) ?? 0) + gewicht
-          );
+        const restBudget6 = Math.min(
+          25_000,
+          totaalVervolgNodePlafond - verbruikteVervolgNodes
+        );
+        if (restBudget6 >= 8_000) {
+          exactEvals = evalueerKaartenMetExacteDds({
+            deal: deal6,
+            troef: troefDenom,
+            aanZet: info.aanZet,
+            huidigeSlag: info.huidigeSlag,
+            maxNodes: restBudget6,
+          });
+          verbruikteVervolgNodes += restBudget6;
+          effRemTricks = deal6[info.aanZet]?.length ?? 6;
         }
+      }
+
+      if (exactEvals && exactEvals.length > 0) {
+        verwerkEvaluaties(exactEvals, effRemTricks, gewicht);
       }
     }
   }

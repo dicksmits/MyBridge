@@ -798,13 +798,25 @@ export function analyseerSlagPotentieel(
           ? stappen[bevrorenSnapshots[0].stapIndex - 1].potentieelNa
           : ddsInitieleSlagen;
       for (const snap of bevrorenSnapshots) {
-        const exactSnap = berekenExactePartieleDds({
+        const basisSnapBudget = snap.resterendeSlagen <= 8 ? 400_000 : 900_000;
+        let exactSnap = berekenExactePartieleDds({
           deal: snap.handen,
           troef: troefDenom,
           aanZet: snap.winnaar,
           huidigeSlag: [],
-          maxNodes: snap.resterendeSlagen <= 8 ? 400_000 : 900_000,
+          maxNodes: basisSnapBudget,
         });
+        // Sessie 336: Gecontroleerde vervolgpoging met begrensd ruimer budget wanneer Slag 4–5
+        // nét boven het basisbudget uitkomt (zoals db3 Bord #16 Slag 4 met 1.23M nodes).
+        if (exactSnap === null && snap.resterendeSlagen <= 9) {
+          exactSnap = berekenExactePartieleDds({
+            deal: snap.handen,
+            troef: troefDenom,
+            aanZet: snap.winnaar,
+            huidigeSlag: [],
+            maxNodes: snap.resterendeSlagen <= 8 ? 1_200_000 : 2_500_000,
+          });
+        }
         const opgelostPotentieel =
           exactSnap !== null
             ? snap.reedsBehaaldLeider +

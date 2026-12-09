@@ -589,6 +589,24 @@ Status: actief
 Bron: sessie 335
 Besluit: Alleen terugrekenen voor Slag 4–5 bij non-zero delta op Slag 6 —
 Reden: houdt grote benchmarks snel terwijl Slag-5 fouten exact aan Slag 5 worden toegewezen.
+
+### PLAY-S336-1
+Status: actief
+Bron: sessie 336
+Besluit: Strip- en Aas-cashing blokkeren bij hoge singleton-honneur aan de overkant —
+Reden: voorkomt dat eigen honneurslagen (`♥Q`/`♥K`) worden doodgeslagen terwijl lage-singleton strips behouden blijven.
+
+### PLAY-S336-2
+Status: actief
+Bron: sessie 336
+Besluit: Adaptief PIMC-vervolgbudget alleen bij `0` opgeloste werelden (max 4 werelden, `160k` nodes) —
+Reden: houdt gemiddelde benchmark-doorlooptijd gelijk (`~32–33s`) en geeft complexe 9-kaarts standen een valide evaluatie.
+
+### PLAY-S336-3
+Status: actief
+Bron: sessie 336
+Besluit: Begrensd herberekeningsbudget (`2.5M` / `1.2M` nodes) in `analyseerSlagPotentieel` alleen bij `null` in Slag 4–5 —
+Reden: voorkomt verkeerde fouttoerekening door bevroren Slag-4 DDS.
 <!-- END GENERATED DECISIONS -->
 
 ---

@@ -353,5 +353,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 333 | "Sessie 333 (na Alpha 0.332) — Jacoby 2SA-korttevervolg & troeftrekken op dunne/ongelijke troeffitten" | bidding-ai | 6 | – |
 | 334 | "Sessie 334 (na Alpha 0.333) — Vrijgespeelde/bijna-vrije klaveren & stopperbescherming in SA-eindspel" | play-ai-dds | 5 | – |
 | 335 | "Sessie 335 (na Alpha 0.334) — Troef-uitputting & PIMC-afweging in het middenspel" | play-ai-dds | 6 | – |
+| 336 | "Sessie 336 (na Alpha 0.335) — Middenspel-heuristiek, gericht PIMC-budget & Slag-4 DDS" | play-ai-dds | 5 | – |
 <!-- END GENERATED SESSIONS -->
 
