@@ -354,5 +354,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 334 | "Sessie 334 (na Alpha 0.333) — Vrijgespeelde/bijna-vrije klaveren & stopperbescherming in SA-eindspel" | play-ai-dds | 5 | – |
 | 335 | "Sessie 335 (na Alpha 0.334) — Troef-uitputting & PIMC-afweging in het middenspel" | play-ai-dds | 6 | – |
 | 336 | "Sessie 336 (na Alpha 0.335) — Middenspel-heuristiek, gericht PIMC-budget & Slag-4 DDS" | play-ai-dds | 5 | – |
+| 337 | "Sessie 337 (na Alpha 0.336) — Troefcontrole, 3e-hand-dekking, renonce-check & Slag-6 DDS" | play-ai-dds | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

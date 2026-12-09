@@ -496,17 +496,19 @@ function extraheerPubliekeSpeelInformatie(context: SpeelContext): PubliekeSpeelI
       tweedeBekendeSpeler = dummySeat;
       ruweTweedeHand = context.dummy;
     } else if (aanZet === dummySeat) {
-      // Leider bestuurt dummy en kent dus ook zijn eigen (leider)hand
+      // Leider bestuurt dummy en kent dus ook zijn eigen (leider)hand (WBF Law 41/45).
+      // Let op: GameTable geeft bij een dummybeurt vaak zowel hand=[...dummy] als dummy=[...dummy]
+      // als afzonderlijke array-kopieën mee; controleer daarom eerst context.deal[leiderSeat]
+      // en anders of context.dummy daadwerkelijk andere kaarten bevat dan eigenHand.
       tweedeBekendeSpeler = leiderSeat;
-      if (
+      if (context.deal?.[leiderSeat] && context.deal[leiderSeat].length > 0) {
+        ruweTweedeHand = context.deal[leiderSeat];
+      } else if (
         context.dummy &&
         context.dummy.length > 0 &&
-        context.dummy !== context.hand &&
-        context.dummy !== context.legaleKaarten
+        context.dummy.some((k) => !bekendeSleutels.has(kaartSleutel(k)))
       ) {
         ruweTweedeHand = context.dummy;
-      } else if (context.deal?.[leiderSeat]) {
-        ruweTweedeHand = context.deal[leiderSeat];
       }
     } else if (context.dummy && context.dummy.length > 0) {
       // Tegenspeler ziet na de uitkomst de open dummy op tafel
@@ -1250,20 +1252,23 @@ export function evalueerMetPimc(
     }
   }
 
-  // Sessie 336: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
+  // Sessie 336/337: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
   // 0 werelden wist op te lossen (bijv. complexe middenspelstanden op 7–9 kaarten).
   if (geëvalueerdeWerelden === 0 && werelden.length > 0) {
     const maxVervolgWerelden = Math.min(werelden.length, 4);
     const totaalVervolgNodePlafond = 160_000;
     const vervolgTijdPlafondMs = Number.isFinite(maxTijdMs)
       ? Math.max(maxTijdMs, 90)
-      : 150;
+      : Infinity;
     let verbruikteVervolgNodes = 0;
+    let deal7Mislukt = false;
 
     for (let w = 0; w < maxVervolgWerelden; w++) {
       if (
         verbruikteVervolgNodes >= totaalVervolgNodePlafond ||
-        (w >= 1 && performance.now() - t0 > vervolgTijdPlafondMs)
+        (Number.isFinite(vervolgTijdPlafondMs) &&
+          w >= 1 &&
+          performance.now() - t0 > vervolgTijdPlafondMs)
       ) {
         break;
       }
@@ -1271,33 +1276,39 @@ export function evalueerMetPimc(
       const wereld = werelden[w];
       const gewicht = berekenWereldGewicht(wereld, context);
 
-      const deal7 =
-        info.remTricks <= 7
-          ? wereld
-          : comprimeerWereldVoorExacteDds(
-              wereld,
-              info.huidigeSlag,
-              troefDenom,
-              7,
-              info.aanZet
-            );
-      const restBudget7 = Math.min(
-        40_000,
-        totaalVervolgNodePlafond - verbruikteVervolgNodes
-      );
-      let exactEvals =
-        restBudget7 >= 10_000
-          ? evalueerKaartenMetExacteDds({
-              deal: deal7,
-              troef: troefDenom,
-              aanZet: info.aanZet,
-              huidigeSlag: info.huidigeSlag,
-              maxNodes: restBudget7,
-            })
-          : null;
-      verbruikteVervolgNodes += restBudget7;
+      let exactEvals: ReturnType<typeof evalueerKaartenMetExacteDds> = null;
+      let effRemTricks = Math.min(info.remTricks, 7);
 
-      let effRemTricks = deal7[info.aanZet]?.length ?? info.remTricks;
+      if (!deal7Mislukt || info.remTricks <= 6) {
+        const deal7 =
+          info.remTricks <= 7
+            ? wereld
+            : comprimeerWereldVoorExacteDds(
+                wereld,
+                info.huidigeSlag,
+                troefDenom,
+                7,
+                info.aanZet
+              );
+        const restBudget7 = Math.min(
+          40_000,
+          totaalVervolgNodePlafond - verbruikteVervolgNodes
+        );
+        if (restBudget7 >= 10_000) {
+          exactEvals = evalueerKaartenMetExacteDds({
+            deal: deal7,
+            troef: troefDenom,
+            aanZet: info.aanZet,
+            huidigeSlag: info.huidigeSlag,
+            maxNodes: restBudget7,
+          });
+          verbruikteVervolgNodes += restBudget7;
+        }
+        effRemTricks = deal7[info.aanZet]?.length ?? info.remTricks;
+        if ((!exactEvals || exactEvals.length === 0) && info.remTricks > 6) {
+          deal7Mislukt = true;
+        }
+      }
 
       if ((!exactEvals || exactEvals.length === 0) && info.remTricks > 6) {
         const deal6 = comprimeerWereldVoorExacteDds(

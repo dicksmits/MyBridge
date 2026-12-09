@@ -725,20 +725,48 @@ export function analyseerSlagPotentieel(
 
     let nieuwPotentieel: number;
     const resterendeSlagen = Math.max(0, 13 - slagNummer);
+    let exactOpgelostInDezeStap = false;
     if (resterendeSlagen === 0) {
       nieuwPotentieel = reedsBehaaldLeider;
+      exactOpgelostInDezeStap = true;
     } else if (resterendeSlagen <= 7) {
-      const exactRes = berekenExactePartieleDds({
+      let exactRes = berekenExactePartieleDds({
         deal: resterendeHanden,
         troef: troefDenom,
         aanZet: slag.winnaar,
         huidigeSlag: [],
-        maxNodes: resterendeSlagen <= 6 ? 80_000 : 25_000,
+        maxNodes: resterendeSlagen <= 6 ? 80_000 : 120_000,
       });
+      // Sessie 337: Gecontroleerde vervolgpoging voor Slag 6 (7 resterende slagen) zodat
+      // Slag 4–5 verliezen direct worden terugberekend i.p.v. op Slag 7 samengebald.
+      if (exactRes === null && resterendeSlagen === 7) {
+        exactRes = berekenExactePartieleDds({
+          deal: resterendeHanden,
+          troef: troefDenom,
+          aanZet: slag.winnaar,
+          huidigeSlag: [],
+          maxNodes: 350_000,
+        });
+      }
       if (exactRes !== null) {
         const nogTeGaan = leiderIsNs ? exactRes.nsSlagen : exactRes.ewSlagen;
         nieuwPotentieel = reedsBehaaldLeider + nogTeGaan;
+        exactOpgelostInDezeStap = true;
       } else {
+        if (resterendeSlagen === 7) {
+          bevrorenSnapshots.push({
+            stapIndex: i,
+            handen: {
+              north: [...resterendeHanden.north],
+              east: [...resterendeHanden.east],
+              south: [...resterendeHanden.south],
+              west: [...resterendeHanden.west],
+            },
+            winnaar: slag.winnaar,
+            reedsBehaaldLeider,
+            resterendeSlagen,
+          });
+        }
         nieuwPotentieel = Math.max(
           reedsBehaaldLeider,
           Math.min(reedsBehaaldLeider + resterendeSlagen, vorigPotentieel)
@@ -786,10 +814,11 @@ export function analyseerSlagPotentieel(
       );
     }
 
-    // Sessie 335: Zodra Slag 6 (7 resterende slagen) een delta != 0 toont t.o.v. de bevroren Slag 4–5,
-    // los Slag 4 en 5 gericht exact op met exactPartialDds zodat de echte foutslag wordt toegewezen.
+    // Sessie 335–337: Zodra Slag 6 (of de eerstvolgende opgeloste slag) een delta != 0 toont t.o.v. bevroren
+    // Slag 4–6 snapshots, los deze gericht exact op zodat de echte foutslag wordt toegewezen.
     if (
-      resterendeSlagen === 7 &&
+      exactOpgelostInDezeStap &&
+      resterendeSlagen <= 7 &&
       nieuwPotentieel !== vorigPotentieel &&
       bevrorenSnapshots.length > 0
     ) {
@@ -798,7 +827,12 @@ export function analyseerSlagPotentieel(
           ? stappen[bevrorenSnapshots[0].stapIndex - 1].potentieelNa
           : ddsInitieleSlagen;
       for (const snap of bevrorenSnapshots) {
-        const basisSnapBudget = snap.resterendeSlagen <= 8 ? 400_000 : 900_000;
+        const basisSnapBudget =
+          snap.resterendeSlagen <= 7
+            ? 350_000
+            : snap.resterendeSlagen <= 8
+              ? 400_000
+              : 900_000;
         let exactSnap = berekenExactePartieleDds({
           deal: snap.handen,
           troef: troefDenom,
@@ -806,7 +840,7 @@ export function analyseerSlagPotentieel(
           huidigeSlag: [],
           maxNodes: basisSnapBudget,
         });
-        // Sessie 336: Gecontroleerde vervolgpoging met begrensd ruimer budget wanneer Slag 4–5
+        // Sessie 336–337: Gecontroleerde vervolgpoging met begrensd ruimer budget wanneer Slag 4–6
         // nét boven het basisbudget uitkomt (zoals db3 Bord #16 Slag 4 met 1.23M nodes).
         if (exactSnap === null && snap.resterendeSlagen <= 9) {
           exactSnap = berekenExactePartieleDds({
@@ -814,7 +848,12 @@ export function analyseerSlagPotentieel(
             troef: troefDenom,
             aanZet: snap.winnaar,
             huidigeSlag: [],
-            maxNodes: snap.resterendeSlagen <= 8 ? 1_200_000 : 2_500_000,
+            maxNodes:
+              snap.resterendeSlagen <= 7
+                ? 800_000
+                : snap.resterendeSlagen <= 8
+                  ? 1_200_000
+                  : 2_500_000,
           });
         }
         const opgelostPotentieel =
@@ -843,7 +882,10 @@ export function analyseerSlagPotentieel(
         };
         lopendPotentieel = opgelostPotentieel;
       }
+      bevrorenSnapshots.length = 0;
       vorigPotentieel = lopendPotentieel;
+    } else if (exactOpgelostInDezeStap && resterendeSlagen <= 7) {
+      bevrorenSnapshots.length = 0;
     }
 
     const delta = nieuwPotentieel - vorigPotentieel;

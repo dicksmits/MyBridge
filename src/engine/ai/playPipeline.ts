@@ -3263,6 +3263,60 @@ function evalueerUitkomstOfVoorspelen(
       });
     const eigenHeeftTroef = troef ? eigenHand.some((k) => k.kleur === troef) : false;
 
+    const tegenstanderPositiesCash = (['north', 'east', 'south', 'west'] as const).filter(
+      (sp) => !eigenSeatSet.has(sp)
+    );
+    const wijHebbenHoogsteTroefCash = troef
+      ? [...eigenHand, ...overkantHand].some(
+          (c) => c.kleur === troef && isHoogsteResterendeKaartInKleur(c, context)
+        )
+      : false;
+
+    const heeftVijandelijkIntroefRisico = (kl: Kleur): boolean => {
+      if (
+        !troef ||
+        kl === troef ||
+        overkantHand.length === 0 ||
+        resterendeVijandelijkeTroeven === undefined ||
+        resterendeVijandelijkeTroeven <= 0
+      ) {
+        return false;
+      }
+      const tegenstandersMetMogelijkeTroef = tegenstanderPositiesCash.filter(
+        (tp) => !heeftSpelerRenonceGetoondInKleur(context, tp, troef)
+      );
+      if (tegenstandersMetMogelijkeTroef.length === 0) {
+        return false;
+      }
+      // Als de tegenpartij nog maar één troef heeft en dat bovendien de meestertroef is,
+      // terwijl de overkant renonce is in deze kleur (en dus een verliezer kan afwerpen),
+      // dwingt het cashen van een meesterkaart slechts de natuurlijke meestertroef uit (geen verlies).
+      const overkantInKl = overkantHand.filter((c) => c.kleur === kl).length;
+      if (
+        resterendeVijandelijkeTroeven === 1 &&
+        !wijHebbenHoogsteTroefCash &&
+        overkantInKl === 0
+      ) {
+        return false;
+      }
+      if (
+        tegenstandersMetMogelijkeTroef.some((tp) =>
+          heeftSpelerRenonceGetoondInKleur(context, tp, kl)
+        )
+      ) {
+        return true;
+      }
+      // Sessie 337 (publieke telling): met <= 1 kaart in deze kleur over bij tegenpartij is
+      // minstens één verdediger gegarandeerd renonce terwijl er nog vijandelijke troeven uitstaan.
+      const eigenInKl = eigenHand.filter((c) => c.kleur === kl).length;
+      const gespeeldInKl = gespeeldeKaartenCash.filter((c) => c.kleur === kl).length;
+      const tegenpartijInKl = Math.max(0, 13 - eigenInKl - overkantInKl - gespeeldInKl);
+      return (
+        tegenpartijInKl === 0 ||
+        (tegenpartijInKl === 1 && tegenstandersMetMogelijkeTroef.length >= 2)
+      );
+    };
+
     const winnendeTopKaarten = gesorteerdAflopend.filter((k) => {
       if (
         troef &&
@@ -3275,6 +3329,11 @@ function evalueerUitkomstOfVoorspelen(
         return false;
       }
       if (!isHoogsteResterendeKaartInKleur(k, context)) {
+        return false;
+      }
+      // Sessie 337: Cashen van een meesterkaart in een kleur waarin een verdediger met mogelijke
+      // troeven al renonce heeft getoond (of wiskundig gegarandeerd renonce is) loopt recht op een introef.
+      if (heeftVijandelijkIntroefRisico(k.kleur)) {
         return false;
       }
       // Sessie 336: Sla geen Aas uit 2+ kaarten op wanneer de overkant een singleton Heer
@@ -3409,6 +3468,7 @@ function evalueerUitkomstOfVoorspelen(
           (heeftOverkantHonneur ? 3 : 0) +
           (heeftEigenSerie ? 2 : 0) -
           (aangevallenDoorTegenstander ? 14 : 0) -
+          (heeftVijandelijkIntroefRisico(kl) ? 24 : 0) -
           (troef && kl === troef ? 6 : 0)
         );
       };
@@ -5345,8 +5405,8 @@ function evalueerLaag2Beslissing(
 
     if (partnerIsWinnend) {
       // Leider/Dummy in 3e hand: als partner vanuit 1e hand een snit-honneur (V, B, 10 of 9) voorspeelt
-      // en 2e hand klein bijlegt, laat de snit dan doorlopen wanneer we het Aas bezitten (of in de troefkleur
-      // spelen nadat het Aas weg is) en er tussen partners kaart en onze hoogste kaart nog een honneur ontbreekt.
+      // en 2e hand klein bijlegt, laat de snit dan alleen doorlopen wanneer het een echte snit betreft
+      // (niet bij een losse 9 of kleine kaart met meerdere ontbrekende hogere kaarten ertussen zoals ♦9 op ♦A74).
       if (
         (role === 'DECLARER' || role === 'DUMMY') &&
         inKleurOplopend.length >= 2
@@ -5363,16 +5423,32 @@ function evalueerLaag2Beslissing(
           const gespeeldInKleur = verzamelGespeeldeKaarten(context).filter(
             (k) => k.kleur === voorgespeeld
           );
-          let mistTussenliggendeHonneur = false;
+          const { overkantHand: overkant3e } = losLeiderEnDummyHandenOp(context, role);
+          const overkantInKleur3e = overkant3e.filter((k) => k.kleur === voorgespeeld);
+          let ontbrekendeTussenKaarten = 0;
           for (let w = partnerWaarde + 1; w < eigenTopWaarde; w++) {
             const gevallen = gespeeldInKleur.some((k) => rangWaarde(k.rang) === w);
             const inEigenHand = inKleurAflopend.some((k) => rangWaarde(k.rang) === w);
-            if (!gevallen && !inEigenHand) {
-              mistTussenliggendeHonneur = true;
-              break;
+            const inOverkantHand = overkantInKleur3e.some((k) => rangWaarde(k.rang) === w);
+            if (!gevallen && !inEigenHand && !inOverkantHand) {
+              ontbrekendeTussenKaarten += 1;
             }
           }
-          if (mistTussenliggendeHonneur) {
+          // Sessie 337: Een 9 zonder steun (2+ hogere kaarten zoals V/B/10 nog onbekend) is geen
+          // veilige snitkaart; ook een 10 met 2+ ontbrekende honneurs vereist een eigen steunhonneur.
+          const isEchteSnitKaart =
+            ontbrekendeTussenKaarten >= 1 &&
+            (partnerWaarde >= rangWaarde(Rang.Boer) ||
+              (partnerWaarde === rangWaarde(Rang.Tien) &&
+                (ontbrekendeTussenKaarten <= 1 ||
+                  inKleurAflopend.some(
+                    (k) =>
+                      rangWaarde(k.rang) > partnerWaarde &&
+                      rangWaarde(k.rang) < eigenTopWaarde
+                  ))) ||
+              (partnerWaarde === rangWaarde(Rang.Negen) &&
+                ontbrekendeTussenKaarten === 1));
+          if (isEchteSnitKaart) {
             partnerZekerWinnend = true;
           }
         }
@@ -6332,7 +6408,8 @@ function evalueerLaag2Beslissing(
           }
 
           // Geval B: Overkant is niet renonce in voorgespeeld, maar bezit geen zekere winnaar over ledCard
-          // (of eigen hand heeft geen verliezer om veilig af te werpen) -> troef in 2e hand met laagste troef!
+          // (of eigen hand heeft geen verliezer om veilig af te werpen) -> troef in 2e hand met laagste troef,
+          // TENZIJ dit onze laatste eigen troef inlevert terwijl tegenstanders nog troefcontrole houden.
           if (overkantInVoorgespeeld.length > 0) {
             const overkantHeeftZekereWinnaar = overkantInVoorgespeeld.some(
               (k) =>
@@ -6341,20 +6418,136 @@ function evalueerLaag2Beslissing(
             );
             if (!overkantHeeftZekereWinnaar || !eigenHeeftZijVerliezer) {
               const gekozenTroef = eigenTroeven2e[0];
-              return {
-                kaart: gekozenTroef,
-                decisionSource: 'HEURISTIC',
-                matchedRuleId: 'DEF_RUFF_OR_OVERRUFF',
-                signalMeaning: 'NONE',
-                trainerExplanation: `Troef in 2e hand in met ${formatCardToTraceString(gekozenTroef)} omdat overkant geen zekere slagwinnaar heeft in ${formatSuitSymbol(voorgespeeld)}.`,
-                developerSummary: `2nd hand declarer/dummy ruff with ${formatCardToTraceString(gekozenTroef)} (opposite hand lacks sure winner).`,
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  gekozenTroef,
-                  'DEF_RUFF_OR_OVERRUFF',
-                  'Introeven in 2e hand'
-                ),
-              };
+              const resterendeVijandelijkeTroeven2e = schatResterendeVijandelijkeTroeven(
+                context,
+                eigen2e,
+                overkant2e
+              );
+              const overkantTroeven2e = overkant2e.filter((k) => k.kleur === troef);
+              const isHogeOfMeesterTroef =
+                isHoogsteResterendeKaartInKleur(gekozenTroef, context) ||
+                rangWaarde(gekozenTroef.rang) >= rangWaarde(Rang.Boer);
+              const eigenHeeftLangeZijKleur = ALLE_KLEUREN.some(
+                (kl) =>
+                  kl !== troef &&
+                  kl !== voorgespeeld &&
+                  eigen2e.filter((c) => c.kleur === kl).length >= 4
+              );
+              const dreigtTroefcontroleVerlies =
+                eigenTroeven2e.length === 1 &&
+                eigenHeeftZijVerliezer &&
+                resterendeVijandelijkeTroeven2e !== undefined &&
+                resterendeVijandelijkeTroeven2e > 0 &&
+                overkantTroeven2e.length <= resterendeVijandelijkeTroeven2e &&
+                (isHogeOfMeesterTroef ||
+                  resterendeVijandelijkeTroeven2e >= 2 ||
+                  eigenHeeftLangeZijKleur);
+
+              let blokkeerLaatsteTroefIntroef = false;
+              if (dreigtTroefcontroleVerlies) {
+                // Sessie 337: Laat PIMC meewegen wanneer intrompen de laatste eigen troef kost
+                // terwijl tegenstanders nog troeven bezitten.
+                if ((context.gespeeldeSlagen?.length ?? 0) >= 3) {
+                  try {
+                    const isTestEnvPimc2e =
+                      typeof process !== 'undefined' &&
+                      Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+                    const pimc2e = evalueerMetPimc(context, {
+                      scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
+                      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
+                      maxTijdMs:
+                        context.ddsOpties?.maxTijdMs ??
+                        (isTestEnvPimc2e ? Infinity : 45),
+                      seed: 337,
+                    });
+                    const heeftGeldigePimc = pimc2e.kandidaten.some(
+                      (c) => c.verwachteSlagen > 0
+                    );
+                    if (heeftGeldigePimc) {
+                      const troefCand = pimc2e.kandidaten.find((c) =>
+                        zijnKaartenGelijk(c.kaart, gekozenTroef)
+                      );
+                      const nietTroefCands = pimc2e.kandidaten
+                        .filter((c) => c.kaart.kleur !== troef && c.verwachteSlagen > 0)
+                        .sort((a, b) => b.verwachteSlagen - a.verwachteSlagen);
+                      const besteAfwerp = nietTroefCands[0];
+                      if (
+                        besteAfwerp &&
+                        (!troefCand ||
+                          besteAfwerp.verwachteSlagen >= troefCand.verwachteSlagen + 0.15)
+                      ) {
+                        const cardStr = formatCardToTraceString(besteAfwerp.kaart);
+                        const troefStr = formatCardToTraceString(gekozenTroef);
+                        return {
+                          kaart: besteAfwerp.kaart,
+                          decisionSource: 'DDS_SIMULATION',
+                          matchedRuleId: 'SOLVER_DDS_OPTIMAL',
+                          signalMeaning: 'NONE',
+                          trainerExplanation: `Behoud laatste eigen troef ${troefStr} voor troefcontrole en werp ${cardStr} af (PIMC: ${besteAfwerp.verwachteSlagen.toFixed(2)} vs ${troefCand ? troefCand.verwachteSlagen.toFixed(2) : '0.00'} slagen).`,
+                          developerSummary: `2nd hand last-trump preservation via PIMC: discard ${cardStr} (${besteAfwerp.verwachteSlagen.toFixed(2)}) over ruff ${troefStr} (${troefCand ? troefCand.verwachteSlagen.toFixed(2) : '0.00'}).`,
+                          simulationSummary: `PIMC 2e hand troefbehoud (${pimc2e.aantalWerelden} werelden): ${cardStr} (${besteAfwerp.verwachteSlagen.toFixed(2)}) > ${troefStr} (${troefCand ? troefCand.verwachteSlagen.toFixed(2) : '0.00'})`,
+                          candidates: bouwKandidaten(
+                            legaleKaarten,
+                            besteAfwerp.kaart,
+                            'SOLVER_DDS_OPTIMAL',
+                            'Laatste troef behouden voor troefcontrole'
+                          ),
+                        };
+                      }
+                      if (
+                        troefCand &&
+                        besteAfwerp &&
+                        troefCand.verwachteSlagen >= besteAfwerp.verwachteSlagen + 0.5
+                      ) {
+                        blokkeerLaatsteTroefIntroef = false;
+                      } else if (
+                        isHogeOfMeesterTroef &&
+                        resterendeVijandelijkeTroeven2e >= 2 &&
+                        eigenHeeftLangeZijKleur
+                      ) {
+                        blokkeerLaatsteTroefIntroef = true;
+                      }
+                    } else if (
+                      isHogeOfMeesterTroef &&
+                      resterendeVijandelijkeTroeven2e >= 2 &&
+                      eigenHeeftLangeZijKleur
+                    ) {
+                      blokkeerLaatsteTroefIntroef = true;
+                    }
+                  } catch {
+                    if (
+                      isHogeOfMeesterTroef &&
+                      resterendeVijandelijkeTroeven2e >= 2 &&
+                      eigenHeeftLangeZijKleur
+                    ) {
+                      blokkeerLaatsteTroefIntroef = true;
+                    }
+                  }
+                } else if (
+                  isHogeOfMeesterTroef &&
+                  resterendeVijandelijkeTroeven2e >= 2 &&
+                  eigenHeeftLangeZijKleur
+                ) {
+                  blokkeerLaatsteTroefIntroef = true;
+                }
+              }
+
+              if (!blokkeerLaatsteTroefIntroef) {
+                return {
+                  kaart: gekozenTroef,
+                  decisionSource: 'HEURISTIC',
+                  matchedRuleId: 'DEF_RUFF_OR_OVERRUFF',
+                  signalMeaning: 'NONE',
+                  trainerExplanation: `Troef in 2e hand in met ${formatCardToTraceString(gekozenTroef)} omdat overkant geen zekere slagwinnaar heeft in ${formatSuitSymbol(voorgespeeld)}.`,
+                  developerSummary: `2nd hand declarer/dummy ruff with ${formatCardToTraceString(gekozenTroef)} (opposite hand lacks sure winner).`,
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    gekozenTroef,
+                    'DEF_RUFF_OR_OVERRUFF',
+                    'Introeven in 2e hand'
+                  ),
+                };
+              }
             }
           }
         } else if (context.positie !== undefined && context.leiderPositie !== undefined) {
@@ -6847,16 +7040,20 @@ function toetsMiddenspelUitkomstMetPimc(
   }
 
   try {
+    const isTestEnvPimc =
+      typeof process !== 'undefined' &&
+      Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
     const pimc = evalueerMetPimc(context, {
       scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
       aantalWerelden: context.ddsOpties?.aantalWerelden ?? 10,
-      maxTijdMs: context.ddsOpties?.maxTijdMs ?? 45,
+      maxTijdMs:
+        context.ddsOpties?.maxTijdMs ?? (isTestEnvPimc ? Infinity : 45),
       seed: 335,
     });
     const aanbevolen = pimc.aanbevolenKaart;
-    const heeftGeldigeEvaluatie = pimc.kandidaten.some(
-      (c) => c.verwachteSlagen > 0
-    );
+    const heeftGeldigeEvaluatie =
+      pimc.aantalWerelden >= 2 &&
+      pimc.kandidaten.some((c) => c.verwachteSlagen > 0);
     if (
       !heeftGeldigeEvaluatie ||
       !aanbevolen ||

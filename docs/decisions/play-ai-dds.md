@@ -607,6 +607,24 @@ Status: actief
 Bron: sessie 336
 Besluit: Begrensd herberekeningsbudget (`2.5M` / `1.2M` nodes) in `analyseerSlagPotentieel` alleen bij `null` in Slag 4–5 —
 Reden: voorkomt verkeerde fouttoerekening door bevroren Slag-4 DDS.
+
+### PLAY-S337-1
+Status: actief
+Bron: sessie 337
+Besluit: Laatste eigen hoge/meestertroef in 2e hand via begrensde PIMC afwegen tegen afwerpen —
+Reden: behoudt troefcontrole (`10` slagen op `db2` Bord #11 Slag 5) zonder legitieme introevers te blokkeren.
+
+### PLAY-S337-2
+Status: actief
+Bron: sessie 337
+Besluit: Renonce-check op `DEC_CASH_WINNING_HONORS` sluit uitdwingen van een enkele vijandelijke meestertroef bij overkant-renonce uit —
+Reden: voorkomt regressie op `s325`/`s321` Bord #25 (`4♥ (W)` Slag 7).
+
+### PLAY-S337-3
+Status: actief
+Bron: sessie 337
+Besluit: `extraheerPubliekeSpeelInformatie` leest op dummy-beurten eerst `context.deal[leiderSeat]` (WBF Law 41/45) en middenspel-PIMC eist `>= 2` werelden zonder tijdgrens in tests —
+Reden: verhelpt dummy-blindheid en CPU-afhankelijke 1-wereld-overrides.
 <!-- END GENERATED DECISIONS -->
 
 ---
