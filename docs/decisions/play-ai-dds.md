@@ -625,6 +625,24 @@ Status: actief
 Bron: sessie 337
 Besluit: `extraheerPubliekeSpeelInformatie` leest op dummy-beurten eerst `context.deal[leiderSeat]` (WBF Law 41/45) en middenspel-PIMC eist `>= 2` werelden zonder tijdgrens in tests —
 Reden: verhelpt dummy-blindheid en CPU-afhankelijke 1-wereld-overrides.
+
+### PLAY-S338-1
+Status: actief
+Bron: sessie 338
+Besluit: `exactPartialDds.ts` vervangt `Map<bigint, number>` door een herbruikbare gepackte `Int32Array`-transpositietabel met generatieteller —
+Reden: elimineert V8 BigInt/GC-vertraging bij `200k–1.7M` nodes (5–10× sneller op Slag 4–6 zonder wijziging van zoekuitkomsten).
+
+### PLAY-S338-2
+Status: actief
+Bron: sessie 338
+Besluit: 3e-hand PIMC beperkt tot echte honneurvorken (`>= 10`) of eindspel (`trickNumber >= 8`) met `>= 2` werelden en `>= 0.35` voordeel boven `A-V`/`H-B` snitten —
+Reden: voorkomt blinde `♥A`- en spotkaart-duikfouten bij `0` werelden.
+
+### PLAY-S338-3
+Status: actief
+Bron: sessie 338
+Besluit: Achterwaartse single-pass snapshot-afhandeling (`2_100_000` bordplafond) in `analyseerSlagPotentieel` met early-exit —
+Reden: voorkomt `30s`-uitschieters (`s321` #35) met behoud van `db3` #16 en `db2` #11.
 <!-- END GENERATED DECISIONS -->
 
 ---

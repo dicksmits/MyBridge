@@ -5752,37 +5752,106 @@ function evalueerLaag2Beslissing(
       }
     }
 
-    // PIMC (Monte Carlo + DDS + Restricted Choice + 8-ever/9-never) voor Leider/Dummy met een vork in 3e hand
+    // PIMC (Monte Carlo + DDS + Restricted Choice + 8-ever/9-never) voor Leider/Dummy met een echte vork in 3e hand
     if ((role === 'DECLARER' || role === 'DUMMY') && inKleurAflopend.length >= 2) {
       const winnendeOpties = inKleurAflopend.filter(
         (k) =>
           verslaatKaart(k, partnerKaart, voorgespeeld, troef) &&
           verslaatKaart(k, opponentKaart, voorgespeeld, troef)
       );
-      if (
-        winnendeOpties.length >= 2 &&
-        groepeerEquivalenteKaarten(winnendeOpties, context).length >= 2
-      ) {
-        const pimc = evalueerMetPimc(context, context.ddsOpties);
-        if (pimc && winnendeOpties.some((k) => zijnKaartenGelijk(k, pimc.aanbevolenKaart))) {
+      const winnendeGroepen =
+        winnendeOpties.length >= 2
+          ? groepeerEquivalenteKaarten(winnendeOpties, context)
+          : [];
+      const heeftEchteHonneurVork =
+        winnendeGroepen.length >= 2 &&
+        rangWaarde(winnendeGroepen[1].representant.rang) >= rangWaarde(Rang.Tien);
+      const isLaatEindspel3e = (context.trickNumber ?? 1) >= 8;
+
+      if (winnendeGroepen.length >= 2 && (heeftEchteHonneurVork || isLaatEindspel3e)) {
+        const isTestEnv3e =
+          typeof process !== 'undefined' &&
+          Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+        const pimc = evalueerMetPimc(context, {
+          ...context.ddsOpties,
+          scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
+          aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
+          maxTijdMs:
+            context.ddsOpties?.maxTijdMs ?? (isTestEnv3e ? Infinity : 35),
+        });
+        const heeftGeldigePimc3e =
+          pimc &&
+          pimc.aantalWerelden >= 2 &&
+          pimc.kandidaten.some((c) => c.verwachteSlagen > 0);
+        if (
+          heeftGeldigePimc3e &&
+          winnendeOpties.some((k) => zijnKaartenGelijk(k, pimc.aanbevolenKaart))
+        ) {
           const gekozen = pimc.aanbevolenKaart;
           const hoogsteWaarde = rangWaarde(winnendeOpties[0].rang);
-          const isSnit = rangWaarde(gekozen.rang) < hoogsteWaarde;
-          const ruleId = isSnit ? 'DEC_FINESSE' : 'DEF_THIRD_HAND_HIGH';
-          return {
-            kaart: gekozen,
-            decisionSource: 'RULE_BASED',
-            matchedRuleId: ruleId,
-            signalMeaning: 'NONE',
-            trainerExplanation: pimc.uitlegTekst,
-            developerSummary: `3rd hand PIMC evaluation (${ruleId}): ${formatCardToTraceString(gekozen)}.`,
-            candidates: bouwKandidaten(
-              legaleKaarten,
-              gekozen,
-              ruleId,
-              pimc.uitlegTekst
-            ),
-          };
+
+          // Sessie 338: Bescherm klassieke snitvorken (A-V met H uitstaand of H-B met V uitstaand):
+          // sla de tophonneur alleen op wanneer PIMC een duidelijk aantoonbaar voordeel geeft.
+          const { overkantHand: overkantPimc3e } = losLeiderEnDummyHandenOp(context, role);
+          const overkantInKleurPimc3e = overkantPimc3e.filter(
+            (k) => k.kleur === voorgespeeld
+          );
+          const heerUitstaand3e =
+            !inKleurAflopend.some((k) => k.rang === Rang.Heer) &&
+            !overkantInKleurPimc3e.some((k) => k.rang === Rang.Heer) &&
+            !isKaartReedsGespeeld(context, voorgespeeld, Rang.Heer);
+          const vrouwUitstaand3e =
+            !inKleurAflopend.some((k) => k.rang === Rang.Vrouw) &&
+            !overkantInKleurPimc3e.some((k) => k.rang === Rang.Vrouw) &&
+            !isKaartReedsGespeeld(context, voorgespeeld, Rang.Vrouw);
+
+          let blokkeerTopHonneurOpVork = false;
+          const snitKandidaatKaart =
+            gekozen.rang === Rang.Aas &&
+            heerUitstaand3e &&
+            winnendeOpties.some((k) => k.rang === Rang.Vrouw)
+              ? winnendeOpties.find((k) => k.rang === Rang.Vrouw)
+              : gekozen.rang === Rang.Heer &&
+                  vrouwUitstaand3e &&
+                  winnendeOpties.some((k) => k.rang === Rang.Boer)
+                ? winnendeOpties.find((k) => k.rang === Rang.Boer)
+                : undefined;
+
+          if (snitKandidaatKaart) {
+            const topCand = pimc.kandidaten.find((c) =>
+              zijnKaartenGelijk(c.kaart, gekozen)
+            );
+            const snitCand = pimc.kandidaten.find((c) =>
+              zijnKaartenGelijk(c.kaart, snitKandidaatKaart)
+            );
+            const duidelijkTopVoordeel =
+              Boolean(topCand && snitCand) &&
+              (topCand!.verwachteSlagen - snitCand!.verwachteSlagen >= 0.35 ||
+                (topCand!.kansContract - snitCand!.kansContract >= 0.15 &&
+                  topCand!.verwachteSlagen >= snitCand!.verwachteSlagen));
+            if (!duidelijkTopVoordeel) {
+              blokkeerTopHonneurOpVork = true;
+            }
+          }
+
+          if (!blokkeerTopHonneurOpVork) {
+            const isSnit = rangWaarde(gekozen.rang) < hoogsteWaarde;
+            const ruleId = isSnit ? 'DEC_FINESSE' : 'DEF_THIRD_HAND_HIGH';
+            return {
+              kaart: gekozen,
+              decisionSource: 'RULE_BASED',
+              matchedRuleId: ruleId,
+              signalMeaning: 'NONE',
+              trainerExplanation: pimc.uitlegTekst,
+              developerSummary: `3rd hand PIMC evaluation (${ruleId}): ${formatCardToTraceString(gekozen)}.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                gekozen,
+                ruleId,
+                pimc.uitlegTekst
+              ),
+            };
+          }
         }
       }
     }
@@ -6437,16 +6506,14 @@ function evalueerLaag2Beslissing(
                 eigenTroeven2e.length === 1 &&
                 eigenHeeftZijVerliezer &&
                 resterendeVijandelijkeTroeven2e !== undefined &&
-                resterendeVijandelijkeTroeven2e > 0 &&
+                resterendeVijandelijkeTroeven2e >= 2 &&
                 overkantTroeven2e.length <= resterendeVijandelijkeTroeven2e &&
-                (isHogeOfMeesterTroef ||
-                  resterendeVijandelijkeTroeven2e >= 2 ||
-                  eigenHeeftLangeZijKleur);
+                (isHogeOfMeesterTroef || eigenHeeftLangeZijKleur);
 
               let blokkeerLaatsteTroefIntroef = false;
               if (dreigtTroefcontroleVerlies) {
-                // Sessie 337: Laat PIMC meewegen wanneer intrompen de laatste eigen troef kost
-                // terwijl tegenstanders nog troeven bezitten.
+                // Sessie 337/338: Laat PIMC gericht meewegen wanneer intrompen de laatste eigen troef kost
+                // terwijl tegenstanders nog minstens 2 troeven bezitten.
                 if ((context.gespeeldeSlagen?.length ?? 0) >= 3) {
                   try {
                     const isTestEnvPimc2e =
@@ -6454,15 +6521,15 @@ function evalueerLaag2Beslissing(
                       Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
                     const pimc2e = evalueerMetPimc(context, {
                       scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
-                      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
+                      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 6,
                       maxTijdMs:
                         context.ddsOpties?.maxTijdMs ??
-                        (isTestEnvPimc2e ? Infinity : 45),
+                        (isTestEnvPimc2e ? Infinity : 35),
                       seed: 337,
                     });
-                    const heeftGeldigePimc = pimc2e.kandidaten.some(
-                      (c) => c.verwachteSlagen > 0
-                    );
+                    const heeftGeldigePimc =
+                      pimc2e.aantalWerelden >= 2 &&
+                      pimc2e.kandidaten.some((c) => c.verwachteSlagen > 0);
                     if (heeftGeldigePimc) {
                       const troefCand = pimc2e.kandidaten.find((c) =>
                         zijnKaartenGelijk(c.kaart, gekozenTroef)
@@ -6978,8 +7045,15 @@ function toetsMiddenspelUitkomstMetPimc(
       ).length === 1;
 
     const maxHandTroeven = Math.max(eigenTroeven.length, overkantTroeven.length);
+    const isRoutineMeesterTroefTrek =
+      eigenTroeven.length >= 2 &&
+      isHoogsteResterendeKaartInKleur(gekozen, context) &&
+      resterendeVijandelijkeTroeven !== undefined &&
+      resterendeVijandelijkeTroeven <= 2 &&
+      !eenTegenspelerRenonce;
 
     if (
+      !isRoutineMeesterTroefTrek &&
       resterendeVijandelijkeTroeven !== undefined &&
       resterendeVijandelijkeTroeven >= 2 &&
       ((eigenTroeven.length <= 1 && overkantTroeven.length <= 1) ||
@@ -7045,9 +7119,9 @@ function toetsMiddenspelUitkomstMetPimc(
       Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
     const pimc = evalueerMetPimc(context, {
       scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
-      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 10,
+      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
       maxTijdMs:
-        context.ddsOpties?.maxTijdMs ?? (isTestEnvPimc ? Infinity : 45),
+        context.ddsOpties?.maxTijdMs ?? (isTestEnvPimc ? Infinity : 35),
       seed: 335,
     });
     const aanbevolen = pimc.aanbevolenKaart;
@@ -7074,7 +7148,7 @@ function toetsMiddenspelUitkomstMetPimc(
     const slagVoordeel = besteCand.verwachteSlagen - heurCand.verwachteSlagen;
     const kansVoordeel = besteCand.kansContract - heurCand.kansContract;
     const duidelijkBeter =
-      slagVoordeel >= 0.65 || (kansVoordeel >= 0.15 && slagVoordeel >= 0.3);
+      slagVoordeel >= 0.7 || (kansVoordeel >= 0.15 && slagVoordeel >= 0.35);
 
     if (!duidelijkBeter) {
       return beslissing;

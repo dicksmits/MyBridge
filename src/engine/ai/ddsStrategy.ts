@@ -1131,6 +1131,105 @@ function extraheerContractDoelSlagen(context: SpeelContext): {
   };
 }
 
+const PIMC_CACHE_MAX_ENTRIES = 256;
+const pimcEvaluatieCache = new Map<string, PimcEvaluatieResultaat>();
+let pimcCacheHits = 0;
+let pimcCacheMisses = 0;
+
+/**
+ * Wist de in-memory PIMC-evaluatiecache en reset de statistieken (voor tests en nieuwe sessies).
+ */
+export function wisPimcEvaluatieCache(): void {
+  pimcEvaluatieCache.clear();
+  pimcCacheHits = 0;
+  pimcCacheMisses = 0;
+}
+
+/**
+ * Retourneert actuele cache-statistieken voor PIMC-evaluaties.
+ */
+export function getPimcCacheStatistieken(): {
+  hits: number;
+  misses: number;
+  grootte: number;
+} {
+  return {
+    hits: pimcCacheHits,
+    misses: pimcCacheMisses,
+    grootte: pimcEvaluatieCache.size,
+  };
+}
+
+function kloonPimcResultaat(res: PimcEvaluatieResultaat): PimcEvaluatieResultaat {
+  return {
+    ...res,
+    aanbevolenKaart: { ...res.aanbevolenKaart },
+    kandidaten: res.kandidaten.map((c) => ({
+      ...c,
+      kaart: { ...c.kaart },
+      equivalenteKaarten: c.equivalenteKaarten.map((ek) => ({ ...ek })),
+    })),
+    uitleg: { ...res.uitleg },
+  };
+}
+
+function bouwPimcCacheSleutel(
+  context: SpeelContext,
+  info: ReturnType<typeof extraheerPubliekeSpeelInformatie>,
+  troefDenom: Denominatie,
+  scoreVorm: 'imp' | 'mp',
+  taal: OndersteundeTaal,
+  contractDoel: number,
+  aantalWerelden: number,
+  seed: number | undefined
+): string {
+  const bekendeDeel = ALLE_SPELERS.map((sp) => {
+    const kaarten = info.bekendeHanden[sp];
+    if (!kaarten) return `${sp}:?`;
+    return `${sp}:${kaarten.map(kaartSleutel).sort().join(',')}`;
+  }).join('|');
+
+  const slagDeel = info.huidigeSlag
+    .map((e) => `${e.speler}:${kaartSleutel(e.kaart)}`)
+    .join(',');
+  const gespeeldDeel = [...info.gespeeldeSleutels].sort().join(',');
+  const legaleDeel = (context.legaleKaarten ?? [])
+    .map(kaartSleutel)
+    .sort()
+    .join(',');
+  const renonceDeel = ALLE_SPELERS.map((sp) => {
+    const kl = ALLE_KLEUREN.filter((c) => info.renonces[sp][c]).join('');
+    return kl ? `${sp}:${kl}` : '';
+  })
+    .filter(Boolean)
+    .join(',');
+  const biedDeel = (context.biedverloop ?? [])
+    .map(
+      (b) =>
+        `${b.speler ?? ''}:${b.type}${b.niveau !== undefined ? `${b.niveau}${b.kleur ?? ''}` : ''}`
+    )
+    .join(',');
+
+  return [
+    info.aanZet,
+    troefDenom,
+    scoreVorm,
+    taal,
+    contractDoel,
+    context.contract ?? '',
+    context.leiderPositie ?? '',
+    context.dummyPositie ?? '',
+    aantalWerelden,
+    seed ?? 'auto',
+    bekendeDeel,
+    slagDeel,
+    gespeeldDeel,
+    legaleDeel,
+    renonceDeel,
+    biedDeel,
+  ].join('#');
+}
+
 /**
  * Evalueert alle legale kandidaatkaarten met Perfect Information Monte Carlo (PIMC):
  * 1. Groepeert eerst equivalente kaarten (`groepeerEquivalenteKaarten`).
@@ -1153,20 +1252,42 @@ export function evalueerMetPimc(
     typeof process !== 'undefined' &&
     Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
   const maxTijdMs = opties?.maxTijdMs ?? (isTestEnv ? Infinity : 150);
+  const gewenstAantalWerelden = opties?.aantalWerelden ?? 24;
 
   const legaleKaarten = context.legaleKaarten ?? [];
   if (legaleKaarten.length === 0) {
     throw new Error('Geen legale kaarten beschikbaar voor PIMC-evaluatie (WBF Law 44).');
   }
 
-  const groepen = groepeerEquivalenteKaarten(legaleKaarten, context);
   const info = extraheerPubliekeSpeelInformatie(context);
   const troefDenom: Denominatie = context.troef ?? 'sans_atout';
   const isAanZetNs = info.aanZet === 'north' || info.aanZet === 'south';
   const { contractDoel } = extraheerContractDoelSlagen(context);
 
+  const cacheSleutel = bouwPimcCacheSleutel(
+    context,
+    info,
+    troefDenom,
+    scoreVorm,
+    taal,
+    contractDoel,
+    gewenstAantalWerelden,
+    opties?.seed
+  );
+  const gecacht = pimcEvaluatieCache.get(cacheSleutel);
+  if (gecacht) {
+    pimcCacheHits += 1;
+    // LRU-verversing: plaats sleutel achteraan
+    pimcEvaluatieCache.delete(cacheSleutel);
+    pimcEvaluatieCache.set(cacheSleutel, gecacht);
+    return kloonPimcResultaat(gecacht);
+  }
+  pimcCacheMisses += 1;
+
+  const groepen = groepeerEquivalenteKaarten(legaleKaarten, context);
+
   const werelden = genereerConsistenteWerelden(context, {
-    aantalWerelden: opties?.aantalWerelden ?? 24,
+    aantalWerelden: gewenstAantalWerelden,
     maxTijdMs: Number.isFinite(maxTijdMs) ? Math.max(20, maxTijdMs * 0.4) : Infinity,
     seed: opties?.seed,
   });
@@ -1249,16 +1370,21 @@ export function evalueerMetPimc(
 
     if (exactEvals && exactEvals.length > 0) {
       verwerkEvaluaties(exactEvals, effRemTricks, gewicht);
+    } else if (info.remTricks >= 8 && geëvalueerdeWerelden === 0 && w >= 2) {
+      // Sessie 338: Stop verspilling van tientallen 6k-pogingen op complexe 7-kaarts
+      // gecomprimeerde middenspelwerelden zodra 3 werelden op rij niet oplossen;
+      // schakel direct door naar het strak begrensde vervolgbudget.
+      break;
     }
   }
 
-  // Sessie 336/337: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
+  // Sessie 336–338: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
   // 0 werelden wist op te lossen (bijv. complexe middenspelstanden op 7–9 kaarten).
   if (geëvalueerdeWerelden === 0 && werelden.length > 0) {
     const maxVervolgWerelden = Math.min(werelden.length, 4);
-    const totaalVervolgNodePlafond = 160_000;
+    const totaalVervolgNodePlafond = 120_000;
     const vervolgTijdPlafondMs = Number.isFinite(maxTijdMs)
-      ? Math.max(maxTijdMs, 90)
+      ? Math.max(maxTijdMs, 65)
       : Infinity;
     let verbruikteVervolgNodes = 0;
     let deal7Mislukt = false;
@@ -1291,7 +1417,7 @@ export function evalueerMetPimc(
                 info.aanZet
               );
         const restBudget7 = Math.min(
-          40_000,
+          30_000,
           totaalVervolgNodePlafond - verbruikteVervolgNodes
         );
         if (restBudget7 >= 10_000) {
@@ -1319,7 +1445,7 @@ export function evalueerMetPimc(
           info.aanZet
         );
         const restBudget6 = Math.min(
-          25_000,
+          20_000,
           totaalVervolgNodePlafond - verbruikteVervolgNodes
         );
         if (restBudget6 >= 8_000) {
@@ -1393,7 +1519,7 @@ export function evalueerMetPimc(
     fr: `PIMC Monte Carlo (${nWerelden} mondes, ${scoreVorm.toUpperCase()}) : ${beste.cardString} donne ${slagenStr} levées attendues (${kansPct}% de réussite) avec Places Vacantes & Choix Restreint.`,
   };
 
-  return {
+  const resultaat: PimcEvaluatieResultaat = {
     aanbevolenKaart: beste.kaart,
     kandidaten,
     aantalWerelden: nWerelden,
@@ -1402,6 +1528,16 @@ export function evalueerMetPimc(
     uitleg,
     uitlegTekst: uitleg[taal] ?? uitleg.nl,
   };
+
+  if (pimcEvaluatieCache.size >= PIMC_CACHE_MAX_ENTRIES) {
+    const oudsteSleutel = pimcEvaluatieCache.keys().next().value;
+    if (oudsteSleutel !== undefined) {
+      pimcEvaluatieCache.delete(oudsteSleutel);
+    }
+  }
+  pimcEvaluatieCache.set(cacheSleutel, kloonPimcResultaat(resultaat));
+
+  return resultaat;
 }
 
 /**

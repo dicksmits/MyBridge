@@ -143,10 +143,50 @@ function isKaartBeter(
   return false;
 }
 
+const TT_BITS = 18;
+const TT_SLOTS = 1 << TT_BITS; // 262_144 slots
+const TT_MASK = TT_SLOTS - 1;
+
+let sharedTtKeys: Int32Array | null = null;
+let sharedTtGen: Int32Array | null = null;
+let sharedTtVal: Int16Array | null = null;
+let sharedTtCurGen = 1;
+let sharedMoveBuf: Int32Array | null = null;
+
+function obtainSolverBuffers(): {
+  ttKeys: Int32Array;
+  ttGen: Int32Array;
+  ttVal: Int16Array;
+  gen: number;
+  moveBuf: Int32Array;
+} {
+  if (sharedTtKeys === null) {
+    sharedTtKeys = new Int32Array(TT_SLOTS * 8);
+    sharedTtGen = new Int32Array(TT_SLOTS);
+    sharedTtVal = new Int16Array(TT_SLOTS);
+    sharedMoveBuf = new Int32Array(60 * 16);
+  }
+  sharedTtCurGen += 1;
+  if (sharedTtCurGen >= 0x7fff_ff00) {
+    sharedTtGen!.fill(0);
+    sharedTtCurGen = 1;
+  }
+  return {
+    ttKeys: sharedTtKeys,
+    ttGen: sharedTtGen!,
+    ttVal: sharedTtVal!,
+    gen: sharedTtCurGen,
+    moveBuf: sharedMoveBuf!,
+  };
+}
+
 interface SolverState {
   masks: Int32Array;
   trumpIdx: number;
-  tt: Map<bigint, number>;
+  ttKeys: Int32Array;
+  ttGen: Int32Array;
+  ttVal: Int16Array;
+  gen: number;
   // Pre-gealloceerde zetbuffers per zoekdiepte (max 56 plies * 16 zetten) -> nul GC-allocatie
   moveBuf: Int32Array;
   nodes: number;
@@ -154,12 +194,21 @@ interface SolverState {
   aborted: boolean;
 }
 
-function makeTtKey(masks: Int32Array, leader: number): bigint {
-  let key = BigInt(leader);
-  for (let i = 0; i < 16; i++) {
-    key = (key << 13n) | BigInt(masks[i]);
-  }
-  return key;
+function hashTtSlot(
+  w0: number,
+  w1: number,
+  w2: number,
+  w3: number,
+  w4: number,
+  w5: number,
+  w6: number,
+  w7: number
+): number {
+  let h = Math.imul(w0 ^ 0x9e3779b9, 0x85ebca6b);
+  h = Math.imul(h ^ w1, 0xc2b2ae35);
+  h = Math.imul(h ^ w2 ^ w3, 0x27d4eb2f);
+  h = Math.imul(h ^ w4 ^ w5 ^ w6 ^ w7, 0x165667b1);
+  return (h ^ (h >>> 16)) & TT_MASK;
 }
 
 /**
@@ -477,7 +526,15 @@ function solveNode(
 
   let origAlpha = alpha;
   let origBeta = beta;
-  let ttKey = 0n;
+  let ttW0 = 0;
+  let ttW1 = 0;
+  let ttW2 = 0;
+  let ttW3 = 0;
+  let ttW4 = 0;
+  let ttW5 = 0;
+  let ttW6 = 0;
+  let ttW7 = 0;
+  let ttBaseSlot = 0;
   const isNs = (curPlayer & 1) === 0;
 
   if (trickLen === 0) {
@@ -491,15 +548,43 @@ function solveNode(
       if (!isNs && remTricks - qt <= alpha) return remTricks - qt;
     }
 
-    ttKey = makeTtKey(st.masks, curPlayer);
-    const cached = st.tt.get(ttKey);
-    if (cached !== undefined) {
-      const flag = cached >> 8;
-      const val = cached & 0xff;
-      if (flag === 0) return val;
-      if (flag === 1 && val > alpha) alpha = val;
-      else if (flag === 2 && val < beta) beta = val;
-      if (alpha >= beta) return val;
+    const m = st.masks;
+    ttW0 = m[0] | (m[1] << 13) | (curPlayer << 26);
+    ttW1 = m[2] | (m[3] << 13);
+    ttW2 = m[4] | (m[5] << 13);
+    ttW3 = m[6] | (m[7] << 13);
+    ttW4 = m[8] | (m[9] << 13);
+    ttW5 = m[10] | (m[11] << 13);
+    ttW6 = m[12] | (m[13] << 13);
+    ttW7 = m[14] | (m[15] << 13);
+    ttBaseSlot = hashTtSlot(ttW0, ttW1, ttW2, ttW3, ttW4, ttW5, ttW6, ttW7);
+
+    const ttKeys = st.ttKeys;
+    const ttGen = st.ttGen;
+    const curGen = st.gen;
+    for (let probe = 0; probe < 2; probe++) {
+      const slot = (ttBaseSlot + probe) & TT_MASK;
+      if (ttGen[slot] !== curGen) break;
+      const kIdx = slot << 3;
+      if (
+        ttKeys[kIdx] === ttW0 &&
+        ttKeys[kIdx + 1] === ttW1 &&
+        ttKeys[kIdx + 2] === ttW2 &&
+        ttKeys[kIdx + 3] === ttW3 &&
+        ttKeys[kIdx + 4] === ttW4 &&
+        ttKeys[kIdx + 5] === ttW5 &&
+        ttKeys[kIdx + 6] === ttW6 &&
+        ttKeys[kIdx + 7] === ttW7
+      ) {
+        const cached = st.ttVal[slot];
+        const flag = cached >> 8;
+        const val = cached & 0xff;
+        if (flag === 0) return val;
+        if (flag === 1 && val > alpha) alpha = val;
+        else if (flag === 2 && val < beta) beta = val;
+        if (alpha >= beta) return val;
+        break;
+      }
     }
     origAlpha = alpha;
     origBeta = beta;
@@ -756,9 +841,39 @@ function solveNode(
 
   if (trickLen === 0 && !st.aborted) {
     const flag = bestVal <= origAlpha ? 2 : bestVal >= origBeta ? 1 : 0;
-    if (st.tt.size < 250_000) {
-      st.tt.set(ttKey, (flag << 8) | bestVal);
+    const packed = (flag << 8) | bestVal;
+    const ttKeys = st.ttKeys;
+    const ttGen = st.ttGen;
+    const curGen = st.gen;
+    const s0 = ttBaseSlot;
+    const s1 = (ttBaseSlot + 1) & TT_MASK;
+    let targetSlot = s0;
+    if (ttGen[s0] === curGen) {
+      const k0 = s0 << 3;
+      const same0 =
+        ttKeys[k0] === ttW0 &&
+        ttKeys[k0 + 1] === ttW1 &&
+        ttKeys[k0 + 2] === ttW2 &&
+        ttKeys[k0 + 3] === ttW3 &&
+        ttKeys[k0 + 4] === ttW4 &&
+        ttKeys[k0 + 5] === ttW5 &&
+        ttKeys[k0 + 6] === ttW6 &&
+        ttKeys[k0 + 7] === ttW7;
+      if (!same0) {
+        targetSlot = s1;
+      }
     }
+    const kIdx = targetSlot << 3;
+    ttGen[targetSlot] = curGen;
+    st.ttVal[targetSlot] = packed;
+    ttKeys[kIdx] = ttW0;
+    ttKeys[kIdx + 1] = ttW1;
+    ttKeys[kIdx + 2] = ttW2;
+    ttKeys[kIdx + 3] = ttW3;
+    ttKeys[kIdx + 4] = ttW4;
+    ttKeys[kIdx + 5] = ttW5;
+    ttKeys[kIdx + 6] = ttW6;
+    ttKeys[kIdx + 7] = ttW7;
   }
 
   return bestVal;
@@ -1027,11 +1142,15 @@ export function berekenExactePartieleDds(
   const trickInfo = parseHuidigeSlag(geordendeSlag, trumpIdx);
   const curPlayer = SPELER_NAAR_IDX[effAanZet];
 
+  const bufs = obtainSolverBuffers();
   const st: SolverState = {
     masks,
     trumpIdx,
-    tt: new Map<bigint, number>(),
-    moveBuf: new Int32Array(60 * 16),
+    ttKeys: bufs.ttKeys,
+    ttGen: bufs.ttGen,
+    ttVal: bufs.ttVal,
+    gen: bufs.gen,
+    moveBuf: bufs.moveBuf,
     nodes: 0,
     maxNodes,
     aborted: false,
@@ -1089,11 +1208,15 @@ export function evalueerKaartenMetExacteDds(
   const heeftFollow =
     followSuit >= 0 && masks[curPlayer * 4 + followSuit] !== 0;
 
+  const bufs = obtainSolverBuffers();
   const st: SolverState = {
     masks,
     trumpIdx,
-    tt: new Map<bigint, number>(),
-    moveBuf: new Int32Array(60 * 16),
+    ttKeys: bufs.ttKeys,
+    ttGen: bufs.ttGen,
+    ttVal: bufs.ttVal,
+    gen: bufs.gen,
+    moveBuf: bufs.moveBuf,
     nodes: 0,
     maxNodes,
     aborted: false,
