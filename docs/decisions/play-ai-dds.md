@@ -559,6 +559,18 @@ Status: actief
 Bron: sessie 333
 Besluit: Dunne-troeffit-rem zowel in `planVanAanpak.ts` als in `playPipeline.ts` (incl. `winnendeTopKaarten`) verankeren —
 Reden: voorkomt dat `DEC_CASH_WINNING_HONORS` alsnog een kale `♠A` casht.
+
+### PLAY-S334-1
+Status: actief
+Bron: sessie 334
+Besluit: Bijna-vrije kleurherkenning koppelen aan `handHeeftBuitenEntree` —
+Reden: voorkomt dat een onbereikbare bijna-vrije kleur zonder buiten-entree (zoals `♦976` op Bord #21) een bereikbare bijna-vrije kleur (`♣BT6` met `♠A`-entree) wegdrukt.
+
+### PLAY-S334-2
+Status: actief
+Bron: sessie 334
+Besluit: Stopperbescherming beperken tot `tekort > 0` en `tegenpartijInK >= 2` —
+Reden: wanneer het contract al binnen is (`tekort = 0`), mag de leider wél vrij cashen.
 <!-- END GENERATED DECISIONS -->
 
 ---

@@ -2825,6 +2825,46 @@ function evalueerUitkomstOfVoorspelen(
         }
       }
 
+      const eigenSeatSetSA = new Set<Speler>(
+        [eigenPositie, overkantPositie].filter((s): s is Speler => Boolean(s))
+      );
+      const aangevallenKleurenSA = new Set<Kleur>();
+      for (const slag of context.gespeeldeSlagen ?? []) {
+        const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
+        if (uitkomer && eigenSeatSetSA.size > 0 && !eigenSeatSetSA.has(uitkomer)) {
+          aangevallenKleurenSA.add(slag.voorgespeeldeKleur);
+        }
+      }
+
+      const isBijnaVrijeEigenKleur = (kl: Kleur): boolean => {
+        const eigenKl = perKleur[kl];
+        if (eigenKl.length < 2) return false;
+        const overkantKl = overkantPerKleur[kl];
+        const gecombineerdKl = [...eigenKl, ...overkantKl];
+        const inHanden = new Set<Rang>(gecombineerdKl.map((c) => c.rang));
+        const gespeeldKl = new Set<Rang>();
+        for (const c of gespeeldeKaartenSA) {
+          if (c.kleur === kl && !inHanden.has(c.rang)) {
+            gespeeldKl.add(c.rang);
+          }
+        }
+        if (gespeeldKl.size === 0) return false;
+        const tegenpartijKl = Math.max(0, 13 - gecombineerdKl.length - gespeeldKl.size);
+        if (tegenpartijKl <= 0) return false;
+        const hoogsteEigen = eigenKl[0];
+        const onbespeelde = Object.values(Rang)
+          .sort((a, b) => rangWaarde(b) - rangWaarde(a))
+          .filter((r) => !gespeeldKl.has(r));
+        let idx = 0;
+        while (idx < onbespeelde.length && inHanden.has(onbespeelde[idx])) idx += 1;
+        let ontbrekendeTop = 0;
+        while (idx < onbespeelde.length && !inHanden.has(onbespeelde[idx])) {
+          ontbrekendeTop += 1;
+          idx += 1;
+        }
+        return ontbrekendeTop === 1 && onbespeelde[idx] === hoogsteEigen.rang;
+      };
+
       const saPlan = analyseerSASpeelplan({
         leiderHand: [...leiderHand],
         dummyHand: [...dummyHand],
@@ -2839,11 +2879,35 @@ function evalueerUitkomstOfVoorspelen(
 
       if (saPlan.werkkleur && saPlan.tekort > 0) {
         let wk: Kleur | undefined = saPlan.werkkleur;
-        if (afgewezenSnitKleuren.has(wk)) {
-          // Kies de beste alternatieve werkkleur waarvan de snit niet door handCounting is afgewezen
+
+        const isLaatsteStopperInAangevallen = (kl: Kleur): boolean => {
+          if (!aangevallenKleurenSA.has(kl)) return false;
+          const eigenKl = perKleur[kl];
+          const overkantKl = overkantPerKleur[kl];
+          if (eigenKl.length !== 1) return false;
+          if (!isHoogsteResterendeKaartInKleur(eigenKl[0], context)) return false;
+          const gespeeldKl = gespeeldeKaartenSA.filter((c) => c.kleur === kl).length;
+          const tegenpartijKl = Math.max(0, 13 - eigenKl.length - overkantKl.length - gespeeldKl);
+          if (tegenpartijKl < 2) return false;
+          const overkantHeeftStopper = overkantKl.some((c) =>
+            isHoogsteResterendeKaartInKleur(c, context)
+          );
+          return !overkantHeeftStopper;
+        };
+
+        if (afgewezenSnitKleuren.has(wk) || isLaatsteStopperInAangevallen(wk)) {
+          // Kies de beste alternatieve werkkleur (bij voorkeur een bijna-vrije niet-aangevallen kleur)
           const alternatieven = ALLE_KLEUREN.filter(
-            (kl) => !afgewezenSnitKleuren.has(kl) && perKleur[kl].length > 0
+            (kl) =>
+              kl !== wk &&
+              !afgewezenSnitKleuren.has(kl) &&
+              !isLaatsteStopperInAangevallen(kl) &&
+              perKleur[kl].length > 0 &&
+              (!aangevallenKleurenSA.has(kl) || perKleur[kl].length >= 4)
           ).sort((a, b) => {
+            const bijnaA = isBijnaVrijeEigenKleur(a) ? 1 : 0;
+            const bijnaB = isBijnaVrijeEigenKleur(b) ? 1 : 0;
+            if (bijnaA !== bijnaB) return bijnaB - bijnaA;
             const lenA = perKleur[a].length + overkantPerKleur[a].length;
             const lenB = perKleur[b].length + overkantPerKleur[b].length;
             return lenB - lenA;
@@ -2854,7 +2918,46 @@ function evalueerUitkomstOfVoorspelen(
         if (wk) {
           const eigenInWk = perKleur[wk];
           const overkantInWk = overkantPerKleur[wk];
-          if (eigenInWk.length > 0) {
+
+          // Sessie 334: Als de werkkleur uitsluitend aan de overkant ligt (bijv. ♣B-10-6 in Noord
+          // terwijl dummy Zuid aan slag is in slag 7), steek dan via een veilige, niet-aangevallen
+          // buiten-entree (zoals ♥3 naar ♥A) over i.p.v. de laatste stopper of een losse kleur aan te tasten.
+          if (eigenInWk.length === 0 && overkantInWk.length >= 2) {
+            const veiligeEntreeKleuren = ALLE_KLEUREN.filter(
+              (kl) =>
+                kl !== wk &&
+                perKleur[kl].length > 0 &&
+                overkantPerKleur[kl].length > 0 &&
+                isHoogsteResterendeKaartInKleur(overkantPerKleur[kl][0], context) &&
+                !isHoogsteResterendeKaartInKleur(perKleur[kl][0], context)
+            ).sort((a, b) => {
+              const aangA = aangevallenKleurenSA.has(a) ? 1 : 0;
+              const aangB = aangevallenKleurenSA.has(b) ? 1 : 0;
+              return aangA - aangB;
+            });
+            const veiligeEntree = veiligeEntreeKleuren.find(
+              (kl) => !aangevallenKleurenSA.has(kl)
+            );
+            if (veiligeEntree) {
+              const gekozen = perKleur[veiligeEntree][perKleur[veiligeEntree].length - 1];
+              return {
+                kaart: gekozen,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_SA_PLAN',
+                signalMeaning: 'NONE',
+                trainerExplanation: `SA-Speelplan: steek via de veilige entree in ${formatSuitSymbol(veiligeEntree)} (${formatCardToTraceString(gekozen)}) over naar werkkleur ${formatSuitSymbol(wk)} aan de overkant.`,
+                developerSummary: `Declarer SA plan: cross via safe outside entry ${veiligeEntree} (${formatCardToTraceString(gekozen)}) to develop work suit ${wk} in opposite hand.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  gekozen,
+                  'DEC_SA_PLAN',
+                  'Oversteken naar werkkleur aan de overkant'
+                ),
+              };
+            }
+          }
+
+          if (eigenInWk.length > 0 && !isLaatsteStopperInAangevallen(wk)) {
             // Als de werkkleur nog ontwikkeld moet worden (A/H ontbreekt, óf A+H zijn over beide handen verdeeld met lengte-tekort),
             // geef voorrang aan de werkkleur boven het incasseren van losse Azen/stoppers.
             const gecombineerdWk = [...eigenInWk, ...overkantInWk];
@@ -2963,6 +3066,7 @@ function evalueerUitkomstOfVoorspelen(
     }
 
     // 4. Directe winstkaart (Aas of vrijgespeelde hoogste kaart in kleur) incasseren
+    const gespeeldeKaartenCash = verzamelGespeeldeKaarten(context);
     const saPlanVoorCash =
       !troef && overkantHand.length > 0
         ? analyseerSASpeelplan({
@@ -2971,7 +3075,7 @@ function evalueerUitkomstOfVoorspelen(
             contractNiveau: extraheerContractNiveau(context),
             uitkomstKleur: context.gespeeldeSlagen?.[0]?.voorgespeeldeKleur,
             gespeeldeSlagenAantal: context.gespeeldeSlagen?.length ?? 0,
-            gespeeldeKaarten: verzamelGespeeldeKaarten(context),
+            gespeeldeKaarten: gespeeldeKaartenCash,
             gespeeldeSlagen: context.gespeeldeSlagen,
             leiderPositie: context.leiderPositie,
             dummyPositie: context.dummyPositie,
@@ -2994,7 +3098,36 @@ function evalueerUitkomstOfVoorspelen(
         if (doorTegenstanderAangevallenKleuren.has(kl)) return false;
         const eigenInKl = eigenHand.filter((k) => k.kleur === kl);
         const overkantInKl = overkantHand.filter((k) => k.kleur === kl);
-        return eigenInKl.length > 0 && eigenInKl.length + overkantInKl.length >= 4;
+        if (eigenInKl.length === 0) return false;
+        if (eigenInKl.length + overkantInKl.length >= 4) return true;
+        // Sessie 334: ook een bijna-vrije 2-3 kaart met 1 ontbrekende hogere kaart na eerdere ronden telt mee
+        if (eigenInKl.length >= 2) {
+          const gecombineerdKl = [...eigenInKl, ...overkantInKl];
+          const inHanden = new Set<Rang>(gecombineerdKl.map((c) => c.rang));
+          const gespeeldKl = new Set<Rang>();
+          for (const c of gespeeldeKaartenCash) {
+            if (c.kleur === kl && !inHanden.has(c.rang)) {
+              gespeeldKl.add(c.rang);
+            }
+          }
+          const tegenpartijKl = Math.max(0, 13 - gecombineerdKl.length - gespeeldKl.size);
+          if (gespeeldKl.size > 0 && tegenpartijKl > 0) {
+            const onbespeelde = Object.values(Rang)
+              .sort((a, b) => rangWaarde(b) - rangWaarde(a))
+              .filter((r) => !gespeeldKl.has(r));
+            let idx = 0;
+            while (idx < onbespeelde.length && inHanden.has(onbespeelde[idx])) idx += 1;
+            let ontbrekendeTop = 0;
+            while (idx < onbespeelde.length && !inHanden.has(onbespeelde[idx])) {
+              ontbrekendeTop += 1;
+              idx += 1;
+            }
+            if (ontbrekendeTop === 1 && idx < onbespeelde.length && inHanden.has(onbespeelde[idx])) {
+              return true;
+            }
+          }
+        }
+        return false;
       });
     const eigenHeeftTroef = troef ? eigenHand.some((k) => k.kleur === troef) : false;
 
@@ -3024,19 +3157,32 @@ function evalueerUitkomstOfVoorspelen(
       ) {
         return false;
       }
-      // In SA met tekort: sla een laatste Aas-stopper in de door tegenstanders aangevallen kleur niet vroegtijdig op
-      // als er nog een te ontwikkelen kleur van 4+ kaarten ligt.
+      // In SA met tekort: sla een laatste stopper in de door tegenstanders aangevallen kleur niet vroegtijdig op
+      // als er nog een te ontwikkelen of bijna-vrije zij-kleur ligt en de verdediging 2+ kaarten over heeft.
       if (
         !troef &&
-        k.rang === Rang.Aas &&
         saPlanVoorCash &&
         saPlanVoorCash.tekort > 0 &&
         doorTegenstanderAangevallenKleuren.has(k.kleur) &&
-        heeftAndereTeOntwikkelenKleurInSA &&
-        !overkantHand.some((ok) => ok.kleur === k.kleur && ok.rang === Rang.Heer) &&
-        !eigenHand.some((ek) => ek.kleur === k.kleur && ek.rang === Rang.Heer)
+        heeftAndereTeOntwikkelenKleurInSA
       ) {
-        return false;
+        const eigenInK = eigenHand.filter((ek) => ek.kleur === k.kleur);
+        const overkantInK = overkantHand.filter((ok) => ok.kleur === k.kleur);
+        const gespeeldInK = gespeeldeKaartenCash.filter((c) => c.kleur === k.kleur).length;
+        const tegenpartijInK = Math.max(
+          0,
+          13 - eigenInK.length - overkantInK.length - gespeeldInK
+        );
+        const isLaatsteStopper =
+          (k.rang === Rang.Aas &&
+            !overkantInK.some((ok) => ok.rang === Rang.Heer) &&
+            !eigenInK.some((ek) => ek.rang === Rang.Heer)) ||
+          (eigenInK.length === 1 &&
+            tegenpartijInK >= 2 &&
+            !overkantInK.some((ok) => isHoogsteResterendeKaartInKleur(ok, context)));
+        if (isLaatsteStopper) {
+          return false;
+        }
       }
       return true;
     });

@@ -200,6 +200,41 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     [Kleur.Klaveren]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
   };
 
+  const verzamelGespeeldInKleurRangen = (
+    kleur: Kleur,
+    gecombineerd: readonly Kaart[]
+  ): Set<Rang> => {
+    const inHanden = new Set<Rang>(gecombineerd.map((k) => k.rang));
+    const gespeeldRangen = new Set<Rang>();
+    for (const k of alleGespeeld) {
+      if (k.kleur === kleur && !inHanden.has(k.rang)) {
+        gespeeldRangen.add(k.rang);
+      }
+    }
+    return gespeeldRangen;
+  };
+
+  const handHeeftBuitenEntree = (
+    doelHand: readonly Kaart[],
+    sluitUitKleur: Kleur
+  ): boolean => {
+    for (const andere of ALLE_KLEUREN) {
+      if (andere === sluitUitKleur) continue;
+      const doelInAndere = doelHand.filter((k) => k.kleur === andere);
+      if (doelInAndere.length === 0) continue;
+      const gecombineerdAndere = [
+        ...leiderHand.filter((k) => k.kleur === andere),
+        ...dummyHand.filter((k) => k.kleur === andere),
+      ];
+      const gespeeldAndere = verzamelGespeeldInKleurRangen(andere, gecombineerdAndere);
+      const hoogsteOnbespeeld = ALLE_RANGEN_AFLOPEND.find((r) => !gespeeldAndere.has(r));
+      if (hoogsteOnbespeeld && doelInAndere.some((k) => k.rang === hoogsteOnbespeeld)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   for (const kleur of ALLE_KLEUREN) {
     const leiderInKleur = leiderHand.filter((k) => k.kleur === kleur);
     const dummyInKleur = dummyHand.filter((k) => k.kleur === kleur);
@@ -230,7 +265,8 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     const heerGespeeld = alleGespeeld.some(
       (k) => k.kleur === kleur && k.rang === Rang.Heer
     );
-    const gespeeldInKleur = alleGespeeld.filter((k) => k.kleur === kleur).length;
+    const gespeeldInKleurRangen = verzamelGespeeldInKleurRangen(kleur, gecombineerd);
+    const gespeeldInKleur = gespeeldInKleurRangen.size;
     const tegenpartijOver = Math.max(0, 13 - lengte - gespeeldInKleur);
 
     let potentieel = vaste;
@@ -254,6 +290,52 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     if (lengte >= 5 && tegenpartijOver > 0 && (maxHandLengte >= 4 || lengte >= 7)) {
       potentieel += lengte - 4; // Echte lengte-ontwikkeling (geen vlakke 3-3 verdeling)
     }
+
+    // Sessie 334: Herken bijna-vrije kleuren nadat hogere honneurs zijn gevallen
+    // (bijv. ♣B-10-6 na ♣A en ♣H met alleen ♣V nog uit, of ♥V-B-10 na ♥A):
+    // wanneer er precies één hogere kaart bij de tegenpartij resteert boven onze topkaarten
+    // én de lange hand via een buiten-entree (vaste nevenslag) bereikbaar blijft, levert het
+    // uitslaan van die ene kaart directe extra slagen op.
+    if (maxHandLengte >= 2 && tegenpartijOver > 0 && gespeeldInKleur > 0) {
+      const gecombineerdRangen = new Set<Rang>(gecombineerd.map((k) => k.rang));
+      const onbespeeldeRangen = ALLE_RANGEN_AFLOPEND.filter(
+        (r) => !gespeeldInKleurRangen.has(r)
+      );
+      let idx = 0;
+      while (idx < onbespeeldeRangen.length && gecombineerdRangen.has(onbespeeldeRangen[idx])) {
+        idx += 1;
+      }
+      let ontbrekendeTop = 0;
+      while (idx < onbespeeldeRangen.length && !gecombineerdRangen.has(onbespeeldeRangen[idx])) {
+        ontbrekendeTop += 1;
+        idx += 1;
+      }
+      let directNaTop = 0;
+      while (idx < onbespeeldeRangen.length && gecombineerdRangen.has(onbespeeldeRangen[idx])) {
+        directNaTop += 1;
+        idx += 1;
+      }
+
+      if (ontbrekendeTop === 1 && directNaTop >= 1) {
+        const langeHandHeeftEntree =
+          leiderInKleur.length > dummyInKleur.length
+            ? handHeeftBuitenEntree(leiderHand, kleur)
+            : dummyInKleur.length > leiderInKleur.length
+              ? handHeeftBuitenEntree(dummyHand, kleur)
+              : handHeeftBuitenEntree(leiderHand, kleur) ||
+                handHeeftBuitenEntree(dummyHand, kleur);
+
+        if (langeHandHeeftEntree) {
+          const maxVrijNaVerliezer = Math.max(0, maxHandLengte - vaste - 1);
+          const bijnaVrijeExtra =
+            tegenpartijOver === 1
+              ? maxVrijNaVerliezer
+              : Math.min(maxVrijNaVerliezer, directNaTop);
+          potentieel = Math.max(potentieel, vaste + bijnaVrijeExtra);
+        }
+      }
+    }
+
     const begrensdPotentieel = Math.min(potentieel, maxHandLengte);
     kleurPotentieel[kleur].potentieel = begrensdPotentieel;
     kleurPotentieel[kleur].extra = Math.max(0, begrensdPotentieel - vaste);
