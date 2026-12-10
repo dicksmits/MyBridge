@@ -581,6 +581,28 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     source: 'NBB Rood 05 & Visuele Flitsen Flits 4 / Sessie 344',
     implementedSession: 344,
   },
+  {
+    id: 'DEC_CROSS_RUFF',
+    name: 'Leider: Cross-ruff (wederzijds introeven na zijwinnaars)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Incasseer bij een wederzijds introefplan eerst veilige zijkleurwinnaars en maak daarna troeven apart in beide handen zonder voortijdig troef te trekken (Visuele Flitsen Flits 3).',
+    source: 'Visuele Flitsen Flits 3 / Sessie 345',
+    implementedSession: 345,
+  },
+  {
+    id: 'DEC_DUMMY_REVERSAL',
+    name: 'Leider: Dummy reversal (omgekeerde dummy)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Troef in de lange troefhand in op een korte nevenkleur terwijl de hoge troeven van de dummy bewaard blijven om daarna de vijandelijke troeven te trekken (Visuele Flitsen Flits 5).',
+    source: 'Visuele Flitsen Flits 5 / Sessie 345',
+    implementedSession: 345,
+  },
 
   // =========================================================================
   // 4. SOLVER_HEURISTIC — Gedwongen zetten & DDS/Monte Carlo
@@ -987,6 +1009,20 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
         'Strip safe side suits first while preserving the exit card and entry to throw a defender in, forcing them to break a frozen tenace (such as A-Q or guarded K-x) or concede a ruff-and-sluff (NBB Red 05 & Visual Flashes Flash 4).',
       source: 'NBB Red 05 & Visual Flashes Flash 4 / Session 344',
     },
+    DEC_CROSS_RUFF: {
+      name: 'Declarer: Cross-Ruff (Cash Side Winners First)',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'When planning a mutual cross-ruff, cash safe side-suit winners first before scoring trumps separately in both hands without drawing trumps prematurely (Visual Flashes Flash 3).',
+      source: 'Visual Flashes Flash 3 / Session 345',
+    },
+    DEC_DUMMY_REVERSAL: {
+      name: 'Declarer: Dummy Reversal',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Ruff losers in the longer trump hand while preserving dummy’s high trumps to draw opponents’ remaining trumps afterward (Visual Flashes Flash 5).',
+      source: 'Visual Flashes Flash 5 / Session 345',
+    },
     SYS_FORCED_SINGLE_CARD: {
       name: 'System: Forced Single Card (WBF Law 44)',
       categoryLabel: 'Solver & Bridge Laws',
@@ -1352,6 +1388,20 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       description:
         'Éliminez d’abord les couleurs latérales sûres en conservant la carte de sortie et la rentrée afin de mettre un défenseur en main, l’obligeant à jouer dans une fourchette (A-D ou R-x) ou en coupe et défausse (NBB Rouge 05 & Flashs Visuels Flash 4).',
       source: 'NBB Rouge 05 & Flashs Visuels Flash 4 / Session 344',
+    },
+    DEC_CROSS_RUFF: {
+      name: 'Déclarant : Double coupe (encaisser les gagnantes latérales d’abord)',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Lors d’une double coupe, encaissez d’abord les levées maîtresses latérales sûres avant de faire vos atouts séparément dans les deux mains sans purger prématurément (Flashs Visuels Flash 3).',
+      source: 'Flashs Visuels Flash 3 / Session 345',
+    },
+    DEC_DUMMY_REVERSAL: {
+      name: 'Déclarant : Mort inversé (Dummy Reversal)',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Coupez dans la main longue à l’atout sur une couleur courte tout en préservant les gros atouts du mort pour purger ensuite les atouts adverses (Flashs Visuels Flash 5).',
+      source: 'Flashs Visuels Flash 5 / Session 345',
     },
     SYS_FORCED_SINGLE_CARD: {
       name: 'Système : Carte unique forcée (WBF Law 44)',

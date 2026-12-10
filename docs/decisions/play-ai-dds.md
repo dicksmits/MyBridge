@@ -715,6 +715,24 @@ Status: actief
 Bron: sessie 344
 Besluit: SA-ingooi vuurt uitsluitend met een strikte no-runout guard (`tegenpartijOver === 0` in overige kleuren, `=== 1` in exit-kleur) —
 Reden: voorkomt dat de ingegooide verdediger eerst vrije slagen opraapt.
+
+### PLAY-S345-1
+Status: actief
+Bron: sessie 345
+Besluit: `DEC_DUMMY_REVERSAL` en `DEC_CROSS_RUFF` draaien O(1) in Laag 2 zonder extra PIMC-triggers of wijziging aan `ddsStrategy.ts` —
+Reden: doorlooptijd daalde (`21.02→18.48 s` en `18.56→17.89 s`).
+
+### PLAY-S345-2
+Status: actief
+Bron: sessie 345
+Besluit: `telVrijeAfworpSlagenVoorHand` sluit geblokkeerde zijkleuren (`K-Q` vs `A-x-x-x-x-x` of sec `A` vs `K-x-x-x`) uit —
+Reden: voorkomt voortijdig troeftrekken vóór de introef.
+
+### PLAY-S345-3
+Status: actief
+Bron: sessie 345
+Besluit: Blok 4 stelt renonce-cashen uit na troeftrekken als overkant onvoldoende loze kaarten heeft naast een onvrijgespeelde 4+ zijkleur —
+Reden: voorkomt zelf-squeeze van dummy's ontwikkelkleur.
 <!-- END GENERATED DECISIONS -->
 
 ---
