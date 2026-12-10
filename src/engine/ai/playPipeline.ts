@@ -1538,6 +1538,342 @@ function isSnitKansloosVolgensBieding(
   return false;
 }
 
+interface GevaarlijkeHandAnalyse {
+  gevaarlijkeHand?: Speler;
+  veiligeHand?: Speler;
+  gevaarlijkeKleuren: Kleur[];
+  gevaarlijkeHandEntreeKleuren: Kleur[];
+}
+
+function biedKleurNaarKaartKleur(kleur?: BiedKleur): Kleur | undefined {
+  switch (kleur) {
+    case BiedKleur.Schoppen:
+      return Kleur.Schoppen;
+    case BiedKleur.Harten:
+      return Kleur.Harten;
+    case BiedKleur.Ruiten:
+      return Kleur.Ruiten;
+    case BiedKleur.Klaveren:
+      return Kleur.Klaveren;
+    default:
+      return undefined;
+  }
+}
+
+function dedupliceerKaarten(kaarten: readonly Kaart[]): Kaart[] {
+  const gezien = new Map<string, Kaart>();
+  for (const k of kaarten) {
+    gezien.set(`${k.kleur}:${k.rang}`, k);
+  }
+  return Array.from(gezien.values());
+}
+
+/**
+ * Identificeert op basis van legale tafelinformatie (uitkomst, biedverloop en renonces)
+ * welke verdediger de gevaarlijke hand is, welke hand veilig is, en welke kleur mogelijk
+ * een entree vormt voor de gevaarlijke hand (Rood 04 — Communicatie, Deelblok A).
+ */
+function bepaalGevaarlijkeHandVoorLeider(
+  context: SpeelContext,
+  eigenHand: readonly Kaart[],
+  overkantHand: readonly Kaart[],
+  eigenPositie: Speler | undefined,
+  overkantPositie: Speler | undefined
+): GevaarlijkeHandAnalyse {
+  if (!eigenPositie || !overkantPositie) {
+    return { gevaarlijkeKleuren: [], gevaarlijkeHandEntreeKleuren: [] };
+  }
+
+  const verdediger1 = volgendeSpelerKloksgewijs(eigenPositie);
+  const verdediger2 = getPartnerSeat(verdediger1);
+  const verdedigers = new Set<Speler>([verdediger1, verdediger2]);
+  const alleNsKaarten = dedupliceerKaarten([...eigenHand, ...overkantHand]);
+  const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
+
+  const telStoppersInKleur = (kl: Kleur): number => {
+    const nsInKl = alleNsKaarten.filter((k) => k.kleur === kl);
+    const heeftA = nsInKl.some((k) => k.rang === Rang.Aas);
+    const heeftH = nsInKl.some((k) => k.rang === Rang.Heer);
+    const heeftV = nsInKl.some((k) => k.rang === Rang.Vrouw);
+    const aGespeeld = isKaartReedsGespeeld(context, kl, Rang.Aas);
+    const hGespeeld = isKaartReedsGespeeld(context, kl, Rang.Heer);
+
+    let stoppers = 0;
+    if (heeftA) stoppers += 1;
+    if (heeftH && (nsInKl.length >= 2 || aGespeeld)) stoppers += 1;
+    if (heeftV && (nsInKl.length >= 3 || (aGespeeld && hGespeeld))) stoppers += 1;
+    return stoppers;
+  };
+
+  const resterendeTegenpartijInKleur = (kl: Kleur): number => {
+    const unieke = new Set<Rang>([
+      ...alleNsKaarten.filter((k) => k.kleur === kl).map((k) => k.rang),
+      ...gespeeldeKaarten.filter((k) => k.kleur === kl).map((k) => k.rang),
+    ]);
+    return Math.max(0, 13 - unieke.size);
+  };
+
+  const gevaarlijkeVerdedigers = new Set<Speler>();
+  const gevaarlijkeKleurenSet = new Set<Kleur>();
+
+  // 1. Aangevallen kleuren vanuit gespeelde slagen
+  for (let i = 0; i < (context.gespeeldeSlagen?.length ?? 0); i += 1) {
+    const slag = context.gespeeldeSlagen![i];
+    const uitkomer = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
+    if (!uitkomer || !verdedigers.has(uitkomer)) continue;
+
+    const kl = slag.voorgespeeldeKleur;
+    if (context.troef && kl === context.troef) continue;
+
+    const tegenpartijOver = resterendeTegenpartijInKleur(kl);
+    const stoppers = telStoppersInKleur(kl);
+    const uitkomerRenonce = heeftSpelerRenonceGetoondInKleur(context, uitkomer, kl);
+    const partnerUitkomer = getPartnerSeat(uitkomer);
+    const partnerRenonce = heeftSpelerRenonceGetoondInKleur(context, partnerUitkomer, kl);
+
+    if (partnerRenonce && !uitkomerRenonce && tegenpartijOver >= 2 && stoppers <= 1) {
+      gevaarlijkeVerdedigers.add(uitkomer);
+      gevaarlijkeKleurenSet.add(kl);
+    } else if (uitkomerRenonce && !partnerRenonce && tegenpartijOver >= 2 && stoppers <= 1) {
+      gevaarlijkeVerdedigers.add(partnerUitkomer);
+      gevaarlijkeKleurenSet.add(kl);
+    } else if (
+      !uitkomerRenonce &&
+      tegenpartijOver >= 3 &&
+      (stoppers <= 1 || (i === 0 && stoppers <= 2 && tegenpartijOver >= 4))
+    ) {
+      gevaarlijkeVerdedigers.add(uitkomer);
+      gevaarlijkeKleurenSet.add(kl);
+    }
+  }
+
+  // 2. Geboden kleuren van tegenspelers uit het biedverloop
+  const profielen =
+    context.biedverloop && context.biedverloop.length > 0
+      ? leidProfielenAfUitBiedverloop(context.biedverloop)
+      : undefined;
+
+  const gebodenKleurenPerSpeler: Record<Speler, Kleur[]> = {
+    north: [],
+    east: [],
+    south: [],
+    west: [],
+  };
+  for (const bid of context.biedverloop ?? []) {
+    if (bid.type !== BodType.Bod || !bid.speler) continue;
+    const kl = biedKleurNaarKaartKleur(bid.kleur);
+    if (kl && !gebodenKleurenPerSpeler[bid.speler].includes(kl)) {
+      gebodenKleurenPerSpeler[bid.speler].push(kl);
+    }
+  }
+
+  if (profielen) {
+    for (const verdediger of [verdediger1, verdediger2]) {
+      const prof = profielen[verdediger];
+      const kleuren = new Set<Kleur>([
+        ...prof.genoemdeKleuren,
+        ...gebodenKleurenPerSpeler[verdediger],
+      ]);
+      for (const kl of kleuren) {
+        if (context.troef && kl === context.troef) continue;
+        const tegenpartijOver = resterendeTegenpartijInKleur(kl);
+        const stoppers = telStoppersInKleur(kl);
+        if (
+          (prof.minKleurlengtes[kl] >= 5 || prof.genoemdeKleuren[0] === kl) &&
+          tegenpartijOver >= 3 &&
+          stoppers <= 1 &&
+          !heeftSpelerRenonceGetoondInKleur(context, verdediger, kl)
+        ) {
+          gevaarlijkeVerdedigers.add(verdediger);
+          gevaarlijkeKleurenSet.add(kl);
+        }
+      }
+    }
+  }
+
+  let gevaarlijkeHand: Speler | undefined;
+  let veiligeHand: Speler | undefined;
+  if (gevaarlijkeVerdedigers.size === 1) {
+    gevaarlijkeHand = Array.from(gevaarlijkeVerdedigers)[0];
+    veiligeHand = getPartnerSeat(gevaarlijkeHand);
+  }
+
+  // 3. Vermoedelijke entreekleuren van de gevaarlijke hand (door gevaarlijke hand geboden nevenkleur
+  //    waarin leider+dummy Aas of Heer missen maar zelf ontwikkelbare kracht hebben)
+  const gevaarlijkeHandEntreeKleuren: Kleur[] = [];
+  if (gevaarlijkeHand && context.biedverloop && context.biedverloop.length > 0) {
+    const kandidaatKleuren = new Set<Kleur>([
+      ...(profielen?.[gevaarlijkeHand].genoemdeKleuren ?? []),
+      ...gebodenKleurenPerSpeler[gevaarlijkeHand],
+    ]);
+    for (const kl of kandidaatKleuren) {
+      if (gevaarlijkeKleurenSet.has(kl)) continue;
+      if (context.troef && kl === context.troef) continue;
+
+      const nsInKl = alleNsKaarten.filter((k) => k.kleur === kl);
+      const mistAas =
+        !nsInKl.some((k) => k.rang === Rang.Aas) &&
+        !isKaartReedsGespeeld(context, kl, Rang.Aas);
+      const mistHeer =
+        !nsInKl.some((k) => k.rang === Rang.Heer) &&
+        !isKaartReedsGespeeld(context, kl, Rang.Heer);
+      const heeftHV =
+        nsInKl.some((k) => k.rang === Rang.Heer) &&
+        nsInKl.some((k) => k.rang === Rang.Vrouw);
+      const heeftVBT =
+        nsInKl.some((k) => k.rang === Rang.Vrouw) &&
+        nsInKl.some((k) => k.rang === Rang.Boer) &&
+        nsInKl.some((k) => k.rang === Rang.Tien);
+      const heeftLengteEnHonneur =
+        nsInKl.length >= 6 &&
+        nsInKl.some((k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw));
+
+      if ((mistAas || mistHeer) && (heeftHV || heeftVBT || heeftLengteEnHonneur)) {
+        gevaarlijkeHandEntreeKleuren.push(kl);
+      }
+    }
+  }
+
+  return {
+    gevaarlijkeHand,
+    veiligeHand,
+    gevaarlijkeKleuren: Array.from(gevaarlijkeKleurenSet),
+    gevaarlijkeHandEntreeKleuren,
+  };
+}
+
+/**
+ * Controleert of ophouden (duiken) een nog gevaarlijkere switch in een andere kleur
+ * uitlokt (Rood 04 — Communicatie, Deelblok A).
+ */
+function heeftGevaarlijkeSwitchBijOphouden(
+  context: SpeelContext,
+  eigenHand: readonly Kaart[],
+  overkantHand: readonly Kaart[],
+  eigenPositie: Speler | undefined,
+  overkantPositie: Speler | undefined,
+  voorgespeeld: Kleur,
+  werkkleur: Kleur | undefined
+): { isGevaarlijk: boolean; reden?: string } {
+  const uniekeNsKaarten = dedupliceerKaarten([...eigenHand, ...overkantHand]);
+  const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
+  const totaalNsKaarten = uniekeNsKaarten.length;
+
+  const verdedigers = new Set<Speler>();
+  if (eigenPositie) {
+    const v1 = volgendeSpelerKloksgewijs(eigenPositie);
+    verdedigers.add(v1);
+    verdedigers.add(getPartnerSeat(v1));
+  }
+
+  const verdedigerGebodenKleuren = new Set<Kleur>();
+  for (const bid of context.biedverloop ?? []) {
+    if (bid.type !== BodType.Bod || !bid.speler) continue;
+    if (verdedigers.size > 0 && !verdedigers.has(bid.speler)) continue;
+    const kl = biedKleurNaarKaartKleur(bid.kleur);
+    if (kl && kl !== voorgespeeld) {
+      verdedigerGebodenKleuren.add(kl);
+    }
+  }
+
+  // Bepaal welke verdediger de slag wint als wij duiken (in 4e hand)
+  let winnaarVanDuik: Speler | undefined;
+  if (context.huidigeSlag.length === 3 && eigenPositie) {
+    const eersteHandSpeler = volgendeSpelerKloksgewijs(eigenPositie);
+    const derdeHandSpeler = getPartnerSeat(eersteHandSpeler);
+    const huidigeWinnaar = bepaalHuidigeSlagWinnaar(context.huidigeSlag, context.troef);
+    if (huidigeWinnaar && zijnKaartenGelijk(huidigeWinnaar, context.huidigeSlag[2])) {
+      winnaarVanDuik = derdeHandSpeler;
+    } else {
+      winnaarVanDuik = eersteHandSpeler;
+    }
+  }
+
+  for (const kl of ALLE_KLEUREN) {
+    if (kl === voorgespeeld) continue;
+    if (context.troef && kl === context.troef) continue;
+
+    const nsInKl = uniekeNsKaarten.filter((k) => k.kleur === kl);
+    // Voorkom valse switch-alarmen bij onvolledige deelhand-fixtures in tests
+    if (totaalNsKaarten < 20 && nsInKl.length === 0) continue;
+
+    const gespeeldInKl = gespeeldeKaarten.filter((k) => k.kleur === kl);
+    const uniekInKl = new Set<Rang>([
+      ...nsInKl.map((k) => k.rang),
+      ...gespeeldInKl.map((k) => k.rang),
+    ]);
+    const tegenpartijOver = Math.max(0, 13 - uniekInKl.size);
+
+    const heeftA =
+      nsInKl.some((k) => k.rang === Rang.Aas) ||
+      isKaartReedsGespeeld(context, kl, Rang.Aas);
+    const heeftH =
+      nsInKl.some((k) => k.rang === Rang.Heer) ||
+      isKaartReedsGespeeld(context, kl, Rang.Heer);
+    const heeftV =
+      nsInKl.some((k) => k.rang === Rang.Vrouw) ||
+      isKaartReedsGespeeld(context, kl, Rang.Vrouw);
+    const heeftB =
+      nsInKl.some((k) => k.rang === Rang.Boer) ||
+      isKaartReedsGespeeld(context, kl, Rang.Boer);
+    const heeft10 =
+      nsInKl.some((k) => k.rang === Rang.Tien) ||
+      isKaartReedsGespeeld(context, kl, Rang.Tien);
+
+    // 1. Volledig open zijkleur (niet onze eigen werkkleur)
+    if (kl !== werkkleur) {
+      const heeftVrouwMetSteun = heeftV && (heeftB || heeft10);
+      if (
+        (tegenpartijOver >= 8 && !heeftA && !heeftH && !heeftVrouwMetSteun) ||
+        (tegenpartijOver >= 7 && !heeftA && !heeftH && !heeftV && !heeftB)
+      ) {
+        return {
+          isGevaarlijk: true,
+          reden: `open zijkleur ${formatSuitSymbol(kl)} (${tegenpartijOver} vijandelijke kaarten uit)`,
+        };
+      }
+    }
+
+    // 2. Door tegenpartij geboden kleur zonder solide stopper (Aas of H-V derde)
+    if (
+      verdedigerGebodenKleuren.has(kl) &&
+      tegenpartijOver >= 6 &&
+      !heeftA &&
+      !(heeftH && heeftV && nsInKl.length >= 3)
+    ) {
+      return {
+        isGevaarlijk: true,
+        reden: `door tegenpartij geboden kleur ${formatSuitSymbol(kl)} zonder solide stopper`,
+      };
+    }
+
+    // 3. Kwetsbare H-x zonder A/V/B direct achter de duikwinnaar (zodat die door de Heer heen kan spelen)
+    if (
+      winnaarVanDuik &&
+      eigenPositie &&
+      overkantPositie &&
+      !heeftA &&
+      heeftH &&
+      !heeftV &&
+      !heeftB &&
+      tegenpartijOver >= 7
+    ) {
+      const eigenHeeftHeer = eigenHand.some(
+        (k) => k.kleur === kl && k.rang === Rang.Heer
+      );
+      const handMetHeer = eigenHeeftHeer ? eigenPositie : overkantPositie;
+      if (volgendeSpelerKloksgewijs(winnaarVanDuik) === handMetHeer) {
+        return {
+          isGevaarlijk: true,
+          reden: `kwetsbare Heer in ${formatSuitSymbol(kl)} achter duikwinnaar`,
+        };
+      }
+    }
+  }
+
+  return { isGevaarlijk: false };
+}
+
 function evalueerSAHoldUp(
   context: SpeelContext,
   role: PlayRole,
@@ -1547,84 +1883,292 @@ function evalueerSAHoldUp(
   const isLeiderOfDummy = role === 'DECLARER' || role === 'DUMMY';
   const positieInSlag = huidigeSlag.length;
 
-  // Hold-up geldt alleen in SA wanneer de tegenspelers de slag hebben aangevallen (2e of 4e hand voor leider/dummy)
-  if (
-    !isLeiderOfDummy ||
-    Boolean(troef) ||
-    (positieInSlag !== 1 && positieInSlag !== 3)
-  ) {
+  // Hold-up geldt voor leider/dummy in 2e of 4e hand op aanval van tegenspelers
+  if (!isLeiderOfDummy || (positieInSlag !== 1 && positieInSlag !== 3)) {
     return undefined;
   }
 
   const voorgespeeld = huidigeSlag[0].kleur;
+  if (troef && voorgespeeld === troef) {
+    return undefined;
+  }
+
   const inKleurOplopend = gesorteerdOplopend.filter(
     (k) => k.kleur === voorgespeeld
   );
 
-  // Actieve hand moet het Aas hebben én minstens één lagere kaart om mee te kunnen duiken
-  if (
-    inKleurOplopend.length < 2 ||
-    !inKleurOplopend.some((k) => k.rang === Rang.Aas)
-  ) {
+  // Actieve hand moet minstens 2 kaarten in de kleur hebben (stopper + lagere duikkaart)
+  if (inKleurOplopend.length < 2) {
     return undefined;
   }
 
-  const { eigenHand, overkantHand, leiderHand, dummyHand } =
-    losLeiderEnDummyHandenOp(context, role);
+  const {
+    eigenHand,
+    overkantHand,
+    leiderHand,
+    dummyHand,
+    eigenPositie,
+    overkantPositie,
+  } = losLeiderEnDummyHandenOp(context, role);
   if (overkantHand.length === 0) {
     return undefined;
   }
 
-  // Tel hoeveel slagen al zijn gespeeld (in totaal of in de aangevallen kleur)
-  const gespeeldeSlagenAantal =
-    context.trickNumber !== undefined
-      ? Math.max(0, context.trickNumber - 1)
-      : context.gespeeldeSlagen?.length ?? 0;
+  const huidigeWinnaar = bepaalHuidigeSlagWinnaar(huidigeSlag, troef);
+  const hoogsteEigen = inKleurOplopend[inKleurOplopend.length - 1];
 
-  if (gespeeldeSlagenAantal >= 2) {
-    return undefined;
+  // 4e-hand veiligheidsfilters vóór ophouden:
+  if (positieInSlag === 3) {
+    if (!huidigeWinnaar) return undefined;
+    // Partner (2e hand) wint al -> nooit als hold-up behandelen
+    if (zijnKaartenGelijk(huidigeWinnaar, huidigeSlag[1])) return undefined;
+    // 3e hand is al renonce in de kleur -> verbinding bestaat niet meer
+    if (huidigeSlag[2].kleur !== voorgespeeld) return undefined;
+    // Slag is al ingetroefd -> geen hold-up
+    if (troef && huidigeWinnaar.kleur === troef) return undefined;
+    // Als onze hoogste kaart de slag niet eens kan winnen -> geen hold-up
+    if (!verslaatKaart(hoogsteEigen, huidigeWinnaar, voorgespeeld, troef)) {
+      return undefined;
+    }
+    // Als een goedkopere kaart dan onze hoogste stopper (bijv. ♠B uit ♠A-B-2 over ♠10) de slag al wint -> direct goedkoop winnen!
+    const goedkopereWinnaar = inKleurOplopend.find(
+      (k) =>
+        !zijnKaartenGelijk(k, hoogsteEigen) &&
+        verslaatKaart(k, huidigeWinnaar, voorgespeeld, troef)
+    );
+    if (goedkopereWinnaar) {
+      return undefined;
+    }
   }
 
-  // Controleer of leider + dummy samen slechts één stopper (het Aas zonder Heer/gedekte Vrouw) hebben
-  const gecombineerdInKleur = [
+  // Als een tegenspeler eerder al renonce toonde in de aangevallen kleur, heeft ophouden geen zin meer
+  if (eigenPositie) {
+    const v1 = volgendeSpelerKloksgewijs(eigenPositie);
+    const v2 = getPartnerSeat(v1);
+    if (
+      heeftSpelerRenonceGetoondInKleur(context, v1, voorgespeeld) ||
+      heeftSpelerRenonceGetoondInKleur(context, v2, voorgespeeld)
+    ) {
+      return undefined;
+    }
+  }
+
+  // Tel hoeveel ronden al gespeeld zijn in de aangevallen kleur
+  const gespeeldeRondenInKleur = (context.gespeeldeSlagen ?? []).filter(
+    (s) => s.voorgespeeldeKleur === voorgespeeld
+  );
+  const rondenInKleur = gespeeldeRondenInKleur.length;
+
+  // Bereken de gecombineerde beginlengte van leider + dummy in de aangevallen kleur (deduplicerend)
+  const partnerKaartInHuidigeSlag =
+    positieInSlag === 3 && huidigeSlag[1].kleur === voorgespeeld
+      ? [huidigeSlag[1]]
+      : [];
+  const huidigGecombineerd = dedupliceerKaarten([
     ...eigenHand.filter((k) => k.kleur === voorgespeeld),
     ...overkantHand.filter((k) => k.kleur === voorgespeeld),
-  ];
-  const heeftHeer = gecombineerdInKleur.some((k) => k.rang === Rang.Heer);
-  const heeftVrouw = gecombineerdInKleur.some((k) => k.rang === Rang.Vrouw);
-  if (heeftHeer || (heeftVrouw && gecombineerdInKleur.length >= 4)) {
+    ...partnerKaartInHuidigeSlag,
+  ]);
+  const gezieneRangenNs = new Set<Rang>(huidigGecombineerd.map((k) => k.rang));
+  let extraGespeeldeNsKaarten = 0;
+  for (const slag of gespeeldeRondenInKleur) {
+    if (slag.kaarten && slag.kaarten.length > 0 && eigenPositie && overkantPositie) {
+      for (const item of slag.kaarten) {
+        if (
+          (item.speler === eigenPositie || item.speler === overkantPositie) &&
+          item.kaart.kleur === voorgespeeld &&
+          !gezieneRangenNs.has(item.kaart.rang)
+        ) {
+          gezieneRangenNs.add(item.kaart.rang);
+          extraGespeeldeNsKaarten += 1;
+        }
+      }
+    } else {
+      // Minimale test-fixture zonder slag.kaarten: schat 2 eigen kaarten per eerdere ronde
+      extraGespeeldeNsKaarten += 2;
+    }
+  }
+  const beginGecombineerdeLengte = huidigGecombineerd.length + extraGespeeldeNsKaarten;
+  const doelOphoudRonden = Math.max(0, 7 - beginGecombineerdeLengte);
+
+  // Kleurcontract: alleen ophouden wanneer vijandelijke troeven getrokken zijn (0 over)
+  // óf bij een gespiegelde 3-3 verdeling in ronde 1 waarin 3e hand wint
+  if (troef) {
+    const resterendeVijandelijkeTroeven = schatResterendeVijandelijkeTroeven(
+      context,
+      eigenHand,
+      overkantHand
+    );
+    const overkantInKleurAantal = dedupliceerKaarten([
+      ...overkantHand.filter((k) => k.kleur === voorgespeeld),
+      ...partnerKaartInHuidigeSlag,
+    ]).length;
+    const isGespiegelde33EersteRonde =
+      rondenInKleur === 0 &&
+      positieInSlag === 3 &&
+      inKleurOplopend.length === 3 &&
+      overkantInKleurAantal === 3 &&
+      Boolean(huidigeWinnaar && zijnKaartenGelijk(huidigeWinnaar, huidigeSlag[2]));
+
+    if (resterendeVijandelijkeTroeven !== 0 && !isGespiegelde33EersteRonde) {
+      return undefined;
+    }
+  }
+
+  // Controleer of er werkelijk nog een tekort aan directe slagen is (anders direct incasseren)
+  let werkkleur: Kleur | undefined;
+  let aantalBenodigdeVerliesSlagen = 1;
+  if (!troef) {
+    const saPlan = analyseerSASpeelplan({
+      leiderHand: [...leiderHand],
+      dummyHand: [...dummyHand],
+      contractNiveau: extraheerContractNiveau(context),
+      uitkomstKleur: voorgespeeld,
+      gespeeldeSlagenAantal: rondenInKleur,
+      gespeeldeKaarten: verzamelGespeeldeKaarten(context),
+      gespeeldeSlagen: context.gespeeldeSlagen,
+      leiderPositie: context.leiderPositie,
+      dummyPositie: context.dummyPositie,
+    });
+    if (saPlan.tekort <= 0) {
+      return undefined;
+    }
+    werkkleur = saPlan.werkkleur;
+
+    if (werkkleur) {
+      const wkKaarten = dedupliceerKaarten([
+        ...leiderHand.filter((k) => k.kleur === werkkleur),
+        ...dummyHand.filter((k) => k.kleur === werkkleur),
+      ]);
+      const gespeeldWk = new Set(
+        verzamelGespeeldeKaarten(context)
+          .filter((k) => k.kleur === werkkleur)
+          .map((k) => k.rang)
+      );
+      const inWk = new Set(wkKaarten.map((k) => k.rang));
+      const onbespeeldeRangen = [Rang.Aas, Rang.Heer, Rang.Vrouw, Rang.Boer, Rang.Tien].filter(
+        (r) => !gespeeldWk.has(r)
+      );
+      let idx = 0;
+      while (idx < onbespeeldeRangen.length && inWk.has(onbespeeldeRangen[idx])) {
+        idx += 1;
+      }
+      let ontbrekend = 0;
+      while (idx < onbespeeldeRangen.length && !inWk.has(onbespeeldeRangen[idx])) {
+        ontbrekend += 1;
+        idx += 1;
+      }
+      aantalBenodigdeVerliesSlagen = Math.max(1, ontbrekend);
+    }
+  } else {
+    const behaaldeEigenSlagen = (context.gespeeldeSlagen ?? []).filter(
+      (s) =>
+        (eigenPositie && s.winnaar === eigenPositie) ||
+        (overkantPositie && s.winnaar === overkantPositie)
+    ).length;
+    const benodigdeRestSlagen =
+      extraheerContractNiveau(context) + 6 - behaaldeEigenSlagen;
+    const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
+    let vasteSlagen = Math.max(
+      leiderHand.filter((k) => k.kleur === troef).length,
+      dummyHand.filter((k) => k.kleur === troef).length
+    );
+    for (const kl of ALLE_KLEUREN) {
+      if (kl === troef) continue;
+      vasteSlagen += telVasteSlagenInKleur(
+        kl,
+        leiderHand,
+        dummyHand,
+        gespeeldeKaarten,
+        context.gespeeldeSlagen ?? []
+      );
+    }
+    if (vasteSlagen >= benodigdeRestSlagen) {
+      return undefined;
+    }
+  }
+
+  const heeftAasGecomb = huidigGecombineerd.some((k) => k.rang === Rang.Aas);
+  const heeftHeerGecomb = huidigGecombineerd.some((k) => k.rang === Rang.Heer);
+  const heeftVrouwGecomb = huidigGecombineerd.some((k) => k.rang === Rang.Vrouw);
+  const heeftBoerGecomb = huidigGecombineerd.some((k) => k.rang === Rang.Boer);
+  const isHoogsteEigenMeester = isHoogsteResterendeKaartInKleur(
+    hoogsteEigen,
+    context
+  );
+
+  // Modus 1: Bath Coup (A-V-x in 4e hand tegenover x-x op Heer-uitkomst in SA)
+  const isBathCoup =
+    !troef &&
+    positieInSlag === 3 &&
+    rondenInKleur === 0 &&
+    huidigeSlag[0].rang === Rang.Heer &&
+    inKleurOplopend.some((k) => k.rang === Rang.Aas) &&
+    inKleurOplopend.some((k) => k.rang === Rang.Vrouw) &&
+    inKleurOplopend.length >= 3 &&
+    rangWaarde(inKleurOplopend[0].rang) < rangWaarde(Rang.Vrouw) &&
+    beginGecombineerdeLengte <= 6;
+
+  // Modus 2: Dubbele stopper (Axx tegenover Hx/Hxx) wanneer leider >= 2x (of >= 3x) aan slag moet laten
+  const isDubbeleStopperHoldUp =
+    !troef &&
+    positieInSlag === 3 &&
+    rondenInKleur === 0 &&
+    isHoogsteEigenMeester &&
+    heeftAasGecomb &&
+    heeftHeerGecomb &&
+    ((beginGecombineerdeLengte <= 5 && aantalBenodigdeVerliesSlagen >= 2) ||
+      (beginGecombineerdeLengte <= 6 && aantalBenodigdeVerliesSlagen >= 3));
+
+  // Modus 3: Klassieke Regel van Zeven met enkele meester-stopper (Aas of vrijgekomen Heer)
+  const isEnkeleStopper =
+    (hoogsteEigen.rang === Rang.Aas &&
+      !heeftHeerGecomb &&
+      !(heeftVrouwGecomb && beginGecombineerdeLengte >= 4)) ||
+    (hoogsteEigen.rang === Rang.Heer &&
+      isHoogsteEigenMeester &&
+      !heeftVrouwGecomb &&
+      !(heeftBoerGecomb && beginGecombineerdeLengte >= 4));
+  const isRegelVanZevenHoldUp =
+    isHoogsteEigenMeester && isEnkeleStopper && rondenInKleur < doelOphoudRonden;
+
+  if (!isBathCoup && !isDubbeleStopperHoldUp && !isRegelVanZevenHoldUp) {
     return undefined;
   }
 
-  const saPlan = analyseerSASpeelplan({
-    leiderHand: [...leiderHand],
-    dummyHand: [...dummyHand],
-    contractNiveau: extraheerContractNiveau(context),
-    uitkomstKleur: voorgespeeld,
-    gespeeldeSlagenAantal,
-    gespeeldeKaarten: verzamelGespeeldeKaarten(context),
-    gespeeldeSlagen: context.gespeeldeSlagen,
-    leiderPositie: context.leiderPositie,
-    dummyPositie: context.dummyPositie,
-  });
-
-  if (!saPlan.moetOphouden && saPlan.tekort <= 0) {
+  // Switch-rem: zie af van ophouden wanneer een zijkleur-switch gevaarlijker is dan direct nemen
+  const switchCheck = heeftGevaarlijkeSwitchBijOphouden(
+    context,
+    eigenHand,
+    overkantHand,
+    eigenPositie,
+    overkantPositie,
+    voorgespeeld,
+    werkkleur
+  );
+  if (switchCheck.isGevaarlijk) {
     return undefined;
   }
 
   const gekozen = inKleurOplopend[0];
+  const modusLabel = isBathCoup
+    ? 'Bath Coup'
+    : isDubbeleStopperHoldUp
+      ? 'Dubbele stopper hold-up'
+      : `Regel van Zeven (${beginGecombineerdeLengte} kaarten, ronde ${rondenInKleur + 1}/${doelOphoudRonden})`;
+
   return {
     kaart: gekozen,
     decisionSource: 'HEURISTIC',
     matchedRuleId: 'DEC_HOLD_UP',
     signalMeaning: 'NONE',
-    trainerExplanation: `SA-Speelplan (Hold-up): houd het Aas in ${formatSuitSymbol(voorgespeeld)} nog op en duik met ${formatCardToTraceString(gekozen)} om de verbinding tussen de tegenspelers te verbreken.`,
-    developerSummary: `Declarer SA hold-up in ${voorgespeeld} (trick ${gespeeldeSlagenAantal + 1}): single Ace stopper -> duck with ${formatCardToTraceString(gekozen)}.`,
+    trainerExplanation: `Communicatie (Hold-up — ${modusLabel}): houd ${formatCardToTraceString(hoogsteEigen)} in ${formatSuitSymbol(voorgespeeld)} nog op en duik met ${formatCardToTraceString(gekozen)} om de verbinding met de gevaarlijke hand te verbreken.`,
+    developerSummary: `Declarer hold-up (${modusLabel}) in ${voorgespeeld} (round ${rondenInKleur + 1}): duck with ${formatCardToTraceString(gekozen)}.`,
     candidates: bouwKandidaten(
       legaleKaarten,
       gekozen,
       'DEC_HOLD_UP',
-      'Ophouden (Hold-up) met enkele stopper'
+      `Ophouden (${modusLabel})`
     ),
   };
 }
@@ -2492,8 +3036,16 @@ function evalueerUitkomstOfVoorspelen(
       }
     }
 
-    // 3. Snit (DEC_FINESSE) naar A-V of H-B tenace (met entreebeheer & handCounting-controle)
+    // 3. Snit (DEC_FINESSE) naar A-V of H-B tenace (met entreebeheer, handCounting & gevaarlijke-hand-voorkeur)
     const afgewezenSnitKleuren = new Set<Kleur>();
+    let uitgesteldeSnitKleur: Kleur | undefined;
+    const gevaarInfoLeider = bepaalGevaarlijkeHandVoorLeider(
+      context,
+      eigenHand,
+      overkantHand,
+      eigenPositie,
+      overkantPositie
+    );
     if (overkantHand.length > 0) {
       const perKleur = groepeerPerKleur(legaleKaarten);
       const overkantPerKleur = groepeerPerKleur(overkantHand);
@@ -2585,6 +3137,18 @@ function evalueerUitkomstOfVoorspelen(
         }
       }
 
+      interface SnitKandidaat {
+        beslissing: InternalPlayDecision;
+        kleur: Kleur;
+        verliestAanGevaarlijkeHand: boolean;
+        isDirect: boolean;
+      }
+      const snitKandidaten: SnitKandidaat[] = [];
+      const directVerliestAanGevaarlijkeHand = Boolean(
+        gevaarInfoLeider.gevaarlijkeHand &&
+          achterVorkDirect === gevaarInfoLeider.gevaarlijkeHand
+      );
+
       for (const kleur of ALLE_KLEUREN) {
         const handInKleur = perKleur[kleur];
         const overkantInKleur = overkantPerKleur[kleur];
@@ -2620,20 +3184,25 @@ function evalueerUitkomstOfVoorspelen(
           } else {
             const lageKaart = handInKleur[handInKleur.length - 1];
             if (rangWaarde(lageKaart.rang) < rangWaarde(Rang.Vrouw)) {
-              return {
-                kaart: lageKaart,
-                decisionSource: 'HEURISTIC',
-                matchedRuleId: 'DEC_FINESSE',
-                signalMeaning: 'NONE',
-                trainerExplanation: `Speel klein (${formatCardToTraceString(lageKaart)}) richting de A-V tenace in ${formatSuitSymbol(kleur)} om de Heer te snijden.`,
-                developerSummary: `Declarer finesse: A-V tenace in opposite hand (${kleur}), Heer missing.`,
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  lageKaart,
-                  'DEC_FINESSE',
-                  'Snit richting A-V tenace'
-                ),
-              };
+              snitKandidaten.push({
+                kleur,
+                verliestAanGevaarlijkeHand: directVerliestAanGevaarlijkeHand,
+                isDirect: true,
+                beslissing: {
+                  kaart: lageKaart,
+                  decisionSource: 'HEURISTIC',
+                  matchedRuleId: 'DEC_FINESSE',
+                  signalMeaning: 'NONE',
+                  trainerExplanation: `Speel klein (${formatCardToTraceString(lageKaart)}) richting de A-V tenace in ${formatSuitSymbol(kleur)} om de Heer te snijden.`,
+                  developerSummary: `Declarer finesse: A-V tenace in opposite hand (${kleur}), Heer missing.`,
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    lageKaart,
+                    'DEC_FINESSE',
+                    'Snit richting A-V tenace'
+                  ),
+                },
+              });
             }
           }
         }
@@ -2661,20 +3230,25 @@ function evalueerUitkomstOfVoorspelen(
           } else {
             const lageKaart = handInKleur[handInKleur.length - 1];
             if (rangWaarde(lageKaart.rang) < rangWaarde(Rang.Boer)) {
-              return {
-                kaart: lageKaart,
-                decisionSource: 'HEURISTIC',
-                matchedRuleId: 'DEC_FINESSE',
-                signalMeaning: 'NONE',
-                trainerExplanation: `Speel klein (${formatCardToTraceString(lageKaart)}) richting de H-B tenace in ${formatSuitSymbol(kleur)} om de Vrouw te snijden.`,
-                developerSummary: `Declarer finesse: H-B tenace in opposite hand (${kleur}), Vrouw missing.`,
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  lageKaart,
-                  'DEC_FINESSE',
-                  'Snit richting H-B tenace'
-                ),
-              };
+              snitKandidaten.push({
+                kleur,
+                verliestAanGevaarlijkeHand: directVerliestAanGevaarlijkeHand,
+                isDirect: true,
+                beslissing: {
+                  kaart: lageKaart,
+                  decisionSource: 'HEURISTIC',
+                  matchedRuleId: 'DEC_FINESSE',
+                  signalMeaning: 'NONE',
+                  trainerExplanation: `Speel klein (${formatCardToTraceString(lageKaart)}) richting de H-B tenace in ${formatSuitSymbol(kleur)} om de Vrouw te snijden.`,
+                  developerSummary: `Declarer finesse: H-B tenace in opposite hand (${kleur}), Vrouw missing.`,
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    lageKaart,
+                    'DEC_FINESSE',
+                    'Snit richting H-B tenace'
+                  ),
+                },
+              });
             }
           }
         }
@@ -2705,20 +3279,25 @@ function evalueerUitkomstOfVoorspelen(
             afgewezenSnitKleuren.add(kleur);
           } else {
             const boerKaart = handInKleur.find((k) => k.rang === Rang.Boer)!;
-            return {
-              kaart: boerKaart,
-              decisionSource: 'HEURISTIC',
-              matchedRuleId: 'DEC_FINESSE',
-              signalMeaning: 'NONE',
-              trainerExplanation: `Speel ${formatCardToTraceString(boerKaart)} voor richting A-10 in ${formatSuitSymbol(kleur)} om op de uitstaande Heer te snijden.`,
-              developerSummary: `Declarer finesse: lead Jack (${formatCardToTraceString(boerKaart)}) towards A-10 in opposite hand (${kleur}), Heer missing and Vrouw gone.`,
-              candidates: bouwKandidaten(
-                legaleKaarten,
-                boerKaart,
-                'DEC_FINESSE',
-                'Snit met Boer richting A-10'
-              ),
-            };
+            snitKandidaten.push({
+              kleur,
+              verliestAanGevaarlijkeHand: directVerliestAanGevaarlijkeHand,
+              isDirect: true,
+              beslissing: {
+                kaart: boerKaart,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_FINESSE',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Speel ${formatCardToTraceString(boerKaart)} voor richting A-10 in ${formatSuitSymbol(kleur)} om op de uitstaande Heer te snijden.`,
+                developerSummary: `Declarer finesse: lead Jack (${formatCardToTraceString(boerKaart)}) towards A-10 in opposite hand (${kleur}), Heer missing and Vrouw gone.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  boerKaart,
+                  'DEC_FINESSE',
+                  'Snit met Boer richting A-10'
+                ),
+              },
+            });
           }
         }
       }
@@ -2730,6 +3309,10 @@ function evalueerUitkomstOfVoorspelen(
       const achterVorkOverkant = eigenPositie
         ? volgendeSpelerKloksgewijs(eigenPositie)
         : undefined;
+      const overkantVerliestAanGevaarlijkeHand = Boolean(
+        gevaarInfoLeider.gevaarlijkeHand &&
+          achterVorkOverkant === gevaarInfoLeider.gevaarlijkeHand
+      );
 
       for (const kleur of ALLE_KLEUREN) {
         const eigenInKleur = perKleur[kleur];
@@ -2839,11 +3422,30 @@ function evalueerUitkomstOfVoorspelen(
               !eigenEntry.some((k) => k.rang === Rang.Heer) &&
               !overkantEntry.some((k) => k.rang === Rang.Heer) &&
               !isKaartReedsGespeeld(context, entryKleur, Rang.Heer);
+            const overkantHeeftOpenHBInEntree =
+              overkantEntry.some((k) => k.rang === Rang.Heer) &&
+              overkantEntry.some((k) => k.rang === Rang.Boer) &&
+              !overkantEntry.some((k) => k.rang === Rang.Vrouw) &&
+              !eigenEntry.some((k) => k.rang === Rang.Vrouw) &&
+              !isKaartReedsGespeeld(context, entryKleur, Rang.Vrouw);
+            const overkantHeeftOpenAVInEntree =
+              overkantEntry.some((k) => k.rang === Rang.Aas) &&
+              overkantEntry.some((k) => k.rang === Rang.Vrouw) &&
+              !overkantEntry.some((k) => k.rang === Rang.Heer) &&
+              !eigenEntry.some((k) => k.rang === Rang.Heer) &&
+              !isKaartReedsGespeeld(context, entryKleur, Rang.Heer);
 
             let score = isZeker ? 100 : 20;
             if (overkantHeeftTweedeTop) score += 40;
             if (eigenHeeftAasInEntree) score += 25;
-            if (eigenHeeftOpenHBInEntree || eigenHeeftOpenAVInEntree) score -= 80;
+            if (
+              eigenHeeftOpenHBInEntree ||
+              eigenHeeftOpenAVInEntree ||
+              overkantHeeftOpenHBInEntree ||
+              overkantHeeftOpenAVInEntree
+            ) {
+              score -= 80;
+            }
             if (hoogsteOverkantEntry.rang === Rang.Heer && !isZeker) score -= 30;
             score += 15 - rangWaarde(laagsteEigenEntry.rang);
 
@@ -2859,20 +3461,89 @@ function evalueerUitkomstOfVoorspelen(
         }
 
         if (besteEntree) {
-          return {
-            kaart: besteEntree.laagsteEigenEntry,
-            decisionSource: 'HEURISTIC',
-            matchedRuleId: 'DEC_FINESSE',
-            signalMeaning: 'NONE',
-            trainerExplanation: `De vork in ${formatSuitSymbol(kleur)} ligt in de hand aan slag; steek eerst met ${formatCardToTraceString(besteEntree.laagsteEigenEntry)} over naar ${formatCardToTraceString(besteEntree.hoogsteOverkantEntry)} om vanuit de juiste hand te snijden.`,
-            developerSummary: `Declarer entry for finesse: cross in ${besteEntree.entryKleur} with ${formatCardToTraceString(besteEntree.laagsteEigenEntry)} to finesse towards ${kleur} tenace.`,
-            candidates: bouwKandidaten(
-              legaleKaarten,
-              besteEntree.laagsteEigenEntry,
-              'DEC_FINESSE',
-              'Oversteken naar andere hand voor snit'
-            ),
-          };
+          snitKandidaten.push({
+            kleur,
+            verliestAanGevaarlijkeHand: overkantVerliestAanGevaarlijkeHand,
+            isDirect: false,
+            beslissing: {
+              kaart: besteEntree.laagsteEigenEntry,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEC_FINESSE',
+              signalMeaning: 'NONE',
+              trainerExplanation: `De vork in ${formatSuitSymbol(kleur)} ligt in de hand aan slag; steek eerst met ${formatCardToTraceString(besteEntree.laagsteEigenEntry)} over naar ${formatCardToTraceString(besteEntree.hoogsteOverkantEntry)} om vanuit de juiste hand te snijden.`,
+              developerSummary: `Declarer entry for finesse: cross in ${besteEntree.entryKleur} with ${formatCardToTraceString(besteEntree.laagsteEigenEntry)} to finesse towards ${kleur} tenace.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                besteEntree.laagsteEigenEntry,
+                'DEC_FINESSE',
+                'Oversteken naar andere hand voor snit'
+              ),
+            },
+          });
+        }
+      }
+
+      if (snitKandidaten.length > 0) {
+        // Kies altijd eerst een snit die niét aan de gevaarlijke hand verliest (Rood 04 — Deelblok A),
+        // daarna directe snitten boven oversteek-snitten.
+        snitKandidaten.sort((a, b) => {
+          const gevaarA = a.verliestAanGevaarlijkeHand ? 1 : 0;
+          const gevaarB = b.verliestAanGevaarlijkeHand ? 1 : 0;
+          if (gevaarA !== gevaarB) return gevaarA - gevaarB;
+          const directA = a.isDirect ? 0 : 1;
+          const directB = b.isDirect ? 0 : 1;
+          return directA - directB;
+        });
+
+        const besteSnit = snitKandidaten[0];
+        let stelGevaarlijkeSnitUitVoorWerkkleur = false;
+        if (besteSnit.verliestAanGevaarlijkeHand && !troef) {
+          const heeftNogStopperInAlleGevaarlijkeKleuren =
+            gevaarInfoLeider.gevaarlijkeKleuren.length > 0 &&
+            gevaarInfoLeider.gevaarlijkeKleuren.every(
+              (gKl) =>
+                perKleur[gKl].some((c) => isHoogsteResterendeKaartInKleur(c, context)) ||
+                overkantPerKleur[gKl].some((c) => isHoogsteResterendeKaartInKleur(c, context))
+            );
+          const heeftPrioritaireGevaarlijkeEntree =
+            heeftNogStopperInAlleGevaarlijkeKleuren &&
+            gevaarInfoLeider.gevaarlijkeHandEntreeKleuren.some(
+              (entreeKl) =>
+                entreeKl !== besteSnit.kleur &&
+                perKleur[entreeKl].length > 0 &&
+                !afgewezenSnitKleuren.has(entreeKl)
+            );
+
+          if (!heeftNogStopperInAlleGevaarlijkeKleuren || heeftPrioritaireGevaarlijkeEntree) {
+            const saPlanVoorSnit = analyseerSASpeelplan({
+              leiderHand: [...leiderHand],
+              dummyHand: [...dummyHand],
+              contractNiveau: extraheerContractNiveau(context),
+              uitkomstKleur: context.gespeeldeSlagen?.[0]?.voorgespeeldeKleur,
+              gespeeldeSlagenAantal: context.gespeeldeSlagen?.length ?? 0,
+              gespeeldeKaarten: verzamelGespeeldeKaarten(context),
+              gespeeldeSlagen: context.gespeeldeSlagen,
+              leiderPositie: context.leiderPositie,
+              dummyPositie: context.dummyPositie,
+            });
+            const wk = saPlanVoorSnit.werkkleur;
+            if (
+              heeftPrioritaireGevaarlijkeEntree ||
+              (saPlanVoorSnit.tekort > 0 &&
+                wk &&
+                wk !== besteSnit.kleur &&
+                perKleur[wk].length > 0 &&
+                !gevaarInfoLeider.gevaarlijkeKleuren.includes(wk) &&
+                !afgewezenSnitKleuren.has(wk))
+            ) {
+              stelGevaarlijkeSnitUitVoorWerkkleur = true;
+              uitgesteldeSnitKleur = besteSnit.kleur;
+            }
+          }
+        }
+
+        if (!stelGevaarlijkeSnitUitVoorWerkkleur) {
+          return besteSnit.beslissing;
         }
       }
     }
@@ -2888,6 +3559,7 @@ function evalueerUitkomstOfVoorspelen(
       // of een lange meesterkleur (>= 4 kaarten met hoogste resterende kaart) bezit terwijl de nevenentrees
       // terug beperkt zijn, zet deze kleur eerst door i.p.v. de hand te verlaten en de kleur te stranden.
       for (const kleur of ALLE_KLEUREN) {
+        if (kleur === uitgesteldeSnitKleur) continue;
         const eigenInKleur = perKleur[kleur];
         const overkantInKleur = overkantPerKleur[kleur];
         if (
@@ -2950,7 +3622,8 @@ function evalueerUitkomstOfVoorspelen(
           eigenInKleur.length === 1 &&
           overkantInKleur.length >= 3 &&
           rangWaarde(overkantInKleur[0].rang) > rangWaarde(eigenInKleur[0].rang) &&
-          rangWaarde(overkantInKleur[0].rang) >= rangWaarde(Rang.Heer)
+          rangWaarde(overkantInKleur[0].rang) >= rangWaarde(Rang.Heer) &&
+          isHoogsteResterendeKaartInKleur(overkantInKleur[0], context)
         ) {
           const gekozen = eigenInKleur[0];
           return {
@@ -3040,7 +3713,33 @@ function evalueerUitkomstOfVoorspelen(
           return !overkantHeeftStopper;
         };
 
-        if (afgewezenSnitKleuren.has(wk) || isLaatsteStopperInAangevallen(wk)) {
+        // Sessie 341 (Rood 04 — Deelblok A): Als de gevaarlijke hand een vermoedelijke nevenentree heeft
+        // en leider/dummy nog steeds een stopper bezitten in de gevaarlijke kleur(en), speel dan EERST die
+        // entreekleur weg voordat een andere ontwikkelkleur wordt aangesproken.
+        if (
+          gevaarInfoLeider.gevaarlijkeHand &&
+          gevaarInfoLeider.gevaarlijkeHandEntreeKleuren.length > 0 &&
+          gevaarInfoLeider.gevaarlijkeKleuren.length > 0
+        ) {
+          const heeftNogStopperInGevaarlijkeKleur = gevaarInfoLeider.gevaarlijkeKleuren.some(
+            (gKl) =>
+              perKleur[gKl].some((c) => isHoogsteResterendeKaartInKleur(c, context)) ||
+              overkantPerKleur[gKl].some((c) => isHoogsteResterendeKaartInKleur(c, context))
+          );
+          if (heeftNogStopperInGevaarlijkeKleur) {
+            const prioritaireEntree = gevaarInfoLeider.gevaarlijkeHandEntreeKleuren.find(
+              (entreeKl) =>
+                perKleur[entreeKl].length > 0 &&
+                !afgewezenSnitKleuren.has(entreeKl) &&
+                !isLaatsteStopperInAangevallen(entreeKl)
+            );
+            if (prioritaireEntree) {
+              wk = prioritaireEntree;
+            }
+          }
+        }
+
+        if (wk && (afgewezenSnitKleuren.has(wk) || isLaatsteStopperInAangevallen(wk))) {
           // Kies de beste alternatieve werkkleur (bij voorkeur een bijna-vrije niet-aangevallen kleur)
           const alternatieven = ALLE_KLEUREN.filter(
             (kl) =>

@@ -555,8 +555,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Houd het Aas in een aangevallen kleur op in SA (NBB Groen 9) om de verbinding tussen de tegenspelers te verbreken of de gevaarlijke hand buiten slag te houden.',
-    source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120',
+      'Houd het Aas of de vrijgekomen meesterstopper op in SA of uitgetroefde kleurcontracten (NBB Groen 9 & Rood 04, Regel van Zeven) om verbindingen met de gevaarlijke hand te verbreken, mits geen gevaarlijke switch dreigt.',
+    source: 'NBB Biedermeijer Groen 9 & Rood 04 / Sessie 120 & 341',
     implementedSession: 120,
   },
   {
@@ -959,8 +959,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Hold-Up to Cut Communication',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Hold up the Ace in an attacked suit in NT (NBB Green 9) to sever communication between defenders or keep the dangerous hand off lead.',
-      source: 'NBB Biedermeijer Green Lesson 9 / Session 120',
+        'Hold up the Ace or promoted master stopper in NT or trumps-drawn suit contracts (NBB Green 9 & Red 04, Rule of Seven) to sever communication with the dangerous hand, unless a dangerous switch threatens.',
+      source: 'NBB Biedermeijer Green 9 & Red 04 / Session 120 & 341',
     },
     DEC_SA_PLAN: {
       name: 'Declarer: 7-Step NT Play Plan (NBB Green 9)',
@@ -1318,8 +1318,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Laisser passer / couper les communications (Hold-up)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Retenez l’As dans la couleur attaquée à SA (NBB Vert 9) pour couper les communications entre défenseurs ou garder la main dangereuse hors de main.',
-      source: 'NBB Biedermeijer Vert Leçon 9 / Session 120',
+        'Retenez l’As ou l’arrêt maître à SA ou en contrat à l’atout sans atouts adverses (NBB Vert 9 & Rouge 04, Règle de Sept) pour couper les communications de la main dangereuse, sauf menace de contre-attaque dangereuse.',
+      source: 'NBB Biedermeijer Vert 9 & Rouge 04 / Session 120 & 341',
     },
     DEC_SA_PLAN: {
       name: 'Déclarant : Plan de Jeu à SA en 7 étapes (NBB Vert 9)',

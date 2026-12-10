@@ -649,6 +649,18 @@ Status: actief
 Bron: sessie 340
 Besluit: 3e-hand renonce- & hoge-introefcheck, `A-H-V`-guard in `DEC_DEVELOP_LONG_SUIT` en 2e-hand `A`-opstap —
 Reden: voorkomt directe slagverliezen en goedkope overtroeven zonder regressie.
+
+### PLAY-S341-1
+Status: actief
+Bron: sessie 341
+Besluit: Alle Deelblok-A-regels zijn O(1) deterministisch in Laag 2 (`playPipeline.ts` / `saSpeelplan.ts`) geplaatst zonder `ddsStrategy.ts` te wijzigen —
+Reden: behoudt PIMC/DDS-budget en doorlooptijden.
+
+### PLAY-S341-2
+Status: actief
+Bron: sessie 341
+Besluit: Uitstellen van een gevaarlijke SA-snit geldt alleen als geen stopper meer resteert of een geboden entree van de gevaarlijke hand prioriteit heeft —
+Reden: voorkomt regressies bij behouden stopper (o.a. Bord #21).
 <!-- END GENERATED DECISIONS -->
 
 ---

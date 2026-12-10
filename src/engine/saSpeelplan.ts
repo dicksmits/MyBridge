@@ -192,12 +192,19 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
   let vasteSlagen = 0;
   const kleurPotentieel: Record<
     Kleur,
-    { vaste: number; potentieel: number; extra: number; lengte: number; maxHandLengte: number }
+    {
+      vaste: number;
+      potentieel: number;
+      extra: number;
+      lengte: number;
+      maxHandLengte: number;
+      ontbrekendeTop: number;
+    }
   > = {
-    [Kleur.Schoppen]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
-    [Kleur.Harten]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
-    [Kleur.Ruiten]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
-    [Kleur.Klaveren]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0 },
+    [Kleur.Schoppen]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0, ontbrekendeTop: 0 },
+    [Kleur.Harten]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0, ontbrekendeTop: 0 },
+    [Kleur.Ruiten]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0, ontbrekendeTop: 0 },
+    [Kleur.Klaveren]: { vaste: 0, potentieel: 0, extra: 0, lengte: 0, maxHandLengte: 0, ontbrekendeTop: 0 },
   };
 
   const verzamelGespeeldInKleurRangen = (
@@ -269,6 +276,28 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     const gespeeldInKleur = gespeeldInKleurRangen.size;
     const tegenpartijOver = Math.max(0, 13 - lengte - gespeeldInKleur);
 
+    // Bereken hoeveel aaneengesloten hogere kaarten de tegenpartij nog boven onze volgende topkaart bezit
+    const gecombineerdRangenVoorTop = new Set<Rang>(gecombineerd.map((k) => k.rang));
+    const onbespeeldeRangenVoorTop = ALLE_RANGEN_AFLOPEND.filter(
+      (r) => !gespeeldInKleurRangen.has(r)
+    );
+    let topIdx = 0;
+    while (
+      topIdx < onbespeeldeRangenVoorTop.length &&
+      gecombineerdRangenVoorTop.has(onbespeeldeRangenVoorTop[topIdx])
+    ) {
+      topIdx += 1;
+    }
+    let ontbrekendeTopVoorKleur = 0;
+    while (
+      topIdx < onbespeeldeRangenVoorTop.length &&
+      !gecombineerdRangenVoorTop.has(onbespeeldeRangenVoorTop[topIdx])
+    ) {
+      ontbrekendeTopVoorKleur += 1;
+      topIdx += 1;
+    }
+    kleurPotentieel[kleur].ontbrekendeTop = ontbrekendeTopVoorKleur;
+
     let potentieel = vaste;
     if (heeftAas && heeftVrouw && !heeftHeer && !heerGespeeld) {
       potentieel += 1; // Snit op de Heer
@@ -297,10 +326,8 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     // én de lange hand via een buiten-entree (vaste nevenslag) bereikbaar blijft, levert het
     // uitslaan van die ene kaart directe extra slagen op.
     if (maxHandLengte >= 2 && tegenpartijOver > 0 && gespeeldInKleur > 0) {
-      const gecombineerdRangen = new Set<Rang>(gecombineerd.map((k) => k.rang));
-      const onbespeeldeRangen = ALLE_RANGEN_AFLOPEND.filter(
-        (r) => !gespeeldInKleurRangen.has(r)
-      );
+      const gecombineerdRangen = gecombineerdRangenVoorTop;
+      const onbespeeldeRangen = onbespeeldeRangenVoorTop;
       let idx = 0;
       while (idx < onbespeeldeRangen.length && gecombineerdRangen.has(onbespeeldeRangen[idx])) {
         idx += 1;
@@ -354,9 +381,13 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
   // Kies werkkleur: kleur met hoogste ontwikkelingswaarde (extra slagen boven vaste slagen + potentieel),
   // waarbij kleuren die door verdedigers zijn aangevallen zonder lange eigen lengte worden gemeden als er alternatieven zijn
   // of zolang ze zelf geen zekere vaste slagen opleveren bij gebrek aan ontwikkeling elders.
+  // Sessie 341 (Rood 04 — Communicatie): geef onder druk van een aangevallen kleur een duidelijke
+  // tempovoorkeur aan een 1-verliezer werkkleur (bijv. H-V-B-10 zonder A) boven een 2-verliezer kleur
+  // (bijv. V-B-10-9-8 zonder A en H) die de tegenpartij twee entrees/kansen geeft.
   const heeftEldersOntwikkeling = ALLE_KLEUREN.some(
     (k) => kleurPotentieel[k].extra > 0 || kleurPotentieel[k].potentieel >= 2
   );
+  const onderAanvalsDruk = doorVerdedigerAangevallen.size > 0;
   let werkkleur: Kleur = Kleur.Schoppen;
   let besteScore = -Infinity;
   for (const kleur of ALLE_KLEUREN) {
@@ -366,11 +397,24 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
       doorVerdedigerAangevallen.has(kleur) &&
       info.maxHandLengte <= 3 &&
       (info.vaste === 0 || heeftEldersOntwikkeling);
+    const effectieveExtra = tekort > 0 ? Math.min(info.extra, tekort) : info.extra;
+    const tempoBonus =
+      onderAanvalsDruk && !doorVerdedigerAangevallen.has(kleur) && info.extra > 0
+        ? info.ontbrekendeTop === 1
+          ? info.extra >= tekort && tekort > 0
+            ? 14
+            : 8
+          : info.ontbrekendeTop >= 2
+            ? -8
+            : 0
+        : 0;
     const score =
-      info.extra * 10 +
+      effectieveExtra * 10 +
+      Math.max(0, info.extra - effectieveExtra) * 2 +
       info.potentieel * 3 +
       info.vaste * 4 +
-      info.maxHandLengte -
+      info.maxHandLengte +
+      tempoBonus -
       (isVerdedigerKleurZonderLengte ? 15 : 0);
     if (score > besteScore) {
       besteScore = score;
@@ -378,15 +422,54 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
     }
   }
 
-  // Ophouden (Hold-up) regel in slag 1 of 2 als we dekking hebben (bijv. Aas)
+  // Ophouden (Hold-up) regel (NBB Groen 9 + Rood 04 Regel van Zeven & switch-check):
+  // Houd alleen op binnen 7 - gecombineerdeLengte ronden en niet wanneer een andere zijkleur wijd open ligt.
   let moetOphouden = false;
-  if (effectiefGespeeldeSlagenAantal < 2 && uitkomstKleur !== undefined && tekort > 0) {
+  if (uitkomstKleur !== undefined && tekort > 0) {
     const leiderKaartenUitkomst = leiderHand.filter((k) => k.kleur === uitkomstKleur);
     const dummyKaartenUitkomst = dummyHand.filter((k) => k.kleur === uitkomstKleur);
-    const heeftAasInUitkomst =
-      leiderKaartenUitkomst.some((k) => k.rang === Rang.Aas) ||
-      dummyKaartenUitkomst.some((k) => k.rang === Rang.Aas);
-    if (heeftAasInUitkomst) {
+    const gecombineerdUitkomst = [...leiderKaartenUitkomst, ...dummyKaartenUitkomst];
+    const rondenInUitkomst =
+      gespeeldeSlagen.length > 0
+        ? gespeeldeSlagen.filter((s) => s.voorgespeeldeKleur === uitkomstKleur).length
+        : effectiefGespeeldeSlagenAantal;
+    const beginLengteUitkomst = gecombineerdUitkomst.length + rondenInUitkomst * 2;
+    const doelOphoudRonden = Math.max(0, 7 - beginLengteUitkomst);
+
+    const heeftAasInUitkomst = gecombineerdUitkomst.some((k) => k.rang === Rang.Aas);
+    const aasAlGespeeld = alleGespeeld.some(
+      (k) => k.kleur === uitkomstKleur && k.rang === Rang.Aas
+    );
+    const heeftMeesterHeerInUitkomst =
+      aasAlGespeeld && gecombineerdUitkomst.some((k) => k.rang === Rang.Heer);
+
+    const totaalKaartenBekend = leiderHand.length + dummyHand.length;
+    const heeftWijdOpenZijKleur = ALLE_KLEUREN.some((kl) => {
+      if (kl === uitkomstKleur || kl === werkkleur) return false;
+      const combKl = [
+        ...leiderHand.filter((c) => c.kleur === kl),
+        ...dummyHand.filter((c) => c.kleur === kl),
+      ];
+      if (totaalKaartenBekend < 14 && combKl.length === 0) return false;
+      const gespeeldKl = verzamelGespeeldInKleurRangen(kl, combKl).size;
+      const tegenpartijKl = Math.max(0, 13 - combKl.length - gespeeldKl);
+      if (tegenpartijKl < 7) return false;
+      const heeftA = combKl.some((c) => c.rang === Rang.Aas);
+      const heeftH = combKl.some((c) => c.rang === Rang.Heer);
+      const heeftV = combKl.some((c) => c.rang === Rang.Vrouw);
+      const heeftB = combKl.some((c) => c.rang === Rang.Boer);
+      const heeft10 = combKl.some((c) => c.rang === Rang.Tien);
+      if (tegenpartijKl >= 8) {
+        return !heeftA && !heeftH && !(heeftV && (heeftB || heeft10));
+      }
+      return !heeftA && !heeftH && !heeftV && !heeftB;
+    });
+
+    if (
+      (heeftAasInUitkomst || heeftMeesterHeerInUitkomst) &&
+      rondenInUitkomst < doelOphoudRonden &&
+      !heeftWijdOpenZijKleur
+    ) {
       moetOphouden = true;
     }
   }
