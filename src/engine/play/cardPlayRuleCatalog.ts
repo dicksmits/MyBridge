@@ -489,8 +489,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel troef uit volgens het Plan van Aanpak om de troeven van de tegenpartij te neutraliseren voordat zij nevenkleuren kunnen introeven.',
-    source: 'Sessie 66 Plan van Aanpak',
+      'Speel troef uit volgens het Plan van Aanpak om de troeven van de tegenpartij te neutraliseren, met behoud van benodigde troef-entrees en dummy-introeven (NBB Rood 04).',
+    source: 'Sessie 66 Plan van Aanpak & NBB Rood 04 / Sessie 342',
     implementedSession: 66,
   },
   {
@@ -544,8 +544,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel blokkerende hoge kaarten in de korte hand eerst weg om entrees naar een lange vrijgespeelde kleur te bewaren.',
-    source: 'CARDPLAY_TRACING_ARCHITECTURE §3 / Sessie 167',
+      'Speel blokkerende hoge kaarten in de korte hand tijdig weg (ook onder partner in 3e/4e hand) of neem partner over om entrees naar een lange vrijgespeelde kleur te bewaren.',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Rood 04 / Sessie 167 & 342',
     implementedSession: 167,
   },
   {
@@ -555,8 +555,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Houd het Aas of de vrijgekomen meesterstopper op in SA of uitgetroefde kleurcontracten (NBB Groen 9 & Rood 04, Regel van Zeven) om verbindingen met de gevaarlijke hand te verbreken, mits geen gevaarlijke switch dreigt.',
-    source: 'NBB Biedermeijer Groen 9 & Rood 04 / Sessie 120 & 341',
+      'Houd het Aas of de vrijgekomen meesterstopper op in SA en relevante kleurcontracten (NBB Groen 9 & Rood 04, Regel van Zeven & slotprobleem met dummy-troever) om verbindingen met de gevaarlijke hand te verbreken, mits geen gevaarlijke switch dreigt.',
+    source: 'NBB Biedermeijer Groen 9 & Rood 04 / Sessie 120, 341 & 342',
     implementedSession: 120,
   },
   {
@@ -917,8 +917,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Draw Trumps per Plan of Action',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Lead trumps according to the declarer plan to remove opponents’ trumps before they can ruff side suits.',
-      source: 'Session 66 Declarer Plan',
+        'Lead trumps according to the declarer plan to remove opponents’ trumps while preserving needed trump entries and dummy ruffs (NBB Red 04).',
+      source: 'Session 66 Declarer Plan & NBB Red 04 / Session 342',
     },
     DEC_CASH_WINNING_HONORS: {
       name: 'Declarer: Cash High Cards / Immediate Winners',
@@ -952,15 +952,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Unblock and Manage Entries',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Play blocking high cards from the shorter hand first to preserve entries to an established long suit.',
-      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 / Session 167',
+        'Play blocking high cards from the shorter hand in time (including under partner in 3rd/4th hand) or overtake partner to preserve entries to an established long suit.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Red 04 / Session 167 & 342',
     },
     DEC_HOLD_UP: {
       name: 'Declarer: Hold-Up to Cut Communication',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Hold up the Ace or promoted master stopper in NT or trumps-drawn suit contracts (NBB Green 9 & Red 04, Rule of Seven) to sever communication with the dangerous hand, unless a dangerous switch threatens.',
-      source: 'NBB Biedermeijer Green 9 & Red 04 / Session 120 & 341',
+        'Hold up the Ace or promoted master stopper in NT and relevant suit contracts (NBB Green 9 & Red 04, Rule of Seven & dummy-ruff hold-up) to sever communication with the dangerous hand, unless a dangerous switch threatens.',
+      source: 'NBB Biedermeijer Green 9 & Red 04 / Session 120, 341 & 342',
     },
     DEC_SA_PLAN: {
       name: 'Declarer: 7-Step NT Play Plan (NBB Green 9)',
@@ -1276,8 +1276,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Purger les atouts selon le Plan de Jeu',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez atout conformément au Plan de Jeu pour neutraliser les atouts adverses avant qu’ils ne coupent vos couleurs latérales.',
-      source: 'Plan de Jeu Session 66',
+        'Jouez atout conformément au Plan de Jeu pour neutraliser les atouts adverses tout en préservant les rentrées à l’atout et coupes du mort nécessaires (NBB Rouge 04).',
+      source: 'Plan de Jeu Session 66 & NBB Rouge 04 / Session 342',
     },
     DEC_CASH_WINNING_HONORS: {
       name: 'Déclarant : Encaisser les gros honneurs / levées maîtresses',
@@ -1311,15 +1311,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Débloquer et gérer les communications',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez d’abord les grosses cartes bloquantes de la main courte afin de préserver les rentrées vers une longue couleur affranchie.',
-      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 / Session 167',
+        'Jouez à temps les grosses cartes bloquantes de la main courte (y compris sous le partenaire en 3e/4e main) ou surpassez le partenaire afin de préserver les rentrées vers une longue couleur affranchie.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Rouge 04 / Session 167 & 342',
     },
     DEC_HOLD_UP: {
       name: 'Déclarant : Laisser passer / couper les communications (Hold-up)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Retenez l’As ou l’arrêt maître à SA ou en contrat à l’atout sans atouts adverses (NBB Vert 9 & Rouge 04, Règle de Sept) pour couper les communications de la main dangereuse, sauf menace de contre-attaque dangereuse.',
-      source: 'NBB Biedermeijer Vert 9 & Rouge 04 / Session 120 & 341',
+        'Retenez l’As ou l’arrêt maître à SA et en contrat à l’atout approprié (NBB Vert 9 & Rouge 04, Règle de Sept & maintien de coupe au mort) pour couper les communications de la main dangereuse, sauf menace de contre-attaque dangereuse.',
+      source: 'NBB Biedermeijer Vert 9 & Rouge 04 / Session 120, 341 & 342',
     },
     DEC_SA_PLAN: {
       name: 'Déclarant : Plan de Jeu à SA en 7 étapes (NBB Vert 9)',

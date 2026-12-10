@@ -661,6 +661,24 @@ Status: actief
 Bron: sessie 341
 Besluit: Uitstellen van een gevaarlijke SA-snit geldt alleen als geen stopper meer resteert of een geboden entree van de gevaarlijke hand prioriteit heeft —
 Reden: voorkomt regressies bij behouden stopper (o.a. Bord #21).
+
+### PLAY-S342-1
+Status: actief
+Bron: sessie 342
+Besluit: Alle Deelblok-B-regels zijn O(1) deterministisch in Laag 2 (`playPipeline.ts`) geplaatst zonder `ddsStrategy.ts` te wijzigen —
+Reden: behoudt PIMC/DDS-budget en doorlooptijden.
+
+### PLAY-S342-2
+Status: actief
+Bron: sessie 342
+Besluit: Overnemen onder partner telt gegarandeerde troefentrees mee en vereist een aaneengesloten top-3 —
+Reden: voorkomt slagverlies op onvolledige kleuren (`db3` #7).
+
+### PLAY-S342-3
+Status: actief
+Bron: sessie 342
+Besluit: Singleton-oversteek naar `V/B/10`-meesters in `3c-0` vereist aaneengesloten top-2 of `tegenpartijOver === 0` —
+Reden: voorkomt vastlopen op gatenkleuren (`s321` #19).
 <!-- END GENERATED DECISIONS -->
 
 ---
