@@ -733,6 +733,18 @@ Status: actief
 Bron: sessie 345
 Besluit: Blok 4 stelt renonce-cashen uit na troeftrekken als overkant onvoldoende loze kaarten heeft naast een onvrijgespeelde 4+ zijkleur —
 Reden: voorkomt zelf-squeeze van dummy's ontwikkelkleur.
+
+### PLAY-S346-1
+Status: actief
+Bron: sessie 346
+Besluit: `isKorteMeesterDeblokkade` vereist strikt een singleton (`eigenInKleur.length === 1`) met aansluitende tophonneur (`|eigen - overkant[0]| <= 1`) —
+Reden: 2-kaarts bezit als `♠H-2` vs `♠A-9-8-7-5` (`s321 #15`) of `♥V-10` vs `♥H-8-6-4` (`s325 #2`) verspeelt tussenkaarten bij ontbrekende V/B/10.
+
+### PLAY-S346-2
+Status: actief
+Bron: sessie 346
+Besluit: 4-kaarts nevenkleuren blokkeren `DEC_CROSS_RUFF` alleen wanneer het een vrijgespeelde loopkleur zonder A/H betreft —
+Reden: behoudt `DEC_CASH_WINNING_HONORS` op `♦A-K-6-3` vóór cross-ruffing en voorkomt cross-ruff langs vrijgespeelde `♦B-9-8-5`.
 <!-- END GENERATED DECISIONS -->
 
 ---
