@@ -309,7 +309,10 @@
     "biedFase": "slem",
     "prioriteit": 97,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
+      ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$",
       "not": { "troefKleur": "ruiten" }
@@ -328,7 +331,10 @@
     "prioriteit": 97,
     "condities": {
       "troefKleur": "ruiten",
-      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
+      ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$"
     },
@@ -345,7 +351,10 @@
     "biedFase": "slem",
     "prioriteit": 97,
     "condities": {
-      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
+      ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
       "not": { "troefKleur": "harten" }
@@ -364,7 +373,10 @@
     "prioriteit": 97,
     "condities": {
       "troefKleur": "harten",
-      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
+      ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$"
     },

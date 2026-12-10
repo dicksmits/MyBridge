@@ -1774,11 +1774,22 @@ function evalueerUitkomstOfVoorspelen(
           );
           if (!kleurNogNietGespeeld) continue;
 
+          const overkantHeeftTop3 =
+            overkantInKleur.some((k) => k.rang === Rang.Aas) &&
+            overkantInKleur.some((k) => k.rang === Rang.Heer) &&
+            overkantInKleur.some((k) => k.rang === Rang.Vrouw);
+          const eigenHeeftTop3 =
+            eigenInKleur.some((k) => k.rang === Rang.Aas) &&
+            eigenInKleur.some((k) => k.rang === Rang.Heer) &&
+            eigenInKleur.some((k) => k.rang === Rang.Vrouw);
+
           // Geval 1: eigen hand heeft singleton tegenover 6+ kaart met Aas aan de overkant (bijv. ♣6 -> ♣AJ87432)
+          // (niet bij A-H-V volwaardige kleur die eerst troeftrekken veilig overleeft)
           if (
             eigenInKleur.length === 1 &&
             overkantInKleur.length >= 6 &&
             overkantInKleur.some((k) => k.rang === Rang.Aas) &&
+            !overkantHeeftTop3 &&
             eigenTroevenAantal >= 2 &&
             overkantTroevenAantal >= 1
           ) {
@@ -1800,10 +1811,12 @@ function evalueerUitkomstOfVoorspelen(
           }
 
           // Geval 2: eigen hand heeft 6+ kaart met Aas tegenover singleton aan de overkant (bijv. ♣AJ87432 -> ♣6)
+          // (sla over als de kleur al A-H-V bezit zodat we eerst troef trekken zonder introefrisico)
           if (
             eigenInKleur.length >= 6 &&
             overkantInKleur.length === 1 &&
             eigenInKleur[0].rang === Rang.Aas &&
+            !eigenHeeftTop3 &&
             overkantTroevenAantal >= 2 &&
             eigenTroevenAantal >= 1
           ) {
@@ -5495,6 +5508,33 @@ function evalueerLaag2Beslissing(
         }
       }
 
+      // Sessie 340: Wanneer 4e hand een tegenstander met bekende renonce in voorgespeeld is
+      // én nog een troef kan bezitten, wint partner's topkaart niet veilig in 3e hand:
+      // 3e hand (Leider/Dummy) moet dan niet afwerpen maar hoog genoeg introeven.
+      if (
+        partnerZekerWinnend &&
+        troef &&
+        voorgespeeld !== troef &&
+        context.positie &&
+        (role === 'DECLARER' || role === 'DUMMY')
+      ) {
+        const vierdeHandSpeler = volgendeSpelerKloksgewijs(context.positie);
+        const { eigenHand: eigen3eTroef, overkantHand: overkant3eTroef } =
+          losLeiderEnDummyHandenOp(context, role);
+        const resterendeVijandTroeven = schatResterendeVijandelijkeTroeven(
+          context,
+          eigen3eTroef,
+          overkant3eTroef
+        );
+        if (
+          heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, voorgespeeld) &&
+          !heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, troef) &&
+          (resterendeVijandTroeven === undefined || resterendeVijandTroeven > 0)
+        ) {
+          partnerZekerWinnend = false;
+        }
+      }
+
       if (partnerZekerWinnend) {
         if (inKleurOplopend.length > 0) {
           // Wanneer een signaalsysteem expliciet is ingesteld en er >= 2 spotkaarten (<= 10) zijn,
@@ -6090,14 +6130,68 @@ function evalueerLaag2Beslissing(
       );
 
       if (winnendeTroeven.length > 0) {
-        const gekozen = winnendeTroeven[0];
+        let gekozen = winnendeTroeven[0];
+        if (
+          voorgespeeld !== troef &&
+          context.positie &&
+          (role === 'DECLARER' || role === 'DUMMY')
+        ) {
+          const vierdeHandSpeler = volgendeSpelerKloksgewijs(context.positie);
+          const { eigenHand: eigen3eTroef, overkantHand: overkant3eTroef } =
+            losLeiderEnDummyHandenOp(context, role);
+          const resterendeVijandTroeven = schatResterendeVijandelijkeTroeven(
+            context,
+            eigen3eTroef,
+            overkant3eTroef
+          );
+          if (
+            heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, voorgespeeld) &&
+            !heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, troef) &&
+            (resterendeVijandTroeven === undefined || resterendeVijandTroeven > 0)
+          ) {
+            const gezieneTroefWaarden = new Set<number>();
+            for (const c of [
+              ...eigen3eTroef,
+              ...overkant3eTroef,
+              ...verzamelGespeeldeKaarten(context),
+            ]) {
+              if (c.kleur === troef) {
+                gezieneTroefWaarden.add(rangWaarde(c.rang));
+              }
+            }
+            let hoogsteOnbekendeTroefWaarde = 0;
+            for (let w = 14; w >= 2; w--) {
+              if (!gezieneTroefWaarden.has(w)) {
+                hoogsteOnbekendeTroefWaarde = w;
+                break;
+              }
+            }
+            const onverslaanbareTroef = winnendeTroeven.find(
+              (k) => rangWaarde(k.rang) > hoogsteOnbekendeTroefWaarde
+            );
+            if (onverslaanbareTroef) {
+              gekozen = onverslaanbareTroef;
+            } else {
+              let idx = winnendeTroeven.length - 1;
+              while (
+                idx > 0 &&
+                rangWaarde(winnendeTroeven[idx].rang) -
+                  rangWaarde(winnendeTroeven[idx - 1].rang) ===
+                  1
+              ) {
+                idx -= 1;
+              }
+              gekozen = winnendeTroeven[idx];
+            }
+          }
+        }
         return {
           kaart: gekozen,
           decisionSource: 'RULE_BASED',
           matchedRuleId: 'DEF_RUFF_OR_OVERRUFF',
           signalMeaning: 'NONE',
-          trainerExplanation: `Introeven / overtroeven in 3e hand met laagste winnende troef (${formatCardToTraceString(gekozen)}).`,
-          developerSummary: '3rd hand ruff/overruff with lowest winning trump.',
+          trainerExplanation: `Introeven / overtroeven in 3e hand met winnende troef (${formatCardToTraceString(gekozen)}).`,
+          developerSummary: '3rd hand ruff/overruff with winning trump.',
           candidates: bouwKandidaten(legaleKaarten, gekozen, 'DEF_RUFF_OR_OVERRUFF', 'Introeven / overtroeven'),
         };
       }
@@ -6410,6 +6504,77 @@ function evalueerLaag2Beslissing(
                 gekozenDek,
                 'DEF_FOURTH_HAND_CHEAPEST_WIN',
                 'Dekken in 2e hand met renonce aan de overkant'
+              ),
+            };
+          }
+        }
+      }
+
+      // Sessie 340: Leider/Dummy in 2e hand (troefcontract):
+      // (1) Op uitkomst van 10 tegenover korte kleur (<= 2 kaarten met Boer) uit A-V-x: pak direct Aas zodat Heer niet gratis wint.
+      // (2) Op lage uitkomst (<= 10) uit A-x+ tegenover singleton (< Vrouw) met ontbrekende H/V en troeven aan de overkant:
+      //     pak Aas om de slag niet goedkoop aan 3e hand te laten én direct een introef te openen.
+      if (
+        (role === 'DECLARER' || role === 'DUMMY') &&
+        troef !== undefined &&
+        voorgespeeld !== troef &&
+        rangWaarde(ledCard.rang) <= rangWaarde(Rang.Tien)
+      ) {
+        const eigenAas2eLeider = inKleurOplopend.find((k) => k.rang === Rang.Aas);
+        if (eigenAas2eLeider) {
+          const { eigenHand: eigen2eDek, overkantHand: overkant2eDek } =
+            losLeiderEnDummyHandenOp(context, role);
+          const overkantInKleur2e = overkant2eDek.filter(
+            (k) => k.kleur === voorgespeeld
+          );
+          const overkantTroeven2e = overkant2eDek.filter(
+            (k) => k.kleur === troef
+          ).length;
+          const eigenTroeven2e = eigen2eDek.filter(
+            (k) => k.kleur === troef
+          ).length;
+
+          const heeftEigenVrouw = inKleurOplopend.some((k) => k.rang === Rang.Vrouw);
+          const heeftEigenHeer = inKleurOplopend.some((k) => k.rang === Rang.Heer);
+          const heerNogUitstaand =
+            !heeftEigenHeer &&
+            !overkantInKleur2e.some((k) => k.rang === Rang.Heer) &&
+            !isKaartReedsGespeeld(context, voorgespeeld, Rang.Heer);
+
+          const pakAasOpTienMetKorteBoer =
+            ledCard.rang === Rang.Tien &&
+            heeftEigenVrouw &&
+            heerNogUitstaand &&
+            overkantInKleur2e.length >= 1 &&
+            overkantInKleur2e.length <= 2 &&
+            overkantInKleur2e.some((k) => k.rang === Rang.Boer) &&
+            eigenTroeven2e >= 1 &&
+            overkantTroeven2e >= 1;
+
+          const vrouwNogUitstaand =
+            !heeftEigenVrouw &&
+            !overkantInKleur2e.some((k) => k.rang === Rang.Vrouw) &&
+            !isKaartReedsGespeeld(context, voorgespeeld, Rang.Vrouw);
+          const pakAasTegenoverSingleton =
+            inKleurOplopend.length >= 2 &&
+            overkantInKleur2e.length === 1 &&
+            rangWaarde(overkantInKleur2e[0].rang) < rangWaarde(Rang.Vrouw) &&
+            (heerNogUitstaand || vrouwNogUitstaand) &&
+            overkantTroeven2e >= 1;
+
+          if (pakAasOpTienMetKorteBoer || pakAasTegenoverSingleton) {
+            return {
+              kaart: eigenAas2eLeider,
+              decisionSource: 'RULE_BASED',
+              matchedRuleId: 'DEF_FOURTH_HAND_CHEAPEST_WIN',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Pak in 2e hand direct met ${formatCardToTraceString(eigenAas2eLeider)} (troefcontract) om geen goedkope slag weg te geven en korte verliezers/introeven aan de overkant te benutten.`,
+              developerSummary: `2nd hand declarer/dummy rise with ${formatCardToTraceString(eigenAas2eLeider)} in trump contract.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                eigenAas2eLeider,
+                'DEF_FOURTH_HAND_CHEAPEST_WIN',
+                'Aas nemen in 2e hand (troefcontract)'
               ),
             };
           }

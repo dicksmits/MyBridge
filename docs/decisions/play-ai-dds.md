@@ -643,6 +643,12 @@ Status: actief
 Bron: sessie 338
 Besluit: Achterwaartse single-pass snapshot-afhandeling (`2_100_000` bordplafond) in `analyseerSlagPotentieel` met early-exit —
 Reden: voorkomt `30s`-uitschieters (`s321` #35) met behoud van `db3` #16 en `db2` #11.
+
+### PLAY-S340-1
+Status: actief
+Bron: sessie 340
+Besluit: 3e-hand renonce- & hoge-introefcheck, `A-H-V`-guard in `DEC_DEVELOP_LONG_SUIT` en 2e-hand `A`-opstap —
+Reden: voorkomt directe slagverliezen en goedkope overtroeven zonder regressie.
 <!-- END GENERATED DECISIONS -->
 
 ---

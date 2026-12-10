@@ -999,5 +999,17 @@ Status: actief
 Bron: sessie 339
 Besluit: `bepaalVastgesteldeTroef` negeert `4♥`/`4♠` cuebids na tweezijdige `♣`/`♦`-fit + 4-niveau slembod en `rkcb-queen-resp-*` vereist `troefKleur` —
 Reden: voorkomt dat cuebids vóór `4SA` de troefkleur of Queen Ask kapen.
+
+### BID-S340-1
+Status: actief
+Bron: sessie 340
+Besluit: Competitieve `2♠`-vervolgregels (`comp-opener-*-na-2s-vrij` / `comp-resp-*-na-2s-3*`) met aparte `4♣`/`4♦`-slemsteun (`16+` HCP) en `3SA`/`3♠`/`Pas`-grenzen —
+Reden: bereikt slem op `db3` #9 zonder zwakke vrijbiedingen (`9–10` HCP) of stoppers op te jagen.
+
+### BID-S340-2
+Status: actief
+Bron: sessie 340
+Besluit: `rebid-responder-accept-3s-4s-na-sprong` / `3h-4h` naar `8+` HCP + `13–14` HCP / `31+` Zar cuebids en Queen Ask —
+Reden: dicht het `12–14` HCP-gat zonder niet-slemwaarden naar 5-niveau te duwen.
 <!-- END GENERATED DECISIONS -->
 

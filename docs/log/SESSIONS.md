@@ -357,5 +357,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 337 | "Sessie 337 (na Alpha 0.336) — Troefcontrole, 3e-hand-dekking, renonce-check & Slag-6 DDS" | play-ai-dds | 6 | – |
 | 338 | "Sessie 338 (na Alpha 0.337) — Middenspel-doorlooptijd omlaag & PIMC-triggerdiscipline" | play-ai-dds | 4 | – |
 | 339 | "Sessie 339 (na Alpha 0.338) — Forcing vervolgen na 1♣–1x–2♣ & 1♠-herbieding na 1♣–1♥" | bidding-ai | 15 | – |
+| 340 | "Sessie 340 (na Alpha 0.339) — Biedvervolgen na competitief 3♦ & 1♥–1♠–3♠ + introef- & 2e-hand-dekchecks" | bidding-ai | 10 | – |
 <!-- END GENERATED SESSIONS -->
 
