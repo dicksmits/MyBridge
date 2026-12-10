@@ -364,5 +364,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 344 | "Sessie 344 (na Alpha 0.343) — Eliminatie & Ingooi (Rood 05 + Visuele Flitsen Flits 4)" | play-ai-dds | 14 | – |
 | 345 | "Sessie 345 (na Alpha 0.344) — Troef- & Zijplanherkenning (Visuele Flitsen Flits 1–3 & 5)" | play-ai-dds | 15 | – |
 | 346 | "Sessie 346 (na Alpha 0.345) — Aanscherping Visuele Flitsen (Flits 1–3 & 5) & doorlooptijdherstel" | play-ai-dds | 10 | – |
+| 347 | "Sessie 347 (na Alpha 0.346) — Gericht onderzoek & verbetering af- en tegenspel" | play-ai-dds | 14 | – |
 <!-- END GENERATED SESSIONS -->
 

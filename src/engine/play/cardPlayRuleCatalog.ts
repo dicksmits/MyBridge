@@ -221,8 +221,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Verspil geen hoge honneurs wanneer partner al zeker wint (bijv. Aas, of Heer terwijl 3e hand Aas bezit) of als 2e hand een onverslaanbare kaart speelde.',
-    source: 'Sessie 64 Afspel-AI',
+      'Verspil geen hoge honneurs wanneer partner al zeker wint (bijv. Aas, Heer terwijl 3e hand Aas bezit, of alle hogere kaarten zichtbaar/gevallen zijn), snijd niet bij bekende 2e-hand-renonce en neem partners laatste troef niet als nevenkleur over.',
+    source: 'Sessie 64 & 347 Afspel-AI',
     implementedSession: 64,
   },
   {
@@ -265,8 +265,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Gebruik bij renonce de laagste troef die een ongewonnen slag winnend overneemt of overtroeft.',
-    source: 'Sessie 67 Afspel-AI',
+      'Gebruik bij renonce de laagste troef die een ongewonnen slag winnend overneemt of overtroeft, of een veilige kaart uit een onverslaanbare topserie bij verhoogd overtroefgevaar.',
+    source: 'Sessie 67 & 347 Afspel-AI',
     implementedSession: 67,
   },
   {
@@ -276,8 +276,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Gooi bij renonce een waardeloos nevenkleurkaartje weg wanneer troeven niets oplevert of de tegenstander al hoger getroefd heeft.',
-    source: 'Sessie 67 Afspel-AI',
+      'Gooi bij renonce een veilige verliezer weg (met behoud van vrije winnaars, entrees, introef-aanvoer en eventuele creatie van een singleton-renonce in troefcontracten) wanneer troeven niets oplevert.',
+    source: 'Sessie 67 & 347 Afspel-AI',
     implementedSession: 67,
   },
   {
@@ -430,8 +430,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Lees partners aan-, af- of kleurpreferentiesignaal uit een eerdere slag uit volgens de actieve systeemkaart en speel de gewenste kleur door.',
-    source: 'Modulaire Tegenspel-AI (Sessie 163)',
+      'Lees partners aan-, af- of kleurpreferentiesignaal uit een eerdere slag uit volgens de actieve systeemkaart en speel de gewenste kleur door, mits dummy niet zichtbaar renonce is met troeven terwijl een veilige uitweg bestaat.',
+    source: 'Modulaire Tegenspel-AI (Sessie 163 & 347)',
     implementedSession: 163,
   },
   {
@@ -782,8 +782,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Defense: Third Hand Economical under Safe Winner or Ace',
       categoryLabel: 'Defense & Signals',
       description:
-        'Do not waste high honors when partner already wins safely (e.g., Ace, or King when third hand holds the Ace) or when second hand played an unbeatable card.',
-      source: 'Session 64 Card Play AI',
+        'Do not waste high honors when partner already wins safely (including when all higher ranks are known or played), do not finesse against a known second-seat void, and do not overtake partner’s last trump as a side suit.',
+      source: 'Session 64 & 347 Card Play AI',
     },
     DEF_FOURTH_HAND_CHEAPEST_WIN: {
       name: 'Defense: Fourth Hand Wins as Cheaply as Possible',
@@ -810,15 +810,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Defense: Ruff or Overruff When Void',
       categoryLabel: 'Defense & Signals',
       description:
-        'When void in the led suit, use the lowest trump that wins or overruffs an uncollected trick.',
-      source: 'Session 67 Card Play AI',
+        'When void in the led suit, use the lowest trump that wins or overruffs an uncollected trick, or the bottom of an unbeatable top sequence when overruff danger is high.',
+      source: 'Session 67 & 347 Card Play AI',
     },
     DEF_AVOID_UNDERRUFF_DISCARD: {
       name: 'Defense: Discard a Loser (Never Underruff)',
       categoryLabel: 'Defense & Signals',
       description:
-        'Discard a worthless side-suit card when void if ruffing achieves nothing or an opponent has already ruffed higher.',
-      source: 'Session 67 Card Play AI',
+        'Discard a safe loser when void (preserving masters, entries, ruff-feeds, and creating a ruffing void on a singleton loser in trump contracts) when ruffing achieves nothing.',
+      source: 'Session 67 & 347 Card Play AI',
     },
     SIG_STD_ATTITUDE_ENCOURAGE: {
       name: 'Signal (Standard High-Low): Attitude Encourage (High = Encourage)',
@@ -915,8 +915,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: "Defense: Follow Partner's Signal from Previous Trick",
       categoryLabel: 'Defense & Signals',
       description:
-        'Read partner’s attitude or suit-preference signal from an earlier trick according to the active convention card and continue the requested suit.',
-      source: 'Modular Defense AI (Session 163)',
+        'Read partner’s attitude or suit-preference signal from an earlier trick according to the active convention card and continue the requested suit, unless dummy is visibly void with trumps and a safe alternative exists.',
+      source: 'Modular Defense AI (Session 163 & 347)',
     },
     DEF_LEAD_THROUGH_STRENGTH: {
       name: "Defense: Lead Through Dummy's Strength",
@@ -1162,8 +1162,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Troisième économe sous une carte maîtresse ou l’As',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Ne gaspillez pas d’honneurs élevés lorsque le partenaire gagne déjà sûrement (ex. As, ou Roi quand le 3e détient l’As) ou si le 2e a joué une carte imprenable.',
-      source: 'IA de jeu Session 64',
+        'Ne gaspillez pas d’honneurs élevés lorsque le partenaire gagne déjà sûrement (y compris lorsque toutes les cartes supérieures sont connues ou tombées), ne faites pas d’impasse contre une chicane connue en 2e et ne dépassez pas le dernier atout du partenaire.',
+      source: 'IA de jeu Sessions 64 & 347',
     },
     DEF_FOURTH_HAND_CHEAPEST_WIN: {
       name: 'Défense : Quatrième en main gagne au plus juste',
@@ -1190,15 +1190,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Couper ou surcouper en cas de chicane',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'En cas de chicane dans la couleur jouée, utilisez le plus petit atout permettant de gagner ou surcouper la levée.',
-      source: 'IA de jeu Session 67',
+        'En cas de chicane dans la couleur jouée, utilisez le plus petit atout permettant de gagner ou surcouper la levée, ou la plus basse d’une séquence maîtresse imprenable face à un risque élevé de surcoupe.',
+      source: 'IA de jeu Sessions 67 & 347',
     },
     DEF_AVOID_UNDERRUFF_DISCARD: {
       name: 'Défense : Défausser une perdante (ne jamais sous-couper)',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Défaussez une petite carte inutile d’une couleur latérale en cas de chicane si couper est vain ou qu’un adversaire a déjà coupé plus haut.',
-      source: 'IA de jeu Session 67',
+        'Défaussez une perdante sûre en cas de chicane (en préservant maîtresses, rentrées, appels de coupe et en créant une chicane sur un singleton à l’atout) si couper est vain.',
+      source: 'IA de jeu Sessions 67 & 347',
     },
     SIG_STD_ATTITUDE_ENCOURAGE: {
       name: 'Signal (Standard Gros-Petit) : Appel (gros = encourageant)',
@@ -1295,8 +1295,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Suivre le signal du partenaire de la levée précédente',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Lisez le signal d’appel, de refus ou de préférence du partenaire selon la feuille de conventions active et jouez la couleur demandée.',
-      source: 'IA de défense modulaire (Session 163)',
+        'Lisez le signal d’appel, de refus ou de préférence du partenaire selon la feuille de conventions active et jouez la couleur demandée, sauf si le mort est visiblement chicane avec atout et qu’une alternative sûre existe.',
+      source: 'IA de défense modulaire (Sessions 163 & 347)',
     },
     DEF_LEAD_THROUGH_STRENGTH: {
       name: 'Défense : Traverser la force du mort',

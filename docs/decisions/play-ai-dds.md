@@ -745,6 +745,24 @@ Status: actief
 Bron: sessie 346
 Besluit: 4-kaarts nevenkleuren blokkeren `DEC_CROSS_RUFF` alleen wanneer het een vrijgespeelde loopkleur zonder A/H betreft —
 Reden: behoudt `DEC_CASH_WINNING_HONORS` op `♦A-K-6-3` vóór cross-ruffing en voorkomt cross-ruff langs vrijgespeelde `♦B-9-8-5`.
+
+### PLAY-S347-1
+Status: actief
+Bron: sessie 347
+Besluit: `kiesBesteLeiderAfworp` wordt in `evalueerAfwerpMetSignaal` nu ook gebruikt in troefcontracten (met voorkeur voor het vrijmaken van een singleton-renonce zonder stopperwaarde boven een kleur waarin partner renonce met troef is) —
+Reden: verhelpt de `12 -> 11` afworpmisser (`♥3` i.p.v. `♣10`) op `db3 #10` Slag 5 en behoudt stoppers/entrees in troefeindspellen.
+
+### PLAY-S347-2
+Status: actief
+Bron: sessie 347
+Besluit: 3e hand troeft bij `<= 3` vijandelijke nevenkaarten en minstens 2 onverslaanbare toptroeven (`A-H(+V)`) in met de laagste onverslaanbare topkaart —
+Reden: voorkomt goedkoop overtroeven door 4e hand (`db3 #10` Slag 6) zonder troefverlies.
+
+### PLAY-S347-3
+Status: actief
+Bron: sessie 347
+Besluit: Tegenspelsignalen worden begrensd zodra dummy zichtbaar renonce met troef is en een veilige kleur bestaat —
+Reden: voorkomt gratis ruff-and-sluff (`s325 #15`, `s321 #29`).
 <!-- END GENERATED DECISIONS -->
 
 ---
