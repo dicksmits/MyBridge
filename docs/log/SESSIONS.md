@@ -360,5 +360,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 340 | "Sessie 340 (na Alpha 0.339) — Biedvervolgen na competitief 3♦ & 1♥–1♠–3♠ + introef- & 2e-hand-dekchecks" | bidding-ai | 10 | – |
 | 341 | "Sessie 341 (na Alpha 0.340) — Communicatie Deelblok A: Ophouden & gevaarlijke hand ontkoppelen" | play-ai-dds | 14 | – |
 | 342 | "Sessie 342 (na Alpha 0.341) — Communicatie Deelblok B: Deblokkeren, entree-/troefbehoud & slotprobleem" | play-ai-dds | 14 | – |
+| 343 | "Sessie 343 (na Alpha 0.342) — Communicatie Deelblok C: Communicatie verstoren in het tegenspel" | play-ai-dds | 14 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -679,6 +679,24 @@ Status: actief
 Bron: sessie 342
 Besluit: Singleton-oversteek naar `V/B/10`-meesters in `3c-0` vereist aaneengesloten top-2 of `tegenpartijOver === 0` —
 Reden: voorkomt vastlopen op gatenkleuren (`s321` #19).
+
+### PLAY-S343-1
+Status: actief
+Bron: sessie 343
+Besluit: Alle Deelblok-C-regels zijn O(1) deterministisch in Laag 2 (`playPipeline.ts`) geplaatst zonder `ddsStrategy.ts` te wijzigen —
+Reden: behoudt PIMC/DDS-budget en doorlooptijden.
+
+### PLAY-S343-2
+Status: actief
+Bron: sessie 343
+Besluit: De goedkoper-dan-Aas-check in `evalueerVerdedigendOphouden` is beperkt tot 4e hand (`positieInSlag === 3`) —
+Reden: in 3e hand is een tussenkaart geen zekere winnaar door 4e hand.
+
+### PLAY-S343-3
+Status: actief
+Bron: sessie 343
+Besluit: Deelblok C1 vuurt alleen bij een echt aanmoedigende signaalkaart en 0 buitenentrees —
+Reden: voorkomt misleidende af-seinen of onnodig duiken.
 <!-- END GENERATED DECISIONS -->
 
 ---

@@ -232,8 +232,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Win de slag in 4e hand met de laagste kaart die de huidige slagwinnaar nog net verslaat.',
-    source: 'Sessie 40 Afspel-AI',
+      'Win de slag in 4e hand met de laagste kaart die de huidige slagwinnaar nog net verslaat, of leg in 2e hand tegen SA de Vrouw om duiken van de leider richting een entree-loze dummy te ontmoedigen (NBB Rood 04).',
+    source: 'Sessie 40 Afspel-AI & NBB Rood 04 / Sessie 343',
     implementedSession: 40,
   },
   {
@@ -287,8 +287,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Standaard Nederlands seinen: leg een hoge kleine kaart bij om partner aan te moedigen in deze kleur door te spelen.',
-    source: 'Standaard Nederlands Tegenspel',
+      'Standaard Nederlands seinen: leg een hoge kleine kaart bij om partner aan te moedigen in deze kleur door te spelen (ook in 3e hand onder het Aas na een vermoedelijke dubbeltonstart voor een introever zonder eigen entree, NBB Rood 04).',
+    source: 'Standaard Nederlands Tegenspel & NBB Rood 04 / Sessie 343',
     implementedSession: 111,
   },
   {
@@ -463,8 +463,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Houd als verdediger het Aas op wanneer dummy een lange nevenkleur zonder zij-entrees heeft, totdat de leider geen verbindingskaart meer heeft.',
-    source: 'NBB Tegenspel / Sessie 168',
+      'Houd als verdediger het Aas op wanneer dummy een lange nevenkleur zonder zij-entrees heeft, of in de 2e ronde van een eigen lange kleur tegen SA zonder zij-entree om de verbinding met partner intact te houden (NBB Rood 04).',
+    source: 'NBB Tegenspel & NBB Rood 04 / Sessie 168 & 343',
     implementedSession: 168,
   },
   {
@@ -756,8 +756,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Defense: Fourth Hand Wins as Cheaply as Possible',
       categoryLabel: 'Defense & Signals',
       description:
-        'Win the trick in fourth seat with the lowest card that barely beats the current winning card.',
-      source: 'Session 40 Card Play AI',
+        'Win the trick in fourth seat with the lowest card that barely beats the current winning card, or insert the Queen in second seat against NT to discourage declarer from ducking toward an entryless dummy (NBB Red 04).',
+      source: 'Session 40 Card Play AI & NBB Red 04 / Session 343',
     },
     DEF_FOURTH_HAND_DUCK: {
       name: 'Defense: Fourth Hand Ducks with Lowest Card',
@@ -791,8 +791,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Signal (Standard High-Low): Attitude Encourage (High = Encourage)',
       categoryLabel: 'Defense & Signals',
       description:
-        'Standard attitude signaling: play a high spot card to encourage partner to continue this suit.',
-      source: 'Standard Dutch Defense',
+        'Standard attitude signaling: play a high spot card to encourage partner to continue this suit (including ducking the Ace in third seat to encourage a ruff after a plausible doubleton lead without an outside entry, NBB Red 04).',
+      source: 'Standard Dutch Defense & NBB Red 04 / Session 343',
     },
     SIG_STD_ATTITUDE_DISCOURAGE: {
       name: 'Signal (Standard High-Low): Attitude Discourage (Low = Discourage)',
@@ -903,8 +903,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Defense: Defensive Hold-Up (Hold Up Ace)',
       categoryLabel: 'Defense & Signals',
       description:
-        'Hold up the Ace as defender when dummy has a long side suit without side entries, until declarer runs out of communication.',
-      source: 'NBB Defense / Session 168',
+        'Hold up the Ace as defender when dummy has a long side suit without side entries, or on round 2 of your own long suit against NT with no outside entry to keep partner’s communication intact (NBB Red 04).',
+      source: 'NBB Defense & NBB Red 04 / Session 168 & 343',
     },
     SIG_SMITH_ECHO: {
       name: "Signal (Smith Echo): Attitude on Declarer's Work Suit vs NT",
@@ -1115,8 +1115,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Quatrième en main gagne au plus juste',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Remportez la levée en quatrième position avec la plus petite carte battant la carte maîtresse actuelle.',
-      source: 'IA de jeu Session 40',
+        'Remportez la levée en quatrième position avec la plus petite carte battant la carte maîtresse actuelle, ou intercalez la Dame en second contre SA pour dissuader le déclarant de laisser passer vers un mort sans reprise (NBB Rouge 04).',
+      source: 'IA de jeu Session 40 & NBB Rouge 04 / Session 343',
     },
     DEF_FOURTH_HAND_DUCK: {
       name: 'Défense : Quatrième en main fournit sa plus petite carte',
@@ -1150,8 +1150,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Signal (Standard Gros-Petit) : Appel (gros = encourageant)',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Signalisation d’appel standard : fournissez une grosse petite carte pour encourager le partenaire à rejouer cette couleur.',
-      source: 'Défense néerlandaise standard',
+        'Signalisation d’appel standard : fournissez une grosse petite carte pour encourager le partenaire à rejouer cette couleur (y compris en laissant passer l’As en troisième pour appeler une coupe après une entame en doubleton probable sans reprise annexe, NBB Rouge 04).',
+      source: 'Défense néerlandaise standard & NBB Rouge 04 / Session 343',
     },
     SIG_STD_ATTITUDE_DISCOURAGE: {
       name: 'Signal (Standard Gros-Petit) : Refus (petit = décourageant)',
@@ -1262,8 +1262,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Retenir l’As (Laisser passer défensif)',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'En défense, retenez l’As lorsque le mort détient une longue couleur sans reprise latérale, jusqu’à ce que le déclarant n’ait plus de communication.',
-      source: 'Défense NBB / Session 168',
+        'En défense, retenez l’As lorsque le mort détient une longue couleur sans reprise latérale, ou au 2e tour de votre propre couleur longue contre SA sans reprise annexe pour préserver la communication avec le partenaire (NBB Rouge 04).',
+      source: 'Défense NBB & NBB Rouge 04 / Session 168 & 343',
     },
     SIG_SMITH_ECHO: {
       name: 'Signal (Écho Smith) : Attitude à SA sur la couleur travaillée par le déclarant',

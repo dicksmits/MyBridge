@@ -6185,48 +6185,160 @@ function evalueerVerdedigendOphouden(
     return undefined;
   }
 
-  // Controleer of dummy een lange (4+ kaart) kleur met honneur(s) heeft zonder zij-entrees
-  const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
-  const dummyHeeftHonneurInKleur = dummyInKleur.some(
-    (k) => k.rang === Rang.Heer || k.rang === Rang.Vrouw
-  );
-  if (dummyInKleur.length < 4 || !dummyHeeftHonneurInKleur) {
-    return undefined;
-  }
-
-  const dummyZijKaarten = context.dummy.filter((k) => k.kleur !== voorgespeeld);
-  const dummyHeeftZijEntree = dummyZijKaarten.some(
-    (k) =>
-      rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw) ||
-      (Boolean(context.troef) && k.kleur === context.troef)
-  );
-  if (dummyHeeftZijEntree) {
-    return undefined;
-  }
-
   // Houd het Aas op in de 1e ronde van deze kleur zodat de leider op de 2e ronde dummy niet meer kan bereiken
-  const eerderGespeeldInKleur = (context.gespeeldeSlagen ?? []).filter(
+  const eerdereSlagenInKleur = (context.gespeeldeSlagen ?? []).filter(
     (s) => s.voorgespeeldeKleur === voorgespeeld
-  ).length;
-  if (eerderGespeeldInKleur > 0) {
+  );
+  const eerderGespeeldInKleur = eerdereSlagenInKleur.length;
+
+  // 1. Bestaande ronde-1 regel: dummy heeft lange (4+ kaart) kleur met H/V zonder zij-entrees
+  if (eerderGespeeldInKleur === 0) {
+    const dummyInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
+    const dummyHeeftHonneurInKleur = dummyInKleur.some(
+      (k) => k.rang === Rang.Heer || k.rang === Rang.Vrouw
+    );
+    const dummyZijKaarten = context.dummy.filter((k) => k.kleur !== voorgespeeld);
+    const dummyHeeftZijEntree = dummyZijKaarten.some(
+      (k) =>
+        rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw) ||
+        (Boolean(context.troef) && k.kleur === context.troef)
+    );
+    if (dummyInKleur.length >= 4 && dummyHeeftHonneurInKleur && !dummyHeeftZijEntree) {
+      const duikKaart = inKleurOplopend[0];
+      return {
+        kaart: duikKaart,
+        decisionSource: 'HEURISTIC',
+        matchedRuleId: 'DEF_DEFENSIVE_HOLD_UP',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Verdedigend ophouden: duik met ${formatCardToTraceString(duikKaart)} en houd het Aas op om dummy's lange ${formatSuitSymbol(voorgespeeld)}-kleur zonder zij-entrees af te snijden.`,
+        developerSummary: `Defensive hold-up with ${formatCardToTraceString(duikKaart)} to isolate dummy's long ${voorgespeeld} suit.`,
+        candidates: bouwKandidaten(
+          context.legaleKaarten,
+          duikKaart,
+          'DEF_DEFENSIVE_HOLD_UP',
+          'Verdedigend ophouden om dummy te blokkeren'
+        ),
+      };
+    }
     return undefined;
   }
 
-  const duikKaart = inKleurOplopend[0];
-  return {
-    kaart: duikKaart,
-    decisionSource: 'HEURISTIC',
-    matchedRuleId: 'DEF_DEFENSIVE_HOLD_UP',
-    signalMeaning: 'NONE',
-    trainerExplanation: `Verdedigend ophouden: duik met ${formatCardToTraceString(duikKaart)} en houd het Aas op om dummy's lange ${formatSuitSymbol(voorgespeeld)}-kleur zonder zij-entrees af te snijden.`,
-    developerSummary: `Defensive hold-up with ${formatCardToTraceString(duikKaart)} to isolate dummy's long ${voorgespeeld} suit.`,
-    candidates: bouwKandidaten(
-      context.legaleKaarten,
-      duikKaart,
-      'DEF_DEFENSIVE_HOLD_UP',
-      'Verdedigend ophouden om dummy te blokkeren'
-    ),
-  };
+  // 2. Sessie 343 (Rood 04 — Deelblok C): Niet te vroeg het Aas nemen in SA (ronde 2)
+  //    wanneer de verdediger zelf een lange kleur (>= 3 resterend, >= 4 oorspronkelijk)
+  //    met Aas bezit, géén buitenentrees heeft, partner nog niet renonce is in de kleur,
+  //    en er nog een vijandelijke stopper boven onze 2e kaart uitstaat.
+  const positieInSlag = context.huidigeSlag.length;
+  if (
+    !context.troef &&
+    eerderGespeeldInKleur === 1 &&
+    positieInSlag >= 2 &&
+    inKleurOplopend.length >= 3 &&
+    context.positie
+  ) {
+    const partnerSeat = getPartnerSeat(context.positie);
+    if (!heeftSpelerRenonceGetoondInKleur(context, partnerSeat, voorgespeeld)) {
+      const huidigeWinnaar = bepaalHuidigeSlagWinnaar(context.huidigeSlag, context.troef);
+      const partnerWintIn4e =
+        positieInSlag === 3 &&
+        Boolean(huidigeWinnaar && zijnKaartenGelijk(huidigeWinnaar, context.huidigeSlag[1]));
+      const partnerWintIn3eMetTop =
+        positieInSlag === 2 &&
+        Boolean(huidigeWinnaar && zijnKaartenGelijk(huidigeWinnaar, context.huidigeSlag[0])) &&
+        (context.huidigeSlag[0].rang === Rang.Aas ||
+          context.huidigeSlag[0].rang === Rang.Heer ||
+          isHoogsteResterendeKaartInKleur(context.huidigeSlag[0], context));
+      const kanGoedkoperDanAasWinnen =
+        positieInSlag === 3 &&
+        Boolean(huidigeWinnaar) &&
+        inKleurOplopend.some(
+          (k) =>
+            k.rang !== Rang.Aas &&
+            verslaatKaart(k, huidigeWinnaar!, voorgespeeld, context.troef)
+        );
+
+      const eersteSlagInKleur = eerdereSlagenInKleur[0];
+      const uitkomerRonde1 =
+        eersteSlagInKleur.uitkomer ?? eersteSlagInKleur.kaarten?.[0]?.speler;
+      const isEigenOfPartnerKleur =
+        positieInSlag === 2 ||
+        uitkomerRonde1 === context.positie ||
+        uitkomerRonde1 === partnerSeat;
+
+      if (
+        isEigenOfPartnerKleur &&
+        !partnerWintIn4e &&
+        !partnerWintIn3eMetTop &&
+        !kanGoedkoperDanAasWinnen
+      ) {
+        const volledigeHand =
+          context.hand && context.hand.length > 0 ? context.hand : context.legaleKaarten;
+        const heeftBuitenEntree = ALLE_KLEUREN.some((kl) => {
+          if (kl === voorgespeeld) return false;
+          const inKl = volledigeHand
+            .filter((k) => k.kleur === kl)
+            .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
+          if (inKl.length === 0) return false;
+          if (inKl[0].rang === Rang.Aas) return true;
+          if (isHoogsteResterendeKaartInKleur(inKl[0], context)) return true;
+          return (
+            inKl.some((k) => k.rang === Rang.Heer) &&
+            inKl.some((k) => k.rang === Rang.Vrouw)
+          );
+        });
+
+        // Controleer of verdediging met het nemen van Aas het contract niet al direct down speelt
+        const contractNiveauMatch = context.contract?.match(/^([1-7])/);
+        const contractNiveau = contractNiveauMatch ? Number(contractNiveauMatch[1]) : 3;
+        const benodigdeDownSlagen = 8 - contractNiveau;
+        const verdedigersSlagen = (context.gespeeldeSlagen ?? []).filter(
+          (s) => s.winnaar === context.positie || s.winnaar === partnerSeat
+        ).length;
+
+        if (!heeftBuitenEntree && verdedigersSlagen + 1 < benodigdeDownSlagen) {
+          const inKleurAflopend = [...inKleurOplopend].reverse();
+          const tweedeWaarde = rangWaarde(inKleurAflopend[1].rang);
+          const gespeeldInKleur = verzamelGespeeldeKaarten(context).filter(
+            (k) => k.kleur === voorgespeeld
+          );
+          const inHuidigeSlagInKleur = context.huidigeSlag.filter(
+            (k) => k.kleur === voorgespeeld
+          );
+
+          let ontbrekendeHogereStopper = false;
+          for (let w = tweedeWaarde + 1; w < 14; w++) {
+            const bekendOfGevallen =
+              inKleurAflopend.some((k) => rangWaarde(k.rang) === w) ||
+              gespeeldInKleur.some((k) => rangWaarde(k.rang) === w) ||
+              inHuidigeSlagInKleur.some((k) => rangWaarde(k.rang) === w);
+            if (!bekendOfGevallen) {
+              ontbrekendeHogereStopper = true;
+              break;
+            }
+          }
+
+          if (ontbrekendeHogereStopper) {
+            const duikKaart = inKleurOplopend[0];
+            return {
+              kaart: duikKaart,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEF_DEFENSIVE_HOLD_UP',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Houd het Aas op in ronde 2 van ${formatSuitSymbol(voorgespeeld)} (${formatCardToTraceString(duikKaart)}): zonder zij-entree naast de lange kleur blijft zo de verbinding met partner behouden.`,
+              developerSummary: `SA round-2 defensive hold-up with ${formatCardToTraceString(duikKaart)}: keep Ace to preserve communication with partner without outside entries.`,
+              candidates: bouwKandidaten(
+                context.legaleKaarten,
+                duikKaart,
+                'DEF_DEFENSIVE_HOLD_UP',
+                'Aas ophouden in ronde 2 (geen buitenentree)'
+              ),
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return undefined;
 }
 
 /**
@@ -7147,6 +7259,137 @@ function evalueerLaag2Beslissing(
       }
     }
 
+    // Sessie 343 (Rood 04 — Deelblok C): Aanmoedigen voor introever zonder eigen entree (3e hand verdediging).
+    // Wanneer partner in een troefcontract start met een mogelijke dubbelton-spotkaart (6–10),
+    // 3e hand Aas (zonder Heer) én géén buiten- of troef-Aas-entree bezit, en dummy geen singleton of vrije zijkleur heeft:
+    // duik het Aas en moedig aan (mits het signaalsysteem/de kaart dit toelaat) zodat partner's 2e kaart de verbinding behoudt.
+    if (
+      (role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO') &&
+      Boolean(troef) &&
+      voorgespeeld !== troef &&
+      inKleurAflopend.length >= 2 &&
+      inKleurAflopend[0].rang === Rang.Aas &&
+      !inKleurAflopend.some((k) => k.rang === Rang.Heer) &&
+      context.dummy &&
+      context.dummy.length > 0 &&
+      rangWaarde(partnerKaart.rang) >= 6 &&
+      rangWaarde(partnerKaart.rang) <= 10
+    ) {
+      const eerderGespeeldInKleur3e = (context.gespeeldeSlagen ?? []).filter(
+        (s) => s.voorgespeeldeKleur === voorgespeeld
+      ).length;
+      const dummyRestInKleur = context.dummy.filter((k) => k.kleur === voorgespeeld);
+      const dummyOrigInKleur =
+        opponentKaart.kleur === voorgespeeld
+          ? [...dummyRestInKleur, opponentKaart]
+          : dummyRestInKleur;
+      const dummyOrigHeeftHeerOfVrouw = dummyOrigInKleur.some(
+        (k) => k.rang === Rang.Heer || k.rang === Rang.Vrouw
+      );
+
+      if (
+        eerderGespeeldInKleur3e === 0 &&
+        dummyRestInKleur.length >= 1 &&
+        dummyOrigHeeftHeerOfVrouw &&
+        dummyOrigInKleur.length + inKleurAflopend.length <= 8
+      ) {
+        const volledigeHand3e =
+          context.hand && context.hand.length > 0 ? context.hand : context.legaleKaarten;
+        const heeftEigenBuitenOfTroefEntree = ALLE_KLEUREN.some((kl) => {
+          if (kl === voorgespeeld) return false;
+          const inKl = volledigeHand3e
+            .filter((k) => k.kleur === kl)
+            .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
+          if (inKl.length === 0) return false;
+          if (inKl[0].rang === Rang.Aas) return true;
+          if (kl === troef) return false;
+          if (isHoogsteResterendeKaartInKleur(inKl[0], context)) return true;
+          return (
+            inKl.some((k) => k.rang === Rang.Heer) &&
+            inKl.some((k) => k.rang === Rang.Vrouw)
+          );
+        });
+
+        const dummyPerKleur3e = groepeerPerKleur(context.dummy);
+        const dummyHeeftVrijeZijKleur = ALLE_KLEUREN.some((kl) => {
+          if (kl === voorgespeeld || kl === troef) return false;
+          const dKl = dummyPerKleur3e[kl];
+          const topH = dKl.filter((k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw)).length;
+          return (
+            (dKl.length >= 4 &&
+              dKl.some((k) => k.rang === Rang.Aas) &&
+              dKl.some((k) => k.rang === Rang.Heer)) ||
+            (dKl.length >= 4 &&
+              dKl.some((k) => k.rang === Rang.Heer) &&
+              dKl.some((k) => k.rang === Rang.Vrouw) &&
+              dKl.some((k) => k.rang === Rang.Boer)) ||
+            (dKl.length >= 5 && topH >= 2)
+          );
+        });
+
+        const spotKaarten3e = inKleurOplopend.filter((k) => rangWaarde(k.rang) <= 10);
+        if (!heeftEigenBuitenOfTroefEntree && !dummyHeeftVrijeZijKleur && spotKaarten3e.length >= 1) {
+          const leadsCfg3e = losEffectieveLeadsConfigOp(context, activeSignalSystem);
+          const aanloopStijl3e = leadsCfg3e.aanloopStijl;
+          if (aanloopStijl3e === 'oneven-aan') {
+            const oneven = spotKaarten3e.find((k) => rangWaarde(k.rang) % 2 === 1);
+            if (oneven) {
+              return {
+                kaart: oneven,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'SIG_ODD_EVEN_ENCOURAGE',
+                signalMeaning: 'ATTITUDE_ENCOURAGE',
+                trainerExplanation: `Moedig partners mogelijke dubbelton-uitkomst in ${formatSuitSymbol(voorgespeeld)} aan met ${formatCardToTraceString(oneven)} en houd het Aas op als enige entree voor een introever.`,
+                developerSummary: `3rd hand duck Ace and encourage (${formatCardToTraceString(oneven)}) for partner ruff without outside entry.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  oneven,
+                  'SIG_ODD_EVEN_ENCOURAGE',
+                  'Aanmoedigen voor introever zonder buitenentree'
+                ),
+              };
+            }
+          } else if (aanloopStijl3e === 'laag-aan' || aanloopStijl3e === 'schiedams') {
+            const laag = spotKaarten3e[0];
+            if (rangWaarde(laag.rang) <= 5) {
+              return {
+                kaart: laag,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'SIG_SCHIEDAMS_ENCOURAGE_LOW',
+                signalMeaning: 'ATTITUDE_ENCOURAGE',
+                trainerExplanation: `Moedig partners mogelijke dubbelton-uitkomst in ${formatSuitSymbol(voorgespeeld)} aan met lage ${formatCardToTraceString(laag)} en houd het Aas op als enige entree voor een introever.`,
+                developerSummary: `3rd hand duck Ace and low-encourage (${formatCardToTraceString(laag)}) for partner ruff without outside entry.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  laag,
+                  'SIG_SCHIEDAMS_ENCOURAGE_LOW',
+                  'Laag aanmoedigen voor introever zonder buitenentree'
+                ),
+              };
+            }
+          } else {
+            const hoog = spotKaarten3e[spotKaarten3e.length - 1];
+            if (rangWaarde(hoog.rang) >= 7) {
+              return {
+                kaart: hoog,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'SIG_STD_ATTITUDE_ENCOURAGE',
+                signalMeaning: 'ATTITUDE_ENCOURAGE',
+                trainerExplanation: `Moedig partners mogelijke dubbelton-uitkomst in ${formatSuitSymbol(voorgespeeld)} aan met ${formatCardToTraceString(hoog)} en houd het Aas op als enige entree voor een introever.`,
+                developerSummary: `3rd hand duck Ace and high-encourage (${formatCardToTraceString(hoog)}) for partner ruff without outside entry.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  hoog,
+                  'SIG_STD_ATTITUDE_ENCOURAGE',
+                  'Aanmoedigen voor introever zonder buitenentree'
+                ),
+              };
+            }
+          }
+        }
+      }
+    }
+
     // Reguliere "Derde man hoog" — of laagste van aaneengesloten gelijke honneurs
     if (inKleurAflopend.length > 0) {
       let gekozen = inKleurAflopend[0];
@@ -7590,6 +7833,58 @@ function evalueerLaag2Beslissing(
                 eigenAas2e,
                 'DEF_FOURTH_HAND_CHEAPEST_WIN',
                 'Aas op tijd pakken tegenover vrije dummy-kleur'
+              ),
+            };
+          }
+        }
+
+        // Sessie 343 (Rood 04 — Deelblok C): Vrouw leggen in 2e hand om duiken van de leider te ontmoedigen (SA).
+        // Wanneer dummy een lange 4+ kleur met Aas of Heer heeft zonder zij-entrees en leider/dummy laag voorspeelt
+        // in ronde 1, zet 2e hand de Vrouw in vanuit sequentiële honneurs (H-V-x / V-B-x) of dubbelton V-x (voor dummy)
+        // zodat de leider niet goedkoop kan duiken en dummy's entree onder druk komt.
+        const eigenVrouw2e = inKleurOplopend.find((k) => k.rang === Rang.Vrouw);
+        const eigenBoer2e = inKleurOplopend.find((k) => k.rang === Rang.Boer);
+        const dummyHeeftBoer = dummyInVoorgespeeld.some((k) => k.rang === Rang.Boer);
+        const eerderGespeeld2e = (context.gespeeldeSlagen ?? []).filter(
+          (s) => s.voorgespeeldeKleur === voorgespeeld
+        ).length;
+        const dummyOrigLengte2e =
+          dummyInVoorgespeeld.length + (dummyZitAanSlagIn1eHand ? 1 : 0);
+        const dummyHeeftZijEntree2e = context.dummy
+          .filter((k) => k.kleur !== voorgespeeld)
+          .some((k) => rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw));
+
+        if (
+          !troef &&
+          eerderGespeeld2e === 0 &&
+          eigenVrouw2e &&
+          !eigenAas2e &&
+          inKleurOplopend.length >= 2 &&
+          dummyOrigLengte2e >= 4 &&
+          (dummyHeeftAas || dummyHeeftHeer) &&
+          !dummyHeeftZijEntree2e
+        ) {
+          const isSequentieleVrouw =
+            eigenHeer2e !== undefined || eigenBoer2e !== undefined;
+          const isVeiligeDubbeltonVrouwVoorDummy =
+            dummyZitIn3eHand &&
+            inKleurOplopend.length === 2 &&
+            ((dummyHeeftHeer && !dummyHeeftAas) ||
+              (dummyHeeftAas && !dummyHeeftHeer && !dummyHeeftBoer));
+
+          if (isSequentieleVrouw || isVeiligeDubbeltonVrouwVoorDummy) {
+            return {
+              kaart: eigenVrouw2e,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEF_FOURTH_HAND_CHEAPEST_WIN',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Leg in 2e hand de Vrouw (${formatCardToTraceString(eigenVrouw2e)}) om duiken van de leider richting dummy's lange ${formatSuitSymbol(voorgespeeld)}-kleur zonder zij-entrees te ontmoedigen.`,
+              developerSummary: `2nd hand insert Queen (${formatCardToTraceString(eigenVrouw2e)}) to discourage declarer from ducking toward dummy's long entryless ${voorgespeeld} suit.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                eigenVrouw2e,
+                'DEF_FOURTH_HAND_CHEAPEST_WIN',
+                'Vrouw leggen tegen duiken van de leider'
               ),
             };
           }
