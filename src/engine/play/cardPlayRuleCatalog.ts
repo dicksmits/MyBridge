@@ -570,6 +570,17 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120',
     implementedSession: 120,
   },
+  {
+    id: 'DEC_ELIMINATION_ENDPLAY',
+    name: 'Leider: Eliminatie en ingooi (strippen & placen)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Elimineer eerst veilige zijkleuren en bewaar de exit-kaart en entree om een tegenspeler in te gooien, zodat deze een kwetsbare vork (zoals A-V of H-x) moet aanspelen of in een dubbele renonce moet kaarten (NBB Rood 05 & Visuele Flitsen Flits 4).',
+    source: 'NBB Rood 05 & Visuele Flitsen Flits 4 / Sessie 344',
+    implementedSession: 344,
+  },
 
   // =========================================================================
   // 4. SOLVER_HEURISTIC — Gedwongen zetten & DDS/Monte Carlo
@@ -969,6 +980,13 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
         'Count top tricks, calculate the deficit, identify the work suit(s), develop the work suit before cashing winners, and manage entries.',
       source: 'NBB Biedermeijer Green Lesson 9 / Session 120',
     },
+    DEC_ELIMINATION_ENDPLAY: {
+      name: 'Declarer: Elimination and Throw-In (Strip & Endplay)',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'Strip safe side suits first while preserving the exit card and entry to throw a defender in, forcing them to break a frozen tenace (such as A-Q or guarded K-x) or concede a ruff-and-sluff (NBB Red 05 & Visual Flashes Flash 4).',
+      source: 'NBB Red 05 & Visual Flashes Flash 4 / Session 344',
+    },
     SYS_FORCED_SINGLE_CARD: {
       name: 'System: Forced Single Card (WBF Law 44)',
       categoryLabel: 'Solver & Bridge Laws',
@@ -1327,6 +1345,13 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       description:
         'Comptez les levées maîtresses, calculez le déficit, identifiez la couleur à affranchir, développez-la avant d’encaisser vos maîtresses et gérez les rentrées.',
       source: 'NBB Biedermeijer Vert Leçon 9 / Session 120',
+    },
+    DEC_ELIMINATION_ENDPLAY: {
+      name: 'Déclarant : Élimination et mise en main',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Éliminez d’abord les couleurs latérales sûres en conservant la carte de sortie et la rentrée afin de mettre un défenseur en main, l’obligeant à jouer dans une fourchette (A-D ou R-x) ou en coupe et défausse (NBB Rouge 05 & Flashs Visuels Flash 4).',
+      source: 'NBB Rouge 05 & Flashs Visuels Flash 4 / Session 344',
     },
     SYS_FORCED_SINGLE_CARD: {
       name: 'Système : Carte unique forcée (WBF Law 44)',

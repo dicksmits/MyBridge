@@ -503,6 +503,69 @@ function zijnAlleHogereKaartenBekendOfGespeeld(
   return true;
 }
 
+function isKwetsbareVorkInKleur(
+  kl: Kleur,
+  handA: readonly Kaart[],
+  handB: readonly Kaart[],
+  context: SpeelContext,
+  allowTwoCardTotal = false
+): boolean {
+  const totLen = handA.length + handB.length;
+  if (totLen < (allowTwoCardTotal ? 2 : 3)) return false;
+
+  const heeftIn = (h: readonly Kaart[], r: Rang) => h.some((k) => k.rang === r);
+  const heeftA = heeftIn(handA, Rang.Aas) || heeftIn(handB, Rang.Aas);
+  const heeftH = heeftIn(handA, Rang.Heer) || heeftIn(handB, Rang.Heer);
+  const heeftV = heeftIn(handA, Rang.Vrouw) || heeftIn(handB, Rang.Vrouw);
+  const heeftB = heeftIn(handA, Rang.Boer) || heeftIn(handB, Rang.Boer);
+
+  const aasGespeeld = isKaartReedsGespeeld(context, kl, Rang.Aas);
+  const heerGespeeld = isKaartReedsGespeeld(context, kl, Rang.Heer);
+  const vrouwGespeeld = isKaartReedsGespeeld(context, kl, Rang.Vrouw);
+
+  // 1) A-V vork (in één hand of gesplitst A-x vs V-x) met uitstaande Heer
+  if (heeftA && heeftV && !heeftH && !heerGespeeld) {
+    const eenHandAV =
+      (heeftIn(handA, Rang.Aas) && heeftIn(handA, Rang.Vrouw)) ||
+      (heeftIn(handB, Rang.Aas) && heeftIn(handB, Rang.Vrouw));
+    const gesplitstAV =
+      (heeftIn(handA, Rang.Aas) && handA.length >= 2 && heeftIn(handB, Rang.Vrouw) && handB.length >= 2) ||
+      (heeftIn(handB, Rang.Aas) && handB.length >= 2 && heeftIn(handA, Rang.Vrouw) && handA.length >= 2);
+    if (eenHandAV || gesplitstAV) {
+      return true;
+    }
+  }
+
+  // 2) Beschermde Heer (H-x+ in één hand) zonder Aas én Vrouw (beide nog uitstaand)
+  if (heeftH && !heeftA && !heeftV && !aasGespeeld && !vrouwGespeeld) {
+    const beschermdeHeer =
+      (heeftIn(handA, Rang.Heer) && handA.length >= 2) ||
+      (heeftIn(handB, Rang.Heer) && handB.length >= 2);
+    if (beschermdeHeer) {
+      return true;
+    }
+  }
+
+  // 3) A-B-x of H-B-x vork met uitstaande Vrouw (en hogere ontbrekende honneur)
+  if (totLen >= 3 && heeftB && !heeftV && !vrouwGespeeld) {
+    const heeftAB =
+      !heeftH &&
+      !heerGespeeld &&
+      ((heeftIn(handA, Rang.Aas) && heeftIn(handA, Rang.Boer)) ||
+        (heeftIn(handB, Rang.Aas) && heeftIn(handB, Rang.Boer)));
+    const heeftHB =
+      !heeftA &&
+      !aasGespeeld &&
+      ((heeftIn(handA, Rang.Heer) && heeftIn(handA, Rang.Boer)) ||
+        (heeftIn(handB, Rang.Heer) && heeftIn(handB, Rang.Boer)));
+    if (heeftAB || heeftHB) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function kiesBesteLeiderAfworp(
   nevenKaarten: readonly Kaart[],
   context: SpeelContext,
@@ -512,9 +575,9 @@ function kiesBesteLeiderAfworp(
   const gespeeldeKaarten = verzamelGespeeldeKaarten(context);
   const eigenPerKleur = groepeerPerKleur(eigenHand);
   const overkantPerKleur = groepeerPerKleur(overkantHand);
+  const troef = context.troef;
 
-  const bewaarScorePerKaart = (k: Kaart): number => {
-    const kl = k.kleur;
+  const tegenpartijOverInKleur = (kl: Kleur): number => {
     const eigenInKl = eigenPerKleur[kl];
     const overkantInKl = overkantPerKleur[kl];
     const gecombineerdeSleutels = new Set(
@@ -523,10 +586,57 @@ function kiesBesteLeiderAfworp(
     const gespeeldAndersInKl = gespeeldeKaarten.filter(
       (c) => c.kleur === kl && !gecombineerdeSleutels.has(`${c.kleur}:${c.rang}`)
     );
-    const tegenpartijOver = Math.max(
+    return Math.max(
       0,
       13 - eigenInKl.length - overkantInKl.length - gespeeldAndersInKl.length
     );
+  };
+
+  // Sessie 344 (Rood 05 + Flits 4): Detecteer eindspel-vork & exit-kaart zodat we
+  // een enige exit-kaart of brug-entree naar een exit-hand niet voortijdig weggooien.
+  const isEindspelAfworp = eigenHand.length <= 8;
+  const kwetsbareVorkKleuren = isEindspelAfworp
+    ? ALLE_KLEUREN.filter(
+        (kl) =>
+          kl !== troef &&
+          isKwetsbareVorkInKleur(
+            kl,
+            eigenPerKleur[kl],
+            overkantPerKleur[kl],
+            context,
+            true
+          )
+      )
+    : [];
+  const heeftKwetsbareVork = kwetsbareVorkKleuren.length > 0;
+  const vijandTroevenAfworp =
+    troef !== undefined && heeftKwetsbareVork
+      ? schatResterendeVijandelijkeTroeven(context, eigenHand, overkantHand)
+      : undefined;
+
+  const overkantHeeftEnigeExitKaart =
+    heeftKwetsbareVork &&
+    ALLE_KLEUREN.some((kl) => {
+      if (kl === troef || kwetsbareVorkKleuren.includes(kl)) return false;
+      const ovKl = overkantPerKleur[kl];
+      const egKl = eigenPerKleur[kl];
+      if (ovKl.length !== 1 || egKl.length > 0) return false;
+      if (
+        isHoogsteResterendeKaartInKleur(ovKl[0], context) ||
+        zijnAlleHogereKaartenBekendOfGespeeld(ovKl[0], eigenHand, overkantHand, gespeeldeKaarten)
+      ) {
+        return false;
+      }
+      const tpOver = tegenpartijOverInKleur(kl);
+      if (tpOver <= 0) return false;
+      return !troef ? tpOver === 1 : vijandTroevenAfworp === 0;
+    });
+
+  const bewaarScorePerKaart = (k: Kaart): number => {
+    const kl = k.kleur;
+    const eigenInKl = eigenPerKleur[kl];
+    const overkantInKl = overkantPerKleur[kl];
+    const tegenpartijOver = tegenpartijOverInKleur(kl);
     const vasteInKl = telVasteSlagenInKleur(
       kl,
       eigenInKl,
@@ -580,12 +690,45 @@ function kiesBesteLeiderAfworp(
       return (eigenInKl.length === 1 ? 520 : 440) + rangWaarde(k.rang);
     }
 
-    // Bescherm kwetsbare stoppers/tenaces (Hx, Vxx, Bxxx, of losse H/V) tegen ontbloten
+    // Bescherm kwetsbare stoppers/tenaces (Hx, Vxx, Bxxx, losse H/V, of 2-kaarts A-V / H-B vork)
+    const isTweeKaartsVork =
+      eigenInKl.length === 2 &&
+      ((eigenInKl.some((c) => c.rang === Rang.Aas) &&
+        eigenInKl.some((c) => c.rang === Rang.Vrouw) &&
+        !isKaartReedsGespeeld(context, kl, Rang.Heer)) ||
+        (eigenInKl.some((c) => c.rang === Rang.Heer) &&
+          eigenInKl.some((c) => c.rang === Rang.Boer) &&
+          !isKaartReedsGespeeld(context, kl, Rang.Vrouw)));
     if (
       isKleurMetKwetsbareStopper(eigenInKl) ||
+      isTweeKaartsVork ||
       (eigenInKl.length === 1 && rangWaarde(k.rang) >= rangWaarde(Rang.Vrouw))
     ) {
       return 360 + rangWaarde(k.rang);
+    }
+
+    // Sessie 344 (Rood 05 + Flits 4): Bewaar brug-entree naar een overkant-hand met enige exit-kaart
+    if (
+      overkantHeeftEnigeExitKaart &&
+      eigenInKl.length === 1 &&
+      overkantInKl.length > 0 &&
+      (vasteInKl > 0 || overkantTopIsMeester)
+    ) {
+      return 330 + rangWaarde(k.rang);
+    }
+
+    // Sessie 344 (Rood 05 + Flits 4): Bewaar de enige exit-kaart voor een ingooi (boven reservekaarten/vuiltjes)
+    if (
+      heeftKwetsbareVork &&
+      kl !== troef &&
+      !kwetsbareVorkKleuren.includes(kl) &&
+      eigenInKl.length === 1 &&
+      tegenpartijOver >= 1 &&
+      (!troef
+        ? tegenpartijOver === 1
+        : overkantInKl.length <= 1 && vijandTroevenAfworp === 0)
+    ) {
+      return 310 + rangWaarde(k.rang);
     }
 
     // Brugkaart naar een enkele vaste winnaar aan de overkant (boven dode vuiltjes, maar onder stoppers)
@@ -3327,151 +3470,627 @@ function evalueerUitkomstOfVoorspelen(
       }
     }
 
-    // 2c. Eliminatie & Ingooi (Eindspel-voorbereiding vóór A-V snit):
-    //     Wanneer alle vijandelijke troeven zijn getrokken (resterendeVijandelijkeTroeven === 0),
-    //     beide handen nog troeven bezitten, één nevenkleur al volledig is geëlimineerd (dubbelrenonce)
-    //     en één hand een A-V-x vork (zonder H) met een verliezer bevat:
-    //     elimineer eerst de overgebleven derde nevenkleur (incasseer A/H, troef de 3e kaart in) en
-    //     speel daarna de 4e kaart als loser-on-loser ingooikaart voor.
-    if (
-      troef &&
-      overkantHand.length > 0 &&
-      resterendeVijandelijkeTroeven === 0
-    ) {
-      const perKleur = groepeerPerKleur(legaleKaarten);
-      const overkantPerKleur = groepeerPerKleur(overkantHand);
-      const eigenTroeven = perKleur[troef];
-      const overkantTroeven = overkantPerKleur[troef];
+    // 2c. Eliminatie & Ingooi (Sessie 313 + Sessie 344 — Rood 05 & Visuele Flitsen Flits 4):
+    //     Eindspel- en middenspelvoorbereiding in zowel troef- als SA-contracten:
+    //     1) Troef (T1: 0 vijandelijke troeven, of T2: 1 enkele meestertroef bij tegenpartij):
+    //        elimineer eerst veilige zijkleuren (cashen & introeven), bewaar juiste timing/entree
+    //        en gooi daarna in via de exit-kleur of lage troef naar een kwetsbare vork / dubbele renonce.
+    //     2) SA (<= 7 kaarten per hand):
+    //        strip eerst zekere nevenwinnaars in de juiste handvolgorde (entree naar exit-hand bewaren)
+    //        en voer de ingooi uit zodra alle overige kleuren bij tegenpartij leeg zijn (tegenpartijOver === 0)
+    //        en tegenpartij exact 1 kaart over heeft in de exit-kleur.
+    if (overkantHand.length > 0) {
+      const perKleurElim = groepeerPerKleur(legaleKaarten);
+      const overkantPerKleurElim = groepeerPerKleur(overkantHand);
+      const gespeeldeKaartenElim = verzamelGespeeldeKaarten(context);
 
-      if (eigenTroeven.length >= 1 && overkantTroeven.length >= 1) {
-        const nevenKleuren = ALLE_KLEUREN.filter((kl) => kl !== troef);
-        const dubbelRenonceKleuren = nevenKleuren.filter(
-          (kl) => perKleur[kl].length === 0 && overkantPerKleur[kl].length === 0
+      const tegenpartijOverElim = (kl: Kleur): number => {
+        const eigenInKl = perKleurElim[kl];
+        const overkantInKl = overkantPerKleurElim[kl];
+        const bekend = new Set(
+          [...eigenInKl, ...overkantInKl].map((c) => `${c.kleur}:${c.rang}`)
+        );
+        const gespeeldAnders = gespeeldeKaartenElim.filter(
+          (c) => c.kleur === kl && !bekend.has(`${c.kleur}:${c.rang}`)
+        );
+        return Math.max(
+          0,
+          13 - eigenInKl.length - overkantInKl.length - gespeeldAnders.length
+        );
+      };
+
+      const telTopWinnaarsElim = (kl: Kleur): number =>
+        telVasteSlagenInKleur(
+          kl,
+          perKleurElim[kl],
+          overkantPerKleurElim[kl],
+          gespeeldeKaartenElim,
+          context.gespeeldeSlagen
         );
 
-        const isAVMetVerliezerInHand = (
-          handKaarten: readonly Kaart[],
-          andereHandKaarten: readonly Kaart[],
-          kl: Kleur
-        ): boolean =>
-          handKaarten.length >= 3 &&
-          handKaarten.some((k) => k.rang === Rang.Aas) &&
-          handKaarten.some((k) => k.rang === Rang.Vrouw) &&
-          handKaarten.some((k) => rangWaarde(k.rang) < rangWaarde(Rang.Vrouw)) &&
-          !handKaarten.some((k) => k.rang === Rang.Heer) &&
-          !andereHandKaarten.some((k) => k.rang === Rang.Heer) &&
-          andereHandKaarten.every((k) => rangWaarde(k.rang) < rangWaarde(Rang.Vrouw)) &&
-          !isKaartReedsGespeeld(context, kl, Rang.Heer);
-
-        const tenaceKleur = nevenKleuren.find(
-          (kl) =>
-            isAVMetVerliezerInHand(perKleur[kl], overkantPerKleur[kl], kl) ||
-            isAVMetVerliezerInHand(overkantPerKleur[kl], perKleur[kl], kl)
+      const heeftBrugNaarOverkantTop = (kl: Kleur): boolean => {
+        const eg = perKleurElim[kl];
+        const ov = overkantPerKleurElim[kl];
+        return (
+          eg.length > 0 &&
+          ov.length > 0 &&
+          isHoogsteResterendeKaartInKleur(ov[0], context) &&
+          !isHoogsteResterendeKaartInKleur(eg[0], context)
         );
+      };
 
-        if (dubbelRenonceKleuren.length >= 1 && tenaceKleur) {
-          const elimKleur = nevenKleuren.find(
-            (kl) => kl !== tenaceKleur && !dubbelRenonceKleuren.includes(kl)
+      // --- Regime 1: Troefcontract (T1: 0 vijandelijke troeven, T2: exact 1 meestertroef bij tegenpartij) ---
+      if (troef) {
+        const eigenTroeven = perKleurElim[troef];
+        const overkantTroeven = overkantPerKleurElim[troef];
+        const wijHebbenHoogsteTroefElim = [...eigenTroeven, ...overkantTroeven].some((k) =>
+          isHoogsteResterendeKaartInKleur(k, context)
+        );
+        const isT1 =
+          resterendeVijandelijkeTroeven === 0 &&
+          eigenTroeven.length >= 1 &&
+          overkantTroeven.length >= 1;
+        const isT2 =
+          resterendeVijandelijkeTroeven === 1 &&
+          !wijHebbenHoogsteTroefElim &&
+          legaleKaarten.length <= 8 &&
+          eigenTroeven.length >= 1 &&
+          overkantTroeven.length >= 1 &&
+          eigenTroeven.length + overkantTroeven.length >= 3;
+
+        if (isT1 || isT2) {
+          const nevenKleuren = ALLE_KLEUREN.filter((kl) => kl !== troef);
+          const kwetsbareKleur = nevenKleuren.find((kl) =>
+            isKwetsbareVorkInKleur(
+              kl,
+              perKleurElim[kl],
+              overkantPerKleurElim[kl],
+              context,
+              legaleKaarten.length <= 5
+            )
           );
-          if (elimKleur) {
-            const eigenInElim = perKleur[elimKleur];
-            const overkantInElim = overkantPerKleur[elimKleur];
 
-            // Stap A: Incasseer eerst topwinnaars (A, H) in de te elimineren nevenkleur
-            if (
-              eigenInElim.length > 0 &&
-              isHoogsteResterendeKaartInKleur(eigenInElim[0], context)
-            ) {
-              const gekozen = eigenInElim[0];
-              return {
-                kaart: gekozen,
-                decisionSource: 'HEURISTIC',
-                matchedRuleId: 'DEC_CASH_WINNING_HONORS',
-                signalMeaning: 'NONE',
-                trainerExplanation: `Eliminatie vóór eindspel: incasseer eerst ${formatCardToTraceString(gekozen)} om ${formatSuitSymbol(elimKleur)} te elimineren voordat ${formatSuitSymbol(tenaceKleur)} wordt aangespeeld.`,
-                developerSummary: `Declarer elimination before throw-in: cash top winner ${formatCardToTraceString(gekozen)} in ${elimKleur} before touching ${tenaceKleur} tenace.`,
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  gekozen,
-                  'DEC_CASH_WINNING_HONORS',
-                  'Nevenkleur elimineren vóór eindspel'
-                ),
-              };
-            }
+          if (kwetsbareKleur) {
+            const exitKleur: Kleur | undefined = isT2
+              ? troef
+              : nevenKleuren.find((kl) => {
+                  if (kl === kwetsbareKleur) return false;
+                  const eg = perKleurElim[kl];
+                  const ov = overkantPerKleurElim[kl];
+                  if (eg.length + ov.length === 0) return false;
+                  if (tegenpartijOverElim(kl) <= 0) return false;
+                  const topW = telTopWinnaarsElim(kl);
+                  const maxLen = Math.max(eg.length, ov.length);
+                  if (maxLen - topW < 1) return false;
+                  // Schone 1-verliezer exitkleur (na evt. cashen topwinnaars) OF 1-hand strip-exit (Sessie 313)
+                  if (maxLen - topW === 1) return true;
+                  const minLen = Math.min(eg.length, ov.length);
+                  const excessNaTop = maxLen - topW;
+                  if (minLen <= topW && excessNaTop >= 2) {
+                    const troevenKorteHand =
+                      eg.length >= ov.length ? overkantTroeven.length : eigenTroeven.length;
+                    const langsteHand = eg.length >= ov.length ? eg : ov;
+                    if (
+                      troevenKorteHand >= excessNaTop &&
+                      !isHoogsteResterendeKaartInKleur(
+                        langsteHand[langsteHand.length - 1],
+                        context
+                      )
+                    ) {
+                      return true;
+                    }
+                  }
+                  return false;
+                });
 
-            // Stap B: Troef de 3e kaart van de te elimineren kleur in zodat de vorkhand renonce is
-            if (
-              eigenInElim.length >= 2 &&
-              overkantInElim.length === 0 &&
-              overkantTroeven.length >= 2 &&
-              !isHoogsteResterendeKaartInKleur(eigenInElim[0], context)
-            ) {
-              const gekozen = eigenInElim[eigenInElim.length - 1];
-              return {
-                kaart: gekozen,
-                decisionSource: 'HEURISTIC',
-                matchedRuleId: 'DEC_RUFF_IN_SHORT_HAND',
-                signalMeaning: 'NONE',
-                trainerExplanation: `Eliminatie: troef ${formatCardToTraceString(gekozen)} aan de overkant in zodat één laatste ${formatSuitSymbol(elimKleur)}-kaart overblijft voor de ingooi.`,
-                developerSummary: `Declarer elimination ruff: lead ${formatCardToTraceString(gekozen)} to ruff in opposite hand and prepare throw-in.`,
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  gekozen,
-                  'DEC_RUFF_IN_SHORT_HAND',
-                  'Kleur verder elimineren door introef'
-                ),
-              };
-            }
+            if (exitKleur) {
+              const overigeNeven = nevenKleuren.filter(
+                (kl) => kl !== kwetsbareKleur && kl !== exitKleur
+              );
 
-            // Stap C: Steek in troef over naar de hand met de laatste ingooikaart
-            if (
-              eigenInElim.length === 0 &&
-              overkantInElim.length === 1 &&
-              !isHoogsteResterendeKaartInKleur(overkantInElim[0], context) &&
-              isAVMetVerliezerInHand(perKleur[tenaceKleur], overkantPerKleur[tenaceKleur], tenaceKleur)
-            ) {
-              const laagsteEigenTroef = eigenTroeven[eigenTroeven.length - 1];
-              const hoogsteOverkantTroef = overkantTroeven[0];
-              if (rangWaarde(hoogsteOverkantTroef.rang) > rangWaarde(laagsteEigenTroef.rang)) {
-                return {
-                  kaart: laagsteEigenTroef,
-                  decisionSource: 'HEURISTIC',
-                  matchedRuleId: 'DEC_CASH_WINNING_HONORS',
-                  signalMeaning: 'NONE',
-                  trainerExplanation: `Steek in troef over met ${formatCardToTraceString(laagsteEigenTroef)} naar ${formatCardToTraceString(hoogsteOverkantTroef)} om vanuit de overkant de 4e ${formatSuitSymbol(elimKleur)} als ingooikaart te spelen.`,
-                  developerSummary: `Declarer throw-in entry: cross in trump with ${formatCardToTraceString(laagsteEigenTroef)} to lead throw-in card ${formatCardToTraceString(overkantInElim[0])}.`,
-                  candidates: bouwKandidaten(
-                    legaleKaarten,
-                    laagsteEigenTroef,
-                    'DEC_CASH_WINNING_HONORS',
-                    'In troef oversteken voor ingooi'
-                  ),
-                };
+              let ruffsDoorEigen = 0;
+              let ruffsDoorOverkant = 0;
+              const alleOverigeStrippbaar =
+                overigeNeven.every((s) => {
+                  const eg = perKleurElim[s];
+                  const ov = overkantPerKleurElim[s];
+                  if (eg.length === 0 && ov.length === 0) return true;
+                  const topW = telTopWinnaarsElim(s);
+                  const minLen = Math.min(eg.length, ov.length);
+                  const maxLen = Math.max(eg.length, ov.length);
+                  const extraLen = Math.abs(eg.length - ov.length);
+                  if (topW < minLen) return false;
+                  // In T2 (tegenpartij heeft nog de meestertroef): cash géén 3e+ ronde van een zijkleur
+                  // waarin tegenpartij met >= 2 resterende kaarten kan introeven met die meestertroef.
+                  if (isT2 && maxLen >= 3 && tegenpartijOverElim(s) >= 2) return false;
+                  if (eg.length > ov.length) ruffsDoorOverkant += extraLen;
+                  else if (ov.length > eg.length) ruffsDoorEigen += extraLen;
+                  return true;
+                }) &&
+                eigenTroeven.length - ruffsDoorEigen >= 1 &&
+                overkantTroeven.length - ruffsDoorOverkant >= 1 &&
+                eigenTroeven.length -
+                  ruffsDoorEigen +
+                  (overkantTroeven.length - ruffsDoorOverkant) >=
+                  (isT2 ? 3 : 2);
+
+              if (alleOverigeStrippbaar) {
+                const alleOverigeGestript = overigeNeven.every(
+                  (s) => perKleurElim[s].length === 0 && overkantPerKleurElim[s].length === 0
+                );
+
+                const exitHand: 'eigen' | 'overkant' | 'both' =
+                  exitKleur === troef
+                    ? 'both'
+                    : perKleurElim[exitKleur].length > 0 &&
+                        overkantPerKleurElim[exitKleur].length === 0
+                      ? 'eigen'
+                      : perKleurElim[exitKleur].length === 0 &&
+                          overkantPerKleurElim[exitKleur].length > 0
+                        ? 'overkant'
+                        : 'both';
+
+                // Stap A: Elimineer eerst alle overige veilige nevenkleuren
+                if (!alleOverigeGestript) {
+                  const eigenTopOverige = overigeNeven.filter(
+                    (s) =>
+                      perKleurElim[s].length > 0 &&
+                      isHoogsteResterendeKaartInKleur(perKleurElim[s][0], context)
+                  );
+                  const overkantTopOverige = overigeNeven.filter((s) =>
+                    heeftBrugNaarOverkantTop(s)
+                  );
+
+                  // Timing: als de enige exit-kaart in eigen hand zit en we een retour-entree houden,
+                  // strip overkant-winnaars eerst zodat we in eigen hand eindigen.
+                  const heeftEigenRetour =
+                    eigenTopOverige.length > 0 ||
+                    (eigenTroeven.length >= 2 &&
+                      overkantTroeven.length >= 2 &&
+                      rangWaarde(eigenTroeven[0].rang) >
+                        rangWaarde(overkantTroeven[overkantTroeven.length - 1].rang));
+
+                  if (
+                    exitHand === 'eigen' &&
+                    overkantTopOverige.length > 0 &&
+                    heeftEigenRetour
+                  ) {
+                    const s = overkantTopOverige[0];
+                    const gekozen = perKleurElim[s][perKleurElim[s].length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie vóór eindspel: speel ${formatCardToTraceString(gekozen)} naar de winnaar aan de overkant om ${formatSuitSymbol(s)} eerst te strippen met behoud van retour-entree.`,
+                      developerSummary: `Declarer elimination prep: lead ${formatCardToTraceString(gekozen)} to opposite top winner in ${s} preserving return entry for throw-in.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Nevenkleur aan de overkant eerst strippen'
+                      ),
+                    };
+                  }
+
+                  if (eigenTopOverige.length > 0) {
+                    const s = eigenTopOverige[0];
+                    const gekozen = perKleurElim[s][0];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie vóór eindspel: incasseer eerst ${formatCardToTraceString(gekozen)} om ${formatSuitSymbol(s)} te elimineren voordat ${formatSuitSymbol(kwetsbareKleur)} wordt aangespeeld.`,
+                      developerSummary: `Declarer elimination before throw-in: cash top winner ${formatCardToTraceString(gekozen)} in ${s} before touching ${kwetsbareKleur}.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Nevenkleur elimineren vóór eindspel'
+                      ),
+                    };
+                  }
+
+                  if (overkantTopOverige.length > 0) {
+                    const s = overkantTopOverige[0];
+                    const gekozen = perKleurElim[s][perKleurElim[s].length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie vóór eindspel: speel ${formatCardToTraceString(gekozen)} naar de winnaar aan de overkant om ${formatSuitSymbol(s)} verder te strippen.`,
+                      developerSummary: `Declarer elimination before throw-in: lead ${formatCardToTraceString(gekozen)} to opposite winner in ${s}.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Nevenkleur elimineren richting overkant'
+                      ),
+                    };
+                  }
+
+                  const eigenIntroefStrip = overigeNeven.find(
+                    (s) =>
+                      perKleurElim[s].length > 0 &&
+                      overkantPerKleurElim[s].length === 0 &&
+                      !isHoogsteResterendeKaartInKleur(perKleurElim[s][0], context) &&
+                      overkantTroeven.length >= (isT1 ? 2 : 1)
+                  );
+                  if (eigenIntroefStrip) {
+                    const lijst = perKleurElim[eigenIntroefStrip];
+                    const gekozen = lijst[lijst.length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_RUFF_IN_SHORT_HAND',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie: troef ${formatCardToTraceString(gekozen)} aan de overkant in om ${formatSuitSymbol(eigenIntroefStrip)} volledig te strippen vóór de ingooi.`,
+                      developerSummary: `Declarer elimination ruff: lead ${formatCardToTraceString(gekozen)} in ${eigenIntroefStrip} to strip suit before throw-in.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_RUFF_IN_SHORT_HAND',
+                        'Nevenkleur elimineren door introef'
+                      ),
+                    };
+                  }
+
+                  const overkantStripNodig = overigeNeven.some(
+                    (s) => perKleurElim[s].length === 0 && overkantPerKleurElim[s].length > 0
+                  );
+                  if (
+                    overkantStripNodig &&
+                    eigenTroeven.length >= 2 &&
+                    overkantTroeven.length >= 2
+                  ) {
+                    const laagsteEigenTroef = eigenTroeven[eigenTroeven.length - 1];
+                    const hoogsteOverkantTroef = overkantTroeven[0];
+                    if (
+                      rangWaarde(hoogsteOverkantTroef.rang) >
+                      rangWaarde(laagsteEigenTroef.rang)
+                    ) {
+                      return {
+                        kaart: laagsteEigenTroef,
+                        decisionSource: 'HEURISTIC',
+                        matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                        signalMeaning: 'NONE',
+                        trainerExplanation: `Steek in troef over met ${formatCardToTraceString(laagsteEigenTroef)} naar ${formatCardToTraceString(hoogsteOverkantTroef)} om de laatste zijkleur aan de overkant te elimineren.`,
+                        developerSummary: `Declarer elimination entry: cross in trump to strip remaining side suit from opposite hand.`,
+                        candidates: bouwKandidaten(
+                          legaleKaarten,
+                          laagsteEigenTroef,
+                          'DEC_CASH_WINNING_HONORS',
+                          'In troef oversteken voor eliminatie'
+                        ),
+                      };
+                    }
+                  }
+                }
+
+                // Stap B/C/D: Overige nevenkleuren zijn nu volledig dubbelrenonce!
+                if (alleOverigeGestript) {
+                  // T2: Troef-ingooi op de enige resterende vijandelijke meestertroef
+                  if (isT2) {
+                    const gekozen = eigenTroeven[eigenTroeven.length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_ELIMINATION_ENDPLAY',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Troef-ingooi (eliminatie & eindspel): alle veilige zijkleuren zijn gestript; speel kleine troef ${formatCardToTraceString(gekozen)} om de tegenstander met de meestertroef in te gooien.`,
+                      developerSummary: `Declarer master-trump throw-in: lead low trump ${formatCardToTraceString(gekozen)} after stripping side suits to endplay defender into ${kwetsbareKleur} or ruff-and-sluff.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_ELIMINATION_ENDPLAY',
+                        'Ingooi met lage troef op meestertroef'
+                      ),
+                    };
+                  }
+
+                  // T1: Exit via exitKleur
+                  const eigenInExit = perKleurElim[exitKleur];
+                  const overkantInExit = overkantPerKleurElim[exitKleur];
+
+                  // Stap B1: Incasseer eerst topwinnaars (A/H) in de exit-kleur zelf
+                  if (
+                    eigenInExit.length > 0 &&
+                    isHoogsteResterendeKaartInKleur(eigenInExit[0], context)
+                  ) {
+                    const gekozen = eigenInExit[0];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie vóór eindspel: incasseer eerst ${formatCardToTraceString(gekozen)} om ${formatSuitSymbol(exitKleur)} te elimineren voordat ${formatSuitSymbol(kwetsbareKleur)} wordt aangespeeld.`,
+                      developerSummary: `Declarer elimination before throw-in: cash top winner ${formatCardToTraceString(gekozen)} in ${exitKleur} before touching ${kwetsbareKleur}.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Exit-kleur eerst afstrippen vóór ingooi'
+                      ),
+                    };
+                  }
+                  if (heeftBrugNaarOverkantTop(exitKleur)) {
+                    const gekozen = eigenInExit[eigenInExit.length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie vóór eindspel: speel ${formatCardToTraceString(gekozen)} naar de topwinnaar in ${formatSuitSymbol(exitKleur)} aan de overkant.`,
+                      developerSummary: `Declarer elimination before throw-in: lead ${formatCardToTraceString(gekozen)} to opposite top winner in ${exitKleur}.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Exit-kleur afstrippen richting overkant'
+                      ),
+                    };
+                  }
+
+                  // Stap B2 (Sessie 313): Troef overtollige kaart in exitKleur in zodat 1 ingooikaart overblijft
+                  if (
+                    eigenInExit.length >= 2 &&
+                    overkantInExit.length === 0 &&
+                    overkantTroeven.length >= 2 &&
+                    !isHoogsteResterendeKaartInKleur(eigenInExit[0], context)
+                  ) {
+                    const gekozen = eigenInExit[eigenInExit.length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_RUFF_IN_SHORT_HAND',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Eliminatie: troef ${formatCardToTraceString(gekozen)} aan de overkant in zodat één laatste ${formatSuitSymbol(exitKleur)}-kaart overblijft voor de ingooi.`,
+                      developerSummary: `Declarer elimination ruff: lead ${formatCardToTraceString(gekozen)} to ruff in opposite hand and prepare throw-in.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_RUFF_IN_SHORT_HAND',
+                        'Kleur verder elimineren door introef'
+                      ),
+                    };
+                  }
+
+                  // Stap C: Steek in troef over naar de hand met de laatste exit-kaart
+                  if (
+                    eigenInExit.length === 0 &&
+                    overkantInExit.length === 1 &&
+                    !isHoogsteResterendeKaartInKleur(overkantInExit[0], context)
+                  ) {
+                    const laagsteEigenTroef = eigenTroeven[eigenTroeven.length - 1];
+                    const hoogsteOverkantTroef = overkantTroeven[0];
+                    if (
+                      rangWaarde(hoogsteOverkantTroef.rang) >
+                      rangWaarde(laagsteEigenTroef.rang)
+                    ) {
+                      return {
+                        kaart: laagsteEigenTroef,
+                        decisionSource: 'HEURISTIC',
+                        matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                        signalMeaning: 'NONE',
+                        trainerExplanation: `Steek in troef over met ${formatCardToTraceString(laagsteEigenTroef)} naar ${formatCardToTraceString(hoogsteOverkantTroef)} om vanuit de overkant de laatste ${formatSuitSymbol(exitKleur)} als ingooikaart te spelen.`,
+                        developerSummary: `Declarer throw-in entry: cross in trump with ${formatCardToTraceString(laagsteEigenTroef)} to lead throw-in card ${formatCardToTraceString(overkantInExit[0])}.`,
+                        candidates: bouwKandidaten(
+                          legaleKaarten,
+                          laagsteEigenTroef,
+                          'DEC_CASH_WINNING_HONORS',
+                          'In troef oversteken voor ingooi'
+                        ),
+                      };
+                    }
+                  }
+
+                  // Stap D: Voer de ingooi uit met de laatste verliezende kaart in exitKleur!
+                  if (
+                    eigenInExit.length === 1 &&
+                    overkantInExit.length <= 1 &&
+                    !isHoogsteResterendeKaartInKleur(eigenInExit[0], context)
+                  ) {
+                    const gekozen = eigenInExit[0];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_ELIMINATION_ENDPLAY',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `Ingooi (eliminatie & eindspel): speel exit-kaart ${formatCardToTraceString(gekozen)} zodat de tegenstander aan slag komt en gedwongen in ${formatSuitSymbol(kwetsbareKleur)} of een dubbele renonce moet terugspelen.`,
+                      developerSummary: `Declarer elimination throw-in lead: exit with ${formatCardToTraceString(gekozen)} (${exitKleur}) to force return into ${kwetsbareKleur} or ruff-and-sluff.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_ELIMINATION_ENDPLAY',
+                        'Ingooikaart voorspelen na eliminatie'
+                      ),
+                    };
+                  }
+                }
               }
             }
+          }
+        }
+      }
 
-            // Stap D: Speel de laatste (4e) kaart voor om de tegenstander met een loser-on-loser afworp in te gooien
-            if (
-              eigenInElim.length === 1 &&
-              overkantInElim.length === 0 &&
-              !isHoogsteResterendeKaartInKleur(eigenInElim[0], context) &&
-              isAVMetVerliezerInHand(overkantPerKleur[tenaceKleur], perKleur[tenaceKleur], tenaceKleur)
-            ) {
-              const gekozen = eigenInElim[0];
-              return {
-                kaart: gekozen,
-                decisionSource: 'HEURISTIC',
-                matchedRuleId: 'DEC_DEVELOP_LONG_SUIT',
-                signalMeaning: 'NONE',
-                trainerExplanation: `Ingooi (eindspel): speel de laatste ${formatSuitSymbol(elimKleur)} (${formatCardToTraceString(gekozen)}) zodat aan de overkant een verliezende ${formatSuitSymbol(tenaceKleur)} (loser-on-loser) kan worden afgeworpen.`,
-                developerSummary: `Declarer elimination throw-in lead: play last ${elimKleur} (${formatCardToTraceString(gekozen)}) for loser-on-loser discard in opposite hand.`,
-                candidates: bouwKandidaten(
-                  legaleKaarten,
-                  gekozen,
-                  'DEC_DEVELOP_LONG_SUIT',
-                  'Ingooikaart voorspelen voor loser-on-loser'
-                ),
-              };
+      // --- Regime 2: SA-eindspel (Eliminatie & Ingooi naar kwetsbare vork) ---
+      if (!troef && legaleKaarten.length <= 7) {
+        const vasteSlagenNu = ALLE_KLEUREN.reduce(
+          (som, kl) => som + telTopWinnaarsElim(kl),
+          0
+        );
+        if (vasteSlagenNu < legaleKaarten.length) {
+          const kwetsbareKleurSA = ALLE_KLEUREN.find((kl) =>
+            isKwetsbareVorkInKleur(
+              kl,
+              perKleurElim[kl],
+              overkantPerKleurElim[kl],
+              context,
+              legaleKaarten.length <= 5
+            )
+          );
+
+          if (kwetsbareKleurSA) {
+            const exitKleurSA = ALLE_KLEUREN.find((kl) => {
+              if (kl === kwetsbareKleurSA) return false;
+              const eg = perKleurElim[kl];
+              const ov = overkantPerKleurElim[kl];
+              if (eg.length + ov.length === 0) return false;
+              const topW = telTopWinnaarsElim(kl);
+              const maxLen = Math.max(eg.length, ov.length);
+              if (maxLen <= topW) return false;
+              const tpOver = tegenpartijOverElim(kl);
+              // Veilige SA-exit: exact 1 kaart over bij tegenpartij (of na cashen van onze topwinnaars in deze kleur)
+              return tpOver === 1 || (topW >= 1 && tpOver <= 1 + topW * 2);
+            });
+
+            if (exitKleurSA) {
+              const overigeKleurenSA = ALLE_KLEUREN.filter(
+                (kl) => kl !== kwetsbareKleurSA && kl !== exitKleurSA
+              );
+
+              // No-runout guard: geen enkele andere kleur mag ongestopte tegenpartijkaarten bevatten
+              const geenOngestopteZijkleur = overigeKleurenSA.every((s) => {
+                const tpOver = tegenpartijOverElim(s);
+                if (tpOver === 0) return true;
+                const topW = telTopWinnaarsElim(s);
+                return topW >= 1 && tpOver <= topW * 2;
+              });
+
+              if (geenOngestopteZijkleur) {
+                const exitHandSA: 'eigen' | 'overkant' | 'both' =
+                  perKleurElim[exitKleurSA].length > 0 &&
+                  overkantPerKleurElim[exitKleurSA].length === 0
+                    ? 'eigen'
+                    : perKleurElim[exitKleurSA].length === 0 &&
+                        overkantPerKleurElim[exitKleurSA].length > 0
+                      ? 'overkant'
+                      : 'both';
+
+                const eigenTopSA = overigeKleurenSA.filter(
+                  (s) =>
+                    perKleurElim[s].length > 0 &&
+                    isHoogsteResterendeKaartInKleur(perKleurElim[s][0], context)
+                );
+                const overkantTopSA = overigeKleurenSA.filter((s) =>
+                  heeftBrugNaarOverkantTop(s)
+                );
+
+                // Stap A: Strip eerst de veilige nevenwinnaars in de juiste handvolgorde (timing!)
+                if (eigenTopSA.length > 0 || overkantTopSA.length > 0) {
+                  if (exitHandSA === 'eigen' && overkantTopSA.length > 0 && eigenTopSA.length > 0) {
+                    const s = overkantTopSA[0];
+                    const gekozen = perKleurElim[s][perKleurElim[s].length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `SA-eliminatie (timing): speel eerst ${formatCardToTraceString(gekozen)} naar de winnaar aan de overkant zodat je via je eigen winnaar terugkomt voor de ingooi in ${formatSuitSymbol(exitKleurSA)}.`,
+                      developerSummary: `Declarer NT elimination timing: cash opposite winner in ${s} first while keeping return entry to exit hand (${exitKleurSA}).`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'SA-eliminatie met behoud van retour-entree'
+                      ),
+                    };
+                  }
+
+                  if (eigenTopSA.length > 0) {
+                    const s = eigenTopSA[0];
+                    const gekozen = perKleurElim[s][0];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `SA-eliminatie vóór ingooi: incasseer eerst ${formatCardToTraceString(gekozen)} om ${formatSuitSymbol(s)} te strippen en de entree/exit-kaart voor de ingooi te bewaren.`,
+                      developerSummary: `Declarer NT elimination before throw-in: cash top winner ${formatCardToTraceString(gekozen)} in ${s} before touching ${kwetsbareKleurSA} or exiting ${exitKleurSA}.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Veilige zijkleur strippen vóór SA-ingooi'
+                      ),
+                    };
+                  }
+
+                  if (overkantTopSA.length > 0) {
+                    const s = overkantTopSA[0];
+                    const gekozen = perKleurElim[s][perKleurElim[s].length - 1];
+                    return {
+                      kaart: gekozen,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `SA-eliminatie: steek met ${formatCardToTraceString(gekozen)} over naar de winnaar aan de overkant om ${formatSuitSymbol(s)} te strippen voor de ingooi.`,
+                      developerSummary: `Declarer NT elimination: cross with ${formatCardToTraceString(gekozen)} to opposite winner in ${s} before throw-in.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        gekozen,
+                        'DEC_CASH_WINNING_HONORS',
+                        'Oversteken naar winnaar voor SA-ingooi'
+                      ),
+                    };
+                  }
+                }
+
+                // Stap B: Incasseer eventuele topwinnaar in exitKleurSA zelf vóór de exit-kaart
+                const eigenInExitSA = perKleurElim[exitKleurSA];
+                if (
+                  eigenInExitSA.length >= 2 &&
+                  isHoogsteResterendeKaartInKleur(eigenInExitSA[0], context)
+                ) {
+                  const gekozen = eigenInExitSA[0];
+                  return {
+                    kaart: gekozen,
+                    decisionSource: 'HEURISTIC',
+                    matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                    signalMeaning: 'NONE',
+                    trainerExplanation: `SA-eliminatie: incasseer eerst de topwinnaar ${formatCardToTraceString(gekozen)} in ${formatSuitSymbol(exitKleurSA)} vóór de ingooi.`,
+                    developerSummary: `Declarer NT elimination: cash top winner ${formatCardToTraceString(gekozen)} in ${exitKleurSA} before throw-in.`,
+                    candidates: bouwKandidaten(
+                      legaleKaarten,
+                      gekozen,
+                      'DEC_CASH_WINNING_HONORS',
+                      'Topwinnaar in exit-kleur eerst incasseren'
+                    ),
+                  };
+                }
+
+                // Stap D: Alle overige kleuren zijn 100% gestript (0 bij tegenpartij) en exitKleur heeft exact 1 tegenpartijkaart -> Ingooi!
+                const alleOverigeLeegBijTegenpartij = overigeKleurenSA.every(
+                  (s) => tegenpartijOverElim(s) === 0
+                );
+                if (
+                  alleOverigeLeegBijTegenpartij &&
+                  tegenpartijOverElim(exitKleurSA) === 1 &&
+                  eigenInExitSA.length >= 1 &&
+                  !isHoogsteResterendeKaartInKleur(
+                    eigenInExitSA[eigenInExitSA.length - 1],
+                    context
+                  )
+                ) {
+                  const gekozen = eigenInExitSA[eigenInExitSA.length - 1];
+                  return {
+                    kaart: gekozen,
+                    decisionSource: 'HEURISTIC',
+                    matchedRuleId: 'DEC_ELIMINATION_ENDPLAY',
+                    signalMeaning: 'NONE',
+                    trainerExplanation: `SA-ingooi (eliminatie & eindspel): alle nevenkleuren zijn gestript; speel exit-kaart ${formatCardToTraceString(gekozen)} zodat de tegenspeler gedwongen in de ${formatSuitSymbol(kwetsbareKleurSA)}-vork moet uitkomen.`,
+                    developerSummary: `Declarer NT throw-in: exit with ${formatCardToTraceString(gekozen)} (${exitKleurSA}, 1 opp card left) to force lead into ${kwetsbareKleurSA} tenace.`,
+                    candidates: bouwKandidaten(
+                      legaleKaarten,
+                      gekozen,
+                      'DEC_ELIMINATION_ENDPLAY',
+                      'SA-ingooikaart voorspelen naar kwetsbare vork'
+                    ),
+                  };
+                }
+              }
             }
           }
         }
@@ -7469,12 +8088,7 @@ function evalueerLaag2Beslissing(
             const kInHand = eigenPerKl[kl];
             return (
               kInHand.length >= 3 &&
-              kInHand.some((k) => k.rang === Rang.Aas) &&
-              kInHand.some((k) => k.rang === Rang.Vrouw) &&
-              kInHand.some((k) => rangWaarde(k.rang) < rangWaarde(Rang.Vrouw)) &&
-              !kInHand.some((k) => k.rang === Rang.Heer) &&
-              !overkantPerKl[kl].some((k) => k.rang === Rang.Heer) &&
-              !isKaartReedsGespeeld(context, kl, Rang.Heer)
+              isKwetsbareVorkInKleur(kl, kInHand, overkantPerKl[kl], context, false)
             );
           });
           const derdeNeven = overigeNeven.find((kl) => kl !== vorkKleur);
@@ -8056,12 +8670,42 @@ function evalueerLaag2Beslissing(
             (k) => k.kleur !== troef && !isHoogsteResterendeKaartInKleur(k, context)
           );
 
-          // Geval A: Dubbelrenonce — troef in als eigen hand meer verliezers heeft dan overkant,
-          // óf als eigen hand helemaal geen neven-verliezer heeft om af te werpen.
+          // Geval A: Dubbelrenonce — troef in 2e hand in wanneer 4e hand een reële verliezer in een
+          // minstens even lange zijkleur kan afwerpen (of geen troef meer heeft, of 2e hand geen neven-verliezer heeft),
+          // zodat de afworp altijd de langere verliezerkleur verkort (Rood 05 — dubbele renonce).
           if (overkant2e.length > 0 && overkantInVoorgespeeld.length === 0) {
             const eigenVerliezers = telNevenVerliezers(eigen2e);
             const overkantVerliezers = telNevenVerliezers(overkant2e);
-            if ((overkantVerliezers > 0 && eigenVerliezers > overkantVerliezers) || !eigenHeeftZijVerliezer) {
+            const overkantTroevenDubbel = overkant2e.filter((k) => k.kleur === troef);
+            const eigenPerKlDubbel = groepeerPerKleur(eigen2e);
+            const overkantPerKlDubbel = groepeerPerKleur(overkant2e);
+
+            const overkantHeeftLangereOfGelijkeVerliezerKleur = ALLE_KLEUREN.some((kl) => {
+              if (kl === troef) return false;
+              const ovKl = overkantPerKlDubbel[kl];
+              const egKl = eigenPerKlDubbel[kl];
+              return (
+                ovKl.length >= egKl.length &&
+                ovKl.some((k) => !isHoogsteResterendeKaartInKleur(k, context))
+              );
+            });
+            const eigenHeeftStriktLangereVerliezerKleur = ALLE_KLEUREN.some((kl) => {
+              if (kl === troef) return false;
+              const ovKl = overkantPerKlDubbel[kl];
+              const egKl = eigenPerKlDubbel[kl];
+              return (
+                egKl.length > ovKl.length &&
+                egKl.some((k) => !isHoogsteResterendeKaartInKleur(k, context))
+              );
+            });
+
+            if (
+              !eigenHeeftZijVerliezer ||
+              overkantTroevenDubbel.length === 0 ||
+              (overkantHeeftLangereOfGelijkeVerliezerKleur &&
+                !eigenHeeftStriktLangereVerliezerKleur) ||
+              (overkantVerliezers > 0 && eigenVerliezers > overkantVerliezers)
+            ) {
               const gekozenTroef = eigenTroeven2e[0];
               return {
                 kaart: gekozenTroef,

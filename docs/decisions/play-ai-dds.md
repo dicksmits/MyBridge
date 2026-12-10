@@ -697,6 +697,24 @@ Status: actief
 Bron: sessie 343
 Besluit: Deelblok C1 vuurt alleen bij een echt aanmoedigende signaalkaart en 0 buitenentrees —
 Reden: voorkomt misleidende af-seinen of onnodig duiken.
+
+### PLAY-S344-1
+Status: actief
+Bron: sessie 344
+Besluit: Alle eliminatie-, exit- en ingooiregels zijn O(1) deterministisch in Laag 2 (`playPipeline.ts`) geplaatst zonder `ddsStrategy.ts` te wijzigen —
+Reden: houdt PIMC/DDS-budget en doorlooptijden onder de grens.
+
+### PLAY-S344-2
+Status: actief
+Bron: sessie 344
+Besluit: T2-troefingooi (1 vijandelijke meestertroef) vereist eindspel (`<= 8` kaarten), cumulatief troefbudget (`>= 1` troef per hand over, totaal `>= 3`) en blokkeert het cashen van een 3e zijkleurronde bij `>= 2` tegenpartijkaarten —
+Reden: voorkwam vroegtijdige introef op `s321 #17` (`4♠ Z`).
+
+### PLAY-S344-3
+Status: actief
+Bron: sessie 344
+Besluit: SA-ingooi vuurt uitsluitend met een strikte no-runout guard (`tegenpartijOver === 0` in overige kleuren, `=== 1` in exit-kleur) —
+Reden: voorkomt dat de ingegooide verdediger eerst vrije slagen opraapt.
 <!-- END GENERATED DECISIONS -->
 
 ---
