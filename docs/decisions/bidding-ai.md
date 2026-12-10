@@ -987,5 +987,17 @@ Status: actief
 Bron: sessie 333
 Besluit: Jacoby 2SA-kortteherbiedingen uitsluiten uit generieke RKCB-vervolgregels (`rkcb-4sa-vraag-vervolg`, `club-rkcb-4sa-na-cuebid`) —
 Reden: verspilde-honneur-controle in dedicated Jacoby-vervolgregels voorkomt overbieden met H/V tegenover partners singleton.
+
+### BID-S339-1
+Status: actief
+Bron: sessie 339
+Besluit: `rebid-responder-2h-forcing-na-1c-1d-2c` en `rebid-responder-2d-forcing-na-1c-1hs-2c` als `1`-ronde forcing zonder `transfer-walsh-1c` —
+Reden: voorkomt passen door `12+`/`16+` HCP handen op `2♣` terwijl `6–9` HCP en Transfer Walsh behouden blijven.
+
+### BID-S339-2
+Status: actief
+Bron: sessie 339
+Besluit: `bepaalVastgesteldeTroef` negeert `4♥`/`4♠` cuebids na tweezijdige `♣`/`♦`-fit + 4-niveau slembod en `rkcb-queen-resp-*` vereist `troefKleur` —
+Reden: voorkomt dat cuebids vóór `4SA` de troefkleur of Queen Ask kapen.
 <!-- END GENERATED DECISIONS -->
 

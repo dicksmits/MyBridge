@@ -104,6 +104,7 @@
                 { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?$" },
                 { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?$" },
                 { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)(-PAS)?$" },
+                { "troefKleur": "ruiten", "biedverloopPatroon": "^(PAS-)*.*-(4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)+$" },
                 { "biedverloopPatroon": "^(PAS-)*.*-4H(-PAS)?-4S(-PAS)?$" },
                 { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?(-(4C|4R|4D|4H)(-PAS)?)+$" },
                 { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?-((3S|4C|4R|4D)(-PAS)?-)?(3S|4C|4R|4D|4S)(-PAS)?$" }
@@ -311,7 +312,7 @@
       "hcp": { "min": 15, "max": 37 },
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$",
-      "not": { "biedverloopPatroon": "(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA" }
+      "not": { "troefKleur": "ruiten" }
     },
     "bod": "5D",
     "alert": true,
@@ -326,9 +327,10 @@
     "biedFase": "slem",
     "prioriteit": 97,
     "condities": {
+      "troefKleur": "ruiten",
       "hcp": { "min": 15, "max": 37 },
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$"
     },
     "bod": "5H",
     "alert": true,
@@ -346,7 +348,7 @@
       "hcp": { "min": 15, "max": 37 },
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
-      "not": { "biedverloopPatroon": "(2H|3H|4H)(-PAS)?-4SA" }
+      "not": { "troefKleur": "harten" }
     },
     "bod": "5H",
     "alert": true,
@@ -361,9 +363,10 @@
     "biedFase": "slem",
     "prioriteit": 97,
     "condities": {
+      "troefKleur": "harten",
       "hcp": { "min": 15, "max": 37 },
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "5S",
     "alert": true,
@@ -378,8 +381,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "5H",
     "forcingStatus": "non-forcing",
@@ -393,9 +397,10 @@
     "biedFase": "slem",
     "prioriteit": 101,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "5S",
     "alert": true,
@@ -410,9 +415,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "6C",
     "alert": true,
@@ -427,9 +433,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "6D",
     "alert": true,
@@ -444,8 +451,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "5SA",
     "alert": true,
@@ -460,8 +468,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
     },
     "bod": "6H",
     "forcingStatus": "non-forcing",
@@ -475,9 +484,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
     },
     "bod": "6C",
     "alert": true,
@@ -492,9 +502,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
     },
     "bod": "6D",
     "alert": true,
@@ -509,8 +520,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "harten",
       "heeftTroefVrouw": true,
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?-5S(-PAS)?$"
     },
     "bod": "5SA",
     "alert": true,
@@ -525,8 +537,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "schoppen",
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "5S",
     "forcingStatus": "non-forcing",
@@ -540,9 +553,10 @@
     "biedFase": "slem",
     "prioriteit": 101,
     "condities": {
+      "troefKleur": "schoppen",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "5H",
     "alert": true,
@@ -557,9 +571,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "schoppen",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "6C",
     "alert": true,
@@ -574,9 +589,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "schoppen",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "6D",
     "alert": true,
@@ -591,9 +607,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "schoppen",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?-5H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?-5H(-PAS)?$"
     },
     "bod": "6H",
     "alert": true,
@@ -608,8 +625,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "schoppen",
       "heeftTroefVrouw": true,
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "5SA",
     "alert": true,
@@ -624,8 +642,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "klaveren",
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "6C",
     "forcingStatus": "non-forcing",
@@ -639,9 +658,10 @@
     "biedFase": "slem",
     "prioriteit": 101,
     "condities": {
+      "troefKleur": "klaveren",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?-(5R|5D)(-PAS)?$"
     },
     "bod": "5H",
     "alert": true,
@@ -656,9 +676,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "klaveren",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "5S",
     "alert": true,
@@ -673,8 +694,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "klaveren",
       "heeftTroefVrouw": true,
-      "biedverloopPatroon": "^(PAS-)*.*(1C|2C|3C|4C)(-PAS)?-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C(-PAS)?-(5R|5D)|(5R|5D)(-PAS)?-5H)(-PAS)?$"
     },
     "bod": "5SA",
     "alert": true,
@@ -689,8 +711,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "ruiten",
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
     },
     "bod": "6D",
     "forcingStatus": "non-forcing",
@@ -704,9 +727,10 @@
     "biedFase": "slem",
     "prioriteit": 101,
     "condities": {
+      "troefKleur": "ruiten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
     },
     "bod": "5S",
     "alert": true,
@@ -721,9 +745,10 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
+      "troefKleur": "ruiten",
       "heeftTroefVrouw": true,
       "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } },
-      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
     },
     "bod": "6C",
     "alert": true,
@@ -738,8 +763,9 @@
     "biedFase": "slem",
     "prioriteit": 99,
     "condities": {
+      "troefKleur": "ruiten",
       "heeftTroefVrouw": true,
-      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?$"
     },
     "bod": "5SA",
     "alert": true,
@@ -1291,9 +1317,10 @@
       "not": { "biedverloopPatroon": "-(1H|1S|2S|3S)(-PAS)?(-4C(-PAS)?)?-(4R|4D)(-PAS)?-4SA" },
       "anyOf": [
         { "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
+        { "troefKleur": "ruiten", "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
         { "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(2R|2D|3R|3D)(-PAS)?.*-(4R|4D)(-PAS)?-4SA(-PAS)?-5C(-PAS)?$" },
-        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5H(-PAS)?$" },
-        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-5S(-PAS)?$" }
+        { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)*-4SA(-PAS)?-5S(-PAS)?$" }
       ]
     },
     "bod": "6D",
@@ -1316,7 +1343,8 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5S))(-PAS)?-(5S|5SA|6C|6R|6D)(-PAS)?$"
+      "troefKleur": "harten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5S))(-PAS)?-(5S|5SA|6C|6R|6D)(-PAS)?$"
     },
     "bod": "6H",
     "forcingStatus": "non-forcing",
@@ -1338,7 +1366,8 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*.*(1S|2S|3S|4S)(-PAS)?-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5H))(-PAS)?-(5H|5SA|6C|6R|6D|6H)(-PAS)?$"
+      "troefKleur": "schoppen",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5H))(-PAS)?-(5H|5SA|6C|6R|6D|6H)(-PAS)?$"
     },
     "bod": "6S",
     "forcingStatus": "non-forcing",
@@ -1360,7 +1389,8 @@
     "biedFase": "slem",
     "prioriteit": 100,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?-(5S|5SA|6C)(-PAS)?$"
+      "troefKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?-5H(-PAS)?-(5S|5SA|6C)(-PAS)?$"
     },
     "bod": "6D",
     "forcingStatus": "non-forcing",
@@ -1382,6 +1412,7 @@
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
+      "troefKleur": "harten",
       "hcp": { "max": 18 },
       "keycards": { "max": 2 },
       "heeftTroefVrouw": false,
@@ -1391,6 +1422,89 @@
     },
     "bod": "5H",
     "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-4sa-na-1m-1h-1s-cuebid",
+    "naam": {
+      "nl": "4SA RKCB na controlebod in 1m – 1♥ – 1♠ – 3♠",
+      "en": "4NT RKCB after cuebid in 1m – 1♥ – 1♠ – 3♠",
+      "fr": "4SA RKCB après contrôle dans 1m – 1♥ – 1♠ – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Wanneer na openaars controlebod (4♣/4♦/4♥) alle overige nevenkleuren gecontroleerd zijn stelt antwoorder 4SA RKCB",
+      "en": "When all remaining side suits are controlled after opener's cuebid (4♣/4♦/4♥) responder asks 4NT RKCB",
+      "fr": "Lorsque tous les contrôles latéraux sont couverts après le contrôle de l'ouvreur (4♣/4♦/4♥) le répondant pose le 4SA RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "troefKleur": "schoppen",
+      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C-PAS-1H-PAS-1S-PAS-(2R|2D)|(1R|1D)-PAS-1H-PAS-1S-PAS-2C)-PAS-(2H|2S|2SA|3C|3R|3D)-PAS-3S-PAS-4C(-PAS)?$",
+          "allOf": [
+            {
+              "anyOf": [
+                { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+                { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+                { "kleurLengte": { "ruiten": { "max": 1 } } }
+              ]
+            },
+            {
+              "anyOf": [
+                { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+                { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+                { "kleurLengte": { "harten": { "max": 1 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C-PAS-1H-PAS-1S-PAS-(2R|2D)|(1R|1D)-PAS-1H-PAS-1S-PAS-2C)-PAS-(2H|2S|2SA|3C|3R|3D)-PAS-3S-PAS-(4R|4D)(-PAS)?$",
+          "allOf": [
+            {
+              "anyOf": [
+                { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+                { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+                { "kleurLengte": { "klaveren": { "max": 1 } } }
+              ]
+            },
+            {
+              "anyOf": [
+                { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+                { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+                { "kleurLengte": { "harten": { "max": 1 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*(1C-PAS-1H-PAS-1S-PAS-(2R|2D)|(1R|1D)-PAS-1H-PAS-1S-PAS-2C)-PAS-(2H|2S|2SA|3C|3R|3D)-PAS-3S-PAS-4H(-PAS)?$",
+          "allOf": [
+            {
+              "anyOf": [
+                { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+                { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+                { "kleurLengte": { "klaveren": { "max": 1 } } }
+              ]
+            },
+            {
+              "anyOf": [
+                { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+                { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+                { "kleurLengte": { "ruiten": { "max": 1 } } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
     "standaardActief": true
   }
 ]

@@ -976,6 +976,20 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
       continue;
     }
 
+    // Cuebids op 4-niveau nadat een lage troefkleur (♣/♦) al tweezijdig is vastgesteld en een 4-niveau slembod (4♣/4♦) is gedaan
+    if (
+      isEigenPaar &&
+      (laatsteSteunEigen === Kleur.Klaveren || laatsteSteunEigen === Kleur.Ruiten) &&
+      b.niveau === 4 &&
+      kleur !== laatsteSteunEigen &&
+      tweezijdigeFits.has(laatsteSteunEigen) &&
+      laatsteEigenBod !== null &&
+      laatsteEigenBod.niveau === 4
+    ) {
+      laatsteEigenBod = { niveau: b.niveau, kleur };
+      continue;
+    }
+
     const bucket = isEigenPaar ? 'eigen' : 'ander';
     if (isEigenPaar) {
       eigenNatuurlijkeKleuren.push(kleur);

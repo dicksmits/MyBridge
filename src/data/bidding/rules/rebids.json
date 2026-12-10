@@ -6105,5 +6105,973 @@
     "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-1s-na-1c-1h",
+    "naam": {
+      "nl": "Opener biedt 4-kaart ♠ (1♠) na 1♣ – 1♥",
+      "en": "Opener bids 4-card ♠ (1♠) after 1♣ – 1♥",
+      "fr": "L'ouvreur déclare 4 cartes à ♠ (1♠) après 1♣ – 1♥"
+    },
+    "beschrijving": {
+      "nl": "Openaar toont een 4-kaart schoppen op 1-niveau na 1♣ – 1♥ (zonder 4-kaart ♥, buiten Transfer Walsh en volgboden)",
+      "en": "Opener shows a 4-card spade suit at the 1-level after 1♣ – 1♥ (without 4-card ♥, outside Transfer Walsh and overcalls)",
+      "fr": "L'ouvreur montre 4 cartes à pique au palier de 1 après 1♣ – 1♥ (sans 4 cartes à ♥, hors Transfer Walsh et interventions)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 12, "max": 19 } },
+        { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+      ]
+    },
+    "bod": "1S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-2h-forcing-na-1c-1d-2c",
+    "naam": {
+      "nl": "Antwoorder Forcing 2♥ na 1♣ – 1♦ – 2♣",
+      "en": "Responder Forcing 2♥ after 1♣ – 1♦ – 2♣",
+      "fr": "Répondant 2♥ Forcing après 1♣ – 1♦ – 2♣"
+    },
+    "beschrijving": {
+      "nl": "Sterke/onevenwichtige forcing voortzetting 2♥ (1 ronde forcing) na 1♣ – 1♦ – 2♣ met 18+ HCP, 16+ HCP onevenwichtig, of 12–15 HCP onevenwichtig zonder alle majoor-dekkingen of met 4+ ♣",
+      "en": "Strong/unbalanced forcing continuation 2♥ (1-round forcing) after 1♣ – 1♦ – 2♣ with 18+ HCP, 16+ HCP unbalanced, or 12–15 HCP unbalanced lacking both major stoppers or with 4+ ♣",
+      "fr": "Continuation forcing à 2♥ (forcing 1 tour) après 1♣ – 1♦ – 2♣ avec 18+ H, 16+ H irrégulier, ou 12–15 H irrégulier sans les deux arrêts majeurs ou avec 4+ ♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 18, "max": 37 } },
+        {
+          "hcp": { "min": 16, "max": 17 },
+          "not": { "verdeling": ["4333", "4432", "5332"] }
+        },
+        {
+          "hcp": { "min": 12, "max": 15 },
+          "not": { "verdeling": ["4333", "4432", "5332"] },
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "min": 4 } } },
+            { "stopperInKleur": { "harten": false } },
+            { "stopperInKleur": { "schoppen": false } }
+          ]
+        }
+      ]
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3sa-unbal-na-1c-1d-2c",
+    "naam": {
+      "nl": "Antwoorder 3SA (onevenwichtig met ♥+♠ dekking) na 1♣ – 1♦ – 2♣",
+      "en": "Responder 3NT (unbalanced with ♥+♠ stoppers) after 1♣ – 1♦ – 2♣",
+      "fr": "Répondant 3SA (irrégulier avec arrêts ♥+♠) après 1♣ – 1♦ – 2♣"
+    },
+    "beschrijving": {
+      "nl": "Met 12–15 HCP, <4 ♣ en zekere dekkingen in zowel ♥ als ♠ plaatst antwoorder direct 3SA na 1♣ – 1♦ – 2♣",
+      "en": "With 12–15 HCP, <4 ♣ and stoppers in both ♥ and ♠ responder bids 3NT directly after 1♣ – 1♦ – 2♣",
+      "fr": "Avec 12–15 H, <4 ♣ et arrêts à ♥ et ♠ le répondant conclut directement à 3SA après 1♣ – 1♦ – 2♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 83,
+    "condities": {
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "klaveren": { "max": 3 } },
+      "stopperInKleur": { "harten": true, "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3d-invite-na-1c-1d-2c",
+    "naam": {
+      "nl": "Antwoorder inviterend 3♦ na 1♣ – 1♦ – 2♣ (10–11 HCP, 6+ ♦)",
+      "en": "Responder invitational 3♦ after 1♣ – 1♦ – 2♣ (10–11 HCP, 6+ ♦)",
+      "fr": "Répondant invitant 3♦ après 1♣ – 1♦ – 2♣ (10–11 H, 6+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Met 10–11 HCP en 6+ ♦ (zonder 4-kaart ♣-fit) inviteert antwoorder met 3♦ na 1♣ – 1♦ – 2♣",
+      "en": "With 10–11 HCP and 6+ ♦ (without 4-card ♣ fit) responder invites with 3♦ after 1♣ – 1♦ – 2♣",
+      "fr": "Avec 10–11 H et 6+ ♦ (sans fit ♣ 4e) le répondant invite à 3♦ après 1♣ – 1♦ – 2♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 80,
+    "condities": {
+      "hcp": { "min": 10, "max": 11 },
+      "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-3d-na-1c-1d-2c-2h",
+    "naam": {
+      "nl": "Opener 3♦ steun na 1♣ – 1♦ – 2♣ – 2♥",
+      "en": "Opener 3♦ support after 1♣ – 1♦ – 2♣ – 2♥",
+      "fr": "Ouvreur 3♦ soutien après 1♣ – 1♦ – 2♣ – 2♥"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders forcing 2♥ toont openaar met 3+ kaart ♦-steun direct fit via 3♦",
+      "en": "After responder's forcing 2♥ opener with 3+ card ♦ support shows fit directly with 3♦",
+      "fr": "Après le 2♥ forcing du répondant l'ouvreur avec 3+ cartes à ♦ montre le fit par 3♦"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-na-1c-1d-2c-2h",
+    "naam": {
+      "nl": "Opener 2SA na 1♣ – 1♦ – 2♣ – 2♥ (♠-dekking, ≤2 ♦)",
+      "en": "Opener 2NT after 1♣ – 1♦ – 2♣ – 2♥ (♠ stopper, ≤2 ♦)",
+      "fr": "Ouvreur 2SA après 1♣ – 1♦ – 2♣ – 2♥ (arrêt ♠, ≤2 ♦)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart ♦-steun toont openaar met ♠-dekking 2SA (forcing, laat ruimte voor slem/3SA)",
+      "en": "Without 3-card ♦ support opener with a ♠ stopper bids 2NT (forcing, leaves room for slam/3NT)",
+      "fr": "Sans 3 cartes à ♦ l'ouvreur avec un arrêt ♠ enchérit 2SA (forcing, laisse place au chelem/3SA)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "kleurLengte": { "ruiten": { "max": 2 } },
+      "stopperInKleur": { "schoppen": true },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-3c-na-1c-1d-2c-2h",
+    "naam": {
+      "nl": "Opener 3♣ wachtbod na 1♣ – 1♦ – 2♣ – 2♥",
+      "en": "Opener 3♣ rebid after 1♣ – 1♦ – 2♣ – 2♥",
+      "fr": "Ouvreur 3♣ redemande après 1♣ – 1♦ – 2♣ – 2♥"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart ♦-steun en zonder ♠-dekking herhaalt openaar zijn klaveren (3♣) na 1♣ – 1♦ – 2♣ – 2♥",
+      "en": "Without 3-card ♦ support or a ♠ stopper opener rebids clubs (3♣) after 1♣ – 1♦ – 2♣ – 2♥",
+      "fr": "Sans soutien ♦ ni arrêt ♠ l'ouvreur répète ses trèfles (3♣) après 1♣ – 1♦ – 2♣ – 2♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "kleurLengte": { "ruiten": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4d-slem-na-1c-1d-2c-2h-3d",
+    "naam": {
+      "nl": "Antwoorder 4♦ slempoging na 1♣ – 1♦ – 2♣ – 2♥ – 3♦",
+      "en": "Responder 4♦ slam try after 1♣ – 1♦ – 2♣ – 2♥ – 3♦",
+      "fr": "Répondant 4♦ essai de chelem après 1♣ – 1♦ – 2♣ – 2♥ – 3♦"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP en 5+ ♦ legt antwoorder ruiten als troef vast voor slemonderzoek (4♦ forcing)",
+      "en": "With 16+ HCP and 5+ ♦ responder sets diamonds as trump for slam investigation (4♦ forcing)",
+      "fr": "Avec 16+ H et 5+ ♦ le répondant fixe l'atout carreau pour explorer le chelem (4♦ forcing)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4c-slem-na-1c-1d-2c-2h-3d",
+    "naam": {
+      "nl": "Antwoorder 4♣ slempoging na 1♣ – 1♦ – 2♣ – 2♥ – 3♦",
+      "en": "Responder 4♣ slam try after 1♣ – 1♦ – 2♣ – 2♥ – 3♦",
+      "fr": "Répondant 4♣ essai de chelem après 1♣ – 1♦ – 2♣ – 2♥ – 3♦"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP, 4+ ♣ en <5 ♦ verkent antwoorder klaverenslem via 4♣",
+      "en": "With 16+ HCP, 4+ ♣ and <5 ♦ responder explores club slam via 4♣",
+      "fr": "Avec 16+ H, 4+ ♣ et <5 ♦ le répondant explore le chelem à trèfle par 4♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 }, "ruiten": { "max": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3sa-na-1c-1d-2c-2h-3d",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1♣ – 1♦ – 2♣ – 2♥ – 3♦/2SA/3♣",
+      "en": "Responder 3NT after 1♣ – 1♦ – 2♣ – 2♥ – 3♦/2NT/3♣",
+      "fr": "Répondant 3SA après 1♣ – 1♦ – 2♣ – 2♥ – 3♦/2SA/3♣"
+    },
+    "beschrijving": {
+      "nl": "Met 12–15 HCP en ♥+♠ dekking (of ♥-dekking na 2SA) sluit antwoorder af in 3SA",
+      "en": "With 12–15 HCP and ♥+♠ stoppers (or ♥ stopper after 2NT) responder signs off in 3NT",
+      "fr": "Avec 12–15 H et arrêts ♥+♠ (ou arrêt ♥ après 2SA) le répondant conclut à 3SA"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 12, "max": 15 },
+      "anyOf": [
+        {
+          "stopperInKleur": { "harten": true, "schoppen": true },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(3C|3R|3D)(-PAS)?$"
+        },
+        {
+          "stopperInKleur": { "harten": true },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-2SA(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-5d-na-1c-1d-2c-2h-3d",
+    "naam": {
+      "nl": "Antwoorder 5♦ na 1♣ – 1♦ – 2♣ – 2♥ – 3♦/2SA/3♣",
+      "en": "Responder 5♦ after 1♣ – 1♦ – 2♣ – 2♥ – 3♦/2NT/3♣",
+      "fr": "Répondant 5♦ après 1♣ – 1♦ – 2♣ – 2♥ – 3♦/2SA/3♣"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3SA-dekking (12–15 HCP, 5+ ♦) rondt antwoorder af in 5♦",
+      "en": "Without 3NT stoppers (12–15 HCP, 5+ ♦) responder settles in 5♦",
+      "fr": "Sans arrêts pour 3SA (12–15 H, 5+ ♦) le répondant conclut à 5♦"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 12, "max": 15 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(2SA|3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4d-slem-na-1c-1d-2c-2h-2sa3c",
+    "naam": {
+      "nl": "Antwoorder 4♦ slempoging na 1♣ – 1♦ – 2♣ – 2♥ – 2SA/3♣",
+      "en": "Responder 4♦ slam try after 1♣ – 1♦ – 2♣ – 2♥ – 2NT/3♣",
+      "fr": "Répondant 4♦ essai de chelem après 1♣ – 1♦ – 2♣ – 2♥ – 2SA/3♣"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP en 6+ ♦ onderzoekt antwoorder ook na 2SA/3♣ ruitenslem via 4♦",
+      "en": "With 16+ HCP and 6+ ♦ responder explores diamond slam via 4♦ even after 2NT/3♣",
+      "fr": "Avec 16+ H et 6+ ♦ le répondant explore le chelem à carreau par 4♦ même après 2SA/3♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(2SA|3C)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4c-slem-na-1c-1d-2c-2h-2sa3c",
+    "naam": {
+      "nl": "Antwoorder 4♣ slempoging na 1♣ – 1♦ – 2♣ – 2♥ – 2SA/3♣",
+      "en": "Responder 4♣ slam try after 1♣ – 1♦ – 2♣ – 2♥ – 2NT/3♣",
+      "fr": "Répondant 4♣ essai de chelem après 1♣ – 1♦ – 2♣ – 2♥ – 2SA/3♣"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP en 4+ ♣ steun onderzoekt antwoorder na 2SA/3♣ klaverenslem via 4♣",
+      "en": "With 16+ HCP and 4+ ♣ support responder explores club slam via 4♣ after 2NT/3♣",
+      "fr": "Avec 16+ H et 4+ ♣ le répondant explore le chelem à trèfle par 4♣ après 2SA/3♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(2SA|3C)(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4sa-kwant-na-1c-1d-2c-2h-2sa",
+    "naam": {
+      "nl": "Antwoorder 4SA kwantitatief na 1♣ – 1♦ – 2♣ – 2♥ – 2SA (18+ bal)",
+      "en": "Responder 4NT quantitative after 1♣ – 1♦ – 2♣ – 2♥ – 2NT (18+ bal)",
+      "fr": "Répondant 4SA quantitatif après 1♣ – 1♦ – 2♣ – 2♥ – 2SA (18+ rég)"
+    },
+    "beschrijving": {
+      "nl": "Met 18–20 HCP zonder kleurslem-ambitie nodigt antwoorder uit tot 6SA met 4SA na 2SA",
+      "en": "With 18–20 HCP without suit-slam ambition responder invites 6NT with 4NT after 2NT",
+      "fr": "Avec 18–20 H sans ambition de chelem à la couleur le répondant invite à 6SA par 4SA après 2SA"
+    },
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "ruiten": { "max": 5 }, "klaveren": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-2SA(-PAS)?$"
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-cue-4h-na-1c-1d-2c-2h-3d-4d",
+    "naam": {
+      "nl": "Opener controlebod 4♥ na 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦",
+      "en": "Opener cuebid 4♥ after 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦",
+      "fr": "Ouvreur contrôle 4♥ après 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders 4♦ slempoging toont openaar ♥-controle (♥A, ♥H of kortheid) met 4♥",
+      "en": "After responder's 4♦ slam try opener shows a ♥ control (♥A, ♥K or shortness) with 4♥",
+      "fr": "Après l'essai 4♦ du répondant l'ouvreur montre un contrôle ♥ (A♥, R♥ ou courte) par 4♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(3R|3D)-PAS-(4R|4D)(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } },
+        { "kleurLengte": { "harten": { "max": 1 } } }
+      ]
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-cue-4s-na-1c-1d-2c-2h-3d-4d",
+    "naam": {
+      "nl": "Opener controlebod 4♠ na 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦",
+      "en": "Opener cuebid 4♠ after 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦",
+      "fr": "Ouvreur contrôle 4♠ après 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦"
+    },
+    "beschrijving": {
+      "nl": "Zonder ♥-controle toont openaar ♠-controle (♠A, ♠H of kortheid) met 4♠ op 4♦",
+      "en": "Without ♥ control opener shows a ♠ control (♠A, ♠K or shortness) with 4♠ over 4♦",
+      "fr": "Sans contrôle ♥ l'ouvreur montre un contrôle ♠ (A♠, R♠ ou courte) par 4♠ sur 4♦"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(3R|3D)-PAS-(4R|4D)(-PAS)?$",
+      "anyOf": [
+        { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } },
+        { "kleurLengte": { "schoppen": { "max": 1 } } }
+      ]
+    },
+    "bod": "4S",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-5d-signoff-na-1c-1d-2c-2h-3d-4d",
+    "naam": {
+      "nl": "Opener afronding 5♦ na 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦",
+      "en": "Opener signoff 5♦ after 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦",
+      "fr": "Ouvreur conclusion 5♦ après 1♣ – 1♦ – 2♣ – 2♥ – 3♦ – 4♦"
+    },
+    "beschrijving": {
+      "nl": "Zonder hoge-kleurcontrole of extra slemwaarde rondt openaar af in 5♦",
+      "en": "Without a major control or slam extras opener signs off in 5♦",
+      "fr": "Sans contrôle majeur ni plus-value de chelem l'ouvreur conclut à 5♦"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)-PAS-2C-PAS-2H-PAS-(3R|3D)-PAS-(4R|4D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-2d-forcing-na-1c-1hs-2c",
+    "naam": {
+      "nl": "Antwoorder Forcing 2♦ na 1♣ – 1♥/1♠ – 2♣",
+      "en": "Responder Forcing 2♦ after 1♣ – 1♥/1♠ – 2♣",
+      "fr": "Répondant 2♦ Forcing après 1♣ – 1♥/1♠ – 2♣"
+    },
+    "beschrijving": {
+      "nl": "Forcing voortzetting 2♦ (1 ronde forcing) na 1♣ – 1♥/1♠ – 2♣ met 18+ HCP (elke verdeling) of 12–17 HCP met 4+ ♣, 5+ ♥/♠, of onevenwichtig zonder dekkingen",
+      "en": "Forcing continuation 2♦ (1-round forcing) after 1♣ – 1♥/1♠ – 2♣ with 18+ HCP (any shape) or 12–17 HCP with 4+ ♣, 5+ ♥/♠, or unbalanced lacking stoppers",
+      "fr": "Continuation forcing à 2♦ (forcing 1 tour) après 1♣ – 1♥/1♠ – 2♣ avec 18+ H (toute distribution) ou 12–17 H avec 4+ ♣, 5+ ♥/♠, ou irrégulier sans arrêts"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "not": {
+        "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2C(-PAS)?$"
+      },
+      "anyOf": [
+        {
+          "hcp": { "min": 18, "max": 37 },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 12, "max": 17 },
+          "kleurLengte": { "klaveren": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 12, "max": 17 },
+          "kleurLengte": { "harten": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 12, "max": 17 },
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2C(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 12, "max": 17 },
+          "not": { "verdeling": ["4333", "4432", "5332"] },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C(-PAS)?$",
+          "stopperInKleur": { "ruiten": false }
+        },
+        {
+          "hcp": { "min": 12, "max": 17 },
+          "not": { "verdeling": ["4333", "4432", "5332"] },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C(-PAS)?$",
+          "stopperInKleur": { "schoppen": false }
+        },
+        {
+          "hcp": { "min": 12, "max": 17 },
+          "not": { "verdeling": ["4333", "4432", "5332"] },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2C(-PAS)?$",
+          "stopperInKleur": { "harten": false }
+        }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2h-na-1c-1h-2c-2d",
+    "naam": {
+      "nl": "Opener 2♥ steun na 1♣ – 1♥ – 2♣ – 2♦ (3-kaart ♥)",
+      "en": "Opener 2♥ support after 1♣ – 1♥ – 2♣ – 2♦ (3-card ♥)",
+      "fr": "Ouvreur 2♥ soutien après 1♣ – 1♥ – 2♣ – 2♦ (3 cartes à ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders forcing 2♦ toont openaar 3-kaart ♥-steun met 2♥",
+      "en": "After responder's forcing 2♦ opener shows 3-card ♥ support with 2♥",
+      "fr": "Après le 2♦ forcing du répondant l'ouvreur montre 3 cartes à ♥ par 2♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2s-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Opener 2♠ na 1♣ – 1♥/1♠ – 2♣ – 2♦ (3-kaart ♠ of 4-kaart ♠)",
+      "en": "Opener 2♠ after 1♣ – 1♥/1♠ – 2♣ – 2♦ (3-card ♠ or 4-card ♠)",
+      "fr": "Ouvreur 2♠ après 1♣ – 1♥/1♠ – 2♣ – 2♦ (3 ou 4 cartes à ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders forcing 2♦ toont openaar 3+ ♠ na 1♠ of een eventuele 4-kaart ♠ na 1♥",
+      "en": "After responder's forcing 2♦ opener shows 3+ ♠ after 1♠ or a 4-card ♠ suit after 1♥",
+      "fr": "Après le 2♦ forcing du répondant l'ouvreur montre 3+ ♠ après 1♠ ou 4 cartes à ♠ après 1♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2S",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Opener 2SA na 1♣ – 1♥/1♠ – 2♣ – 2♦ (♦-dekking)",
+      "en": "Opener 2NT after 1♣ – 1♥/1♠ – 2♣ – 2♦ (♦ stopper)",
+      "fr": "Ouvreur 2SA après 1♣ – 1♥/1♠ – 2♣ – 2♦ (arrêt ♦)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart hoge steun toont openaar met ♦-dekking 2SA (forcing, laat ruimte voor onderzoek)",
+      "en": "Without 3-card major support opener with a ♦ stopper bids 2NT (forcing, leaves bidding room)",
+      "fr": "Sans soutien majeur de 3 cartes l'ouvreur avec un arrêt ♦ enchérit 2SA (forcing)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "stopperInKleur": { "ruiten": true },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "2SA",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-3c-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Opener 3♣ wachtbod na 1♣ – 1♥/1♠ – 2♣ – 2♦",
+      "en": "Opener 3♣ rebid after 1♣ – 1♥/1♠ – 2♣ – 2♦",
+      "fr": "Ouvreur 3♣ redemande après 1♣ – 1♥/1♠ – 2♣ – 2♦"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart steun of ♦-dekking herhaalt openaar 3♣ na 1♣ – 1♥/1♠ – 2♣ – 2♦",
+      "en": "Without 3-card support or a ♦ stopper opener rebids 3♣ after 1♣ – 1♥/1♠ – 2♣ – 2♦",
+      "fr": "Sans soutien ni arrêt ♦ l'ouvreur répète 3♣ après 1♣ – 1♥/1♠ – 2♣ – 2♦"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3h-slem-na-1c-1h-2c-2d-2h",
+    "naam": {
+      "nl": "Antwoorder 3♥ slempoging na 1♣ – 1♥ – 2♣ – 2♦ – 2♥",
+      "en": "Responder 3♥ slam try after 1♣ – 1♥ – 2♣ – 2♦ – 2♥",
+      "fr": "Répondant 3♥ essai de chelem après 1♣ – 1♥ – 2♣ – 2♦ – 2♥"
+    },
+    "beschrijving": {
+      "nl": "Met 17+ HCP en 5+ ♥ legt antwoorder harten als troef vast op 3-niveau (slempoging)",
+      "en": "With 17+ HCP and 5+ ♥ responder sets hearts as trump at the 3-level (slam try)",
+      "fr": "Avec 17+ H et 5+ ♥ le répondant fixe l'atout cœur au palier de 3 (essai de chelem)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4h-na-1c-1h-2c-2d-2h",
+    "naam": {
+      "nl": "Antwoorder 4♥ manche na 1♣ – 1♥ – 2♣ – 2♦ – 2♥ (12–16 HCP)",
+      "en": "Responder 4♥ game after 1♣ – 1♥ – 2♣ – 2♦ – 2♥ (12–16 HCP)",
+      "fr": "Répondant 4♥ manche après 1♣ – 1♥ – 2♣ – 2♦ – 2♥ (12–16 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 12–16 HCP en 5+ ♥ sluit antwoorder af in 4♥ na openaars 3-kaart steun 2♥",
+      "en": "With 12–16 HCP and 5+ ♥ responder signs off in 4♥ after opener's 3-card raise 2♥",
+      "fr": "Avec 12–16 H et 5+ ♥ le répondant conclut à 4♥ après le soutien à 3 cartes 2♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3s-slem-na-1c-1hs-2c-2d-2s",
+    "naam": {
+      "nl": "Antwoorder 3♠ slempoging na 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2♠",
+      "en": "Responder 3♠ slam try after 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2♠",
+      "fr": "Répondant 3♠ essai de chelem après 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2♠"
+    },
+    "beschrijving": {
+      "nl": "Met 17+ HCP en ♠-fit (5+ ♠ na 1♠, of 4+ ♠ na 1♥ – 2♠) zet antwoorder schoppen vast voor slemonderzoek",
+      "en": "With 17+ HCP and ♠ fit (5+ ♠ after 1♠, or 4+ ♠ after 1♥ – 2♠) responder sets spades for slam exploration",
+      "fr": "Avec 17+ H et fit à ♠ (5+ ♠ après 1♠, ou 4+ ♠ après 1♥ – 2♠) le répondant fixe pique pour le chelem"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 17, "max": 37 },
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2C-PAS-(2R|2D)-PAS-2S(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C-PAS-(2R|2D)-PAS-2S(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4s-na-1c-1hs-2c-2d-2s",
+    "naam": {
+      "nl": "Antwoorder 4♠ manche na 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2♠ (12–16 HCP)",
+      "en": "Responder 4♠ game after 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2♠ (12–16 HCP)",
+      "fr": "Répondant 4♠ manche après 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2♠ (12–16 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 12–16 HCP en ♠-fit sluit antwoorder af in 4♠ na openaars 2♠",
+      "en": "With 12–16 HCP and ♠ fit responder signs off in 4♠ after opener's 2♠",
+      "fr": "Avec 12–16 H et fit à ♠ le répondant conclut à 4♠ après 2♠ de l'ouvreur"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 12, "max": 16 },
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1S-PAS-2C-PAS-(2R|2D)-PAS-2S(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 4 } },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1H-PAS-2C-PAS-(2R|2D)-PAS-2S(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4c-slem-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Antwoorder 4♣ slempoging na 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2SA/3♣",
+      "en": "Responder 4♣ slam try after 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2NT/3♣",
+      "fr": "Répondant 4♣ essai de chelem après 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2SA/3♣"
+    },
+    "beschrijving": {
+      "nl": "Met 17+ HCP en 4+ ♣ steun onderzoekt antwoorder klaverenslem via 4♣ na 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2SA/3♣",
+      "en": "With 17+ HCP and 4+ ♣ support responder explores club slam via 4♣ after 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2NT/3♣",
+      "fr": "Avec 17+ H et 4+ ♣ le répondant explore le chelem à trèfle par 4♣ après 1♣ – 1♥/1♠ – 2♣ – 2♦ – 2SA/3♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 17, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)-PAS-(2H|2S|2SA|3C)(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4sa-kwant-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Antwoorder 4SA kwantitatief na 1♣ – 1♥/1♠ – 2♣ – 2♦ – (2♥/2♠/2SA/3♣)",
+      "en": "Responder 4NT quantitative after 1♣ – 1♥/1♠ – 2♣ – 2♦ – (2♥/2♠/2NT/3♣)",
+      "fr": "Répondant 4SA quantitatif après 1♣ – 1♥/1♠ – 2♣ – 2♦ – (2♥/2♠/2SA/3♣)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP zonder kleur-fit (of 18–19 HCP evenwichtig) nodigt antwoorder uit tot 6SA met kwantitatief 4SA",
+      "en": "With 18+ HCP without a suit fit (or 18–19 HCP balanced) responder invites 6NT with quantitative 4NT",
+      "fr": "Avec 18+ H sans fit à la couleur (ou 18–19 H régulier) le répondant invite à 6SA par 4SA quantitatif"
+    },
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 18, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)-PAS-(2H|2S|2SA|3C)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3sa-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Antwoorder 3SA na 1♣ – 1♥/1♠ – 2♣ – 2♦ – (2♥/2♠/2SA/3♣)",
+      "en": "Responder 3NT after 1♣ – 1♥/1♠ – 2♣ – 2♦ – (2♥/2♠/2NT/3♣)",
+      "fr": "Répondant 3SA après 1♣ – 1♥/1♠ – 2♣ – 2♦ – (2♥/2♠/2SA/3♣)"
+    },
+    "beschrijving": {
+      "nl": "Met 12–17 HCP zonder hoge-kleurfit plaatst antwoorder het contract in 3SA",
+      "en": "With 12–17 HCP without a major fit responder places the contract in 3NT",
+      "fr": "Avec 12–17 H sans fit majeur le répondant conclut à 3SA"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 12, "max": 17 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)-PAS-2SA(-PAS)?$" },
+        {
+          "stopperInKleur": { "ruiten": true },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)-PAS-(2H|2S|3C)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-5c-na-1c-1hs-2c-2d",
+    "naam": {
+      "nl": "Antwoorder 5♣ manche na 1♣ – 1♥/1♠ – 2♣ – 2♦ – 3♣ (zonder 3SA-dekking)",
+      "en": "Responder 5♣ game after 1♣ – 1♥/1♠ – 2♣ – 2♦ – 3♣ (no 3NT stopper)",
+      "fr": "Répondant 5♣ manche après 1♣ – 1♥/1♠ – 2♣ – 2♦ – 3♣ (sans arrêt 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3SA-dekking en zonder hoge fit wijkt antwoorder met 12–16 HCP en 4+ ♣ uit naar 5♣",
+      "en": "Without 3NT stoppers or a major fit responder with 12–16 HCP and 4+ ♣ settles in 5♣",
+      "fr": "Sans arrêts pour 3SA ni fit majeur le répondant avec 12–16 H et 4+ ♣ conclut à 5♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "transfer-walsh-1c" },
+      "hcp": { "min": 12, "max": 16 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1H|1S)-PAS-2C-PAS-(2R|2D)-PAS-(2H|2S|3C)(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-6sa-na-1sa",
+    "naam": {
+      "nl": "Antwoorder 6SA direct na 1m/1♥ – 1x – 1SA (20+ HCP)",
+      "en": "Responder 6NT direct after 1m/1♥ – 1x – 1NT (20+ HCP)",
+      "fr": "Répondant 6SA direct après 1m/1♥ – 1x – 1SA (20+ H)"
+    },
+    "beschrijving": {
+      "nl": "Met 20+ HCP evenwichtig na een 1SA-herbieding (12–14 HCP) plaatst antwoorder direct klein slem 6SA (18+ bij zwakke 1SA)",
+      "en": "With 20+ HCP balanced after a 1NT rebid (12–14 HCP) responder bids small slam 6NT directly (18+ after weak 1NT)",
+      "fr": "Avec 20+ H régulier après une redemande à 1SA (12–14 H) le répondant conclut à 6SA (18+ après 1SA faible)"
+    },
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 89,
+    "condities": {
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-(1R|1D|1H|1S)-PAS-1SA(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 20, "max": 37 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 18, "max": 37 } }
+      ]
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-kwantitatief-4sa-na-1sa",
+    "naam": {
+      "nl": "Antwoorder Kwantitatieve 4SA na 1m/1♥ – 1x – 1SA (18–19 HCP)",
+      "en": "Responder Quantitative 4NT after 1m/1♥ – 1x – 1NT (18–19 HCP)",
+      "fr": "Répondant 4SA quantitatif après 1m/1♥ – 1x – 1SA (18–19 H)"
+    },
+    "beschrijving": {
+      "nl": "Met 18–19 HCP evenwichtig na een 1SA-herbieding (12–14 HCP) nodigt antwoorder uit tot 6SA met kwantitatief 4SA (16–17 bij zwakke 1SA)",
+      "en": "With 18–19 HCP balanced after a 1NT rebid (12–14 HCP) responder invites 6NT with quantitative 4NT (16–17 after weak 1NT)",
+      "fr": "Avec 18–19 H régulier après une redemande à 1SA (12–14 H) le répondant invite à 6SA par 4SA quantitatif (16–17 après 1SA faible)"
+    },
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 88,
+    "condities": {
+      "verdeling": ["4333", "4432", "5332"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-(1R|1D|1H|1S)-PAS-1SA(-PAS)?$",
+      "anyOf": [
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 18, "max": 19 } },
+        { "systeemKenmerk": { "eenSaBereik": "zwak" }, "hcp": { "min": 16, "max": 17 } }
+      ]
+    },
+    "bod": "4SA",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-accept-4sa-na-1sa",
+    "naam": {
+      "nl": "Opener accepteert 4SA naar 6SA na 1m/1♥ – 1x – 1SA – 4SA",
+      "en": "Opener accepts 4NT to 6NT after 1m/1♥ – 1x – 1NT – 4NT",
+      "fr": "Ouvreur accepte 4SA vers 6SA après 1m/1♥ – 1x – 1SA – 4SA"
+    },
+    "beschrijving": {
+      "nl": "Met maximum voor de 1SA-herbieding (14 HCP of 13 + 5-kaart bij sterke 1SA; 17 of 16 + 5-kaart bij zwakke 1SA) accepteert openaar naar 6SA",
+      "en": "With a maximum for the 1NT rebid (14 HCP or 13 + 5-card suit in strong 1NT; 17 or 16 + 5-card in weak 1NT) opener accepts to 6NT",
+      "fr": "Avec un maximum pour la redemande à 1SA (14 H ou 13 + 5e en SA fort ; 17 ou 16 + 5e en SA faible) l'ouvreur accepte à 6SA"
+    },
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 99,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-(1R|1D|1H|1S)-PAS-1SA-PAS-4SA(-PAS)?$",
+      "anyOf": [
+        {
+          "systeemKenmerk": { "eenSaBereik": "sterk" },
+          "anyOf": [
+            { "hcp": { "min": 14, "max": 37 } },
+            {
+              "hcp": { "min": 13, "max": 13 },
+              "anyOf": [
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "systeemKenmerk": { "eenSaBereik": "zwak" },
+          "anyOf": [
+            { "hcp": { "min": 17, "max": 37 } },
+            {
+              "hcp": { "min": 16, "max": 16 },
+              "anyOf": [
+                { "kleurLengte": { "ruiten": { "min": 5 } } },
+                { "kleurLengte": { "klaveren": { "min": 5 } } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-pas-4sa-na-1sa",
+    "naam": {
+      "nl": "Opener past op kwantitatieve 4SA na 1m/1♥ – 1x – 1SA",
+      "en": "Opener passes quantitative 4NT after 1m/1♥ – 1x – 1NT",
+      "fr": "Ouvreur passe sur 4SA quantitatif après 1m/1♥ – 1x – 1SA"
+    },
+    "beschrijving": {
+      "nl": "Met minimum voor de 1SA-herbieding past openaar op antwoorders kwantitatieve 4SA",
+      "en": "With a minimum for the 1NT rebid opener passes responder's quantitative 4NT",
+      "fr": "Avec un minimum pour la redemande à 1SA l'ouvreur passe sur le 4SA quantitatif"
+    },
+    "familieId": "kwantitatief-4sa",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-(1R|1D|1H|1S)-PAS-1SA-PAS-4SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
