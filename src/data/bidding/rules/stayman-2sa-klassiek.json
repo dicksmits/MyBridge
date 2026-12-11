@@ -65,6 +65,38 @@
     "standaardActief": true
   },
   {
+    "id": "rebid-stayman-2sa-na-3h-4sa-void-slem",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 2SA – 3♣ – 3♥ met Chicane (4+ ♥, ≤7 verliezers)",
+      "en": "Responder 4NT RKCB after 2NT – 3♣ – 3♥ with Void (4+ ♥, ≤7 losers)",
+      "fr": "Répondant 4SA RKCB après 2SA – 3♣ – 3♥ avec Chicane (4+ ♥, ≤7 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♥ initieert antwoorder met 4+ kaart ♥-fit, 7+ HCP, een chicane en ≤7 verliezers direct 4SA RKCB",
+      "en": "After 2NT – 3♣ – 3♥, responder with a 4+ card ♥ fit, 7+ HCP, a void and ≤7 losers initiates 4NT RKCB directly",
+      "fr": "Après 2SA – 3♣ – 3♥, le répondant avec 4+ ♥, 7+ H, une chicane et ≤7 perdantes engage directement le 4SA RKCB"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 7, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "verliezers": { "max": 7 },
+      "aantalAzen": { "min": 1 },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 0 } } },
+        { "kleurLengte": { "ruiten": { "max": 0 } } },
+        { "kleurLengte": { "schoppen": { "max": 0 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-stayman-2sa-na-3h-4h",
     "naam": "Antwoorder 4♥ na 2SA - 3♣ - 3♥",
     "beschrijving": "Antwoorder sluit aan in 4♥ met 4-kaart hartensteun",
@@ -93,6 +125,38 @@
     },
     "bod": "3SA",
     "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3s-4sa-void-slem",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 2SA – 3♣ – 3♠ met Chicane (4+ ♠, ≤7 verliezers)",
+      "en": "Responder 4NT RKCB after 2NT – 3♣ – 3♠ with Void (4+ ♠, ≤7 losers)",
+      "fr": "Répondant 4SA RKCB après 2SA – 3♣ – 3♠ avec Chicane (4+ ♠, ≤7 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♠ initieert antwoorder met 4+ kaart ♠-fit, 7+ HCP, een chicane en ≤7 verliezers direct 4SA RKCB",
+      "en": "After 2NT – 3♣ – 3♠, responder with a 4+ card ♠ fit, 7+ HCP, a void and ≤7 losers initiates 4NT RKCB directly",
+      "fr": "Après 2SA – 3♣ – 3♠, le répondant avec 4+ ♠, 7+ H, une chicane et ≤7 perdantes engage directement le 4SA RKCB"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 7, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "verliezers": { "max": 7 },
+      "aantalAzen": { "min": 1 },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 0 } } },
+        { "kleurLengte": { "ruiten": { "max": 0 } } },
+        { "kleurLengte": { "harten": { "max": 0 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
     "standaardActief": true
   },
   {
@@ -206,7 +270,7 @@
     "prioriteit": 101,
     "condities": {
       "hcp": { "min": 21, "max": 22 },
-      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)-PAS-4SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-4SA(-PAS)?$"
     },
     "bod": "6SA",
     "forcingStatus": "non-forcing",
@@ -229,7 +293,7 @@
     "prioriteit": 100,
     "condities": {
       "hcp": { "min": 20, "max": 20 },
-      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)-PAS-4SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-4SA(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",

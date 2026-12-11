@@ -4809,7 +4809,11 @@
       "biedverloopPatroon": "^(PAS-)*1S-PAS-3S(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 14, "max": 37 } },
-        { "hcp": { "min": 11, "max": 37 }, "zarPunten": { "min": 28 } },
+        {
+          "hcp": { "min": 11, "max": 37 },
+          "zarPunten": { "min": 28 },
+          "not": { "verdeling": ["4333", "4432", "5332"] }
+        },
         { "hcp": { "min": 12, "max": 37 }, "kleurLengte": { "schoppen": { "min": 6 } } },
         { "hcp": { "min": 12, "max": 37 }, "verliezers": { "max": 6 } }
       ]
@@ -4826,9 +4830,9 @@
       "fr": "Ouvreur Passe sur Soutien Limite 1♠ – 3♠ (minimum régulier)"
     },
     "beschrijving": {
-      "nl": "Met een vlak minimum (10–13 HCP, ≤5 ♠, ≤27 Zar-punten) past openaar gedisciplineerd op 3♠",
-      "en": "With a flat minimum (10–13 HCP, ≤5 ♠, ≤27 Zar points), opener passes 3♠ disciplinedly",
-      "fr": "Avec un minimum régulier (10–13 H, ≤5 ♠, ≤27 Zar), l'ouvreur passe sur 3♠"
+      "nl": "Met een vlak minimum (10–13 HCP, ≤5 ♠, ≤27 Zar-punten of vlak 5332/4432/4333 met ≥7 verliezers) past openaar gedisciplineerd op 3♠",
+      "en": "With a flat minimum (10–13 HCP, ≤5 ♠, ≤27 Zar points or flat 5332/4432/4333 with ≥7 losers), opener passes 3♠ disciplinedly",
+      "fr": "Avec un minimum régulier (10–13 H, ≤5 ♠, ≤27 Zar ou 5332/4432/4333 régulier avec ≥7 perdantes), l'ouvreur passe sur 3♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
@@ -4836,8 +4840,11 @@
     "condities": {
       "systeemKenmerk": { "actieveFamilie": "major-raises-standaard" },
       "hcp": { "min": 10, "max": 13 },
-      "zarPunten": { "max": 27 },
       "kleurLengte": { "schoppen": { "max": 5 } },
+      "anyOf": [
+        { "zarPunten": { "max": 27 } },
+        { "verdeling": ["4333", "4432", "5332"], "verliezers": { "min": 7 } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1S-PAS-3S(-PAS)?$"
     },
     "bod": "PAS",
@@ -4852,9 +4859,9 @@
       "fr": "Ouvreur 4♥ Acceptation après Soutien Limite 1♥ – 3♥"
     },
     "beschrijving": {
-      "nl": "Accepteert de inviterende 3♥-steun (10–11 HCP) naar 4♥ met 14+ HCP, 28+ Zar-punten, 6+ ♥ (12+ HCP) of ≤6 verliezers (12+ HCP)",
-      "en": "Accepts the invitational 3♥ limit raise (10–11 HCP) to 4♥ with 14+ HCP, 28+ Zar points, 6+ ♥ (12+ HCP) or ≤6 losers (12+ HCP)",
-      "fr": "Accepte le soutien limite à 3♥ (10–11 H) vers 4♥ avec 14+ H, 28+ points Zar, 6+ ♥ (12+ H) ou ≤6 perdantes (12+ H)"
+      "nl": "Accepteert de inviterende 3♥-steun (10–11 HCP) naar 4♥ met 14+ HCP, 28+ Zar-punten (onregelmatig), 6+ ♥ (12+ HCP) of ≤6 verliezers (12+ HCP)",
+      "en": "Accepts the invitational 3♥ limit raise (10–11 HCP) to 4♥ with 14+ HCP, 28+ Zar points (unbalanced), 6+ ♥ (12+ HCP) or ≤6 losers (12+ HCP)",
+      "fr": "Accepte le soutien limite à 3♥ (10–11 H) vers 4♥ avec 14+ H, 28+ points Zar (irrégulier), 6+ ♥ (12+ H) ou ≤6 perdantes (12+ H)"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
@@ -4864,7 +4871,11 @@
       "biedverloopPatroon": "^(PAS-)*1H-PAS-3H(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 14, "max": 37 } },
-        { "hcp": { "min": 11, "max": 37 }, "zarPunten": { "min": 28 } },
+        {
+          "hcp": { "min": 11, "max": 37 },
+          "zarPunten": { "min": 28 },
+          "not": { "verdeling": ["4333", "4432", "5332"] }
+        },
         { "hcp": { "min": 12, "max": 37 }, "kleurLengte": { "harten": { "min": 6 } } },
         { "hcp": { "min": 12, "max": 37 }, "verliezers": { "max": 6 } }
       ]
@@ -4881,9 +4892,9 @@
       "fr": "Ouvreur Passe sur Soutien Limite 1♥ – 3♥ (minimum régulier)"
     },
     "beschrijving": {
-      "nl": "Met een vlak minimum (10–13 HCP, ≤5 ♥, ≤27 Zar-punten) past openaar gedisciplineerd op 3♥",
-      "en": "With a flat minimum (10–13 HCP, ≤5 ♥, ≤27 Zar points), opener passes 3♥ disciplinedly",
-      "fr": "Avec un minimum régulier (10–13 H, ≤5 ♥, ≤27 Zar), l'ouvreur passe sur 3♥"
+      "nl": "Met een vlak minimum (10–13 HCP, ≤5 ♥, ≤27 Zar-punten of vlak 5332/4432/4333 met ≥7 verliezers) past openaar gedisciplineerd op 3♥",
+      "en": "With a flat minimum (10–13 HCP, ≤5 ♥, ≤27 Zar points or flat 5332/4432/4333 with ≥7 losers), opener passes 3♥ disciplinedly",
+      "fr": "Avec un minimum régulier (10–13 H, ≤5 ♥, ≤27 Zar ou 5332/4432/4333 régulier avec ≥7 perdantes), l'ouvreur passe sur 3♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
@@ -4891,8 +4902,11 @@
     "condities": {
       "systeemKenmerk": { "actieveFamilie": "major-raises-standaard" },
       "hcp": { "min": 10, "max": 13 },
-      "zarPunten": { "max": 27 },
       "kleurLengte": { "harten": { "max": 5 } },
+      "anyOf": [
+        { "zarPunten": { "max": 27 } },
+        { "verdeling": ["4333", "4432", "5332"], "verliezers": { "min": 7 } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1H-PAS-3H(-PAS)?$"
     },
     "bod": "PAS",
@@ -6219,7 +6233,15 @@
       "anyOf": [
         { "hcp": { "min": 8, "max": 10 }, "kleurLengte": { "harten": { "min": 5 } } },
         { "hcp": { "min": 9, "max": 10 }, "kleurLengte": { "harten": { "min": 4 } } },
-        { "hcp": { "min": 8, "max": 10 }, "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 1 } } }
+        { "hcp": { "min": 8, "max": 10 }, "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 1 } } },
+        {
+          "hcp": { "min": 8, "max": 10 },
+          "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "min": 2 } },
+          "honourKwaliteit": {
+            "harten": { "minTopHonneurs": 1 },
+            "schoppen": { "minTopHonneurs": 1 }
+          }
+        }
       ]
     },
     "bod": "3H",
@@ -7568,6 +7590,89 @@
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-reverse-4sa-rkcb-na-3h",
+    "naam": {
+      "nl": "Opener 4SA RKCB na Reverse 2♥ en Antwoorders 3♥-Steun (17+ HCP, ≤5 verliezers, 3+ keycards)",
+      "en": "Opener 4NT RKCB after 2♥ Reverse and Responder's 3♥ Raise (17+ HCP, ≤5 losers, 3+ keycards)",
+      "fr": "Ouvreur 4SA RKCB après Bicolore Cher 2♥ et Soutien 3♥ (17+ H, ≤5 perdantes, 3+ clés)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣/1♦ – 1♦/1♠ – 2♥ (reverse) – 3♥ vraagt openaar met 17+ HCP, ≤5 verliezers en 3+ keycards in ♥ direct om keycards met 4SA RKCB",
+      "en": "After 1♣/1♦ – 1♦/1♠ – 2♥ (reverse) – 3♥, opener with 17+ HCP, ≤5 losers and 3+ keycards in ♥ asks for keycards via 4NT RKCB",
+      "fr": "Après 1♣/1♦ – 1♦/1♠ – 2♥ (bicolore cher) – 3♥, l'ouvreur avec 17+ H, ≤5 perdantes et 3+ clés à ♥ pose le 4SA RKCB"
+    },
+    "familieId": "reverse",
+    "biedFase": "slem",
+    "prioriteit": 98,
+    "condities": {
+      "troefKleur": "harten",
+      "hcp": { "min": 17, "max": 22 },
+      "verliezers": { "max": 5 },
+      "keycards": { "min": 3 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-(1R|1D|1S)-PAS-2H-PAS-3H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-4sa-rkcb-na-1s-2m-2h-3h",
+    "naam": {
+      "nl": "Opener 4SA RKCB na 1♠ – 2♣/2♦ – 2♥ – 3♥ (≤5 verliezers, 6+ ♠, 4+ ♥, 2+ keycards)",
+      "en": "Opener 4NT RKCB after 1♠ – 2♣/2♦ – 2♥ – 3♥ (≤5 losers, 6+ ♠, 4+ ♥, 2+ keycards)",
+      "fr": "Ouvreur 4SA RKCB après 1♠ – 2♣/2♦ – 2♥ – 3♥ (≤5 perdantes, 6+ ♠, 4+ ♥, 2+ clés)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2♣/2♦ – 2♥ – 3♥ vraagt openaar met 13+ HCP, 6+ ♠, 4+ ♥, ≤5 verliezers en 2+ keycards in ♥ direct om keycards via 4SA RKCB",
+      "en": "After 1♠ – 2♣/2♦ – 2♥ – 3♥, opener with 13+ HCP, 6+ ♠, 4+ ♥, ≤5 losers and 2+ keycards in ♥ initiates 4NT RKCB",
+      "fr": "Après 1♠ – 2♣/2♦ – 2♥ – 3♥, l'ouvreur avec 13+ H, 6+ ♠, 4+ ♥, ≤5 perdantes et 2+ clés à ♥ engage le 4SA RKCB"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "troefKleur": "harten",
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 }, "harten": { "min": 4 } },
+      "verliezers": { "max": 5 },
+      "keycards": { "min": 2 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-4sa-rkcb-na-1s-2m-2h-4s",
+    "naam": {
+      "nl": "Opener 4SA RKCB na 1♠ – 2♣/2♦ – 2♥ – 4♠ (16+ HCP, 5-5 Hoog, ≤4 verliezers, 3+ keycards)",
+      "en": "Opener 4NT RKCB after 1♠ – 2♣/2♦ – 2♥ – 4♠ (16+ HCP, 5-5 Majors, ≤4 losers, 3+ keycards)",
+      "fr": "Ouvreur 4SA RKCB après 1♠ – 2♣/2♦ – 2♥ – 4♠ (16+ H, 5-5 Majeur, ≤4 perdantes, 3+ clés)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2♣/2♦ – 2♥ – 4♠ (uitgestelde manchesteun na 2-over-1) vraagt openaar met 16+ HCP, 5+ ♠, 5+ ♥, ≤4 verliezers en 3+ keycards door naar slem met 4SA RKCB",
+      "en": "After 1♠ – 2♣/2♦ – 2♥ – 4♠ (delayed game support after 2-over-1), opener with 16+ HCP, 5+ ♠, 5+ ♥, ≤4 losers and 3+ keycards continues with 4NT RKCB",
+      "fr": "Après 1♠ – 2♣/2♦ – 2♥ – 4♠ (soutien différé après 2-sur-1), l'ouvreur avec 16+ H, 5+ ♠, 5+ ♥, ≤4 perdantes et 3+ clés poursuit par 4SA RKCB"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "troefKleur": "schoppen",
+      "hcp": { "min": 16, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "min": 5 } },
+      "verliezers": { "max": 4 },
+      "keycards": { "min": 3 },
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?2H-(PAS-)?4S(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
     "standaardActief": true
   }
 ]

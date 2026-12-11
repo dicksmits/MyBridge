@@ -7272,6 +7272,35 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "advancer-4h-55-na-2c-2h-3c",
+    "naam": {
+      "nl": "Advancer 4♥ Manche met 5-5 Verdeling na (1x) – 2♣ – 2♥ – 3♣ (13+ HCP, ≤5 verliezers)",
+      "en": "Advancer 4♥ Game with 5-5 Shape after (1x) – 2♣ – 2♥ – 3♣ (13+ HCP, ≤5 losers)",
+      "fr": "Partenaire de l'Intervenant 4♥ Manche avec 5-5 après (1x) – 2♣ – 2♥ – 3♣ (13+ H, ≤5 perdantes)"
+    },
+    "beschrijving": {
+      "nl": "Na (1♦/1♠) – 2♣ – Pas – 2♥ – Pas – 3♣ plaatst advancer met 13+ HCP, 5+ ♥, een tweede 5+ kaart en ≤5 verliezers de manche 4♥",
+      "en": "After (1♦/1♠) – 2♣ – Pass – 2♥ – Pass – 3♣, advancer with 13+ HCP, 5+ ♥, a second 5+ card suit and ≤5 losers bids game 4♥",
+      "fr": "Après (1♦/1♠) – 2♣ – Passe – 2♥ – Passe – 3♣, le partenaire de l'intervenant avec 13+ H, 5+ ♥, une seconde couleur 5e et ≤5 perdantes conclut à 4♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "verliezers": { "max": 5 },
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "min": 5 } } },
+        { "kleurLengte": { "harten": { "min": 6 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D|1S)-2C-PAS-2H-PAS-3C-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
 

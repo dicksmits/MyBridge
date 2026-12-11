@@ -1065,5 +1065,29 @@ Status: actief
 Bron: sessie 353
 Besluit: Volledige NL/EN/FR-meertaligheid (`NT` in EN, `SA` in NL/FR) en `CONVENTIE_CATALOGUS.md` synchroon bijgewerkt —
 Reden: conform Grondregel B16 en B8.
+
+### BID-S354-1
+Status: actief
+Bron: sessie 354
+Besluit: Vlakke 5332/4432/4333 handen met 13 HCP en 7 verliezers passen op limit-raise `1M–3M` —
+Reden: voorkomt overbieden op vlakke minima waar Zar 28 uitsluitend door azen werd bereikt.
+
+### BID-S354-2
+Status: actief
+Bron: sessie 354
+Besluit: `openaar14Hcp` in `sessie320` hersteld naar daadwerkelijk 14 HCP (`♦V` i.p.v. `♦B`) conform functienaam en commentaar —
+Reden: per B6, de hand telde 13 HCP en leunde op Zar 28, wat botste met het passen van vlakke 13 HCP-minima.
+
+### BID-S354-3
+Status: actief
+Bron: sessie 354
+Besluit: RKCB 4SA na `2SA–3♣–3♥/3♠` eenduidig ontkoppeld van kwantitatieve 4SA na `3♦` —
+Reden: na een gevonden 4-4 fit in een hoge kleur is 4SA altijd RKCB, geen invité voor 6SA.
+
+### BID-S354-4
+Status: actief
+Bron: sessie 354
+Besluit: Volledige NL/EN/FR-meertaligheid voor alle regels (`NT` in EN, `SA` in NL/FR) synchroon vastgelegd —
+Reden: conform Grondregel B16 en B8.
 <!-- END GENERATED DECISIONS -->
 

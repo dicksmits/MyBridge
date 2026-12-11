@@ -107,14 +107,22 @@
   },
   {
     "id": "vkh-antw-1s-5plus-over-4h",
-    "naam": "1♠ Antwoord (5+ ♠ boven 4♥)",
-    "beschrijving": "1-over-1 antwoord 1♠ met minstens 5♠ en hoogstens 4♥ (6+ HCP, forcing 1 ronde)",
+    "naam": {
+      "nl": "1♠ Antwoord (5+ ♠ boven 4/5♥)",
+      "en": "1♠ Response (5+ ♠ ahead of 4/5♥)",
+      "fr": "Réponse 1♠ (5+ ♠ avant 4/5♥)"
+    },
+    "beschrijving": {
+      "nl": "1-over-1 antwoord 1♠ met minstens 5♠ en hoogstens 5♥ (ook bij 5-5 hoog eerst 1♠, 6+ HCP, forcing 1 ronde)",
+      "en": "1-over-1 response 1♠ with at least 5♠ and at most 5♥ (including 5-5 majors bidding 1♠ first, 6+ HCP, forcing 1 round)",
+      "fr": "Réponse 1-sur-1 à 1♠ avec au moins 5♠ et au plus 5♥ (y compris 5-5 majeur nommant 1♠ d'abord, 6+ H, forcing 1 tour)"
+    },
     "familieId": "opening-1-vijfkaart-hoog",
     "biedFase": "antwoord",
     "prioriteit": 81,
     "condities": {
       "hcp": { "min": 6, "max": 37 },
-      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 4 } },
+      "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 5 } },
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-(PAS|X))?$"
     },
     "bod": "1S",

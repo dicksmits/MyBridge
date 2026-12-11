@@ -323,7 +323,7 @@ describe('Sessie 320 — Systeemkaart-onafhankelijkheid & cross-systeem validati
       [Kleur.Harten, Rang.Zes],
       [Kleur.Harten, Rang.Vier],
       [Kleur.Ruiten, Rang.Heer],
-      [Kleur.Ruiten, Rang.Boer],
+      [Kleur.Ruiten, Rang.Vrouw],
       [Kleur.Ruiten, Rang.Acht],
       [Kleur.Klaveren, Rang.Negen],
       [Kleur.Klaveren, Rang.Vijf],
