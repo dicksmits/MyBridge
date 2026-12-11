@@ -514,36 +514,60 @@
       }
     },
     "antw-3h-limit": {
+      "prioriteit": 83,
       "naam": {
-        "nl": "3♥ Inviterende Steun op 1♥ (10–11 HCP, 3+ ♥)",
-        "en": "3♥ Invitational Raise on 1♥ (10–11 HCP, 3+ ♥)",
-        "fr": "3♥ Soutien Invitant sur 1♥ (10–11 H, 3+ ♥)"
+        "nl": "3♥ Inviterende Steun op 1♥ (10–11 HCP 3+ ♥ of 9 HCP 4+ ♥ met kortheid)",
+        "en": "3♥ Invitational Raise on 1♥ (10–11 HCP 3+ ♥ or 9 HCP 4+ ♥ with shortness)",
+        "fr": "3♥ Soutien Invitant sur 1♥ (10–11 H 3+ ♥ ou 9 H 4+ ♥ avec courte)"
       },
       "beschrijving": {
-        "nl": "10–11 HCP, limiet-sprong met 3+ kaart ♥-steun (inviterend)",
-        "en": "10–11 HCP, limit jump raise with 3+ card ♥ support (invitational)",
-        "fr": "10–11 H, saut limit avec 3+ cartes à ♥ (invitant)"
+        "nl": "10–11 HCP met 3+ kaart ♥-steun, of 9 HCP met 4+ ♥, singleton/renonce en ≤8 verliezers (inviterend)",
+        "en": "10–11 HCP with 3+ card ♥ support, or 9 HCP with 4+ ♥, singleton/void and ≤8 losers (invitational)",
+        "fr": "10–11 H avec 3+ cartes à ♥, ou 9 H avec 4+ ♥, singleton/chicane et ≤8 perdantes (invitant)"
       },
       "condities": {
-        "hcp": { "min": 10, "max": 11 },
-        "kleurLengte": { "harten": { "min": 3 } },
+        "anyOf": [
+          { "hcp": { "min": 10, "max": 11 }, "kleurLengte": { "harten": { "min": 3 } } },
+          {
+            "hcp": { "min": 9, "max": 9 },
+            "kleurLengte": { "harten": { "min": 4 } },
+            "verliezers": { "max": 8 },
+            "anyOf": [
+              { "kleurLengte": { "klaveren": { "max": 1 } } },
+              { "kleurLengte": { "ruiten": { "max": 1 } } },
+              { "kleurLengte": { "schoppen": { "max": 1 } } }
+            ]
+          }
+        ],
         "biedverloopPatroon": "^(PAS-)*1H(-PAS)?$"
       }
     },
     "antw-3s-limit": {
+      "prioriteit": 83,
       "naam": {
-        "nl": "3♠ Inviterende Steun op 1♠ (10–11 HCP, 3+ ♠)",
-        "en": "3♠ Invitational Raise on 1♠ (10–11 HCP, 3+ ♠)",
-        "fr": "3♠ Soutien Invitant sur 1♠ (10–11 H, 3+ ♠)"
+        "nl": "3♠ Inviterende Steun op 1♠ (10–11 HCP 3+ ♠ of 9 HCP 4+ ♠ met kortheid)",
+        "en": "3♠ Invitational Raise on 1♠ (10–11 HCP 3+ ♠ or 9 HCP 4+ ♠ with shortness)",
+        "fr": "3♠ Soutien Invitant sur 1♠ (10–11 H 3+ ♠ ou 9 H 4+ ♠ avec courte)"
       },
       "beschrijving": {
-        "nl": "10–11 HCP, limiet-sprong met 3+ kaart ♠-steun (inviterend)",
-        "en": "10–11 HCP, limit jump raise with 3+ card ♠ support (invitational)",
-        "fr": "10–11 H, saut limit avec 3+ cartes à ♠ (invitant)"
+        "nl": "10–11 HCP met 3+ kaart ♠-steun, of 9 HCP met 4+ ♠, singleton/renonce en ≤8 verliezers (inviterend)",
+        "en": "10–11 HCP with 3+ card ♠ support, or 9 HCP with 4+ ♠, singleton/void and ≤8 losers (invitational)",
+        "fr": "10–11 H avec 3+ cartes à ♠, ou 9 H avec 4+ ♠, singleton/chicane et ≤8 perdantes (invitant)"
       },
       "condities": {
-        "hcp": { "min": 10, "max": 11 },
-        "kleurLengte": { "schoppen": { "min": 3 } },
+        "anyOf": [
+          { "hcp": { "min": 10, "max": 11 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+          {
+            "hcp": { "min": 9, "max": 9 },
+            "kleurLengte": { "schoppen": { "min": 4 } },
+            "verliezers": { "max": 8 },
+            "anyOf": [
+              { "kleurLengte": { "klaveren": { "max": 1 } } },
+              { "kleurLengte": { "ruiten": { "max": 1 } } },
+              { "kleurLengte": { "harten": { "max": 1 } } }
+            ]
+          }
+        ],
         "biedverloopPatroon": "^(PAS-)*1S(-PAS)?$"
       }
     },

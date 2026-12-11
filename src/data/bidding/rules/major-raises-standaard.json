@@ -1329,5 +1329,71 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "comp-opener-slem-4sa-na-unusual-2sa-3h",
+    "naam": {
+      "nl": "Opener 4SA RKCB na 1♥ – (2SA Unusual) – 3♥ (6+ ♥, renonce in lage kleur, 3+ Azen)",
+      "en": "Opener 4NT RKCB after 1♥ – (2NT Unusual) – 3♥ (6+ ♥, minor void, 3+ Aces)",
+      "fr": "Ouvreur 4SA RKCB après 1♥ – (2SA Bicolore) – 3♥ (6+ ♥, chicane mineure, 3+ As)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders vrije 3♥-steun op vijandelijke Unusual 2SA vraagt openaar met 6+ ♥, een renonce in ♣ of ♦, ≤5 verliezers en 3+ keycards direct 4SA RKCB",
+      "en": "After responder's free 3♥ raise over opponent's Unusual 2NT, opener with 6+ ♥, a void in ♣ or ♦, ≤5 losers and 3+ keycards asks 4NT RKCB",
+      "fr": "Après le soutien libre à 3♥ sur 2SA Bicolore adverse, l'ouvreur avec 6+ ♥, une chicane ♣/♦, ≤5 perdantes et 3+ clés pose le 4SA RKCB"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "verliezers": { "max": 5 },
+      "keycards": { "min": 3 },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 0 } } },
+        { "kleurLengte": { "ruiten": { "max": 0 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-(2H|2SA)-3H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-accept-3h-4h-na-unusual-2sa",
+    "naam": {
+      "nl": "Opener 4♥ Acceptatie na 1♥ – (2♥/2SA) – 3♥ (14+ HCP of 6+ ♥ met kortheid)",
+      "en": "Opener 4♥ Acceptance after 1♥ – (2♥/2NT) – 3♥ (14+ HCP or 6+ ♥ with shortness)",
+      "fr": "Ouvreur 4♥ Acceptation après 1♥ – (2♥/2SA) – 3♥ (14+ H ou 6+ ♥ avec courte)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders vrije 3♥-steun op vijandelijke Michaels 2♥ of Unusual 2SA verhoogt openaar naar 4♥ met 15+ HCP, of met 13+ HCP bij 6+ ♥ en kortheid in ♣/♦ (≤5 verliezers)",
+      "en": "After responder's free 3♥ raise over opponent's Michaels 2♥ or Unusual 2NT, opener raises to 4♥ with 15+ HCP, or with 13+ HCP holding 6+ ♥ and minor shortness (≤5 losers)",
+      "fr": "Après le soutien libre à 3♥ sur Michaels 2♥ ou 2SA Bicolore adverse, l'ouvreur conclut à 4♥ avec 15+ H, ou 13+ H avec 6+ ♥ et courte mineure (≤5 perdantes)"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-(2H|2SA)-3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 } },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "harten": { "min": 6 } },
+          "verliezers": { "max": 5 },
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
+

@@ -1047,5 +1047,23 @@ Status: actief
 Bron: sessie 352
 Besluit: Volledige NL/EN/FR-meertaligheid (`NT` in EN, `SA` in NL/FR) en `CONVENTIE_CATALOGUS.md` synchroon bijgewerkt —
 Reden: verplichte meertaligheid en documentatiesync conform Grondregel B16 en B8.
+
+### BID-S353-1
+Status: actief
+Bron: sessie 353
+Besluit: `rebid-responder-3h-slem-na-2o1-2h` en `3s` gekoppeld gehouden aan `tweeOverEenForcing: "manche-forcing"` —
+Reden: in 1-ronde-forcing systemen is `1M–2m–2M–3M` inviterend (`sessie329`), terwijl `1M–1♠/2m–3M` in alle systemen sleminteresse met `4SA` toelaat.
+
+### BID-S353-2
+Status: actief
+Bron: sessie 353
+Besluit: `rebid-opener-3sa-na-1h-1s-2d-3c` op prioriteit `89` gezet onder `fsf-opener-3h-na-1h-1s-2d-3c` (`91`) en `rebid-opener-4s-na-1h-1s-2d-3c` (`90`) —
+Reden: behoudt 4e-kleur-prioriteit (`BM-026` -> `6♦`) en voorkomt passen zonder 4e kleur.
+
+### BID-S353-3
+Status: actief
+Bron: sessie 353
+Besluit: Volledige NL/EN/FR-meertaligheid (`NT` in EN, `SA` in NL/FR) en `CONVENTIE_CATALOGUS.md` synchroon bijgewerkt —
+Reden: conform Grondregel B16 en B8.
 <!-- END GENERATED DECISIONS -->
 

@@ -7202,6 +7202,77 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "comp-opener-accept-2h-na-overcall-1sa",
+    "naam": {
+      "nl": "Opener 4♥ Steun na 1x – (1SA) – 2♥ (4+ ♥ met kortheid of 16+ HCP)",
+      "en": "Opener 4♥ Raise after 1x – (1NT) – 2♥ (4+ ♥ with shortness or 16+ HCP)",
+      "fr": "Ouvreur 4♥ Soutien après 1x – (1SA) – 2♥ (4+ ♥ avec courte ou 16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders vrije 2♥ (6+ ♥) op 1x – (1SA) verhoogt openaar met 4+ ♥ en een renonce/singleton (13+ HCP, ≤5 verliezers) of met 16+ HCP en 3+ ♥ naar 4♥",
+      "en": "After responder's free 2♥ (6+ ♥) over 1x – (1NT), opener with 4+ ♥ and a void/singleton (13+ HCP, ≤5 losers) or 16+ HCP and 3+ ♥ raises to 4♥",
+      "fr": "Après 2♥ libre du répondant (6+ ♥) sur 1x – (1SA), l'ouvreur avec 4+ ♥ et chicane/singleton (13+ H, ≤5 perdantes) ou 16+ H et 3+ ♥ conclut à 4♥"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA-2H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "harten": { "min": 4 } },
+          "verliezers": { "max": 5 },
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "schoppen": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-accept-2s-na-overcall-1sa",
+    "naam": {
+      "nl": "Opener 4♠ Steun na 1x – (1SA) – 2♠ (4+ ♠ met kortheid of 16+ HCP)",
+      "en": "Opener 4♠ Raise after 1x – (1NT) – 2♠ (4+ ♠ with shortness or 16+ HCP)",
+      "fr": "Ouvreur 4♠ Soutien après 1x – (1SA) – 2♠ (4+ ♠ avec courte ou 16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders vrije 2♠ (6+ ♠) op 1x – (1SA) verhoogt openaar met 4+ ♠ en een renonce/singleton (13+ HCP, ≤5 verliezers) of met 16+ HCP en 3+ ♠ naar 4♠",
+      "en": "After responder's free 2♠ (6+ ♠) over 1x – (1NT), opener with 4+ ♠ and a void/singleton (13+ HCP, ≤5 losers) or 16+ HCP and 3+ ♠ raises to 4♠",
+      "fr": "Après 2♠ libre du répondant (6+ ♠) sur 1x – (1SA), l'ouvreur avec 4+ ♠ et chicane/singleton (13+ H, ≤5 perdantes) ou 16+ H et 3+ ♠ conclut à 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 16, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "schoppen": { "min": 4 } },
+          "verliezers": { "max": 5 },
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "max": 1 } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } },
+            { "kleurLengte": { "harten": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
+
 

@@ -370,5 +370,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 350 | "Sessie 350 (na Alpha 0.349) — Herstel doorlooptijd & afspelbalans na S349" | play-ai-dds | 8 | – |
 | 351 | "Sessie 351 (na Alpha 0.350) — Biedproblemen opsporen, fundamentele oorzaken & fixes" | bidding-ai | 17 | – |
 | 352 | "Sessie 352 (na Alpha 0.351) — Overboden contracten & slembalans in het bieden" | bidding-ai | 14 | – |
+| 353 | "Sessie 353 (na Alpha 0.352) — Slemzoektocht & balans tussen manches en overboden contracten" | bidding-ai | 12 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -1407,6 +1407,32 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-7s-na-queen-ask-heer-bevestigd",
+    "naam": {
+      "nl": "RKCB Groot Slem 7♠ na bevestigde ♠V + Buitenheer op Queen Ask",
+      "en": "RKCB Grand Slam 7♠ after confirmed ♠Q + outside King to Queen Ask",
+      "fr": "RKCB Grand Chelem 7♠ après confirmation D♠ + Roi extérieur sur demande"
+    },
+    "beschrijving": {
+      "nl": "Wanneer de vragensteller met alle 5 keycards na de Queen Ask-bevestiging met nevenheer (6♣/6♦/6♥) 19+ HCP en 5+ ♠ bezit, biedt hij groot slem 7♠",
+      "en": "When the asker holds all 5 combined keycards, 19+ HCP and 5+ ♠ after Queen Ask confirmation with an outside King (6♣/6♦/6♥), asker bids grand slam 7♠",
+      "fr": "Lorsque le demandeur détient les 5 clés combinées, 19+ H et 5+ ♠ après confirmation de la D♠ avec Roi extérieur (6♣/6♦/6♥), il conclut au grand chelem 7♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 103,
+    "condities": {
+      "troefKleur": "schoppen",
+      "hcp": { "min": 19, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "keycards": { "min": 4 },
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-((5C(-PAS)?-(5R|5D))|((5R|5D)(-PAS)?-5H))(-PAS)?-(6C|6R|6D|6H)(-PAS)?$"
+    },
+    "bod": "7S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-6s-na-queen-ask-bevestigd",
     "naam": {
       "nl": "RKCB 6♠ na bevestigde ♠V op Queen Ask",

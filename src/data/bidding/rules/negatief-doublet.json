@@ -3029,5 +3029,58 @@
     "bod": "3S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-resp-2h-na-2c",
+    "naam": {
+      "nl": "Antwoorder 2♥ Doorbieding na 1♣ – (1♦) – X – Pas – 2♣ (9+ HCP 5+ ♥ of 8+ HCP 6+ ♥)",
+      "en": "Responder 2♥ Continuation after 1♣ – (1♦) – X – Pass – 2♣ (9+ HCP 5+ ♥ or 8+ HCP 6+ ♥)",
+      "fr": "Répondant 2♥ Prolongation après 1♣ – (1♦) – X – Passe – 2♣ (9+ H 5+ ♥ ou 8+ H 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na een Negatief Doublet op 1♣ – (1♦) en openaars 2♣-herbieding toont antwoorder met een 5+ kaart ♥ en 10+ HCP (of 6+ ♥ en 8+ HCP met ≤6 verliezers) zijn hartenkleur met 2♥",
+      "en": "After a Negative Double over 1♣ – (1♦) and opener's 2♣ rebid, responder with a 5+ card ♥ suit and 10+ HCP (or 6+ ♥ and 8+ HCP with ≤6 losers) shows hearts with 2♥",
+      "fr": "Après un Contre Négatif sur 1♣ – (1♦) et la redemande 2♣ de l'ouvreur, le répondant avec 5+ ♥ et 10+ H (ou 6+ ♥ et 8+ H avec ≤6 perdantes) nomme 2♥"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } },
+        { "hcp": { "min": 8, "max": 37 }, "kleurLengte": { "harten": { "min": 6 } }, "verliezers": { "max": 7 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-X-PAS-2C(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "negatief-doublet-opener-4h-na-2c-2h",
+    "naam": {
+      "nl": "Opener 4♥ Manchesteun na 1♣ – (1♦) – X – Pas – 2♣ – Pas – 2♥ (13+ HCP, 3+ ♥)",
+      "en": "Opener 4♥ Game Raise after 1♣ – (1♦) – X – Pass – 2♣ – Pass – 2♥ (13+ HCP, 3+ ♥)",
+      "fr": "Ouvreur 4♥ Manche après 1♣ – (1♦) – X – Passe – 2♣ – Passe – 2♥ (13+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders Negatief Doublet en 2♥-doorbieding op 2♣ verhoogt openaar met 3+ ♥ en 13+ HCP (of 12+ HCP met kortheid in ♦) naar manche 4♥",
+      "en": "After responder's Negative Double and 2♥ continuation over 2♣, opener with 3+ ♥ and 13+ HCP (or 12+ HCP with ♦ shortness) raises to game 4♥",
+      "fr": "Après le Contre Négatif du répondant et sa prolongation à 2♥ sur 2♣, l'ouvreur avec 3+ ♥ et 13+ H (ou 12+ H avec courte à ♦) conclut à la manche 4♥"
+    },
+    "familieId": "negatief-doublet",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "anyOf": [
+        { "hcp": { "min": 13, "max": 37 } },
+        { "hcp": { "min": 12, "max": 37 }, "kleurLengte": { "ruiten": { "max": 1 } }, "verliezers": { "max": 6 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-(1R|1D)-X-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

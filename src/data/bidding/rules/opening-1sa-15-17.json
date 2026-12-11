@@ -121,6 +121,68 @@
     "standaardActief": true
   },
   {
+    "id": "antw-1sa-6d-slem-lange-ruiten",
+    "naam": {
+      "nl": "Direct 6♦ na 1SA (14–18 HCP met sterke 7+ kaart ♦ en kortheid)",
+      "en": "Direct 6♦ after 1NT (14–18 HCP with strong 7+ card ♦ and shortness)",
+      "fr": "6♦ direct après 1SA (14–18 H avec forte couleur de 7+ ♦ et courte)"
+    },
+    "beschrijving": {
+      "nl": "Direct klein slem 6♦ na partners 1SA met 14–18 HCP, een zelfstandige 7+ kaart ♦ (minstens 2 tophonneurs), ≤5 verliezers en een singleton/renonce zonder 4-kaart hoog",
+      "en": "Direct small slam 6♦ over partner's 1NT with 14–18 HCP, a self-sustaining 7+ card ♦ suit (at least 2 top honors), ≤5 losers and a singleton/void without a 4-card major",
+      "fr": "Petit chelem direct 6♦ sur 1SA du partenaire avec 14–18 H, une couleur autonome de 7+ ♦ (au moins 2 gros honneurs), ≤5 perdantes et un singleton/chicane sans majeure 4e"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 14, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 7 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "honourKwaliteit": { "ruiten": { "minTopHonneurs": 2 } },
+      "verliezers": { "max": 5 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "klaveren": { "max": 1 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-6c-slem-lange-klaveren",
+    "naam": {
+      "nl": "Direct 6♣ na 1SA (14–18 HCP met sterke 7+ kaart ♣ en kortheid)",
+      "en": "Direct 6♣ after 1NT (14–18 HCP with strong 7+ card ♣ and shortness)",
+      "fr": "6♣ direct après 1SA (14–18 H avec forte couleur de 7+ ♣ et courte)"
+    },
+    "beschrijving": {
+      "nl": "Direct klein slem 6♣ na partners 1SA met 14–18 HCP, een zelfstandige 7+ kaart ♣ (minstens 2 tophonneurs), ≤5 verliezers en een singleton/renonce zonder 4-kaart hoog",
+      "en": "Direct small slam 6♣ over partner's 1NT with 14–18 HCP, a self-sustaining 7+ card ♣ suit (at least 2 top honors), ≤5 losers and a singleton/void without a 4-card major",
+      "fr": "Petit chelem direct 6♣ sur 1SA du partenaire avec 14–18 H, une couleur autonome de 7+ ♣ (au moins 2 gros honneurs), ≤5 perdantes et un singleton/chicane sans majeure 4e"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 14, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 7 }, "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "honourKwaliteit": { "klaveren": { "minTopHonneurs": 2 } },
+      "verliezers": { "max": 5 },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "ruiten": { "max": 1 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "6C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "antw-1sa-5sa-groot-slem",
     "naam": {
       "nl": "Direct 5SA na 1SA (20-21 HCP evenwichtig, groot-slempoging)",

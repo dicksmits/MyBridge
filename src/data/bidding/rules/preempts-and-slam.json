@@ -135,6 +135,25 @@
               "zarPunten": {
                 "min": 31
               }
+            },
+            {
+              "hcp": {
+                "min": 10,
+                "max": 37
+              },
+              "verliezers": {
+                "max": 7
+              },
+              "keycards": {
+                "min": 1
+              },
+              "anyOf": [
+                { "kleurLengte": { "klaveren": { "max": 1 } } },
+                { "kleurLengte": { "ruiten": { "max": 1 } } },
+                { "kleurLengte": { "harten": { "max": 1 } } },
+                { "kleurLengte": { "schoppen": { "max": 1 } } }
+              ],
+              "biedverloopPatroon": "^(PAS-)*((1C|1R|1D)(-PAS)?-1H(-PAS)?-3H|(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S)(-PAS)?$"
             }
           ]
         },
@@ -218,6 +237,25 @@
               "zarPunten": {
                 "min": 31
               }
+            },
+            {
+              "hcp": {
+                "min": 10,
+                "max": 37
+              },
+              "verliezers": {
+                "max": 7
+              },
+              "keycards": {
+                "min": 1
+              },
+              "anyOf": [
+                { "kleurLengte": { "klaveren": { "max": 1 } } },
+                { "kleurLengte": { "ruiten": { "max": 1 } } },
+                { "kleurLengte": { "harten": { "max": 1 } } },
+                { "kleurLengte": { "schoppen": { "max": 1 } } }
+              ],
+              "biedverloopPatroon": "^(PAS-)*((1C|1R|1D)(-PAS)?-1H(-PAS)?-3H|(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S)(-PAS)?$"
             }
           ]
         },
@@ -301,6 +339,24 @@
               "zarPunten": {
                 "min": 31
               }
+            },
+            {
+              "hcp": {
+                "min": 10,
+                "max": 37
+              },
+              "verliezers": {
+                "max": 7
+              },
+              "keycards": {
+                "min": 1
+              },
+              "anyOf": [
+                { "kleurLengte": { "klaveren": { "max": 1 } } },
+                { "kleurLengte": { "ruiten": { "max": 1 } } },
+                { "kleurLengte": { "harten": { "max": 1 } } }
+              ],
+              "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)(-PAS)?-1S(-PAS)?-3S(-PAS)?$"
             }
           ]
         },

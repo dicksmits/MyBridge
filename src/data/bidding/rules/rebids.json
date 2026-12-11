@@ -3880,23 +3880,23 @@
   {
     "id": "rebid-responder-accept-3s-na-1sa",
     "naam": {
-      "nl": "Antwoorder 4♠ op 3♠-invite na 1♠ – 1SA (8+ HCP of 7+ met 2+ ♠)",
-      "en": "Responder 4♠ over 3♠ invite after 1♠ – 1NT (8+ HCP or 7+ with 2+ ♠)",
-      "fr": "Répondant 4♠ sur 3♠ propositionnel après 1♠ – 1SA (8+ H ou 7+ avec 2+ ♠)"
+      "nl": "Antwoorder 4♠ op 3♠-invite na 1♠ – 1SA / 2x (8+ HCP of 7+ met 2+ ♠)",
+      "en": "Responder 4♠ over 3♠ invite after 1♠ – 1NT / 2x (8+ HCP or 7+ with 2+ ♠)",
+      "fr": "Répondant 4♠ sur 3♠ propositionnel après 1♠ – 1SA / 2x (8+ H ou 7+ avec 2+ ♠)"
     },
     "beschrijving": {
-      "nl": "Antwoorder neemt openers 3♠-invite na 1♠ – 1SA aan naar manche 4♠ met 8–11 HCP of 7–11 HCP met 2+ ♠",
-      "en": "Responder accepts opener's 3♠ invite after 1♠ – 1NT to game 4♠ with 8–11 HCP or 7–11 HCP with 2+ ♠",
-      "fr": "Le répondant accepte l'invitation à 3♠ après 1♠ – 1SA vers la manche 4♠ avec 8–11 H ou 7–11 H avec 2+ ♠"
+      "nl": "Antwoorder neemt openers 3♠-invite na 1♠ – 1SA/2♣/2♦/2♥ aan naar manche 4♠ met 8–18 HCP of 7–18 HCP met 2+ ♠",
+      "en": "Responder accepts opener's 3♠ invite after 1♠ – 1NT/2♣/2♦/2♥ to game 4♠ with 8–18 HCP or 7–18 HCP with 2+ ♠",
+      "fr": "Le répondant accepte l'invitation à 3♠ après 1♠ – 1SA/2♣/2♦/2♥ vers la manche 4♠ avec 8–18 H ou 7–18 H avec 2+ ♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1S-PAS-1SA-PAS-3S(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-(1SA|2C|2R|2D|2H)-PAS-3S(-PAS)?$",
       "anyOf": [
-        { "hcp": { "min": 8, "max": 11 } },
-        { "hcp": { "min": 7, "max": 11 }, "kleurLengte": { "schoppen": { "min": 2 } } }
+        { "hcp": { "min": 8, "max": 18 } },
+        { "hcp": { "min": 7, "max": 18 }, "kleurLengte": { "schoppen": { "min": 2 } } }
       ]
     },
     "bod": "4S",
@@ -3961,23 +3961,23 @@
   {
     "id": "rebid-responder-accept-3h-na-1sa",
     "naam": {
-      "nl": "Antwoorder 4♥ op 3♥-invite na 1♥ – 1SA / 1♠ (8+ HCP of 7+ met 2+ ♥)",
-      "en": "Responder 4♥ over 3♥ invite after 1♥ – 1NT / 1♠ (8+ HCP or 7+ with 2+ ♥)",
-      "fr": "Répondant 4♥ sur 3♥ propositionnel après 1♥ – 1SA / 1♠ (8+ H ou 7+ avec 2+ ♥)"
+      "nl": "Antwoorder 4♥ op 3♥-invite na 1♥ – 1SA / 1♠ / 2m (8+ HCP of 7+ met 2+ ♥)",
+      "en": "Responder 4♥ over 3♥ invite after 1♥ – 1NT / 1♠ / 2m (8+ HCP or 7+ with 2+ ♥)",
+      "fr": "Répondant 4♥ sur 3♥ propositionnel après 1♥ – 1SA / 1♠ / 2m (8+ H ou 7+ avec 2+ ♥)"
     },
     "beschrijving": {
-      "nl": "Antwoorder neemt openers 3♥-invite na 1♥ – 1SA/1♠ aan naar manche 4♥ met 8–11 HCP of 7–11 HCP met 2+ ♥",
-      "en": "Responder accepts opener's 3♥ invite after 1♥ – 1NT/1♠ to game 4♥ with 8–11 HCP or 7–11 HCP with 2+ ♥",
-      "fr": "Le répondant accepte l'invitation à 3♥ après 1♥ – 1SA/1♠ vers la manche 4♥ avec 8–11 H ou 7–11 H avec 2+ ♥"
+      "nl": "Antwoorder neemt openers 3♥-invite na 1♥ – 1SA/1♠/2♣/2♦ aan naar manche 4♥ met 8–18 HCP of 7–18 HCP met 2+ ♥",
+      "en": "Responder accepts opener's 3♥ invite after 1♥ – 1NT/1♠/2♣/2♦ to game 4♥ with 8–18 HCP or 7–18 HCP with 2+ ♥",
+      "fr": "Le répondant accepte l'invitation à 3♥ après 1♥ – 1SA/1♠/2♣/2♦ vers la manche 4♥ avec 8–18 H ou 7–18 H avec 2+ ♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1H-PAS-(1S|1SA)-PAS-3H(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-(1S|1SA|2C|2R|2D)-PAS-3H(-PAS)?$",
       "anyOf": [
-        { "hcp": { "min": 8, "max": 11 } },
-        { "hcp": { "min": 7, "max": 11 }, "kleurLengte": { "harten": { "min": 2 } } }
+        { "hcp": { "min": 8, "max": 18 } },
+        { "hcp": { "min": 7, "max": 18 }, "kleurLengte": { "harten": { "min": 2 } } }
       ]
     },
     "bod": "4H",
@@ -7215,6 +7215,356 @@
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-(1R|1D|1H|1S)-PAS-1SA-PAS-4SA(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-slem-na-1s-2h-3h",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB slempoging na 1♠ – 2♥ – 3♥ of 1♥ – 1♠/2m – 3♥ (14+ HCP, ♥-fit)",
+      "en": "Responder 4NT RKCB slam try after 1♠ – 2♥ – 3♥ or 1♥ – 1♠/2m – 3♥ (14+ HCP, ♥ fit)",
+      "fr": "Répondant 4SA RKCB essai de chelem après 1♠ – 2♥ – 3♥ ou 1♥ – 1♠/2m – 3♥ (14+ H, fit ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♥-steun op 1♠ – 2♥ (met 15+ HCP en 5+ ♥) of na openaars sterke sprongherbieding 3♥ op 1♥ – 1♠/2♣/2♦ (met 14+ HCP, 3+ ♥ en ≤6 verliezers) vraagt antwoorder direct keycards met 4SA RKCB",
+      "en": "After opener's 3♥ raise over 1♠ – 2♥ (with 15+ HCP and 5+ ♥) or opener's strong jump rebid 3♥ over 1♥ – 1♠/2♣/2♦ (with 14+ HCP, 3+ ♥ and ≤6 losers), responder asks for keycards with 4NT RKCB",
+      "fr": "Après le soutien 3♥ sur 1♠ – 2♥ (avec 15+ H et 5+ ♥) ou le saut fort 3♥ sur 1♥ – 1♠/2♣/2♦ (avec 14+ H, 3+ ♥ et ≤6 perdantes), le répondant pose le 4SA RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2H-(PAS-)?3H(-PAS)?$",
+          "anyOf": [
+            { "hcp": { "min": 16, "max": 37 }, "keycards": { "min": 2 } },
+            { "hcp": { "min": 15, "max": 15 }, "zarPunten": { "min": 33 }, "verliezers": { "max": 5 }, "keycards": { "min": 2 } }
+          ]
+        },
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "kleurLengte": { "harten": { "min": 3 } },
+          "verliezers": { "max": 7 },
+          "keycards": { "min": 2 },
+          "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(1S|2C|2R|2D)-(PAS-)?3H(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3h-na-1s-2d-2s",
+    "naam": {
+      "nl": "Antwoorder 3♥ nieuwe kleur na 1♠ – 2♣/2♦ – 2♠ (12+ HCP, 4+ ♥, ≤2 ♠)",
+      "en": "Responder 3♥ new suit after 1♠ – 2♣/2♦ – 2♠ (12+ HCP, 4+ ♥, ≤2 ♠)",
+      "fr": "Répondant 3♥ nouvelle couleur après 1♠ – 2♣/2♦ – 2♠ (12+ H, 4+ ♥, ≤2 ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 2♠-herbieding toont antwoorder met 12+ HCP en zonder 3-kaart ♠-steun een tweede 4+ kaart ♥ op 3-niveau (mancheforcing)",
+      "en": "After opener's 2♠ rebid, responder with 12+ HCP and without 3-card ♠ support shows a 4+ card ♥ second suit at the 3-level (game forcing)",
+      "fr": "Après la redemande 2♠ de l'ouvreur, le répondant avec 12+ H et sans 3 cartes à ♠ montre une seconde couleur 4+ ♥ au palier de 3 (forcing de manche)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)-PAS-2S(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-4h-na-1s-2m-2s-3h",
+    "naam": {
+      "nl": "Opener 4♥ steun na 1♠ – 2♣/2♦ – 2♠ – 3♥ (4+ ♥)",
+      "en": "Opener 4♥ support after 1♠ – 2♣/2♦ – 2♠ – 3♥ (4+ ♥)",
+      "fr": "Ouvreur 4♥ soutien après 1♠ – 2♣/2♦ – 2♠ – 3♥ (4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2♣/2♦ – 2♠ – 3♥ bevestigt openaar met 4+ kaart ♥ de 8-kaart hartenfit door 4♥ te bieden",
+      "en": "After 1♠ – 2♣/2♦ – 2♠ – 3♥, opener with 4+ hearts confirms the 8-card heart fit by bidding 4♥",
+      "fr": "Après 1♠ – 2♣/2♦ – 2♠ – 3♥, l'ouvreur avec 4+ cœurs confirme le fit 8e à cœur en déclarant 4♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 91,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)-PAS-2S-PAS-3H(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-3sa-na-1s-2m-2s-3h",
+    "naam": {
+      "nl": "Opener 3SA na 1♠ – 2♣/2♦ – 2♠ – 3♥ (≤3 ♥)",
+      "en": "Opener 3NT after 1♠ – 2♣/2♦ – 2♠ – 3♥ (≤3 ♥)",
+      "fr": "Ouvreur 3SA après 1♠ – 2♣/2♦ – 2♠ – 3♥ (≤3 ♥)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 4-kaart ♥-steun plaatst openaar na 1♠ – 2♣/2♦ – 2♠ – 3♥ het contract in 3SA",
+      "en": "Without 4-card ♥ support, opener places the contract in 3NT after 1♠ – 2♣/2♦ – 2♠ – 3♥",
+      "fr": "Sans soutien 4e à ♥, l'ouvreur conclut à 3SA après 1♠ – 2♣/2♦ – 2♠ – 3♥"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D)-PAS-2S-PAS-3H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3d-na-1m-2d-2m",
+    "naam": {
+      "nl": "Antwoorder 3♦ herhaling na 1♥/1♠ – 2♦ – 2♥/2♠ (12+ HCP, 6+ ♦)",
+      "en": "Responder 3♦ rebid after 1♥/1♠ – 2♦ – 2♥/2♠ (12+ HCP, 6+ ♦)",
+      "fr": "Répondant 3♦ répétition après 1♥/1♠ – 2♦ – 2♥/2♠ (12+ H, 6+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart steun voor openaars hoge kleur herhaalt antwoorder met 12+ HCP een 6+ kaart ruiten op 3-niveau (forcing)",
+      "en": "Without 3-card support for opener's major, responder with 12+ HCP rebids a 6+ card diamond suit at the 3-level (forcing)",
+      "fr": "Sans soutien 3e dans la majeure de l'ouvreur, le répondant avec 12+ H répète ses 6+ carreaux au palier de 3 (forcing)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1S-PAS-(2R|2D)-PAS-2S(-PAS)?$" },
+        { "kleurLengte": { "harten": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1H-PAS-(2R|2D)-PAS-2H(-PAS)?$" }
+      ]
+    },
+    "bod": "3D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3c-na-1m-2c-2m",
+    "naam": {
+      "nl": "Antwoorder 3♣ herhaling na 1♥/1♠ – 2♣ – 2♥/2♠ (12+ HCP, 6+ ♣)",
+      "en": "Responder 3♣ rebid after 1♥/1♠ – 2♣ – 2♥/2♠ (12+ HCP, 6+ ♣)",
+      "fr": "Répondant 3♣ répétition après 1♥/1♠ – 2♣ – 2♥/2♠ (12+ H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart steun voor openaars hoge kleur herhaalt antwoorder met 12+ HCP een 6+ kaart klaveren op 3-niveau (forcing)",
+      "en": "Without 3-card support for opener's major, responder with 12+ HCP rebids a 6+ card club suit at the 3-level (forcing)",
+      "fr": "Sans soutien 3e dans la majeure de l'ouvreur, le répondant avec 12+ H répète ses 6+ trèfles au palier de 3 (forcing)"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1S-PAS-2C-PAS-2S(-PAS)?$" },
+        { "kleurLengte": { "harten": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1H-PAS-2C-PAS-2H(-PAS)?$" }
+      ]
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3c-na-1h-1s-2d",
+    "naam": {
+      "nl": "Antwoorder 3♣ na 1♥ – 1♠ – 2♦ (12+ HCP, 5+ ♣ of 4e kleur)",
+      "en": "Responder 3♣ after 1♥ – 1♠ – 2♦ (12+ HCP, 5+ ♣ or 4th suit)",
+      "fr": "Répondant 3♣ après 1♥ – 1♠ – 2♦ (12+ H, 5+ ♣ ou 4e couleur)"
+    },
+    "beschrijving": {
+      "nl": "Met 12+ HCP, ≤2 ♥ en een 5+ kaart klaveren (of ongebalanceerde hand) biedt antwoorder forcing 3♣ na 1♥ – 1♠ – 2♦ zodat niet gepast wordt op 2♦",
+      "en": "With 12+ HCP, ≤2 ♥ and a 5+ card club suit (or unbalanced hand), responder bids forcing 3♣ after 1♥ – 1♠ – 2♦ instead of passing 2♦",
+      "fr": "Avec 12+ H, ≤2 ♥ et 5+ trèfles (ou main irrégulière), le répondant nomme 3♣ forcing après 1♥ – 1♠ – 2♦ au lieu de passer 2♦"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "max": 2 }, "klaveren": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1S-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-3sa-na-1h-1s-2d-3c",
+    "naam": {
+      "nl": "Opener 3SA na 1♥ – 1♠ – 2♦ – 3♣ (≤2 ♠)",
+      "en": "Opener 3NT after 1♥ – 1♠ – 2♦ – 3♣ (≤2 ♠)",
+      "fr": "Ouvreur 3SA après 1♥ – 1♠ – 2♦ – 3♣ (≤2 ♠)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart ♠-steun plaatst openaar na 1♥ – 1♠ – 2♦ – 3♣ het contract in 3SA",
+      "en": "Without 3-card ♠ support, opener places the contract in 3NT after 1♥ – 1♠ – 2♦ – 3♣",
+      "fr": "Sans soutien 3e à ♠, l'ouvreur conclut à 3SA après 1♥ – 1♠ – 2♦ – 3♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1S-PAS-(2R|2D)-PAS-3C(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-4s-na-1h-1s-2d-3c",
+    "naam": {
+      "nl": "Opener 4♠ steun na 1♥ – 1♠ – 2♦ – 3♣ (3+ ♠)",
+      "en": "Opener 4♠ support after 1♥ – 1♠ – 2♦ – 3♣ (3+ ♠)",
+      "fr": "Ouvreur 4♠ soutien après 1♥ – 1♠ – 2♦ – 3♣ (3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ kaart ♠-steun toont openaar na 1♥ – 1♠ – 2♦ – 3♣ uitgestelde schoppensteun op manchehoogte (4♠)",
+      "en": "With 3+ card ♠ support, opener shows delayed spade support at game level (4♠) after 1♥ – 1♠ – 2♦ – 3♣",
+      "fr": "Avec 3+ cartes à ♠, l'ouvreur montre un soutien différé à la manche (4♠) après 1♥ – 1♠ – 2♦ – 3♣"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-1S-PAS-(2R|2D)-PAS-3C(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-2sa-na-2o1",
+    "naam": {
+      "nl": "Opener 2SA herbieding na 1♥/1♠ – 2♣/2♦/2♥ (15–19 HCP evenwichtig/5422)",
+      "en": "Opener 2NT rebid after 1♥/1♠ – 2♣/2♦/2♥ (15–19 HCP balanced/5422)",
+      "fr": "Ouvreur redemande 2SA après 1♥/1♠ – 2♣/2♦/2♥ (15–19 H régulier/5422)"
+    },
+    "beschrijving": {
+      "nl": "Met 15–19 HCP en een evenwichtige of 5-4-2-2 verdeling zonder 4-kaart steun voor partners hoge kleur herbiedt openaar 2SA na een 2-over-1 antwoord",
+      "en": "With 15–19 HCP and a balanced or 5-4-2-2 shape without 4-card support for partner's major, opener rebids 2NT after a 2-over-1 response",
+      "fr": "Avec 15–19 H et une distribution régulière ou 5-4-2-2 sans soutien 4e dans la majeure du partenaire, l'ouvreur redemande 2SA après une réponse 2-sur-1"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 15, "max": 19 },
+      "verdeling": ["4333", "4432", "5332", "5422"],
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "max": 5 }, "harten": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1S-PAS-(2C|2R|2D|2H)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "harten": { "max": 5 }, "schoppen": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1H-PAS-(2C|2R|2D)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "2SA",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-2c-2d-2sa-3c-3d-4d-slem",
+    "naam": {
+      "nl": "Antwoorder 4♦ ruitenslempoging na 2♣ – 2♦ – 2SA – 3♣ – 3♦ (6+ HCP, 5+ ♦ + kortheid)",
+      "en": "Responder 4♦ diamond slam try after 2♣ – 2♦ – 2NT – 3♣ – 3♦ (6+ HCP, 5+ ♦ + shortness)",
+      "fr": "Répondant 4♦ essai de chelem carreau après 2♣ – 2♦ – 2SA – 3♣ – 3♦ (6+ H, 5+ ♦ + courte)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♣ – 2♦ – 2SA – 3♣ – 3♦ toont antwoorder met 6+ HCP, 5+ kaart ruiten en een singleton of renonce sleminteresse in ♦ via forcing 4♦",
+      "en": "After 2♣ – 2♦ – 2NT – 3♣ – 3♦, responder with 6+ HCP, 5+ diamonds and a singleton or void shows ♦ slam interest via forcing 4♦",
+      "fr": "Après 2♣ – 2♦ – 2SA – 3♣ – 3♦, le répondant avec 6+ H, 5+ carreaux et un singleton ou une chicane montre un intérêt de chelem à ♦ par 4♦ forcing"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 6, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 5 } },
+      "anyOf": [
+        { "kleurLengte": { "klaveren": { "max": 1 } } },
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "hcp": { "min": 9, "max": 37 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)-(PAS-)?2SA-(PAS-)?3C-(PAS-)?(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-pas-3s-na-1sa-zwak8",
+    "naam": {
+      "nl": "Antwoorder Pas op 3♠-invite na 1♠ – 1SA (vlakke 8 HCP met ≤2 kleine ♠)",
+      "en": "Responder Pass over 3♠ invite after 1♠ – 1NT (flat 8 HCP with ≤2 small ♠)",
+      "fr": "Répondant Passe sur invitation 3♠ après 1♠ – 1SA (8 H plat avec ≤2 petits ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een vlakke 8 HCP hand, ≥9 verliezers en hooguit 2 kleine schoppen (zonder ♠A/H/V) past antwoorder gedisciplineerd op openaars 3♠-invite na 1♠ – 1SA",
+      "en": "With a flat 8 HCP hand, ≥9 losers and at most 2 small spades (no ♠A/K/Q), responder passes opener's 3♠ invite after 1♠ – 1NT",
+      "fr": "Avec une main plate de 8 H, ≥9 perdantes et au plus 2 petits piques (sans A/R/D♠), le répondant passe sur l'invitation 3♠ après 1♠ – 1SA"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 8, "max": 8 },
+      "verliezers": { "min": 9 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "schoppen": { "maxTopHonneurs": 0 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-1SA-PAS-3S(-PAS)?$"
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-pas-3h-na-1sa-zwak8",
+    "naam": {
+      "nl": "Antwoorder Pas op 3♥-invite na 1♥ – 1SA/1♠ (vlakke 8 HCP met ≤2 kleine ♥)",
+      "en": "Responder Pass over 3♥ invite after 1♥ – 1NT/1♠ (flat 8 HCP with ≤2 small ♥)",
+      "fr": "Répondant Passe sur invitation 3♥ après 1♥ – 1SA/1♠ (8 H plat avec ≤2 petits ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met een vlakke 8 HCP hand, ≥9 verliezers en hooguit 2 kleine harten (zonder ♥A/H/V) past antwoorder gedisciplineerd op openaars 3♥-invite na 1♥ – 1SA/1♠",
+      "en": "With a flat 8 HCP hand, ≥9 losers and at most 2 small hearts (no ♥A/K/Q), responder passes opener's 3♥ invite after 1♥ – 1NT/1♠",
+      "fr": "Avec une main plate de 8 H, ≥9 perdantes et au plus 2 petits cœurs (sans A/R/D♥), le répondant passe sur l'invitation 3♥ après 1♥ – 1SA/1♠"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 8, "max": 8 },
+      "verliezers": { "min": 9 },
+      "verdeling": ["4333", "4432", "5332"],
+      "kleurLengte": { "harten": { "max": 2 } },
+      "honourKwaliteit": { "harten": { "maxTopHonneurs": 0 } },
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-(1S|1SA)-PAS-3H(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",

@@ -35,14 +35,24 @@
   },
   {
     "id": "rebid-opener-jacoby-superaccept-3h",
-    "naam": "Opener Super-Accept 3♥ na Jacoby 2♦",
-    "beschrijving": "Opener springt naar 3♥ met 4+ hartensteun en maximum (17+ HCP)",
+    "naam": {
+      "nl": "Opener Super-Accept 3♥ na Jacoby 2♦ (4+ ♥ 17+ HCP of 5+ ♥ 16+ HCP)",
+      "en": "Opener Super-Accept 3♥ after Jacoby 2♦ (4+ ♥ 17+ HCP or 5+ ♥ 16+ HCP)",
+      "fr": "Ouvreur Super-Acceptation 3♥ après Jacoby 2♦ (4+ ♥ 17+ H ou 5+ ♥ 16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Opener springt naar 3♥ met 4+ hartensteun en maximum (17–18 HCP) of met 5-kaart hartensteun (10-kaart fit) en 16–18 HCP",
+      "en": "Opener jumps to 3♥ with 4+ heart support and a maximum (17–18 HCP) or with 5-card heart support (10-card fit) and 16–18 HCP",
+      "fr": "L'ouvreur saute à 3♥ avec 4+ cœurs et le maximum (17–18 H) ou avec 5 cartes à cœur (fit 10e) et 16–18 H"
+    },
     "familieId": "jacoby-transfers",
     "biedFase": "herbieding",
     "prioriteit": 94,
     "condities": {
-      "hcp": { "min": 17, "max": 18 },
-      "kleurLengte": { "harten": { "min": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 17, "max": 18 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "hcp": { "min": 16, "max": 18 }, "kleurLengte": { "harten": { "min": 5 } } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)(-PAS)?$"
     },
     "bod": "3H",
@@ -51,14 +61,24 @@
   },
   {
     "id": "rebid-opener-jacoby-superaccept-3s",
-    "naam": "Opener Super-Accept 3♠ na Jacoby 2♥",
-    "beschrijving": "Opener springt naar 3♠ met 4+ schoppensteun en maximum (17+ HCP)",
+    "naam": {
+      "nl": "Opener Super-Accept 3♠ na Jacoby 2♥ (4+ ♠ 17+ HCP of 5+ ♠ 16+ HCP)",
+      "en": "Opener Super-Accept 3♠ after Jacoby 2♥ (4+ ♠ 17+ HCP or 5+ ♠ 16+ HCP)",
+      "fr": "Ouvreur Super-Acceptation 3♠ après Jacoby 2♥ (4+ ♠ 17+ H ou 5+ ♠ 16+ H)"
+    },
+    "beschrijving": {
+      "nl": "Opener springt naar 3♠ met 4+ schoppensteun en maximum (17–18 HCP) of met 5-kaart schoppensteun (10-kaart fit) en 16–18 HCP",
+      "en": "Opener jumps to 3♠ with 4+ spade support and a maximum (17–18 HCP) or with 5-card spade support (10-card fit) and 16–18 HCP",
+      "fr": "L'ouvreur saute à 3♠ avec 4+ piques et le maximum (17–18 H) ou avec 5 cartes à pique (fit 10e) et 16–18 H"
+    },
     "familieId": "jacoby-transfers",
     "biedFase": "herbieding",
     "prioriteit": 94,
     "condities": {
-      "hcp": { "min": 17, "max": 18 },
-      "kleurLengte": { "schoppen": { "min": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 17, "max": 18 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 16, "max": 18 }, "kleurLengte": { "schoppen": { "min": 5 } } }
+      ],
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H(-PAS)?$"
     },
     "bod": "3S",
@@ -308,24 +328,36 @@
   {
     "id": "rebid-jacoby-na-2h-4sa-slem",
     "naam": {
-      "nl": "RKCB 4SA na Jacoby 1SA – 2♦ – 2♥ (18+ HCP, 5+ ♥ of 13+ HCP met 7+ ♥)",
-      "en": "RKCB 4NT after Jacoby 1NT – 2♦ – 2♥ (18+ HCP, 5+ ♥ or 13+ HCP with 7+ ♥)",
-      "fr": "RKCB 4SA après Texas 1SA – 2♦ – 2♥ (18+ H, 5+ ♥ ou 13+ H avec 7+ ♥)"
+      "nl": "RKCB 4SA na Jacoby 1SA – 2♦ – 2♥/3♥ (18+ HCP na 2♥, 15+ HCP na super-accept 3♥, of 10+ HCP met 7+ ♥)",
+      "en": "RKCB 4NT after Jacoby 1NT – 2♦ – 2♥/3♥ (18+ HCP over 2♥, 15+ HCP over 3♥ super-accept, or 10+ HCP with 7+ ♥)",
+      "fr": "RKCB 4SA après Texas 1SA – 2♦ – 2♥/3♥ (18+ H sur 2♥, 15+ H sur super-acceptation 3♥, ou 10+ H avec 7+ ♥)"
     },
     "beschrijving": {
-      "nl": "Met 18+ HCP en 5+ kaart harten (of tegenover sterke 1SA met 13–17 HCP, 7+ ♥ met 3+ honneurs, ≤5 verliezers en Zar ≥31) na uitgevoerde Jacoby-transfer vraagt antwoorder 4SA RKCB met ♥ als troef",
-      "en": "With 18+ HCP and 5+ hearts (or opposite strong 1NT with 13–17 HCP, 7+ ♥ with 3+ honors, ≤5 losers and Zar ≥31) after Jacoby transfer completion, responder bids 4NT RKCB with ♥ as trump",
-      "fr": "Avec 18+ H et 5+ cœurs (ou face à 1SA fort avec 13–17 H, 7+ ♥ avec 3+ honneurs, ≤5 perdantes et Zar ≥31) après le Texas, le répondant pose le 4SA RKCB avec ♥ atout"
+      "nl": "Met 18+ HCP en 5+ kaart harten na 2♥, of 15+ HCP en 5+ ♥ na super-accept 3♥ (of tegenover sterke 1SA met 10–17 HCP, 7+ ♥ met 3+ honneurs, ≤6 verliezers en Zar ≥29) vraagt antwoorder 4SA RKCB met ♥ als troef",
+      "en": "With 18+ HCP and 5+ hearts over 2♥, or 15+ HCP and 5+ ♥ over 3♥ super-accept (or opposite strong 1NT with 10–17 HCP, 7+ ♥ with 3+ honors, ≤6 losers and Zar ≥29), responder bids 4NT RKCB with ♥ as trump",
+      "fr": "Avec 18+ H et 5+ cœurs sur 2♥, ou 15+ H et 5+ ♥ sur super-acceptation 3♥ (ou face à 1SA fort avec 10–17 H, 7+ ♥ avec 3+ honneurs, ≤6 perdantes et Zar ≥29), le répondant pose le 4SA RKCB avec ♥ atout"
     },
     "familieId": "jacoby-transfers",
     "biedFase": "slem",
     "prioriteit": 95,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$",
       "anyOf": [
         {
           "hcp": { "min": 18, "max": 37 },
-          "kleurLengte": { "harten": { "min": 5 } }
+          "kleurLengte": { "harten": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "kleurLengte": { "harten": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-3H(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 11, "max": 37 },
+          "kleurLengte": { "harten": { "min": 5 } },
+          "aantalAzen": { "min": 2, "max": 4 },
+          "aantalHeren": { "min": 1, "max": 4 },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-3H(-PAS)?$"
         },
         {
           "systeemKenmerk": { "eenSaBereik": "sterk" },
@@ -334,7 +366,8 @@
           "kleurLengte": { "harten": { "min": 7 } },
           "honourKwaliteit": { "harten": { "minHonneurs": 3 } },
           "verliezers": { "max": 6 },
-          "zarPunten": { "min": 29 }
+          "zarPunten": { "min": 29 },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-(2H|3H)(-PAS)?$"
         }
       ]
     },
@@ -346,24 +379,36 @@
   {
     "id": "rebid-jacoby-na-2s-4sa-slem",
     "naam": {
-      "nl": "RKCB 4SA na Jacoby 1SA – 2♥ – 2♠ (18+ HCP, 5+ ♠ of 10+ HCP met 7+ ♠)",
-      "en": "RKCB 4NT after Jacoby 1NT – 2♥ – 2♠ (18+ HCP, 5+ ♠ or 10+ HCP with 7+ ♠)",
-      "fr": "RKCB 4SA après Texas 1SA – 2♥ – 2♠ (18+ H, 5+ ♠ ou 10+ H avec 7+ ♠)"
+      "nl": "RKCB 4SA na Jacoby 1SA – 2♥ – 2♠/3♠ (18+ HCP na 2♠, 11+ HCP met 5+ controles na super-accept 3♠, of 10+ HCP met 7+ ♠)",
+      "en": "RKCB 4NT after Jacoby 1NT – 2♥ – 2♠/3♠ (18+ HCP over 2♠, 11+ HCP with 5+ controls over 3♠ super-accept, or 10+ HCP with 7+ ♠)",
+      "fr": "RKCB 4SA après Texas 1SA – 2♥ – 2♠/3♠ (18+ H sur 2♠, 11+ H avec 5+ contrôles sur super-acceptation 3♠, ou 10+ H avec 7+ ♠)"
     },
     "beschrijving": {
-      "nl": "Met 18+ HCP en 5+ kaart schoppen (of tegenover sterke 1SA met 10–17 HCP, 7+ ♠ met 3+ honneurs, ≥1 Aas, ≤6 verliezers en Zar ≥29) na uitgevoerde Jacoby-transfer vraagt antwoorder 4SA RKCB met ♠ als troef",
-      "en": "With 18+ HCP and 5+ spades (or opposite strong 1NT with 10–17 HCP, 7+ ♠ with 3+ honors, ≥1 Ace, ≤6 losers and Zar ≥29) after Jacoby transfer completion, responder bids 4NT RKCB with ♠ as trump",
-      "fr": "Avec 18+ H et 5+ piques (ou face à 1SA fort avec 10–17 H, 7+ ♠ avec 3+ honneurs, ≥1 As, ≤6 perdantes et Zar ≥29) après le Texas, le répondant pose le 4SA RKCB avec ♠ atout"
+      "nl": "Met 18+ HCP en 5+ kaart schoppen na 2♠, of 15+ HCP (of 11+ HCP met ≥2 Azen en ≥1 Heer) en 5+ ♠ na super-accept 3♠ (of tegenover sterke 1SA met 10–17 HCP, 7+ ♠ met 3+ honneurs, ≥1 Aas, ≤6 verliezers en Zar ≥29) vraagt antwoorder 4SA RKCB met ♠ als troef",
+      "en": "With 18+ HCP and 5+ spades over 2♠, or 15+ HCP (or 11+ HCP with ≥2 Aces and ≥1 King) and 5+ ♠ over 3♠ super-accept (or opposite strong 1NT with 10–17 HCP, 7+ ♠ with 3+ honors, ≥1 Ace, ≤6 losers and Zar ≥29), responder bids 4NT RKCB with ♠ as trump",
+      "fr": "Avec 18+ H et 5+ piques sur 2♠, ou 15+ H (ou 11+ H avec ≥2 As et ≥1 Roi) et 5+ ♠ sur super-acceptation 3♠ (ou face à 1SA fort avec 10–17 H, 7+ ♠ avec 3+ honneurs, ≥1 As, ≤6 perdantes et Zar ≥29), le répondant pose le 4SA RKCB avec ♠ atout"
     },
     "familieId": "jacoby-transfers",
     "biedFase": "slem",
     "prioriteit": 95,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$",
       "anyOf": [
         {
           "hcp": { "min": 18, "max": 37 },
-          "kleurLengte": { "schoppen": { "min": 5 } }
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 15, "max": 37 },
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-3S(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 11, "max": 37 },
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "aantalAzen": { "min": 2, "max": 4 },
+          "aantalHeren": { "min": 1, "max": 4 },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-3S(-PAS)?$"
         },
         {
           "systeemKenmerk": { "eenSaBereik": "sterk" },
@@ -372,7 +417,8 @@
           "kleurLengte": { "schoppen": { "min": 7 } },
           "honourKwaliteit": { "schoppen": { "minHonneurs": 3 } },
           "verliezers": { "max": 6 },
-          "zarPunten": { "min": 29 }
+          "zarPunten": { "min": 29 },
+          "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-(2S|3S)(-PAS)?$"
         }
       ]
     },
