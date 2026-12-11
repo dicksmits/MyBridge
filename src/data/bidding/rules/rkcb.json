@@ -315,7 +315,13 @@
       ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$",
-      "not": { "troefKleur": "ruiten" }
+      "not": {
+        "anyOf": [
+          { "troefKleur": "ruiten" },
+          { "familieOptie": { "variant": "3041" }, "keycards": { "min": 3, "max": 3 } },
+          { "familieOptie": { "variant": "1430" }, "keycards": { "min": 2, "max": 2 } }
+        ]
+      }
     },
     "bod": "5D",
     "alert": true,
@@ -336,7 +342,13 @@
         { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
       ],
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$",
+      "not": {
+        "anyOf": [
+          { "familieOptie": { "variant": "3041" }, "keycards": { "min": 3, "max": 3 } },
+          { "familieOptie": { "variant": "1430" }, "keycards": { "min": 2, "max": 2 } }
+        ]
+      }
     },
     "bod": "5H",
     "alert": true,
@@ -357,7 +369,13 @@
       ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
-      "not": { "troefKleur": "harten" }
+      "not": {
+        "anyOf": [
+          { "troefKleur": "harten" },
+          { "familieOptie": { "variant": "3041" }, "keycards": { "min": 2, "max": 2 } },
+          { "familieOptie": { "variant": "1430" }, "keycards": { "min": 3, "max": 3 } }
+        ]
+      }
     },
     "bod": "5H",
     "alert": true,
@@ -378,7 +396,13 @@
         { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
       ],
       "heeftTroefVrouw": false,
-      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
+      "not": {
+        "anyOf": [
+          { "familieOptie": { "variant": "3041" }, "keycards": { "min": 2, "max": 2 } },
+          { "familieOptie": { "variant": "1430" }, "keycards": { "min": 3, "max": 3 } }
+        ]
+      }
     },
     "bod": "5S",
     "alert": true,
@@ -786,14 +810,28 @@
   },
   {
     "id": "rkcb-5sa-heren-vraag",
-    "naam": "RKCB 5SA King Ask",
-    "beschrijving": "5SA vraagt om buitentroef-Heren voor onderzoek naar groot slem",
+    "naam": {
+      "nl": "RKCB 5SA Herenvraag (alle 5 keycards + troef-Vrouw)",
+      "en": "RKCB 5NT King Ask (all 5 keycards + trump Queen)",
+      "fr": "RKCB 5SA Demande des Rois (toutes les 5 clés + Dame d'atout)"
+    },
+    "beschrijving": {
+      "nl": "5SA vraagt om buitentroef-Heren voor groot slem wanneer alle 5 keycards en de troef-Vrouw gegarandeerd aanwezig zijn",
+      "en": "5NT asks for outside Kings toward grand slam when all 5 keycards and the trump Queen are guaranteed",
+      "fr": "5SA demande les Rois extérieurs pour le grand chelem lorsque les 5 clés et la Dame d'atout sont garanties"
+    },
     "familieId": "rkcb",
     "biedFase": "slem",
     "prioriteit": 96,
     "condities": {
       "hcp": { "min": 19, "max": 37 },
-      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+      "anyOf": [
+        { "keycards": { "min": 5 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "familieOptie": { "variant": "3041" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
+        { "familieOptie": { "variant": "1430" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$" },
+        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "keycards": { "min": 3 }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$" }
+      ]
     },
     "bod": "5SA",
     "alert": true,
@@ -1433,6 +1471,75 @@
       ]
     },
     "bod": "5H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5s-signoff-na-5cdh",
+    "naam": {
+      "nl": "RKCB 5♠ Signoff na 5♣/5♦/5♥",
+      "en": "RKCB 5♠ Signoff after 5♣/5♦/5♥",
+      "fr": "RKCB 5♠ Arrêt après 5♣/5♦/5♥"
+    },
+    "beschrijving": {
+      "nl": "Wanneer na het RKCB-antwoord (5♣/5♦/5♥) bij ♠ als troef onvoldoende slempunten of de troef-Vrouw ontbreken stopt de vragensteller in 5♠",
+      "en": "When keycards or the trump Queen are missing after the RKCB response (5♣/5♦/5♥) with ♠ as trump, asker signs off in 5♠",
+      "fr": "Lorsque des clés ou la Dame d'atout manquent après la réponse RKCB (5♣/5♦/5♥) avec ♠ atout, le demandeur s'arrête à 5♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "schoppen",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H)(-PAS)?$"
+    },
+    "bod": "5S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-5h-signoff-na-5cd",
+    "naam": {
+      "nl": "RKCB 5♥ Signoff na 5♣/5♦",
+      "en": "RKCB 5♥ Signoff after 5♣/5♦",
+      "fr": "RKCB 5♥ Arrêt après 5♣/5♦"
+    },
+    "beschrijving": {
+      "nl": "Wanneer na het RKCB-antwoord (5♣/5♦) bij ♥ als troef onvoldoende slempunten of de troef-Vrouw ontbreken stopt de vragensteller in 5♥",
+      "en": "When keycards or the trump Queen are missing after the RKCB response (5♣/5♦) with ♥ as trump, asker signs off in 5♥",
+      "fr": "Lorsque des clés ou la Dame d'atout manquent après la réponse RKCB (5♣/5♦) avec ♥ atout, le demandeur s'arrête à 5♥"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "harten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$"
+    },
+    "bod": "5H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6h-signoff-na-5s",
+    "naam": {
+      "nl": "RKCB 6♥ Signoff na 5♠",
+      "en": "RKCB 6♥ Signoff after 5♠",
+      "fr": "RKCB 6♥ Arrêt après 5♠"
+    },
+    "beschrijving": {
+      "nl": "Na partners 5♠ (2 keycards + ♥V) bij ♥ als troef sluit de vragensteller zonder voorwaarden af in ten minste 6♥",
+      "en": "After partner's 5♠ (2 keycards + ♥Q) with ♥ as trump, asker signs off in at least 6♥",
+      "fr": "Après 5♠ du partenaire (2 clés + D♥) avec ♥ atout, le demandeur conclut au moins à 6♥"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "harten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$"
+    },
+    "bod": "6H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

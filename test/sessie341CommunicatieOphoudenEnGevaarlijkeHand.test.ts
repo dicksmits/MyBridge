@@ -2,17 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { Kleur, Rang, type Kaart } from '../src/types/cards';
-import { BodType, Kleur as BiedKleur, type Bid } from '../src/types/bidding';
+import { BodType, Kleur as BiedKleur, type BiedCall, type Bid } from '../src/types/bidding';
 import {
   evalueerSpeelKaartMetTrace,
   type SpeelContext,
 } from '../src/engine/ai/playPipeline';
 import { analyseerSASpeelplan } from '../src/engine/saSpeelplan';
 import { verifyCardPlayTraceCatalogIntegrity } from '../src/engine/bridge/playTracing';
-import {
-  draaiFullGameBenchmark,
-  laadPbnBenchmarkSpellen,
-} from '../src/engine/fullGameBenchmark';
+import { laadPbnBenchmarkSpellen } from '../src/engine/fullGameBenchmark';
+import { GameTable } from '../src/engine/table/gameTable';
+import { RobotSpeler } from '../src/engine/players/robotPlayer';
+import { DEFAULT_BIDDING_SYSTEM_ID } from '../src/data/bidding';
 
 const k = (kleur: Kleur, rang: Rang): Kaart => ({ kleur, rang });
 
@@ -899,15 +899,67 @@ describe('Sessie 341 — Communicatie Deelblok A: Ophouden ("duiken"), gevaarlij
       const bord31 = spellen.find((s) => s.boardNumber === 31);
       expect(bord31).toBeDefined();
 
-      const rapport = await draaiFullGameBenchmark([bord31!], {
-        systeem: 'nbb-standaard-hoog-clubspelers',
-        gebruikWasmDds: true,
+      // Bord #31 heeft als PBN-referentiecontract 4♠ (na 1♠–2♥–2♠–2SA–4♠);
+      // sinds S351 vinden de bots dat 4♠-contract. Voor deze 3SA-kaartspelcontrole
+      // leggen we het historische 3SA-biedverloop (Oost als leider) rechtstreeks op tafel.
+      const historische3SaVeiling: BiedCall[] = [
+        { callType: 'pass', bieder: 'south' },
+        { callType: 'bid', bieder: 'west', bod: { bieder: 'west', niveau: 1, kleur: 'spades' } },
+        { callType: 'pass', bieder: 'north' },
+        { callType: 'bid', bieder: 'east', bod: { bieder: 'east', niveau: 2, kleur: 'hearts' } },
+        { callType: 'pass', bieder: 'south' },
+        { callType: 'bid', bieder: 'west', bod: { bieder: 'west', niveau: 2, kleur: 'spades' } },
+        { callType: 'pass', bieder: 'north' },
+        { callType: 'bid', bieder: 'east', bod: { bieder: 'east', niveau: 2, kleur: 'notrump' } },
+        { callType: 'pass', bieder: 'south' },
+        { callType: 'bid', bieder: 'west', bod: { bieder: 'west', niveau: 3, kleur: 'notrump' } },
+        { callType: 'pass', bieder: 'north' },
+        { callType: 'pass', bieder: 'east' },
+        { callType: 'pass', bieder: 'south' },
+      ];
+
+      const spel = bord31!;
+      const tafel = new GameTable({
+        dealer: spel.dealer,
+        vulnerability: spel.vulnerability,
+        deal: spel.deal,
+        systeemIdNZ: DEFAULT_BIDDING_SYSTEM_ID,
+        systeemIdOW: DEFAULT_BIDDING_SYSTEM_ID,
+        spelers: {
+          north: new RobotSpeler('s341-n', 'Bot Noord', 'north', {
+            hand: [...spel.deal.north],
+            thinkingDelayMs: 0,
+            slaBiedTraceOver: true,
+            slaDdsTraceVerrijkingOver: true,
+          }),
+          east: new RobotSpeler('s341-e', 'Bot Oost', 'east', {
+            hand: [...spel.deal.east],
+            thinkingDelayMs: 0,
+            slaBiedTraceOver: true,
+            slaDdsTraceVerrijkingOver: true,
+          }),
+          south: new RobotSpeler('s341-s', 'Bot Zuid', 'south', {
+            hand: [...spel.deal.south],
+            thinkingDelayMs: 0,
+            slaBiedTraceOver: true,
+            slaDdsTraceVerrijkingOver: true,
+          }),
+          west: new RobotSpeler('s341-w', 'Bot West', 'west', {
+            hand: [...spel.deal.west],
+            thinkingDelayMs: 0,
+            slaBiedTraceOver: true,
+            slaDdsTraceVerrijkingOver: true,
+          }),
+        },
       });
 
-      const resultaat = rapport.resultaten[0];
-      expect(resultaat.contractTekst).toBe('3SA');
-      expect(resultaat.leider).toBe('east');
-      expect(resultaat.behaaldeSlagen).toBeGreaterThanOrEqual(9);
+      await tafel.startBiedfase(historische3SaVeiling);
+      await tafel.speelSpelfase();
+
+      expect(tafel.contract?.level).toBe(3);
+      expect(tafel.contract?.suit).toBe('notrump');
+      expect(tafel.leider).toBe('east');
+      expect(tafel.slagenEw).toBeGreaterThanOrEqual(9);
     }, 30_000);
   });
 });

@@ -102,8 +102,8 @@
     "prioriteit": 92,
     "condities": {
       "anyOf": [
-        { "hcp": { "min": 10, "max": 15 }, "kleurLengte": { "harten": { "min": 6 } } },
-        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 15 }, "kleurLengte": { "harten": { "min": 7 } } }
+        { "hcp": { "min": 10, "max": 17 }, "kleurLengte": { "harten": { "min": 6 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 17 }, "kleurLengte": { "harten": { "min": 7 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
@@ -119,7 +119,7 @@
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 10, "max": 15 },
+      "hcp": { "min": 10, "max": 17 },
       "kleurLengte": { "harten": { "min": 5, "max": 5 } },
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
     },
@@ -193,8 +193,8 @@
     "prioriteit": 92,
     "condities": {
       "anyOf": [
-        { "hcp": { "min": 10, "max": 15 }, "kleurLengte": { "schoppen": { "min": 6 } } },
-        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 15 }, "kleurLengte": { "schoppen": { "min": 7 } } }
+        { "hcp": { "min": 10, "max": 17 }, "kleurLengte": { "schoppen": { "min": 6 } } },
+        { "systeemKenmerk": { "eenSaBereik": "sterk" }, "hcp": { "min": 8, "max": 17 }, "kleurLengte": { "schoppen": { "min": 7 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },
@@ -210,7 +210,7 @@
     "biedFase": "herbieding",
     "prioriteit": 90,
     "condities": {
-      "hcp": { "min": 10, "max": 15 },
+      "hcp": { "min": 10, "max": 17 },
       "kleurLengte": { "schoppen": { "min": 5, "max": 5 } },
       "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
     },

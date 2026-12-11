@@ -47,6 +47,55 @@
     "standaardActief": true
   },
   {
+    "id": "antw-1sa-3sa-ongebalanceerd",
+    "naam": {
+      "nl": "3SA na 1SA (Ongebalanceerd zonder 4-kaart Hoog, 10+ HCP)",
+      "en": "3NT after 1NT (Unbalanced without 4-card Major, 10+ HCP)",
+      "fr": "3SA après 1SA (Irrégulier sans Majeure 4e, 10+ H)"
+    },
+    "beschrijving": {
+      "nl": "Direct naar 3SA met een ongebalanceerde hand (zoals 3-3-1-6) zonder 4-kaart hoog en minstens 10 HCP na partners 1SA",
+      "en": "Direct 3NT with an unbalanced hand (such as 3-3-1-6) without a 4-card major and at least 10 HCP after partner's 1NT",
+      "fr": "3SA direct avec une main irrégulière (type 3-3-1-6) sans majeure 4e et au moins 10 H après 1SA du partenaire"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "antwoord",
+    "prioriteit": 67,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "antw-1sa-7sa-groot-slem",
+    "naam": {
+      "nl": "Direct 7SA na 1SA (22+ HCP evenwichtig)",
+      "en": "Direct 7NT after 1NT (22+ HCP balanced)",
+      "fr": "7SA direct après 1SA (22+ H régulier)"
+    },
+    "beschrijving": {
+      "nl": "Direct groot slem 7SA na partners 1SA met 22+ HCP evenwichtig zonder 4-kaart hoog (minstens 37 HCP samen)",
+      "en": "Direct grand slam 7NT over partner's 1NT with 22+ HCP balanced and no 4-card major (at least 37 combined HCP)",
+      "fr": "Grand chelem direct 7SA sur 1SA du partenaire avec 22+ H régulier sans majeure 4e (au moins 37 H combinés)"
+    },
+    "familieId": "opening-1sa-15-17",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 22, "max": 37 },
+      "verdeling": ["4333", "4432", "5332", "5422"],
+      "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
+    },
+    "bod": "7SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "antw-1sa-6sa-slem",
     "naam": {
       "nl": "Direct 6SA na 1SA (18-19 HCP evenwichtig)",
@@ -63,7 +112,7 @@
     "prioriteit": 91,
     "condities": {
       "hcp": { "min": 18, "max": 19 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
     },
@@ -88,7 +137,7 @@
     "prioriteit": 88,
     "condities": {
       "hcp": { "min": 20, "max": 21 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1SA(-PAS)?$"
     },

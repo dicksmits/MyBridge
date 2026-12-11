@@ -668,15 +668,23 @@
   },
   {
     "id": "rebid-responder-manche-3sa",
-    "naam": "Antwoorder 3SA manchebod (12+ HCP)",
-    "beschrijving": "Antwoorder biedt 3SA manche (12+ HCP, evenwichtig) na openaars herbieding",
+    "naam": {
+      "nl": "Antwoorder 3SA manchebod (12+ HCP)",
+      "en": "Responder 3NT game bid (12+ HCP)",
+      "fr": "Répondant manche 3SA (12+ H)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 3SA manche (12+ HCP, evenwichtig of 5422) na openaars herbieding",
+      "en": "Responder bids 3NT game (12+ HCP, balanced or 5422) after opener's rebid",
+      "fr": "Le répondant conclut à la manche 3SA (12+ H, régulier ou 5422) après la redemande de l'ouvreur"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 84,
     "condities": {
-      "hcp": { "min": 12, "max": 17 },
-      "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?(1SA|2C|2R|2D)(-PAS)?$"
+      "hcp": { "min": 12, "max": 37 },
+      "verdeling": ["4333", "4432", "5332", "5422"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1R|1D|1H|1S)-(PAS-)?(1SA|2C|2R|2D|1H|1S)(-PAS)?$"
     },
     "bod": "3SA",
     "forcingStatus": "non-forcing",
@@ -845,15 +853,23 @@
   },
   {
     "id": "rebid-responder-2sa-invite",
-    "naam": "Antwoorder 2SA invitatie (10-11 HCP)",
-    "beschrijving": "Antwoorder biedt inviterend 2SA (10-11 HCP, evenwichtig) na openaars herbieding",
+    "naam": {
+      "nl": "Antwoorder 2SA invitatie (10–11 HCP)",
+      "en": "Responder 2NT invitation (10–11 HCP)",
+      "fr": "Répondant invitation 2SA (10–11 H)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt inviterend 2SA (10–11 HCP, evenwichtig of 5422) na openaars herbieding",
+      "en": "Responder bids invitational 2NT (10–11 HCP, balanced or 5422) after opener's rebid",
+      "fr": "Le répondant invite à 2SA (10–11 H, régulier ou 5422) après la redemande de l'ouvreur"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 79,
     "condities": {
       "hcp": { "min": 10, "max": 11 },
-      "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)(-PAS)?$"
+      "verdeling": ["4333", "4432", "5332", "5422"],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|1H|1S|2H|2S)(-PAS)?$"
     },
     "bod": "2SA",
     "forcingStatus": "inviterend",
@@ -910,6 +926,60 @@
       "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)-(PAS-)?2C(-PAS)?$"
     },
     "bod": "2D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-accept-2sa-4s",
+    "naam": {
+      "nl": "Opener neemt 2SA-invite aan naar 4♠ (6+ ♠)",
+      "en": "Opener accepts 2NT invite to 4♠ (6+ ♠)",
+      "fr": "Ouvreur accepte l'invitation 2SA vers 4♠ (6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Opener accepteert partners inviterende 2SA naar 4♠ met 6+ ♠ en 14+ HCP of Zar ≥ 27",
+      "en": "Opener accepts partner's invitational 2NT to 4♠ with 6+ ♠ and 14+ HCP or Zar ≥ 27",
+      "fr": "L'ouvreur accepte l'invitation à 2SA vers 4♠ avec 6+ ♠ et 14+ H ou Zar ≥ 27"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 17 } },
+        { "zarPunten": { "min": 27 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-accept-2sa-4h",
+    "naam": {
+      "nl": "Opener neemt 2SA-invite aan naar 4♥ (6+ ♥)",
+      "en": "Opener accepts 2NT invite to 4♥ (6+ ♥)",
+      "fr": "Ouvreur accepte l'invitation 2SA vers 4♥ (6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Opener accepteert partners inviterende 2SA naar 4♥ met 6+ ♥ en 14+ HCP of Zar ≥ 27",
+      "en": "Opener accepts partner's invitational 2NT to 4♥ with 6+ ♥ and 14+ HCP or Zar ≥ 27",
+      "fr": "L'ouvreur accepte l'invitation à 2SA vers 4♥ avec 6+ ♥ et 14+ H ou Zar ≥ 27"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 6 } },
+      "anyOf": [
+        { "hcp": { "min": 14, "max": 17 } },
+        { "zarPunten": { "min": 27 } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

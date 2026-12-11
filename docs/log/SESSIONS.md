@@ -368,5 +368,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 348 | "Sessie 348 (na Alpha 0.347) — Slem-, hoog-contract- & uitschieter-analyse in kaartspel" | play-ai-dds | 12 | – |
 | 349 | "Sessie 349 (na Alpha 0.348) — Gericht onderzoek & verbetering tegenspel" | play-ai-dds | 12 | – |
 | 350 | "Sessie 350 (na Alpha 0.349) — Herstel doorlooptijd & afspelbalans na S349" | play-ai-dds | 8 | – |
+| 351 | "Sessie 351 (na Alpha 0.350) — Biedproblemen opsporen, fundamentele oorzaken & fixes" | bidding-ai | 17 | – |
 <!-- END GENERATED SESSIONS -->
 

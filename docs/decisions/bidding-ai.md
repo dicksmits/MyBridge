@@ -1011,5 +1011,23 @@ Status: actief
 Bron: sessie 340
 Besluit: `rebid-responder-accept-3s-4s-na-sprong` / `3h-4h` naar `8+` HCP + `13–14` HCP / `31+` Zar cuebids en Queen Ask —
 Reden: dicht het `12–14` HCP-gat zonder niet-slemwaarden naar 5-niveau te duwen.
+
+### BID-S351-1
+Status: actief
+Bron: sessie 351
+Besluit: `bepaalPartnerForcingStatus` filtert `condities.troefKleur` tegen `bepaalVastgesteldeTroef` —
+Reden: voorkomt dat RKCB-antwoorden voor een andere troefkleur (`5♠` voor ♦) het `forcing-vangnet` op een `5♠`-signoff activeren.
+
+### BID-S351-2
+Status: actief
+Bron: sessie 351
+Besluit: Alle nieuwe en bijgewerkte JSON-biedregels zijn voorzien van volledige NL/EN/FR-teksten (`NT` in EN, `SA` in NL/FR) —
+Reden: verplichte meertaligheid conform Grondregel B16.
+
+### BID-S351-3
+Status: actief
+Bron: sessie 351
+Besluit: Testaanpassingen (B6): in `sessie351BiedVerbeteringen.test.ts` twee synthetische testinvoerfouten hersteld (`AJ63`→`AQ63` met 9 biedingen; `T94`→`J94` voor 10 HCP), en in `sessie341CommunicatieOphoudenEnGevaarlijkeHand.test.ts` `s321` Bord #31 losgekoppeld van de historische `3SA`-biedfout via expliciete `GameTable.startBiedfase`-veiling —
+Reden: het PBN-referentiecontract is `4♠` (West) en wordt sinds S351 correct geboden, terwijl de `3SA`-kaartspelcontrole onverzwakt behouden blijft.
 <!-- END GENERATED DECISIONS -->
 

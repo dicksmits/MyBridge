@@ -917,11 +917,12 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
       }
     }
 
-    // Sla het kunstmatige 3-niveau korttebod na Jacoby 2SA (1♥/1♠ - 2SA - 3♣/3♦/3♥/3♠) over
-    // zodat een later cue-bod in die kleur nooit de vastgestelde hoge troefkleur overschrijft (Sessie 333).
+    // Sla het kunstmatige 3-niveau korttebod na Jacoby 2SA (1♥/1♠ - 2SA - 3♣/3♦/3♥/3♠)
+    // én het feature-bod na Zwakke Twee (2♥/2♠ - 2SA - 3♣/3♦/3♥/3♠) over
+    // zodat een later bod in die kleur nooit de vastgestelde hoge troefkleur overschrijft.
     if (
       eersteBod?.type === 'bod' &&
-      eersteBod.niveau === 1 &&
+      (eersteBod.niveau === 1 || eersteBod.niveau === 2) &&
       (normalizeKleur(eersteBod.kleur ?? '') === Kleur.Harten ||
         normalizeKleur(eersteBod.kleur ?? '') === Kleur.Schoppen) &&
       b.niveau === 3 &&

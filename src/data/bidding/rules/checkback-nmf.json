@@ -16,7 +16,9 @@
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },
-        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } }
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 1 } } }
       ]
     },
     "bod": "2D",
@@ -41,7 +43,9 @@
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },
-        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } }
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 1 } } },
+        { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "harten": { "max": 1 } } }
       ]
     },
     "bod": "2C",

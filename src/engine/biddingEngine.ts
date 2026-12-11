@@ -20,6 +20,7 @@ import { checkBiedLegaliteit } from './bidding';
 import {
   bepaalBiederRol,
   bepaalBiedingMetJSON,
+  bepaalVastgesteldeTroef,
   formatBiedverloop,
   heeftStopperInKleur,
   isFamilieActiefVoorSysteem,
@@ -1633,6 +1634,7 @@ function bepaalPartnerForcingStatus(
 
   const verloopTotPartner = verloop.slice(0, verloop.length - 2);
   const verloopStr = formatBiedverloop(verloopTotPartner);
+  const vastgesteldeTroef = bepaalVastgesteldeTroef(context);
   const matchendeRegels = alleRegels
     .filter((r) => {
       if (disabledSet.has(r.id)) return false;
@@ -1641,6 +1643,13 @@ function bepaalPartnerForcingStatus(
         return false;
       }
       if (onsPaarOpende && r.biedFase === 'volgbod') {
+        return false;
+      }
+      if (
+        r.condities.troefKleur &&
+        vastgesteldeTroef &&
+        r.condities.troefKleur !== vastgesteldeTroef
+      ) {
         return false;
       }
       const parsed = parseJsonBodNaarBieding(r.bod);
@@ -1676,11 +1685,11 @@ function bepaalPartnerForcingStatus(
     const isMancheOfHoger =
       partnerBod.niveau >= 6 ||
       ((partnerBod.kleur === BiedKleur.SansAtout || partnerBod.isSansAtout) &&
-        partnerBod.niveau === 3) ||
+        partnerBod.niveau >= 3) ||
       ((partnerBod.kleur === BiedKleur.Harten || partnerBod.kleur === BiedKleur.Schoppen) &&
-        partnerBod.niveau === 4) ||
+        partnerBod.niveau >= 4) ||
       ((partnerBod.kleur === BiedKleur.Klaveren || partnerBod.kleur === BiedKleur.Ruiten) &&
-        partnerBod.niveau === 5);
+        partnerBod.niveau >= 5);
 
     // 3a. Sterke 2♣-opening of eerder manche-forcing bod door ons paar:
     // blijft manche-forcing zolang nog geen manche (3SA / 4♥ / 4♠ / 5♣ / 5♦) is bereikt

@@ -128,6 +128,29 @@
     "standaardActief": true
   },
   {
+    "id": "rebid-stayman-na-2d-3sa-ongebalanceerd",
+    "naam": {
+      "nl": "Antwoorder 3SA na Stayman 2♦ (16+ HCP ongebalanceerd)",
+      "en": "Responder 3NT after Stayman 2♦ (16+ HCP unbalanced)",
+      "fr": "Répondant 3SA après Stayman 2♦ (16+ H irrégulier)"
+    },
+    "beschrijving": {
+      "nl": "Met 16+ HCP en een ongebalanceerde hand (of 20+ HCP zonder 6SA-bereik) zonder 4-kaart hoge fit sluit antwoorder af in 3SA na Stayman 2♦",
+      "en": "With 16+ HCP unbalanced (or 20+ HCP outside 6NT range) without a 4-card major fit, responder signs off in 3NT after Stayman 2♦",
+      "fr": "Avec 16+ H irrégulier (ou 20+ H hors zone 6SA) sans fit majeur 4e, le répondant conclut à 3SA après Stayman 2♦"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-stayman-na-2d-2sa",
     "naam": "Antwoorder 2SA na Stayman 2♦ (inviterend)",
     "beschrijving": "Antwoorder inviteert met 2SA (8-9 HCP) zonder fit na Stayman 2♦",
@@ -176,13 +199,45 @@
   },
   {
     "id": "rebid-stayman-na-2h-3sa",
-    "naam": "Antwoorder 3SA na Stayman 2♥ (geen fit, manche)",
-    "beschrijving": "Antwoorder biedt 3SA zonder 4-kaart hartensteun (10+ HCP)",
+    "naam": {
+      "nl": "Antwoorder 3SA na Stayman 2♥ (geen fit, 10–17 HCP)",
+      "en": "Responder 3NT after Stayman 2♥ (no fit, 10–17 HCP)",
+      "fr": "Répondant 3SA après Stayman 2♥ (sans fit, 10–17 H)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 3SA zonder 4-kaart hartensteun (10–17 HCP; 4SA na 2♥ zou RKCB voor ♥ zijn)",
+      "en": "Responder bids 3NT without 4-card heart support (10–17 HCP; 4NT after 2♥ would be RKCB for ♥)",
+      "fr": "Le répondant nomme 3SA sans soutien de 4 cœurs (10–17 H ; 4SA après 2♥ serait RKCB à ♥)"
+    },
     "familieId": "stayman-klassiek",
     "biedFase": "herbieding",
     "prioriteit": 89,
     "condities": {
-      "hcp": { "min": 10, "max": 15 },
+      "hcp": { "min": 10, "max": 17 },
+      "kleurLengte": { "harten": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2h-3sa-hoog",
+    "naam": {
+      "nl": "Antwoorder 3SA na Stayman 2♥ (18+ HCP ongebalanceerd zonder fit)",
+      "en": "Responder 3NT after Stayman 2♥ (18+ HCP unbalanced without fit)",
+      "fr": "Répondant 3SA après Stayman 2♥ (18+ H irrégulier sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP ongebalanceerd zonder 4-kaart hartensteun na Stayman 2♥ sluit antwoorder af in 3SA",
+      "en": "With 18+ HCP unbalanced without 4-card heart support after Stayman 2♥, responder bids 3NT",
+      "fr": "Avec 18+ H irrégulier sans fit ♥ 4e après Stayman 2♥, le répondant conclut à 3SA"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
       "kleurLengte": { "harten": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
     },
@@ -240,13 +295,45 @@
   },
   {
     "id": "rebid-stayman-na-2s-3sa",
-    "naam": "Antwoorder 3SA na Stayman 2♠ (geen fit, manche)",
-    "beschrijving": "Antwoorder biedt 3SA zonder 4-kaart schoppensteun (10+ HCP)",
+    "naam": {
+      "nl": "Antwoorder 3SA na Stayman 2♠ (geen fit, 10–17 HCP)",
+      "en": "Responder 3NT after Stayman 2♠ (no fit, 10–17 HCP)",
+      "fr": "Répondant 3SA après Stayman 2♠ (sans fit, 10–17 H)"
+    },
+    "beschrijving": {
+      "nl": "Antwoorder biedt 3SA zonder 4-kaart schoppensteun (10–17 HCP; 4SA na 2♠ zou RKCB voor ♠ zijn)",
+      "en": "Responder bids 3NT without 4-card spade support (10–17 HCP; 4NT after 2♠ would be RKCB for ♠)",
+      "fr": "Le répondant nomme 3SA sans soutien de 4 piques (10–17 H ; 4SA après 2♠ serait RKCB à ♠)"
+    },
     "familieId": "stayman-klassiek",
     "biedFase": "herbieding",
     "prioriteit": 89,
     "condities": {
-      "hcp": { "min": 10, "max": 15 },
+      "hcp": { "min": 10, "max": 17 },
+      "kleurLengte": { "schoppen": { "max": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-na-2s-3sa-hoog",
+    "naam": {
+      "nl": "Antwoorder 3SA na Stayman 2♠ (18+ HCP ongebalanceerd zonder fit)",
+      "en": "Responder 3NT after Stayman 2♠ (18+ HCP unbalanced without fit)",
+      "fr": "Répondant 3SA après Stayman 2♠ (18+ H irrégulier sans fit)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP ongebalanceerd zonder 4-kaart schoppensteun na Stayman 2♠ sluit antwoorder af in 3SA",
+      "en": "With 18+ HCP unbalanced without 4-card spade support after Stayman 2♠, responder bids 3NT",
+      "fr": "Avec 18+ H irrégulier sans fit ♠ 4e après Stayman 2♠, le répondant conclut à 3SA"
+    },
+    "familieId": "stayman-klassiek",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
       "kleurLengte": { "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
     },
@@ -499,7 +586,7 @@
     "prioriteit": 91,
     "condities": {
       "hcp": { "min": 18, "max": 19 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-(2R|2D)(-PAS)?$"
     },
     "bod": "6SA",
@@ -523,7 +610,7 @@
     "prioriteit": 91,
     "condities": {
       "hcp": { "min": 18, "max": 19 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "kleurLengte": { "harten": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2H(-PAS)?$"
     },
@@ -548,7 +635,7 @@
     "prioriteit": 91,
     "condities": {
       "hcp": { "min": 18, "max": 19 },
-      "verdeling": ["4333", "4432", "5332"],
+      "verdeling": ["4333", "4432", "5332", "5422"],
       "kleurLengte": { "schoppen": { "max": 3 } },
       "biedverloopPatroon": "^(PAS-)*1SA-PAS-2C-PAS-2S(-PAS)?$"
     },

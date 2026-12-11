@@ -399,6 +399,88 @@
     "standaardActief": true
   },
   {
+    "id": "zwakke-twee-resp-na-feature-4sa-rkcb",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na Zwakke 2♥/2♠ – 2SA – Feature (18+ HCP, 3+ troeven, ≥ 2 Azen)",
+      "en": "Responder 4NT RKCB after Weak 2♥/2♠ – 2NT – Feature (18+ HCP, 3+ trumps, ≥ 2 Aces)",
+      "fr": "Répondant 4SA BW après 2♥/2♠ Faible – 2SA – Contrôle (18+ H, 3+ atouts, ≥ 2 As)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars maximum met zijkleur-feature op 2♥/2♠ – 2SA vraagt antwoorder met 18+ HCP, 3+ troeven en minstens 2 Azen naar keycards via 4SA RKCB",
+      "en": "After opener's maximum with side-suit feature over 2♥/2♠ – 2NT, responder with 18+ HCP, 3+ trumps and at least 2 Aces asks for keycards via 4NT RKCB",
+      "fr": "Après le maximum avec contrôle latéral sur 2♥/2♠ – 2SA, le répondant avec 18+ H, 3+ atouts et au moins 2 As demande les clés par 4SA BW"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "aantalAzen": { "min": 2 },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*2H(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3S)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "min": 3 } },
+          "biedverloopPatroon": "^(PAS-)*2S(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H)(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-feature-4h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Zwakke 2♥ – 2SA – Feature (15+ HCP, 3+ ♥)",
+      "en": "Responder 4♥ after Weak 2♥ – 2NT – Feature (15+ HCP, 3+ ♥)",
+      "fr": "Répondant 4♥ après 2♥ Faible – 2SA – Contrôle (15+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars maximum met zijkleur-feature op 2♥ – 2SA kiest antwoorder met 15+ HCP en 3+ ♥ (9+ troeven) de manche in 4♥ boven 3SA",
+      "en": "After opener's maximum with side-suit feature over 2♥ – 2NT, responder with 15+ HCP and 3+ ♥ (9+ trumps) prefers 4♥ game over 3NT",
+      "fr": "Après le maximum avec contrôle latéral sur 2♥ – 2SA, le répondant avec 15+ H et 3+ ♥ (9+ atouts) choisit 4♥ plutôt que 3SA"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3S)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-feature-4s",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Zwakke 2♠ – 2SA – Feature (15+ HCP, 3+ ♠)",
+      "en": "Responder 4♠ after Weak 2♠ – 2NT – Feature (15+ HCP, 3+ ♠)",
+      "fr": "Répondant 4♠ après 2♠ Faible – 2SA – Contrôle (15+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars maximum met zijkleur-feature op 2♠ – 2SA kiest antwoorder met 15+ HCP en 3+ ♠ (9+ troeven) de manche in 4♠ boven 3SA",
+      "en": "After opener's maximum with side-suit feature over 2♠ – 2NT, responder with 15+ HCP and 3+ ♠ (9+ trumps) prefers 4♠ game over 3NT",
+      "fr": "Après le maximum avec contrôle latéral sur 2♠ – 2SA, le répondant avec 15+ H et 3+ ♠ (9+ atouts) choisit 4♠ plutôt que 3SA"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H)(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "zwakke-twee-resp-na-feature-3sa",
     "naam": {
       "nl": "Antwoorder 3SA na Zwakke 2 – 2SA – Feature (15+ HCP)",
@@ -423,6 +505,54 @@
       ]
     },
     "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-feature-4h-fallback",
+    "naam": {
+      "nl": "Antwoorder 4♥ na Zwakke 2♥ – 2SA – Feature (15+ HCP, 2+ ♥ zonder 3SA)",
+      "en": "Responder 4♥ after Weak 2♥ – 2NT – Feature (15+ HCP, 2+ ♥ without 3NT)",
+      "fr": "Répondant 4♥ après 2♥ Faible – 2SA – Contrôle (15+ H, 2+ ♥ sans 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder volledige 3SA-dekking kiest antwoorder met 15+ HCP en 2+ ♥ na 2♥ – 2SA – feature voor 4♥ (8-kaart fit)",
+      "en": "Without full 3NT stoppers, responder with 15+ HCP and 2+ ♥ after 2♥ – 2NT – feature bids 4♥ (8-card fit)",
+      "fr": "Sans arrêts complets pour 3SA, le répondant avec 15+ H et 2+ ♥ après 2♥ – 2SA – contrôle conclut à 4♥ (fit 8e)"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "harten": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2H(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3S)(-PAS)?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "zwakke-twee-resp-na-feature-4s-fallback",
+    "naam": {
+      "nl": "Antwoorder 4♠ na Zwakke 2♠ – 2SA – Feature (15+ HCP, 2+ ♠ zonder 3SA)",
+      "en": "Responder 4♠ after Weak 2♠ – 2NT – Feature (15+ HCP, 2+ ♠ without 3NT)",
+      "fr": "Répondant 4♠ après 2♠ Faible – 2SA – Contrôle (15+ H, 2+ ♠ sans 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder volledige 3SA-dekking kiest antwoorder met 15+ HCP en 2+ ♠ na 2♠ – 2SA – feature voor 4♠ (8-kaart fit)",
+      "en": "Without full 3NT stoppers, responder with 15+ HCP and 2+ ♠ after 2♠ – 2NT – feature bids 4♠ (8-card fit)",
+      "fr": "Sans arrêts complets pour 3SA, le répondant avec 15+ H et 2+ ♠ après 2♠ – 2SA – contrôle conclut à 4♠ (fit 8e)"
+    },
+    "familieId": "zwakke-twee",
+    "biedFase": "herbieding",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 2 } },
+      "biedverloopPatroon": "^(PAS-)*2S(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H)(-PAS)?$"
+    },
+    "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

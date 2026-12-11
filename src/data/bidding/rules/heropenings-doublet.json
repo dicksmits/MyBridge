@@ -567,5 +567,101 @@
     "bod": "4C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-rebid-3h-na-1m-1h",
+    "naam": {
+      "nl": "Heropener 3♥ Sprongsteun na 1♣/1♦ – Pas – Pas – X – Pas – 1♥ (18+ HCP, 4+ ♥)",
+      "en": "Reopener 3♥ Jump Raise after 1♣/1♦ – Pass – Pass – X – Pass – 1♥ (18+ HCP, 4+ ♥)",
+      "fr": "Réveilleur 3♥ Soutien à Saut après 1♣/1♦ – Passe – Passe – X – Passe – 1♥ (18+ H, 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na heropeningsdoublet en partners 1♥-antwoord nodigt een sterke heropener (18+ HCP, 4+ ♥) uit met 3♥",
+      "en": "After a reopening double and partner's 1♥ response, a strong reopener (18+ HCP, 4+ ♥) invites game with 3♥",
+      "fr": "Après un contre de réveil et 1♥ du partenaire, un réveilleur fort (18+ H, 4+ ♥) invite par 3♥"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 18, "max": 22 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-X-PAS-1H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-rebid-2h-na-1m-1h",
+    "naam": {
+      "nl": "Heropener 2♥ Steun na 1♣/1♦ – Pas – Pas – X – Pas – 1♥ (17+ HCP, 3+ ♥)",
+      "en": "Reopener 2♥ Raise after 1♣/1♦ – Pass – Pass – X – Pass – 1♥ (17+ HCP, 3+ ♥)",
+      "fr": "Réveilleur 2♥ Soutien après 1♣/1♦ – Passe – Passe – X – Passe – 1♥ (17+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na heropeningsdoublet en partners 1♥-antwoord nodigt een sterke heropener (17+ HCP, 3+ ♥) uit met 2♥",
+      "en": "After a reopening double and partner's 1♥ response, a strong reopener (17+ HCP, 3+ ♥) raises to 2♥",
+      "fr": "Après un contre de réveil et 1♥ du partenaire, un réveilleur fort (17+ H, 3+ ♥) soutient à 2♥"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 17, "max": 22 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-PAS-PAS-X-PAS-1H(-PAS)?$"
+    },
+    "bod": "2H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-rebid-3s-na-1x-1s",
+    "naam": {
+      "nl": "Heropener 3♠ Sprongsteun na 1x – Pas – Pas – X – Pas – 1♠ (18+ HCP, 4+ ♠)",
+      "en": "Reopener 3♠ Jump Raise after 1x – Pass – Pass – X – Pass – 1♠ (18+ HCP, 4+ ♠)",
+      "fr": "Réveilleur 3♠ Soutien à Saut après 1x – Passe – Passe – X – Passe – 1♠ (18+ H, 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na heropeningsdoublet en partners 1♠-antwoord nodigt een sterke heropener (18+ HCP, 4+ ♠) uit met 3♠",
+      "en": "After a reopening double and partner's 1♠ response, a strong reopener (18+ HCP, 4+ ♠) invites game with 3♠",
+      "fr": "Après un contre de réveil et 1♠ du partenaire, un réveilleur fort (18+ H, 4+ ♠) invite par 3♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 18, "max": 22 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS-X-PAS-1S(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-rebid-2s-na-1x-1s",
+    "naam": {
+      "nl": "Heropener 2♠ Steun na 1x – Pas – Pas – X – Pas – 1♠ (17+ HCP, 3+ ♠)",
+      "en": "Reopener 2♠ Raise after 1x – Pass – Pass – X – Pass – 1♠ (17+ HCP, 3+ ♠)",
+      "fr": "Réveilleur 2♠ Soutien après 1x – Passe – Passe – X – Passe – 1♠ (17+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na heropeningsdoublet en partners 1♠-antwoord nodigt een sterke heropener (17+ HCP, 3+ ♠) uit met 2♠",
+      "en": "After a reopening double and partner's 1♠ response, a strong reopener (17+ HCP, 3+ ♠) raises to 2♠",
+      "fr": "Après un contre de réveil et 1♠ du partenaire, un réveilleur fort (17+ H, 3+ ♠) soutient à 2♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 17, "max": 22 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-PAS-PAS-X-PAS-1S(-PAS)?$"
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
   }
 ]
