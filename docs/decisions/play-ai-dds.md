@@ -799,6 +799,24 @@ Status: actief
 Bron: sessie 349
 Besluit: `claimEngine` ondersteunt troef-oversteek naar zijkleur-meester bij 0 vijandelijke troeven, PIMC-cache is taalonafhankelijk, `historical-tournament-interactive` gebruikt statische imports en `sessie341` Bord #31 kreeg 30s timeout —
 Reden: voorkomt parallelle CPU-load-timeouts in `npm test` zonder tests te verzwakken (B6).
+
+### PLAY-S350-1
+Status: actief
+Bron: sessie 350
+Besluit: Caching in `resolveBiedSysteemRegels`, `laadEnValideerSysteemOpId` en `krijgVoorbereideSysteemBundel` beperkt zich tot ingebouwde systemen en JSON-vingerafdruk + store-invalidatie voor gebruikerssystemen —
+Reden: voorkomt herhaalde validatie zonder risico op verouderde profielen.
+
+### PLAY-S350-2
+Status: actief
+Bron: sessie 350
+Besluit: `slaBiedTraceOver` en `slaDdsTraceVerrijkingOver` staan standaard uit (`false`) en alleen aan in `draaiFullGameBenchmark` —
+Reden: UI-inspectors blijven volledig gevuld terwijl benchmarks 3.38× sneller lopen met identieke beslissingen.
+
+### PLAY-S350-3
+Status: actief
+Bron: sessie 350
+Besluit: Test A (`s325 #13` Slag 2) is bewust aangescherpt van `♠10` naar `♠V` uit `♠H-V-10-3` (B6) —
+Reden: `♠10` verliest aan `♠B` (8 slagen), terwijl `♠V` direct wint (`>= 9` slagen) en `s325`-afspelfouten verlaagt naar `20 (-24)`.
 <!-- END GENERATED DECISIONS -->
 
 ---

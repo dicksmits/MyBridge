@@ -986,24 +986,32 @@ export async function draaiFullGameBenchmark(
           thinkingDelayMs: 0,
           uitkomenEnSignaleren: leads,
           uitkomsten,
+          slaBiedTraceOver: true,
+          slaDdsTraceVerrijkingOver: true,
         }),
         east: new RobotSpeler('bench-e', 'Bot Oost', 'east', {
           hand: [...spel.deal.east],
           thinkingDelayMs: 0,
           uitkomenEnSignaleren: leads,
           uitkomsten,
+          slaBiedTraceOver: true,
+          slaDdsTraceVerrijkingOver: true,
         }),
         south: new RobotSpeler('bench-s', 'Bot Zuid', 'south', {
           hand: [...spel.deal.south],
           thinkingDelayMs: 0,
           uitkomenEnSignaleren: leads,
           uitkomsten,
+          slaBiedTraceOver: true,
+          slaDdsTraceVerrijkingOver: true,
         }),
         west: new RobotSpeler('bench-w', 'Bot West', 'west', {
           hand: [...spel.deal.west],
           thinkingDelayMs: 0,
           uitkomenEnSignaleren: leads,
           uitkomsten,
+          slaBiedTraceOver: true,
+          slaDdsTraceVerrijkingOver: true,
         }),
       };
 

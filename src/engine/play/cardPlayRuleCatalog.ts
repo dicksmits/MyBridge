@@ -489,8 +489,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel troef uit volgens het Plan van Aanpak om de troeven van de tegenpartij te neutraliseren, met behoud van benodigde troef-entrees en dummy-introeven (NBB Rood 04).',
-    source: 'Sessie 66 Plan van Aanpak & NBB Rood 04 / Sessie 342',
+      'Speel troef uit volgens het Plan van Aanpak om de troeven van de tegenpartij te neutraliseren, met behoud van benodigde troef-entrees, dummy-introeven en oversteek naar dummy voor een gemarkeerde troefsnit na bekende LHO-renonce (NBB Rood 04).',
+    source: 'Sessie 66 Plan van Aanpak & NBB Rood 04 / Sessie 342 & 350',
     implementedSession: 66,
   },
   {
@@ -500,8 +500,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen, inclusief geïsoleerde zijwinnaars vóór een definitieve troefoversteek of in 2e hand tegenover een lage singleton zonder een eigen A-V vork op te breken.',
-    source: 'Sessie 40, 66 & 348 Afspel-AI',
+      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen, inclusief geïsoleerde zijwinnaars vóór een definitieve troefoversteek, 2e-hand aaneengesloten honneurs (H-V-B / H-V-10 / V-B-10) tegenover lage overkant, of in 2e hand tegenover een lage singleton zonder een eigen A-V vork op te breken.',
+    source: 'Sessie 40, 66, 348 & 350 Afspel-AI',
     implementedSession: 40,
   },
   {
@@ -511,8 +511,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel richting een A-V of H-B tenace (of A-10 tegenover H-B, of leid een ondersteunende kaart in snitpositie) om een ontbrekende honneur bij de tegenstander te verschalken.',
-    source: 'NBB Afspel & Plan van Aanpak / Sessie 111 & 348',
+      'Speel richting een A-V of H-B tenace (of A-10 tegenover H-B, of leid een ondersteunende kaart in snitpositie) om een ontbrekende honneur te verschalken, maar neem in 3e hand partners voorgespeelde honneur over met A-H zodra de enige ontbrekende honneur aantoonbaar sec is.',
+    source: 'NBB Afspel & Plan van Aanpak / Sessie 111, 348 & 350',
     implementedSession: 111,
   },
   {
@@ -566,8 +566,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Tel vaste slagen, bereken tekort, spoor werkkleur(en) op, ontwikkel de werkkleur voor het incasseren van vaste slagen en beheer entrees.',
-    source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120',
+      'Tel vaste slagen, bereken tekort, spoor werkkleur(en) op, ontwikkel de werkkleur voor het incasseren van vaste slagen en beheer entrees (inclusief tijdig oversteken naar vrije meesterkaarten aan de overkant in het late SA-eindspel).',
+    source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120 & 350',
     implementedSession: 120,
   },
   {
@@ -950,22 +950,22 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Draw Trumps per Plan of Action',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Lead trumps according to the declarer plan to remove opponents’ trumps while preserving needed trump entries and dummy ruffs (NBB Red 04).',
-      source: 'Session 66 Declarer Plan & NBB Red 04 / Session 342',
+        'Lead trumps according to the declarer plan to remove opponents’ trumps while preserving needed trump entries, dummy ruffs, and crossing to dummy for a marked trump finesse after a known LHO void (NBB Red 04).',
+      source: 'Session 66 Declarer Plan & NBB Red 04 / Session 342 & 350',
     },
     DEC_CASH_WINNING_HONORS: {
       name: 'Declarer: Cash High Cards / Immediate Winners',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Cash top honors (Aces or master cards) to secure guaranteed tricks, including isolated side winners before a one-way trump transfer or in 2nd hand opposite a low singleton without breaking an A-Q tenace.',
-      source: 'Session 40, 66 & 348 Card Play AI',
+        'Cash top honors (Aces or master cards) to secure guaranteed tricks, including isolated side winners before a one-way trump transfer, 2nd-hand touching honors (K-Q-J / K-Q-10 / Q-J-10) opposite low cards, or in 2nd hand opposite a low singleton without breaking an A-Q tenace.',
+      source: 'Session 40, 66, 348 & 350 Card Play AI',
     },
     DEC_FINESSE: {
       name: 'Declarer: Finesse (for a Missing Honor)',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Lead toward an A-Q or K-J tenace (or A-10 opposite K-J, or lead a supporting card in finesse position) to trap a missing honor in the opponent’s hand.',
-      source: 'NBB Card Play & Declarer Plan / Session 111 & 348',
+        'Lead toward an A-Q or K-J tenace (or A-10 opposite K-J, or lead a supporting card in finesse position) to trap a missing honor, while overtaking partner’s led honor in 3rd seat with A-K once the sole remaining missing honor is proven bare.',
+      source: 'NBB Card Play & Declarer Plan / Session 111, 348 & 350',
     },
     DEC_RUFF_IN_SHORT_HAND: {
       name: 'Declarer: Ruff in the Short Hand',
@@ -999,8 +999,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: 7-Step NT Play Plan (NBB Green 9)',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Count top tricks, calculate the deficit, identify the work suit(s), develop the work suit before cashing winners, and manage entries.',
-      source: 'NBB Biedermeijer Green Lesson 9 / Session 120',
+        'Count top tricks, calculate the deficit, identify the work suit(s), develop the work suit before cashing winners, and manage entries (including crossing timely to unobstructed opposite masters in late NT endings).',
+      source: 'NBB Biedermeijer Green Lesson 9 / Session 120 & 350',
     },
     DEC_ELIMINATION_ENDPLAY: {
       name: 'Declarer: Elimination and Throw-In (Strip & Endplay)',
@@ -1330,22 +1330,22 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Purger les atouts selon le Plan de Jeu',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez atout conformément au Plan de Jeu pour neutraliser les atouts adverses tout en préservant les rentrées à l’atout et coupes du mort nécessaires (NBB Rouge 04).',
-      source: 'Plan de Jeu Session 66 & NBB Rouge 04 / Session 342',
+        'Jouez atout conformément au Plan de Jeu pour neutraliser les atouts adverses tout en préservant les rentrées à l’atout, les coupes du mort et la traversée vers le mort pour une impasse à l’atout marquée après chicane connue à gauche (NBB Rouge 04).',
+      source: 'Plan de Jeu Session 66 & NBB Rouge 04 / Session 342 & 350',
     },
     DEC_CASH_WINNING_HONORS: {
       name: 'Déclarant : Encaisser les gros honneurs / levées maîtresses',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines, y compris les gagnantes isolées avant un transfert d’atout sans retour ou en 2e main face à un petit singleton sans briser une fourchette A-D.',
-      source: 'IA de jeu Sessions 40, 66 & 348',
+        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines, y compris les gagnantes isolées avant un transfert d’atout sans retour, les honneurs contigus en 2e main (R-D-V / R-D-10 / D-V-10) face à des petites cartes, ou en 2e main face à un petit singleton sans briser une fourchette A-D.',
+      source: 'IA de jeu Sessions 40, 66, 348 & 350',
     },
     DEC_FINESSE: {
       name: 'Déclarant : Impasse (sur un honneur manquant)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez vers une fourchette A-D ou R-V (ou A-10 face à R-V, ou partez d’une carte de soutien en position d’impasse) pour capturer un honneur manquant chez l’adversaire.',
-      source: 'Jeu de la carte NBB & Plan de Jeu / Session 111 & 348',
+        'Jouez vers une fourchette A-D ou R-V (ou A-10 face à R-V, ou partez d’une carte de soutien en position d’impasse) pour capturer un honneur manquant, mais surpassez en 3e main l’honneur joué par le partenaire avec A-R dès que le seul honneur manquant est prouvé sec.',
+      source: 'Jeu de la carte NBB & Plan de Jeu / Session 111, 348 & 350',
     },
     DEC_RUFF_IN_SHORT_HAND: {
       name: 'Déclarant : Couper de la main courte',
@@ -1379,8 +1379,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Plan de Jeu à SA en 7 étapes (NBB Vert 9)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Comptez les levées maîtresses, calculez le déficit, identifiez la couleur à affranchir, développez-la avant d’encaisser vos maîtresses et gérez les rentrées.',
-      source: 'NBB Biedermeijer Vert Leçon 9 / Session 120',
+        'Comptez les levées maîtresses, calculez le déficit, identifiez la couleur à affranchir, développez-la avant d’encaisser vos maîtresses et gérez les rentrées (y compris en traversant à temps vers des maîtresses libres en face en fin de coup à SA).',
+      source: 'NBB Biedermeijer Vert Leçon 9 / Session 120 & 350',
     },
     DEC_ELIMINATION_ENDPLAY: {
       name: 'Déclarant : Élimination et mise en main',

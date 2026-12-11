@@ -1075,17 +1075,45 @@ let actiefSysteemIdNZ = DEFAULT_BIDDING_SYSTEM_ID;
 let actiefSysteemIdOW = DEFAULT_BIDDING_SYSTEM_ID;
 let actiefInlineJsonSysteem: BiedSysteem | null = null;
 
+const gevalideerdIngebouwdSysteemCache = new Map<string, BiedSysteem>();
+const gevalideerdGebruikersSysteemCache = new Map<
+  string,
+  { fingerprint: string; systeem: BiedSysteem }
+>();
+
+userBiddingSystemStore.registreerWijzigingsListener(() => {
+  gevalideerdGebruikersSysteemCache.clear();
+});
+
 function laadEnValideerSysteemOpId(systeemId: string): BiedSysteem {
   const id = LEGACY_NAAR_JSON_SYSTEEM_ID[systeemId] ?? systeemId;
+  const gecachtIngebouwd = gevalideerdIngebouwdSysteemCache.get(id);
+  if (gecachtIngebouwd) {
+    return gecachtIngebouwd;
+  }
+
   const gevonden = userBiddingSystemStore.haalSysteemOp(id);
   if (!gevonden) {
     return STANDAARD_DEFAULT_JSON;
   }
-  const { validatie } = resolveBiedSysteemRegels(gevonden);
-  if (!validatie.isGeldig) {
-    return STANDAARD_DEFAULT_JSON;
+
+  if (gevonden.ingebouwd === true && gevonden.isReadOnly === true) {
+    const { validatie } = resolveBiedSysteemRegels(gevonden);
+    const resultaat = validatie.isGeldig ? gevonden : STANDAARD_DEFAULT_JSON;
+    gevalideerdIngebouwdSysteemCache.set(id, resultaat);
+    return resultaat;
   }
-  return gevonden;
+
+  const fingerprint = JSON.stringify(gevonden);
+  const gecachtGebruiker = gevalideerdGebruikersSysteemCache.get(id);
+  if (gecachtGebruiker && gecachtGebruiker.fingerprint === fingerprint) {
+    return gecachtGebruiker.systeem;
+  }
+
+  const { validatie } = resolveBiedSysteemRegels(gevonden);
+  const resultaat = validatie.isGeldig ? gevonden : STANDAARD_DEFAULT_JSON;
+  gevalideerdGebruikersSysteemCache.set(id, { fingerprint, systeem: resultaat });
+  return resultaat;
 }
 
 export function getActiefBiedSysteem(): BiedSysteemDefinitie {

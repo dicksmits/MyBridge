@@ -433,6 +433,57 @@ export class GameTable {
 
     const startSlagNummer = this.slagen.length + 1;
 
+    // Sessie 350: Bereken lus-invariante bieding-, contract- en systeemkaartconfiguratie éénmalig
+    // vóór de 52-kaarten-lus i.p.v. deze elke kaart opnieuw te reconstrueren.
+    const omgezetteBiedingen: Bid[] = this.biedverloop.map((c) => {
+      if (c.callType === 'pass') return { type: BodType.Pas, speler: c.bieder };
+      if (c.callType === 'double') return { type: BodType.Double, speler: c.bieder };
+      if (c.callType === 'redouble') return { type: BodType.Redouble, speler: c.bieder };
+      const isSA = c.bod?.kleur === 'notrump';
+      const kleur = isSA ? undefined : (c.bod?.kleur as Kleur);
+      return {
+        type: BodType.Bod,
+        niveau: c.bod?.niveau,
+        kleur,
+        isSansAtout: isSA,
+        speler: c.bieder,
+      };
+    });
+
+    const suitSymboolMap: Readonly<Record<BodKleur, string>> = {
+      spades: '♠',
+      hearts: '♥',
+      diamonds: '♦',
+      clubs: '♣',
+      notrump: 'SA',
+    };
+    const contractLabel = `${this.contract.level}${suitSymboolMap[this.contract.suit]}${
+      this.contract.isRedouble ? ' XX' : this.contract.isDouble ? ' X' : ''
+    }`;
+
+    const maakPaarSysteemOpties = (speler: Speler) => {
+      if (!this.systeemIdNZ && !this.systeemIdOW) {
+        return undefined;
+      }
+      const sys = getActiefJsonSysteem(speler, {
+        systeemIdNZ: this.systeemIdNZ,
+        systeemIdOW: this.systeemIdOW,
+      });
+      const uitkomenEnSignaleren = bepaalStandaardUitkomenEnSignaleren(sys);
+      const uitkomsten = bepaalStandaardUitkomsten(sys);
+      return {
+        uitkomenEnSignaleren,
+        uitkomsten,
+        signalSystem: bepaalSignalSystemUitConfig(
+          uitkomenEnSignaleren,
+          'STANDARD_HIGH_LOW',
+          uitkomsten
+        ),
+      };
+    };
+    const paarSysteemOptiesNS = maakPaarSysteemOpties('north');
+    const paarSysteemOptiesEW = maakPaarSysteemOpties('east');
+
     // 13 slagen conform Law 44B
     for (let slagNummer = startSlagNummer; slagNummer <= 13; slagNummer++) {
       if (this.isSpelfaseGestopt) {
@@ -503,48 +554,10 @@ export class GameTable {
           ? leiderInstantie
           : spelerInstantie;
 
-        const omgezetteBiedingen: Bid[] = this.biedverloop.map((c) => {
-          if (c.callType === 'pass') return { type: BodType.Pas, speler: c.bieder };
-          if (c.callType === 'double') return { type: BodType.Double, speler: c.bieder };
-          if (c.callType === 'redouble') return { type: BodType.Redouble, speler: c.bieder };
-          const isSA = c.bod?.kleur === 'notrump';
-          const kleur = isSA ? undefined : (c.bod?.kleur as Kleur);
-          return {
-            type: BodType.Bod,
-            niveau: c.bod?.niveau,
-            kleur,
-            isSansAtout: isSA,
-            speler: c.bieder,
-          };
-        });
-
-        const suitSymboolMap: Readonly<Record<BodKleur, string>> = {
-          spades: '♠',
-          hearts: '♥',
-          diamonds: '♦',
-          clubs: '♣',
-          notrump: 'SA',
-        };
-        const contractLabel = `${this.contract.level}${suitSymboolMap[this.contract.suit]}${
-          this.contract.isRedouble ? ' XX' : this.contract.isDouble ? ' X' : ''
-        }`;
-
-        const actieveSysteemVoorSpeler =
-          this.systeemIdNZ || this.systeemIdOW
-            ? getActiefJsonSysteem(actieveSpeler, {
-                systeemIdNZ: this.systeemIdNZ,
-                systeemIdOW: this.systeemIdOW,
-              })
-            : undefined;
-        const actieveLeads = actieveSysteemVoorSpeler
-          ? bepaalStandaardUitkomenEnSignaleren(actieveSysteemVoorSpeler)
-          : undefined;
-        const actieveUitkomsten = actieveSysteemVoorSpeler
-          ? bepaalStandaardUitkomsten(actieveSysteemVoorSpeler)
-          : undefined;
-
         const actieveSpelerPartij: 'NS' | 'EW' =
           actieveSpeler === 'north' || actieveSpeler === 'south' ? 'NS' : 'EW';
+        const paarSysteemOpties =
+          actieveSpelerPartij === 'NS' ? paarSysteemOptiesNS : paarSysteemOptiesEW;
         const geweigerdeClaimUitspel =
           this.geweigerdeClaimPartij !== null &&
           this.geweigerdeClaimPartij === actieveSpelerPartij &&
@@ -577,17 +590,7 @@ export class GameTable {
             contract: contractLabel,
             trickNumber: slagNummer,
             ...(geweigerdeClaimUitspel ? { geweigerdeClaimUitspel } : {}),
-            ...(actieveLeads
-              ? {
-                  uitkomenEnSignaleren: actieveLeads,
-                  uitkomsten: actieveUitkomsten,
-                  signalSystem: bepaalSignalSystemUitConfig(
-                    actieveLeads,
-                    'STANDARD_HIGH_LOW',
-                    actieveUitkomsten
-                  ),
-                }
-              : {}),
+            ...(paarSysteemOpties ?? {}),
           }
         );
 

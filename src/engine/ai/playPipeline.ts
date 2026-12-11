@@ -94,6 +94,8 @@ export interface SpeelContext {
     claimendePartij: 'NS' | 'EW';
     resterendeHanden: Deal;
   };
+  /** Sla per-kaart DDS-traceverrijking over wanneer ddsOptimalCards op de trace niet nodig is. */
+  slaDdsTraceVerrijkingOver?: boolean;
 }
 
 export interface PlayEvaluationResult {
@@ -3660,6 +3662,49 @@ function evalueerUitkomstOfVoorspelen(
                 // RHO houdt bewezen alle overige troeven -> steek met klein troef over naar overkant om door RHO te snijden
                 speelKleinVoorBewezenSnit = true;
               } else if (
+                lhoRenonce &&
+                !rhoRenonce &&
+                eigenBovenMissend &&
+                eigenOnderMissend &&
+                !overkantBovenMissend &&
+                overkantTroevenVoorTrekken.length >= 1 &&
+                (resterendeVijandelijkeTroeven === undefined ||
+                  resterendeVijandelijkeTroeven >= 2)
+              ) {
+                // Sessie 350: LHO is bewezen troefrenonce en RHO houdt de missende troefhonneur gedekt;
+                // overkant heeft nog een kleine troef maar geen hogere troef-entree -> steek via een veilige
+                // meester-zijkleurentree over naar de overkant om troef door RHO te snijden.
+                for (const kl of ALLE_KLEUREN) {
+                  if (kl === troef) continue;
+                  const eigenKl = perKleurEigen[kl];
+                  const overkantKl = perKleurOverkant[kl];
+                  if (
+                    eigenKl.length > 0 &&
+                    overkantKl.length > 0 &&
+                    isHoogsteResterendeKaartInKleur(overkantKl[0], context) &&
+                    rangWaarde(eigenKl[eigenKl.length - 1].rang) <
+                      rangWaarde(overkantKl[0].rang) &&
+                    !heeftSpelerRenonceGetoondInKleur(context, lho, kl) &&
+                    !heeftSpelerRenonceGetoondInKleur(context, rho, kl)
+                  ) {
+                    const entreeKaart = eigenKl[eigenKl.length - 1];
+                    return {
+                      kaart: entreeKaart,
+                      decisionSource: 'HEURISTIC',
+                      matchedRuleId: 'DEC_FINESSE',
+                      signalMeaning: 'NONE',
+                      trainerExplanation: `LHO is bewezen troefrenonce; steek met ${formatCardToTraceString(entreeKaart)} over naar ${formatCardToTraceString(overkantKl[0])} om troef door RHO's bekende troefbezit te snijden.`,
+                      developerSummary: `Declarer marked trump finesse after LHO void: cross via safe master entry ${formatCardToTraceString(entreeKaart)} -> ${formatCardToTraceString(overkantKl[0])}.`,
+                      candidates: bouwKandidaten(
+                        legaleKaarten,
+                        entreeKaart,
+                        'DEC_FINESSE',
+                        'Oversteken voor gemarkeerde troefsnit na LHO-renonce'
+                      ),
+                    };
+                  }
+                }
+              } else if (
                 rhoRenonce &&
                 !lhoRenonce &&
                 overkantBovenMissend &&
@@ -5819,7 +5864,10 @@ function evalueerUitkomstOfVoorspelen(
             rangWaarde(perKleur[kl][0].rang) <= rangWaarde(Rang.Tien) &&
             overkantPerKleur[kl].length >= 2
         );
-        if (heeftGeblokkeerdeEntreeKleur && vlotteEntreeKleuren.length > 0) {
+        if (
+          (heeftGeblokkeerdeEntreeKleur || eigenHand.length <= 6) &&
+          vlotteEntreeKleuren.length > 0
+        ) {
           const besteEntreeKl = vlotteEntreeKleuren[0];
           const gekozen =
             perKleur[besteEntreeKl][perKleur[besteEntreeKl].length - 1];
@@ -5828,7 +5876,7 @@ function evalueerUitkomstOfVoorspelen(
             decisionSource: 'HEURISTIC',
             matchedRuleId: 'DEC_SA_PLAN',
             signalMeaning: 'NONE',
-            trainerExplanation: `SA-Speelplan: alle benodigde slagen zijn vast; steek met ${formatCardToTraceString(gekozen)} vlot over naar de meesterkaarten in ${formatSuitSymbol(besteEntreeKl)} aan de overkant zonder een geblokkeerde honneurkleur aan te spreken.`,
+            trainerExplanation: `SA-Speelplan: steek met ${formatCardToTraceString(gekozen)} vlot over naar de meesterkaarten in ${formatSuitSymbol(besteEntreeKl)} aan de overkant voordat de tegenpartij aan slag komt.`,
             developerSummary: `Declarer SA plan: cross via unobstructed entry ${formatCardToTraceString(gekozen)} to cash top winners in opposite hand.`,
             candidates: bouwKandidaten(
               legaleKaarten,
@@ -8510,14 +8558,53 @@ function evalueerLaag2Beslissing(
           const { overkantHand: overkant3e } = losLeiderEnDummyHandenOp(context, role);
           const overkantInKleur3e = overkant3e.filter((k) => k.kleur === voorgespeeld);
           let ontbrekendeTussenKaarten = 0;
+          let enigeOntbrekendeTussenWaarde: number | undefined;
           for (let w = partnerWaarde + 1; w < eigenTopWaarde; w++) {
             const gevallen = gespeeldInKleur.some((k) => rangWaarde(k.rang) === w);
             const inEigenHand = inKleurAflopend.some((k) => rangWaarde(k.rang) === w);
             const inOverkantHand = overkantInKleur3e.some((k) => rangWaarde(k.rang) === w);
             if (!gevallen && !inEigenHand && !inOverkantHand) {
               ontbrekendeTussenKaarten += 1;
+              enigeOntbrekendeTussenWaarde = w;
             }
           }
+
+          // Sessie 350: Als er in de hele kleur nog precies 1 kaart onbekend is (sec honneur zoals ♣V)
+          // en wij minstens 2 hogere kaarten bezitten (bijv. ♣A-H), neem partner's snit-honneur dan direct
+          // over om de sec honneur in 100% van de verdelingen te vangen i.p.v. eronder te duiken.
+          const bekendeRangenInKleur = new Set<number>();
+          for (const k of gespeeldInKleur) bekendeRangenInKleur.add(rangWaarde(k.rang));
+          for (const k of inKleurAflopend) bekendeRangenInKleur.add(rangWaarde(k.rang));
+          for (const k of overkantInKleur3e) bekendeRangenInKleur.add(rangWaarde(k.rang));
+          const onbekendInKleur = 13 - bekendeRangenInKleur.size;
+
+          if (
+            onbekendInKleur === 1 &&
+            ontbrekendeTussenKaarten === 1 &&
+            enigeOntbrekendeTussenWaarde !== undefined
+          ) {
+            const eigenBovenSec = inKleurOplopend.filter(
+              (k) => rangWaarde(k.rang) > enigeOntbrekendeTussenWaarde!
+            );
+            if (eigenBovenSec.length >= 2) {
+              const overnameKaart = eigenBovenSec[0];
+              return {
+                kaart: overnameKaart,
+                decisionSource: 'RULE_BASED',
+                matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Er is nog precies één kaart in ${formatSuitSymbol(voorgespeeld)} onbekend; neem ${formatCardToTraceString(partnerKaart)} direct over met ${formatCardToTraceString(overnameKaart)} om de sec honneur gegarandeerd te vangen.`,
+                developerSummary: `3rd hand declarer/dummy overtake ${formatCardToTraceString(partnerKaart)} with ${formatCardToTraceString(overnameKaart)} to drop sole remaining unseen honor.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  overnameKaart,
+                  'DEC_CASH_WINNING_HONORS',
+                  'Sec uitstaande honneur gegarandeerd vangen'
+                ),
+              };
+            }
+          }
+
           // Sessie 337: Een 9 zonder steun (2+ hogere kaarten zoals V/B/10 nog onbekend) is geen
           // veilige snitkaart; ook een 10 met 2+ ontbrekende honneurs vereist een eigen steunhonneur.
           const isEchteSnitKaart =
@@ -10077,6 +10164,63 @@ function evalueerLaag2Beslissing(
         }
       }
 
+      // Sessie 350: Leider/Dummy in 2e hand met een 3-kaarts honneurgroep (H-V-B, H-V-10 of V-B-10)
+      // op een lage uitkomst (<= 9) tegenover een overkant zonder hogere honneur: speel de laagste
+      // kaart van de honneurgroep (B of 10) zodat 3e hand de slag nooit goedkoop met een kleintje (7/8/9) wint.
+      if (
+        (role === 'DECLARER' || role === 'DUMMY') &&
+        rangWaarde(ledCard.rang) <= rangWaarde(Rang.Negen) &&
+        inKleurOplopend.length >= 3
+      ) {
+        const { overkantHand: overkant2eSeq } = losLeiderEnDummyHandenOp(context, role);
+        const overkantInKleur2eSeq = overkant2eSeq.filter((k) => k.kleur === voorgespeeld);
+        const heeftHeer = inKleurOplopend.some((k) => k.rang === Rang.Heer);
+        const heeftVrouw = inKleurOplopend.some((k) => k.rang === Rang.Vrouw);
+        const heeftBoer = inKleurOplopend.some((k) => k.rang === Rang.Boer);
+        const heeftTien = inKleurOplopend.some((k) => k.rang === Rang.Tien);
+
+        let honneurInzet: Kaart | undefined;
+        if (
+          heeftHeer &&
+          heeftVrouw &&
+          heeftBoer &&
+          !overkantInKleur2eSeq.some((k) => k.rang === Rang.Aas)
+        ) {
+          honneurInzet = inKleurOplopend.find((k) => k.rang === Rang.Boer);
+        } else if (
+          heeftHeer &&
+          heeftVrouw &&
+          heeftTien &&
+          !overkantInKleur2eSeq.some((k) => k.rang === Rang.Aas || k.rang === Rang.Boer)
+        ) {
+          honneurInzet = inKleurOplopend.find((k) => k.rang === Rang.Vrouw);
+        } else if (
+          heeftVrouw &&
+          heeftBoer &&
+          heeftTien &&
+          !overkantInKleur2eSeq.some((k) => k.rang === Rang.Aas || k.rang === Rang.Heer)
+        ) {
+          honneurInzet = inKleurOplopend.find((k) => k.rang === Rang.Tien);
+        }
+
+        if (honneurInzet) {
+          return {
+            kaart: honneurInzet,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Speel in 2e hand ${formatCardToTraceString(honneurInzet)} uit je 3-kaarts honneurgroep zodat 3e hand de slag niet goedkoop met een kleine kaart wint.`,
+            developerSummary: `2nd hand declarer/dummy play ${formatCardToTraceString(honneurInzet)} from 3-card honor group opposite low cards.`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              honneurInzet,
+              'DEC_CASH_WINNING_HONORS',
+              'Honneur uit 3-kaarts groep in 2e hand spelen'
+            ),
+          };
+        }
+      }
+
       const gekozen = inKleurOplopend[0];
       return {
         kaart: gekozen,
@@ -10486,6 +10630,9 @@ async function verrijkTraceMetDds(
   trace: CardPlayTrace,
   context: SpeelContext
 ): Promise<CardPlayTrace> {
+  if (context.slaDdsTraceVerrijkingOver) {
+    return trace;
+  }
   const hasDdsInput = Boolean(context.ddsOpties || context.deal);
   if (!hasDdsInput) {
     return trace;

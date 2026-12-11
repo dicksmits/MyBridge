@@ -21,6 +21,7 @@ import {
 } from '../biddingSchema';
 import {
   bepaalBiedContext,
+  bepaalBieding,
   getActiefBiedSysteem,
 } from '../biddingEngine';
 import { kiesBiedingMetTrace } from '../bridge/tracing';
@@ -65,6 +66,10 @@ export interface RobotOpties {
   uitkomsten?: SysteemUitkomstenConfig;
   tegenspel?: SysteemUitkomstenConfig;
   onTraceGenerated?: (trace: CardPlayTrace) => void;
+  /** Sla uitgebreide BiddingTrace-opbouw over wanneer de aanroeper geen biedtrace gebruikt (bijv. benchmark). */
+  slaBiedTraceOver?: boolean;
+  /** Sla per-kaart DDS-traceverrijking over wanneer de aanroeper geen ddsOptimalCards op de trace leest (bijv. benchmark). */
+  slaDdsTraceVerrijkingOver?: boolean;
 }
 
 function zijnKaartenGelijk(a: Kaart, b: Kaart): boolean {
@@ -159,14 +164,25 @@ export class RobotSpeler implements SpelerInterface {
           speler: this.positie,
         });
 
-      const { bid: aiBod, trace } = kiesBiedingMetTrace(
-        this.hand,
-        actueleContext,
-        undefined,
-        this.opties?.biedSysteem
-      );
+      let bodMetUitleg: Bid;
+      if (this.opties?.slaBiedTraceOver) {
+        const { bod: aiBod, analyse } = bepaalBieding(
+          this.hand,
+          actueleContext,
+          this.opties?.biedSysteem
+        );
+        bodMetUitleg = { ...aiBod, analyse: aiBod.analyse ?? analyse };
+      } else {
+        const { bid: aiBod, trace } = kiesBiedingMetTrace(
+          this.hand,
+          actueleContext,
+          undefined,
+          this.opties?.biedSysteem
+        );
 
-      const bodMetUitleg: Bid = { ...aiBod, trace };
+        bodMetUitleg = { ...aiBod, trace };
+      }
+
       if (bodMetUitleg.alert && !bodMetUitleg.uitleg) {
         const systeem = this.opties?.biedSysteem ?? getActiefBiedSysteem();
         for (const fam of systeem.families) {
@@ -187,22 +203,22 @@ export class RobotSpeler implements SpelerInterface {
         }
       }
 
-      const spelerNlMap: Record<Speler, 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
-        north: 'Noord',
-        east: 'Oost',
-        south: 'Zuid',
-        west: 'West',
-      };
-      const spelerNl = this.positie ? spelerNlMap[this.positie] : 'Noord';
-      bodMetUitleg.analyse =
-        bodMetUitleg.analyse ??
-        genereerBiedAnalyse(
+      if (!this.opties?.slaBiedTraceOver && !bodMetUitleg.analyse) {
+        const spelerNlMap: Record<Speler, 'Noord' | 'Oost' | 'Zuid' | 'West'> = {
+          north: 'Noord',
+          east: 'Oost',
+          south: 'Zuid',
+          west: 'West',
+        };
+        const spelerNl = this.positie ? spelerNlMap[this.positie] : 'Noord';
+        bodMetUitleg.analyse = genereerBiedAnalyse(
           bodMetUitleg,
           this.hand,
           actueleContext,
           spelerNl,
           this.opties?.biedSysteem
         );
+      }
 
       // Verifieer legaliteit indien legaleBiedingen zijn meegeleverd
       if (legaleBiedingen && legaleBiedingen.length > 0) {
@@ -418,6 +434,9 @@ export class RobotSpeler implements SpelerInterface {
         context?.trickNumber ??
         (context?.gespeeldeSlagen ? context.gespeeldeSlagen.length + 1 : 1),
       geweigerdeClaimUitspel: context?.geweigerdeClaimUitspel,
+      ...(context?.slaDdsTraceVerrijkingOver ?? this.opties?.slaDdsTraceVerrijkingOver
+        ? { slaDdsTraceVerrijkingOver: true }
+        : {}),
     });
 
     this.laatsteSpeelTrace = trace;

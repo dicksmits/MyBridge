@@ -254,11 +254,40 @@ async function fetchGeminiWithRetry(url, payload, contextLabel) {
   }
 }
 
+function parseRowsToResultMap(rows, items) {
+  const resultMap = new Map();
+  const validRows = rows.filter(
+    (row) =>
+      row &&
+      typeof row.id === "string" &&
+      typeof row.nl === "string" &&
+      typeof row.en === "string"
+  );
+
+  for (const row of validRows) {
+    resultMap.set(row.id, {
+      nl: normalizeSuitSymbols(row.nl.trim()),
+      en: normalizeSuitSymbols(row.en.trim()),
+    });
+  }
+
+  // Fallback bij een batch van exact 1 item als het model een afwijkende id (zoals board_33) teruggeeft
+  if (items.length === 1 && !resultMap.has(items[0].id) && validRows.length === 1) {
+    const onlyRow = validRows[0];
+    resultMap.set(items[0].id, {
+      nl: normalizeSuitSymbols(onlyRow.nl.trim()),
+      en: normalizeSuitSymbols(onlyRow.en.trim()),
+    });
+  }
+
+  return resultMap;
+}
+
 async function callGeminiBatch(apiKey, model, items) {
   const systemInstruction = [
     "Je bent een ervaren bridge-vertaler en -analist.",
     "Vertaal Franse bridge-analyses (comment_FR) naar:",
-    "1) 'nl': idiomatisch Nederlands bridge-jargon (Ko Vijn-stijl: gebruik Heer, Vrouw, Boer, SA, introeven, snit; behoud kleursymbolen ♠, ♥, ♦, ♣).",
+    "1) 'nl': idiomatisch Nederlands bridge-jargon (gebruik Heer, Vrouw, Boer, SA, introeven, snit; behoud kleursymbolen ♠, ♥, ♦, ♣).",
     "2) 'en': natuurlijk Engels bridge-jargon (met kleursymbolen ♠, ♥, ♦, ♣).",
     "Geef UITSLUITEND een geldige JSON-array terug met objecten in de vorm:",
     '[{"id":"...","nl":"...","en":"..."}]',
@@ -285,14 +314,25 @@ async function callGeminiBatch(apiKey, model, items) {
       },
     ],
     generationConfig: {
-      temperature: 0.2,
+      temperature: 0.15,
       responseMimeType: "application/json",
+      responseSchema: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            id: { type: "STRING" },
+            nl: { type: "STRING" },
+            en: { type: "STRING" },
+          },
+          required: ["id", "nl", "en"],
+        },
+      },
     },
   };
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const baseEndpoint = "https://generativelanguage.googleapis.com/v1beta/models";
+  const url = `${baseEndpoint}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const data = await fetchGeminiWithRetry(
     url,
@@ -304,21 +344,7 @@ async function callGeminiBatch(apiKey, model, items) {
     data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") ?? "";
 
   const rows = extractJsonArray(textOut);
-  const resultMap = new Map();
-
-  for (const row of rows) {
-    if (
-      row &&
-      typeof row.id === "string" &&
-      typeof row.nl === "string" &&
-      typeof row.en === "string"
-    ) {
-      resultMap.set(row.id, {
-        nl: normalizeSuitSymbols(row.nl.trim()),
-        en: normalizeSuitSymbols(row.en.trim()),
-      });
-    }
-  }
+  const resultMap = parseRowsToResultMap(rows, items);
 
   const missing = items.filter((it) => !resultMap.has(it.id));
   if (missing.length > 0) {
@@ -328,6 +354,25 @@ async function callGeminiBatch(apiKey, model, items) {
   }
 
   return resultMap;
+}
+
+async function callSingleItemWithRetry(apiKey, model, singleItem) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const resMap = await callGeminiBatch(apiKey, model, [singleItem]);
+      const val = resMap.get(singleItem.id);
+      if (val) return val;
+      lastErr = new Error(`Geen vertaling ontvangen voor ${singleItem.id}`);
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 2) {
+        const delayMs = computeBackoffMs(attempt);
+        await sleep(delayMs);
+      }
+    }
+  }
+  throw lastErr || new Error(`Individuele vertaling mislukt voor ${singleItem.id}`);
 }
 
 async function translateItemsWithFallback(apiKey, model, items, batchSize) {
@@ -346,11 +391,7 @@ async function translateItemsWithFallback(apiKey, model, items, batchSize) {
         `Batch van ${batch.length} spellen mislukt (${err.message}). Fallback per spel wordt gebruikt...`
       );
       for (const singleItem of batch) {
-        const singleResult = await callGeminiBatch(apiKey, model, [singleItem]);
-        const val = singleResult.get(singleItem.id);
-        if (!val) {
-          throw new Error(`Ook individuele vertaling mislukt voor ${singleItem.id}`);
-        }
+        const val = await callSingleItemWithRetry(apiKey, model, singleItem);
         translations.set(singleItem.id, val);
       }
     }

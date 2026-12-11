@@ -1960,6 +1960,72 @@ function pastRegelBijActueleBiedfase(
   );
 }
 
+interface VoorbereideSysteemBundel {
+  basisRegels: BiedRegel[];
+  basisFamilies: BiedFamilie[];
+  actieveRegels: BiedRegel[];
+  customIds: Set<string>;
+  systeemKenmerken: ReturnType<typeof bepaalSysteemKenmerken>;
+}
+
+const INGEBOUWD_BIEDBUNDEL_CACHE = new WeakMap<BiedSysteem, VoorbereideSysteemBundel>();
+
+function krijgVoorbereideSysteemBundel(
+  systeem: BiedSysteem,
+  basisRegels: BiedRegel[],
+  basisFamilies: BiedFamilie[]
+): {
+  actieveRegels: BiedRegel[];
+  customIds: Set<string>;
+  systeemKenmerken: ReturnType<typeof bepaalSysteemKenmerken>;
+} {
+  const isCachebaar = systeem.ingebouwd === true && systeem.isReadOnly === true;
+  if (isCachebaar) {
+    const gecacht = INGEBOUWD_BIEDBUNDEL_CACHE.get(systeem);
+    if (
+      gecacht &&
+      gecacht.basisRegels === basisRegels &&
+      gecacht.basisFamilies === basisFamilies
+    ) {
+      return gecacht;
+    }
+  }
+
+  const { alleRegels, customIds } = voegSysteemRegelsSamen(systeem, basisRegels);
+  const systeemKenmerken = bepaalSysteemKenmerken(systeem, basisFamilies, alleRegels);
+  const disabledRuleIdsSet = new Set(systeem.disabledRuleIds ?? []);
+  const familieActiefCache = new Map<string, boolean>();
+  const smolenUit = systeem.actieveFamilies?.['svh-smolen'] === false;
+
+  const actieveRegels: BiedRegel[] = [];
+  for (const regel of alleRegels) {
+    if (disabledRuleIdsSet.has(regel.id)) continue;
+    if (!regel.standaardActief && !customIds.has(regel.id)) continue;
+
+    let familieActief = familieActiefCache.get(regel.familieId);
+    if (familieActief === undefined) {
+      familieActief = isFamilieActiefVoorSysteem(systeem, regel.familieId, basisFamilies);
+      familieActiefCache.set(regel.familieId, familieActief);
+    }
+    if (!familieActief) continue;
+    if (smolenUit && regel.id.includes('smolen')) continue;
+
+    actieveRegels.push(regel);
+  }
+
+  if (isCachebaar) {
+    INGEBOUWD_BIEDBUNDEL_CACHE.set(systeem, {
+      basisRegels,
+      basisFamilies,
+      actieveRegels,
+      customIds,
+      systeemKenmerken,
+    });
+  }
+
+  return { actieveRegels, customIds, systeemKenmerken };
+}
+
 /**
  * Bepaalt de biedbeslissing op basis van het JSON-systeem, actieve families, disabled rules, ruleOverrides en custom regels.
  */
@@ -1973,28 +2039,18 @@ export function bepaalBiedingMetJSON(
 ): BiedBeslissingResultaat {
   const beoordeling = evaluerenHand(hand);
 
-  const { alleRegels, customIds } = voegSysteemRegelsSamen(systeem, basisRegels);
-  const systeemKenmerken = bepaalSysteemKenmerken(systeem, _basisFamilies, alleRegels);
-  const disabledRuleIdsSet = new Set(systeem.disabledRuleIds ?? []);
+  const { actieveRegels, customIds, systeemKenmerken } = krijgVoorbereideSysteemBundel(
+    systeem,
+    basisRegels,
+    _basisFamilies
+  );
   const collectRules = Boolean(traceOpties?.collectEvaluatedRules);
   const actueleFase = context.ronde ?? context.fase ?? leidFaseAfUitVerloop(context.biedverloop);
 
   const kandidaatRegels: Array<{ regel: BiedRegel; score: number }> = [];
   const gecontroleerdeRegels: GecontroleerdeJsonRegel[] = [];
 
-  for (const regel of alleRegels) {
-    if (disabledRuleIdsSet.has(regel.id)) continue;
-
-    if (!regel.standaardActief && !customIds.has(regel.id)) {
-      continue;
-    }
-
-    const familieActief = isFamilieActiefVoorSysteem(systeem, regel.familieId, _basisFamilies);
-    if (!familieActief) continue;
-    if (regel.id.includes('smolen') && systeem.actieveFamilies?.['svh-smolen'] === false) {
-      continue;
-    }
-
+  for (const regel of actieveRegels) {
     if (!controleerPerspectiefRollen(regel, context)) continue;
 
     const evalRes = evalueerConditieMetReden(regel.condities, context, hand, beoordeling, {

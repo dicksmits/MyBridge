@@ -198,6 +198,11 @@ export interface OpgelosteSysteemRegels {
   validatie: ValidatieResultaat;
 }
 
+const INGEBOUWD_OPGELOSTE_REGELS_CACHE = new WeakMap<
+  BiedSysteemProfiel,
+  OpgelosteSysteemRegels
+>();
+
 /**
  * Voegt basisregels, `disabledRuleIds`, `ruleOverrides` en `customRules` samen tot
  * de effectieve regelset voor `jsonBiddingEngine` en valideert deze via `valideerBiedSysteemData`.
@@ -207,6 +212,18 @@ export function resolveBiedSysteemRegels(
   basisRegels: BiedRegel[] = ALLE_BASIS_REGELS,
   basisFamilies: BiedFamilie[] = ALLE_BASIS_FAMILIES
 ): OpgelosteSysteemRegels {
+  const isCachebaarIngebouwd =
+    profiel.ingebouwd === true &&
+    profiel.isReadOnly === true &&
+    basisRegels === ALLE_BASIS_REGELS &&
+    basisFamilies === ALLE_BASIS_FAMILIES;
+  if (isCachebaarIngebouwd) {
+    const gecacht = INGEBOUWD_OPGELOSTE_REGELS_CACHE.get(profiel);
+    if (gecacht) {
+      return gecacht;
+    }
+  }
+
   const { samengevoegdeBasis, alleRegels, customIds } = voegSysteemRegelsSamen(
     profiel,
     basisRegels
@@ -225,8 +242,12 @@ export function resolveBiedSysteemRegels(
     return isFamilieActiefVoorSysteem(profiel, regel.familieId, basisFamilies);
   });
 
-  return {
+  const resultaat: OpgelosteSysteemRegels = {
     regels: effectieveRegels,
     validatie,
   };
+  if (isCachebaarIngebouwd) {
+    INGEBOUWD_OPGELOSTE_REGELS_CACHE.set(profiel, resultaat);
+  }
+  return resultaat;
 }
