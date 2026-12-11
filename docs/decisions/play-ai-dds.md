@@ -781,6 +781,24 @@ Status: actief
 Bron: sessie 348
 Besluit: In `DEC_SA_PLAN` worden kleuren met `hogereBijTegenpartij >= maxEigenLengte` als kansloze werkkleur afgewezen —
 Reden: voorkomt spelen van `♥7-4` wanneer alle topslagen aan de overkant klaarliggen (`db2 #28` Slag 8).
+
+### PLAY-S349-1
+Status: actief
+Bron: sessie 349
+Besluit: Alle 7 verdedigingsaanpassingen zijn O(1)-heuristieken zonder extra PIMC/DDS-aanroepen —
+Reden: behoudt doorlooptijd (~17–19s/25 spellen) en verlaagt tegenspelfouten over alle 5 PBN-sets van `67 (+90)` naar `48 (+61)` (`-32%` slagverlies) bij gelijk afspelverlies (`-112`).
+
+### PLAY-S349-2
+Status: actief
+Bron: sessie 349
+Besluit: `DEF_FOLLOW_PARTNER_SIGNAL` vereist een niet-Aas honneur + lagere kaart met direct onderliggende rang zichtbaar bij dummy voor een bewezen doubleton-aftroever —
+Reden: voorkomt verwarring met een honneurserie.
+
+### PLAY-S349-3
+Status: actief
+Bron: sessie 349
+Besluit: `claimEngine` ondersteunt troef-oversteek naar zijkleur-meester bij 0 vijandelijke troeven, PIMC-cache is taalonafhankelijk, `historical-tournament-interactive` gebruikt statische imports en `sessie341` Bord #31 kreeg 30s timeout —
+Reden: voorkomt parallelle CPU-load-timeouts in `npm test` zonder tests te verzwakken (B6).
 <!-- END GENERATED DECISIONS -->
 
 ---

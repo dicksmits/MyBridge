@@ -1178,7 +1178,6 @@ function bouwPimcCacheSleutel(
   info: ReturnType<typeof extraheerPubliekeSpeelInformatie>,
   troefDenom: Denominatie,
   scoreVorm: 'imp' | 'mp',
-  taal: OndersteundeTaal,
   contractDoel: number,
   aantalWerelden: number,
   seed: number | undefined
@@ -1214,7 +1213,6 @@ function bouwPimcCacheSleutel(
     info.aanZet,
     troefDenom,
     scoreVorm,
-    taal,
     contractDoel,
     context.contract ?? '',
     context.leiderPositie ?? '',
@@ -1269,7 +1267,6 @@ export function evalueerMetPimc(
     info,
     troefDenom,
     scoreVorm,
-    taal,
     contractDoel,
     gewenstAantalWerelden,
     opties?.seed
@@ -1280,7 +1277,9 @@ export function evalueerMetPimc(
     // LRU-verversing: plaats sleutel achteraan
     pimcEvaluatieCache.delete(cacheSleutel);
     pimcEvaluatieCache.set(cacheSleutel, gecacht);
-    return kloonPimcResultaat(gecacht);
+    const gekloond = kloonPimcResultaat(gecacht);
+    gekloond.uitlegTekst = gekloond.uitleg[taal];
+    return gekloond;
   }
   pimcCacheMisses += 1;
 

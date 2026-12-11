@@ -366,5 +366,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 346 | "Sessie 346 (na Alpha 0.345) — Aanscherping Visuele Flitsen (Flits 1–3 & 5) & doorlooptijdherstel" | play-ai-dds | 10 | – |
 | 347 | "Sessie 347 (na Alpha 0.346) — Gericht onderzoek & verbetering af- en tegenspel" | play-ai-dds | 14 | – |
 | 348 | "Sessie 348 (na Alpha 0.347) — Slem-, hoog-contract- & uitschieter-analyse in kaartspel" | play-ai-dds | 12 | – |
+| 349 | "Sessie 349 (na Alpha 0.348) — Gericht onderzoek & verbetering tegenspel" | play-ai-dds | 12 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -96,8 +96,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Uitkomsten',
     status: 'implemented',
     description:
-      'Kom troef uit wanneer het biedverloop of de handstructuur vraagt om het beperken van introevers van de leider.',
-    source: 'NBB Afspel & Uitkomstregels',
+      'Kom troef uit wanneer het biedverloop of de handstructuur vraagt om het beperken van introevers van de leider, en incasseer op vervolgslagen direct een meestertroef die het contract down legt.',
+    source: 'NBB Afspel & Uitkomstregels / Sessie 349',
     implementedSession: 111,
   },
   {
@@ -210,8 +210,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Speel in 3e hand de laagste van aaneengesloten gelijke honneurs (bijv. Vrouw uit H-V of Boer uit V-B) zodat partner het bezit van de hogere honneur kan afleiden.',
-    source: 'NBB Tegenspel',
+      'Speel in 3e hand de laagste van aaneengesloten gelijke honneurs (bijv. Vrouw uit H-V of Boer uit V-B, inclusief overbrugde gelijkwaardige kaarten via reeds gespeelde en zichtbare dummy-kaarten) zodat partner het bezit van de hogere honneur kan afleiden.',
+    source: 'NBB Tegenspel / Sessie 349',
     implementedSession: 111,
   },
   {
@@ -221,8 +221,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Verspil geen hoge honneurs wanneer partner al zeker wint (bijv. Aas, Heer terwijl 3e hand Aas bezit, of alle hogere kaarten zichtbaar/gevallen zijn), snijd niet bij bekende 2e-hand-renonce en neem partners laatste troef niet als nevenkleur over.',
-    source: 'Sessie 64 & 347 Afspel-AI',
+      'Verspil geen hoge honneurs wanneer partner al zeker wint (ook tegenover een zichtbare 4e-hand-dummy zonder hogere kaart of troef), win zo goedkoop mogelijk boven dummy in 4e hand, snijd niet bij bekende 2e-hand-renonce en neem partners laatste troef niet over.',
+    source: 'Sessie 64, 347 & 349 Afspel-AI',
     implementedSession: 64,
   },
   {
@@ -232,8 +232,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Win de slag in 4e hand met de laagste kaart die de huidige slagwinnaar nog net verslaat, of leg in 2e hand tegen SA de Vrouw om duiken van de leider richting een entree-loze dummy te ontmoedigen (NBB Rood 04).',
-    source: 'Sessie 40 Afspel-AI & NBB Rood 04 / Sessie 343',
+      'Win de slag in 4e hand met de laagste kaart die de huidige slagwinnaar nog net verslaat, leg in 2e hand tegen SA de Vrouw (NBB Rood 04) of pak in 2e hand in een troefcontract direct met de meesterkaart wanneer dat de downslag binnensleept of dummy uitgespeeld is.',
+    source: 'Sessie 40, 343 & 349 Afspel-AI',
     implementedSession: 40,
   },
   {
@@ -265,8 +265,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Gebruik bij renonce de laagste troef die een ongewonnen slag winnend overneemt of overtroeft, of een veilige kaart uit een onverslaanbare topserie bij verhoogd overtroefgevaar.',
-    source: 'Sessie 67 & 347 Afspel-AI',
+      'Gebruik bij renonce de laagste troef die een ongewonnen slag winnend overneemt of overtroeft, een veilige kaart uit een onverslaanbare topserie bij overtroefgevaar, of troef in 2e hand hoog genoeg vóór een zichtbaar renonce dummy om een hoge dummy-troef te forceren.',
+    source: 'Sessie 67, 347 & 349 Afspel-AI',
     implementedSession: 67,
   },
   {
@@ -430,8 +430,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Lees partners aan-, af- of kleurpreferentiesignaal uit een eerdere slag uit volgens de actieve systeemkaart en speel de gewenste kleur door, mits dummy niet zichtbaar renonce is met troeven terwijl een veilige uitweg bestaat.',
-    source: 'Modulaire Tegenspel-AI (Sessie 163 & 347)',
+      'Lees partners aan-, af-, kleurpreferentie- of bewezen hoog-laag doubletonsignaal uit eerdere slagen uit om partners kleur of aftroever aan te spelen (met deblokkade van een tophonneur waar nodig), mits dummy niet zichtbaar renonce is met troeven terwijl een veilige uitweg bestaat.',
+    source: 'Modulaire Tegenspel-AI (Sessie 163, 347 & 349)',
     implementedSession: 163,
   },
   {
@@ -441,8 +441,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Speel als tegenspeler links van dummy door een kwetsbare honneur of vork (A-V, H-x, V-x-x) in dummy heen zodat partner erachter kan snijden of incasseren.',
-    source: 'NBB Tegenspel / Sessie 168',
+      'Speel als tegenspeler links van dummy door een kwetsbare honneur of vork (A-V, H-x, V-x-x) in dummy heen zodat partner erachter kan snijden of incasseren, maar vermijd kleuren met bekend introefgevaar of een zichtbare dummy-meesterkleur.',
+    source: 'NBB Tegenspel / Sessie 168 & 349',
     implementedSession: 168,
   },
   {
@@ -452,8 +452,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Kies als tegenspeler rechts van dummy een kleur waarin dummy zwak is (geen honneurs) en vermijd het voorspelen in dummy’s vorken (A-V, H-B).',
-    source: 'NBB Tegenspel / Sessie 168',
+      'Kies als tegenspeler rechts van dummy een kleur waarin dummy zwak is (geen honneurs) en vermijd het voorspelen in dummy’s vorken (A-V, H-B), introefrisico’s of een zichtbare dummy-meesterkleur.',
+    source: 'NBB Tegenspel / Sessie 168 & 349',
     implementedSession: 168,
   },
   {
@@ -705,8 +705,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Opening Lead: Trump Lead',
       categoryLabel: 'Opening Leads',
       description:
-        'Lead a trump when the auction or hand shape calls for cutting down declarer’s ruffs.',
-      source: 'NBB Card Play & Lead Rules',
+        'Lead a trump when the auction or hand shape calls for cutting down declarer’s ruffs, and cash a master trump immediately on follow-up tricks when it sets the contract.',
+      source: 'NBB Card Play & Lead Rules / Session 349',
     },
     LEAD_KING_FROM_AK: {
       name: 'Opening Lead: King from Ace-King',
@@ -775,22 +775,22 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Defense: Third Hand Lowest of Equals',
       categoryLabel: 'Defense & Signals',
       description:
-        'Play the lowest of touching equal honors in third seat (e.g., Queen from K-Q or Jack from Q-J) so partner can read the higher card.',
-      source: 'NBB Defense',
+        'Play the lowest of touching equal honors in third seat (e.g., Queen from K-Q or Jack from Q-J, including equals bridged by played or visible dummy cards) so partner can read the higher card.',
+      source: 'NBB Defense / Session 349',
     },
     DEF_THIRD_HAND_ECONOMICAL: {
       name: 'Defense: Third Hand Economical under Safe Winner or Ace',
       categoryLabel: 'Defense & Signals',
       description:
-        'Do not waste high honors when partner already wins safely (including when all higher ranks are known or played), do not finesse against a known second-seat void, and do not overtake partner’s last trump as a side suit.',
-      source: 'Session 64 & 347 Card Play AI',
+        'Do not waste high honors when partner already wins safely (including opposite a visible fourth-seat dummy unable to beat or ruff), win as cheaply as possible above dummy in fourth seat, do not finesse against a known second-seat void, and do not overtake partner’s last trump.',
+      source: 'Session 64, 347 & 349 Card Play AI',
     },
     DEF_FOURTH_HAND_CHEAPEST_WIN: {
       name: 'Defense: Fourth Hand Wins as Cheaply as Possible',
       categoryLabel: 'Defense & Signals',
       description:
-        'Win the trick in fourth seat with the lowest card that barely beats the current winning card, or insert the Queen in second seat against NT to discourage declarer from ducking toward an entryless dummy (NBB Red 04).',
-      source: 'Session 40 Card Play AI & NBB Red 04 / Session 343',
+        'Win the trick in fourth seat with the lowest card that barely beats the current winning card, insert the Queen in second seat against NT (NBB Red 04), or rise with a master card in second seat against a trump contract when it sets the contract or dummy is out of the suit.',
+      source: 'Session 40, 343 & 349 Card Play AI',
     },
     DEF_FOURTH_HAND_DUCK: {
       name: 'Defense: Fourth Hand Ducks with Lowest Card',
@@ -810,8 +810,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Defense: Ruff or Overruff When Void',
       categoryLabel: 'Defense & Signals',
       description:
-        'When void in the led suit, use the lowest trump that wins or overruffs an uncollected trick, or the bottom of an unbeatable top sequence when overruff danger is high.',
-      source: 'Session 67 & 347 Card Play AI',
+        'When void in the led suit, use the lowest trump that wins or overruffs an uncollected trick, the bottom of an unbeatable top sequence under overruff danger, or ruff high enough in second seat ahead of a void dummy to force out a high dummy trump.',
+      source: 'Session 67, 347 & 349 Card Play AI',
     },
     DEF_AVOID_UNDERRUFF_DISCARD: {
       name: 'Defense: Discard a Loser (Never Underruff)',
@@ -915,22 +915,22 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: "Defense: Follow Partner's Signal from Previous Trick",
       categoryLabel: 'Defense & Signals',
       description:
-        'Read partner’s attitude or suit-preference signal from an earlier trick according to the active convention card and continue the requested suit, unless dummy is visibly void with trumps and a safe alternative exists.',
-      source: 'Modular Defense AI (Session 163 & 347)',
+        'Read partner’s attitude, suit-preference, or proven high-low doubleton signal from earlier tricks to return partner’s suit or give a ruff (unblocking a top honor when appropriate), unless dummy is visibly void with trumps and a safe alternative exists.',
+      source: 'Modular Defense AI (Session 163, 347 & 349)',
     },
     DEF_LEAD_THROUGH_STRENGTH: {
       name: "Defense: Lead Through Dummy's Strength",
       categoryLabel: 'Defense & Signals',
       description:
-        'As the defender on dummy’s left, lead through a vulnerable honor or tenace (A-Q, K-x, Q-x-x) in dummy so partner can finesse or cash.',
-      source: 'NBB Defense / Session 168',
+        'As the defender on dummy’s left, lead through a vulnerable honor or tenace (A-Q, K-x, Q-x-x) in dummy so partner can finesse or cash, while avoiding suits with known ruff danger or a visible dummy master suit.',
+      source: 'NBB Defense / Session 168 & 349',
     },
     DEF_LEAD_TO_WEAKNESS: {
       name: "Defense: Lead Up to Dummy's Weakness",
       categoryLabel: 'Defense & Signals',
       description:
-        'As the defender on dummy’s right, choose a suit where dummy is weak (no honors) and avoid leading into dummy’s tenaces (A-Q, K-J).',
-      source: 'NBB Defense / Session 168',
+        'As the defender on dummy’s right, choose a suit where dummy is weak (no honors) and avoid leading into dummy’s tenaces (A-Q, K-J), known ruff danger, or a visible dummy master suit.',
+      source: 'NBB Defense / Session 168 & 349',
     },
     DEF_DEFENSIVE_HOLD_UP: {
       name: 'Defense: Defensive Hold-Up (Hold Up Ace)',
@@ -1085,8 +1085,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Entame : Entame à l’atout',
       categoryLabel: 'Entames',
       description:
-        'Entamez à l’atout lorsque la séquence d’enchères ou la structure des mains demande de limiter les coupes du déclarant.',
-      source: 'Règles de jeu de la carte NBB',
+        'Entamez à l’atout lorsque la séquence d’enchères ou la structure des mains demande de limiter les coupes du déclarant, et encaissez aussitôt un atout maître en cours de coup lorsqu’il fait chuter le contrat.',
+      source: 'Règles de jeu de la carte NBB / Session 349',
     },
     LEAD_KING_FROM_AK: {
       name: 'Entame : Roi de As-Roi',
@@ -1155,22 +1155,22 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Troisième en main, la plus basse des égales',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Jouez en troisième position la plus petite d’honneurs contigus équivalents (ex. Dame de R-D ou Valet de D-V) afin que le partenaire déduise l’honneur supérieur.',
-      source: 'Défense NBB',
+        'Jouez en troisième position la plus petite d’honneurs contigus équivalents (ex. Dame de R-D ou Valet de D-V, y compris les équivalences reliées par des cartes déjà jouées ou visibles au mort) afin que le partenaire déduise l’honneur supérieur.',
+      source: 'Défense NBB / Session 349',
     },
     DEF_THIRD_HAND_ECONOMICAL: {
       name: 'Défense : Troisième économe sous une carte maîtresse ou l’As',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Ne gaspillez pas d’honneurs élevés lorsque le partenaire gagne déjà sûrement (y compris lorsque toutes les cartes supérieures sont connues ou tombées), ne faites pas d’impasse contre une chicane connue en 2e et ne dépassez pas le dernier atout du partenaire.',
-      source: 'IA de jeu Sessions 64 & 347',
+        'Ne gaspillez pas d’honneurs élevés lorsque le partenaire gagne déjà sûrement (y compris face à un mort visible en 4e incapable de battre ou couper), gagnez au plus juste au-dessus du mort en 4e, ne faites pas d’impasse contre une chicane connue en 2e et ne dépassez pas le dernier atout du partenaire.',
+      source: 'IA de jeu Sessions 64, 347 & 349',
     },
     DEF_FOURTH_HAND_CHEAPEST_WIN: {
       name: 'Défense : Quatrième en main gagne au plus juste',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Remportez la levée en quatrième position avec la plus petite carte battant la carte maîtresse actuelle, ou intercalez la Dame en second contre SA pour dissuader le déclarant de laisser passer vers un mort sans reprise (NBB Rouge 04).',
-      source: 'IA de jeu Session 40 & NBB Rouge 04 / Session 343',
+        'Remportez la levée en quatrième position avec la plus petite carte battant la carte maîtresse actuelle, intercalez la Dame en second contre SA (NBB Rouge 04) ou prenez de la carte maîtresse en second à l’atout lorsqu’elle fait chuter le contrat ou que le mort est épuisé dans la couleur.',
+      source: 'IA de jeu Sessions 40, 343 & 349',
     },
     DEF_FOURTH_HAND_DUCK: {
       name: 'Défense : Quatrième en main fournit sa plus petite carte',
@@ -1190,8 +1190,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Couper ou surcouper en cas de chicane',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'En cas de chicane dans la couleur jouée, utilisez le plus petit atout permettant de gagner ou surcouper la levée, ou la plus basse d’une séquence maîtresse imprenable face à un risque élevé de surcoupe.',
-      source: 'IA de jeu Sessions 67 & 347',
+        'En cas de chicane dans la couleur jouée, utilisez le plus petit atout permettant de gagner ou surcouper la levée, la plus basse d’une séquence maîtresse imprenable face au risque de surcoupe, ou coupez assez haut en second devant un mort chicane pour forcer un gros atout du mort.',
+      source: 'IA de jeu Sessions 67, 347 & 349',
     },
     DEF_AVOID_UNDERRUFF_DISCARD: {
       name: 'Défense : Défausser une perdante (ne jamais sous-couper)',
@@ -1295,22 +1295,22 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Suivre le signal du partenaire de la levée précédente',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Lisez le signal d’appel, de refus ou de préférence du partenaire selon la feuille de conventions active et jouez la couleur demandée, sauf si le mort est visiblement chicane avec atout et qu’une alternative sûre existe.',
-      source: 'IA de défense modulaire (Sessions 163 & 347)',
+        'Lisez le signal d’appel, de refus, de préférence ou de doubleton gros-petit avéré du partenaire pour rejouer sa couleur ou donner une coupe (en débloquant un honneur supérieur au besoin), sauf si le mort est visiblement chicane avec atout et qu’une alternative sûre existe.',
+      source: 'IA de défense modulaire (Sessions 163, 347 & 349)',
     },
     DEF_LEAD_THROUGH_STRENGTH: {
       name: 'Défense : Traverser la force du mort',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'En tant que défenseur à gauche du mort, rejouez à travers un honneur vulnérable ou une fourchette (A-D, R-x, D-x-x) du mort pour que le partenaire puisse faire l’impasse ou encaisser.',
-      source: 'Défense NBB / Session 168',
+        'En tant que défenseur à gauche du mort, rejouez à travers un honneur vulnérable ou une fourchette (A-D, R-x, D-x-x) du mort pour que le partenaire puisse faire l’impasse ou encaisser, tout en évitant les risques de coupe connus ou une couleur maîtresse visible au mort.',
+      source: 'Défense NBB / Session 168 & 349',
     },
     DEF_LEAD_TO_WEAKNESS: {
       name: 'Défense : Jouer vers la faiblesse du mort',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'En tant que défenseur à droite du mort, choisissez une couleur faible au mort (sans honneur) et évitez de jouer dans les fourchettes du mort (A-D, R-V).',
-      source: 'Défense NBB / Session 168',
+        'En tant que défenseur à droite du mort, choisissez une couleur faible au mort (sans honneur) et évitez de jouer dans les fourchettes du mort (A-D, R-V), dans un risque de coupe connu ou dans une couleur maîtresse visible au mort.',
+      source: 'Défense NBB / Session 168 & 349',
     },
     DEF_DEFENSIVE_HOLD_UP: {
       name: 'Défense : Retenir l’As (Laisser passer défensif)',

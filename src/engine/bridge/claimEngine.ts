@@ -425,27 +425,8 @@ function berekenVrijeTroefCrossRuffQuickTricks(
 
     if (tricks >= R) break;
 
-    // 2. Kruistroef: speel een zijkleur waarin partner renonce is en nog troef bezit (0 vijandelijke troeven!).
-    if (other[troef].length > 0) {
-      let ruffKleur: Kleur | null = null;
-      for (const kl of ALLE_KLEUREN) {
-        if (kl === troef) continue;
-        if (cur[kl].length > 0 && other[kl].length === 0) {
-          ruffKleur = kl;
-          break;
-        }
-      }
-      if (ruffKleur !== null) {
-        cur[ruffKleur].pop();
-        other[troef].pop();
-        gespeeldeRonden[ruffKleur] += 1;
-        tricks += 1;
-        curIsA = !curIsA;
-        continue;
-      }
-    }
-
-    // 3. Incasseer overige zijkleur-toppers waarbij partner renonce is en veilig een zijkleur kan afgooien.
+    // 2. Incasseer onbetwistbare zijkleur-toppers waarbij partner renonce is en veilig een zijkleur kan afgooien
+    //    (voorkomt dat een vrije zijwinnaar eerst wordt ingetroefd voordat een verliezer erop weg kan).
     let topMetAfgooi = false;
     for (const kl of ALLE_KLEUREN) {
       if (kl === troef) continue;
@@ -468,9 +449,58 @@ function berekenVrijeTroefCrossRuffQuickTricks(
     }
     if (topMetAfgooi) continue;
 
-    // 4. Incasseer resterende vrije troeven van de hand aan slag.
+    // 3. Kruistroef: speel een zijkleur waarin partner renonce is en nog troef bezit (0 vijandelijke troeven!).
+    if (other[troef].length > 0) {
+      let ruffKleur: Kleur | null = null;
+      for (const kl of ALLE_KLEUREN) {
+        if (kl === troef) continue;
+        if (cur[kl].length > 0 && other[kl].length === 0) {
+          ruffKleur = kl;
+          break;
+        }
+      }
+      if (ruffKleur !== null) {
+        cur[ruffKleur].pop();
+        other[troef].pop();
+        gespeeldeRonden[ruffKleur] += 1;
+        tricks += 1;
+        curIsA = !curIsA;
+        continue;
+      }
+    }
+
+    // 3b. Troef-oversteek naar partner wanneer partner een onbetwistbare zijkleur-topper bezit
+    //     waarop cur een verliezer kan afgooien of lager kan bekennen (0 vijandelijke troeven!).
     const cTrumps = cur[troef];
     const oTrumps = other[troef];
+    if (
+      cTrumps.length > 0 &&
+      oTrumps.length > 0 &&
+      cTrumps[cTrumps.length - 1] < oTrumps[0]
+    ) {
+      const partnerHeeftZijMeester = ALLE_KLEUREN.some((kl) => {
+        if (kl === troef) return false;
+        const oArr = other[kl];
+        if (oArr.length === 0) return false;
+        const topOther = oArr[0];
+        const verslaatTegenstanders =
+          topOther > oppMax[kl] || gespeeldeRonden[kl] >= oppTotalLen[kl];
+        if (!verslaatTegenstanders) return false;
+        if (cur[kl].length > 0) {
+          return topOther > cur[kl][cur[kl].length - 1];
+        }
+        return kiesNietTroefAfgift(cur, other) !== null;
+      });
+      if (partnerHeeftZijMeester) {
+        cTrumps.pop();
+        oTrumps.shift();
+        tricks += 1;
+        curIsA = !curIsA;
+        continue;
+      }
+    }
+
+    // 4. Incasseer resterende vrije troeven van de hand aan slag.
     if (cTrumps.length > 0) {
       if (oTrumps.length === 0) {
         // Partner heeft geen troeven meer: elke resterende troef van cur is 100% zeker (0 vijandelijke troeven)

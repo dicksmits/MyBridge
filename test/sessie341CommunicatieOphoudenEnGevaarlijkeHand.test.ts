@@ -908,6 +908,6 @@ describe('Sessie 341 — Communicatie Deelblok A: Ophouden ("duiken"), gevaarlij
       expect(resultaat.contractTekst).toBe('3SA');
       expect(resultaat.leider).toBe('east');
       expect(resultaat.behaaldeSlagen).toBeGreaterThanOrEqual(9);
-    });
+    }, 30_000);
   });
 });

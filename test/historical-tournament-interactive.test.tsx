@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
 import * as path from 'path';
 import * as fs from 'fs';
+import { TournamentTraining } from '../src/ui/components/TournamentTraining';
 import {
   createHistoricalTournamentFromRrs,
 } from '../src/engine/tournament/historicalTournament';
@@ -150,10 +152,7 @@ describe('Sessie 84 — Interactief Meespelen, Rolling Percentage & Downloadbare
   });
 
   describe('3) UI Integratie (TournamentTraining Component)', () => {
-    it('a) toont het live rolling percentage banner, bordstatussen en download knop', async () => {
-      const { renderToStaticMarkup } = await import('react-dom/server');
-      const { TournamentTraining } = await import('../src/ui/components/TournamentTraining');
-
+    it('a) toont het live rolling percentage banner, bordstatussen en download knop', () => {
       const html = renderToStaticMarkup(<TournamentTraining tournament={tournament} />);
 
       expect(html).toContain('data-testid="rolling-percentage-banner"');
