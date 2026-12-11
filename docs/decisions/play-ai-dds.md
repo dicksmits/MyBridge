@@ -763,6 +763,24 @@ Status: actief
 Bron: sessie 347
 Besluit: Tegenspelsignalen worden begrensd zodra dummy zichtbaar renonce met troef is en een veilige kleur bestaat —
 Reden: voorkomt gratis ruff-and-sluff (`s325 #15`, `s321 #29`).
+
+### PLAY-S348-1
+Status: actief
+Bron: sessie 348
+Besluit: `evalueerSAHoldUp` breekt af zodra `verlorenSlagen >= 7 - contractNiveau` —
+Reden: zonder verliesmarge geeft ophouden de downslag direct weg (`db1 #25` Slag 8).
+
+### PLAY-S348-2
+Status: actief
+Bron: sessie 348
+Besluit: In `DEC_DRAW_TRUMPS` wordt vóór een eenrichtings-oversteek met de laatste troef eerst een geïsoleerde meester-zijwinnaar geïncasseerd —
+Reden: voorkomt dat `♣V` gestrand achterblijft (`db3 #1` Slag 10).
+
+### PLAY-S348-3
+Status: actief
+Bron: sessie 348
+Besluit: In `DEC_SA_PLAN` worden kleuren met `hogereBijTegenpartij >= maxEigenLengte` als kansloze werkkleur afgewezen —
+Reden: voorkomt spelen van `♥7-4` wanneer alle topslagen aan de overkant klaarliggen (`db2 #28` Slag 8).
 <!-- END GENERATED DECISIONS -->
 
 ---

@@ -2152,6 +2152,20 @@ function evalueerSAHoldUp(
   const beginGecombineerdeLengte = huidigGecombineerd.length + extraGespeeldeNsKaarten;
   const doelOphoudRonden = Math.max(0, 7 - beginGecombineerdeLengte);
 
+  const verlorenSlagenHoldUp = (context.gespeeldeSlagen ?? []).filter(
+    (s) =>
+      s.winnaar !== undefined &&
+      s.winnaar !== eigenPositie &&
+      s.winnaar !== overkantPositie
+  ).length;
+  const maxToegestaneVerliezersHoldUp = Math.max(
+    0,
+    7 - extraheerContractNiveau(context)
+  );
+  if (verlorenSlagenHoldUp >= maxToegestaneVerliezersHoldUp) {
+    return undefined;
+  }
+
   // Kleurcontract: ophouden wanneer vijandelijke troeven getrokken zijn (0 over),
   // bij een gespiegelde 3-3 verdeling in ronde 1 waarin 3e hand wint,
   // óf bij het slotprobleem met kleine troever(s) in dummy (Rood 04 — Deelblok B).
@@ -2212,6 +2226,15 @@ function evalueerSAHoldUp(
       eigenTroevenAantal > overkantTroevenAantal &&
       isVeiligeHonneurAanval &&
       !heeftDirecteIntroefInAndereKleur;
+
+    if (
+      positieInSlag === 1 &&
+      !isSlotprobleemDummyTroeverHoldUp &&
+      overkantResterendInKleur <= 1 &&
+      overkantTroevenAantal > 0
+    ) {
+      return undefined;
+    }
 
     if (
       resterendeVijandelijkeTroeven !== 0 &&
@@ -2950,6 +2973,18 @@ function evalueerUitkomstOfVoorspelen(
             if ((eKl.length >= 5 && eHon >= 2) || (oKl.length >= 5 && oHon >= 2)) {
               return true;
             }
+            const reedsRondeGespeeldCR = gespeeldeKaartenLeider.some((c) => c.kleur === kl);
+            if (
+              reedsRondeGespeeldCR &&
+              ((eKl.length >= 4 &&
+                eKl.filter((c) => rangWaarde(c.rang) >= rangWaarde(Rang.Tien)).length >= 2 &&
+                isHoogsteResterendeKaartInKleur(eKl[0], context)) ||
+                (oKl.length >= 4 &&
+                  oKl.filter((c) => rangWaarde(c.rang) >= rangWaarde(Rang.Tien)).length >= 2 &&
+                  isHoogsteResterendeKaartInKleur(oKl[0], context)))
+            ) {
+              return true;
+            }
             if (Math.max(eKl.length, oKl.length) >= 5) {
               const comb = [...eKl, ...oKl];
               if (
@@ -3003,7 +3038,7 @@ function evalueerUitkomstOfVoorspelen(
                 0,
                 13 - eKl.length - oKl.length - gespInKl
               );
-              if (tegenpartijInKl < 2) return false;
+              if (tegenpartijInKl < 3 || gespInKl >= 8) return false;
               const mogelijkeTroefVerdedigers = verdedigersCR.filter(
                 (v) => !heeftSpelerRenonceGetoondInKleur(context, v, troef)
               );
@@ -3334,13 +3369,56 @@ function evalueerUitkomstOfVoorspelen(
         const overkantHeeftTroefControle = overkantTroevenAflopend.some(
           (c) =>
             c.rang === Rang.Aas ||
-            (overkantTroevenAantal >= 5 && isHoogsteResterendeKaartInKleur(c, context))
+            (overkantTroevenAantal >= 3 && isHoogsteResterendeKaartInKleur(c, context))
         );
         if (overkantHeeftTroefControle) {
           for (const kleur of ALLE_KLEUREN) {
             if (kleur === troef) continue;
             const eigenInKleur = perKleur[kleur];
             const overkantInKleur = overkantPerKleur[kleur];
+            if (
+              eigenInKleur.length === 0 &&
+              eigenTroevenAantal === 1 &&
+              overkantInKleur.length >= 1
+            ) {
+              const vasteOverkantReedsRenonce = telVasteSlagenInKleur(
+                kleur,
+                overkantHand,
+                eigenHand,
+                gespeeldStrip,
+                context.gespeeldeSlagen ?? []
+              );
+              const verliezersReedsRenonce =
+                overkantInKleur.length - vasteOverkantReedsRenonce;
+              const totaleVerliezersOverkant = ALLE_KLEUREN.reduce((som, kl) => {
+                if (kl === troef) return som;
+                const ovKl = overkantPerKleur[kl];
+                if (ovKl.length === 0) return som;
+                const vasteKl = telVasteSlagenInKleur(
+                  kl,
+                  overkantHand,
+                  eigenHand,
+                  gespeeldStrip,
+                  context.gespeeldeSlagen ?? []
+                );
+                return som + Math.max(0, ovKl.length - vasteKl);
+              }, 0);
+              const vrijeAfworpReedsRenonce = telVrijeAfworpSlagenVoorHand(
+                overkantHand,
+                overkantPerKleur,
+                eigenHand,
+                perKleur,
+                kleur
+              );
+              if (
+                verliezersReedsRenonce > 0 &&
+                vrijeAfworpReedsRenonce < totaleVerliezersOverkant
+              ) {
+                stelTroefTrekkenUitVoorIntroef = true;
+                break;
+              }
+              continue;
+            }
             if (
               eigenInKleur.length < 1 ||
               eigenInKleur.length > 2 ||
@@ -3700,6 +3778,65 @@ function evalueerUitkomstOfVoorspelen(
           };
         }
 
+        // Sessie 348: Als de huidige hand nog precies 1 troef heeft die kleiner is dan alle troeven
+        // aan de overkant (zodat troef voorspelen de slag én alle resterende troeven naar de overkant
+        // verplaatst) en er géén zijkleur-terugentree naar deze hand meer is, incasseer dan eerst een
+        // geïsoleerde meester-zijkleurwinnaar (bijv. ♣V in Zuid tegenover renonce in Noord in db3 #1).
+        if (
+          troevenVoorTrekken.length === 1 &&
+          overkantTroevenVoorTrekken.length >= 1 &&
+          rangWaarde(
+            overkantTroevenVoorTrekken[overkantTroevenVoorTrekken.length - 1].rang
+          ) > rangWaarde(troevenVoorTrekken[0].rang)
+        ) {
+          const heeftZijTerugEntreeNaarEigen = ALLE_KLEUREN.some(
+            (kl) =>
+              kl !== troef &&
+              perKleurEigen[kl].length > 0 &&
+              perKleurOverkant[kl].length > 0 &&
+              isHoogsteResterendeKaartInKleur(perKleurEigen[kl][0], context)
+          );
+          if (!heeftZijTerugEntreeNaarEigen) {
+            const eigenSeatSetIso = new Set<Speler>(
+              [eigenPositie, overkantPositie].filter((s): s is Speler => Boolean(s))
+            );
+            const troefVerdedigersIso = (
+              ['north', 'east', 'south', 'west'] as const
+            ).filter(
+              (sp) =>
+                !eigenSeatSetIso.has(sp) &&
+                !heeftSpelerRenonceGetoondInKleur(context, sp, troef)
+            );
+            for (const kl of ALLE_KLEUREN) {
+              if (kl === troef) continue;
+              if (
+                perKleurEigen[kl].length > 0 &&
+                perKleurOverkant[kl].length === 0 &&
+                isHoogsteResterendeKaartInKleur(perKleurEigen[kl][0], context) &&
+                !troefVerdedigersIso.some((v) =>
+                  heeftSpelerRenonceGetoondInKleur(context, v, kl)
+                )
+              ) {
+                const isoWinnaar = perKleurEigen[kl][0];
+                return {
+                  kaart: isoWinnaar,
+                  decisionSource: 'HEURISTIC',
+                  matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+                  signalMeaning: 'NONE',
+                  trainerExplanation: `Incasseer eerst de geïsoleerde meesterkaart ${formatCardToTraceString(isoWinnaar)} vóórdat je met je laatste troef ${formatCardToTraceString(troevenVoorTrekken[0])} definitief naar de overkant oversteekt.`,
+                  developerSummary: `Declarer cash isolated master winner ${formatCardToTraceString(isoWinnaar)} before leading last trump ${formatCardToTraceString(troevenVoorTrekken[0])} to opposite hand without return entry.`,
+                  candidates: bouwKandidaten(
+                    legaleKaarten,
+                    isoWinnaar,
+                    'DEC_CASH_WINNING_HONORS',
+                    'Geïsoleerde meesterkaart eerst incasseren vóór laatste troef-oversteek'
+                  ),
+                };
+              }
+            }
+          }
+        }
+
         const gekozen =
           speelKleinVoorTroefSnit ||
           isLosseVrouwZonderBoerTegenoverAas ||
@@ -3924,9 +4061,13 @@ function evalueerUitkomstOfVoorspelen(
       return undefined;
     };
 
-    // Sessie 346: Zodra alle vijandelijke troeven getrokken zijn, deblokkeer eerst een geblokkeerde
-    // 4+ kaart aan de overkant voordat troefjes worden verbrand aan introeven in Blok 2.
-    if (troef && resterendeVijandelijkeTroeven === 0) {
+    // Sessie 346 + 348: Zodra alle vijandelijke troeven getrokken zijn (of alleen nog een hogere
+    // vijandelijke meestertroef uitstaat), deblokkeer eerst een geblokkeerde 4+ kaart aan de overkant
+    // voordat troefjes worden verbrand aan introeven in Blok 2.
+    if (
+      troef &&
+      (resterendeVijandelijkeTroeven === 0 || stopWegensHogereMeesterTroef)
+    ) {
       const deblokVoorIntroef = zoekDeblokkadeBeslissing();
       if (deblokVoorIntroef) {
         return deblokVoorIntroef;
@@ -3983,7 +4124,12 @@ function evalueerUitkomstOfVoorspelen(
             const vermijdIntroefInLangeTroefhand =
               overkantIsLangeTroefhand &&
               (eigenTroevenAantal > 0 ||
-                isHoogsteResterendeKaartInKleur(hoogsteInKleur, context));
+                isHoogsteResterendeKaartInKleur(hoogsteInKleur, context) ||
+                (eigenTroevenAantal === 0 &&
+                  overkantTroevenAantal === 1 &&
+                  (stopWegensHogereMeesterTroef ||
+                    (resterendeVijandelijkeTroeven !== undefined &&
+                      resterendeVijandelijkeTroeven >= 1))));
             const kleurAangevallenDoorTegenstander = gespeeldeSlagen.some(
               (s) =>
                 s.voorgespeeldeKleur === kleur &&
@@ -5408,15 +5554,67 @@ function evalueerUitkomstOfVoorspelen(
           }
         }
 
-        if (wk && (afgewezenSnitKleuren.has(wk) || isLaatsteStopperInAangevallen(wk))) {
+        const isEenzameSingletonNaarNietVrijeOverkant = (kl: Kleur): boolean => {
+          const eigenKl = perKleur[kl];
+          const overkantKl = overkantPerKleur[kl];
+          if (eigenKl.length !== 1 || overkantKl.length < 2) return false;
+          if (!isHoogsteResterendeKaartInKleur(overkantKl[0], context)) return false;
+          if (rangWaarde(overkantKl[0].rang) - rangWaarde(overkantKl[1].rang) <= 1) {
+            return false;
+          }
+          const gespeeldKl = gespeeldeKaartenSA.filter((c) => c.kleur === kl).length;
+          const tegenpartijKl = Math.max(
+            0,
+            13 - eigenKl.length - overkantKl.length - gespeeldKl
+          );
+          if (tegenpartijKl < 2) return false;
+          return ALLE_KLEUREN.some((andere) => andere !== kl && isBijnaVrijeEigenKleur(andere));
+        };
+
+        const isKanslozeWerkkleur = (kl: Kleur): boolean => {
+          const eigenKl = perKleur[kl];
+          const overkantKl = overkantPerKleur[kl];
+          const maxLen = Math.max(eigenKl.length, overkantKl.length);
+          if (maxLen === 0) return true;
+          const combKl = [...eigenKl, ...overkantKl];
+          const hoogsteOns = Math.max(...combKl.map((c) => rangWaarde(c.rang)));
+          const gespeeldRangenKl = new Set(
+            gespeeldeKaartenSA
+              .filter((c) => c.kleur === kl)
+              .map((c) => rangWaarde(c.rang))
+          );
+          let hogereBijTegenpartij = 0;
+          for (let w = hoogsteOns + 1; w <= 14; w++) {
+            if (!gespeeldRangenKl.has(w)) {
+              hogereBijTegenpartij += 1;
+            }
+          }
+          return hogereBijTegenpartij >= maxLen;
+        };
+
+        if (
+          wk &&
+          (afgewezenSnitKleuren.has(wk) ||
+            isLaatsteStopperInAangevallen(wk) ||
+            isEenzameSingletonNaarNietVrijeOverkant(wk) ||
+            isKanslozeWerkkleur(wk))
+        ) {
           // Kies de beste alternatieve werkkleur (bij voorkeur een bijna-vrije niet-aangevallen kleur)
           const alternatieven = ALLE_KLEUREN.filter(
             (kl) =>
               kl !== wk &&
               !afgewezenSnitKleuren.has(kl) &&
               !isLaatsteStopperInAangevallen(kl) &&
+              !isKanslozeWerkkleur(kl) &&
               perKleur[kl].length > 0 &&
-              (!aangevallenKleurenSA.has(kl) || perKleur[kl].length >= 4)
+              (!aangevallenKleurenSA.has(kl) || perKleur[kl].length >= 4) &&
+              telVasteSlagenInKleur(
+                kl,
+                leiderHand,
+                dummyHand,
+                gespeeldeKaartenSA,
+                context.gespeeldeSlagen ?? []
+              ) < Math.max(perKleur[kl].length, overkantPerKleur[kl].length)
           ).sort((a, b) => {
             const bijnaA = isBijnaVrijeEigenKleur(a) ? 1 : 0;
             const bijnaB = isBijnaVrijeEigenKleur(b) ? 1 : 0;
@@ -5591,6 +5789,54 @@ function evalueerUitkomstOfVoorspelen(
               };
             }
           }
+        }
+      }
+
+      // Sessie 348 (db2 #28): Wanneer er geen bruikbare ontwikkelkleur meer is (of tekort === 0)
+      // en de huidige hand zelf geen ongeblokkeerde meesterkaart heeft, steek dan via een
+      // niet-geblokkeerde lage kaart over naar de topwinnaars aan de overkant i.p.v. een
+      // geblokkeerde kleur (zoals ♦H-6 tegenover ♦A-V) of een kansloze verlieskleur (♥7-4) aan te spreken.
+      const heeftEigenOngeblokkeerdeMeester = ALLE_KLEUREN.some(
+        (kl) =>
+          perKleur[kl].length > 0 &&
+          isHoogsteResterendeKaartInKleur(perKleur[kl][0], context) &&
+          !(perKleur[kl].length === 1 && overkantPerKleur[kl].length >= 2)
+      );
+      if (!heeftEigenOngeblokkeerdeMeester) {
+        const overkantMeesterKleuren = ALLE_KLEUREN.filter(
+          (kl) =>
+            perKleur[kl].length > 0 &&
+            overkantPerKleur[kl].length > 0 &&
+            isHoogsteResterendeKaartInKleur(overkantPerKleur[kl][0], context)
+        );
+        const heeftGeblokkeerdeEntreeKleur = overkantMeesterKleuren.some(
+          (kl) =>
+            rangWaarde(perKleur[kl][0].rang) >= rangWaarde(Rang.Vrouw) &&
+            perKleur[kl].length >= overkantPerKleur[kl].length
+        );
+        const vlotteEntreeKleuren = overkantMeesterKleuren.filter(
+          (kl) =>
+            rangWaarde(perKleur[kl][0].rang) <= rangWaarde(Rang.Tien) &&
+            overkantPerKleur[kl].length >= 2
+        );
+        if (heeftGeblokkeerdeEntreeKleur && vlotteEntreeKleuren.length > 0) {
+          const besteEntreeKl = vlotteEntreeKleuren[0];
+          const gekozen =
+            perKleur[besteEntreeKl][perKleur[besteEntreeKl].length - 1];
+          return {
+            kaart: gekozen,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEC_SA_PLAN',
+            signalMeaning: 'NONE',
+            trainerExplanation: `SA-Speelplan: alle benodigde slagen zijn vast; steek met ${formatCardToTraceString(gekozen)} vlot over naar de meesterkaarten in ${formatSuitSymbol(besteEntreeKl)} aan de overkant zonder een geblokkeerde honneurkleur aan te spreken.`,
+            developerSummary: `Declarer SA plan: cross via unobstructed entry ${formatCardToTraceString(gekozen)} to cash top winners in opposite hand.`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              gekozen,
+              'DEC_SA_PLAN',
+              'Oversteken naar vrije topwinnaars aan de overkant'
+            ),
+          };
         }
       }
     }
@@ -5871,20 +6117,38 @@ function evalueerUitkomstOfVoorspelen(
     });
     if (winnendeTopKaarten.length > 0) {
       let gekozen = winnendeTopKaarten[0];
-      if (
-        troef &&
-        winnendeTopKaarten.length > 1 &&
-        overkantHand.length > 0 &&
-        (resterendeVijandelijkeTroeven === undefined || resterendeVijandelijkeTroeven > 0)
-      ) {
+      if (winnendeTopKaarten.length > 1 && overkantHand.length > 0) {
         const gespeeldeSlagen = context.gespeeldeSlagen ?? [];
+        const breektEigenAVVork = (kaart: Kaart): number => {
+          if (kaart.rang !== Rang.Aas) return 0;
+          const eKl = perKleurEigen[kaart.kleur];
+          const oKl = perKleurOverkant[kaart.kleur];
+          const heeftEigenVrouw = eKl.some((c) => c.rang === Rang.Vrouw);
+          const heerUit =
+            !eKl.some((c) => c.rang === Rang.Heer) &&
+            !oKl.some((c) => c.rang === Rang.Heer) &&
+            !isKaartReedsGespeeld(context, kaart.kleur, Rang.Heer);
+          return heeftEigenVrouw && heerUit ? 25 : 0;
+        };
         const risicoScore = (kaart: Kaart): number => {
-          if (kaart.kleur === troef) return 0;
+          const vorkPenalty = breektEigenAVVork(kaart);
+          if (
+            !troef ||
+            kaart.kleur === troef ||
+            (resterendeVijandelijkeTroeven !== undefined &&
+              resterendeVijandelijkeTroeven === 0)
+          ) {
+            return vorkPenalty;
+          }
           const overkantCount = overkantHand.filter((ok) => ok.kleur === kaart.kleur).length;
           const gespeeldeRonden = gespeeldeSlagen.filter((s) =>
             (s.kaarten ?? []).some((c) => c.kaart.kleur === kaart.kleur)
           ).length;
-          return (overkantCount === 0 ? 10 : 0) + (gespeeldeRonden >= 2 ? 10 : gespeeldeRonden);
+          return (
+            vorkPenalty +
+            (overkantCount === 0 ? 10 : 0) +
+            (gespeeldeRonden >= 2 ? 10 : gespeeldeRonden)
+          );
         };
         gekozen = [...winnendeTopKaarten].sort((a, b) => risicoScore(a) - risicoScore(b))[0];
       }
@@ -8097,7 +8361,22 @@ function evalueerLaag2Beslissing(
         partnerZekerWinnend = true;
       } else if (isHoogsteResterendeKaartInKleur(partnerKaart, context)) {
         partnerZekerWinnend = true;
-      } else if (!partnerZekerWinnend) {
+      } else if (context.positie) {
+        const vierdeHandSpeler3e = volgendeSpelerKloksgewijs(context.positie);
+        const vierdeRenonceInKleur = heeftSpelerRenonceGetoondInKleur(
+          context,
+          vierdeHandSpeler3e,
+          voorgespeeld
+        );
+        const vierdeKanNietTroeven =
+          !troef ||
+          voorgespeeld === troef ||
+          heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler3e, troef);
+        if (vierdeRenonceInKleur && vierdeKanNietTroeven) {
+          partnerZekerWinnend = true;
+        }
+      }
+      if (!partnerZekerWinnend) {
         const gespeeldInKleur = verzamelGespeeldeKaarten(context).filter(
           (k) => k.kleur === voorgespeeld
         );
@@ -8446,11 +8725,25 @@ function evalueerLaag2Beslissing(
             heerUitstaand3e &&
             winnendeOpties.some((k) => k.rang === Rang.Vrouw)
               ? winnendeOpties.find((k) => k.rang === Rang.Vrouw)
-              : gekozen.rang === Rang.Heer &&
+              : gekozen.rang === Rang.Aas &&
                   vrouwUitstaand3e &&
-                  winnendeOpties.some((k) => k.rang === Rang.Boer)
-                ? winnendeOpties.find((k) => k.rang === Rang.Boer)
-                : undefined;
+                  overkantInKleurPimc3e.some((k) => k.rang === Rang.Heer) &&
+                  overkantInKleurPimc3e.some((k) => k.rang === Rang.Boer) &&
+                  winnendeOpties.some((k) => k.rang === Rang.Tien)
+                ? winnendeOpties.find((k) => k.rang === Rang.Tien)
+                : gekozen.rang === Rang.Heer &&
+                    vrouwUitstaand3e &&
+                    winnendeOpties.some((k) => k.rang === Rang.Boer)
+                  ? winnendeOpties.find((k) => k.rang === Rang.Boer)
+                  : undefined;
+
+          const isA10TegenoverHB8Kaart =
+            gekozen.rang === Rang.Aas &&
+            vrouwUitstaand3e &&
+            overkantInKleurPimc3e.some((k) => k.rang === Rang.Heer) &&
+            overkantInKleurPimc3e.some((k) => k.rang === Rang.Boer) &&
+            winnendeOpties.some((k) => k.rang === Rang.Tien) &&
+            inKleurAflopend.length + overkantInKleurPimc3e.length + 1 <= 8;
 
           if (snitKandidaatKaart) {
             const topCand = pimc.kandidaten.find((c) =>
@@ -8460,6 +8753,7 @@ function evalueerLaag2Beslissing(
               zijnKaartenGelijk(c.kaart, snitKandidaatKaart)
             );
             const duidelijkTopVoordeel =
+              !isA10TegenoverHB8Kaart &&
               Boolean(topCand && snitCand) &&
               (topCand!.verwachteSlagen - snitCand!.verwachteSlagen >= 0.35 ||
                 (topCand!.kansContract - snitCand!.kansContract >= 0.15 &&
@@ -8545,9 +8839,12 @@ function evalueerLaag2Beslissing(
       if (
         heeftEigenA &&
         heeftEigen10 &&
-        heerUitstaand &&
-        vrouwNietUitstaand &&
-        overkantInKleur3e.some((k) => k.rang === Rang.Boer)
+        ((heerUitstaand &&
+          vrouwNietUitstaand &&
+          overkantInKleur3e.some((k) => k.rang === Rang.Boer)) ||
+          (vrouwUitstaand &&
+            overkantInKleur3e.some((k) => k.rang === Rang.Heer) &&
+            overkantInKleur3e.some((k) => k.rang === Rang.Boer)))
       ) {
         const snitKaart = inKleurAflopend.find((k) => k.rang === Rang.Tien)!;
         if (
@@ -8559,8 +8856,8 @@ function evalueerLaag2Beslissing(
             decisionSource: 'HEURISTIC',
             matchedRuleId: 'DEC_FINESSE',
             signalMeaning: 'NONE',
-            trainerExplanation: `Snijd in 3e hand met ${formatCardToTraceString(snitKaart)} uit A-10 richting de Boer zolang de Heer nog uitstaat.`,
-            developerSummary: `3rd hand declarer/dummy finesse with ${formatCardToTraceString(snitKaart)} from A10 opposite J.`,
+            trainerExplanation: `Snijd in 3e hand met ${formatCardToTraceString(snitKaart)} uit A-10 richting de Boer aan de overkant.`,
+            developerSummary: `3rd hand declarer/dummy finesse with ${formatCardToTraceString(snitKaart)} from A10 opposite J/KJ.`,
             candidates: bouwKandidaten(
               legaleKaarten,
               snitKaart,
@@ -9269,22 +9566,23 @@ function evalueerLaag2Beslissing(
         return signaal2e;
       }
 
-      // Sessie 335: Als leider/dummy in een troefcontract in 2e hand met renonce + troef aan de overkant:
-      // dek een 10+ uitkomst (bijv. ♥B over ♥10 terwijl dummy renonce is in ♥ en ♦5 heeft) om dummy's troef te sparen.
-      if (
-        (role === 'DECLARER' || role === 'DUMMY') &&
-        context.troef !== undefined &&
-        context.troef !== voorgespeeld
-      ) {
+      // Sessie 335 + 348: Als leider/dummy in 2e hand:
+      // 1) In een troefcontract met renonce + troef aan de overkant: dek een 10+ uitkomst om dummy's troef te sparen.
+      // 2) Met de hoogste resterende kaart in de kleur tegenover een machteloze lage singleton aan de overkant
+      //    (die de voorgespeelde kaart niet kan slaan óf in een troefcontract de renonce voor een latere introef vrijmaakt):
+      //    pak direct de meesterkaart i.p.v. 2e hand laag te duiken!
+      if (role === 'DECLARER' || role === 'DUMMY') {
         const { overkantHand: overkant2eDek } = losLeiderEnDummyHandenOp(context, role);
         const overkantInKleur2e = overkant2eDek.filter(
           (k) => k.kleur === voorgespeeld
         );
-        const overkantHeeftTroef2e = overkant2eDek.some(
-          (k) => k.kleur === context.troef
-        );
+        const overkantHeeftTroef2e =
+          context.troef !== undefined &&
+          overkant2eDek.some((k) => k.kleur === context.troef);
         const voorgespeeldeKaart2e = huidigeSlag[0];
         if (
+          context.troef !== undefined &&
+          context.troef !== voorgespeeld &&
           overkant2eDek.length > 0 &&
           overkantInKleur2e.length === 0 &&
           overkantHeeftTroef2e &&
@@ -9311,6 +9609,36 @@ function evalueerLaag2Beslissing(
               ),
             };
           }
+        }
+
+        const hoogsteEigen2e = inKleurOplopend[inKleurOplopend.length - 1];
+        if (
+          inKleurOplopend.length >= 2 &&
+          voorgespeeldeKaart2e &&
+          overkantInKleur2e.length === 1 &&
+          rangWaarde(overkantInKleur2e[0].rang) <= rangWaarde(Rang.Tien) &&
+          isHoogsteResterendeKaartInKleur(hoogsteEigen2e, context) &&
+          rangWaarde(hoogsteEigen2e.rang) > rangWaarde(voorgespeeldeKaart2e.rang) &&
+          (rangWaarde(overkantInKleur2e[0].rang) <
+            rangWaarde(voorgespeeldeKaart2e.rang) ||
+            (context.troef !== undefined &&
+              context.troef !== voorgespeeld &&
+              overkantHeeftTroef2e))
+        ) {
+          return {
+            kaart: hoogsteEigen2e,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Neem in 2e hand direct met meesterkaart ${formatCardToTraceString(hoogsteEigen2e)}: de overkant heeft slechts een lage singleton (${formatCardToTraceString(overkantInKleur2e[0])}) en kan de slag niet overnemen.`,
+            developerSummary: `2nd hand declarer/dummy win master card ${formatCardToTraceString(hoogsteEigen2e)} opposite helpless low singleton ${formatCardToTraceString(overkantInKleur2e[0])}.`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              hoogsteEigen2e,
+              'DEC_CASH_WINNING_HONORS',
+              'Meesterkaart nemen in 2e hand tegenover lage singleton'
+            ),
+          };
         }
       }
 

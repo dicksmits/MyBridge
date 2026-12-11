@@ -500,8 +500,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen.',
-    source: 'Sessie 40 & 66 Afspel-AI',
+      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen, inclusief geïsoleerde zijwinnaars vóór een definitieve troefoversteek of in 2e hand tegenover een lage singleton zonder een eigen A-V vork op te breken.',
+    source: 'Sessie 40, 66 & 348 Afspel-AI',
     implementedSession: 40,
   },
   {
@@ -511,8 +511,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel richting een A-V of H-B tenace (of leid een ondersteunende kaart in snitpositie) om een ontbrekende honneur bij de tegenstander te verschalken.',
-    source: 'NBB Afspel & Plan van Aanpak',
+      'Speel richting een A-V of H-B tenace (of A-10 tegenover H-B, of leid een ondersteunende kaart in snitpositie) om een ontbrekende honneur bij de tegenstander te verschalken.',
+    source: 'NBB Afspel & Plan van Aanpak / Sessie 111 & 348',
     implementedSession: 111,
   },
   {
@@ -957,15 +957,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Cash High Cards / Immediate Winners',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Cash top honors (Aces or master cards) to secure guaranteed tricks.',
-      source: 'Session 40 & 66 Card Play AI',
+        'Cash top honors (Aces or master cards) to secure guaranteed tricks, including isolated side winners before a one-way trump transfer or in 2nd hand opposite a low singleton without breaking an A-Q tenace.',
+      source: 'Session 40, 66 & 348 Card Play AI',
     },
     DEC_FINESSE: {
       name: 'Declarer: Finesse (for a Missing Honor)',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Lead toward an A-Q or K-J tenace (or lead a supporting card in finesse position) to trap a missing honor in the opponent’s hand.',
-      source: 'NBB Card Play & Declarer Plan',
+        'Lead toward an A-Q or K-J tenace (or A-10 opposite K-J, or lead a supporting card in finesse position) to trap a missing honor in the opponent’s hand.',
+      source: 'NBB Card Play & Declarer Plan / Session 111 & 348',
     },
     DEC_RUFF_IN_SHORT_HAND: {
       name: 'Declarer: Ruff in the Short Hand',
@@ -1337,15 +1337,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Encaisser les gros honneurs / levées maîtresses',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines.',
-      source: 'IA de jeu Sessions 40 & 66',
+        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines, y compris les gagnantes isolées avant un transfert d’atout sans retour ou en 2e main face à un petit singleton sans briser une fourchette A-D.',
+      source: 'IA de jeu Sessions 40, 66 & 348',
     },
     DEC_FINESSE: {
       name: 'Déclarant : Impasse (sur un honneur manquant)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez vers une fourchette A-D ou R-V (ou partez d’une carte de soutien en position d’impasse) pour capturer un honneur manquant chez l’adversaire.',
-      source: 'Jeu de la carte NBB & Plan de Jeu',
+        'Jouez vers une fourchette A-D ou R-V (ou A-10 face à R-V, ou partez d’une carte de soutien en position d’impasse) pour capturer un honneur manquant chez l’adversaire.',
+      source: 'Jeu de la carte NBB & Plan de Jeu / Session 111 & 348',
     },
     DEC_RUFF_IN_SHORT_HAND: {
       name: 'Déclarant : Couper de la main courte',
