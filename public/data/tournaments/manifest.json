@@ -94,6 +94,36 @@
         "fr": "Tournoi historique, MP avec feuilles de fréquence et commentaires."
       },
       "file": "150109R_1532.rrs"
+    },
+    {
+      "id": "2026-seoul-international-swiss-r6",
+      "type": "tournament",
+      "title": {
+        "nl": "2026 Seoul International - Swiss Team R6 (LIN)",
+        "en": "2026 Seoul International - Swiss Team R6 (LIN)",
+        "fr": "2026 Seoul International - Swiss Team R6 (LIN)"
+      },
+      "description": {
+        "nl": "BBO Vugraph viertallenwedstrijd (BJHZ vs. The san, spellen 17–24) met open en gesloten kamer.",
+        "en": "BBO Vugraph teams match (BJHZ vs. The san, boards 17–24) with open and closed room.",
+        "fr": "Match par quatre BBO Vugraph (BJHZ contre The san, donnes 17–24) avec salle ouverte et fermée."
+      },
+      "file": "2026-seoul-international-swiss-r6.lin"
+    },
+    {
+      "id": "porprov-kalbar-xiv-2026-mix-pair-a",
+      "type": "tournament",
+      "title": {
+        "nl": "PORPROV KALBAR XIV 2026 - MIX PAIR A (LIN)",
+        "en": "PORPROV KALBAR XIV 2026 - MIX PAIR A (LIN)",
+        "fr": "PORPROV KALBAR XIV 2026 - MIX PAIR A (LIN)"
+      },
+      "description": {
+        "nl": "BBO Vugraph gemengde parenwedstrijd (spellen 1–33) met biedverloop en afspel.",
+        "en": "BBO Vugraph mixed pairs event (boards 1–33) with bidding and card play.",
+        "fr": "Tournoi par paires mixtes BBO Vugraph (donnes 1–33) avec enchères et jeu de la carte."
+      },
+      "file": "porprov-kalbar-xiv-2026-mix-pair-a.lin"
     }
   ]
 }
