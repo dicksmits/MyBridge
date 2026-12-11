@@ -1141,6 +1141,98 @@
       "standaardActief": true
     },
     {
+      "id": "club-checkback-opener-2h-steun",
+      "naam": {
+        "nl": "Opener 2♥ na Checkback 2♣ (3-kaart ♥-steun)",
+        "en": "Opener 2♥ after Checkback 2♣ (3-card ♥ support)",
+        "fr": "Ouvreur 2♥ après Checkback 2♣ (soutien 3e à ♥)"
+      },
+      "beschrijving": {
+        "nl": "Na 1♣/1♦ – 1♥ – 1SA – 2♣ toont openaar met 3+ ♥ direct de 8-kaart ♥-fit met 2♥",
+        "en": "After 1♣/1♦ – 1♥ – 1NT – 2♣ opener with 3+ ♥ immediately shows the 8-card ♥ fit with 2♥",
+        "fr": "Après 1♣/1♦ – 1♥ – 1SA – 2♣ l'ouvreur avec 3+ ♥ montre directement le fit 8e à ♥ par 2♥"
+      },
+      "familieId": "checkback-nmf",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2s-steun",
+      "naam": {
+        "nl": "Opener 2♠ na Checkback 2♣ (3-kaart ♠-steun)",
+        "en": "Opener 2♠ after Checkback 2♣ (3-card ♠ support)",
+        "fr": "Ouvreur 2♠ après Checkback 2♣ (soutien 3e à ♠)"
+      },
+      "beschrijving": {
+        "nl": "Na 1♣/1♦/1♥ – 1♠ – 1SA – 2♣ toont openaar met 3+ ♠ direct de 8-kaart ♠-fit met 2♠",
+        "en": "After 1♣/1♦/1♥ – 1♠ – 1NT – 2♣ opener with 3+ ♠ immediately shows the 8-card ♠ fit with 2♠",
+        "fr": "Après 1♣/1♦/1♥ – 1♠ – 1SA – 2♣ l'ouvreur avec 3+ ♠ montre directement le fit 8e à ♠ par 2♠"
+      },
+      "familieId": "checkback-nmf",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2h-4krt-na-1s",
+      "naam": {
+        "nl": "Opener 2♥ na Checkback 2♣ op 1♠ (4-kaart ♥, geen ♠-steun)",
+        "en": "Opener 2♥ after Checkback 2♣ over 1♠ (4-card ♥, no ♠ support)",
+        "fr": "Ouvreur 2♥ après Checkback 2♣ sur 1♠ (4 cartes à ♥, sans soutien à ♠)"
+      },
+      "beschrijving": {
+        "nl": "Na 1♣/1♦ – 1♠ – 1SA – 2♣ toont openaar zonder 3-kaart ♠-steun een ongeboden 4-kaart ♥ met 2♥",
+        "en": "After 1♣/1♦ – 1♠ – 1NT – 2♣ opener without 3-card ♠ support shows an unbid 4-card ♥ suit with 2♥",
+        "fr": "Après 1♣/1♦ – 1♠ – 1SA – 2♣ l'ouvreur sans soutien 3e à ♠ montre 4 cartes à ♥ par 2♥"
+      },
+      "familieId": "checkback-nmf",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 4 }, "schoppen": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "club-checkback-opener-2s-4krt-na-1h",
+      "naam": {
+        "nl": "Opener 2♠ na Checkback 2♣ op 1♥ (4-kaart ♠, geen ♥-steun)",
+        "en": "Opener 2♠ after Checkback 2♣ over 1♥ (4-card ♠, no ♥ support)",
+        "fr": "Ouvreur 2♠ après Checkback 2♣ sur 1♥ (4 cartes à ♠, sans soutien à ♥)"
+      },
+      "beschrijving": {
+        "nl": "Na 1♣/1♦ – 1♥ – 1SA – 2♣ toont openaar zonder 3-kaart ♥-steun een 4-kaart ♠ met 2♠",
+        "en": "After 1♣/1♦ – 1♥ – 1NT – 2♣ opener without 3-card ♥ support shows a 4-card ♠ suit with 2♠",
+        "fr": "Après 1♣/1♦ – 1♥ – 1SA – 2♣ l'ouvreur sans soutien 3e à ♥ montre 4 cartes à ♠ par 2♠"
+      },
+      "familieId": "checkback-nmf",
+      "biedFase": "herbieding",
+      "prioriteit": 90,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 2 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
       "id": "club-checkback-opener-2sa-max",
       "naam": {
         "nl": "Opener 2SA na Checkback 2♣ (maximum 14 HCP zonder fit/4M)",
@@ -1157,7 +1249,20 @@
       "prioriteit": 89,
       "condities": {
         "hcp": { "min": 14, "max": 17 },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        "anyOf": [
+          {
+            "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+          },
+          {
+            "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+          },
+          {
+            "kleurLengte": { "schoppen": { "max": 2 } },
+            "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+          }
+        ]
       },
       "bod": "2SA",
       "forcingStatus": "inviterend",
@@ -1180,7 +1285,20 @@
       "prioriteit": 88,
       "condities": {
         "hcp": { "min": 8, "max": 13 },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-)?(1H|1S)-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+        "anyOf": [
+          {
+            "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1H-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+          },
+          {
+            "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "max": 3 } },
+            "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+          },
+          {
+            "kleurLengte": { "schoppen": { "max": 2 } },
+            "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?1S-(PAS-)?1SA-(PAS-)?2C(-PAS)?$"
+          }
+        ]
       },
       "bod": "2D",
       "alert": true,

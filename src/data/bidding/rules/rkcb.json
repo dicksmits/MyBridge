@@ -84,7 +84,8 @@
           { "biedverloopPatroon": "-(X|[1-4][CRDHS])-(3H|3S|4C|4R|4D)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2H|2S|3C|3R|3D)(-PAS)?-(2S|3C|3R|3D|3H)(-PAS)?-(3S|3H|4C|4R|4D)(-PAS)?$" },
           { "biedverloopPatroon": "^(PAS-)*2C(-PAS)?-(2R|2D)(-PAS)?-(2H|2S)(-PAS)?-(3C|3R|3D)(-PAS)?-(3H|3S)(-PAS)?-(4C|4R|4D)(-PAS)?$" },
-          { "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$" }
+          { "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*(1H|1S)(-PAS)?-(1S|2C|2R|2D)(-PAS)?-(3C|3R|3D)(-PAS)?-(3H|3S)(-PAS)?$" }
         ]
       },
       "allOf": [
@@ -99,10 +100,15 @@
         {
           "anyOf": [
             {
-              "hcp": { "min": 15, "max": 37 },
+              "hcp": { "min": 18, "max": 37 },
               "anyOf": [
                 { "biedverloopPatroon": "^(PAS-)*.*-3S(-PAS)?$" },
-                { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?$" },
+                { "biedverloopPatroon": "^(PAS-)*.*-3H(-PAS)?$" }
+              ]
+            },
+            {
+              "hcp": { "min": 15, "max": 37 },
+              "anyOf": [
                 { "biedverloopPatroon": "^(PAS-)*.*-(4C|4R|4D)(-PAS)?$" },
                 { "troefKleur": "ruiten", "biedverloopPatroon": "^(PAS-)*.*-(4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)+$" },
                 { "biedverloopPatroon": "^(PAS-)*.*-4H(-PAS)?-4S(-PAS)?$" },

@@ -369,5 +369,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 349 | "Sessie 349 (na Alpha 0.348) — Gericht onderzoek & verbetering tegenspel" | play-ai-dds | 12 | – |
 | 350 | "Sessie 350 (na Alpha 0.349) — Herstel doorlooptijd & afspelbalans na S349" | play-ai-dds | 8 | – |
 | 351 | "Sessie 351 (na Alpha 0.350) — Biedproblemen opsporen, fundamentele oorzaken & fixes" | bidding-ai | 17 | – |
+| 352 | "Sessie 352 (na Alpha 0.351) — Overboden contracten & slembalans in het bieden" | bidding-ai | 14 | – |
 <!-- END GENERATED SESSIONS -->
 

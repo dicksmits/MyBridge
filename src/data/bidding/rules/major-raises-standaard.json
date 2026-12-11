@@ -159,7 +159,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 37 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)$"
     },
     "bod": "2SA",
     "alert": true,
@@ -176,7 +176,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)$"
     },
     "bod": "2SA",
     "alert": true,
@@ -288,7 +288,7 @@
     "prioriteit": 92,
     "condities": {
       "kleurLengte": { "klaveren": { "max": 1 } },
-      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3C",
     "alert": true,
@@ -304,7 +304,7 @@
     "prioriteit": 92,
     "condities": {
       "kleurLengte": { "ruiten": { "max": 1 } },
-      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3D",
     "alert": true,
@@ -320,7 +320,7 @@
     "prioriteit": 92,
     "condities": {
       "kleurLengte": { "schoppen": { "max": 1 } },
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3S",
     "alert": true,
@@ -336,7 +336,7 @@
     "prioriteit": 92,
     "condities": {
       "kleurLengte": { "harten": { "max": 1 } },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3H",
     "alert": true,
@@ -352,7 +352,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 18, "max": 22 },
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3H",
     "forcingStatus": "manche-forcing",
@@ -367,7 +367,7 @@
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 18, "max": 22 },
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3S",
     "forcingStatus": "manche-forcing",
@@ -382,7 +382,7 @@
     "prioriteit": 89,
     "condities": {
       "hcp": { "min": 15, "max": 17 },
-      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1H|1S)-(PAS|X)-2SA(-PAS)?$"
     },
     "bod": "3SA",
     "alert": true,
@@ -397,7 +397,7 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2SA(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 12, "max": 14 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
@@ -415,7 +415,7 @@
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?2SA(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 12, "max": 14 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
@@ -453,7 +453,7 @@
         {
           "anyOf": [
             {
-              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-3C(-PAS)?$",
+              "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?-3C(-PAS)?$",
               "anyOf": [
                 { "hcp": { "min": 17, "max": 37 } },
                 {
@@ -467,7 +467,7 @@
               ]
             },
             {
-              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-(3R|3D)(-PAS)?$",
+              "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?-(3R|3D)(-PAS)?$",
               "anyOf": [
                 { "hcp": { "min": 17, "max": 37 } },
                 {
@@ -481,7 +481,7 @@
               ]
             },
             {
-              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-3S(-PAS)?$",
+              "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?-3S(-PAS)?$",
               "anyOf": [
                 { "hcp": { "min": 17, "max": 37 } },
                 {
@@ -495,7 +495,7 @@
               ]
             },
             {
-              "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-(3H|3SA)(-PAS)?$"
+              "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?-(3H|3SA)(-PAS)?$"
             }
           ]
         }
@@ -534,7 +534,7 @@
         {
           "anyOf": [
             {
-              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-3C(-PAS)?$",
+              "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?-3C(-PAS)?$",
               "anyOf": [
                 { "hcp": { "min": 17, "max": 37 } },
                 {
@@ -548,7 +548,7 @@
               ]
             },
             {
-              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-(3R|3D)(-PAS)?$",
+              "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?-(3R|3D)(-PAS)?$",
               "anyOf": [
                 { "hcp": { "min": 17, "max": 37 } },
                 {
@@ -562,7 +562,7 @@
               ]
             },
             {
-              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-3H(-PAS)?$",
+              "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?-3H(-PAS)?$",
               "anyOf": [
                 { "hcp": { "min": 17, "max": 37 } },
                 {
@@ -576,7 +576,7 @@
               ]
             },
             {
-              "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-(3S|3SA)(-PAS)?$"
+              "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?-(3S|3SA)(-PAS)?$"
             }
           ]
         }
@@ -605,7 +605,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 37 },
       "kleurLengte": { "harten": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS|X)-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
@@ -629,7 +629,7 @@
     "condities": {
       "hcp": { "min": 13, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS|X)-2SA(-PAS)?-(3C|3R|3D|3H|3S|3SA)(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -1232,6 +1232,102 @@
     "bod": "4SA",
     "alert": true,
     "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3h-na-unusual-2sa",
+    "naam": {
+      "nl": "Antwoorder 3♥ Competitief na 1♥ – (2SA Unusual) (6–11 HCP, 4+ ♥)",
+      "en": "Responder 3♥ Competitive after 1♥ – (2NT Unusual) (6–11 HCP, 4+ ♥)",
+      "fr": "Répondant 3♥ Compétitif après 1♥ – (2SA Bicolore) (6–11 H, 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na vijandelijke Unusual 2SA op 1♥ steunt antwoorder met 6–11 HCP en 4+ ♥ competitief naar 3♥",
+      "en": "After opponent's Unusual 2NT over 1♥, responder with 6–11 HCP and 4+ ♥ competes to 3♥",
+      "fr": "Après 2SA Bicolore adverse sur 1♥, le répondant avec 6–11 H et 4+ ♥ soutient à 3♥"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 11 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2SA$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4h-na-unusual-2sa",
+    "naam": {
+      "nl": "Antwoorder 4♥ Manchesteun na 1♥ – (2SA Unusual) (12+ HCP, 4+ ♥)",
+      "en": "Responder 4♥ Game Raise after 1♥ – (2NT Unusual) (12+ HCP, 4+ ♥)",
+      "fr": "Répondant 4♥ Manche après 1♥ – (2SA Bicolore) (12+ H, 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na vijandelijke Unusual 2SA op 1♥ biedt antwoorder met 12+ HCP en 4+ ♥ direct 4♥",
+      "en": "After opponent's Unusual 2NT over 1♥, responder with 12+ HCP and 4+ ♥ bids 4♥ directly",
+      "fr": "Après 2SA Bicolore adverse sur 1♥, le répondant avec 12+ H et 4+ ♥ déclare directement 4♥"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1H-2SA$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3s-na-unusual-2sa",
+    "naam": {
+      "nl": "Antwoorder 3♠ Competitief na 1♠ – (2SA Unusual) (6–11 HCP, 4+ ♠)",
+      "en": "Responder 3♠ Competitive after 1♠ – (2NT Unusual) (6–11 HCP, 4+ ♠)",
+      "fr": "Répondant 3♠ Compétitif après 1♠ – (2SA Bicolore) (6–11 H, 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na vijandelijke Unusual 2SA op 1♠ steunt antwoorder met 6–11 HCP en 4+ ♠ competitief naar 3♠",
+      "en": "After opponent's Unusual 2NT over 1♠, responder with 6–11 HCP and 4+ ♠ competes to 3♠",
+      "fr": "Après 2SA Bicolore adverse sur 1♠, le répondant avec 6–11 H et 4+ ♠ soutient à 3♠"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 6, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2SA$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4s-na-unusual-2sa",
+    "naam": {
+      "nl": "Antwoorder 4♠ Manchesteun na 1♠ – (2SA Unusual) (12+ HCP, 4+ ♠)",
+      "en": "Responder 4♠ Game Raise after 1♠ – (2NT Unusual) (12+ HCP, 4+ ♠)",
+      "fr": "Répondant 4♠ Manche après 1♠ – (2SA Bicolore) (12+ H, 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na vijandelijke Unusual 2SA op 1♠ biedt antwoorder met 12+ HCP en 4+ ♠ direct 4♠",
+      "en": "After opponent's Unusual 2NT over 1♠, responder with 12+ HCP and 4+ ♠ bids 4♠ directly",
+      "fr": "Après 2SA Bicolore adverse sur 1♠, le répondant avec 12+ H et 4+ ♠ déclare directement 4♠"
+    },
+    "familieId": "major-raises-standaard",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 12, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-2SA$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   }
 ]

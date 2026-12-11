@@ -1856,6 +1856,7 @@ function bepaalForcingVangnetBieding(
       : -1;
 
   const partnerKleuren: BiedKleur[] = [];
+  const partnerKleurenOpLaagNiveau = new Set<BiedKleur>();
   const eigenKleuren: BiedKleur[] = [];
   const tegenstanderKleuren: BiedKleur[] = [];
 
@@ -1925,6 +1926,9 @@ function bepaalForcingVangnetBieding(
 
     if (rol === 'partner') {
       partnerKleuren.push(effectieveKleur);
+      if ((b.niveau ?? 0) <= 2) {
+        partnerKleurenOpLaagNiveau.add(effectieveKleur);
+      }
     } else if (rol === 'eigen') {
       eigenKleuren.push(effectieveKleur);
     } else {
@@ -2017,7 +2021,13 @@ function bepaalForcingVangnetBieding(
       continue;
     }
 
-    const minVereisteSteun = isHogeKleur || isSterke2C ? 3 : 4;
+    const isTweedePartnerKleurOpLaagNiveau =
+      partnerKleuren.length >= 2 &&
+      partnerKleuren[0] !== pKleur &&
+      partnerKleurenOpLaagNiveau.has(pKleur);
+    const minVereisteSteun = isHogeKleur
+      ? (!isSterke2C && isTweedePartnerKleurOpLaagNiveau ? 4 : 3)
+      : (isSterke2C ? 3 : 4);
     if (steunLen >= minVereisteSteun) {
       let gekozenSteun: Bieding | null = null;
       if (

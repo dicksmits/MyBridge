@@ -4975,25 +4975,50 @@
     "standaardActief": true
   },
   {
-    "id": "rebid-responder-2o1-4s-steun",
+    "id": "rebid-responder-2o1-3s-slem",
     "naam": {
-      "nl": "Antwoorder 4♠ Uitgestelde Steun na 1♠ – 2♣/2♦ – 2♦/2♥ (12+ HCP, 8+ fit)",
-      "en": "Responder 4♠ Delayed Support after 1♠ – 2♣/2♦ – 2♦/2♥ (12+ HCP, 8+ fit)",
-      "fr": "Répondant 4♠ Soutien Différé après 1♠ – 2♣/2♦ – 2♦/2♥ (12+ H, fit 8e+)"
+      "nl": "Antwoorder 3♠ Slempoging na 1♠ – 2♣/2♦ – 2♦/2♥ (17+ HCP, 8+ fit)",
+      "en": "Responder 3♠ Slam Try after 1♠ – 2♣/2♦ – 2♦/2♥ (17+ HCP, 8+ fit)",
+      "fr": "Répondant 3♠ Essai de Chelem après 1♠ – 2♣/2♦ – 2♦/2♥ (17+ H, fit 8e+)"
     },
     "beschrijving": {
-      "nl": "Na een 2-over-1 antwoord en openaars tweede kleur plaatst antwoorder met gegarandeerde 8-kaart ♠-fit (3+ bij 5-kaart hoog, 4+ bij 4-kaart hoog) en 12–17 HCP het contract in 4♠",
-      "en": "After a 2-over-1 response and opener's second suit, responder with a guaranteed 8-card ♠ fit (3+ in 5-card majors, 4+ in 4-card majors) and 12–17 HCP bids game 4♠",
-      "fr": "Après une réponse 2-sur-1 et une seconde couleur de l'ouvreur, le répondant avec un fit 8e à ♠ (3+ en majeure 5e, 4+ en majeure 4e) et 12–17 H conclut à 4♠"
+      "nl": "Na een 2-over-1 antwoord en openaars tweede kleur verkent antwoorder met gegarandeerde 8-kaart ♠-fit en 17+ HCP (5-kaart hoog) of 18+ HCP (4-kaart hoog) slem via forcing 3♠",
+      "en": "After a 2-over-1 response and opener's second suit, responder with a guaranteed 8-card ♠ fit and 17+ HCP (5-card majors) or 18+ HCP (4-card majors) explores slam via forcing 3♠",
+      "fr": "Après une réponse 2-sur-1 et une seconde couleur de l'ouvreur, le répondant avec un fit 8e à ♠ et 17+ H (majeure 5e) ou 18+ H (majeure 4e) explore le chelem via 3♠ forcing"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 17, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 18, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2H)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-2o1-4s-steun",
+    "naam": {
+      "nl": "Antwoorder 4♠ Uitgestelde Steun na 1♠ – 2♣/2♦ – 2♦/2♥ (12–16/17 HCP, 8+ fit)",
+      "en": "Responder 4♠ Delayed Support after 1♠ – 2♣/2♦ – 2♦/2♥ (12–16/17 HCP, 8+ fit)",
+      "fr": "Répondant 4♠ Soutien Différé après 1♠ – 2♣/2♦ – 2♦/2♥ (12–16/17 H, fit 8e+)"
+    },
+    "beschrijving": {
+      "nl": "Na een 2-over-1 antwoord en openaars tweede kleur plaatst antwoorder met gegarandeerde 8-kaart ♠-fit en 12–16 HCP (5-kaart hoog) of 12–17 HCP (4-kaart hoog) het contract in 4♠",
+      "en": "After a 2-over-1 response and opener's second suit, responder with a guaranteed 8-card ♠ fit and 12–16 HCP (5-card majors) or 12–17 HCP (4-card majors) bids game 4♠",
+      "fr": "Après une réponse 2-sur-1 et une seconde couleur de l'ouvreur, le répondant avec un fit 8e à ♠ et 12–16 H (majeure 5e) ou 12–17 H (majeure 4e) conclut à 4♠"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 89,
     "condities": {
-      "hcp": { "min": 12, "max": 17 },
       "anyOf": [
-        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "kleurLengte": { "schoppen": { "min": 3 } } },
-        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "kleurLengte": { "schoppen": { "min": 4 } } }
+        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 12, "max": 16 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 12, "max": 17 }, "kleurLengte": { "schoppen": { "min": 4 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2H)(-PAS)?$"
     },
@@ -5030,25 +5055,50 @@
     "standaardActief": true
   },
   {
-    "id": "rebid-responder-2o1-4h-steun",
+    "id": "rebid-responder-2o1-3h-slem",
     "naam": {
-      "nl": "Antwoorder 4♥ Uitgestelde Steun na 1♥ – 2♣ – 2♦ (12+ HCP, 8+ fit)",
-      "en": "Responder 4♥ Delayed Support after 1♥ – 2♣ – 2♦ (12+ HCP, 8+ fit)",
-      "fr": "Répondant 4♥ Soutien Différé après 1♥ – 2♣ – 2♦ (12+ H, fit 8e+)"
+      "nl": "Antwoorder 3♥ Slempoging na 1♥ – 2♣ – 2♦ (17+ HCP, 8+ fit)",
+      "en": "Responder 3♥ Slam Try after 1♥ – 2♣ – 2♦ (17+ HCP, 8+ fit)",
+      "fr": "Répondant 3♥ Essai de Chelem après 1♥ – 2♣ – 2♦ (17+ H, fit 8e+)"
     },
     "beschrijving": {
-      "nl": "Na 1♥ – 2♣ – 2♦ plaatst antwoorder met gegarandeerde 8-kaart ♥-fit (3+ bij 5-kaart hoog, 4+ bij 4-kaart hoog) en 12–17 HCP het contract in 4♥",
-      "en": "After 1♥ – 2♣ – 2♦, responder with a guaranteed 8-card ♥ fit (3+ in 5-card majors, 4+ in 4-card majors) and 12–17 HCP bids game 4♥",
-      "fr": "Après 1♥ – 2♣ – 2♦, le répondant avec un fit 8e à ♥ (3+ en majeure 5e, 4+ en majeure 4e) et 12–17 H conclut à 4♥"
+      "nl": "Na 1♥ – 2♣ – 2♦ verkent antwoorder met gegarandeerde 8-kaart ♥-fit en 17+ HCP (5-kaart hoog) of 18+ HCP (4-kaart hoog) slem via forcing 3♥",
+      "en": "After 1♥ – 2♣ – 2♦, responder with a guaranteed 8-card ♥ fit and 17+ HCP (5-card majors) or 18+ HCP (4-card majors) explores slam via forcing 3♥",
+      "fr": "Après 1♥ – 2♣ – 2♦, le répondant avec un fit 8e à ♥ et 17+ H (majeure 5e) ou 18+ H (majeure 4e) explore le chelem via 3♥ forcing"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "anyOf": [
+        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 17, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 18, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-2o1-4h-steun",
+    "naam": {
+      "nl": "Antwoorder 4♥ Uitgestelde Steun na 1♥ – 2♣ – 2♦ (12–16/17 HCP, 8+ fit)",
+      "en": "Responder 4♥ Delayed Support after 1♥ – 2♣ – 2♦ (12–16/17 HCP, 8+ fit)",
+      "fr": "Répondant 4♥ Soutien Différé après 1♥ – 2♣ – 2♦ (12–16/17 H, fit 8e+)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2♣ – 2♦ plaatst antwoorder met gegarandeerde 8-kaart ♥-fit en 12–16 HCP (5-kaart hoog) of 12–17 HCP (4-kaart hoog) het contract in 4♥",
+      "en": "After 1♥ – 2♣ – 2♦, responder with a guaranteed 8-card ♥ fit and 12–16 HCP (5-card majors) or 12–17 HCP (4-card majors) bids game 4♥",
+      "fr": "Après 1♥ – 2♣ – 2♦, le répondant avec un fit 8e à ♥ et 12–16 H (majeure 5e) ou 12–17 H (majeure 4e) conclut à 4♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 89,
     "condities": {
-      "hcp": { "min": 12, "max": 17 },
       "anyOf": [
-        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "kleurLengte": { "harten": { "min": 3 } } },
-        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "kleurLengte": { "harten": { "min": 4 } } }
+        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 12, "max": 16 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 12, "max": 17 }, "kleurLengte": { "harten": { "min": 4 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"
     },
@@ -5085,26 +5135,52 @@
     "standaardActief": true
   },
   {
-    "id": "rebid-responder-2o1-4h-tweede-kleur",
+    "id": "rebid-responder-2o1-3h-tweede-kleur-slem",
     "naam": {
-      "nl": "Antwoorder 4♥ Steun op Tweede Kleur na 1♠ – 2♣/2♦ – 2♥ (12+ HCP, 4+ ♥)",
-      "en": "Responder 4♥ Raise of Second Suit after 1♠ – 2♣/2♦ – 2♥ (12+ HCP, 4+ ♥)",
-      "fr": "Répondant 4♥ Soutien de la Seconde Couleur après 1♠ – 2♣/2♦ – 2♥ (12+ H, 4+ ♥)"
+      "nl": "Antwoorder 3♥ Slempoging op Tweede Kleur na 1♠ – 2♣/2♦ – 2♥ (17+ HCP, 4+ ♥)",
+      "en": "Responder 3♥ Slam Try on Second Suit after 1♠ – 2♣/2♦ – 2♥ (17+ HCP, 4+ ♥)",
+      "fr": "Répondant 3♥ Essai de Chelem sur Seconde Couleur après 1♠ – 2♣/2♦ – 2♥ (17+ H, 4+ ♥)"
     },
     "beschrijving": {
-      "nl": "Na 1♠ – 2♣/2♦ – 2♥ plaatst antwoorder met 4+ ♥ (zonder gegarandeerde 8-kaart ♠-fit) en 12–17 HCP het contract in 4♥",
-      "en": "After 1♠ – 2♣/2♦ – 2♥, responder with 4+ ♥ (without a guaranteed 8-card ♠ fit) and 12–17 HCP bids game 4♥",
-      "fr": "Après 1♠ – 2♣/2♦ – 2♥, le répondant avec 4+ ♥ (sans fit 8e à ♠) et 12–17 H conclut à 4♥"
+      "nl": "Na 1♠ – 2♣/2♦ – 2♥ verkent antwoorder met 4+ ♥ (zonder gegarandeerde 8-kaart ♠-fit) en 17+ HCP (5-kaart hoog) of 18+ HCP (4-kaart hoog) slem via forcing 3♥",
+      "en": "After 1♠ – 2♣/2♦ – 2♥, responder with 4+ ♥ (without a guaranteed 8-card ♠ fit) and 17+ HCP (5-card majors) or 18+ HCP (4-card majors) explores slam via forcing 3♥",
+      "fr": "Après 1♠ – 2♣/2♦ – 2♥, le répondant avec 4+ ♥ (sans fit 8e à ♠) et 17+ H (majeure 5e) ou 18+ H (majeure 4e) explore le chelem via 3♥ forcing"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 89,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "anyOf": [
+        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 17, "max": 37 }, "kleurLengte": { "schoppen": { "max": 2 } } },
+        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 18, "max": 37 }, "kleurLengte": { "schoppen": { "max": 3 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?2H(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-2o1-4h-tweede-kleur",
+    "naam": {
+      "nl": "Antwoorder 4♥ Steun op Tweede Kleur na 1♠ – 2♣/2♦ – 2♥ (12–16/17 HCP, 4+ ♥)",
+      "en": "Responder 4♥ Raise of Second Suit after 1♠ – 2♣/2♦ – 2♥ (12–16/17 HCP, 4+ ♥)",
+      "fr": "Répondant 4♥ Soutien de la Seconde Couleur après 1♠ – 2♣/2♦ – 2♥ (12–16/17 H, 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2♣/2♦ – 2♥ plaatst antwoorder met 4+ ♥ (zonder gegarandeerde 8-kaart ♠-fit) en 12–16 HCP (5-kaart hoog) of 12–17 HCP (4-kaart hoog) het contract in 4♥",
+      "en": "After 1♠ – 2♣/2♦ – 2♥, responder with 4+ ♥ (without a guaranteed 8-card ♠ fit) and 12–16 HCP (5-card majors) or 12–17 HCP (4-card majors) bids game 4♥",
+      "fr": "Après 1♠ – 2♣/2♦ – 2♥, le répondant avec 4+ ♥ (sans fit 8e à ♠) et 12–16 H (majeure 5e) ou 12–17 H (majeure 4e) conclut à 4♥"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 88,
     "condities": {
-      "hcp": { "min": 12, "max": 17 },
       "kleurLengte": { "harten": { "min": 4 } },
       "anyOf": [
-        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "kleurLengte": { "schoppen": { "max": 2 } } },
-        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "kleurLengte": { "schoppen": { "max": 3 } } }
+        { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 12, "max": 16 }, "kleurLengte": { "schoppen": { "max": 2 } } },
+        { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 12, "max": 17 }, "kleurLengte": { "schoppen": { "max": 3 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?2H(-PAS)?$"
     },

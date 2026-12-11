@@ -1029,5 +1029,23 @@ Status: actief
 Bron: sessie 351
 Besluit: Testaanpassingen (B6): in `sessie351BiedVerbeteringen.test.ts` twee synthetische testinvoerfouten hersteld (`AJ63`→`AQ63` met 9 biedingen; `T94`→`J94` voor 10 HCP), en in `sessie341CommunicatieOphoudenEnGevaarlijkeHand.test.ts` `s321` Bord #31 losgekoppeld van de historische `3SA`-biedfout via expliciete `GameTable.startBiedfase`-veiling —
 Reden: het PBN-referentiecontract is `4♠` (West) en wordt sinds S351 correct geboden, terwijl de `3SA`-kaartspelcontrole onverzwakt behouden blijft.
+
+### BID-S352-1
+Status: actief
+Bron: sessie 352
+Besluit: Checkback `2♣`-antwoorden in `nbb-standaard-hoog-clubspelers.json` onder `customRules` opgenomen i.p.v. het globale `checkback-nmf.json` aan te passen —
+Reden: behoudt de bestaande NMF-conventie voor overige systeemkaarten zonder ongewenste neveneffecten.
+
+### BID-S352-2
+Status: actief
+Bron: sessie 352
+Besluit: 2-over-1 `3♠`/`3♥` slemtry op `17+` HCP (`hogeKleurLengte: 5`) resp. `18+` (`4`) en `forcing-vangnet` 4-kaart-eis beperkt tot `niveau <= 2` —
+Reden: voorkomt overbieden met 16 HCP en borgt zowel `sessie320`/`sessie330` als `1♥–3♥–3♠` cuebids (`sessie337`).
+
+### BID-S352-3
+Status: actief
+Bron: sessie 352
+Besluit: Volledige NL/EN/FR-meertaligheid (`NT` in EN, `SA` in NL/FR) en `CONVENTIE_CATALOGUS.md` synchroon bijgewerkt —
+Reden: verplichte meertaligheid en documentatiesync conform Grondregel B16 en B8.
 <!-- END GENERATED DECISIONS -->
 

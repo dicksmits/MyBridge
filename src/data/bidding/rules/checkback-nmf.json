@@ -11,8 +11,8 @@
       "anyOf": [
         { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } },
         { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 5 } } },
-        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
-        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1S-(PAS-)?1SA(-PAS)?$", "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?1H-(PAS-)?1SA(-PAS)?$", "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },
@@ -38,8 +38,8 @@
       "anyOf": [
         { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } },
         { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 5 } } },
-        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
-        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        { "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1S-(PAS-)?1SA(-PAS)?$", "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+        { "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?1H-(PAS-)?1SA(-PAS)?$", "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "ruiten": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 1 } } },
         { "hcp": { "min": 10, "max": 10 }, "kleurLengte": { "schoppen": { "min": 5 }, "ruiten": { "max": 1 } } },

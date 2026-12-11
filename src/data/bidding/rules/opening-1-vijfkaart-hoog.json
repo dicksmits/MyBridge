@@ -288,7 +288,7 @@
     "prioriteit": 88,
     "condities": {
       "kleurLengte": { "harten": { "min": 4, "max": 4 } },
-      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 12, "max": 19 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
@@ -307,7 +307,7 @@
     "prioriteit": 87,
     "condities": {
       "kleurLengte": { "schoppen": { "min": 4, "max": 4 }, "harten": { "max": 3 } },
-      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D)(-PAS)?$",
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-(1R|1D)(-PAS)?$",
       "anyOf": [
         { "hcp": { "min": 12, "max": 19 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }

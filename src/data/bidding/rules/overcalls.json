@@ -7052,6 +7052,156 @@
     "bod": "4S",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "comp-resp-2h-na-overcall-1sa",
+    "naam": {
+      "nl": "Antwoorder 2♥ Ontsnapping na 1x – (1SA) (5–10 HCP, 6+ ♥)",
+      "en": "Responder 2♥ Escape after 1x – (1NT) (5–10 HCP, 6+ ♥)",
+      "fr": "Répondant 2♥ Échappatoire après 1x – (1SA) (5–10 H, 6+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met een 6+ ♥ en 5–10 HCP ontsnapt antwoorder op 2-niveau uit een 1SA-volgbod van tegenstander",
+      "en": "With 6+ ♥ and 5–10 HCP, responder escapes at the 2-level over an opponent's 1NT overcall",
+      "fr": "Avec 6+ ♥ et 5–10 H, le répondant s'échappe au palier de 2 sur une intervention à 1SA adverse"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 5, "max": 10 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-2s-na-overcall-1sa",
+    "naam": {
+      "nl": "Antwoorder 2♠ Ontsnapping na 1x – (1SA) (5–10 HCP, 6+ ♠)",
+      "en": "Responder 2♠ Escape after 1x – (1NT) (5–10 HCP, 6+ ♠)",
+      "fr": "Répondant 2♠ Échappatoire après 1x – (1SA) (5–10 H, 6+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een 6+ ♠ en 5–10 HCP ontsnapt antwoorder op 2-niveau uit een 1SA-volgbod van tegenstander",
+      "en": "With 6+ ♠ and 5–10 HCP, responder escapes at the 2-level over an opponent's 1NT overcall",
+      "fr": "Avec 6+ ♠ et 5–10 H, le répondant s'échappe au palier de 2 sur une intervention à 1SA adverse"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 5, "max": 10 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3h-na-overcall-1sa",
+    "naam": {
+      "nl": "Antwoorder 3♥ Sprong na 1x – (1SA) (8–11 HCP, 7+ ♥)",
+      "en": "Responder 3♥ Jump after 1x – (1NT) (8–11 HCP, 7+ ♥)",
+      "fr": "Répondant 3♥ Saut après 1x – (1SA) (8–11 H, 7+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met een lange 7+ ♥ en 8–11 HCP springt antwoorder inviterend/competitief naar 3♥ na 1x – (1SA)",
+      "en": "With a 7+ card ♥ suit and 8–11 HCP, responder jumps to 3♥ after 1x – (1NT)",
+      "fr": "Avec 7+ ♥ et 8–11 H, le répondant saute à 3♥ après 1x – (1SA)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": { "harten": { "min": 7 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA$"
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3s-na-overcall-1sa",
+    "naam": {
+      "nl": "Antwoorder 3♠ Sprong na 1x – (1SA) (8–11 HCP, 7+ ♠)",
+      "en": "Responder 3♠ Jump after 1x – (1NT) (8–11 HCP, 7+ ♠)",
+      "fr": "Répondant 3♠ Saut après 1x – (1SA) (8–11 H, 7+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met een lange 7+ ♠ en 8–11 HCP springt antwoorder inviterend/competitief naar 3♠ na 1x – (1SA)",
+      "en": "With a 7+ card ♠ suit and 8–11 HCP, responder jumps to 3♠ after 1x – (1NT)",
+      "fr": "Avec 7+ ♠ et 8–11 H, le répondant saute à 3♠ après 1x – (1SA)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 8, "max": 11 },
+      "kleurLengte": { "schoppen": { "min": 7 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA$"
+    },
+    "bod": "3S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-accept-3h-4h-na-1sa",
+    "naam": {
+      "nl": "Opener 4♥ Acceptatie na 1x – (1SA) – 3♥",
+      "en": "Opener 4♥ Acceptance after 1x – (1NT) – 3♥",
+      "fr": "Ouvreur 4♥ Acceptation après 1x – (1SA) – 3♥"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders 3♥ op 1x – (1SA) (7+ ♥, 8–11 HCP) verhoogt openaar naar 4♥ met 15+ HCP (1+ ♥), 14+ HCP (2+ ♥) of 12+ HCP (3+ ♥)",
+      "en": "After responder's 3♥ over 1x – (1NT) (7+ ♥, 8–11 HCP), opener raises to 4♥ with 15+ HCP (1+ ♥), 14+ HCP (2+ ♥) or 12+ HCP (3+ ♥)",
+      "fr": "Après 3♥ du répondant sur 1x – (1SA) (7+ ♥, 8–11 H), l'ouvreur conclut à 4♥ avec 15+ H (1+ ♥), 14+ H (2+ ♥) ou 12+ H (3+ ♥)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA-3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "harten": { "min": 1 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "harten": { "min": 2 } } },
+        { "hcp": { "min": 12, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-accept-3s-4s-na-1sa",
+    "naam": {
+      "nl": "Opener 4♠ Acceptatie na 1x – (1SA) – 3♠",
+      "en": "Opener 4♠ Acceptance after 1x – (1NT) – 3♠",
+      "fr": "Ouvreur 4♠ Acceptation après 1x – (1SA) – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders 3♠ op 1x – (1SA) (7+ ♠, 8–11 HCP) verhoogt openaar naar 4♠ met 15+ HCP (1+ ♠), 14+ HCP (2+ ♠) of 12+ HCP (3+ ♠)",
+      "en": "After responder's 3♠ over 1x – (1NT) (7+ ♠, 8–11 HCP), opener raises to 4♠ with 15+ HCP (1+ ♠), 14+ HCP (2+ ♠) or 12+ HCP (3+ ♠)",
+      "fr": "Après 3♠ du répondant sur 1x – (1SA) (7+ ♠, 8–11 H), l'ouvreur conclut à 4♠ avec 15+ H (1+ ♠), 14+ H (2+ ♠) ou 12+ H (3+ ♠)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-1SA-3S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "schoppen": { "min": 1 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "schoppen": { "min": 2 } } },
+        { "hcp": { "min": 12, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
 

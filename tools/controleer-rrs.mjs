@@ -46,6 +46,13 @@ function inspectBoard(frLines, nlLines, enLines) {
   return issues;
 }
 
+function isOnlyParagraphDiff(issues) {
+  return (
+    issues.length > 0 &&
+    issues.every((iss) => iss.startsWith('Alinea-aantal verschilt'))
+  );
+}
+
 function parseRrsFile(filePath) {
   const raw = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const lines = raw.split('\n');
@@ -84,7 +91,8 @@ function parseRrsFile(filePath) {
       const nlLines = splitCaretLines(b.nl);
       const enLines = splitCaretLines(b.en);
       const issues = inspectBoard(frLines, nlLines, enLines);
-      return { ...b, frLines, nlLines, enLines, issues };
+      const onlyParaDiff = isOnlyParagraphDiff(issues);
+      return { ...b, frLines, nlLines, enLines, issues, onlyParaDiff };
     });
 }
 
@@ -104,6 +112,10 @@ function buildHtmlReport(fileReports) {
     (acc, f) => acc + f.boards.filter((b) => b.issues.length > 0).length,
     0
   );
+  const totalOnlyParaDiff = fileReports.reduce(
+    (acc, f) => acc + f.boards.filter((b) => b.onlyParaDiff).length,
+    0
+  );
 
   const sectionsHtml = fileReports
     .map((f) => {
@@ -115,7 +127,7 @@ function buildHtmlReport(fileReports) {
             : '<span class="badge ok">✓ OK</span>';
 
           return `
-          <article class="board-card ${hasIssue ? 'has-issue' : 'is-ok'}" data-issue="${hasIssue ? '1' : '0'}">
+          <article class="board-card ${hasIssue ? 'has-issue' : 'is-ok'}" data-issue="${hasIssue ? '1' : '0'}" data-only-para="${b.onlyParaDiff ? '1' : '0'}">
             <header class="board-head">
               <div>
                 <strong>${escapeHtml(f.fileName)}</strong> — <span class="board-title">Spel ${b.boardNum}</span>
@@ -154,7 +166,7 @@ function buildHtmlReport(fileReports) {
     body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #1e293b; margin: 0; padding: 24px; }
     .topbar { position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .topbar h1 { font-size: 18px; margin: 0; }
-    .controls { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 14px; }
     input[type="search"] { padding: 6px 10px; border-radius: 6px; border: none; min-width: 240px; }
     label { cursor: pointer; user-select: none; }
     h2 { font-size: 16px; color: #334155; margin: 28px 0 12px; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; }
@@ -181,25 +193,38 @@ function buildHtmlReport(fileReports) {
     <h1>Kwaliteitscontrole .rrs Vertalingen (${totalBoards} spellen · ${totalIssues} met aandachtspunt)</h1>
     <div class="controls">
       <label><input type="checkbox" id="onlyIssues" /> Alleen aandachtspunten tonen (${totalIssues})</label>
+      <label><input type="checkbox" id="hideOnlyParaDiff" /> Verberg alleen alinea-verschillen (${totalOnlyParaDiff})</label>
       <input type="search" id="searchBox" placeholder="Zoek op woord, spelnummer of bestand..." />
     </div>
   </div>
   ${sectionsHtml}
   <script>
     const onlyIssues = document.getElementById('onlyIssues');
+    const hideOnlyParaDiff = document.getElementById('hideOnlyParaDiff');
     const searchBox = document.getElementById('searchBox');
     const cards = Array.from(document.querySelectorAll('.board-card'));
+    const sections = Array.from(document.querySelectorAll('section'));
 
     function applyFilter() {
       const warnOnly = onlyIssues.checked;
+      const hidePara = hideOnlyParaDiff.checked;
       const q = searchBox.value.trim().toLowerCase();
       for (const card of cards) {
         const isWarn = card.dataset.issue === '1';
+        const isOnlyPara = card.dataset.onlyPara === '1';
         const textMatch = !q || card.textContent.toLowerCase().includes(q);
-        card.style.display = (!warnOnly || isWarn) && textMatch ? '' : 'none';
+        const visible = (!warnOnly || isWarn) && !(hidePara && isOnlyPara) && textMatch;
+        card.style.display = visible ? '' : 'none';
+      }
+      for (const sec of sections) {
+        const hasVisibleCard = Array.from(sec.querySelectorAll('.board-card')).some(
+          (c) => c.style.display !== 'none'
+        );
+        sec.style.display = hasVisibleCard ? '' : 'none';
       }
     }
     onlyIssues.addEventListener('change', applyFilter);
+    hideOnlyParaDiff.addEventListener('change', applyFilter);
     searchBox.addEventListener('input', applyFilter);
   </script>
 </body>

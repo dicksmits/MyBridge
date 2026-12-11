@@ -2955,5 +2955,79 @@
     "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "comp-opener-3s-na-1s-3h",
+    "naam": {
+      "nl": "Opener 3♠ Competitief na 1♣/1♦ – (1♥) – 1♠ – (3♥) (15–17 HCP, 3+ ♠)",
+      "en": "Opener 3♠ Compete after 1♣/1♦ – (1♥) – 1♠ – (3♥) (15–17 HCP, 3+ ♠)",
+      "fr": "Ouvreur 3♠ Compétitif après 1♣/1♦ – (1♥) – 1♠ – (3♥) (15–17 H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣/1♦ – (1♥) – 1♠ – (3♥) steunt openaar met extra kracht (15–17 HCP) en 3+ ♠ competitief naar 3♠",
+      "en": "After 1♣/1♦ – (1♥) – 1♠ – (3♥), opener with extra strength (15–17 HCP) and 3+ ♠ competes to 3♠",
+      "fr": "Après 1♣/1♦ – (1♥) – 1♠ – (3♥), l'ouvreur avec 15–17 H et 3+ ♠ soutient à 3♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 15, "max": 17 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-1S-3H$"
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4s-na-1s-3h",
+    "naam": {
+      "nl": "Opener 4♠ Manche na 1♣/1♦ – (1♥) – 1♠ – (3♥) (18+ HCP, 3+ ♠)",
+      "en": "Opener 4♠ Game after 1♣/1♦ – (1♥) – 1♠ – (3♥) (18+ HCP, 3+ ♠)",
+      "fr": "Ouvreur 4♠ Manche après 1♣/1♦ – (1♥) – 1♠ – (3♥) (18+ H, 3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 1♣/1♦ – (1♥) – 1♠ – (3♥) biedt openaar met 18+ HCP en 3+ ♠ direct 4♠",
+      "en": "After 1♣/1♦ – (1♥) – 1♠ – (3♥), opener with 18+ HCP and 3+ ♠ bids 4♠ directly",
+      "fr": "Après 1♣/1♦ – (1♥) – 1♠ – (3♥), l'ouvreur avec 18+ H et 3+ ♠ déclare directement 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-1S-3H$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-3s-na-1s-3h",
+    "naam": {
+      "nl": "Antwoorder 3♠ Heropening na 1♣/1♦ – (1♥) – 1♠ – (3♥) – Pas – Pas",
+      "en": "Responder 3♠ Rebid after 1♣/1♦ – (1♥) – 1♠ – (3♥) – Pass – Pass",
+      "fr": "Répondant 3♠ Réveil après 1♣/1♦ – (1♥) – 1♠ – (3♥) – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Met een sterke lange schoppenkleur (7+ ♠ met 8+ HCP, of 6+ ♠ met 11+ HCP) herbiedt antwoorder 3♠ na 3♥ – Pas – Pas",
+      "en": "With a long/strong spade suit (7+ ♠ with 8+ HCP, or 6+ ♠ with 11+ HCP), responder rebids 3♠ after 3♥ – Pass – Pass",
+      "fr": "Avec une longue à pique (7+ ♠ avec 8+ H, ou 6+ ♠ avec 11+ H), le répondant répète 3♠ après 3♥ – Passe – Passe"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-1H-1S-3H-PAS-PAS$",
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 37 }, "kleurLengte": { "schoppen": { "min": 7 } } },
+        { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 6 } } }
+      ]
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
