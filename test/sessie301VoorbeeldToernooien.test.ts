@@ -57,7 +57,7 @@ function maakDiskFetchVoorPublic(): SampleFetchLike {
 }
 
 describe('Sessie 301 — Voorbeeldtoernooien & clubzittingen uit public/data/tournaments/', () => {
-  it('1. leest het echte public/data/tournaments/manifest.json op schijf en controleert alle gekoppelde .pbn- en .rrs-bestanden door de parser', async () => {
+  it('1. leest het echte public/data/tournaments/manifest.json op schijf en controleert alle gekoppelde .pbn-, .rrs- en .lin-bestanden door de parser', async () => {
     const manifestPad = path.join(PUBLIC_TOURNAMENTS_DIR, 'manifest.json');
     expect(fs.existsSync(manifestPad)).toBe(true);
 
@@ -66,7 +66,7 @@ describe('Sessie 301 — Voorbeeldtoernooien & clubzittingen uit public/data/tou
 
     expect(manifestRes.isFallback).toBe(false);
     expect(manifestRes.manifest.version).toBe(1);
-    expect(manifestRes.manifest.sets.length).toBeGreaterThanOrEqual(6);
+    expect(manifestRes.manifest.sets.length).toBeGreaterThanOrEqual(8);
 
     const ids = manifestRes.manifest.sets.map((s) => s.id);
     expect(ids).toContain('voorbeeld-paren-clubavond');
@@ -75,6 +75,8 @@ describe('Sessie 301 — Voorbeeldtoernooien & clubzittingen uit public/data/tou
     expect(ids).toContain('150109R_1532');
     expect(ids).toContain('150108R_1531-RRS');
     expect(ids).toContain('150109R_1532-RRS');
+    expect(ids).toContain('2026-seoul-international-swiss-r6');
+    expect(ids).toContain('porprov-kalbar-xiv-2026-mix-pair-a');
 
     for (const entry of manifestRes.manifest.sets) {
       const filePath = path.resolve(PUBLIC_TOURNAMENTS_DIR, entry.file);
@@ -102,6 +104,9 @@ describe('Sessie 301 — Voorbeeldtoernooien & clubzittingen uit public/data/tou
         expect(loaded.tournament.boards[0].commentNl).toBeTruthy();
         expect(loaded.tournament.boards[0].commentEn).toBeTruthy();
         expect(loaded.tournament.boards[0].commentFr).toBeTruthy();
+      } else if (entry.file.endsWith('.lin')) {
+        expect(loaded.formaat).toBe('lin');
+        expect(loaded.tournament.sourceFormat).toBe('lin');
       } else {
         expect(loaded.formaat).toBe('pbn');
         expect(loaded.tournament.sourceFormat).toBe('pbn');
@@ -118,6 +123,14 @@ describe('Sessie 301 — Voorbeeldtoernooien & clubzittingen uit public/data/tou
         expect(loaded.tournament.boards).toHaveLength(40);
         const freq400 = loaded.tournament.boards[0].frequencies.find((f) => f.scoreNs === 400);
         expect(freq400?.freq).toBe(216);
+      }
+
+      // Controleer bordaantallen van de BBO Vugraph LIN toernooien
+      if (entry.id === '2026-seoul-international-swiss-r6') {
+        expect(loaded.tournament.boards).toHaveLength(8);
+      }
+      if (entry.id === 'porprov-kalbar-xiv-2026-mix-pair-a') {
+        expect(loaded.tournament.boards).toHaveLength(30);
       }
     }
   });

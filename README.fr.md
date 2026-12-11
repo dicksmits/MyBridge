@@ -6,7 +6,7 @@ Un système de bridge moderne et professionnel en TypeScript pur, conçu comme u
 
 ## Statut
 
-En développement actif (`Alpha 0.354`). Actuellement doté d'un moteur de jeu entièrement testé, d'un Double Dummy Solver (DDS) en WebAssembly, de la prise en charge des formats PBN et RRS, de systèmes d'enchères configurables en JSON, du support PWA et d'un pipeline d'IA en couches pour les enchères et le jeu de la carte.
+En développement actif (`Alpha 0.355`). Actuellement doté d'un moteur de jeu entièrement testé, d'un Double Dummy Solver (DDS) en WebAssembly, de la prise en charge des formats PBN et RRS, de systèmes d'enchères configurables en JSON, du support PWA et d'un pipeline d'IA en couches pour les enchères et le jeu de la carte.
 
 ## Ce qu'est MyBridge
 

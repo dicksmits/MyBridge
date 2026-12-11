@@ -6,7 +6,7 @@ A modern, professional duplicate bridge system written in pure TypeScript, desig
 
 ## Status
 
-In active development (`Alpha 0.354`). Currently equipped with a thoroughly tested core engine, a WebAssembly-based Double Dummy Solver (DDS), PBN and RRS support, configurable JSON bidding systems, PWA support, and a layered AI pipeline for bidding and card play.
+In active development (`Alpha 0.355`). Currently equipped with a thoroughly tested core engine, a WebAssembly-based Double Dummy Solver (DDS), PBN and RRS support, configurable JSON bidding systems, PWA support, and a layered AI pipeline for bidding and card play.
 
 ## What It Is
 

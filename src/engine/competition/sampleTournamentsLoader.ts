@@ -19,7 +19,7 @@ export const TOURNAMENTS_BASE_URL = './data/tournaments';
 export const MANIFEST_RELATIVE_URL = './data/tournaments/manifest.json';
 
 export type SampleTournamentType = 'tournament' | 'club_session';
-export type SampleTournamentFormat = 'pbn' | 'rrs';
+export type SampleTournamentFormat = 'pbn' | 'rrs' | 'lin';
 
 export type SampleLocaleText = string | Partial<Record<OndersteundeTaal, string>>;
 
@@ -96,16 +96,19 @@ function sanitizeRelativeTournamentFile(file: string): string {
     throw new Error(`Ongeldig bestandspad voor voorbeeldtoernooi: "${trimmed}".`);
   }
   const lower = trimmed.toLowerCase();
-  if (!lower.endsWith('.pbn') && !lower.endsWith('.rrs')) {
+  if (!lower.endsWith('.pbn') && !lower.endsWith('.rrs') && !lower.endsWith('.lin')) {
     throw new Error(
-      `Ongeldig bestandstype voor voorbeeldtoernooi ("${trimmed}"): alleen .pbn en .rrs worden ondersteund.`
+      `Ongeldig bestandstype voor voorbeeldtoernooi ("${trimmed}"): alleen .pbn, .rrs en .lin worden ondersteund.`
     );
   }
   return trimmed.replace(/^\.\//, '');
 }
 
 function detectSampleFormat(file: string): SampleTournamentFormat {
-  return file.toLowerCase().endsWith('.rrs') ? 'rrs' : 'pbn';
+  const lower = file.toLowerCase();
+  if (lower.endsWith('.rrs')) return 'rrs';
+  if (lower.endsWith('.lin')) return 'lin';
+  return 'pbn';
 }
 
 export function resolveSampleLocaleText(

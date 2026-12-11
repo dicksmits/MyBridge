@@ -8,7 +8,7 @@ Een modern, professioneel bridge-systeem in zuiver TypeScript, ontworpen als gea
 
 ## Status
 
-In actieve ontwikkeling (`Alpha 0.354`). Momenteel voorzien van een volledig geteste core-engine, WASM-gebaseerde Double Dummy Solver (DDS), PBN- en RRS-ondersteuning, configureerbare JSON-biedsystemen, PWA-ondersteuning en een gelaagde AI-pipeline voor bieden en afspel.
+In actieve ontwikkeling (`Alpha 0.355`). Momenteel voorzien van een volledig geteste core-engine, WASM-gebaseerde Double Dummy Solver (DDS), PBN- en RRS-ondersteuning, configureerbare JSON-biedsystemen, PWA-ondersteuning en een gelaagde AI-pipeline voor bieden en afspel.
 
 ## Wat het is
 

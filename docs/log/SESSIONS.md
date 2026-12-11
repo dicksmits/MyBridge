@@ -372,5 +372,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 352 | "Sessie 352 (na Alpha 0.351) — Overboden contracten & slembalans in het bieden" | bidding-ai | 14 | – |
 | 353 | "Sessie 353 (na Alpha 0.352) — Slemzoektocht & balans tussen manches en overboden contracten" | bidding-ai | 12 | – |
 | 354 | "Sessie 354 (na Alpha 0.353) — Overboden contracten terugdringen & resterende slemkansen benutten" | bidding-ai | 11 | – |
+| 355 | "Sessie 355 (na Alpha 0.354) — Voorbeeldtoernooien bijwerken met BBO Vugraph LIN-bestanden" | tournaments | 0 | – |
 <!-- END GENERATED SESSIONS -->
 

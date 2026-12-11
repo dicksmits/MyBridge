@@ -169,5 +169,17 @@ Status: actief
 Bron: sessie 327
 Besluit: Bronherkenning combineert het expliciete `source`-veld uit `manifest.json` met bestaande PBN/RRS-metadata (`[Site]`, `PHP_frdon`, `Event`) —
 Reden: werkt zowel voor gebundelde als lokaal geïmporteerde Bridge Plus-bestanden zonder andere bronnen verkeerd te labelen.
+
+### TRN-S355-1
+Status: actief
+Bron: sessie 355
+Besluit: SampleTournamentFormat uitgebreid met `'lin'` —
+Reden: de toernooienmap bevat nu naast PBN en RRS ook BBO Vugraph LIN-wedstrijden die via `analyseerEnParseImportBestand` direct speelbaar zijn.
+
+### TRN-S355-2
+Status: actief
+Bron: sessie 355
+Besluit: Manifest-1.json gemerged in manifest.json en verwijderd —
+Reden: er is één canoniek toernooimanifest in `public/data/tournaments/manifest.json`.
 <!-- END GENERATED DECISIONS -->
 
