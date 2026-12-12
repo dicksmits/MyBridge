@@ -36,25 +36,37 @@ describe('Sessie 350 — Herstel doorlooptijd & afspelbalans na S349', () => {
       const standaard = INGEBOUWDE_JSON_SYSTEMEN.find(
         (s) => s.id === DEFAULT_BIDDING_SYSTEM_ID
       )!;
-      // Warm-up (1e aanroep vult cache)
-      resolveBiedSysteemRegels(standaard);
-      getActiefJsonSysteem('north', {
+      const ctx = {
         systeemIdNZ: DEFAULT_BIDDING_SYSTEM_ID,
         systeemIdOW: DEFAULT_BIDDING_SYSTEM_ID,
-      });
+      };
+      // Warm-up (1e aanroep vult cache)
+      const eersteRes = resolveBiedSysteemRegels(standaard);
+      const eersteActief = getActiefJsonSysteem('north', ctx);
+      expect(eersteRes.validatie.isGeldig).toBe(true);
+      expect(eersteActief.id).toBe(DEFAULT_BIDDING_SYSTEM_ID);
 
-      const t0 = performance.now();
-      for (let i = 0; i < 52; i++) {
-        const res = resolveBiedSysteemRegels(standaard);
-        expect(res.validatie.isGeldig).toBe(true);
-        const actief = getActiefJsonSysteem('north', {
-          systeemIdNZ: DEFAULT_BIDDING_SYSTEM_ID,
-          systeemIdOW: DEFAULT_BIDDING_SYSTEM_ID,
-        });
-        expect(actief.id).toBe(DEFAULT_BIDDING_SYSTEM_ID);
+      // Neem de snelste van 3 metingen van 52× zonder expect()-overhead in de tijdslus,
+      // zodat een tijdelijke OS-preemptie of GC-pauze tijdens parallelle npm test geen valse fail geeft,
+      // terwijl een verbroken cache (~400+ ms per reeks) gegarandeerd faalt.
+      let besteDuurMs = Number.POSITIVE_INFINITY;
+      let alleCacheHits = true;
+      for (let run = 0; run < 3; run++) {
+        const t0 = performance.now();
+        for (let i = 0; i < 52; i++) {
+          const res = resolveBiedSysteemRegels(standaard);
+          const actief = getActiefJsonSysteem('north', ctx);
+          if (res !== eersteRes || actief !== eersteActief) {
+            alleCacheHits = false;
+          }
+        }
+        const duurMs = performance.now() - t0;
+        if (duurMs < besteDuurMs) {
+          besteDuurMs = duurMs;
+        }
       }
-      const duurMs = performance.now() - t0;
-      expect(duurMs).toBeLessThan(25);
+      expect(alleCacheHits).toBe(true);
+      expect(besteDuurMs).toBeLessThan(25);
     });
 
     it('invalideert gecachte gebruikerssystemen direct na wijziging via userBiddingSystemStore', () => {

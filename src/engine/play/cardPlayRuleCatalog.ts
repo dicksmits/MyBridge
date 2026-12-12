@@ -500,8 +500,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen, inclusief geïsoleerde zijwinnaars vóór een definitieve troefoversteek, 2e-hand aaneengesloten honneurs (H-V-B / H-V-10 / V-B-10) tegenover lage overkant, of in 2e hand tegenover een lage singleton zonder een eigen A-V vork op te breken.',
-    source: 'Sessie 40, 66, 348 & 350 Afspel-AI',
+      'Incasseer directe tophonneurs (Aas of meesterkaarten) om zekere slagen veilig te stellen, inclusief geïsoleerde zijwinnaars vóór een definitieve troefoversteek, 2e-hand aaneengesloten honneurs (H-V-B / H-V-10 / V-B-10) tegenover lage overkant, 2e-hand A-x tegenover lage kaarten in een aangevallen kleur van een troefcontract/slem, of in 2e hand tegenover een lage singleton zonder een eigen A-V vork op te breken.',
+    source: 'Sessie 40, 66, 348, 350 & 356 Afspel-AI',
     implementedSession: 40,
   },
   {
@@ -511,8 +511,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel richting een A-V of H-B tenace (of A-10 tegenover H-B, of leid een ondersteunende kaart in snitpositie) om een ontbrekende honneur te verschalken, maar neem in 3e hand partners voorgespeelde honneur over met A-H zodra de enige ontbrekende honneur aantoonbaar sec is.',
-    source: 'NBB Afspel & Plan van Aanpak / Sessie 111, 348 & 350',
+      'Speel richting een A-V, H-B of twee-richtingen Vrouw-vork (A-B-x vs H-10-x) om een ontbrekende honneur te verschalken; richt de snit weg van de (verspringende) gevaarlijke hand (Blauw 07), benut exacte 40-HCP-telling, open plaatsen na preempts en passieve uitkomsten uit het bieden/start (Rood 09), en neem in 3e hand partners honneur over met A-H zodra de enige ontbrekende honneur sec is.',
+    source: 'NBB Afspel (Blauw 07 & Rood 09) / Sessie 111, 348, 350 & 356',
     implementedSession: 111,
   },
   {
@@ -544,8 +544,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Speel blokkerende hoge kaarten in de korte hand tijdig weg (ook onder partner in 3e/4e hand) of neem partner over om entrees naar een lange vrijgespeelde kleur te bewaren.',
-    source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Rood 04 / Sessie 167 & 342',
+      'Speel blokkerende hoge kaarten in de korte hand tijdig weg (ook onder partner in 3e/4e hand), neem partner over of steek na het troeftrekken via een troefoversteek (introever) over naar vrijgespeelde meesterkaarten aan de overkant.',
+    source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Rood 04 / Sessie 167, 342 & 356',
     implementedSession: 167,
   },
   {
@@ -566,8 +566,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Leider & Dummy',
     status: 'implemented',
     description:
-      'Tel vaste slagen, bereken tekort, spoor werkkleur(en) op, ontwikkel de werkkleur voor het incasseren van vaste slagen en beheer entrees (inclusief tijdig oversteken naar vrije meesterkaarten aan de overkant in het late SA-eindspel).',
-    source: 'NBB Biedermeijer Groen Lesbrief 9 / Sessie 120 & 350',
+      'Tel vaste slagen, bereken tekort, spoor werkkleur(en) en zekere lengteslagen op, ontwikkel de werkkleur naar de veilige hand zonder de laatste stopper in een aangevallen kleur in eigen hand of overkant op te blazen, en beheer entrees (Blauw 07 & Groen 9).',
+    source: 'NBB Biedermeijer Groen 9 & Blauw 07 / Sessie 120, 350 & 356',
     implementedSession: 120,
   },
   {
@@ -957,15 +957,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Cash High Cards / Immediate Winners',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Cash top honors (Aces or master cards) to secure guaranteed tricks, including isolated side winners before a one-way trump transfer, 2nd-hand touching honors (K-Q-J / K-Q-10 / Q-J-10) opposite low cards, or in 2nd hand opposite a low singleton without breaking an A-Q tenace.',
-      source: 'Session 40, 66, 348 & 350 Card Play AI',
+        'Cash top honors (Aces or master cards) to secure guaranteed tricks, including isolated side winners before a one-way trump transfer, 2nd-hand touching honors (K-Q-J / K-Q-10 / Q-J-10) opposite low cards, 2nd-hand A-x opposite low cards in an attacked trump-contract/slam suit, or in 2nd hand opposite a low singleton without breaking an A-Q tenace.',
+      source: 'Session 40, 66, 348, 350 & 356 Card Play AI',
     },
     DEC_FINESSE: {
       name: 'Declarer: Finesse (for a Missing Honor)',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Lead toward an A-Q or K-J tenace (or A-10 opposite K-J, or lead a supporting card in finesse position) to trap a missing honor, while overtaking partner’s led honor in 3rd seat with A-K once the sole remaining missing honor is proven bare.',
-      source: 'NBB Card Play & Declarer Plan / Session 111, 348 & 350',
+        'Lead toward an A-Q or K-J tenace (or a two-way Queen tenace A-J-x vs K-10-x) to trap a missing honor; steer the finesse away from the (shifting) dangerous hand (Blue 07), leverage exact 40-HCP counting, vacant places from preempts, and passive lead clues (Red 09), while overtaking partner’s led honor in 3rd seat with A-K once the sole remaining missing honor is proven bare.',
+      source: 'NBB Card Play (Blue 07 & Red 09) / Session 111, 348, 350 & 356',
     },
     DEC_RUFF_IN_SHORT_HAND: {
       name: 'Declarer: Ruff in the Short Hand',
@@ -985,8 +985,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: Unblock and Manage Entries',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Play blocking high cards from the shorter hand in time (including under partner in 3rd/4th hand) or overtake partner to preserve entries to an established long suit.',
-      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Red 04 / Session 167 & 342',
+        'Play blocking high cards from the shorter hand in time (including under partner in 3rd/4th hand), overtake partner, or cross via a trump ruff after drawing trumps to reach established master winners in the opposite hand.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Red 04 / Session 167, 342 & 356',
     },
     DEC_HOLD_UP: {
       name: 'Declarer: Hold-Up to Cut Communication',
@@ -999,8 +999,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Declarer: 7-Step NT Play Plan (NBB Green 9)',
       categoryLabel: 'Declarer & Dummy',
       description:
-        'Count top tricks, calculate the deficit, identify the work suit(s), develop the work suit before cashing winners, and manage entries (including crossing timely to unobstructed opposite masters in late NT endings).',
-      source: 'NBB Biedermeijer Green Lesson 9 / Session 120 & 350',
+        'Count top tricks, calculate the deficit, identify the work suit(s) and guaranteed length tricks, develop the work suit into the safe hand without cashing away the sole remaining stopper in an attacked suit in either hand, and manage entries (Blue 07 & Green 9).',
+      source: 'NBB Biedermeijer Green 9 & Blue 07 / Session 120, 350 & 356',
     },
     DEC_ELIMINATION_ENDPLAY: {
       name: 'Declarer: Elimination and Throw-In (Strip & Endplay)',
@@ -1337,15 +1337,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Encaisser les gros honneurs / levées maîtresses',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines, y compris les gagnantes isolées avant un transfert d’atout sans retour, les honneurs contigus en 2e main (R-D-V / R-D-10 / D-V-10) face à des petites cartes, ou en 2e main face à un petit singleton sans briser une fourchette A-D.',
-      source: 'IA de jeu Sessions 40, 66, 348 & 350',
+        'Encaissez les honneurs maîtres (As ou cartes maîtresses) pour assurer les levées certaines, y compris les gagnantes isolées avant un transfert d’atout sans retour, les honneurs contigus en 2e main (R-D-V / R-D-10 / D-V-10) face à des petites cartes, A-x en 2e main face à de petites cartes dans une couleur attaquée à l’atout/chelem, ou en 2e main face à un petit singleton sans briser une fourchette A-D.',
+      source: 'IA de jeu Sessions 40, 66, 348, 350 & 356',
     },
     DEC_FINESSE: {
       name: 'Déclarant : Impasse (sur un honneur manquant)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez vers une fourchette A-D ou R-V (ou A-10 face à R-V, ou partez d’une carte de soutien en position d’impasse) pour capturer un honneur manquant, mais surpassez en 3e main l’honneur joué par le partenaire avec A-R dès que le seul honneur manquant est prouvé sec.',
-      source: 'Jeu de la carte NBB & Plan de Jeu / Session 111, 348 & 350',
+        'Jouez vers une fourchette A-D ou R-V (ou une impasse bilatérale à la Dame A-V-x face à R-10-x) pour capturer un honneur manquant ; orientez l’impasse loin de la main dangereuse (évolutive, Bleu 07), exploitez le compte exact des 40 H, les places vacantes après barrage et les indices d’entame passive (Rouge 09), et surpassez en 3e main l’honneur du partenaire avec A-R dès que le seul honneur manquant est sec.',
+      source: 'Jeu de la carte NBB (Bleu 07 & Rouge 09) / Session 111, 348, 350 & 356',
     },
     DEC_RUFF_IN_SHORT_HAND: {
       name: 'Déclarant : Couper de la main courte',
@@ -1365,8 +1365,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Débloquer et gérer les communications',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Jouez à temps les grosses cartes bloquantes de la main courte (y compris sous le partenaire en 3e/4e main) ou surpassez le partenaire afin de préserver les rentrées vers une longue couleur affranchie.',
-      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Rouge 04 / Session 167 & 342',
+        'Jouez à temps les grosses cartes bloquantes de la main courte (y compris sous le partenaire en 3e/4e main), surpassez le partenaire ou traversez par une coupe après purge des atouts pour rejoindre les cartes maîtresses affranchies en face.',
+      source: 'CARDPLAY_TRACING_ARCHITECTURE §3 & NBB Rouge 04 / Session 167, 342 & 356',
     },
     DEC_HOLD_UP: {
       name: 'Déclarant : Laisser passer / couper les communications (Hold-up)',
@@ -1379,8 +1379,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Déclarant : Plan de Jeu à SA en 7 étapes (NBB Vert 9)',
       categoryLabel: 'Déclarant & Mort',
       description:
-        'Comptez les levées maîtresses, calculez le déficit, identifiez la couleur à affranchir, développez-la avant d’encaisser vos maîtresses et gérez les rentrées (y compris en traversant à temps vers des maîtresses libres en face en fin de coup à SA).',
-      source: 'NBB Biedermeijer Vert Leçon 9 / Session 120 & 350',
+        'Comptez les levées maîtresses, calculez le déficit, identifiez la couleur à affranchir et les levées de longueur garanties, développez-la vers la main sûre sans sacrifier le dernier arrêt dans une couleur attaquée en main ou en face, et gérez les rentrées (Bleu 07 & Vert 9).',
+      source: 'NBB Biedermeijer Vert 9 & Bleu 07 / Session 120, 350 & 356',
     },
     DEC_ELIMINATION_ENDPLAY: {
       name: 'Déclarant : Élimination et mise en main',

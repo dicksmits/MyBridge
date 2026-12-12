@@ -746,6 +746,24 @@ export function genereerConsistenteWerelden(
     }
   }
 
+  // Sessie 356 (Rood 09 deel 1): Pas exacte 40-HCP-behoudswet toe op de twee onbekende handen (O(1))
+  if (onbekendeSpelers.length === 2) {
+    const totaalOnbekendHcp = ALLE_KLEUREN.reduce(
+      (sum, kl) =>
+        sum + alleOnbekendPerKleur[kl].reduce((s, k) => s + kaartHcp(k.rang), 0),
+      0
+    );
+    const [sp1, sp2] = onbekendeSpelers;
+    const max1 = Math.min(restMaxHcp[sp1], Math.max(0, totaalOnbekendHcp - restMinHcp[sp2]));
+    const min1 = Math.min(max1, Math.max(restMinHcp[sp1], Math.max(0, totaalOnbekendHcp - restMaxHcp[sp2])));
+    const max2 = Math.min(restMaxHcp[sp2], Math.max(0, totaalOnbekendHcp - min1));
+    const min2 = Math.min(max2, Math.max(restMinHcp[sp2], Math.max(0, totaalOnbekendHcp - max1)));
+    restMinHcp[sp1] = min1;
+    restMaxHcp[sp1] = max1;
+    restMinHcp[sp2] = min2;
+    restMaxHcp[sp2] = max2;
+  }
+
   const heeftHcpVerschilUitBieden =
     onbekendeSpelers.length >= 2 &&
     (restMinHcp[onbekendeSpelers[0]] !== restMinHcp[onbekendeSpelers[1]] ||

@@ -103,6 +103,12 @@ export function leidProfielenAfUitBiedverloop(
 
   let openingGevonden = false;
   let openingsBieder: Speler | undefined;
+  let openingsNiveau = 0;
+  let tussenbodGezien = false;
+  let laatsteKleurBod: { speler: Speler; kleur: Kleur; niveau: number } | undefined;
+
+  const isZelfdeZijde = (a: Speler, b: Speler): boolean =>
+    (a === 'north' || a === 'south') === (b === 'north' || b === 'south');
 
   for (const bid of biedingen) {
     const speler = bid.speler;
@@ -114,6 +120,36 @@ export function leidProfielenAfUitBiedverloop(
       if (!openingGevonden) {
         // Pas voorafgaand aan de opening belooft maximaal 11 HCP
         profiel.maxHcp = Math.min(profiel.maxHcp, 11);
+      } else if (
+        openingsBieder &&
+        openingsNiveau === 1 &&
+        !tussenbodGezien &&
+        speler !== openingsBieder &&
+        isZelfdeZijde(speler, openingsBieder) &&
+        profiel.genoemdeKleuren.length === 0 &&
+        profiel.minHcp === 0
+      ) {
+        // Pas op partners 1-opening zonder tussenbod: 0–5 HCP (Rood 09)
+        profiel.maxHcp = Math.min(profiel.maxHcp, 5);
+      }
+      continue;
+    }
+
+    if (bid.type === BodType.Double) {
+      if (
+        openingGevonden &&
+        laatsteKleurBod &&
+        !isZelfdeZijde(speler, laatsteKleurBod.speler) &&
+        laatsteKleurBod.niveau <= 3 &&
+        profiel.genoemdeKleuren.length === 0
+      ) {
+        // Informatiedoublet (Rood 09): openingskracht (12+ HCP) en kortheid (<= 3) in de gedoubleerde kleur
+        profiel.minHcp = Math.max(profiel.minHcp, 12);
+        profiel.maxKleurlengtes[laatsteKleurBod.kleur] = Math.min(
+          profiel.maxKleurlengtes[laatsteKleurBod.kleur],
+          3
+        );
+        tussenbodGezien = true;
       }
       continue;
     }
@@ -131,6 +167,7 @@ export function leidProfielenAfUitBiedverloop(
         // Dit is het openingsbod
         openingGevonden = true;
         openingsBieder = speler;
+        openingsNiveau = niveau;
 
         if (isSA) {
           if (niveau === 1) {
@@ -143,65 +180,115 @@ export function leidProfielenAfUitBiedverloop(
             }
           } else if (niveau === 2) {
             profiel.minHcp = Math.max(profiel.minHcp, 20);
-            profiel.maxHcp = Math.min(profiel.maxHcp, 21);
+            profiel.maxHcp = Math.min(profiel.maxHcp, 22);
             profiel.isGebalanceerd = true;
           }
         } else if (kleur) {
-          profiel.genoemdeKleuren.push(kleur);
+          if (niveau === 2 && kleur === Kleur.Klaveren) {
+            // Sterke 2♣ opening (NBB Standaard Hoog / Biedermeijer): kunstmatig 20+ HCP (géén zwakke twee!)
+            profiel.minHcp = Math.max(profiel.minHcp, 20);
+          } else {
+            profiel.genoemdeKleuren.push(kleur);
+            laatsteKleurBod = { speler, kleur, niveau };
 
-          if (niveau === 1) {
-            // 1-in-een-kleur opening: minstens 12 HCP
-            profiel.minHcp = Math.max(profiel.minHcp, 12);
-            if (kleur === Kleur.Schoppen || kleur === Kleur.Harten) {
-              // 5-kaart hoog opening (Biedermeijer / SAYC)
-              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 5);
-            } else {
-              // Minor opening
-              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 3);
+            if (niveau === 1) {
+              // 1-in-een-kleur opening: minstens 12 HCP
+              profiel.minHcp = Math.max(profiel.minHcp, 12);
+              if (kleur === Kleur.Schoppen || kleur === Kleur.Harten) {
+                // 5-kaart hoog opening (Biedermeijer / SAYC)
+                profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 5);
+              } else {
+                // Minor opening
+                profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 3);
+              }
+            } else if (niveau === 2) {
+              // Zwakke twee (2♦/2♥/2♠): 6-kaart, 5-10 HCP
+              profiel.minHcp = Math.max(profiel.minHcp, 5);
+              profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 6);
+            } else if (niveau === 3) {
+              // 3-niveau preempt: minstens 7-kaart, 5-10 HCP
+              profiel.minHcp = Math.max(profiel.minHcp, 5);
+              profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 7);
+            } else if (niveau >= 4) {
+              // 4-niveau preempt: minstens 8-kaart, 5-10 HCP
+              profiel.minHcp = Math.max(profiel.minHcp, 5);
+              profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 8);
             }
-          } else if (niveau === 2) {
-            // Zwakke twee (preempt): 6-kaart, 5-10 HCP
-            profiel.minHcp = Math.max(profiel.minHcp, 5);
-            profiel.maxHcp = Math.min(profiel.maxHcp, 10);
-            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 6);
-          } else if (niveau >= 3) {
-            // 3-niveau preempt: minstens 7-kaart, 5-10 HCP
-            profiel.minHcp = Math.max(profiel.minHcp, 5);
-            profiel.maxHcp = Math.min(profiel.maxHcp, 10);
-            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 7);
           }
         }
       } else {
         // Bod na de opening: tussenbod (overcall) of antwoord
-        const isTegenstander =
-          openingsBieder &&
-          ((openingsBieder === 'north' || openingsBieder === 'south') !==
-            (speler === 'north' || speler === 'south'));
+        const isTegenstander = Boolean(openingsBieder && !isZelfdeZijde(speler, openingsBieder));
+        if (isTegenstander) {
+          tussenbodGezien = true;
+        }
 
-        if (isTegenstander && kleur) {
-          // Tussenbod door tegenstander
-          profiel.genoemdeKleuren.push(kleur);
-          if (niveau >= 3) {
+        if (isTegenstander && isSA && niveau === 1) {
+          // 1SA volgbod: 15–18 HCP, gebalanceerd (Rood 09)
+          profiel.minHcp = Math.max(profiel.minHcp, 15);
+          profiel.maxHcp = Math.min(profiel.maxHcp, 18);
+          profiel.isGebalanceerd = true;
+          for (const k of ALLE_KLEUREN) {
+            profiel.minKleurlengtes[k] = Math.max(profiel.minKleurlengtes[k], 2);
+            profiel.maxKleurlengtes[k] = Math.min(profiel.maxKleurlengtes[k], 5);
+          }
+        } else if (isTegenstander && kleur) {
+          // Tussenbod door tegenstander (of steun van diens partner)
+          const partnerVanSpeler: Speler =
+            speler === 'north'
+              ? 'south'
+              : speler === 'south'
+                ? 'north'
+                : speler === 'east'
+                  ? 'west'
+                  : 'east';
+          const isSteunOpPartnerKleur =
+            profielen[partnerVanSpeler].genoemdeKleuren.includes(kleur);
+
+          if (!profiel.genoemdeKleuren.includes(kleur)) {
+            profiel.genoemdeKleuren.push(kleur);
+          }
+          laatsteKleurBod = { speler, kleur, niveau };
+
+          if (isSteunOpPartnerKleur && niveau <= 3) {
+            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 3);
+            profiel.minHcp = Math.max(profiel.minHcp, 6);
+          } else if (niveau >= 4) {
+            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 8);
+            profiel.minHcp = Math.max(profiel.minHcp, 5);
+            profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+          } else if (niveau === 3) {
             // Preëmptief sprongtussenbod: minstens 7-kaart, 5-10 HCP
             profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 7);
             profiel.minHcp = Math.max(profiel.minHcp, 5);
             profiel.maxHcp = Math.min(profiel.maxHcp, 10);
           } else {
-            // Standaard volgbod (niveau 1 of 2): minstens 5-kaart, 10-16 HCP
+            // Standaard volgbod (niveau 1 of 2): minstens 5-kaart, 10+ HCP
             profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 5);
-            if (niveau === 1) {
-              profiel.minHcp = Math.max(profiel.minHcp, 10);
-            } else if (niveau === 2) {
-              profiel.minHcp = Math.max(profiel.minHcp, 10);
-            }
+            profiel.minHcp = Math.max(profiel.minHcp, 10);
           }
         } else if (kleur) {
-          // Bod door medespeler of partner
+          // Bod door medespeler of partner van openaar
+          laatsteKleurBod = { speler, kleur, niveau };
+          if (!profiel.genoemdeKleuren.includes(kleur)) {
+            profiel.genoemdeKleuren.push(kleur);
+          }
           if (niveau === 1) {
             profiel.minHcp = Math.max(profiel.minHcp, 6);
             if (kleur === Kleur.Schoppen || kleur === Kleur.Harten) {
               profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 4);
             }
+          } else if (
+            openingsBieder &&
+            speler !== openingsBieder &&
+            profielen[openingsBieder].genoemdeKleuren.includes(kleur) &&
+            niveau <= 3
+          ) {
+            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 3);
+            profiel.minHcp = Math.max(profiel.minHcp, 6);
           }
         }
       }
@@ -388,22 +475,58 @@ export function berekenWaarschijnlijkhedenOnbekendeKaarten(
     }
   }
 
-  // HCP schatting per onbekende speler (met aftrek van reeds getoonde honneurs)
+  // HCP schatting per onbekende speler (met aftrek van reeds getoonde honneurs
+  // én exacte 40-HCP-behoudswet over alle nog onbekende kaarten — Rood 09 deel 1)
+  const resterendOnbekendHcp = onbekendeKaarten.reduce(
+    (sum, kaart) => sum + kaartHcpWaarde(kaart.rang),
+    0
+  );
+
   for (const speler of onbekendeSpelers) {
     const profiel = profielen[speler];
     const basisGeschat =
       profiel.minHcp === 0 && profiel.maxHcp <= 11
-        ? 6
+        ? Math.min(6, profiel.maxHcp)
         : Math.round((profiel.minHcp + Math.min(profiel.maxHcp, 20)) / 2);
     const getoond = getoondeHcp[speler] ?? 0;
-    const max = Math.max(0, profiel.maxHcp - getoond);
-    const min = Math.min(max, Math.max(0, profiel.minHcp - getoond));
+    const min = Math.max(0, profiel.minHcp - getoond);
+    const max = Math.max(min, Math.max(0, profiel.maxHcp - getoond));
     const geschat = Math.max(min, Math.min(max, Math.max(0, basisGeschat - getoond)));
     verwachteHcp[speler] = {
       min,
       max,
       geschat,
     };
+  }
+
+  if (onbekendeSpelers.length === 1) {
+    const sp = onbekendeSpelers[0];
+    if (verwachteHcp[sp].min <= resterendOnbekendHcp) {
+      verwachteHcp[sp] = {
+        min: resterendOnbekendHcp,
+        max: resterendOnbekendHcp,
+        geschat: resterendOnbekendHcp,
+      };
+    }
+  } else if (onbekendeSpelers.length === 2) {
+    const [sp1, sp2] = onbekendeSpelers;
+    const h1 = verwachteHcp[sp1];
+    const h2 = verwachteHcp[sp2];
+
+    if (h1.min + h2.min <= resterendOnbekendHcp) {
+      const clampedMax1 = Math.min(resterendOnbekendHcp, h1.max);
+      const clampedMax2 = Math.min(resterendOnbekendHcp, h2.max);
+      const max1 = Math.min(clampedMax1, Math.max(0, resterendOnbekendHcp - h2.min));
+      const min1 = Math.min(max1, Math.max(h1.min, Math.max(0, resterendOnbekendHcp - clampedMax2)));
+      const max2 = Math.min(clampedMax2, Math.max(0, resterendOnbekendHcp - min1));
+      const min2 = Math.min(max2, Math.max(h2.min, Math.max(0, resterendOnbekendHcp - max1)));
+
+      const geschat1 = Math.max(min1, Math.min(max1, h1.geschat));
+      const geschat2 = Math.max(min2, Math.min(max2, resterendOnbekendHcp - geschat1));
+
+      verwachteHcp[sp1] = { min: min1, max: max1, geschat: geschat1 };
+      verwachteHcp[sp2] = { min: min2, max: max2, geschat: geschat2 };
+    }
   }
 
   return {

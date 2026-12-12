@@ -817,6 +817,36 @@ Status: actief
 Bron: sessie 350
 Besluit: Test A (`s325 #13` Slag 2) is bewust aangescherpt van `♠10` naar `♠V` uit `♠H-V-10-3` (B6) —
 Reden: `♠10` verliest aan `♠B` (8 slagen), terwijl `♠V` direct wint (`>= 9` slagen) en `s325`-afspelfouten verlaagt naar `20 (-24)`.
+
+### PLAY-S356-1
+Status: actief
+Bron: sessie 356
+Besluit: Alle *Blauw 07* / *Rood 09*-afleidingen strikt O(1) en op uitsluitend legale tafelinformatie gehouden —
+Reden: behoudt doorlooptijd zonder extra PIMC/DDS-zoektochten of kaartkijken.
+
+### PLAY-S356-2
+Status: actief
+Bron: sessie 356
+Besluit: `vindPositioneleStopperHand`: gesplitste dubbele stop (`A-x` vs `V/B-x`) + 3e-hand doorloopsnit —
+Reden: voorkomt verkeerde gevaarstoewijzing en crashen van `B`/`10`-snit (`#15 3SA`).
+
+### PLAY-S356-3
+Status: actief
+Bron: sessie 356
+Besluit: `isKleurMetKwetsbareStopper` begrensd tot `!eigenTopIsMeester` —
+Reden: voorkomt ongedekt maken van echte `H-x` (`s325 #19`).
+
+### PLAY-S356-4
+Status: actief
+Bron: sessie 356
+Besluit: B6-testfix S350-cachetest: `expect()` buiten tijdslus + min-van-3 + referentie-cachecheck (`< 25 ms` behouden) —
+Reden: elimineert parallelle CPU-preemptie-flake zonder versoepeling.
+
+### PLAY-S356-5
+Status: actief
+Bron: sessie 356
+Besluit: NL/EN/FR-catalogus en versie `Alpha 0.356` (`2026-12-12`) synchroon bijgewerkt —
+Reden: conform B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 ---

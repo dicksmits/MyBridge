@@ -360,6 +360,21 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
               : Math.min(maxVrijNaVerliezer, directNaTop);
           potentieel = Math.max(potentieel, vaste + bijnaVrijeExtra);
         }
+      } else if (maxHandLengte >= 3 && tegenpartijOver > 0 && tegenpartijOver < maxHandLengte) {
+        // Sessie 356: Zekere lengteslag(en) vrij te spelen wanneer onze lange hand langer is
+        // dan het totaal aantal resterende tegenpartijkaarten (bijv. ♠10-7-6 tegenover 2 vijandelijke schoppen)
+        // en de lange hand via een buiten-entree (of eigen stopper) nog bereikbaar blijft.
+        const langeHandHeeftEntree =
+          leiderInKleur.length > dummyInKleur.length
+            ? handHeeftBuitenEntree(leiderHand, kleur)
+            : dummyInKleur.length > leiderInKleur.length
+              ? handHeeftBuitenEntree(dummyHand, kleur)
+              : handHeeftBuitenEntree(leiderHand, kleur) ||
+                handHeeftBuitenEntree(dummyHand, kleur);
+        if (langeHandHeeftEntree) {
+          const zekereLengteSlagen = maxHandLengte - tegenpartijOver;
+          potentieel = Math.max(potentieel, vaste + zekereLengteSlagen);
+        }
       }
     }
 
@@ -387,6 +402,13 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
   const heeftEldersOntwikkeling = ALLE_KLEUREN.some(
     (k) => kleurPotentieel[k].extra > 0 || kleurPotentieel[k].potentieel >= 2
   );
+  const heeftEldersExtra = ALLE_KLEUREN.some((k) => kleurPotentieel[k].extra > 0);
+  const heeftEenVerliezerExtra = ALLE_KLEUREN.some(
+    (k) =>
+      !doorVerdedigerAangevallen.has(k) &&
+      kleurPotentieel[k].extra > 0 &&
+      kleurPotentieel[k].ontbrekendeTop === 1
+  );
   const onderAanvalsDruk = doorVerdedigerAangevallen.size > 0;
   let werkkleur: Kleur = Kleur.Schoppen;
   let besteScore = -Infinity;
@@ -404,10 +426,11 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
           ? info.extra >= tekort && tekort > 0
             ? 14
             : 8
-          : info.ontbrekendeTop >= 2
+          : info.ontbrekendeTop >= 2 && heeftEenVerliezerExtra
             ? -8
             : 0
         : 0;
+    const geenExtraStraf = heeftEldersExtra && info.extra === 0 ? 25 : 0;
     const score =
       effectieveExtra * 10 +
       Math.max(0, info.extra - effectieveExtra) * 2 +
@@ -415,6 +438,7 @@ export function analyseerSASpeelplan(input: SASpeelplanInput): SASpeelplanResult
       info.vaste * 4 +
       info.maxHandLengte +
       tempoBonus -
+      geenExtraStraf -
       (isVerdedigerKleurZonderLengte ? 15 : 0);
     if (score > besteScore) {
       besteScore = score;
