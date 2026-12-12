@@ -813,6 +813,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     categorieenAriaLabel: 'Preferences categories',
     uitlegAriaLabel: 'Explanation: {titel}',
     opslaanKnop: 'Save Preferences',
+    opgeslagenBevestiging: 'Preferences saved',
     tabs: {
       presentatie: 'Presentation & Cards',
       sortering: 'Sorting & Gameplay',
@@ -914,7 +915,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       modusOverschreven: 'existing data replaced',
       modusSamengevoegd: 'merged with existing data',
       opslagToelichting:
-        'On the web, your preferences, custom bidding systems and hand history are stored locally in your browser. Use a JSON backup file to keep your data safe — for example before clearing browser storage or when moving to another device or the desktop version.',
+        'On the web, your data is stored locally in your browser and may be lost if you clear browser or site data or switch devices or browsers (desktop apps use their own app storage). A .json backup saves your preferences, custom bidding systems and hand history together, with a choice to merge or overwrite when restoring.',
       inhoudSamenvatting:
         'Included in export: preferences · {systemen} custom bidding system(s) · {spellen} hand(s) in hand history',
       herstelModusSamenvoegenUitleg:
@@ -1271,6 +1272,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     titel: 'Played Hands ({count} / 100)',
     subtitel:
       'Every completed hand is saved locally. Flag interesting bids or leads and reopen them directly in Analysis Table or Hands & PBN Editor.',
+    opslagLimietToelichting:
+      'Local history keeps up to the newest 100 hands. You can back up your history anytime via Preferences → Backup & Profile using a .json backup.',
     filterAlles: 'All ({count})',
     filterDebug: 'Flagged for debug ({count})',
     geschiedenisWissen: 'Clear History',
@@ -1329,10 +1332,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     kaart2Titel: 'Tournaments & Club Play',
     kaart2Tekst: 'Play sessions (Mitchell, Howell, Simultaneous) with MP or IMP scoring.',
     kaart2Knop: 'Go to Tournaments',
-    kaart3Titel: 'Continue Playing',
-    kaart3TekstLopend: 'Continue your active game or review previous deals.',
-    kaart3TekstLaatste: 'Continue your active game or review previous deals.',
-    kaart3TekstStandaard: 'Continue your active game or review previous deals.',
+    kaart3Titel: 'Continue, History & Deals',
+    kaart3TekstLopend: 'Resume your game, browse your history, or create and edit deals.',
+    kaart3TekstLaatste: 'Resume your game, browse your history, or create and edit deals.',
+    kaart3TekstStandaard: 'Resume your game, browse your history, or create and edit deals.',
     hervatSpelKnop: 'Resume Game',
     geschiedenisKnop: 'History ({count})',
     handwerkplaatsKnop: 'Create & edit deals',

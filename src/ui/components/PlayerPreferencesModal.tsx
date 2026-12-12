@@ -71,6 +71,7 @@ export type VoorkeurenTabId = 'presentatie' | 'sortering' | 'niveau' | 'backup';
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
   onSave: (preferences: PlayerPreferences) => void;
+  onSaveConfirmed?: () => void;
   onClose: () => void;
   initieleTab?: VoorkeurenTabId;
   initieelDevTraceBevestigingOpen?: boolean;
@@ -204,6 +205,7 @@ function VoorkeurInfoTooltip({
 export function PlayerPreferencesModal({
   preferences = DEFAULT_PREFERENCES,
   onSave,
+  onSaveConfirmed,
   onClose,
   initieleTab = 'presentatie',
   initieelDevTraceBevestigingOpen = false,
@@ -404,6 +406,7 @@ export function PlayerPreferencesModal({
       kaartWeergaveModus,
       playerName: playerName.trim().slice(0, 28),
     });
+    onSaveConfirmed?.();
     onClose();
   };
 
@@ -1624,6 +1627,40 @@ export function PlayerPreferencesModal({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+export interface VoorkeurenOpgeslagenToastProps {
+  zichtbaar: boolean;
+  onSluiten: () => void;
+}
+
+export function VoorkeurenOpgeslagenToast({
+  zichtbaar,
+  onSluiten,
+}: VoorkeurenOpgeslagenToastProps): ReactElement | null {
+  const { t } = useTranslation();
+  if (!zichtbaar) return null;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="voorkeuren-opgeslagen-toast"
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-700 dark:bg-emerald-600 text-white shadow-lg border border-emerald-500/40 text-xs font-semibold animate-in fade-in slide-in-from-bottom-2 duration-200"
+    >
+      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-100" />
+      <span>{t('voorkeuren.opgeslagenBevestiging')}</span>
+      <button
+        type="button"
+        data-testid="voorkeuren-opgeslagen-toast-sluit"
+        onClick={onSluiten}
+        aria-label={t('algemeen.sluiten')}
+        className="ml-1 p-0.5 rounded-md text-emerald-100 hover:text-white hover:bg-emerald-800/50 transition-colors cursor-pointer"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
     </div>
   );
 }

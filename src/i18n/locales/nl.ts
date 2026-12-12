@@ -807,6 +807,7 @@ export const nlVertalingen = {
     categorieenAriaLabel: 'Voorkeuren categorieën',
     uitlegAriaLabel: 'Uitleg: {titel}',
     opslaanKnop: 'Voorkeuren Opslaan',
+    opgeslagenBevestiging: 'Voorkeuren opgeslagen',
     tabs: {
       presentatie: 'Presentatie & Kaarten',
       sortering: 'Sortering & Spelverloop',
@@ -907,7 +908,7 @@ export const nlVertalingen = {
       modusOverschreven: 'huidige gegevens vervangen',
       modusSamengevoegd: 'samengevoegd met huidige gegevens',
       opslagToelichting:
-        'Op het web staan je voorkeuren, eigen biedsystemen en spelgeschiedenis lokaal in je browseropslag. Met een JSON-back-upbestand stel je deze gegevens veilig — bijvoorbeeld vóór het opschonen van browsergegevens of bij een overstap naar een ander apparaat of de desktopversie.',
+        'Op het web staan je gegevens lokaal in de browseropslag en kunnen ze verdwijnen als je browser- of sitegegevens wist of van apparaat of browser wisselt (desktopversies gebruiken hun eigen app-opslag). Met een .json-back-up bewaar je voorkeuren, eigen biedsystemen en spelgeschiedenis samen, en bij terugzetten kies je tussen samenvoegen of overschrijven.',
       inhoudSamenvatting:
         'Inhoud bij export: voorkeuren · {systemen} eigen biedsyste(e)m(en) · {spellen} spel(len) in spelgeschiedenis',
       herstelModusSamenvoegenUitleg:
@@ -1265,6 +1266,8 @@ export const nlVertalingen = {
     titel: 'Gespeelde Spellen ({count} / 100)',
     subtitel:
       'Elk voltooid spel wordt lokaal bewaard. Markeer opvallende biedingen of uitkomsten en heropen ze direct in Analysetafel of Handen & PBN-editor.',
+    opslagLimietToelichting:
+      'De lokale geschiedenis bewaart maximaal de nieuwste 100 spellen. Via Voorkeuren → Backup & Profiel kun je je geschiedenis veiligstellen met een .json-back-up.',
     filterAlles: 'Alles ({count})',
     filterDebug: 'Gemarkeerd voor debug ({count})',
     geschiedenisWissen: 'Geschiedenis wissen',
@@ -1323,10 +1326,10 @@ export const nlVertalingen = {
     kaart2Titel: 'Toernooien & Competitie',
     kaart2Tekst: 'Speel zittingen (Mitchell, Howell, Simultaan) met MP- of IMP-telling.',
     kaart2Knop: 'Naar Toernooien',
-    kaart3Titel: 'Verder spelen',
-    kaart3TekstLopend: 'Ga verder met je actieve spel of bekijk eerdere spellen.',
-    kaart3TekstLaatste: 'Ga verder met je actieve spel of bekijk eerdere spellen.',
-    kaart3TekstStandaard: 'Ga verder met je actieve spel of bekijk eerdere spellen.',
+    kaart3Titel: 'Verder, Geschiedenis & Spellen',
+    kaart3TekstLopend: 'Hervat je spel, bekijk je geschiedenis of maak en bewerk eigen spellen.',
+    kaart3TekstLaatste: 'Hervat je spel, bekijk je geschiedenis of maak en bewerk eigen spellen.',
+    kaart3TekstStandaard: 'Hervat je spel, bekijk je geschiedenis of maak en bewerk eigen spellen.',
     hervatSpelKnop: 'Hervat Spel',
     geschiedenisKnop: 'Geschiedenis ({count})',
     handwerkplaatsKnop: 'Spellen maken & bewerken',

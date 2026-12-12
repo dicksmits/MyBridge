@@ -1737,6 +1737,30 @@ Status: actief
 Bron: sessie 364
 Besluit: Browseropslag-uitleg, aantallen (`tabular-nums`) en herstelmodus-uitleg (`min-h`) in tab *Backup & Profiel* —
 Reden: helderheid met Zero Layout Shift.
+
+### UI-S365-1
+Status: actief
+Bron: sessie 365
+Besluit: *Hervat Spel*-knop op Startscherm Kaart 3 omgezet van `bg-slate-900` naar `bg-indigo-600 hover:bg-indigo-700 text-white` —
+Reden: vervangt het harde zwarte blok door een rustige kleur die aansluit bij het indigo-accent van Kaart 3 en de emerald/amber-balans van Kaart 1 en 2, met ruim contrast.
+
+### UI-S365-2
+Status: actief
+Bron: sessie 365
+Besluit: Subtiele toelichting over de 100-spellenlimiet en `.json`-back-up direct als rustige regel onder de subtitel in `HandHistoryView` geplaatst (`tabular-nums`) —
+Reden: informeert zonder alarmerende banner en zonder layout-verschuiving.
+
+### UI-S365-3
+Status: actief
+Bron: sessie 365
+Besluit: Bestaande hardcoded verwachtingen voor de oude Kaart 3-titel/tekst in `test/sessie209HoofdschermEnOverCredits.test.tsx` en `test/sessie260StartschermEnFeedback.test.tsx` bewust bijgewerkt naar de nieuwe dekkende titel/beschrijving (B6) —
+Reden: de oude korte titel (*Verder spelen*) dekte Geschiedenis en Spellen maken & bewerken niet meer.
+
+### UI-S365-4
+Status: actief
+Bron: sessie 365
+Besluit: Versie bijgewerkt naar `Alpha 0.365` (`2026-12-12`) —
+Reden: verplichte sessieverhoging (B16/B17).
 <!-- END GENERATED DECISIONS -->
 
 

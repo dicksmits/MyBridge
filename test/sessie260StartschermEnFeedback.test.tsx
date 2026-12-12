@@ -123,8 +123,8 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(nlHtml).toContain('Speel zittingen (Mitchell, Howell, Simultaan) met MP- of IMP-telling.');
     expect(nlHtml).toContain('Naar Toernooien');
 
-    expect(nlHtml).toContain('Verder spelen');
-    expect(nlHtml).toContain('Ga verder met je actieve spel of bekijk eerdere spellen.');
+    expect(nlHtml).toContain('Verder, Geschiedenis &amp; Spellen');
+    expect(nlHtml).toContain('Hervat je spel, bekijk je geschiedenis of maak en bewerk eigen spellen.');
     expect(nlHtml).toContain('Hervat Spel');
     expect(nlHtml).toContain('Geschiedenis (27)');
     expect(nlHtml).toContain('Spellen maken &amp; bewerken');

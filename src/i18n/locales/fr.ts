@@ -814,6 +814,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     categorieenAriaLabel: 'Catégories de préférences',
     uitlegAriaLabel: 'Explication : {titel}',
     opslaanKnop: 'Enregistrer les préférences',
+    opgeslagenBevestiging: 'Préférences enregistrées',
     tabs: {
       presentatie: 'Présentation & Cartes',
       sortering: 'Tri & Déroulement du jeu',
@@ -917,7 +918,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       modusOverschreven: 'données actuelles remplacées',
       modusSamengevoegd: 'fusionnées avec les données actuelles',
       opslagToelichting:
-        'Sur le web, vos préférences, systèmes d\'enchères personnalisés et votre historique de donnes sont stockés localement dans votre navigateur. Un fichier de sauvegarde JSON permet de sécuriser ces données, par exemple avant de vider le navigateur ou lors du passage vers un autre appareil ou la version bureau.',
+        'Sur le web, vos données sont stockées localement dans le navigateur et peuvent disparaître si vous effacez les données du navigateur ou du site, ou si vous changez d\'appareil ou de navigateur (les versions bureau utilisent leur propre stockage). Une sauvegarde .json conserve ensemble vos préférences, vos systèmes personnalisés et votre historique de donnes, avec le choix entre fusionner ou remplacer lors de la restauration.',
       inhoudSamenvatting:
         'Contenu exporté : préférences · {systemen} système(s) personnalisé(s) · {spellen} donne(s) dans l\'historique',
       herstelModusSamenvoegenUitleg:
@@ -1275,6 +1276,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     titel: 'Donnes jouées ({count} / 100)',
     subtitel:
       'Chaque donne terminée est enregistrée localement. Marquez des enchères ou entames notables et rouvrez-les en Table d\'analyse ou dans l\'Éditeur.',
+    opslagLimietToelichting:
+      'L\'historique local conserve au maximum les 100 donnes les plus récentes. Vous pouvez le sauvegarder à tout moment via Préférences → Sauvegarde & Profil avec une sauvegarde .json.',
     filterAlles: 'Tout ({count})',
     filterDebug: 'Marquées debug ({count})',
     geschiedenisWissen: 'Effacer l\'historique',
@@ -1333,10 +1336,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     kaart2Titel: 'Tournois & Compétition',
     kaart2Tekst: 'Jouez des séances (Mitchell, Howell, Simultané) en MP ou IMP.',
     kaart2Knop: 'Voir les tournois',
-    kaart3Titel: 'Continuer',
-    kaart3TekstLopend: 'Reprenez votre donne en cours ou consultez vos parties précédentes.',
-    kaart3TekstLaatste: 'Reprenez votre donne en cours ou consultez vos parties précédentes.',
-    kaart3TekstStandaard: 'Reprenez votre donne en cours ou consultez vos parties précédentes.',
+    kaart3Titel: 'Reprendre, Historique & Donnes',
+    kaart3TekstLopend: 'Reprenez votre partie, consultez l\'historique ou créez et modifiez des donnes.',
+    kaart3TekstLaatste: 'Reprenez votre partie, consultez l\'historique ou créez et modifiez des donnes.',
+    kaart3TekstStandaard: 'Reprenez votre partie, consultez l\'historique ou créez et modifiez des donnes.',
     hervatSpelKnop: 'Reprendre',
     geschiedenisKnop: 'Historique ({count})',
     handwerkplaatsKnop: 'Créer & modifier des donnes',

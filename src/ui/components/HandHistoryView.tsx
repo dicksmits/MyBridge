@@ -255,6 +255,12 @@ export function HandHistoryView({
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {t('spelgeschiedenis.subtitel')}
           </p>
+          <p
+            data-testid="hand-history-opslag-toelichting"
+            className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums"
+          >
+            {t('spelgeschiedenis.opslagLimietToelichting')}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">

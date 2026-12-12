@@ -199,7 +199,7 @@ export function StartHub({
           </button>
         </div>
 
-        {/* Kaart 3: Verder spelen */}
+        {/* Kaart 3: Verder, Geschiedenis & Spellen */}
         <div
           data-testid="start-hub-card-verder"
           className="flex flex-col justify-between p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-indigo-600/60 dark:hover:border-indigo-500/70 hover:shadow-md transition-all space-y-2.5 sm:space-y-4 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-1.5"
@@ -224,7 +224,7 @@ export function StartHub({
                 type="button"
                 data-testid="start-hub-hervat-spel-btn"
                 onClick={onHervatTafel ?? onStartVrijSpel}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 border dark:border-slate-700 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('startHub.hervatSpelKnop')}</span>

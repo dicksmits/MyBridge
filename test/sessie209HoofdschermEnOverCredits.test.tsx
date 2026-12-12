@@ -44,7 +44,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(nlHtml).toContain('Oefen, speel toernooien en analyseer elk spel.');
       expect(nlHtml).toContain('Vrij Spel');
       expect(nlHtml).toContain('Toernooien &amp; Competitie');
-      expect(nlHtml).toContain('Verder spelen');
+      expect(nlHtml).toContain('Verder, Geschiedenis &amp; Spellen');
       expect(nlHtml).toContain('Hervat Spel');
       expect(nlHtml).toContain('Geschiedenis (3)');
       expect(nlHtml).not.toContain('data-testid="start-hub-over-credits-btn"');
@@ -71,7 +71,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(enHtml).toContain('Practice, play tournaments, and analyze every deal.');
       expect(enHtml).toContain('Free Play');
       expect(enHtml).toContain('Tournaments &amp; Club Play');
-      expect(enHtml).toContain('Continue Playing');
+      expect(enHtml).toContain('Continue, History &amp; Deals');
       expect(enHtml).toContain('Resume Game');
       expect(enHtml).toContain('History (3)');
 
@@ -99,7 +99,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       );
       expect(frHtml).toContain('Donne libre');
       expect(frHtml).toContain('Tournois &amp; Compétition');
-      expect(frHtml).toContain('Continuer');
+      expect(frHtml).toContain('Reprendre, Historique &amp; Donnes');
       expect(frHtml).toContain('Reprendre');
       expect(frHtml).toContain('Historique (3)');
     });

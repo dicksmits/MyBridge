@@ -7,7 +7,10 @@ import { PbnModal } from './ui/components/PbnModal';
 import { ConventionManagerView } from './ui/components/ConventionManagerView';
 import { StartHub } from './ui/components/StartHub';
 import { AnalyseAndComposerView, type AnalyseSubTab } from './ui/components/AnalyseAndComposerView';
-import { PlayerPreferencesModal } from './ui/components/PlayerPreferencesModal';
+import {
+  PlayerPreferencesModal,
+  VoorkeurenOpgeslagenToast,
+} from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
 import { BookOpen, CheckCircle, ChevronLeft, ExternalLink, Info, Layers, MessageSquare, ShieldCheck } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
@@ -572,6 +575,18 @@ export function App({
     useState<ClubavondSpeelContext | null>(null);
   const [analyseToernooiBronContext, setAnalyseToernooiBronContext] =
     useState<AnalyseToernooiBronContext | null>(null);
+  const [voorkeurenOpgeslagenToastOpen, setVoorkeurenOpgeslagenToastOpen] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    if (!voorkeurenOpgeslagenToastOpen) return;
+    const timer = window.setTimeout(() => {
+      setVoorkeurenOpgeslagenToastOpen(false);
+    }, 2800);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [voorkeurenOpgeslagenToastOpen]);
 
   const isApplyingPopstateRef = useRef<boolean>(false);
   const hasMountedNavRef = useRef<boolean>(false);
@@ -1628,6 +1643,7 @@ export function App({
                   userPreferencesStore.werkVoorkeurenBij(newPrefs);
                   setRefreshKey((prev) => prev + 1);
                 }}
+                onSaveConfirmed={() => setVoorkeurenOpgeslagenToastOpen(true)}
                 onClose={handleGaTerug}
               />
             </div>
@@ -1655,6 +1671,10 @@ export function App({
             </div>
           )}
         </AppShell>
+        <VoorkeurenOpgeslagenToast
+          zichtbaar={voorkeurenOpgeslagenToastOpen}
+          onSluiten={() => setVoorkeurenOpgeslagenToastOpen(false)}
+        />
       </div>
     </I18nProvider>
   );
