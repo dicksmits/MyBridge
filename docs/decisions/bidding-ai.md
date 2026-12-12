@@ -1089,5 +1089,23 @@ Status: actief
 Bron: sessie 354
 Besluit: Volledige NL/EN/FR-meertaligheid voor alle regels (`NT` in EN, `SA` in NL/FR) synchroon vastgelegd —
 Reden: conform Grondregel B16 en B8.
+
+### BID-S359-1
+Status: actief
+Bron: sessie 359
+Besluit: `rkcb-7s-na-5sa-heren` en `rkcb-7h-na-5sa-heren` reageren nooit op `6M` en `rkcb-7h` vereist `19+ HCP` na `6♦` —
+Reden: `6M` kan in specifieke-heren-systemen (`BM-061`/`BM-068`) "geen buitenheer" zijn en `db1 #13` moet met `17 HCP` en enkele `♠K` in `6♥` blijven.
+
+### BID-S359-2
+Status: actief
+Bron: sessie 359
+Besluit: Quantitative `4SA` na `1♥–1♠–2♣–2♦–2♥` expliciet uitgesloten van RKCB-antwoorden —
+Reden: voorkomt verwarring van kwantitatief `4SA` met Blackwood (`db1 #26`).
+
+### BID-S359-3
+Status: actief
+Bron: sessie 359
+Besluit: Versie bijgewerkt naar `Alpha 0.359` (`2026-12-12`) —
+Reden: verplichte sessie-versieverhoging conform B16 en B17.
 <!-- END GENERATED DECISIONS -->
 

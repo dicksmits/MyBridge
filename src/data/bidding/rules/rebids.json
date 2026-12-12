@@ -947,10 +947,10 @@
     "condities": {
       "kleurLengte": { "schoppen": { "min": 6 } },
       "anyOf": [
-        { "hcp": { "min": 14, "max": 17 } },
+        { "hcp": { "min": 14, "max": 21 } },
         { "zarPunten": { "min": 27 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1H|1S|1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",
@@ -974,28 +974,119 @@
     "condities": {
       "kleurLengte": { "harten": { "min": 6 } },
       "anyOf": [
-        { "hcp": { "min": 14, "max": 17 } },
+        { "hcp": { "min": 14, "max": 21 } },
         { "zarPunten": { "min": 27 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1H|1S|1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
     },
     "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
   {
+    "id": "rebid-opener-slam-4d-na-1d-2sa",
+    "naam": {
+      "nl": "Opener 4♦ slempoging na 1♦ – ... – 2SA (18+ HCP, 6+ ♦)",
+      "en": "Opener 4♦ slam try after 1♦ – ... – 2NT (18+ HCP, 6+ ♦)",
+      "fr": "Ouvreur 4♦ essai de chelem après 1♦ – ... – 2SA (18+ H, 6+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP, 6+ ♦ en ≤ 5 verliezers zet openaar na antwoorders 2SA-invite de slempoging in ruiten in met 4♦",
+      "en": "With 18+ HCP, 6+ ♦ and ≤ 5 losers opener initiates a diamond slam try with 4♦ after responder's 2NT invite",
+      "fr": "Avec 18+ H, 6+ ♦ et ≤ 5 perdantes l'ouvreur lance un essai de chelem à carreau par 4♦ après 2SA"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 18, "max": 21 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)-(PAS-)?(1H|1S|2R|2D)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-slam-4c-na-1c-2sa",
+    "naam": {
+      "nl": "Opener 4♣ slempoging na 1♣ – ... – 2SA (18+ HCP, 6+ ♣)",
+      "en": "Opener 4♣ slam try after 1♣ – ... – 2NT (18+ HCP, 6+ ♣)",
+      "fr": "Ouvreur 4♣ essai de chelem après 1♣ – ... – 2SA (18+ H, 6+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Met 18+ HCP, 6+ ♣ en ≤ 5 verliezers zet openaar na antwoorders 2SA-invite de slempoging in klaveren in met 4♣",
+      "en": "With 18+ HCP, 6+ ♣ and ≤ 5 losers opener initiates a club slam try with 4♣ after responder's 2NT invite",
+      "fr": "Avec 18+ H, 6+ ♣ et ≤ 5 perdantes l'ouvreur lance un essai de chelem à trèfle par 4♣ après 2SA"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 18, "max": 21 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "verliezers": { "max": 5 },
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D|1H|1S)-(PAS-)?(1H|1S|2C)-(PAS-)?2SA(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-4sa-rkcb-na-4m-slam",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 2SA – 4♣/4♦ slempoging",
+      "en": "Responder 4NT RKCB after 2NT – 4♣/4♦ slam try",
+      "fr": "Répondant 4SA RKCB après 2SA – 4♣/4♦ essai de chelem"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 4♣/4♦-slempoging op 2SA vraagt antwoorder met 10+ HCP en steun (2+ kaart) keycards via 4SA RKCB",
+      "en": "After opener's 4♣/4♦ slam try over 2NT, responder with 10+ HCP and support (2+ cards) asks for keycards via 4NT RKCB",
+      "fr": "Après l'essai de chelem 4♣/4♦ sur 2SA, le répondant avec 10+ H et soutien (2+ cartes) pose le 4SA RKCB"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "anyOf": [
+        {
+          "kleurLengte": { "ruiten": { "min": 2 } },
+          "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)-(PAS-)?(1H|1S|2R|2D)-(PAS-)?2SA-(PAS-)?(4R|4D)(-PAS)?$"
+        },
+        {
+          "kleurLengte": { "klaveren": { "min": 2 } },
+          "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D|1H|1S)-(PAS-)?(1H|1S|2C)-(PAS-)?2SA-(PAS-)?4C(-PAS)?$"
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-opener-accept-2sa-3sa",
-    "naam": "Opener neemt 2SA-invite aan naar 3SA",
-    "beschrijving": "Opener accepteert partners inviterende 2SA naar 3SA met 14+ HCP of Zar >= 27",
+    "naam": {
+      "nl": "Opener neemt 2SA-invite aan naar 3SA",
+      "en": "Opener accepts 2NT invite to 3NT",
+      "fr": "Ouvreur accepte l'invitation 2SA vers 3SA"
+    },
+    "beschrijving": {
+      "nl": "Opener accepteert partners inviterende 2SA naar 3SA met 14+ HCP of Zar ≥ 27",
+      "en": "Opener accepts partner's invitational 2NT to 3NT with 14+ HCP or Zar ≥ 27",
+      "fr": "L'ouvreur accepte l'invitation 2SA vers 3SA avec 14+ H ou Zar ≥ 27"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 92,
     "condities": {
       "anyOf": [
-        { "hcp": { "min": 14, "max": 17 } },
+        { "hcp": { "min": 14, "max": 21 } },
         { "zarPunten": { "min": 27 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1H|1S|1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
     },
     "bod": "3SA",
     "forcingStatus": "non-forcing",
@@ -1003,8 +1094,16 @@
   },
   {
     "id": "rebid-opener-pas-2sa-min",
-    "naam": "Opener past op 2SA-invite (minimum)",
-    "beschrijving": "Opener past op partners inviterende 2SA met 12-13 HCP (en Zar <= 26) of Zar 26",
+    "naam": {
+      "nl": "Opener past op 2SA-invite (minimum)",
+      "en": "Opener passes 2NT invite (minimum)",
+      "fr": "Ouvreur passe sur l'invitation 2SA (minimum)"
+    },
+    "beschrijving": {
+      "nl": "Opener past op partners inviterende 2SA met 12–13 HCP (en Zar ≤ 26) of Zar 26",
+      "en": "Opener passes partner's invitational 2NT with 12–13 HCP (and Zar ≤ 26) or Zar 26",
+      "fr": "L'ouvreur passe sur l'invitation 2SA avec 12–13 H (et Zar ≤ 26) ou Zar 26"
+    },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 90,
@@ -1013,7 +1112,7 @@
         { "hcp": { "min": 12, "max": 13 }, "zarPunten": { "max": 26 } },
         { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26, "max": 26 } }
       ],
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?(1R|1D|1H|1S|1SA|2C|2R|2D|2H)-(PAS-)?(1H|1S|1SA|2C|2R|2D|2H|2S)-(PAS-)?2SA(-PAS)?$"
     },
     "bod": "PAS",
     "forcingStatus": "non-forcing",

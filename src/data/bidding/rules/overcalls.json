@@ -3754,7 +3754,11 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-X-PAS$",
       "anyOf": [
-        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } },
+        {
+          "hcp": { "min": 10, "max": 37 },
+          "kleurLengte": { "harten": { "min": 4 } },
+          "not": { "hcp": { "min": 11 }, "stopperInKleur": { "laatsteTegenstanderKleur": true } }
+        },
         { "hcp": { "min": 8, "max": 37 }, "kleurLengte": { "harten": { "min": 5 } } }
       ]
     },
@@ -3770,9 +3774,9 @@
       "fr": "Réponse 4♠ au Contre d'appel sur 2♦/2♥ Faible"
     },
     "beschrijving": {
-      "nl": "Springt naar 4♠ na partners informatiedoublet tegen zwakke twee met 10+ HCP (4+ ♠) of 8+ HCP (5+ ♠)",
-      "en": "Bids 4♠ after partner's takeout double of a weak two with 10+ HCP (4+ ♠) or 8+ HCP (5+ ♠)",
-      "fr": "Conclut à 4♠ après le contre d'appel sur un deux faible avec 10+ H (4+ ♠) ou 8+ H (5+ ♠)"
+      "nl": "Springt naar 4♠ na partners informatiedoublet tegen zwakke twee met 10+ HCP (4+ ♠ zonder SA-stopper) of 8+ HCP (5+ ♠)",
+      "en": "Bids 4♠ after partner's takeout double of a weak two with 10+ HCP (4+ ♠ without NT stopper) or 8+ HCP (5+ ♠)",
+      "fr": "Conclut à 4♠ après le contre d'appel sur un deux faible avec 10+ H (4+ ♠ sans arrêt SA) ou 8+ H (5+ ♠)"
     },
     "familieId": "informatiedoublet",
     "biedFase": "competitief",
@@ -3780,7 +3784,11 @@
     "condities": {
       "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-X-PAS$",
       "anyOf": [
-        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } },
+        {
+          "hcp": { "min": 10, "max": 37 },
+          "kleurLengte": { "schoppen": { "min": 4 } },
+          "not": { "hcp": { "min": 11 }, "stopperInKleur": { "laatsteTegenstanderKleur": true } }
+        },
         { "hcp": { "min": 8, "max": 37 }, "kleurLengte": { "schoppen": { "min": 5 } } }
       ]
     },
@@ -6755,7 +6763,7 @@
     "biedFase": "competitief",
     "prioriteit": 89,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-(1R|1D|1H)-)?1S-(X|1SA|2C|2R|2D|2H)-PAS-(1SA|2C|2R|2D|2H)$",
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-(PAS-(1R|1D|1H)-)?1S-((X|1SA|2C|2R|2D|2H)-PAS-(1SA|2C|2R|2D|2H)|PAS-(1SA|2C|2R|2D|2H)-PAS)$",
       "anyOf": [
         { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "schoppen": { "min": 8 } }, "verliezers": { "max": 4 } },
         { "hcp": { "min": 13, "max": 37 }, "kleurLengte": { "schoppen": { "min": 7 } }, "honourKwaliteit": { "schoppen": { "minHonneurs": 3 } }, "verliezers": { "max": 4 } }
@@ -6781,7 +6789,7 @@
     "biedFase": "competitief",
     "prioriteit": 89,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-(1R|1D)-)?1H-(X|1S|1SA|2C|2R|2D)-PAS-(1S|1SA|2C|2R|2D)$",
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-(PAS-(1R|1D)-)?1H-((X|1S|1SA|2C|2R|2D)-PAS-(1S|1SA|2C|2R|2D)|PAS-(1S|1SA|2C|2R|2D)-PAS)$",
       "anyOf": [
         { "hcp": { "min": 11, "max": 37 }, "kleurLengte": { "harten": { "min": 8 } }, "verliezers": { "max": 4 } },
         { "hcp": { "min": 13, "max": 37 }, "kleurLengte": { "harten": { "min": 7 } }, "honourKwaliteit": { "harten": { "minHonneurs": 3 } }, "verliezers": { "max": 4 } }

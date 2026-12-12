@@ -151,7 +151,7 @@
     "condities": {
       "familieOptie": { "variant": "1430" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?|1H(-PAS)?-1S(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 1, "max": 1 } },
         { "keycards": { "min": 4, "max": 4 } }
@@ -180,7 +180,7 @@
     "condities": {
       "familieOptie": { "variant": "1430" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?|1H(-PAS)?-1S(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 0, "max": 0 } },
         { "keycards": { "min": 3, "max": 3 } }
@@ -209,7 +209,7 @@
     "condities": {
       "familieOptie": { "variant": "3041" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?|1H(-PAS)?-1S(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 0, "max": 0 } },
         { "keycards": { "min": 3, "max": 3 } }
@@ -238,7 +238,7 @@
     "condities": {
       "familieOptie": { "variant": "3041" },
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?|1H(-PAS)?-1S(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 1, "max": 1 } },
         { "keycards": { "min": 4, "max": 4 } }
@@ -266,7 +266,7 @@
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?|1H(-PAS)?-1S(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 2, "max": 2 } },
         { "keycards": { "min": 5, "max": 5 } }
@@ -295,7 +295,7 @@
     "prioriteit": 98,
     "condities": {
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?$",
-      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?)-4SA(-PAS)?$" },
+      "not": { "biedverloopPatroon": "^(PAS-)*((1SA|2SA)(-PAS)?|1SA(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?|2SA(-PAS)?-3C(-PAS)?-((3R|3D)|((3R|3D)(-PAS)?-(3H|3S)(-PAS)?-3SA))(-PAS)?|1H(-PAS)?-1S(-PAS)?-2C(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?$" },
       "anyOf": [
         { "keycards": { "min": 2, "max": 2 } },
         { "keycards": { "min": 5, "max": 5 } }
@@ -828,15 +828,14 @@
     },
     "familieId": "rkcb",
     "biedFase": "slem",
-    "prioriteit": 96,
+    "prioriteit": 99,
     "condities": {
-      "hcp": { "min": 19, "max": 37 },
       "anyOf": [
-        { "keycards": { "min": 5 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
-        { "familieOptie": { "variant": "3041" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
-        { "familieOptie": { "variant": "1430" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$" },
-        { "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
-        { "keycards": { "min": 3 }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$" }
+        { "hcp": { "min": 19, "max": 37 }, "keycards": { "min": 5 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        { "hcp": { "min": 19, "max": 37 }, "familieOptie": { "variant": "3041" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
+        { "hcp": { "min": 19, "max": 37 }, "familieOptie": { "variant": "1430" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$" },
+        { "hcp": { "min": 17, "max": 37 }, "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
+        { "hcp": { "min": 17, "max": 37 }, "keycards": { "min": 3 }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$" }
       ]
     },
     "bod": "5SA",
@@ -1260,6 +1259,73 @@
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6C|6R|6D|6H)(-(PAS|X))?$"
     },
     "bod": "6S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7s-na-5sa-heren",
+    "naam": {
+      "nl": "RKCB Groot Slem 7♠ na 5SA Herenvraag",
+      "en": "RKCB Grand Slam 7♠ after 5NT King Ask",
+      "fr": "RKCB Grand Chelem 7♠ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Na bevestigde buitenheren op 5SA Herenvraag (6♥/6♠ of 6♦ met sterke nevenslagen/19+ HCP) biedt de vragensteller groot slem 7♠",
+      "en": "After confirmed outside Kings on 5NT King Ask (6♥/6♠ or 6♦ with strong side winners/19+ HCP) asker bids grand slam 7♠",
+      "fr": "Après confirmation des Rois extérieurs sur 5SA (6♥/6♠ ou 6♦ avec levées latérales/19+ H) le demandeur conclut à 7♠"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 102,
+    "condities": {
+      "troefKleur": "schoppen",
+      "hcp": { "min": 17, "max": 37 },
+      "keycards": { "min": 3 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-6H(-(PAS|X))?$" },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6R|6D)(-(PAS|X))?$",
+          "anyOf": [
+            { "hcp": { "min": 19, "max": 37 } },
+            { "verliezers": { "max": 5 } },
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] }, "harten": { "vereistePlaatjes": ["A", "Q"] } } },
+            { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] }, "harten": { "vereistePlaatjes": ["A", "Q"] } } }
+          ]
+        }
+      ]
+    },
+    "bod": "7S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7h-na-5sa-heren",
+    "naam": {
+      "nl": "RKCB Groot Slem 7♥ na 5SA Herenvraag",
+      "en": "RKCB Grand Slam 7♥ after 5NT King Ask",
+      "fr": "RKCB Grand Chelem 7♥ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Na bevestigde buitenheren op 5SA Herenvraag (6♠ of 6♦ met 19+ HCP) biedt de vragensteller groot slem 7♥",
+      "en": "After confirmed outside Kings on 5NT King Ask (6♠ or 6♦ with 19+ HCP) asker bids grand slam 7♥",
+      "fr": "Après confirmation des Rois extérieurs sur 5SA (6♠ ou 6♦ avec 19+ H) le demandeur conclut à 7♥"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 102,
+    "condities": {
+      "troefKleur": "harten",
+      "hcp": { "min": 17, "max": 37 },
+      "keycards": { "min": 3 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-6S(-(PAS|X))?$" },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6R|6D)(-(PAS|X))?$",
+          "hcp": { "min": 19, "max": 37 }
+        }
+      ]
+    },
+    "bod": "7H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },
