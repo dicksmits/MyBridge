@@ -15,7 +15,9 @@ import {
 } from '../../utils/handHistory';
 import { useTranslation } from '../../i18n';
 import {
+  formatAnalyseToernooiTerugLabel,
   formatTerugLabelVoorSnapshot,
+  type AnalyseToernooiBronContext,
   type NavigatieSnapshot,
 } from '../../utils/navigationHistory';
 
@@ -36,26 +38,48 @@ export interface AnalyseAndComposerViewProps {
   actieveSubTab?: AnalyseSubTab;
   onSubTabWissel?: (tab: AnalyseSubTab) => void;
   onSpeelAanTafel?: (payload: ComposerSessionPayload) => void;
+  onSpeelOpnieuwAanTafel?: (record: HandHistoryRecord) => void;
   geselecteerdSpelId?: string | null;
   huidigeDealFallback?: Deal;
   initialComposedInspectie?: ComposedInspectieData | null;
   onTerug?: () => void;
   terugLabel?: string;
   vorigeSnapshot?: NavigatieSnapshot | null;
+  toernooiBronContext?: AnalyseToernooiBronContext | null;
+  onTerugNaarToernooiBron?: (bron: AnalyseToernooiBronContext) => void;
+  onClearToernooiBronContext?: () => void;
 }
 
 export function AnalyseAndComposerView({
   actieveSubTab = 'kaartentafel',
   onSubTabWissel,
   onSpeelAanTafel,
+  onSpeelOpnieuwAanTafel,
   initialComposedInspectie = null,
   onTerug,
   terugLabel,
   vorigeSnapshot,
+  toernooiBronContext = null,
+  onTerugNaarToernooiBron,
+  onClearToernooiBronContext,
 }: AnalyseAndComposerViewProps): ReactElement {
   const { t, taal } = useTranslation();
+  const bronTerugLabel = toernooiBronContext
+    ? toernooiBronContext.modus === 'clubcompetitie'
+      ? t('analysetafel.terugNaarCompetitie')
+      : toernooiBronContext.modus === 'clubavond'
+        ? t('analysetafel.terugNaarClubzitting')
+        : t('analysetafel.terugNaarHistorischToernooi')
+    : undefined;
   const effectiefTerugLabel =
-    terugLabel ?? formatTerugLabelVoorSnapshot(vorigeSnapshot, taal);
+    terugLabel ??
+    bronTerugLabel ??
+    formatAnalyseToernooiTerugLabel(toernooiBronContext, taal) ??
+    formatTerugLabelVoorSnapshot(vorigeSnapshot, taal);
+  const effectiefOnTerug =
+    toernooiBronContext && onTerugNaarToernooiBron
+      ? () => onTerugNaarToernooiBron(toernooiBronContext)
+      : onTerug;
 
   const [interneSubTab, setInterneSubTab] = useState<AnalyseSubTab>(actieveSubTab);
   const gewensteSubTab = onSubTabWissel ? actieveSubTab : interneSubTab;
@@ -94,6 +118,7 @@ export function AnalyseAndComposerView({
 
   const handleOpenHistoryInAnalysetafel = (record: HandHistoryRecord) => {
     const completed = handHistoryRecordToCompletedGame(record);
+    onClearToernooiBronContext?.();
     setComposedInspectie(null);
     setOpenInBiedenTab(false);
     addCompletedGame(completed);
@@ -171,11 +196,11 @@ export function AnalyseAndComposerView({
           </button>
         </div>
 
-        {onTerug && (
+        {effectiefOnTerug && (
           <button
             type="button"
             data-testid="analyse-terug-btn"
-            onClick={onTerug}
+            onClick={effectiefOnTerug}
             className="mb-1 shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
           >
             <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -211,6 +236,7 @@ export function AnalyseAndComposerView({
           <HandHistoryView
             onOpenInAnalysetafel={handleOpenHistoryInAnalysetafel}
             onOpenInHandwerkplaats={handleOpenHistoryInHandwerkplaats}
+            onSpeelOpnieuwAanTafel={onSpeelOpnieuwAanTafel}
           />
         </div>
       )}

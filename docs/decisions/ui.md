@@ -1683,6 +1683,30 @@ Status: actief
 Bron: sessie 361
 Besluit: Versie bijgewerkt naar `Alpha 0.361` (`2026-12-12`) —
 Reden: verplichte sessie-versieverhoging conform B16 en B17.
+
+### UI-S362-1
+Status: actief
+Bron: sessie 362
+Besluit: Centrale `AnalyseToernooiBronContext` in `App.tsx` bewaart ook de route Toernooi → Speeltafel → Analysetafel —
+Reden: directe terugkeer naar het juiste subtab en bord.
+
+### UI-S362-2
+Status: actief
+Bron: sessie 362
+Besluit: `historischAlleenZuid` gecentraliseerd in `App.tsx` met directe wissing van `spelerPaarNummer` —
+Reden: voorkomt verlies bij unmount en ongewenste paarnummers.
+
+### UI-S362-3
+Status: actief
+Bron: sessie 362
+Besluit: `Zaalresultaten per Tafel` verwijderd op het Historisch Toernooischerm, commentaar uniform boven `actief-bord-arena` en meertalige PBN-commentaartags toegevoegd —
+Reden: voorkomt lege tafelrijen, verspringende commentaarplek en Franstalig commentaar in NL/EN.
+
+### UI-S362-4
+Status: actief
+Bron: sessie 362
+Besluit: Versie bijgewerkt naar `Alpha 0.362` (`2026-12-12`) —
+Reden: verplichte sessieverhoging (B16/B17).
 <!-- END GENERATED DECISIONS -->
 
 

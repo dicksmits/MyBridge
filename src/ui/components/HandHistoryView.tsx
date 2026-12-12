@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   ChevronDown,
   Mail,
+  PlayCircle,
 } from 'lucide-react';
 import {
   usePersistentHandHistory,
@@ -33,6 +34,7 @@ import { AlphaFeedbackModal } from './AlphaFeedbackModal';
 export interface HandHistoryViewProps {
   onOpenInAnalysetafel: (record: HandHistoryRecord) => void;
   onOpenInHandwerkplaats: (record: HandHistoryRecord) => void;
+  onSpeelOpnieuwAanTafel?: (record: HandHistoryRecord) => void;
   recordsOverride?: readonly HandHistoryRecord[];
   initialFilter?: 'alles' | 'debug';
   initieelOpenKeuzeMenuId?: string;
@@ -57,6 +59,7 @@ function formatDatumKort(timestamp: number): string {
 export function HandHistoryView({
   onOpenInAnalysetafel,
   onOpenInHandwerkplaats,
+  onSpeelOpnieuwAanTafel,
   recordsOverride,
   initialFilter = 'alles',
   initieelOpenKeuzeMenuId,
@@ -477,6 +480,18 @@ export function HandHistoryView({
                       <Sliders className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                       <span>{t('spelgeschiedenis.openInHandwerkplaats')}</span>
                     </button>
+
+                    {onSpeelOpnieuwAanTafel && (
+                      <button
+                        type="button"
+                        data-testid={`history-speel-opnieuw-${rec.id}`}
+                        onClick={() => onSpeelOpnieuwAanTafel(rec)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <PlayCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                        <span>{t('spelgeschiedenis.speelOpnieuw')}</span>
+                      </button>
+                    )}
 
                     {/* Keuzeknop: Kopieer Debug-Rapport / Verstuur via Alpha feedback */}
                     <div

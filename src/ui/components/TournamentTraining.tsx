@@ -44,7 +44,6 @@ import {
   BarChart3,
   Award,
   RefreshCw,
-  Layers,
   Download,
   PlayCircle,
   CheckCircle2,
@@ -169,12 +168,7 @@ const TRAINING_UI_TEKSTEN = {
     ddsParScoreEwLabel: 'DDS Par-score (OW):',
     jouwBehaaldeScoreLabel: 'Jouw Behaalde Score (NS):',
     jouwBehaaldeScoreLabelEw: 'Jouw Behaalde Score (OW):',
-    zaalresultatenTitel: 'Zaalresultaten per Tafel',
-    tafelsLabel: 'Tafels',
-    kolomNzOw: 'NZ / OW',
-    kolomContract: 'Contract',
     kolomLeider: 'Leider',
-    kolomSlagen: 'Slagen',
     viertallenTabelTitel: 'Viertallen Kamervergelijking (Open vs. Gesloten Kamer)',
     viertallenTabelSubtitel:
       'Vergelijking van jouw score in de Open Kamer met de vaste Gesloten Kamer. Het oorspronkelijke Open Kamer-resultaat dient als referentiemateriaal.',
@@ -309,12 +303,7 @@ const TRAINING_UI_TEKSTEN = {
     ddsParScoreEwLabel: 'DDS Par score (EW):',
     jouwBehaaldeScoreLabel: 'Your Achieved Score (NS):',
     jouwBehaaldeScoreLabelEw: 'Your Achieved Score (EW):',
-    zaalresultatenTitel: 'Table Results',
-    tafelsLabel: 'Tables',
-    kolomNzOw: 'NS / EW',
-    kolomContract: 'Contract',
     kolomLeider: 'Declarer',
-    kolomSlagen: 'Tricks',
     viertallenTabelTitel: 'Teams Room Comparison (Open vs. Closed Room)',
     viertallenTabelSubtitel:
       'Comparison of your score in the Open Room with the fixed Closed Room. The original Open Room result serves as reference.',
@@ -449,12 +438,7 @@ const TRAINING_UI_TEKSTEN = {
     ddsParScoreEwLabel: 'Par DDS (EO) :',
     jouwBehaaldeScoreLabel: 'Votre score obtenu (NS) :',
     jouwBehaaldeScoreLabelEw: 'Votre score obtenu (EO) :',
-    zaalresultatenTitel: 'Résultats par table',
-    tafelsLabel: 'Tables',
-    kolomNzOw: 'NS / EO',
-    kolomContract: 'Contrat',
     kolomLeider: 'Déclarant',
-    kolomSlagen: 'Levées',
     viertallenTabelTitel: 'Comparaison des salles (Salle ouverte vs fermée)',
     viertallenTabelSubtitel:
       'Comparaison de votre score en salle ouverte avec la salle fermée fixe. Le résultat original de la salle ouverte sert de référence.',
@@ -840,28 +824,44 @@ export function TournamentTraining({
       ? initialStanding
       : undefined) ?? presetStanding;
 
+  const bouwStandingVoorModus = (
+    basis: RollingTournamentStanding,
+    fallbackPaar?: number
+  ): RollingTournamentStanding => {
+    const next: RollingTournamentStanding = {
+      ...basis,
+      tournamentId: tournament.id,
+    };
+    if (isAlleenZuid) {
+      delete next.spelerPaarNummer;
+      return next;
+    }
+    const paar = basis.spelerPaarNummer ?? fallbackPaar;
+    if (paar !== undefined) {
+      next.spelerPaarNummer = paar;
+    }
+    return next;
+  };
+
   // Live toernooistand (rolling score accumulatie)
   const [internalStanding, setInternalStanding] = useState<RollingTournamentStanding>(() => {
     if (validStandingProp) {
-      return {
-        ...validStandingProp,
-        tournamentId: tournament.id,
-        spelerPaarNummer: validStandingProp.spelerPaarNummer ?? spelerPaarNummer,
-      };
+      return bouwStandingVoorModus(validStandingProp, spelerPaarNummer);
     }
     if (validInitialStanding) {
-      return {
-        ...validInitialStanding,
-        tournamentId: tournament.id,
-        totalBoards: boardCount,
-        unplayedBoardsCount: Math.max(0, boardCount - validInitialStanding.playedBoardsCount),
-        spelerPaarNummer: validInitialStanding.spelerPaarNummer ?? spelerPaarNummer,
-      };
+      return bouwStandingVoorModus(
+        {
+          ...validInitialStanding,
+          totalBoards: boardCount,
+          unplayedBoardsCount: Math.max(0, boardCount - validInitialStanding.playedBoardsCount),
+        },
+        spelerPaarNummer
+      );
     }
     return createInitialTournamentStanding(
       boardCount,
       tournament.id,
-      spelerPaarNummer !== undefined ? { spelerPaarNummer } : undefined
+      !isAlleenZuid && spelerPaarNummer !== undefined ? { spelerPaarNummer } : undefined
     );
   });
 
@@ -894,15 +894,11 @@ export function TournamentTraining({
     setInternalActiveBoardIdx(0);
     setInternalStanding(
       validStandingProp
-        ? {
-            ...validStandingProp,
-            tournamentId: tournament.id,
-            spelerPaarNummer: validStandingProp.spelerPaarNummer ?? spelerPaarNummer,
-          }
+        ? bouwStandingVoorModus(validStandingProp, spelerPaarNummer)
         : createInitialTournamentStanding(
             freshCount,
             tournament.id,
-            spelerPaarNummer !== undefined ? { spelerPaarNummer } : undefined
+            !isAlleenZuid && spelerPaarNummer !== undefined ? { spelerPaarNummer } : undefined
           )
     );
     setManuallyRevealedBoards({});
@@ -935,12 +931,12 @@ export function TournamentTraining({
       ? createInitialTournamentStanding(
           boardCount,
           tournament.id,
-          spelerPaarNummer !== undefined ? { spelerPaarNummer } : undefined
+          !isAlleenZuid && spelerPaarNummer !== undefined ? { spelerPaarNummer } : undefined
         )
       : internalStanding;
 
   const standing = validStandingProp ?? activeInternalStanding;
-  const actiefPaarNummer = standing.spelerPaarNummer ?? spelerPaarNummer;
+  const actiefPaarNummer = isAlleenZuid ? undefined : (standing.spelerPaarNummer ?? spelerPaarNummer);
 
   const isViertallen = scoringMethod === 'viertallen';
   const isButler = scoringMethod === 'butler';
@@ -969,6 +965,9 @@ export function TournamentTraining({
       ...computed,
       tournamentId: tournament.id,
     };
+    if (isAlleenZuid) {
+      delete nextStanding.spelerPaarNummer;
+    }
     setInternalStanding(nextStanding);
     onStandingChange?.(nextStanding);
   };
@@ -1174,7 +1173,7 @@ export function TournamentTraining({
     setManuallyRevealedBoards({});
     setShowAllAnalyses(false);
     const nieuwPaar =
-      actiefPaarNummer !== undefined ? kiesWillekeurigPaarNummer() : undefined;
+      !isAlleenZuid && actiefPaarNummer !== undefined ? kiesWillekeurigPaarNummer() : undefined;
     setStanding(
       resetAllResults(
         tournament.numBoards,
@@ -1949,6 +1948,20 @@ export function TournamentTraining({
                 const nextVal = e.target.checked;
                 setAlleenZuidLocal(nextVal);
                 onAlleenZuidChange?.(nextVal);
+                if (!validStandingProp) {
+                  setInternalStanding((prev) => {
+                    if (nextVal) {
+                      const next = { ...prev };
+                      delete next.spelerPaarNummer;
+                      return next;
+                    }
+                    if (prev.spelerPaarNummer !== undefined) return prev;
+                    return {
+                      ...prev,
+                      spelerPaarNummer: spelerPaarNummer ?? kiesWillekeurigPaarNummer(),
+                    };
+                  });
+                }
               }}
               className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
             />
@@ -2283,6 +2296,26 @@ export function TournamentTraining({
               {bepaalEducatiefCommentaarVoorTaal(currentBoard, taal)}
             </p>
           </div>
+        </div>
+      )}
+
+      {/* Educatief commentaar voor niet-RRS toernooien — op dezelfde vaste plek boven de bordarena */}
+      {!isRrsTournament && isCurrentBoardRevealed && (
+        <div
+          data-testid="educatief-commentaar-sectie"
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 space-y-2.5 shadow-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                {txt.toelichtingCommentaar} — {txt.bordPrefix} {currentBoard.boardNumber}
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+            {bepaalEducatiefCommentaarVoorTaal(currentBoard, taal)}
+          </p>
         </div>
       )}
 
@@ -2806,102 +2839,6 @@ export function TournamentTraining({
                   </div>
                 )}
               </div>
-
-              {/* Zaalresultaten / ScoreTable Sectie — standaard ingeklapt voor rustigere weergave */}
-              {currentBoard.tableResults && currentBoard.tableResults.length > 0 && (
-                <details
-                  data-testid="historisch-zaalresultaten-uitklap"
-                  className="group bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden"
-                >
-                  <summary className="list-none [&::-webkit-details-marker]:hidden px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors select-none">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                      <span>{txt.zaalresultatenTitel}</span>
-                    </h3>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 font-mono tabular-nums">
-                        {currentBoard.tableResults.length} {txt.tafelsLabel}
-                      </span>
-                      <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 transition-transform group-open:rotate-180" />
-                    </div>
-                  </summary>
-                  <div
-                    data-testid="zaalresultaten-tabel"
-                    className="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800"
-                  >
-                    <div className="border border-slate-300/80 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 max-h-60 overflow-y-auto">
-                      <table className="w-full text-center text-xs border-collapse tabular-nums">
-                        <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-300/80 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
-                          <tr>
-                            <th className="py-1.5 px-2">{txt.kolomNzOw}</th>
-                            <th className="py-1.5 px-2">{txt.kolomContract}</th>
-                            <th className="py-1.5 px-2">{txt.kolomLeider}</th>
-                            <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
-                            <th className="py-1.5 px-2">{txt.kolomScoreNs}</th>
-                            <th className="py-1.5 px-2">{txt.kolomPctNs}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 font-mono">
-                          {currentBoard.tableResults.map((tr, idx) => (
-                            <tr
-                              key={idx}
-                              onClick={() => {
-                                if (tr.scoreNs !== undefined) {
-                                  setScoreInput(isCurrentEw ? -tr.scoreNs : tr.scoreNs);
-                                }
-                              }}
-                              className="hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors text-slate-900 dark:text-slate-200"
-                            >
-                              <td className="py-1.5 px-2 font-sans text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                                {tr.pairNs ?? '-'} / {tr.pairEw ?? '-'}
-                              </td>
-                              <td className="py-1.5 px-2 font-semibold">{tr.contract ?? '-'}</td>
-                              <td className="py-1.5 px-2">{tr.declarer ?? '-'}</td>
-                              <td className="py-1.5 px-2">{tr.result ?? '-'}</td>
-                              <td className="py-1.5 px-2 font-bold">
-                                {tr.scoreNs !== undefined
-                                  ? tr.scoreNs >= 0
-                                    ? `+${tr.scoreNs}`
-                                    : tr.scoreNs
-                                  : '-'}
-                              </td>
-                              <td className="py-1.5 px-2 text-emerald-800 dark:text-emerald-300 font-bold">
-                                {tr.percentageNs !== undefined
-                                  ? `${tr.percentageNs.toFixed(1).replace('.', ',')}%`
-                                  : '-'}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </details>
-              )}
-
-              {/* Educatief Commentaar Sectie — standaard ingeklapt (Alleen bij niet-RRS toernooien) */}
-              {!isRrsTournament && (
-                <details
-                  data-testid="historisch-commentaar-uitklap"
-                  className="group bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden"
-                >
-                  <summary className="list-none [&::-webkit-details-marker]:hidden px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors select-none">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-                      <BookOpen className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                      <span>{txt.toelichtingCommentaar}</span>
-                    </h3>
-                    <ChevronDown className="w-4 h-4 text-slate-700 dark:text-slate-300 transition-transform group-open:rotate-180 shrink-0" />
-                  </summary>
-                  <div
-                    data-testid="educatief-commentaar-sectie"
-                    className="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800"
-                  >
-                    <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-sans whitespace-pre-line">
-                      {bepaalEducatiefCommentaarVoorTaal(currentBoard, taal)}
-                    </div>
-                  </div>
-                </details>
-              )}
             </>
           )}
         </div>

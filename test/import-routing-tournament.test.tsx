@@ -271,7 +271,7 @@ describe('Sessie 131 — Import-routing & Toernooischerm voor PBN ([ScoreTable])
       expect(htmlPbn).toContain('NBB Clubavond Paren');
       expect(htmlPbn).toContain('data-testid="frequentiestaat-sectie"');
       expect(htmlPbn).toContain('75,0%');
-      expect(htmlPbn).toContain('data-testid="zaalresultaten-tabel"');
+      expect(htmlPbn).not.toContain('data-testid="zaalresultaten-tabel"');
       expect(htmlPbn).toContain('3NT');
 
       const linTour = createHistoricalTournamentFromLin(LIN_MET_RESULTATEN);

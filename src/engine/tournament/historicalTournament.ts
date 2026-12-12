@@ -112,8 +112,15 @@ export interface GeimporteerdBestandResultaat {
  * Vertaalt Franse suit-symbolen (!, @, #, $) naar bridge-symbolen (♣, ♦, ♥, ♠)
  * en maakt alinea-overgangen netjes op.
  */
-export function opmakenEducatiefCommentaar(rawComment?: string): string {
-  if (!rawComment) return 'Geen educatief commentaar beschikbaar voor dit bord.';
+export function opmakenEducatiefCommentaar(
+  rawComment?: string,
+  taal: 'nl' | 'en' | 'fr' = 'nl'
+): string {
+  if (!rawComment || rawComment.trim() === '') {
+    if (taal === 'en') return 'No educational commentary available for this board.';
+    if (taal === 'fr') return 'Aucun commentaire pédagogique disponible pour cette donne.';
+    return 'Geen educatief commentaar beschikbaar voor dit bord.';
+  }
 
   const formatted = rawComment
     .replace(/\$/g, '♠')
@@ -124,6 +131,15 @@ export function opmakenEducatiefCommentaar(rawComment?: string): string {
     .replace(/\^/g, '\n');
 
   return formatted.trim();
+}
+
+function eersteNietLegeTekst(...kandidaten: Array<string | undefined>): string | undefined {
+  for (const k of kandidaten) {
+    if (typeof k === 'string' && k.trim().length > 0) {
+      return k;
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -140,15 +156,33 @@ export function bepaalEducatiefCommentaarVoorTaal(
   },
   taal: 'nl' | 'en' | 'fr' = 'nl'
 ): string {
-  let raw = '';
+  let raw: string | undefined;
   if (taal === 'nl') {
-    raw = board.commentNl ?? board.comment ?? board.commentFr ?? board.commentEn ?? board.commentary ?? '';
+    raw = eersteNietLegeTekst(
+      board.commentNl,
+      board.comment,
+      board.commentFr,
+      board.commentEn,
+      board.commentary
+    );
   } else if (taal === 'en') {
-    raw = board.commentEn ?? board.comment ?? board.commentNl ?? board.commentFr ?? board.commentary ?? '';
+    raw = eersteNietLegeTekst(
+      board.commentEn,
+      board.comment,
+      board.commentNl,
+      board.commentFr,
+      board.commentary
+    );
   } else {
-    raw = board.commentFr ?? board.comment ?? board.commentNl ?? board.commentEn ?? board.commentary ?? '';
+    raw = eersteNietLegeTekst(
+      board.commentFr,
+      board.comment,
+      board.commentNl,
+      board.commentEn,
+      board.commentary
+    );
   }
-  return opmakenEducatiefCommentaar(raw);
+  return opmakenEducatiefCommentaar(raw, taal);
 }
 
 /**
@@ -833,10 +867,40 @@ export function createHistoricalTournamentFromPbn(
       totalResultRows += 1;
     }
 
-    const commentTag =
-      getTag('COMMENT') ??
-      d.tags.find((t) => t.name.toLowerCase().includes('comment'))?.value ??
-      d.comment;
+    const commentNlTag = getTag('COMMENT_NL')?.trim() || undefined;
+    const commentEnTag = getTag('COMMENT_EN')?.trim() || undefined;
+    const commentFrTag = getTag('COMMENT_FR')?.trim() || undefined;
+    const genericCommentTag =
+      (
+        getTag('COMMENT') ??
+        d.tags.find((t) => {
+          const upper = t.name.toUpperCase();
+          return (
+            upper.includes('COMMENT') &&
+            upper !== 'COMMENT_NL' &&
+            upper !== 'COMMENT_EN' &&
+            upper !== 'COMMENT_FR'
+          );
+        })?.value ??
+        d.comment
+      )?.trim() || undefined;
+
+    const heeftMeertaligeTags = Boolean(commentNlTag || commentEnTag || commentFrTag);
+    const commentNl = commentNlTag
+      ? opmakenEducatiefCommentaar(commentNlTag, 'nl')
+      : !heeftMeertaligeTags && genericCommentTag
+        ? opmakenEducatiefCommentaar(genericCommentTag, 'nl')
+        : undefined;
+    const commentEn = commentEnTag ? opmakenEducatiefCommentaar(commentEnTag, 'en') : undefined;
+    const commentFr = commentFrTag
+      ? opmakenEducatiefCommentaar(commentFrTag, 'fr')
+      : genericCommentTag
+        ? opmakenEducatiefCommentaar(genericCommentTag, 'fr')
+        : undefined;
+    const comment =
+      !heeftMeertaligeTags && genericCommentTag
+        ? opmakenEducatiefCommentaar(genericCommentTag, 'nl')
+        : undefined;
 
     const sectionTag = getTag('SECTION') ?? getTag('LIJN') ?? getTag('LINE');
     const cleanSection =
@@ -854,8 +918,10 @@ export function createHistoricalTournamentFromPbn(
       declarer,
       tricksMade,
       scoreNs: effectieveScoreNs,
-      commentFr: commentTag,
-      commentNl: opmakenEducatiefCommentaar(commentTag),
+      comment,
+      commentFr,
+      commentNl,
+      commentEn,
       players: d.players,
       section: cleanSection,
       tableResults,
@@ -983,7 +1049,6 @@ export function createHistoricalTournamentFromLin(
       declarer: eerste.declarer,
       tricksMade: eerste.tricksMade,
       scoreNs: eerste.scoreNs,
-      commentNl: 'Geen educatief commentaar beschikbaar voor dit bord.',
       players: eerste.players,
       tableResults: tableResults.length > 0 ? tableResults : undefined,
       frequencies,
@@ -1020,7 +1085,6 @@ export function createHistoricalTournamentFromDlm(
       dealer: b.dealer,
       vulnerability: b.vulnerable,
       bids: [],
-      commentNl: 'Geen educatief commentaar beschikbaar voor dit bord.',
       frequencies: [],
     }));
 

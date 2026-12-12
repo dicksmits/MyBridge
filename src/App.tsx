@@ -57,7 +57,11 @@ import {
 } from './utils/playerPreferences';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
-import { usePersistentHandHistory } from './utils/handHistory';
+import {
+  handHistoryRecordToSpelState,
+  usePersistentHandHistory,
+  type HandHistoryRecord,
+} from './utils/handHistory';
 import { getFormattedVersion } from './config/version';
 import {
   isViertallenTournament,
@@ -90,6 +94,7 @@ import {
   popVanNavigatieStapel,
   synchroniseerNavigatieStapelNaExterneNavigatie,
   vervangBrowserHistorie,
+  type AnalyseToernooiBronContext,
   type NavigatieSnapshot,
   type ToernooiSubTab,
 } from './utils/navigationHistory';
@@ -545,6 +550,7 @@ export function App({
 
   const [importedLoopschema, setImportedLoopschema] = useState<LoopschemaData | null>(null);
   const [tournamentSessionKey, setTournamentSessionKey] = useState<number>(0);
+  const [historischAlleenZuid, setHistorischAlleenZuid] = useState<boolean>(false);
   const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
   const [activeTournamentSubTab, setActiveTournamentSubTab] = useState<ToernooiSubTab>(
     hashInit?.toernooiSubTab ?? 'training'
@@ -564,6 +570,8 @@ export function App({
   >(undefined);
   const [activeClubavondContext, setActiveClubavondContext] =
     useState<ClubavondSpeelContext | null>(null);
+  const [analyseToernooiBronContext, setAnalyseToernooiBronContext] =
+    useState<AnalyseToernooiBronContext | null>(null);
 
   const isApplyingPopstateRef = useRef<boolean>(false);
   const hasMountedNavRef = useRef<boolean>(false);
@@ -775,6 +783,7 @@ export function App({
     setActiveTournamentBoard(null);
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
+    setAnalyseToernooiBronContext(null);
     setActueleSpelState(maakDefaultSpelState(volgendBord));
     setSpeelModus('tafel');
     setActieveTab('spelen');
@@ -785,15 +794,50 @@ export function App({
     setActiveTournamentBoard(null);
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
+    setAnalyseToernooiBronContext(null);
     setActueleSpelState(state);
     setActieveTab('spelen');
     setSpeelModus('tafel');
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleHistorischAlleenZuidChange = (nextVal: boolean) => {
+    setHistorischAlleenZuid(nextVal);
+    setToernooiSessies((prev) => {
+      const currentStanding = prev.historisch.standing;
+      if (!currentStanding) return prev;
+      if (nextVal) {
+        const nextStanding: RollingTournamentStanding = { ...currentStanding };
+        delete nextStanding.spelerPaarNummer;
+        return {
+          ...prev,
+          historisch: {
+            ...prev.historisch,
+            standing: nextStanding,
+          },
+        };
+      }
+      if (currentStanding.spelerPaarNummer !== undefined) return prev;
+      return {
+        ...prev,
+        historisch: {
+          ...prev.historisch,
+          standing: {
+            ...currentStanding,
+            spelerPaarNummer: kiesWillekeurigPaarNummer(),
+          },
+        },
+      };
+    });
+  };
+
   const handleImporteerToernooi = (tournament: HistoricalTournament) => {
     setToernooiSessies((prev) =>
-      laadHistorischToernooiInSessies(prev, tournament, kiesWillekeurigPaarNummer())
+      laadHistorischToernooiInSessies(
+        prev,
+        tournament,
+        historischAlleenZuid ? undefined : kiesWillekeurigPaarNummer()
+      )
     );
     setActiveTournamentBoard(null);
     setActiveTournamentSubTab('training');
@@ -832,6 +876,29 @@ export function App({
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
+    if (activeClubBordContext) {
+      setAnalyseToernooiBronContext({
+        modus: 'clubcompetitie',
+        bordNummer: activeClubBordContext.boardNumber,
+        toernooiTitel: activeClubBordContext.toernooiTitel,
+      });
+    } else if (activeClubavondContext) {
+      setAnalyseToernooiBronContext({
+        modus: 'clubavond',
+        bordNummer: activeClubavondContext.boardNumber,
+        boardIndex: activeClubavondContext.boardIndex,
+        toernooiTitel: activeClubavondContext.toernooiTitel,
+      });
+    } else if (activeTournamentBoard) {
+      setAnalyseToernooiBronContext({
+        modus: 'training',
+        bordNummer: activeTournamentBoard.boardNumber,
+        boardIndex: activeTournamentBoardIndex,
+        toernooiTitel: importedTournament?.title,
+      });
+    } else {
+      setAnalyseToernooiBronContext(null);
+    }
     setActiveGameId(gameId);
     setActieveTab('analyse');
     setAnalyseSubTab('kaartentafel');
@@ -966,7 +1033,11 @@ export function App({
             contract: result.contract,
             declarer: result.declarer,
             tricks: result.tricks,
-            fallbackPaarNummer: kiesWillekeurigPaarNummer(),
+            playerSeat: historischAlleenZuid ? 'S' : undefined,
+            playedLine: historischAlleenZuid ? 'NS' : undefined,
+            fallbackPaarNummer: historischAlleenZuid
+              ? undefined
+              : (tournamentStanding?.spelerPaarNummer ?? kiesWillekeurigPaarNummer()),
           }
         )
       );
@@ -1004,7 +1075,32 @@ export function App({
     if (boardIndex !== undefined) {
       setActiveTournamentBoardIndex(boardIndex);
     }
+    setActiveTournamentSubTab('training');
+    setAnalyseToernooiBronContext({
+      modus: 'training',
+      bordNummer: board.boardNumber,
+      boardIndex,
+      toernooiTitel: importedTournament?.title,
+    });
     const completed = historicalBoardToCompletedGame(board, importedTournament?.title);
+    addCompletedGame(completed);
+    setActiveGameId(completed.id);
+    setActieveTab('analyse');
+    setAnalyseSubTab('kaartentafel');
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleReplayClubBordInAnalysetafel = (board: HistoricalBoard, boardIndex?: number) => {
+    setActiveTournamentSubTab('clubcompetitie');
+    setLaatstGespeeldClubBordNummer(board.boardNumber);
+    const titel = `Competitie · Lijn ${clubCompetitieState.spelerLijn}`;
+    setAnalyseToernooiBronContext({
+      modus: 'clubcompetitie',
+      bordNummer: board.boardNumber,
+      boardIndex,
+      toernooiTitel: titel,
+    });
+    const completed = historicalBoardToCompletedGame(board, titel);
     addCompletedGame(completed);
     setActiveGameId(completed.id);
     setActieveTab('analyse');
@@ -1023,6 +1119,13 @@ export function App({
         activeBoardIndex: context.boardIndex,
       },
     }));
+    setActiveTournamentSubTab('clubavond');
+    setAnalyseToernooiBronContext({
+      modus: 'clubavond',
+      bordNummer: board.boardNumber,
+      boardIndex: context.boardIndex,
+      toernooiTitel: context.toernooiTitel,
+    });
     const basis = historicalBoardToCompletedGame(board, context.toernooiTitel);
     const standingResult =
       clubzittingStanding &&
@@ -1065,8 +1168,38 @@ export function App({
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleTerugNaarToernooiBron = (bron: AnalyseToernooiBronContext) => {
+    wisActieveBordContexten();
+    setAnalyseToernooiBronContext(null);
+    if (bron.modus === 'clubcompetitie') {
+      if (bron.bordNummer !== undefined) {
+        setLaatstGespeeldClubBordNummer(bron.bordNummer);
+      }
+      setActiveTournamentSubTab('clubcompetitie');
+    } else if (bron.modus === 'clubavond') {
+      if (bron.boardIndex !== undefined) {
+        setToernooiSessies((prev) => ({
+          ...prev,
+          clubzitting: {
+            ...prev.clubzitting,
+            activeBoardIndex: bron.boardIndex!,
+          },
+        }));
+      }
+      setActiveTournamentSubTab('clubavond');
+    } else {
+      if (bron.boardIndex !== undefined) {
+        setActiveTournamentBoardIndex(bron.boardIndex);
+      }
+      setActiveTournamentSubTab('training');
+    }
+    setActieveTab('spelen');
+    setSpeelModus('toernooi');
+  };
+
   const handleSpeelComposerDealAanTafel = (payload: ComposerSessionPayload) => {
     wisActieveBordContexten();
+    setAnalyseToernooiBronContext(null);
     setActueleSpelState({
       event: 'Handwerkplaats Spel',
       site: 'MyBridge App',
@@ -1084,10 +1217,28 @@ export function App({
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleSpeelHistoryRecordAanTafel = (record: HandHistoryRecord) => {
+    wisActieveBordContexten();
+    setAnalyseToernooiBronContext(null);
+    setActueleSpelState(handHistoryRecordToSpelState(record));
+    setActieveTab('spelen');
+    setSpeelModus('tafel');
+    setRefreshKey((prev) => prev + 1);
+  };
+
   const handleTabWissel = (tab: ActieveTab) => {
     const doel = bepaalTabWisselDoel(tab);
     if (doel.wisActieveBordContext) {
       wisActieveBordContexten();
+    }
+    if (
+      tab === 'spelen' ||
+      tab === 'toernooien' ||
+      tab === 'analyse' ||
+      tab === 'kaartentafel' ||
+      tab === 'composer'
+    ) {
+      setAnalyseToernooiBronContext(null);
     }
     setActieveTab(doel.actieveTab);
     if (doel.speelModus) {
@@ -1334,7 +1485,9 @@ export function App({
                         : activeClubavondContext !== null
                           ? activeClubavondContext.spelerPaarNummer
                           : activeTournamentBoard !== null
-                            ? tournamentStanding?.spelerPaarNummer
+                            ? (historischAlleenZuid
+                                ? undefined
+                                : tournamentStanding?.spelerPaarNummer)
                             : undefined
                     }
                     mensPositie={
@@ -1343,10 +1496,12 @@ export function App({
                         : activeClubavondContext !== null
                           ? activeClubavondContext.spelerPositieNl
                           : activeTournamentBoard !== null
-                            ? haalSpelerPositieVoorBord(
-                                tournamentStanding?.spelerPaarNummer,
-                                activeTournamentBoard.boardNumber
-                              ).spelerPositieNl
+                            ? historischAlleenZuid
+                              ? 'Zuid'
+                              : haalSpelerPositieVoorBord(
+                                  tournamentStanding?.spelerPaarNummer,
+                                  activeTournamentBoard.boardNumber
+                                ).spelerPositieNl
                             : 'Zuid'
                     }
                     onTerugNaarToernooi={
@@ -1401,11 +1556,14 @@ export function App({
                     onCloseTournament={handleSluitToernooi}
                     standing={tournamentStanding}
                     onStandingChange={setTournamentStanding}
+                    alleenZuid={historischAlleenZuid}
+                    onAlleenZuidChange={handleHistorischAlleenZuidChange}
                     activeBoardIndex={activeTournamentBoardIndex}
                     onActiveBoardChange={setActiveTournamentBoardIndex}
                     onOpenAtGameTable={handleSpeelHistorischBord}
                     onOpenAtBoardTable={handleSpeelHistorischBord}
                     onReplayBoardInAnalysetafel={handleReplayBoardInAnalysetafel}
+                    onReplayClubBordInAnalysetafel={handleReplayClubBordInAnalysetafel}
                     onReplayClubavondBordInAnalysetafel={handleReplayClubavondBordInAnalysetafel}
                   />
                 </div>
@@ -1420,9 +1578,13 @@ export function App({
               actieveSubTab={analyseSubTab}
               onSubTabWissel={setAnalyseSubTab}
               onSpeelAanTafel={handleSpeelComposerDealAanTafel}
+              onSpeelOpnieuwAanTafel={handleSpeelHistoryRecordAanTafel}
               huidigeDealFallback={actueleSpelState.deal}
               onTerug={handleGaTerug}
               vorigeSnapshot={vorigeNavigatieSnapshot}
+              toernooiBronContext={analyseToernooiBronContext}
+              onTerugNaarToernooiBron={handleTerugNaarToernooiBron}
+              onClearToernooiBronContext={() => setAnalyseToernooiBronContext(null)}
             />
           )}
 

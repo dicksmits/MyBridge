@@ -205,7 +205,7 @@ describe('Sessie 276 — Opschonen Historische Toernooien: Onafhankelijke Wedstr
   });
 
   describe('2. Minder gelijktijdige informatie & rustigere indeling op Historische Toernooien', () => {
-    it('plaatst secundaire blokken (handmatige registratie, zaalresultaten, commentaar en gespeelde spellen) in standaard ingeklapte uitklapblokken zonder de bordkaart te verbergen', () => {
+    it('plaatst secundaire blokken (handmatige registratie en gespeelde spellen) in standaard ingeklapte uitklapblokken, toont geen Zaalresultaten per Tafel en toont commentaar consistent boven actief-bord-arena', () => {
       const histTour = createHistoricalTournamentFromPbn(HISTORISCH_PBN, 'hist-compact-276');
       const playedStanding = recordBoardResult(
         createInitialTournamentStanding(2, histTour.id, { spelerPaarNummer: 1 }),
@@ -224,18 +224,25 @@ describe('Sessie 276 — Opschonen Historische Toernooien: Onafhankelijke Wedstr
         </I18nProvider>
       );
 
-      // Primaire bordkaart en CTA direct zichtbaar
+      // Primaire bordkaart, commentaar en CTA direct zichtbaar
       expect(htmlNl).toContain('data-testid="actief-bord-arena"');
       expect(htmlNl).toContain('data-testid="speel-aan-speeltafel-btn"');
       expect(htmlNl).toContain('data-testid="frequentiestaat-sectie"');
+      expect(htmlNl).toContain('data-testid="educatief-commentaar-sectie"');
+      expect(htmlNl.indexOf('data-testid="educatief-commentaar-sectie"')).toBeLessThan(
+        htmlNl.indexOf('data-testid="actief-bord-arena"')
+      );
 
-      // Alle 4 secundaire blokken zijn ingeklapte <details>-elementen (geen `open` attribuut op de tag)
+      // Zaalresultaten per Tafel is verwijderd op het Historisch Toernooischerm
+      expect(htmlNl).not.toContain('data-testid="historisch-zaalresultaten-uitklap"');
+      expect(htmlNl).not.toContain('data-testid="zaalresultaten-tabel"');
+      expect(htmlNl).not.toContain('data-testid="historisch-commentaar-uitklap"');
+
+      // Resterende secundaire blokken zijn ingeklapte <details>-elementen (geen `open` attribuut op de tag)
       expect(htmlNl).toMatch(/<details\b(?![^>]*\bopen\b)[^>]*data-testid="historisch-handmatige-invoer-uitklap"/);
-      expect(htmlNl).toMatch(/<details\b(?![^>]*\bopen\b)[^>]*data-testid="historisch-zaalresultaten-uitklap"/);
-      expect(htmlNl).toMatch(/<details\b(?![^>]*\bopen\b)[^>]*data-testid="historisch-commentaar-uitklap"/);
       expect(htmlNl).toMatch(/<details\b(?![^>]*\bopen\b)[^>]*data-testid="historisch-gespeelde-spellen-uitklap"/);
 
-      // Meertalige uitklap-hint in NL, EN en FR
+      // Meertalige weergave in EN en FR
       const htmlEn = renderToStaticMarkup(
         <I18nProvider initieleTaal="en">
           <TournamentTraining
@@ -246,7 +253,7 @@ describe('Sessie 276 — Opschonen Historische Toernooien: Onafhankelijke Wedstr
         </I18nProvider>
       );
       expect(htmlEn).toContain('data-testid="historisch-handmatige-invoer-uitklap"');
-      expect(htmlEn).toContain('Table Results');
+      expect(htmlEn).not.toContain('Table Results');
       expect(htmlEn).toContain('Commentary &amp; Notes');
 
       const htmlFr = renderToStaticMarkup(
@@ -259,7 +266,7 @@ describe('Sessie 276 — Opschonen Historische Toernooien: Onafhankelijke Wedstr
         </I18nProvider>
       );
       expect(htmlFr).toContain('data-testid="historisch-handmatige-invoer-uitklap"');
-      expect(htmlFr).toContain('Résultats par table');
+      expect(htmlFr).not.toContain('Résultats par table');
       expect(htmlFr).toContain('Commentaire &amp; Explications');
     });
   });

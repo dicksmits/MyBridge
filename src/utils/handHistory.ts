@@ -18,6 +18,7 @@ import type {
   CompletedTrick,
   SpelerWindrichting,
 } from '../types/gameHistory';
+import type { SpelState } from '../types/pbn';
 import {
   exportCompletedGameNaarPbn,
   formatHandNaarPbn,
@@ -385,6 +386,23 @@ export function handHistoryRecordToCompletedGame(record: HandHistoryRecord): Com
     impResultaat: record.impResultaat,
     toernooiNaam: record.toernooiNaam,
     ...(record.biddingTraces ? { biddingTraces: record.biddingTraces } : {}),
+  };
+}
+
+export function handHistoryRecordToSpelState(record: HandHistoryRecord): SpelState {
+  return {
+    event: record.toernooiNaam ?? 'MyBridge Spel',
+    site: 'MyBridge App',
+    date: new Date(record.timestamp).toISOString().slice(0, 10).replace(/-/g, '.'),
+    board: record.boardNumber ?? 1,
+    dealer: spelerNaarPbnRichting(record.gever),
+    vulnerable: record.vulnerability,
+    deal: {
+      north: record.deal.north.map((c) => ({ ...c })),
+      east: record.deal.east.map((c) => ({ ...c })),
+      south: record.deal.south.map((c) => ({ ...c })),
+      west: record.deal.west.map((c) => ({ ...c })),
+    },
   };
 }
 

@@ -610,5 +610,57 @@ export function bepaalActieveToernooiTerugBestemming(context: {
   return { terugDoel: 'overzicht', toernooiSubTab: null };
 }
 
+export type AnalyseToernooiBronModus = 'training' | 'clubavond' | 'clubcompetitie';
 
+export interface AnalyseToernooiBronContext {
+  modus: AnalyseToernooiBronModus;
+  bordNummer?: number;
+  boardIndex?: number;
+  toernooiTitel?: string;
+}
 
+export type AnalyseToernooiTerugDoel = 'competitie' | 'clubzitting' | 'historischToernooi';
+
+export function bepaalAnalyseToernooiTerugBestemming(
+  bron: AnalyseToernooiBronContext | null | undefined
+): {
+  terugDoel: AnalyseToernooiTerugDoel | null;
+  toernooiSubTab: ToernooiSubTab | null;
+} {
+  if (!bron) {
+    return { terugDoel: null, toernooiSubTab: null };
+  }
+  if (bron.modus === 'clubcompetitie') {
+    return { terugDoel: 'competitie', toernooiSubTab: 'clubcompetitie' };
+  }
+  if (bron.modus === 'clubavond') {
+    return { terugDoel: 'clubzitting', toernooiSubTab: 'clubavond' };
+  }
+  return { terugDoel: 'historischToernooi', toernooiSubTab: 'training' };
+}
+
+export function formatAnalyseToernooiTerugLabel(
+  bron: AnalyseToernooiBronContext | null | undefined,
+  taal: NavigatieTaal = 'nl'
+): string | undefined {
+  if (!bron) return undefined;
+  if (bron.modus === 'clubcompetitie') {
+    return taal === 'en'
+      ? 'Back to Competition'
+      : taal === 'fr'
+        ? 'Retour à la compétition'
+        : 'Terug naar Competitie';
+  }
+  if (bron.modus === 'clubavond') {
+    return taal === 'en'
+      ? 'Back to Club Session'
+      : taal === 'fr'
+        ? 'Retour à la séance de club'
+        : 'Terug naar Clubzitting';
+  }
+  return taal === 'en'
+    ? 'Back to Historical Tournament'
+    : taal === 'fr'
+      ? 'Retour au tournoi historique'
+      : 'Terug naar Historisch Toernooi';
+}

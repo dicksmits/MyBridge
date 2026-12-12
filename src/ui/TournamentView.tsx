@@ -227,12 +227,15 @@ export interface TournamentViewProps {
   onOpenAtGameTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onOpenAtBoardTable?: (board: HistoricalBoard, boardIndex?: number) => void;
   onReplayBoardInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
+  onReplayClubBordInAnalysetafel?: (board: HistoricalBoard, boardIndex?: number) => void;
   standing?: RollingTournamentStanding;
   onStandingChange?: (standing: RollingTournamentStanding) => void;
   activeBoardIndex?: number;
   onActiveBoardChange?: (index: number) => void;
   laatstGespeeldClubBordNummer?: number;
   sampleManifestSets?: readonly SampleTournamentManifestEntry[];
+  alleenZuid?: boolean;
+  onAlleenZuidChange?: (alleenZuid: boolean) => void;
 }
 
 export function TournamentView({
@@ -262,12 +265,15 @@ export function TournamentView({
   onOpenAtGameTable,
   onOpenAtBoardTable,
   onReplayBoardInAnalysetafel,
+  onReplayClubBordInAnalysetafel,
   standing,
   onStandingChange,
   activeBoardIndex,
   onActiveBoardChange,
   laatstGespeeldClubBordNummer,
   sampleManifestSets,
+  alleenZuid: alleenZuidProp,
+  onAlleenZuidChange,
 }: TournamentViewProps = {}): ReactElement {
   const { taal, t } = useTranslation();
   const txt = TOERNOOI_VIEW_TEKSTEN[taal] ?? TOERNOOI_VIEW_TEKSTEN.nl;
@@ -362,7 +368,17 @@ export function TournamentView({
   const [loadedTournament, setLoadedTournament] = useState<HistoricalTournament | null>(null);
   const [closedPropTournamentId, setClosedPropTournamentId] = useState<string | null>(null);
   const [sessionPaarNummer, setSessionPaarNummer] = useState<number | undefined>(undefined);
-  const [alleenZuid, setAlleenZuid] = useState<boolean>(false);
+  const [internalAlleenZuid, setInternalAlleenZuid] = useState<boolean>(false);
+  const effectiveAlleenZuid = alleenZuidProp ?? internalAlleenZuid;
+  const handleAlleenZuidChange = (nextVal: boolean) => {
+    setInternalAlleenZuid(nextVal);
+    if (nextVal) {
+      setSessionPaarNummer(undefined);
+    } else if (activeTournament && !standing && sessionPaarNummer === undefined) {
+      setSessionPaarNummer(kiesWillekeurigPaarNummer());
+    }
+    onAlleenZuidChange?.(nextVal);
+  };
   const [toonTooltipModal, setToonTooltipModal] = useState<boolean>(false);
   const [actieveTooltipModus, setActieveTooltipModus] = useState<
     'training' | 'clubavond' | 'clubcompetitie'
@@ -528,7 +544,7 @@ export function TournamentView({
         } else {
           setRrsBevestiging(null);
         }
-        setSessionPaarNummer(kiesWillekeurigPaarNummer());
+        setSessionPaarNummer(effectiveAlleenZuid ? undefined : kiesWillekeurigPaarNummer());
         setLoadedTournament(res.tournament);
         setScoringFormat(bepaalStandaardTelmethode(res.tournament));
         onLoadTournament?.(res.tournament);
@@ -579,7 +595,7 @@ export function TournamentView({
       } else {
         setRrsBevestiging(null);
       }
-      setSessionPaarNummer(kiesWillekeurigPaarNummer());
+      setSessionPaarNummer(effectiveAlleenZuid ? undefined : kiesWillekeurigPaarNummer());
       setLoadedTournament(res.tournament);
       setScoringFormat(bepaalStandaardTelmethode(res.tournament));
       onLoadTournament?.(res.tournament);
@@ -1018,9 +1034,11 @@ export function TournamentView({
               onCloseTournament={handleSluitToernooi}
               standing={standing}
               onStandingChange={onStandingChange}
-              spelerPaarNummer={alleenZuid ? undefined : (standing?.spelerPaarNummer ?? sessionPaarNummer)}
-              alleenZuid={alleenZuid}
-              onAlleenZuidChange={setAlleenZuid}
+              spelerPaarNummer={
+                effectiveAlleenZuid ? undefined : (standing?.spelerPaarNummer ?? sessionPaarNummer)
+              }
+              alleenZuid={effectiveAlleenZuid}
+              onAlleenZuidChange={handleAlleenZuidChange}
               activeBoardIndex={activeBoardIndex}
               onActiveBoardChange={onActiveBoardChange}
             />
@@ -1050,8 +1068,8 @@ export function TournamentView({
                   <input
                     type="checkbox"
                     data-testid="toernooi-alleen-zuid-toggle"
-                    checked={alleenZuid}
-                    onChange={(e) => setAlleenZuid(e.target.checked)}
+                    checked={effectiveAlleenZuid}
+                    onChange={(e) => handleAlleenZuidChange(e.target.checked)}
                     className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
                   />
                   <span className="font-bold text-slate-900 dark:text-slate-100">
@@ -1125,7 +1143,7 @@ export function TournamentView({
           onClubStateChange={onClubStateChange}
           laatstGespeeldBordNummer={laatstGespeeldClubBordNummer}
           onSpeelClubBordAanTafel={onSpeelClubBordAanTafel}
-          onReplayClubBordInAnalysetafel={onReplayBoardInAnalysetafel}
+          onReplayClubBordInAnalysetafel={onReplayClubBordInAnalysetafel ?? onReplayBoardInAnalysetafel}
         />
       ) : (
         <div className="space-y-6">

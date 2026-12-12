@@ -379,5 +379,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 359 | "Sessie 359 (na Alpha 0.358) — Gerichte biedronde: manches, slems & overboden contracten" | bidding-ai | 11 | – |
 | 360 | "Sessie 360 (na Alpha 0.359) — UI-opschoning: Startpagina, import & \"Clubzitting — matchpunten\"" | ui | 6 | – |
 | 361 | "Sessie 361 (na Alpha 0.360) — Toernooischerm uitleg & tooltips + Rustiger Competitiescherm" | ui | 9 | – |
+| 362 | "Sessie 362 (na Alpha 0.361) — Opnieuw spelen vanuit Geschiedenis & Terugweg vanuit Analysetafel" | ui | 23 | – |
 <!-- END GENERATED SESSIONS -->
 

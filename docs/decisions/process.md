@@ -375,5 +375,11 @@ Status: actief
 Bron: sessie 318
 Besluit: Conform B6 zijn 3 verouderde default-systeemtests bewust bijgewerkt: `test/convention-manager-ux.test.tsx` en `test/user-bidding-system-store.test.ts` verwachten nu fallback op `nbb-standaard-hoog-clubspelers` (`1♣` op 4-3-3-3 13 HCP); `test/sessie-62-bidding-bugfix.test.ts` (test 4) geeft expliciet `STANDAARD_BIEDERMEIJER_ROOD` mee voor de Muiderberg-`2♠`-test —
 Reden: de nieuwe default gebruikt 5-kaart hoog en zwakke tweeën i.p.v. 4-kaart hoog/Muiderberg.
+
+### PRC-S362-1
+Status: actief
+Bron: sessie 362
+Besluit: Conform B6 zijn verouderde UI-asserties in `test/sessie276HistorischeToernooienOpschonen.test.tsx` (sectie 2) en `test/import-routing-tournament.test.tsx` (regel 274) bewust bijgewerkt —
+Reden: expliciete architect-instructie om Zaalresultaten per Tafel te verwijderen en commentaar boven `actief-bord-arena` te plaatsen.
 <!-- END GENERATED DECISIONS -->
 

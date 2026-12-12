@@ -18,6 +18,9 @@
 [Contract "3NT"]
 [Result "8"]
 [Score "NS -100"]
+[Comment_NL "2SA = 14 punten met bezit in de hoge kleuren.^West neemt de ♥-uitkomst met de Aas en speelt wat na...?^Hij weet dat de leider de ♥Heer bezit en ziet in de dummy zes slagen in klaveren plus de ♦Aas. De enige hoop om slagen te maken ligt dus in schoppen. West speelt briljant de ♠Boer na voor één down dankzij deze goede analyse.^De ♠-uitkomst of de ♥-naspel geeft twaalf slagen weg.^^"]
+[Comment_EN "2NT = 14 HCP with stoppers in the majors.^West takes the ♥ lead with the Ace and plays what back...?^He knows that declarer holds the ♥King and sees six club tricks in dummy plus the ♦Ace. The only hope to take tricks is therefore in spades. West brilliantly shifts to the ♠Jack for one down thanks to this good analysis.^A ♠ lead or a ♥ return gives away twelve tricks.^^"]
+[Comment_FR "2SA = 14 H avec des arrêts majeurs.^Ouest prend l'entame ♥ de l'As et rejoue...?^Il sait que le déclarant possède le ♥R, et voit au mort six levées de ! plus l'♦A. Le seul espoir de faire des levées est donc à ♠. Ouest contre-attaque brillamment du ♠V pour une de chute grâce à cette bonne analyse.^L'entame ♠ ou le retour ♥ 'file' douze levées.^^"]
 [Auction "N"]
 1D Pass 2C Pass
 2NT Pass 3NT Pass
@@ -71,6 +74,9 @@ L'entame ♠ ou le retour ♥ "file" douze levées.}
 [Contract "2H"]
 [Result "7"]
 [Score "NS 50"]
+[Comment_NL "2♥ = Zeskaart, 12-15 punten. ^West moet passen zonder hoop op een manche en met een misfit. ^Noord kan geen derde ronde ruiten geven, hij zou in de dubbelrenonce spelen. Hij speelt daarom de 10 van ♠ na, de Vrouw, de Heer van Zuid en het Aas van de dummy. ^U trekt ♥A en ziet de Boer in Zuid verschijnen. Verdedig uzelf tegen Heer-Boer of Vrouw-Boer enkel door een kleine ♥ na te spelen. Zo gaat u slechts één down, waarbij u twee ♥, één ♠, twee ♦ en één ♣ verliest.^^"]
+[Comment_EN "2♥ = Six-card suit, 12-15 HCP. ^West must pass with no hope for game and a misfit. ^North cannot give a third round of ♦, as he would be playing in a cross-ruff. He therefore shifts to the 10 of ♠, the Queen, South's King, and the Ace in dummy. ^You pull the ♥A and see the Jack appear in South. Guard against King-Jack or Queen-Jack doubleton by returning a small ♥. Thus, you will only go down one, losing two ♥, one ♠, two ♦, and one ♣.^^"]
+[Comment_FR "2♥ = Six cartes, 12-15 H. ^Ouest doit passer sans espoir de manche et misfitté.^Nord ne peut donner un troisième tour de ♦, il jouerait en coupe et défausse. Il contre attaque donc le 10 de ♠, la Dame, le Roi de Sud, et l'As du mort.^Vous tirez l'♥A, et voyez le Valet apparaître en Sud. Défendez-vous contre Roi-Valet ou Dame-Valet secs en rejouant un petit ♥. Ainsi, vous ne chuterez que d'un, perdant deux ♥, un ♠, deux ♦, un ♣.^^"]
 [Auction "E"]
 1H Pass 1S Pass
 2H Pass Pass Pass
@@ -125,6 +131,9 @@ Vous tirez l'♥A, et voyez le Valet apparaître en Sud. Défendez-vous contre R
 [Contract "4S"]
 [Result "9"]
 [Score "NS -50"]
+[Comment_NL "2♦ = 11 punten of meer. ^2♥ = Zes kaarten of vijf goede, wat tevens de uitkomst aangeeft.^Oost maakt de eerste twee slagen in ♥ en vervolgt met ♥, ingetroefd in de dummy.^U kunt de ♦ niet meer vrijmaken door introeven en de troeven trekken door in de dummy uit te komen. U bent verplicht twee slagen in ♦ te verliezen, tenzij u de snit in ♦V slaagt... ^Maar denkt u dat Oost zo zou hebben gespeeld als hij niets in ♦ had?^^"]
+[Comment_EN "2♦ = 11 points or more. ^2♥ = Six cards or five good ones, simultaneously indicating the lead.^East takes the first two tricks in ♥ and continues ♥, ruffed in dummy.^You can no longer establish the ♦ by ruffing and drawing trumps by ending in dummy. You are forced to lose two tricks in ♦, unless you succeed in the finesse of the ♦Q... ^But do you think East would have played this way if he had nothing in ♦?^^"]
+[Comment_FR "2♦ = 11 H et plus. ^2♥ = Six cartes ou cinq belles, indiquant du même coup l'entame.^Est fait les deux premières levées à ♥ et continue ♥, coupé au mort.^Vous ne pouvez plus affranchir les ♦ par la coupe et purger les atouts en finissant au mort. Vous êtes obligé de perdre deux levées à !, à moins de réussir l'impasse à la ♦D... ^Mais croyez-vous qu'Est aurait joué ainsi s'il n'avait rien à ♦?^^"]
 [Auction "S"]
 1S Pass 2D 2H
 Pass Pass 4S Pass
@@ -174,6 +183,9 @@ Mais croyez-vous qu'Est aurait joué ainsi s'il n'avait rien à ♦?}
 [Contract "3C"]
 [Result "10"]
 [Score "NS -130"]
+[Comment_NL "1SA = 8-10 punten, regelmatige hand, bezit in ♥.^2♣ = Mijn ♣ zijn lang en ik speel liever niet in SA.^X = Informatiedoublet.^Als Noord niet zijn drie vaste slagen trekt bij de uitkomst, zal de leider zes ♣ en vijf ♦ maken, oftewel elf slagen.^Moraal: Als je vrijwel al het spel van de verdediging in handen hebt, incasseer dan je slagen voordat het te laat is, zeker wanneer de dummy dreigend is...^^"]
+[Comment_EN "1NT = 8-10 HCP, balanced hand, stopper in ♥.^2♣ = My ♣ are long and I prefer not to play in NT.^X = Takeout double.^If North does not cash their three top tricks at the opening lead, the declarer will make six ♣ and five ♦, for a total of eleven tricks.^Moral: If you hold almost all the defensive strength, cash your tricks before it is too late, especially when the dummy is threatening...^^"]
+[Comment_FR "1SA = 8-10 H, jeu régulier, tenue à ♥.^2♣ = Mes ! sont longs et je ne préfère pas jouer à SA. ^X = D'appel.^Si Nord ne tire pas ses trois levées maîtresses à l'entame, le déclarant réalisera six ! et cinq ♦, soit onze levées.^Moralité : Si vous détenez quasiment tout le jeu de la défense, encaissez vos levées avant qu'il ne soit trop tard, surtout lorsque le mort est menaçant...^^"]
 [Auction "W"]
 1C 1H 1NT Pass
 2C X 3C Pass
@@ -232,6 +244,9 @@ Moralité : Si vous détenez quasiment tout le jeu de la défense, encaissez vos
 [Contract "6S"]
 [Result "12"]
 [Score "NS 1430"]
+[Comment_NL "2♦ = Mancheforcing. ^2♥ = Geen Aas, geen spel. ^6♠ = Sportief...^Met een zekere verliezer in ♦, gaat u dan voor de snit in ♣ om uw slem te maken? ^We hopen dat u dat stadium voorbij bent...^Neem liever de ♥-uitkomst en 'geef' de ♦Heer aan de verdediging. ^Deze speelt troef na, die u met de 9 neemt. Troef een eerste ♦ in met de Aas, ga terug naar de dummy met de ♠Boer, troef een tweede ♦ in, een ♥, en een derde ♦. De laatste ♦ in de dummy is hoog, en u kunt die ophalen door de laatste ♥ in te troeven.^^"]
+[Comment_EN "2♦ = Game forcing. ^2♥ = No Ace, no extra values. ^6♠ = Ambitious...^With a certain loser in ♦, will you rely on the ♣ finesse to make your slam? ^We hope you are past that stage...^Take the ♥ lead instead and 'gift' the ♦King to the defense. ^They return a trump, which you take with the 9. Ruff a first ♦ with the Ace, return to dummy with the ♠Jack, ruff a second ♦, a ♥, and a third ♦. The last ♦ in dummy is established, and you can reach it by ruffing the last ♥.^^"]
+[Comment_FR "2♦ = Forcing de manche. ^2♥ = Pas d'As, pas de jeu. ^6♠ = Sportif...^Avec une perdante sûre à ♦, allez-vous vous rabattre sur l'impasse à ! pour gagner votre chelem? ^Nous espérons que vous n'en êtes plus là...^Prenez plutôt l'entame ♥ et 'offrez' le ♦R à la défense. ^Celle-ci renvoie atout, que vous prenez du 9. Coupez un premier ♦ de l'As, retournez au mort par le ♠V, coupez un deuxième ♦, un ♥, et un troisième ♦. Le dernier ♦ du mort est maître, et vous pouvez aller le chercher en coupant le dernier ♥.^^"]
 [Auction "N"]
 2D Pass 2H Pass
 2S Pass 4S Pass
@@ -286,6 +301,9 @@ Celle-ci renvoie atout, que vous prenez du 9. Coupez un premier ♦ de l'As, ret
 [Contract "4S"]
 [Result "10"]
 [Score "NS -620"]
+[Comment_NL "1SA = 6-10 punten.^4♠ = Het contract dat u wilt spelen.^Neem de ruitenuitkomst met de Aas en speel de Heer terwijl u een ♣ weggooit.^Moet u de snit in ♠ proberen of ♥ naar de Heer spelen?^De redenering is simpel: beide lijnen bieden elk 50% kans, maar de ene is beter dan de andere om de volgende reden: als u de snit in ♠ probeert en deze slaagt, houdt u nog steeds een verliezende ♠ als de Heer niet tweede zit. Daarentegen, als u ♥ naar de Heer speelt en deze de slag houdt, is uw contract gemaakt.^^"]
+[Comment_EN "1NT = 6-10 points.^4♠ = The contract you want to play.^Take the ♦ lead with the Ace and play the King while discarding a ♣.^Should you try the ♠ finesse or play ♥ towards the King?^The reasoning is simple: both lines offer 50% chances each, but one is better than the other for the following reason: if you try the ♠ finesse and it succeeds, you will still have a losing ♠ if the King is not doubleton. On the other hand, if you play ♥ towards the King and it wins the trick, your contract is made.^^"]
+[Comment_FR "1SA = 6-10 H.^4♠ = Le contrat que vous avez envie de jouer.^Prenez l'entame ♦ de l'As et tirez le Roi en défaussant un ♣. ^Faut-il tenter l'impasse à ♠ ou jouer ♥ pour le Roi?^Le raisonnement à suivre est simple : les deux lignes offrent 50% de chances chacune, mais l'une est meilleure que l'autre pour la raison suivante : si vous tentez l'impasse à ♠ et qu'elle réussit, vous aurez quand même un ♠ perdant si le Roi n'est pas second. Par contre, si vous jouez ♥ vers le Roi et qu'il fait la levée, votre contrat est gagné.^^"]
 [Auction "E"]
 Pass Pass 1S Pass
 1NT Pass 4S Pass
@@ -337,6 +355,9 @@ Le raisonnement à suivre est simple : les deux lignes offrent 50% de chances ch
 [Contract "2S"]
 [Result "9"]
 [Score "NS -140"]
+[Comment_NL "Moet Noord bieden na 2♠?^De argumenten vóór: de renonce in ♠ en de elegante verdeling.^De argumenten tegen:^de kwetsbaarheid,^een laag puntenaantal,^geen tussenkaarten,^de punten van mijn partner staan slecht (geplaatst vóór de opening).^Het antwoord is dus klip-en-klaar: NIET BIEDEN.^Na de uitkomst (door eliminatie) in ♦, zou de leider negen slagen moeten kunnen maken door eerst de ♥A te laten opstappen (om een extra winnaar te creëren) en de troeven correct te behandelen (Aas en Heer, daarna de snit op de Boer na de ontdekking van de singleton bij Noord).^^"]
+[Comment_EN "Should North balance over 2♠?^The arguments in favor: the short ♠ suit and the elegant distribution.^The arguments against:^vulnerability,^a low point count,^no intermediate cards,^my partner's points are poorly placed (situated in front of the opener).^Therefore the answer is crystal clear: DO NOT BALANCE.^After the opening lead (by elimination) in ♦, the declarer should make nine tricks by first forcing out the ♥A (to establish an extra winner) and handling the trumps correctly (Ace and King, then the finesse against the Jack after discovering the singleton in North).^^"]
+[Comment_FR "Est-ce que Nord doit réveiller sur 2♠?^- Les arguments favorables : la courte à ♠ et la distribution élégante.^- Les arguments défavorables :^- la vulnérabilité,^- un faible nombre de points,^- pas de cartes intermédiaires,^- les points de mon partenaire mal placés (situés devant l'ouvreur).^Aussi la réponse est-elle limpide : NON AU REVEIL. ^Après l'entame (par élimination) à ♦, le déclarant devrait faire neuf levées en faisant sauter en premier lieu l'♥A (pour se créer une extra-gagnante) et manier les atouts correctement (As et Roi, puis l'impasse au Valet après la découverte du singleton en Nord).^^"]
 [Auction "S"]
 Pass 1S Pass 2S
 Pass Pass Pass
@@ -394,6 +415,9 @@ Après l'entame (par élimination) à ♦, le déclarant devrait faire neuf lev�
 [Contract "7S"]
 [Result "13"]
 [Score "NS -1510"]
+[Comment_NL "2♣ = Sterk onbepaald. 2♦ = Relais.^3♠ = Fit, sterk. 4♣ en 4♦ = Controles.^4SA = Blackwood. 5♥ = Twee keycards van de vijf zonder de troefvrouw.^5SA = Blackwood voor Heren. 6♦ = Eén Heer.^6♥ = Vraagt om de Vrouw of het doubleton. 7♠ = Ja, een doubleton in ♥.^Neem de ♥-uitkomst en speel de ♠Heer. U moet namelijk niet met het Aas beginnen, omdat u een ♥ in de dummy moet introeven en daarvoor een honneur moet bewaren.^Wanneer Zuid niet bekent, speel de ♥Heer en speel opnieuw ♥.^Noord troeft met de 8: overtroef met het Aas, trek de laatste troef en claim de rest.^^"]
+[Comment_EN "2♣ = Strong indeterminate. 2♦ = Relay.^3♠ = Fit, strong. 4♣ and 4♦ = Controls.^4NT = Blackwood. 5♥ = Two keycards out of five without the trump Queen.^5NT = Blackwood for Kings. 6♦ = One King.^6♥ = Asking for the Queen or the doubleton. 7♠ = Yes, a doubleton in ♥.^Take the ♥ lead and play the ♠King. Indeed, you must not start with the Ace because you need to ruff a ♥ in dummy and must keep an honor there for that purpose.^When South does not follow suit, play the ♥King and play ♥ again.^North ruffs with the 8: overruff with the Ace, draw the last trump, and claim the rest.^^"]
+[Comment_FR "2♣ = Fort indéterminé. 2♦ = Relais.^3♠ = Le fit, fort. 4♣ et 4♦ = Contrôles.^4SA = Blackwood. 5♥ = Deux clés sur les cinq sans la Dame d'atout. ^5SA = Blackwood aux Rois. 6♦ = Un Roi.^6♥ = Demande la Dame ou le doubleton. 7♠ = Oui, un doubleton à ♥.^Prenez l'entame ♥ et tirez le ♠R. En effet, vous ne devez pas commencer par l'As car vous devez couper un ♥ au mort et devez pour cela y conserver un honneur. ^Quand Sud ne fournit pas, tirez le ♥R et rejouez ♥. ^Nord coupe du 8 : surcoupez de l'As, purgez le dernier atout, et revendiquez le reste.^^"]
 [Auction "W"]
 2C Pass 2D Pass
 2S Pass 3S Pass
@@ -452,6 +476,9 @@ Nord coupe du 8 : surcoupez de l'As, purgez le dernier atout, et revendiquez le 
 [Contract "6H"]
 [Result "12"]
 [Score "NS -1430"]
+[Comment_NL "4♦ = Splinter die de ♥-troef steunt.^5♣ = Eerste-ronde controle, oké voor slem.^Uw missie, indien u deze accepteert, is om slechts één slag in ♠ te verliezen, uitgaande van het slechtste scenario: de Heer bij Zuid. U moet hiervoor een eindspel voorbereiden.^♦A, ♦ introeven, ♥A, ♠A-♠H, ♠ introeven, ♥ naar de Vrouw, en ♠. Noord gooit weg, doe hetzelfde.^Zuid neemt met de Vrouw maar moet in uw vork ♠ spelen of in de dubbelrenonce spelen...^^"]
+[Comment_EN "4♦ = Splinter agreeing ♥ as trumps.^5♣ = First-round control, okay for slam.^Your mission, should you choose to accept it, is to lose only one trick in ♠, assuming the worst case: the King with South. To do this, you must prepare an endplay.^♦A, ruff ♦, ♥A, ♠A-♠K, ruff ♠, ♥ to the Queen, and ♠. North discards, you do the same.^South takes with the Queen but must lead into your ♠ tenace or play a ruff and discard...^^"]
+[Comment_FR "4♦ = Splinter qui agrée l'atout ♥.^5♣ = Contrôle du premier tour, ok pour le chelem.^Votre mission, si vous l'acceptez, consiste à ne perdre qu'une levée à !, en supposant bien évidemment le pire, le Roi en Sud. Vous devez pour cela préparer une fin de coup.^♦A, ♦ coupé, ♥A, As-♠R, ♠ coupé, ♥ pour la Dame, et ♠. Nord défausse, faites-en autant. ^Sud prend de la Dame mais doit entrer dans votre fourchette ! ou jouer coupe et défausse...^^"]
 [Auction "N"]
 Pass 1H Pass 1S
 Pass 2H Pass 4D
@@ -507,6 +534,9 @@ Sud prend de la Dame mais doit entrer dans votre fourchette ♣ ou jouer coupe e
 [Contract "4S"]
 [Result "10"]
 [Score "NS 620"]
+[Comment_NL "X = 2♦ zou acceptabel zijn, maar het voorgestelde bod is een betere anticipatie met drie kaarten in ♠ en 15 punten.^3♠ = De regel zegt: vijf kaarten en 8-10 punten, maar de zesde kaart rechtvaardigt deze kleine afwijking. In elke regel zit de letter en de geest.^Geen opmerkingen over het kaartspel, waarbij tien slagen worden behaald dankzij het slagen van de snit in ♠. Zo kunnen we alleen vaststellen dat de behaalde score uitsluitend afhangt van het bereikte contract.^^"]
+[Comment_EN "X = 2♦ would be acceptable but the proposed bid is a better anticipation with three cards in ♠ and 15 HCP.^3♠ = The rule says: five cards and 8-10 HCP, but the sixth card justifies this minor deviation. In every rule, there is the letter and the spirit.^No remarks regarding the play of the cards, aligning ten tricks thanks to the success of the finesse in ♠. Thus, we can only note that the score obtained will depend exclusively on the contract reached.^^"]
+[Comment_FR "X = 2♦ serait acceptable mais l'enchère proposée est une meilleure anticipation avec trois cartes à ♠ et 15 H.^3♠ = La règle dit : cinq cartes et 8-10 H, mais la sixième carte justifie cette petite entorse. Dans chaque règle, il y a la lettre et l'esprit. ^Aucune remarque concernant le jeu de la carte, alignant dix levées grâce à la réussite de l'impasse à !. Ainsi peut-on juste constater que la note obtenue dépendra exclusivement du contrat atteint.^^"]
 [Auction "E"]
 1H X Pass 3S
 Pass 4S Pass Pass
@@ -554,6 +584,9 @@ Aucune remarque concernant le jeu de la carte, alignant dix levées grâce à la
 [Contract "6H"]
 [Result "12"]
 [Score "NS 980"]
+[Comment_NL "2♣ = Sterk onbepaald, Zuid heeft acht en een halve slag in de hand. ^2♦ = Relais.^3♥ = Autonome kleur.^4♣ = Controle.^4SA = Blackwood vijf keycards.^5♦ = Eén of vier keycards.^Op het 'gevoel' moet de ♦-uitkomst op tafel komen. ^Omdat de ♥-kleur gunstig zit en met drie keer weggooien op de ♠, maakt u zonder problemen twaalf slagen. ^Bij een andere uitkomst maakt u er dertien...^^"]
+[Comment_EN "2♣ = Strong indeterminate, South has eight and a half playing tricks. ^2♦ = Relay.^3♥ = Self-sufficient suit.^4♣ = Control.^4NT = Blackwood five keycards.^5♦ = One or four keycards.^By 'feel', the ♦ lead should come to the table. ^With the ♥ suit splitting well and three discards on the ♠, you make twelve tricks without any problem. ^On any other lead, you will make thirteen...^^"]
+[Comment_FR "2♣ = Fort indéterminé, Sud a huit levées et demi de jeu. ^2♦ = Relais.^3♥ = Couleur autonome.^4♣ = Contrôle.^4SA = Blackwood cinq clés.^5♦ = Une ou quatre clés.^A 'l'oreille', l'entame ♦ doit venir sur la table. ^Les ♥ étant répartis et avec trois défausses sur les ♠, vous faites douze levées sans problème. ^Sur une autre entame, vous en ferez treize...^^"]
 [Auction "S"]
 2C Pass 2D Pass
 2H Pass 2S Pass
@@ -616,6 +649,9 @@ Sur une autre entame, vous en ferez treize...}
 [Contract "4S"]
 [Result "10"]
 [Score "NS 620"]
+[Comment_NL "X = Vier kaarten in ♠ als u de 'collante' speelt, anders 1♠.^2♠ = Vier kaarten, 12-15 SA.^West maakt de eerste twee slagen in ♦ en speelt na.^U heeft twee ♥-verliezers, en uw beste kans om er slechts één te verliezen is door een honneur kaal of dubbel in Oost te vinden (als West Heer-♥V had gehad, naast Aas-♦H, zou hij niet hebben gepast bij de opening).^Ontblok de ♥H, trek Heer en ♠A, incasseer uw twee ♥, ga naar de dummy met de ♠V, en speel een kleine ♥ naar de 10.^West neemt en speelt na (als hij de Heer kaal had gehad, zou hij gedwongen zijn geweest om in de dubbelrenonce te spelen).^Leg klein bij van de dummy en 'snijd' de Vrouw.^^"]
+[Comment_EN "X = Four cards in ♠ if you play 'collante', otherwise 1♠.^2♠ = Four cards, 12-15 NT.^West takes the first two tricks in ♦ and returns a card.^You have two ♥ losers, and your best chance to lose only one is to find a singleton or doubleton honor in East (if West had held King-♥Q, in addition to Ace-♦K, he would not have passed at the opening).^Unblock the ♥K, draw King and ♠A, cash your two ♥, go to dummy with the ♠Q, and play a small ♥ to the 10.^West takes and returns a card (if he had held the singleton King, he would have been forced to play a ruff and discard).^Play small from dummy and 'finesse' the Queen.^^"]
+[Comment_FR "X = Quatre cartes à ♠ si vous jouez la 'collante', sinon 1♠.^2♠ = Quatre cartes, 12-15 S.^Ouest fait les deux premières levées à ♦ et en rejoue.^Vous avez deux ! perdants, et votre meilleure chance de n'en perdre qu'un est de trouver un honneur sec ou second en Est (si Ouest avait eu Roi-!D, en plus d'As-♦R, il n'aurait pas passé d'entrée). ^Débloquez le ♥R, tirez Roi et ♠A, encaissez vos deux ♥, allez au mort par la ♠D, et jouez un petit ! pour le 10. ^Ouest prend et en rejoue (s'il avait eu le Roi sec, il aurait été obligé de jouer coupe et défausse).^Mettez petit du mort et 'croquez ' la Dame.^^"]
 [Auction "W"]
 Pass Pass Pass 1C
 1H X Pass 2S
@@ -676,6 +712,9 @@ Mettez petit du mort et "croquez " la Dame.}
 [Contract "5D"]
 [Result "12"]
 [Score "NS -620"]
+[Comment_NL "5♦ = Het contract dat u wilt spelen.^Omdat de ♠A ongetwijfeld bij Zuid zit, moet u de ♣ vrijmaken zonder de leiding aan Noord te geven. De oplossing is eenvoudig, mits u eraan denkt: laat de ♥-uitkomst lopen.^Zuid speelt na, gooi een ♣ weg. Speel de ♦Heer en ♦Vrouw en vervolgens drie rondes ♣ waarbij u de derde introeft. Met de ♦A kunt u twee vrijgemaakte ♣ incasseren en twaalf slagen maken.^Zuid had op zijn hoede kunnen zijn en zijn ♠A kunnen incasseren...^De top was 3SA +1...^^"]
+[Comment_EN "5♦ = The contract you want to play.^Since the ♠A is undoubtedly with South, you need to establish the ♣ without giving the lead to North. The solution is simple if you think of it: duck the ♥ opening lead.^South plays back, discard a ♣. Play the ♦King and ♦Queen, then three rounds of ♣, ruffing the third. The ♦A will allow you to cash two established ♣ and make twelve tricks.^South could have been wary and cashed his ♠A...^The top score was 3NT +1...^^"]
+[Comment_FR "5♦ = Le contrat que vous voulez jouer.^L'♠A étant sans doute en Sud, vous avez besoin d'affranchir les ! sans donner la main à Nord. La solution est simple à condition d'y penser : laissez passer l'entame ♥.^Sud en rejoue, défaussez un ♣. Tirez Roi-♦D puis trois tours de ! en coupant le troisième. L'♦A vous permettra d'encaisser deux ! affranchis et de réaliser douze levées. ^Sud aurait pu se méfier et encaisser son ♠A...^Le top était à 3SA +1...^^"]
 [Auction "N"]
 Pass 1NT 2H 5D
 Pass Pass Pass
@@ -733,6 +772,9 @@ Le top était à 3SA +1...}
 [Contract "1NT"]
 [Result "7"]
 [Score "NS 90"]
+[Comment_NL "1SA in de vierde hand = 10-13 punten.^U neemt de uitkomst van de 7 en speelt direct een kleintje !. U bent hiermee in staat om twee slagen in deze kleur vrij te maken en zult uw contract maken door de snit in ♠ en die in ♦ te laten slagen.^Als Zuid, gesterkt door zijn vijf mooie ♥, ervoor kiest om in deze kleur te spelen, zal zijn kant, tenzij de verdediging grote cadeaus uitdeelt, niet kunnen voorkomen dat het contract down gaat.^^"]
+[Comment_EN "1NT in the balancing seat = 10-13 HCP.^You take the lead of the 7 and immediately play a small one !. You will thus be able to establish two tricks in this suit and will make your contract by successfully taking the finesse in ♠ and the one in ♦.^If South, bolstered by his five nice ♥, prefers to play in this suit, his side will not be able to avoid going down, unless the defense is very generous.^^"]
+[Comment_FR "1SA en réveil = 10-13 H.^Vous prenez l'entame du 7 et présentez immédiatement un petit !. Vous serez ainsi en mesure d'affranchir deux levées dans cette couleur et gagnerez votre contrat en réussissant l'impasse à ♠ et celle à ♦.^Si Sud, fort de ses cinq beaux ♥ (.) a préféré jouer dans cette couleur, son camp ne pourra, à part une grande bonté du flanc, éviter la chute.^^"]
 [Auction "E"]
 1S Pass Pass 1NT
 Pass Pass Pass
@@ -787,6 +829,9 @@ Si Sud, fort de ses cinq beaux ♥ (.) a préféré jouer dans cette couleur, so
 [Contract "3D"]
 [Result "9"]
 [Score "NS -110"]
+[Comment_NL "1SA = 12-14 punten. ^X = Réveil met twee andere kleuren. ^3♦ = Preventief.^Zuid maakt de eerste twee slagen in ♥ en speelt er nog een na.^Troef in de dummy en speel ! voor uw Vrouw. ^Zuid neemt en speelt er nog een na. ^Waar is de ♦Heer? ^In Noord natuurlijk, aangezien Zuid al 10 punten heeft laten zien en heeft gepast als eerste bieder. Uw enige kans om te winnen is dus om de ♦Aas te trekken. De Heer valt, u kunt claimen voor negen slagen.^^"]
+[Comment_EN "1NT = 12-14 HCP. ^X = Balancing with two other suits. ^3♦ = Preemptive.^South takes the first two tricks in ♥ and leads another.^Ruff in dummy and play ! for your Queen. ^South wins and leads another. ^Where is the ♦King? ^In North of course, since South has already shown 10 points and passed initially. Your only chance to win is therefore to pull the ♦Ace. The King drops, you can claim for nine tricks.^^"]
+[Comment_FR "1SA = 12-14 H. ^X = Réveil avec deux autres couleurs. ^3♦ = Préventif.^Sud fait les deux premières levées à ♥ et en rejoue.^Coupez au mort et jouez ! pour votre Dame. ^Sud prend et en rejoue. ^Où est le ♦R? ^En Nord bien sûr, puisque Sud a déjà montré 10 points et a passé d'entrée. Votre seule chance de gagner est donc de tirer l'♦A. Le Roi tombant, vous pouvez tabler pour neuf levées.^^"]
 [Auction "S"]
 Pass Pass Pass 1D
 Pass 1S Pass 1NT
@@ -846,6 +891,9 @@ En Nord bien sûr, puisque Sud a déjà montré 10 points et a passé d'entrée.
 [Contract "2H"]
 [Result "7"]
 [Score "NS -50"]
+[Comment_NL "Het bieden zou hier moeten stoppen, aangezien de hand van West 'te zwak' is om een semi-fit in ♠ aan te geven; wat Oost betreft, laten we daar maar niet over beginnen.^West komt uit met de ♥A, waarop zijn partner de 2 bijspeelt, wat een oneven aantal kaarten toont. West speelt troef na, aangezien ♠ en ♦ gevaarlijk zijn.^De leider trekt drie ronden troef en speelt ♠ naar de 9 van de dummy.^Oost neemt met de 10 en speelt ♥V na, en daarna nog een ♥.^Zuid troeft de vierde ronde ♥ in en speelt de ♠V.^West neemt met de Aas en speelt ♠ na.^Deze passieve verdediging zal leiden tot één down.^^"]
+[Comment_EN "The bidding should stop here, as West's hand is 'too weak' to signal a semi-fit in ♠; as for East, let's not even talk about it.^West leads the ♥A, on which his partner follows with the 2, showing an odd number of cards. West switches to trumps, as ♠ and ♦ are dangerous.^The declarer draws three rounds of trumps and plays ♠ to the 9 in dummy.^East wins with the 10 and returns the ♥Q, then another ♥.^South ruffs the fourth round of ♥ and plays the ♠Q.^West wins with the Ace and returns a ♠.^This passive defense will lead to one down.^^"]
+[Comment_FR "Les enchères devraient en rester là, la main d'Ouest étant 'trop juste' pour signaler un semi-fit à ♠ ; quant à Est, n'en parlons pas.^Ouest entame l'!A sur lequel son partenaire fournit le 2, montrant un nombre impair de cartes. Ouest contre-attaque atout, ♠ et ♦ étant dangereux.^Le déclarant tire trois tours d'atout et joue ♠ pour le 9 du mort. ^Est prend du 10 et rejoue !V, puis encore !.^Sud coupe le quatrième tour de ! et joue la ♠D. ^Ouest prend de l'As et rejoue ♠. ^Cette défense passive amènera une de chute.^^"]
 [Auction "W"]
 1C Pass 1S 2H
 Pass Pass Pass
@@ -898,6 +946,9 @@ Cette défense passive amènera une de chute.}
 [Contract "3NT"]
 [Result "9"]
 [Score "NS -400"]
+[Comment_NL "X = Te veel kracht om te volgen met 1♠, beperkt tot 13 punten. ^1SA = 8-12 punten na het negatief doublet. ^2♠ = 14 punten of meer. ^3SA = Maximum. ^Noord neemt de ruiten-uitkomst en speelt de ♥V na, waarop Zuid de ♥10 bijspeelt. ^De beste speelwijze in ♠ voor vier slagen is de Aas en Heer voorop (een tweede honneur of een 3-3 zitsel). ^Zuid, aan slag, zal harten naspelen, waardoor u beperkt wordt tot negen slagen.^^"]
+[Comment_EN "X = Too much strength to overcall 1♠, limited to 13 HCP. ^1NT = 8-12 HCP after the reopening double. ^2♠ = 14+ HCP. ^3NT = Maximum. ^North takes the ♦ lead and returns the ♥Q, on which South plays the 10. ^The best way to play ♠ for four tricks is Ace and King first (a doubleton honor or a 3-3 break). ^South, on lead, will return a heart, limiting you to nine tricks.^^"]
+[Comment_FR "X = Trop de jeu pour réveiller par 1♠, limité à 13 H. ^1SA = 8-12 H après le contre de réveil.^2♠ = 14 et plus.^3SA = Maximum.^Nord prend du !R et rejoue la ♥D, sur laquelle Sud fournit le 10.^Le meilleur maniement des ♠ pour quatre levées est As-Roi en tête (un honneur second ou un partage 3-3). ^Sud, en main, rejouera ♥, vous limitant à neuf levées.^^"]
 [Auction "N"]
 1D Pass Pass X
 Pass 1NT Pass 2S
@@ -960,6 +1011,9 @@ Sud, en main, rejouera ♥, vous limitant à neuf levées.}
 [Contract "5C"]
 [Result "11"]
 [Score "NS 600"]
+[Comment_NL "2SA = De minst erge leugen...^3♠ = Renonce in ♠.^4♣ = Zeer zwak bezit in ♠.^West komt uit met ♠A en speelt troef na. ^Neem de slag in de hand, troef een ♠ in, speel ♥A en ♥H en gooi een ♦ weg, troef een ♥ in, troef de laatste ♠ in en troef nog een ♥ in, maar troef deze keer hoog. ^Het enige wat u nog hoeft te doen is de troeven trekken en profiteren van de laatste ♥.^Elf slagen dankzij een 2-2 troefzitsel en 4-3 in ♥.^U ziet wel dat de spellen niet altijd ingewikkeld hoeven te zijn.^^"]
+[Comment_EN "2NT = The least serious lie...^3♠ = Short in ♠.^4♣ = Very fragile ♠ stopper.^West leads the ♠A and shifts to trumps. ^Take the trick in hand, ruff a ♠, play ♥A and ♥K discarding a ♦, ruff a ♥, the last ♠, and another ♥, but this time ruff high. ^All that remains is to draw trumps and benefit from the last ♥.^Eleven tricks thanks to a 2-2 trump split and 4-3 in ♥.^You can see that deals are not always complicated.^^"]
+[Comment_FR "2SA = Le mensonge le moins grave...^3♠ = Courte à ♠.^4♣ = Tenue ♠ très fragile.^Ouest entame l'♠A et contre-attaque atout. ^Prenez en main, coupez un ♠, tirez As-♥R en défaussant un ♦, coupez un ♥, le dernier ♠, et encore un ♥, mais cette fois-ci coupez le maître. ^Il ne vous reste plus qu'à enlever les atouts et à bénéficier du dernier ♥.^Onze levées grâce aux atouts 2-2 et aux ♥ 4-3. ^Vous voyez bien que les donnes ne sont pas toujours tarabiscotées.^^"]
 [Auction "E"]
 Pass 1C 1S 2H
 Pass 2NT Pass 3S
@@ -1012,6 +1066,9 @@ Vous voyez bien que les donnes ne sont pas toujours tarabiscotées.}
 [Contract "3NT"]
 [Result "9"]
 [Score "NS -600"]
+[Comment_NL "Omdat u onvoldoende tussenkaarten in ruiten heeft, moet u proberen een negende slag in schoppen te vinden.^Neem de hartenuitkomst met de Heer en speel schoppen naar de 10.^Zuid neemt met de Vrouw en speelt na?^A) Hij vervolgt met harten: neem met de Vrouw en speel opnieuw schoppen. De verdediging maakt drie schoppen en één harten, maar dat is alles.^B) Hij speelt ruiten Heer na: neem met het Aas en speel ruiten naar de 10.^Bij een schoppenuitkomst is het nog eenvoudiger.^^"]
+[Comment_EN "Lacking sufficient intermediate cards in diamonds, you must try to find a ninth trick in spades.^Take the heart lead with the King and play a spade to the 10.^South takes with the Queen and returns?^A) He continues hearts: take with the Queen and play another spade. The defense will make three spades and one heart, but that is all.^B) He returns the diamond King: take with the Ace and play a diamond to the 10.^Against a spade lead, it is even easier.^^"]
+[Comment_FR "N'ayant pas suffisamment de cartes intermédiaires à ♦, vous devez essayer de trouver une neuvième levée à ♠.^Prenez l'entame ♥ du Roi et jouez ♠ pour le 10. ^Sud prend de la Dame et rejoue?^A) Il continue ♥ : prenez de la Dame et rejouez ♠. La défense fera trois ♠ et un ♥, mais ce sera tout.^B) Il retourne le ♦R : prenez de l'As et rejouez ♦ pour le 10. ^Sur entame ♠, c'est encore plus facile.^^"]
 [Auction "S"]
 Pass 1NT Pass 3NT
 Pass Pass Pass
@@ -1062,6 +1119,9 @@ Sur entame ♠, c'est encore plus facile.}
 [Contract "3NT"]
 [Result "9"]
 [Score "NS -600"]
+[Comment_NL "1SA = 15-17 punten. ^3SA = 9-15 punten.^Gaat u de klaveren of de ruiten vrijmaken?^Omdat u de beurt slechts één keer kunt afgeven, telt u de slagen die u maakt als u de ruiten aanpakt, een lage kleur die aantrekkelijker lijkt dan de andere: één schoppen, twee harten, drie ruiten, twee klaveren. Dat levert slechts acht slagen op.^Om uw contract te maken, moet u vier slagen in klaveren maken, in de hoop dat ze 3-3 zitten of dat er twee honneurs enkel staan. Neem dus de hartenuitkomst en trek drie ronden klaveren. Noord maakt zijn harten vrij, maar u bent in staat om negen slagen te realiseren.^^"]
+[Comment_EN "1NT = 15-17 HCP. ^3NT = 9-15 HCP.^Are you going to establish the clubs or the diamonds?^Since you can only surrender the lead once, count the tricks you will make if you tackle the diamonds, a minor suit that seems more attractive than the other: one spade, two hearts, three diamonds, two clubs. That will only make eight tricks.^To make your contract, you must take four club tricks, hoping they are 3-3 or that there are two singleton honors. Therefore, take the heart lead and draw three rounds of clubs. North establishes his hearts, but you are in a position to realize nine tricks.^^"]
+[Comment_FR "1SA = 15-17 H. ^3SA = 9-15 H.^Allez-vous affranchir les ! ou les ♦?^Ne pouvant rendre la main qu'une seule fois, comptez les levées que vous ferez si vous vous attaquez aux ♦, mineure qui semble plus attirante que l'autre : un ♠, deux ♥, trois ♦, deux !. Cela ne fera que huit levées.^Pour gagner votre contrat, vous devez faire quatre levées à !, en espérant qu'ils sont 3-3 ou qu'il y ait deux honneurs secs. Prenez donc l'entame ♥ et tirez trois tours de !. Nord affranchit ses ♥, mais vous êtes en mesure de réaliser neuf levées.^^"]
 [Auction "W"]
 1NT Pass 3NT Pass
 Pass Pass
@@ -1105,6 +1165,9 @@ Pour gagner votre contrat, vous devez faire quatre levées à ♣, en espérant 
 [Contract "4H"]
 [Result "9"]
 [Score "NS -100"]
+[Comment_NL "2♥ = Tweekleur ♠-lage kleur ten minste 5-5.^X = Speelkracht.^2SA = Kies je lage kleur.^4♥ = Genoeg grapjes.^West markeert zijn dubbelton en Oost speelt de Schoppen Boer in de derde ronde, wat een voorkeur aangeeft voor ruiten, de duurste kleur van de twee overblijvende kleuren behalve troef.^Zo zal de partner zich niet kunnen vergissen bij het naspelen, hoewel Oost over de ruiten had gesproken.^De ongelukkige verdediging in 5♣ tegen een manche die down gaat, kost Oost-West 300 punten.^En hoe hadden Noord-Zuid kunnen bedenken dat de enige winnende manche, gezien de kaarten, 3SA was?^^"]
+[Comment_EN "2♥ = Two-suiter ♠-minor at least 5-5.^X = Values.^2NT = Choose your minor.^4♥ = Enough joking around.^West signals their doubleton and East plays the ♠J on the third round, indicating a preference for diamonds, the more expensive of the two remaining suits excluding trumps.^Thus, partner will not be able to go wrong on the return, even though East had mentioned diamonds.^The unfortunate defense in 5♣ against a game that goes down will cost East-West 300 points.^And how could North-South have imagined that the only winning game, given the cards, was 3NT?^^"]
+[Comment_FR "2♥ = Bicolore ♠-mineure au moins 5-5.^X = Du jeu.^2SA = Choisis ta mineure.^4♥ = Fini la comédie.^Ouest marque son doubleton et Est joue le ♠V au troisième tour indiquant une préférence pour les ♦, couleur la plus chère des deux restantes excepté l'atout.^Ainsi, le vis-à-vis ne pourra pas se tromper pour le retour, bien qu'Est ait parlé des !.^La défense malheureuse à 5♣ contre une manche qui chute coûtera 300 aux Est-Ouest.^Et comment les Nord-Sud pouvaient-ils imaginer que la seule manche gagnante, telles que sont les cartes, était 3SA?^^"]
 [Auction "N"]
 1H 2H X 2NT
 Pass 3C 4H Pass
@@ -1162,6 +1225,9 @@ Et comment les Nord-Sud pouvaient-ils imaginer que la seule manche gagnante, tel
 [Contract "4H"]
 [Result "8"]
 [Score "NS -100"]
+[Comment_NL "2♠ = Zes mooie kaarten, 6-10 punten. ^X = Negatief doublet. ^3♣ = Uitkomstindicatie, steun om ♠ als troef te spelen.^De verdediging maakt de eerste drie slagen in ♣ en West speelt ♠ na.^Noord neemt met de Aas en trekt Heer en ♥Aas. Omdat ze 3-1 zitten, trekt hij de ♦. ^West troeft in de derde ronde en speelt ♠ na: twee down dankzij deze uitstekende verdediging.^^"]
+[Comment_EN "2♠ = Six good cards, 6-10 HCP. ^X = Takeout double. ^3♣ = Lead directing, support for playing ♠ as trumps.^The defense takes the first three tricks in ♣ and West shifts to ♠.^North wins with the Ace and plays the King and ♥Ace. Since they are 3-1, he plays the ♦. ^West ruffs the third round and returns a ♠: two down thanks to this excellent defense.^^"]
+[Comment_FR "2♠ = Six belles cartes, 6-10 H. ^X = D'appel. ^3♣ = Indication d'entame, supporte de jouer atout ♠.^La défense fait les trois premières levées à ! et Ouest contre- attaque ♠.^Nord prend de l'As et tire Roi et ♥A. Comme ils sont 3-1, il tire les ♦. ^Ouest coupe au troisième tour et rejoue ♠ : deux de chute grâce à cette excellente défense.^^"]
 [Auction "E"]
 2S X 3C 4H
 Pass Pass Pass
@@ -1215,6 +1281,9 @@ Ouest coupe au troisième tour et rejoue ♠ : deux de chute grâce à cette exc
 [Contract "5H"]
 [Result "12"]
 [Score "NS -680"]
+[Comment_NL "2♠ = Zes mooie kaarten, 6-10 punten. ^4♠ en 5♥ = Competitief.^Troef de tweede ronde ♠ in met de 8 van ♥ om een tweede entree in de dummy te behouden via de troefkleur. Uw contract is niet in gevaar, maar u kunt proberen twaalf slagen te maken als de ♦Heer bij de opening van Zuid zit. Als deze derde zit, kunt u het verlies van een ♦ niet vermijden, maar als deze tweede of vierde zit, kunt u wellicht een winnende positie vinden.^Om de verdeling van Zuid beter te leren kennen, speelt u de ♥Heer, gevolgd door Aas en Heer van klaveren. ^Ga naar de dummy met de 5 van ♥ en troef de laatste klaveren in. ^Wanneer Zuid bijspeelt, kent u zijn verdeling: zes ♠, één ♥, twee ♣, en dus vier ♦. Ga terug naar de dummy met de ♥Aas en speel de ♦Vrouw... ^De 10 tweede bij Noord zal uw scherpzinnigheid belonen.^^"]
+[Comment_EN "2♠ = Six good cards, 6-10 HCP. ^4♠ and 5♥ = Competitive.^Ruff the second round of ♠ with the 8 of ♥ to keep a second entry to dummy via the trump suit. Your contract is not in danger, but you can try to make twelve tricks if the ♦King is with South's opening hand. If it is third, you cannot avoid losing a ♦, but if it is second or fourth, you might find a winning position.^To better understand South's distribution, play the ♥King, then Ace and King of clubs. ^Go to dummy with the 5 of ♥ and ruff the last club. ^When South discards, you know his distribution: six ♠, one ♥, two ♣, and therefore four ♦. Return to dummy with the ♥Ace and lead the ♦Queen... ^The 10 second in North will reward your sagacity.^^"]
+[Comment_FR "2♠ = Six belles cartes, 6-10 H. ^4♠ et 5♥ = Compétitifs.^Coupez le deuxième tour de ♠ du 8 de ♥ afin de garder une deuxième entrée au mort par l'atout. Votre contrat n'est pas en danger, mais vous pouvez essayer de faire douze levées si le ♦R est dans l'ouverture de Sud. S'il est troisième, vous ne pourrez éviter la perte d'un ♦, mais s'il est second ou quatrième, vous pouvez peut-être trouver une position gagnante.^Afin de mieux connaître la distribution de Sud, tirez le ♥R, puis As-!R. ^Allez au mort par le 5 de ♥ et coupez le dernier !. ^Quand Sud défausse, vous connaissez sa distribution : six ♠, un ♥, deux !, et donc quatre ♦. Retournez au mort par l'♥A et présentez la ♦D... ^Le 10 second en Nord récompensera votre sagacité.^^"]
 [Auction "S"]
 2S X 4C Pass
 Pass 5H Pass Pass
@@ -1273,6 +1342,9 @@ Le 10 second en Nord récompensera votre sagacité.}
 [Contract "1NT"]
 [Result "6"]
 [Score "NS -100"]
+[Comment_NL "In deze heropeningssituatie toont 1SA een regelmatige hand van 18-19 punten en een stop in ♠.^Laten we een ideale verdediging en de tegenzet bekijken.^Schoppen uitkomst. De leider ontneemt de tegenstanders het Aas, maar op de vijfde ♠ komt hij in een lastig parket, omdat hij gedwongen is zijn ♥Heer kaal te spelen of een winnende kaart weg te gooien, waarna hij in de hand wordt gespeeld en ♥ onder zijn Heer moet spelen.^Om tot zeven slagen te komen, zou hij geïnspireerd moeten zijn: de 10 van ♠ uit de dummy roepen en ♥ naar de hand spelen..^^"]
+[Comment_EN "In this reopening situation, 1NT shows a balanced hand of 18-19 HCP and a ♠ stopper.^Let's consider an ideal defense and its counterplay.^♠ lead. The declarer knocks out the Ace, but on the fifth ♠, he finds himself in a difficult position, forced to either unguard his ♥King or discard a winner, in which case he is thrown in and must play ♥ towards his King.^To reach seven tricks, he would need to be inspired: call for the 10 of ♠ from dummy and play ♥ towards the hand..^^"]
+[Comment_FR "Dans cette situation de réouverture, 1SA montre une main régulière de 18-19 H et l'arrêt ♠.^Envisageons un flanc idéal et sa parade. ^Entame ♠. Le déclarant déloge l'!A, mais sur le cinquième ♠, il se retrouve en mauvaise posture, contraint qu'il est de sécher son ♥R ou de jeter une carte maîtresse, auquel cas il est remis en main et doit jouer ♥ sous son Roi. ^Pour parvenir à sept levées, il lui faudrait être inspiré : appeler le 10 de ♠ du mort et jouer ♥ vers la main..^^"]
 [Auction "W"]
 Pass 1C 1S Pass
 Pass 1NT Pass Pass
@@ -1322,6 +1394,9 @@ Pour parvenir à sept levées, il lui faudrait être inspiré : appeler le 10 de
 [Contract "3NT"]
 [Result "10"]
 [Score "NS -630"]
+[Comment_NL "3♥ = Beschrijf uw hand ondanks het ontbreken van een vierkaart ♥ bij uw partner. ^3SA bieden met dit bezit in ♠ zou een psychisch bod zijn.^Noord kan de ♠A niet hebben, die had hij wel bijgelegd op de uitkomst. U moet dus voorkomen dat hij aan slag komt. ^Neem de uitkomst, ga naar de dummy met ♥, en speel de ♦V... ^Tien slagen zullen uw beloning zijn voor dit perfecte redeneren.^^"]
+[Comment_EN "3♥ = Describe your hand despite your partner not having four cards in ♥. ^Bidding 3NT with this holding in ♠ would be a psychic bid.^North cannot have the ♠A, he would have played it on the opening lead. You must therefore avoid letting him gain the lead. ^Take the opening lead, go to dummy with ♥, and lead the ♦J... ^Ten tricks will reward this perfect reasoning.^^"]
+[Comment_FR "3♥ = Décrivez vous malgré l'absence de quatre cartes à ♥ chez votre partenaire. ^Dire 3SA avec cette tenue à ! serait un psychique.^Nord ne peut avoir l'!A, il l'aurait fourni sur l'entame. Vous devez donc éviter de lui rendre la main. ^Prenez l'entame, montez au mort à ♥, et présentez le ♦V... ^Dix levées viendront récompenser ce parfait raisonnement.^^"]
 [Auction "N"]
 Pass 1S Pass 2D
 Pass 2S Pass 3H
@@ -1373,6 +1448,9 @@ Dix levées viendront récompenser ce parfait raisonnement.}
 [Contract "5H"]
 [Result "12"]
 [Score "NS -680"]
+[Comment_NL "4SA = Vraag naar de lage kleuren. Een barrage die de bieding van de tegenstanders goed verstoort.^Neem West als basis voor het spelplan: de ♠ vrijmaken en de harten-snit nemen.^Aas van klaveren, introeven, harten-Boer wint, maar Noord gooit weg.^Om de ♠ vrij te maken (die 4-2 zitten), moet er twee keer worden introefd. Er moet dus drie keer naar de dummy worden gegaan: twee keer om te troeven, één keer om de laatste ♠ op te halen.^Er zijn inderdaad drie communicaties, en de snit op de ♠-Boer is de beste kans om een overslag te maken. Des te waarschijnlijker omdat de uitkomst van de 4 van klaveren leesbaar is, de klaveren zitten 6-3.^5♥ precies zal nog een goed resultaat opleveren, want in 5♣ gedoubleerd is het slechts twee down bij de beste verdediging, maar de top zal 680 zijn.^^"]
+[Comment_EN "4NT = Asking for the minors. A preempt that disrupts the opponents' bidding well.^Take West as the base hand: establish the ♠ and take the heart finesse.^Ace of clubs, ruffed, heart Jack wins, but North discards.^To establish the ♠ (which are 4-2), you must ruff twice. You therefore need to reach dummy three times: twice to ruff, once to go and collect the last ♠.^There are indeed three entries, and the finesse against the ♠-Jack is the best chance to make an overtrick. All the more likely since the lead of the 4 of clubs is readable, the clubs are 6-3.^5♥ making will still give a good result, because in 5♣ doubled there is only down two on the best defense, but the top will be 680.^^"]
+[Comment_FR "4SA = Appel aux mineures. Un barrage qui perturbe bien les dialogues adverses.^Prenez Ouest comme main de base : affranchir les ♠ et faire l'impasse à ♥.^!A, ! coupé, ♥V qui gagne, mais Nord défausse. ^Pour affranchir les ♠ (qui sont 4-2), il faut couper deux fois. Il faut donc aller trois fois au mort : deux pour couper, une pour aller chercher le dernier ♠. ^Il y a bien les trois communications, et l'impasse au ♠V est la meilleure chance pour faire plus un. D'autant plus probable que l'entame du 4 de ! est lisible, les ! sont 6-3.^5♥ égal donnera encore un bon résultat, car à 5♣ contrés il n'y a que moins deux sur le meilleur flanc, mais le top sera à 680.^^"]
 [Auction "E"]
 Pass Pass 1S 4NT
 Pass 5C X Pass
@@ -1431,6 +1509,9 @@ Il y a bien les trois communications, et l'impasse au ♠V est la meilleure chan
 [Contract "3NT"]
 [Result "7"]
 [Score "NS 100"]
+[Comment_NL "Zuid komt uit met ♠A, waarop zijn partner de 2 of de 8 bijspeelt, afhankelijk van zijn systeem voor signalen. Hij moet natuurlijk naspelen, maar moet hij ♥ of ♦ naspelen? ^A) Hij speelt ♥ na en zijn partner heeft de Aas; dat zal het contract niet per se down brengen. ^B) Hij speelt ♦ na en zijn partner heeft de Heer: het contract gaat down.^Noord neemt met ♦H en speelt... ♠ of ♦ na?^♦, omdat Zuid met de 3 is teruggekomen, wat aangeeft dat hij de uitkomstkleur opgeeft en een vervolg in ♦ wenst.^Als Zuid een ♠-naspel had gewild, was hij met een goede ♦ teruggekomen...^^"]
+[Comment_EN "South leads the ♠A, on which his partner plays the 2 or the 8, depending on his signaling system. He must, of course, shift, but should he shift to ♥ or ♦? ^A) He shifts to ♥ and his partner has the Ace; this will not necessarily defeat the contract. ^B) He shifts to ♦ and his partner has the King: the contract will go down.^North takes the ♦K and shifts to... ♠ or ♦?^♦, because South returned the 3, indicating that he is abandoning the lead suit and wishes for a continuation in ♦.^If South had wanted a ♠ return, he would have returned a high ♦...^^"]
+[Comment_FR "Sud entame l'♠A sur lequel son partenaire fournit le 2, ou le 8 suivant son système d'appel. Il doit, bien sûr, rejouer, mais faut-il contre-attaquer ♥ ou !? ^A) Il contre-attaque ♥ et son partenaire a l'As ; cela ne fera pas forcément chuter le contrat. ^B) Il contre-attaque ! et son partenaire a le Roi : le contrat chutera.^Nord prend du !R et rejoue... ♠ ou !?^!, parce que Sud est reparti du 3, indiquant qu'il abandonne la couleur d'entame et souhaite une continuation à !.^Si Sud avait voulu un retour ♠, il serait reparti d'un gros !...^^"]
 [Auction "S"]
 1S 2D Pass 3NT
 Pass Pass Pass
@@ -1490,6 +1571,9 @@ Si Sud avait voulu un retour ♠, il serait reparti d'un gros ♣...}
 [Contract "4H"]
 [Result "9"]
 [Score "NS -100"]
+[Comment_NL "2♠ = Zes mooie kaarten, 6-10 punten. ^X = Negatief doublet. ^West maakt de eerste twee slagen in ♠ en speelt opnieuw ♠ na.^Troef in met de ♥V. ^A) Oost overtroeft: dit zal de laatste slag van de verdediging zijn.^B) Oost gooit weg: hij zal twee troefslagen maken dankzij de aanwezigheid van de 10 bij West.^Regel: Wanneer u kunt overtroeven met een troef waarvan u zeker weet dat u deze later maakt, is het bijna altijd goed om te wachten...^^"]
+[Comment_EN "2♠ = Six good cards, 6-10 HCP. ^X = Takeout double. ^West takes the first two tricks in ♠ and leads ♠ again.^Ruff with the ♥Q. ^A) East overruffs: this will be the last trick for the defense.^B) East discards: he will make two trump tricks thanks to the presence of the 10 in West.^Rule: When you can overruff with a trump that you are sure to make later, it is almost always good to wait...^^"]
+[Comment_FR "2♠ = Six belles cartes, 6-10 H. ^X = D'appel. ^Ouest fait les deux premières levées à ♠ et en rejoue.^Coupez de la ♥D. ^A) Est surcoupe : ce sera la dernière levée de la défense.^B) Est se contente de défausser : il fera deux levées d'atout grâce à la présence du 10 en Ouest.^Règle : Quand vous pouvez surcouper d'un atout que vous êtes sûr de faire plus tard, il est presque toujours bon de patienter...^^"]
 [Auction "W"]
 2S X Pass 3H
 Pass 4H Pass Pass
@@ -1545,6 +1629,9 @@ Règle : Quand vous pouvez surcouper d'un atout que vous êtes sûr de faire plu
 [Contract "4S"]
 [Result "10"]
 [Score "NS -620"]
+[Comment_NL "4♠ = Vijf troeven, mooie verdeling, maximaal 10 punten.^Noord neemt de uitkomst ! met de Heer en speelt een kleine ♥ na. ^U heeft geen andere keuze dan de Heer te plaatsen, die houdt. ^Maar u bent nog niet 'uit de brand'. ^U kunt alleen winnen als Noord ook de ♦A heeft. ^Maar kan hij dan de ♠H hebben? ^Nee, want hij heeft gepast in de eerste ronde, en dat zou hem in totaal veertien punten opleveren. ^Speel ! naar de Aas en ♦ naar de Heer. Wanneer deze houdt, trek de ♠A, en aangezien de Heer valt, ga snel een loterijlot kopen.^^"]
+[Comment_EN "4♠ = Five trumps, nice distribution, maximum 10 HCP.^North takes the opening lead ! with the King and returns a small ♥. ^You have no other choice but to play the King, which holds. ^But you are not 'out of the woods' yet. ^You can only win if North also holds the ♦A. ^But then, can he have the ♠K? ^No, because he passed initially, and that would give him a total of fourteen points. ^Play ! to the Ace and ♦ to the King. When it holds, pull the ♠A, and since the King drops, go buy a lottery ticket quickly.^^"]
+[Comment_FR "4♠ = Cinq atouts, belle distribution, maximum 10 H.^Nord prend l'entame ! du Roi et renvoie un petit ♥. ^Vous n'avez pas d'autre choix que placer le Roi, qui tient. ^Mais vous n'êtes pas encore 'sorti de l'auberge'. ^Vous ne pourrez gagner que si Nord possède aussi l'♦A. ^Mais alors, peut-il avoir le ♠R? ^Non, car il a passé d'entrée, et cela lui ferait la bagatelle de quatorze points. ^Jouez ! pour l'As et ♦ pour le Roi. Quand il tient, tirez l'♠A, et comme le Roi vient, allez vite acheter un billet de Loto.^^"]
 [Auction "N"]
 Pass 1S Pass 4S
 Pass Pass Pass
@@ -1595,6 +1682,9 @@ Jouez ♣ pour l'As et ♦ pour le Roi. Quand il tient, tirez l'♠A, et comme l
 [Contract "4S"]
 [Result "10"]
 [Score "NS 620"]
+[Comment_NL "1SA = 6-10 punten. ^2♠ = Zeskaart of langer, 11-17 punten. ^3♠ = Manchevoorstel.^Neem de uitkomst! met de Aas en speel de kleur na. ^West neemt met de Heer en speelt de ♥V na. ^Neem met de Aas, troef uw verliezende ! in, en speel de ♠H. ^Oost neemt en speelt de ♥H. ^Troef in, maar waar is de ♦H?^In Oost, aangezien West al 6 punten heeft laten zien en Oost de opening niet zou hebben zonder de ♦H. ^En uw enige kans is dat deze enkel of dubbel zit. ^Trek de troeven en speel de ♦A, gevolgd door een kleine ♦ voor... tien slagen.^^"]
+[Comment_EN "1NT = 6-10 HCP. ^2♠ = Six-card suit or longer, 11-17 HCP. ^3♠ = Game invitation.^Take the opening lead! with the Ace and return the suit. ^West takes with the King and returns the ♥Q. ^Take with the Ace, ruff your losing !, and lead the ♠K. ^East takes and leads the ♥K. ^Ruff, but where is the ♦K?^With East, as West has already shown 6 HCP and East would not have an opening bid without the ♦K. ^And your only chance is that it is singleton or doubleton. ^Draw trumps and play the ♦A, followed by a small ♦ for... ten tricks.^^"]
+[Comment_FR "1SA = 6-10 H. ^2♠ = Six cartes et plus, 11-17 H. ^3♠ = Proposition de manche.^Prenez l'entame ! de l'As et rejouez en. ^Ouest prend du Roi et contre-attaque la ♥D. ^Prenez de l'As, coupez votre ! perdant, et présentez le ♠R. ^Est prend et tire le ♥R. ^Coupez mais où est le ♦R?^En Est, Ouest ayant déjà montré 6 H et Est n'aurait pas l'ouverture sans le ♦R. ^Et votre seule chance est qu'il soit sec ou second. ^Purgez les atouts et tirez l'♦A, suivi d'un petit ♦ pour... dix levées.^^"]
 [Auction "E"]
 1H Pass 1NT 2S
 Pass 3S Pass 4S
@@ -1649,6 +1739,9 @@ Purgez les atouts et tirez l'♦A, suivi d'un petit ♦ pour... dix levées.}
 [Contract "3NT"]
 [Result "10"]
 [Score "NS 630"]
+[Comment_NL "2♦ = 11 punten of meer. Zes mooie kaarten zijn wel een extra punt waard.^2SA = 12-14 punten.^Laat de ♠Heer lopen (Bath-coup).^West speelt na! voor de Aas van Oost die opnieuw ♠ speelt.^Neem met de Aas, u heeft nog de gedekte Boer, en speel ♦ naar de 9.^Oost neemt met de 10 en speelt ! terug.^Het slagen van de ♥-snit gevolgd door die in ♦ stelt u in staat de rest van de slagen te maken.^^"]
+[Comment_EN "2♦ = 11 HCP or more. Six good cards are worth an extra point.^2NT = 12-14 HCP.^Duck the ♠K (Bath coup).^West shifts! to East's Ace who returns a ♠.^Take with the Ace, you still have the guarded Jack, and play ♦ to the 9.^East takes with the 10 and returns !.^The success of the ♥ finesse followed by the one in ♦ allows you to make the rest of the tricks.^^"]
+[Comment_FR "2♦ = 11 H et plus. Six belles cartes valent bien un point de plus.^2SA = 12-14 H.^Laissez passer le ♠R (coup de Bath). ^Ouest contre-attaque ! pour l'As d'Est qui rejoue ♠. ^Prenez de l'As, vous avez encore le Valet protégé, et jouez ♦ pour le 9.^Est prend du 10 et renvoie !.^La réussite de l'impasse ♥ suivie de celle à ♦ vous permet de faire le reste des levées.^^"]
 [Auction "S"]
 1C 1S 2D Pass
 2NT Pass 3NT Pass
@@ -1703,6 +1796,9 @@ La réussite de l'impasse ♥ suivie de celle à ♦ vous permet de faire le res
 [Contract "4S"]
 [Result "9"]
 [Score "NS 100"]
+[Comment_NL "3♠ = Barrage met zeven mooie kaarten.^Zuid heeft blijkbaar voldoende goede kaarten om het contract te verslaan, maar moet oppassen voor de ♣ van de dummy. Als de leider erin slaagt deze vrij te maken, loopt hij het risico een verliezer in ♥ of ♦ weg te gooien.^Daarom moet Zuid al in de tweede slag troef naspelen om een entree naar de dummy weg te nemen. Als West een singleton ♣ heeft, zal hij niet genoeg communicatie met de dummy hebben om de kleur vrij te maken...^Bij een ruiten-naspel in de tweede slag neemt West de hand, speelt ♣ naar de Aas, ♣ introeven, ♠ naar de Heer van de dummy, ♣ introeven, troef Aas, ♦ naar de Aas van de dummy, en ♣: Zuid is 'gezien'.^^"]
+[Comment_EN "3♠ = Preemptive bid with seven good cards.^South apparently has enough high cards to beat the contract, but must be wary of the dummy's ♣. If the declarer manages to establish them, they risk discarding a loser in ♥ or ♦.^Therefore, South must return a trump at the second trick to remove an entry to the dummy. If West has a singleton ♣, they will no longer have enough communications with the dummy to establish the suit...^On a diamond return at the second trick, West takes the lead, plays ♣ to the Ace, ruffs a ♣, ♠ to the dummy's King, ruffs a ♣, trump Ace, ♦ to the dummy's Ace, and ♣: South is 'cooked'.^^"]
+[Comment_FR "3♠ = Barrage de sept belles cartes.^Sud possède, apparemment, suffisamment de grosses cartes pour battre le contrat, mais il doit se méfier des ! du mort. Si le déclarant parvient à les affranchir, il risque de se débarrasser d'une perdante à ♥ ou à ♦.^Aussi Sud doit-il, dès la deuxième levée, retourner atout afin de retirer une entrée au mort. Si Ouest est singleton !, il n'aura plus assez de communications avec le mort pour affranchir la couleur...^Sur retour ♦ à la seconde levée, Ouest prend en main, joue ! pour l'As, ! coupé, ♠ pour le Roi du mort, ! coupé, As d'atout, ♦ pour l'As du mort, et ! : Sud est 'cuit'.^^"]
 [Auction "W"]
 3S Pass 4S Pass
 Pass Pass
