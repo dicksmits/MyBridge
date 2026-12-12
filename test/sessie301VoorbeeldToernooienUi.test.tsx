@@ -25,7 +25,7 @@ describe('Sessie 301 — Voorbeeldtoernooien & Clubzittingen UI (NL / EN / FR)',
 
     expect(htmlNl).toContain('data-testid="sample-tournaments-list"');
     expect(htmlNl).toContain('Voorbeeldtoernooien &amp; Clubzittingen');
-    expect(htmlNl).toContain('Voorbeeld Paren Clubavond');
+    expect(htmlNl).toContain('Clubzitting — matchpunten');
     expect(htmlNl).toContain('Voorbeeld Viertallen (IMP)');
     expect(htmlNl).toContain('Roy René Simultané 31 - 2015.01.08 - 2252 paren (RRS)');
     expect(htmlNl).toContain('Clubzitting');
@@ -47,7 +47,7 @@ describe('Sessie 301 — Voorbeeldtoernooien & Clubzittingen UI (NL / EN / FR)',
     );
 
     expect(htmlEn).toContain('Sample Tournaments &amp; Club Sessions');
-    expect(htmlEn).toContain('Sample Pairs Club Evening');
+    expect(htmlEn).toContain('Club Session — Matchpoints');
     expect(htmlEn).toContain('Sample Teams (IMP)');
     expect(htmlEn).toContain('Club Session');
     expect(htmlEn).toContain('Tournament');
@@ -60,7 +60,7 @@ describe('Sessie 301 — Voorbeeldtoernooien & Clubzittingen UI (NL / EN / FR)',
     );
 
     expect(htmlFr).toContain('Tournois d’exemple &amp; Séances de Club');
-    expect(htmlFr).toContain('Exemple Paire Soirée de Club');
+    expect(htmlFr).toContain('Séance de club — Matchpoints');
     expect(htmlFr).toContain('Exemple Par Quatre (IMP)');
     expect(htmlFr).toContain('Séance Club');
     expect(htmlFr).toContain('Tournoi');
@@ -76,7 +76,7 @@ describe('Sessie 301 — Voorbeeldtoernooien & Clubzittingen UI (NL / EN / FR)',
 
     expect(htmlClubTab).toContain('data-testid="clubavond-lege-staat"');
     expect(htmlClubTab).toContain('data-testid="sample-tournaments-list"');
-    expect(htmlClubTab).toContain('Voorbeeld Paren Clubavond');
+    expect(htmlClubTab).toContain('Clubzitting — matchpunten');
     expect(htmlClubTab).not.toContain('data-testid="btn-laad-voorbeeld-clubavond"');
 
     const htmlLeeg = renderToStaticMarkup(

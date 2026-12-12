@@ -95,8 +95,8 @@ const SAMPLE_ENTRIES_MIXED: SampleTournamentManifestEntry[] = [
   {
     id: 'voorbeeld-paren-clubavond',
     type: 'club_session',
-    title: { nl: 'Voorbeeld Paren Clubavond', en: 'Sample Pairs Club Evening', fr: 'Exemple Paire Soirée de Club' },
-    description: { nl: 'Clubavond', en: 'Club evening', fr: 'Soirée de club' },
+    title: { nl: 'Clubzitting — matchpunten', en: 'Club Session — Matchpoints', fr: 'Séance de club — Matchpoints' },
+    description: { nl: 'Voorbeeldzitting op matchpunten met frequentiestaten.', en: 'Sample matchpoint session with frequency tables.', fr: 'Séance exemple en tournoi par paires (matchpoints) avec feuilles de fréquence.' },
     file: 'voorbeeld-paren-clubavond.pbn',
   },
   {

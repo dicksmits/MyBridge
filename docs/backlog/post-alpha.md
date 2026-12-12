@@ -43,7 +43,7 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 
 ---
 
-## 6. Bewijzen dat de AI af- en tegenspel pipelines echt Mnte Carlo methodes gebruiken gecombineerd met DDS amalyses
+## 6. Bewijzen dat de AI af- en tegenspel pipelines echt Monte Carlo methodes gebruiken gecombineerd met DDS analyses
 
 **Doel** Aantonen dat het gebruikt wordt en werkt.
 **Kern** Laat AISTudio aantonen dat de robots bied info gebruiken om onbekende kaarten bij tegenspelers in een scenario neer te zetten en met partiele DDS analyse een koers kiezen

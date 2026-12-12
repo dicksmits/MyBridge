@@ -104,8 +104,8 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(frHtml).toContain('Historique (3)');
     });
 
-    it('toont de knop "Biedanalyse" op Kaart 3 alleen wanneer Developer-modus actief is', () => {
-      // Speler-modus ('off') -> geen Biedanalyse-knop op Kaart 3
+    it('toont geen dubbele "Biedanalyse" op Kaart 3 (vervangen door "Spellen maken & bewerken" / Handwerkplaats)', () => {
+      // In geen enkele modus staat er nog een dubbele Biedanalyse op Kaart 3 (Analyse zit immers al in de topbalk)
       const spelerHtml = renderToStaticMarkup(
         <StartHub
           onStartVrijSpel={() => {}}
@@ -118,43 +118,22 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       );
       expect(spelerHtml).not.toContain('data-testid="start-hub-verder-btn"');
       expect(spelerHtml).not.toContain('Biedanalyse');
-      expect(spelerHtml).not.toContain('Bidding Inspector');
       expect(spelerHtml).toContain('data-testid="start-hub-hervat-spel-btn"');
       expect(spelerHtml).toContain('data-testid="start-hub-geschiedenis-btn"');
 
-      // Trainer-modus ('trainer') -> ook geen Biedanalyse-knop op Kaart 3
-      const trainerPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'trainer' as const };
-      savePreferences(trainerPrefs);
-      userPreferencesStore.werkVoorkeurenBij(trainerPrefs);
-
-      const trainerHtml = renderToStaticMarkup(
+      // Handwerkplaats-actie ("Spellen maken & bewerken") op Kaart 3
+      const composerHtml = renderToStaticMarkup(
         <StartHub
           onStartVrijSpel={() => {}}
           onOpenToernooien={() => {}}
           onOpenInspectorMetSpel={() => {}}
+          onOpenHandwerkplaats={() => {}}
           onOpenGeschiedenis={() => {}}
         />
       );
-      expect(trainerHtml).not.toContain('data-testid="start-hub-verder-btn"');
-      expect(trainerHtml).not.toContain('Biedanalyse');
-      expect(trainerHtml).not.toContain('Bidding Inspector');
-
-      // Developer-modus ('developer') -> toont wél de Biedanalyse-knop
-      const devPrefs = { ...DEFAULT_PREFERENCES, inspectieModus: 'developer' as const };
-      savePreferences(devPrefs);
-      userPreferencesStore.werkVoorkeurenBij(devPrefs);
-
-      const devHtml = renderToStaticMarkup(
-        <StartHub
-          onStartVrijSpel={() => {}}
-          onOpenToernooien={() => {}}
-          onOpenInspectorMetSpel={() => {}}
-          onOpenGeschiedenis={() => {}}
-        />
-      );
-      expect(devHtml).toContain('data-testid="start-hub-verder-btn"');
-      expect(devHtml).toContain('Biedanalyse');
-      expect(devHtml).not.toContain('Bidding Inspector');
+      expect(composerHtml).toContain('data-testid="start-hub-handwerkplaats-btn"');
+      expect(composerHtml).toContain('Spellen maken &amp; bewerken');
+      expect(composerHtml).not.toContain('Biedanalyse');
     });
   });
 

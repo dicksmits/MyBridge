@@ -377,5 +377,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 357 | "Sessie 357 (na Alpha 0.356) — Verdedigingssterkte: Speelplan in de verdediging & troefpromotie" | play-ai-dds | 12 | – |
 | 358 | "Sessie 358 (na Alpha 0.357) — Herstel & polijst: afspel- en tegenspeluitschieters" | play-ai-dds | 12 | – |
 | 359 | "Sessie 359 (na Alpha 0.358) — Gerichte biedronde: manches, slems & overboden contracten" | bidding-ai | 11 | – |
+| 360 | "Sessie 360 (na Alpha 0.359) — UI-opschoning: Startpagina, import & \"Clubzitting — matchpunten\"" | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

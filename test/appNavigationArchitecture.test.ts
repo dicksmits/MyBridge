@@ -161,7 +161,7 @@ describe('Opdracht 160 — Herstructurering Navigatie, Start-Hub & Gebruikersstr
     expect(startHubHtml).toContain('data-testid="start-hub-toernooi-btn"');
     expect(startHubHtml).toContain('Toernooien &amp; Competitie');
 
-    expect(startHubHtml).toContain('data-testid="start-hub-verder-btn"');
+    expect(startHubHtml).toContain('data-testid="start-hub-handwerkplaats-btn"');
 
     // 2b. ScoreScreen toont de knop "Bekijk biedverloop & analyse"
     const contract: FinalContract = {

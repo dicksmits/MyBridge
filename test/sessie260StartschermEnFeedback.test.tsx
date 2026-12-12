@@ -94,8 +94,10 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
       <I18nProvider initieleTaal="nl">
         <StartHub
           onStartVrijSpel={() => {}}
+          onImporteerSpel={() => {}}
           onOpenToernooien={() => {}}
           onOpenInspectorMetSpel={() => {}}
+          onOpenHandwerkplaats={() => {}}
           onOpenGeschiedenis={() => {}}
           aantalGeschiedenisSpellen={27}
           onHervatTafel={() => {}}
@@ -115,6 +117,7 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(nlHtml).toContain('Vrij Spel');
     expect(nlHtml).toContain('Speel direct een los spel volgens jouw gekozen biedsysteem.');
     expect(nlHtml).toContain('Start Vrij Spel');
+    expect(nlHtml).toContain('Importeer spel / spellen');
 
     expect(nlHtml).toContain('Toernooien &amp; Competitie');
     expect(nlHtml).toContain('Speel zittingen (Mitchell, Howell, Simultaan) met MP- of IMP-telling.');
@@ -124,15 +127,16 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(nlHtml).toContain('Ga verder met je actieve spel of bekijk eerdere spellen.');
     expect(nlHtml).toContain('Hervat Spel');
     expect(nlHtml).toContain('Geschiedenis (27)');
-    expect(nlHtml).toContain('Biedanalyse');
+    expect(nlHtml).toContain('Spellen maken &amp; bewerken');
 
     // Alle actieknoppen gebruiken whitespace-nowrap zodat labels op Tablet Portrait nooit over 2 regels afbreken
     for (const testId of [
       'start-hub-vrij-spel-btn',
+      'start-hub-importeer-btn',
       'start-hub-toernooi-btn',
       'start-hub-hervat-spel-btn',
       'start-hub-geschiedenis-btn',
-      'start-hub-verder-btn',
+      'start-hub-handwerkplaats-btn',
     ]) {
       const btnMatch = nlHtml.match(new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`))?.[0] ?? '';
       expect(btnMatch).toContain('whitespace-nowrap');
@@ -144,8 +148,10 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
       <I18nProvider initieleTaal="en">
         <StartHub
           onStartVrijSpel={() => {}}
+          onImporteerSpel={() => {}}
           onOpenToernooien={() => {}}
           onOpenInspectorMetSpel={() => {}}
+          onOpenHandwerkplaats={() => {}}
           onOpenGeschiedenis={() => {}}
           aantalGeschiedenisSpellen={27}
           onHervatTafel={() => {}}
@@ -155,10 +161,11 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     );
     expect(enHtml).toContain('Practice, play tournaments, and analyze every deal.');
     expect(enHtml).toContain('Start Free Play');
+    expect(enHtml).toContain('Import deal / deals');
     expect(enHtml).toContain('Go to Tournaments');
     expect(enHtml).toContain('Resume Game');
     expect(enHtml).toContain('History (27)');
-    expect(enHtml).toContain('Bidding Analysis');
+    expect(enHtml).toContain('Create &amp; edit deals');
 
     // FR vertalingen
     stelActieveTaalIn('fr');
@@ -166,8 +173,10 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
       <I18nProvider initieleTaal="fr">
         <StartHub
           onStartVrijSpel={() => {}}
+          onImporteerSpel={() => {}}
           onOpenToernooien={() => {}}
           onOpenInspectorMetSpel={() => {}}
+          onOpenHandwerkplaats={() => {}}
           onOpenGeschiedenis={() => {}}
           aantalGeschiedenisSpellen={27}
           onHervatTafel={() => {}}
@@ -177,9 +186,11 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     );
     expect(frHtml).toContain('Entraînez-vous, jouez des tournois et analysez chaque donne.');
     expect(frHtml).toContain('Lancer une donne');
+    expect(frHtml).toContain('Importer donne / donnes');
     expect(frHtml).toContain('Voir les tournois');
     expect(frHtml).toContain('Reprendre');
     expect(frHtml).toContain('Historique (27)');
+    expect(frHtml).toContain('Créer &amp; modifier des donnes');
   });
 
   it('4. Alphatester-feedbackformulier genereert geldige mailto-link naar mybridge@toughnet.net met onderwerp [MyBridge Alpha] <Categorie>, technische context en Kopieer bericht (NL / EN / FR)', () => {

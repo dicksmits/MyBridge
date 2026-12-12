@@ -26,9 +26,9 @@ Bovenaan de applicatie bevindt zich de vaste, overzichtelijke hoofdnavigatie:
 ## 2. Start-Hub voor de Individuele Bridger (`src/ui/components/StartHub.tsx`)
 
 Biedt een rustig startpunt met 3 heldere keuzekaarten:
-1. **Vrij Spel / Oefenen** (`data-testid="start-hub-vrij-spel-btn"`): met één klik direct aan tafel starten met een willekeurige deal onder het actieve biedsysteem.
-2. **Individueel Toernooi / Competitie** (`data-testid="start-hub-toernooi-btn"`): zittingen, simultaan en toernooischema's starten of hervatten.
-3. **Verder waar je gebleven was / Laatste Spel** (`data-testid="start-hub-verder-btn"`): lopende tafel hervatten of het zojuist gespeelde spel direct heropenen in de Bidding Inspector.
+1. **Vrij Spel / Oefenen** (`data-testid="start-hub-vrij-spel-btn"`): met één klik direct aan tafel starten met een willekeurige deal onder het actieve biedsysteem, plus directe import via **Importeer spel / spellen** (`data-testid="start-hub-importeer-btn"`).
+2. **Toernooien & Competitie** (`data-testid="start-hub-toernooi-btn"`): zittingen, simultaan en toernooischema's starten of hervatten.
+3. **Verder spelen** (`data-testid="start-hub-hervat-spel-btn"`, `data-testid="start-hub-geschiedenis-btn"`, `data-testid="start-hub-handwerkplaats-btn"`): lopende tafel hervatten, gespeelde spellen bekijken of eigen spellen maken en bewerken in de Handwerkplaats.
 
 ## 3. Analyse & Handwerkplaats (`src/ui/components/AnalyseAndComposerView.tsx`)
 

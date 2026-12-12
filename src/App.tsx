@@ -1222,8 +1222,15 @@ export function App({
                     setSpeelModus('tafel');
                     setRefreshKey((prev) => prev + 1);
                   }}
+                  onImporteerSpel={() => {
+                    setIsPbnModalOpen(true);
+                  }}
                   onOpenToernooien={() => {
                     setSpeelModus('toernooi');
+                  }}
+                  onOpenHandwerkplaats={() => {
+                    setActieveTab('analyse');
+                    setAnalyseSubTab('composer');
                   }}
                   onOpenInspectorMetSpel={(gameId) => {
                     if (gameId) setActiveGameId(gameId);

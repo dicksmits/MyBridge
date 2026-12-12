@@ -78,13 +78,13 @@ export const VOORBEELD_BIEDSYSTEMEN: readonly ExampleBiedSysteemInfo[] = [
 export const VOORBEELD_TOERNOOIEN: readonly ExampleTournamentInfo[] = [
   {
     id: 'voorbeeld-paren-clubavond',
-    naam: 'Voorbeeld Parencompetitie (Clubavond)',
+    naam: 'Clubzitting — matchpunten',
     type: 'paren',
     formaat: 'pbn',
     pbnRaw: parenVoorbeeldPbnRaw,
     bestandsnaam: 'voorbeeld-paren-clubavond.pbn',
     beschrijving:
-      'Realistische clubavond parencompetitie met 24 spellen en Mitchell-loopschema.',
+      'Voorbeeldzitting op matchpunten met frequentiestaten.',
   },
   {
     id: 'voorbeeld-viertallen-imp',
@@ -101,7 +101,7 @@ export const VOORBEELD_TOERNOOIEN: readonly ExampleTournamentInfo[] = [
 export const VOORBEELD_PBN_WERKPLAATS: readonly ExamplePbnWorkshopInfo[] = [
   {
     id: 'werkplaats-voorbeeld-clubavond',
-    naam: 'Voorbeeld Spellen Clubavond (24 spellen)',
+    naam: 'Clubzitting — matchpunten (24 spellen)',
     pbnRaw: parenVoorbeeldPbnRaw,
     bestandsnaam: 'voorbeeld-paren-clubavond.pbn',
     beschrijving:

@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactElement } from 'react';
-import { Play, Trophy, RotateCcw, Search, History } from 'lucide-react';
+import { Play, Trophy, RotateCcw, History, FolderInput, Sliders } from 'lucide-react';
 import type { CompletedGame } from '../../types/gameHistory';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
@@ -9,7 +9,7 @@ import { useTranslation } from '../../i18n';
 export interface StartHubProps {
   onStartVrijSpel: () => void;
   onOpenToernooien: () => void;
-  onOpenInspectorMetSpel: (gameId?: string) => void;
+  onOpenInspectorMetSpel?: (gameId?: string) => void;
   onOpenGeschiedenis?: () => void;
   aantalGeschiedenisSpellen?: number;
   onHervatTafel?: () => void;
@@ -17,6 +17,8 @@ export interface StartHubProps {
   laatsteSpel?: CompletedGame | null;
   actiefSysteemNaam?: string;
   onOpenOver?: () => void;
+  onImporteerSpel?: () => void;
+  onOpenHandwerkplaats?: () => void;
 }
 
 export function StartHub({
@@ -29,6 +31,8 @@ export function StartHub({
   heeftLopendSpel = false,
   laatsteSpel,
   actiefSysteemNaam,
+  onImporteerSpel,
+  onOpenHandwerkplaats,
 }: StartHubProps): ReactElement {
   const { t } = useTranslation();
   const [userPrefs, setUserPrefs] = useState(() =>
@@ -45,9 +49,6 @@ export function StartHub({
   const actiefSysteem = resolveSysteemVoorInspector(actiefSysteemId);
   const weergaveSysteemNaam = actiefSysteemNaam ?? actiefSysteem.naam;
   const isWedstrijdregels = userPrefs.wedstrijdregels;
-  const isDeveloperModus =
-    userPrefs.inspectieModus === 'developer' ||
-    userPrefs.analyseModus === 'developer';
 
   return (
     <div
@@ -143,15 +144,29 @@ export function StartHub({
             </p>
           </div>
 
-          <button
-            type="button"
-            data-testid="start-hub-vrij-spel-btn"
-            onClick={onStartVrijSpel}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-          >
-            <Play className="w-3.5 h-3.5 fill-white shrink-0" />
-            <span>{t('startHub.kaart1Knop')}</span>
-          </button>
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              data-testid="start-hub-vrij-spel-btn"
+              onClick={onStartVrijSpel}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+            >
+              <Play className="w-3.5 h-3.5 fill-white shrink-0" />
+              <span>{t('startHub.kaart1Knop')}</span>
+            </button>
+
+            {onImporteerSpel && (
+              <button
+                type="button"
+                data-testid="start-hub-importeer-btn"
+                onClick={onImporteerSpel}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+              >
+                <FolderInput className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <span>{t('startHub.importeerSpelKnop')}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Kaart 2: Toernooien & Competitie */}
@@ -232,15 +247,21 @@ export function StartHub({
               </button>
             )}
 
-            {isDeveloperModus && (
+            {Boolean(onOpenHandwerkplaats || onOpenInspectorMetSpel) && (
               <button
                 type="button"
-                data-testid="start-hub-verder-btn"
-                onClick={() => onOpenInspectorMetSpel(laatsteSpel?.id)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                data-testid="start-hub-handwerkplaats-btn"
+                onClick={() => {
+                  if (onOpenHandwerkplaats) {
+                    onOpenHandwerkplaats();
+                  } else if (onOpenInspectorMetSpel) {
+                    onOpenInspectorMetSpel(laatsteSpel?.id);
+                  }
+                }}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
               >
-                <Search className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300 shrink-0" />
-                <span>{t('startHub.openInspectorKnop')}</span>
+                <Sliders className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400 shrink-0" />
+                <span>{t('startHub.handwerkplaatsKnop')}</span>
               </button>
             )}
           </div>

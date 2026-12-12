@@ -1623,6 +1623,36 @@ Status: actief
 Bron: sessie 327
 Besluit: Bridge Plus-attributie wordt uitsluitend op het toernooioverzicht (eenmalig blok) en op toernooiniveau (eenmalige balk direct onder de toernooibanner) getoond, nooit per los spel —
 Reden: voldoet exact aan de wens richting Euriell Quéran (*Gérante*, Bridge Plus) en houdt de Speeltafel/Analysetafel en spelkaartjes rustig conform `docs/ui-standaard.md`.
+
+### UI-S360-1
+Status: actief
+Bron: sessie 360
+Besluit: De toernooinamen "Voorbeeld Paren Clubavond", "Paren Clubavond" en "Voorbeeldzitting paren (clubavond)" zijn overal vervangen door "Clubzitting — matchpunten" (EN: "Club Session — Matchpoints", FR: "Séance de club — Matchpoints") —
+Reden: duidelijke terminologie conform opdracht, passend bij de matchpunten-telling en frequentiestaten.
+
+### UI-S360-2
+Status: actief
+Bron: sessie 360
+Besluit: De dubbele knop "Biedanalyse" (`start-hub-verder-btn`) op Kaart 3 van de startpagina is verwijderd en vervangen door "Spellen maken & bewerken" (`start-hub-handwerkplaats-btn`) —
+Reden: Biedanalyse is al direct toegankelijk via het Analyse-tabblad in de bovenbalk, terwijl gebruikers vanaf de startpagina snel hun eigen spellen willen bouwen of bewerken in de Handwerkplaats.
+
+### UI-S360-3
+Status: actief
+Bron: sessie 360
+Besluit: Directe knop "Importeer spel / spellen" (`start-hub-importeer-btn`) toegevoegd aan Kaart 1 ("Vrij Spel") —
+Reden: maakt PBN-, LIN- en RRS-bestanden met één klik laadbaar direct vanaf de startpagina zonder eerst via andere menu's te navigeren.
+
+### UI-S360-4
+Status: actief
+Bron: sessie 360
+Besluit: Conform Grondregel B6 zijn bestaande tests in `test/sessie260StartschermEnFeedback.test.tsx`, `test/sessie209HoofdschermEnOverCredits.test.tsx`, `test/appNavigationArchitecture.test.ts`, `test/sessie301VoorbeeldToernooienUi.test.tsx` en `test/sessie327BridgePlusAttributie.test.tsx` bijgewerkt —
+Reden: bewuste aanpassing aan de gewijzigde toernooinamen en de vervanging van Biedanalyse door de Handwerkplaats-knop op de startpagina.
+
+### UI-S360-5
+Status: actief
+Bron: sessie 360
+Besluit: Versie bijgewerkt naar `Alpha 0.360` (`2026-12-12`) —
+Reden: verplichte sessie-versieverhoging conform B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 

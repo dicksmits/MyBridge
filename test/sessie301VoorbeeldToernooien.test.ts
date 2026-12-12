@@ -156,7 +156,7 @@ describe('Sessie 301 — Voorbeeldtoernooien & clubzittingen uit public/data/tou
     const validated = validateSampleTournamentsManifest(rawManifest);
 
     const enEntries = resolveSampleTournamentEntries(validated, 'en');
-    expect(enEntries[0].title).toBe('Sample Pairs Club Evening');
+    expect(enEntries[0].title).toBe('Club Session — Matchpoints');
     expect(enEntries[0].type).toBe('club_session');
 
     const frEntries = resolveSampleTournamentEntries(validated, 'fr');
