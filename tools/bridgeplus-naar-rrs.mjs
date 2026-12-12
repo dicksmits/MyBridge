@@ -1,27 +1,55 @@
 #!/usr/bin/env node
 // scripts/bridgeplus-naar-rrs.mjs
-// Gebruik: node scripts/bridgeplus-naar-rrs.mjs S202725 [uitvoerbestand.rrs] [YYYY.MM.DD]
+// Gebruik:
+//   node scripts/bridgeplus-naar-rrs.mjs S202624 [uitvoerbestand.rrs] [YYYY.MM.DD]
+//   node scripts/bridgeplus-naar-rrs.mjs --update-pairs pad/naar/bestand.rrs [TOERNOOI_ID]
+//   node scripts/bridgeplus-naar-rrs.mjs --clubs-url "https://www.bridgeplus.com/nos-simultanes/resultats/?p=clubs/S202624"
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-const tournooiId = (process.argv[2] || '').trim();
-if (!tournooiId) {
-  console.error('Gebruik: node scripts/bridgeplus-naar-rrs.mjs <TOERNOOI_ID> [uitvoer.rrs] [YYYY.MM.DD]');
-  console.error('Voorbeeld: node scripts/bridgeplus-naar-rrs.mjs S202725');
-  process.exit(1);
+const args = process.argv.slice(2);
+const updatePairsIdx = args.findIndex((a) => a === '--update-pairs' || a === '--pairs-only');
+const isUpdatePairsMode = updatePairsIdx !== -1;
+
+const clubsUrlIdx = args.findIndex((a) => a === '--clubs-url' || a === '--url');
+const explicitUrl = clubsUrlIdx !== -1 ? (args[clubsUrlIdx + 1] || '').trim() : '';
+
+let existingRrsPath = '';
+let explicitTournooiId = '';
+let explicitOutName = '';
+let explicitDate = '';
+
+const consumedIndices = new Set();
+if (isUpdatePairsMode) {
+  consumedIndices.add(updatePairsIdx);
+  if (args[updatePairsIdx + 1]) consumedIndices.add(updatePairsIdx + 1);
+  existingRrsPath = (args[updatePairsIdx + 1] || '').trim();
+}
+if (clubsUrlIdx !== -1) {
+  consumedIndices.add(clubsUrlIdx);
+  if (args[clubsUrlIdx + 1]) consumedIndices.add(clubsUrlIdx + 1);
 }
 
-const url = `https://www.bridgeplus.com/nos-simultanes/resultats/?p=board/${encodeURIComponent(tournooiId)}`;
-console.log(`Ophalen van ${url} ...`);
-const res = await fetch(url);
-if (!res.ok) {
-  console.error(`Fout bij ophalen (${res.status} ${res.statusText})`);
-  process.exit(1);
-}
-const html = await res.text();
+const remaining = args.filter((_, i) => !consumedIndices.has(i));
 
-// --- Hulpfuncties voor HTML-entiteiten & conversies ---
+if (isUpdatePairsMode) {
+  explicitTournooiId = (remaining[0] || '').trim();
+  if (!existingRrsPath) {
+    console.error('Gebruik: node scripts/bridgeplus-naar-rrs.mjs --update-pairs <bestand.rrs> [TOERNOOI_ID]');
+    process.exit(1);
+  }
+} else {
+  explicitTournooiId = (remaining[0] || '').trim();
+  explicitOutName = (remaining[1] || '').trim();
+  explicitDate = (remaining[2] || '').trim();
+  if (!explicitTournooiId && !explicitUrl) {
+    console.error('Gebruik: node scripts/bridgeplus-naar-rrs.mjs <TOERNOOI_ID> [uitvoer.rrs] [YYYY.MM.DD]');
+    console.error('Of bijwerken: node scripts/bridgeplus-naar-rrs.mjs --update-pairs <bestand.rrs> [TOERNOOI_ID]');
+    console.error('Of via clubs-URL: node scripts/bridgeplus-naar-rrs.mjs --clubs-url <URL>');
+    process.exit(1);
+  }
+}
 
 function decodeEntities(str) {
   return str
@@ -46,6 +74,152 @@ function decodeEntities(str) {
     .replace(/&deg;/gi, '°')
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 }
+
+function extractTourIdFromString(input) {
+  if (!input) return '';
+  const m = input.match(/(?:\?|&)p=(?:board|clubs)\/([^&#\r\n]+)|[?&]tr=([^&#\r\n]+)/i);
+  return decodeURIComponent((m?.[1] || m?.[2] || '').trim());
+}
+
+function extractPairsFromHtml(html) {
+  const plain = decodeEntities(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const matches = [...plain.matchAll(/\b(\d{1,5})\s*(?:paires?|pairs?|couples?)\b/gi)];
+  let best = 0;
+  for (const m of matches) {
+    const n = parseInt(m[1], 10);
+    if (Number.isFinite(n) && n > best) best = n;
+  }
+  return best;
+}
+
+function computeFreqMaxPairsFromHtml(html) {
+  let freqMaxPairs = 0;
+  const boardChunks = html.split(/<div[^>]+id=["']board-donne-(\d+)["'][^>]*>/i).slice(2);
+  for (let i = 0; i < boardChunks.length; i += 2) {
+    const chunk = boardChunks[i];
+    const fIdx = chunk.indexOf('<div class="col-md-4">');
+    if (fIdx === -1) continue;
+    const rowMatches = [
+      ...chunk.slice(fIdx).matchAll(
+        /<div class="row">\s*<div class="col-3">([^<]+)<\/div>\s*<div class="col-3">([^<]+)<\/div>\s*<div class="col-3">([^<]+)<\/div>\s*<div class="col-3">([^<]+)<\/div>\s*<\/div>/gi
+      ),
+    ];
+    let boardTotal = 0;
+    for (const rm of rowMatches) {
+      const scoreRaw = parseInt(rm[1].trim(), 10);
+      const nb = parseInt(rm[2].trim(), 10);
+      if (!Number.isNaN(scoreRaw) && !Number.isNaN(nb)) boardTotal += nb;
+    }
+    if (boardTotal > freqMaxPairs) freqMaxPairs = boardTotal;
+  }
+  return freqMaxPairs;
+}
+
+function updatePairsLineInRrs(rrsContent, newPairs) {
+  const eol = rrsContent.includes('\r\n') ? '\r\n' : '\n';
+  const lines = rrsContent.split(/\r?\n/);
+  let currentPairs = null;
+  let replaced = false;
+
+  const updatedLines = lines.map((line) => {
+    const match = line.match(/^Pairs=(.*)$/);
+    if (match) {
+      currentPairs = match[1].trim();
+      replaced = true;
+      return `Pairs=${newPairs}`;
+    }
+    return line;
+  });
+
+  if (!replaced) {
+    const tourIdx = updatedLines.findIndex((l) => l.trim() === '[Tour]');
+    if (tourIdx !== -1) {
+      updatedLines.splice(tourIdx + 1, 0, `Pairs=${newPairs}`);
+    } else {
+      updatedLines.unshift(`Pairs=${newPairs}`);
+    }
+  }
+
+  return {
+    content: updatedLines.join(eol),
+    oldPairs: currentPairs,
+  };
+}
+
+async function resolvePairsForTour(tournooiId, overrideUrl = '') {
+  const candidateUrls = [];
+  if (overrideUrl) candidateUrls.push(overrideUrl);
+  if (tournooiId) {
+    candidateUrls.push(
+      `https://www.bridgeplus.com/nos-simultanes/resultats/?p=board/${encodeURIComponent(tournooiId)}`,
+      `https://www.bridgeplus.com/nos-simultanes/resultats/?p=clubs/${encodeURIComponent(tournooiId)}`
+    );
+  }
+
+  let fallbackPairs = 0;
+  for (const targetUrl of candidateUrls) {
+    console.log(`Ophalen van ${targetUrl} ...`);
+    const res = await fetch(targetUrl);
+    if (!res.ok) {
+      console.warn(`Waarschuwing bij ophalen van ${targetUrl} (${res.status} ${res.statusText})`);
+      continue;
+    }
+    const html = await res.text();
+    const freqPairs = computeFreqMaxPairsFromHtml(html);
+    if (freqPairs > 0) return { pairs: freqPairs, sourceUrl: targetUrl, html };
+
+    const textPairs = extractPairsFromHtml(html);
+    if (textPairs > fallbackPairs) {
+      fallbackPairs = textPairs;
+      if (targetUrl.includes('?p=board/')) {
+        return { pairs: textPairs, sourceUrl: targetUrl, html };
+      }
+    }
+  }
+
+  return { pairs: fallbackPairs, sourceUrl: candidateUrls[0] || '', html: '' };
+}
+
+// --- Modus: alleen Pairs= bijwerken in een bestaand .rrs-bestand ---
+if (isUpdatePairsMode) {
+  if (!fs.existsSync(existingRrsPath)) {
+    console.error(`Bestand niet gevonden: ${existingRrsPath}`);
+    process.exit(1);
+  }
+  const originalRrs = fs.readFileSync(existingRrsPath, 'utf8');
+  const tournooiId = explicitTournooiId || extractTourIdFromString(originalRrs);
+  if (!tournooiId && !explicitUrl) {
+    console.error('Kon geen TOERNOOI_ID bepalen uit argument, PHP_frdon in het .rrs-bestand of --clubs-url.');
+    process.exit(1);
+  }
+
+  const { pairs: resolvedPairs, sourceUrl } = await resolvePairsForTour(tournooiId, explicitUrl);
+  if (resolvedPairs <= 0) {
+    console.error(`Geen aantal paren gevonden voor ${tournooiId || explicitUrl} (noch in frequentietabellen, noch in paginatekst).`);
+    process.exit(1);
+  }
+
+  const { content: nextRrs, oldPairs } = updatePairsLineInRrs(originalRrs, resolvedPairs);
+  if (nextRrs === originalRrs) {
+    console.log(`Pairs staat al op ${resolvedPairs} in ${existingRrsPath} (bron: ${sourceUrl}) — geen wijziging nodig.`);
+    process.exit(0);
+  }
+
+  fs.writeFileSync(existingRrsPath, nextRrs, 'utf8');
+  console.log(`Bijgewerkt: ${existingRrsPath} | Pairs: ${oldPairs ?? '(ontbrak)'} -> ${resolvedPairs} (bron: ${sourceUrl})`);
+  process.exit(0);
+}
+
+// --- Standaard modus: volledig .rrs-bestand genereren ---
+const tournooiId = explicitTournooiId || extractTourIdFromString(explicitUrl);
+const boardUrl = `https://www.bridgeplus.com/nos-simultanes/resultats/?p=board/${encodeURIComponent(tournooiId)}`;
+console.log(`Ophalen van ${boardUrl} ...`);
+const res = await fetch(boardUrl);
+if (!res.ok) {
+  console.error(`Fout bij ophalen (${res.status} ${res.statusText})`);
+  process.exit(1);
+}
+const html = await res.text();
 
 function frCardsToPbn(raw) {
   const clean = decodeEntities(raw).replace(/<[^>]+>/g, '').trim();
@@ -126,7 +300,6 @@ function commentHtmlToRrs(rawHtml) {
   return text;
 }
 
-// WBF IMP-tabel voor Datum-IMP en Par-IMP
 const IMP_THRESHOLDS = [
   15, 45, 85, 125, 165, 215, 265, 315, 365, 425, 495, 595,
   745, 895, 1095, 1295, 1495, 1745, 1995, 2245, 2495, 2995, 3495, 3995,
@@ -223,7 +396,6 @@ function bepaalLeiderUitBieding(dealer, bids, contractSuit) {
   return order[lastBidderIdx];
 }
 
-// --- Metadata van toernooi uit pagina en uitslagenoverzicht halen ---
 const titleBeforeSelect = html.match(/-->\s*(?:&nbsp;|\s)*([^<]+?)\s*<select[^>]+id=["']donneSelect["']/i);
 let eventName = titleBeforeSelect
   ? decodeEntities(titleBeforeSelect[1]).trim()
@@ -235,7 +407,7 @@ const frMonths = {
   septembre: '09', octobre: '10', novembre: '11', décembre: '12', decembre: '12',
 };
 
-  let eventDate = process.argv[4] || '';
+let eventDate = explicitDate;
 if (!eventDate) {
   const indexUrls = [
     'https://www.bridgeplus.com/nos-simultanes/resultats/?res=sim',
@@ -269,7 +441,6 @@ if (!eventDate) {
   }
 }
 
-// --- Splits alle bord-secties op ---
 const boardParts = html.split(/<div[^>]+id=["']board-donne-(\d+)["'][^>]*>/i);
 const boards = [];
 
@@ -277,7 +448,6 @@ for (let i = 1; i < boardParts.length; i += 2) {
   const boardNum = parseInt(boardParts[i], 10);
   const chunk = boardParts[i + 1];
 
-  // Top, Donneur, Vulnérable
   const topM = chunk.match(/Top\s*=\s*([\d.,]+)/i);
   const topScore = topM ? parseFloat(topM[1].replace(',', '.')) : 0;
 
@@ -292,7 +462,6 @@ for (let i = 1; i < boardParts.length; i += 2) {
   else if (/\b(ns|n\/s|nord.*sud)\b/.test(vulRaw)) vulnab = 'NS';
   else if (/\b(eo|ew|e\/o|e\/w|est.*ouest)\b/.test(vulRaw)) vulnab = 'EW';
 
-  // 4 handen: in volgorde Noord, West, Oost, Zuid
   const handBlocks = [...chunk.matchAll(/<div class="col[^"]*text-left">([\s\S]*?<span class="trefle"[\s\S]*?)<\/div>/gi)];
   const north = handBlocks[0] ? parseHand(handBlocks[0][1]) : '...';
   const west = handBlocks[1] ? parseHand(handBlocks[1][1]) : '...';
@@ -300,7 +469,6 @@ for (let i = 1; i < boardParts.length; i += 2) {
   const south = handBlocks[3] ? parseHand(handBlocks[3][1]) : '...';
   const deal = `N:${north} ${east} ${south} ${west}`;
 
-  // Contrat & Résultat
   const contratM = chunk.match(
     /Contrat\s*:\s*([1-7])\s*<\/span>\s*<span[^>]*>([\s\S]*?)<\/span>([\s\S]*?)R(?:&eacute;|é)sultat\s*:\s*([^<]+)/i
   );
@@ -329,7 +497,6 @@ for (let i = 1; i < boardParts.length; i += 2) {
   const overTricks = parResult === '=' ? 0 : parseInt(parResult, 10) || 0;
   const nrTricks = level > 0 ? 6 + level + overTricks : 0;
 
-  // Biedverloop (kolommen staan in volgorde: Sud, Ouest, Nord, Est)
   const bidHeaderIdx = chunk.indexOf('bg-primary">Sud</div>');
   const bidEndIdx = chunk.indexOf('<div class="row py-1 text-left">', bidHeaderIdx);
   const bidSection =
@@ -339,7 +506,6 @@ for (let i = 1; i < boardParts.length; i += 2) {
   const rawBids = [];
   for (const row of bidRows) {
     const cells = [...row[1].matchAll(/<div class="col-2[^"]*">([\s\S]*?)<\/div>/gi)];
-    // Elke rij heeft 4 cellen: [0]=Sud, [1]=Ouest, [2]=Nord, [3]=Est
     for (const c of cells) {
       const cellContent = c[1].trim();
       const imgM = cellContent.match(/alt="([^"]+)"/i);
@@ -352,13 +518,10 @@ for (let i = 1; i < boardParts.length; i += 2) {
     }
   }
 
-  // Start exact bij de kolom van de gever (0=Sud, 1=Ouest, 2=Nord, 3=Est)
   const startCol = { S: 0, W: 1, N: 2, E: 3 }[dealer] ?? 0;
   let lastActionIdx = rawBids.length - 1;
   while (lastActionIdx >= startCol && rawBids[lastActionIdx] === 'p') lastActionIdx--;
 
-  // Neem alle biedingen vanaf de gever t/m het laatste echte bod + altijd exact 3 afsluitende passen
-  // (en voorkom 4+ passen op rij halverwege een uitpas-sequentie)
   let cleanBids;
   if (lastActionIdx >= startCol) {
     cleanBids = [];
@@ -377,12 +540,10 @@ for (let i = 1; i < boardParts.length; i += 2) {
     cleanBids = ['p', 'p', 'p', 'p'];
   }
 
-  // Bepaal lead-in carets in .rrs (N=^^, E=^^^, S='', W=^)
   const caretPrefix = { N: '^^', E: '^^^', S: '', W: '^' }[dealer] ?? '';
   const biddingRrs = `${caretPrefix}${cleanBids.join('^')}`;
   const declarer = level > 0 ? bepaalLeiderUitBieding(dealer, cleanBids, contractSuit) : dealer;
 
-  // Entame: vertaal 'x' (kleine kaart) automatisch naar de laagste kaart in die kleur van de uitkomer
   const entameM = chunk.match(/Entame\s*:\s*<\/span>\s*<span[^>]*>([^<]+)<\/span>\s*&nbsp;\s*<strong>([^<]+)<\/strong>/i);
   let lead = '';
   if (entameM) {
@@ -399,11 +560,9 @@ for (let i = 1; i < boardParts.length; i += 2) {
     }
   }
 
-  // Commentaar
   const commM = chunk.match(/<div class="row py-1 text-left">\s*<div class="col">([\s\S]*?)<\/div>\s*<\/div>/i);
   const comment = commM ? commentHtmlToRrs(commM[1]) : '';
 
-  // Frequentietabel rechts (Scores | Nb | top NS | top EO)
   const freqSectionIdx = chunk.indexOf('<div class="col-md-4">');
   const freqHtml = freqSectionIdx !== -1 ? chunk.slice(freqSectionIdx) : '';
   const rowMatches = [
@@ -459,15 +618,20 @@ for (let i = 1; i < boardParts.length; i += 2) {
 const geldigeBorden = boards.filter(
   (b) => b.deal && b.deal !== 'N:... ... ... ...' && /[AKQJT2-9]/.test(b.deal)
 );
-const maxPairs = Math.max(...boards.map((b) => b.played), 0);
+const freqMaxPairs = Math.max(...boards.map((b) => b.played), 0);
+let maxPairs = freqMaxPairs > 0 ? freqMaxPairs : extractPairsFromHtml(html);
+
+if (maxPairs === 0) {
+  const { pairs: extraPairs } = await resolvePairsForTour(tournooiId, explicitUrl);
+  maxPairs = extraPairs;
+}
 
 if (geldigeBorden.length === 0 || maxPairs === 0) {
-  console.log(`⏭️  Toernooi ${tournooiId} is leeg (geen gespeelde spellen/kaarten) — geen .rrs aangemaakt.`);
+  console.log(`⏭️  Toernooi ${tournooiId} is leeg (geen gespeelde spellen/kaarten of geen aantal paren) — geen .rrs aangemaakt.`);
   process.exit(0);
 }
 
-// --- Bouw het .rrs-bestand op ---
-const outName = process.argv[3] || `${tournooiId}.rrs`;
+const outName = explicitOutName || `${tournooiId}.rrs`;
 const lines = [];
 
 lines.push('[Tour]');
@@ -521,4 +685,4 @@ for (const b of boards) {
 }
 
 fs.writeFileSync(outName, lines.join('\r\n') + '\r\n', 'utf8');
-console.log(`Klaar! ${boards.length} spellen geschreven naar ${outName}`);
+console.log(`Klaar! ${boards.length} spellen geschreven naar ${outName} (Pairs=${maxPairs})`);
