@@ -440,7 +440,11 @@ describe('Sessie 238 — Clubcompetitie Systeemkaart van Menselijk Paar & Vaste 
     stelActieveTaalIn('nl');
     const htmlNl = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
-        <ClubCompetitieView clubState={aangepast} initialBordIndex={0} />
+        <ClubCompetitieView
+          clubState={aangepast}
+          initialBordIndex={0}
+          initialDetailTab="standen"
+        />
       </I18nProvider>
     );
     expect(htmlNl).toContain('Club Profiel 2026');
@@ -449,7 +453,11 @@ describe('Sessie 238 — Clubcompetitie Systeemkaart van Menselijk Paar & Vaste 
     stelActieveTaalIn('en');
     const htmlEn = renderToStaticMarkup(
       <I18nProvider initieleTaal="en">
-        <ClubCompetitieView clubState={aangepast} initialBordIndex={0} />
+        <ClubCompetitieView
+          clubState={aangepast}
+          initialBordIndex={0}
+          initialDetailTab="standen"
+        />
       </I18nProvider>
     );
     expect(htmlEn).toContain('Club Profiel 2026');
@@ -458,7 +466,11 @@ describe('Sessie 238 — Clubcompetitie Systeemkaart van Menselijk Paar & Vaste 
     stelActieveTaalIn('fr');
     const htmlFr = renderToStaticMarkup(
       <I18nProvider initieleTaal="fr">
-        <ClubCompetitieView clubState={aangepast} initialBordIndex={0} />
+        <ClubCompetitieView
+          clubState={aangepast}
+          initialBordIndex={0}
+          initialDetailTab="standen"
+        />
       </I18nProvider>
     );
     expect(htmlFr).toContain('Club Profiel 2026');

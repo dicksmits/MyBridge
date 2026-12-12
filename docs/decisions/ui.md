@@ -1653,6 +1653,36 @@ Status: actief
 Bron: sessie 360
 Besluit: Versie bijgewerkt naar `Alpha 0.360` (`2026-12-12`) —
 Reden: verplichte sessie-versieverhoging conform B16 en B17.
+
+### UI-S361-1
+Status: actief
+Bron: sessie 361
+Besluit: Korte uitleg en tooltips toegevoegd aan `TournamentView.tsx` —
+Reden: biedt direct helderheid over de werking van NBB Multiplex-loopschema's en vergelijkingspercentages.
+
+### UI-S361-2
+Status: actief
+Bron: sessie 361
+Besluit: "Alleen Zuid spelen"-optie (`toernooi-alleen-zuid-toggle`) toegevoegd voor Historische Toernooien —
+Reden: stelt spelers in staat elk bord als Zuid te oefenen zonder rotatie naar West.
+
+### UI-S361-3
+Status: actief
+Bron: sessie 361
+Besluit: In `ClubCompetitieView.tsx` zijn tabellen opgesplitst in drie overzichtelijke tabs (Bord & Frequentiestaat, Mijn Zitting, Standen per Lijn) —
+Reden: rustiger scherm, minder scrollwerk en gegarandeerd zero layout shift.
+
+### UI-S361-4
+Status: actief
+Bron: sessie 361
+Besluit: Conform Grondregel B6 zijn `test/sessie273ToernooioverzichtEnClubavond.test.tsx`, `test/sessie211ToernooiDashboardRrs.test.tsx` en `test/clubCompetitieSysteemkaart.test.tsx` bijgewerkt —
+Reden: aanpassing aan vernieuwde knoplabels ("Clubzitting", "Competitie") en verhuizing van de standstabel naar tabblad "Standen per Lijn".
+
+### UI-S361-5
+Status: actief
+Bron: sessie 361
+Besluit: Versie bijgewerkt naar `Alpha 0.361` (`2026-12-12`) —
+Reden: verplichte sessie-versieverhoging conform B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 

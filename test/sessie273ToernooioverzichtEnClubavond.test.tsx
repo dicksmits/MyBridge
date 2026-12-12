@@ -145,8 +145,8 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       expect(nlHtml).toContain('data-testid="subtab-clubavond-btn"');
       expect(nlHtml).toContain('data-testid="subtab-clubcompetitie-btn"');
       expect(nlHtml).toContain('Historische Toernooien');
-      expect(nlHtml).toContain('Clubzitting Naspelen');
-      expect(nlHtml).toContain('Clubcompetitie');
+      expect(nlHtml).toContain('Clubzitting');
+      expect(nlHtml).toContain('Competitie');
 
       const enHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="en">
@@ -154,8 +154,8 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
       expect(enHtml).toContain('Historical Tournaments');
-      expect(enHtml).toContain('Replay Club Session');
-      expect(enHtml).toContain('Club Championship');
+      expect(enHtml).toContain('Club Session');
+      expect(enHtml).toContain('Competition');
 
       const frHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="fr">
@@ -163,8 +163,8 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
       expect(frHtml).toContain('Tournois historiques');
-      expect(frHtml).toContain('Rejouer Séance Club');
-      expect(frHtml).toContain('Championnat de Club');
+      expect(frHtml).toContain('Séance de club');
+      expect(frHtml).toContain('Compétition');
     });
 
     it('extraheert paren, lijnen, spelersnamen en exacte NZ/OW-bordtoewijzingen uit een clubavond-PBN', () => {

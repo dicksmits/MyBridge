@@ -91,6 +91,8 @@ const TRAINING_UI_TEKSTEN = {
     vorigBord: 'Vorig bord',
     volgendBord: 'Volgend bord',
     toernooilengte: 'Lengte:',
+    alleenZuidOptie: 'Alleen Zuid',
+    alleenZuidToelichting: 'speel elk bord als Zuid in plaats van clubrotatie',
     spellen: 'spellen',
     standaard: 'standaard',
     gespeeld: 'Gespeeld',
@@ -229,6 +231,8 @@ const TRAINING_UI_TEKSTEN = {
     vorigBord: 'Previous board',
     volgendBord: 'Next board',
     toernooilengte: 'Length:',
+    alleenZuidOptie: 'South only',
+    alleenZuidToelichting: 'play every board as South instead of rotating',
     spellen: 'boards',
     standaard: 'default',
     gespeeld: 'Played',
@@ -367,6 +371,8 @@ const TRAINING_UI_TEKSTEN = {
     vorigBord: 'Donne précédente',
     volgendBord: 'Donne suivante',
     toernooilengte: 'Longueur :',
+    alleenZuidOptie: 'Sud uniquement',
+    alleenZuidToelichting: 'jouer chaque donne en Sud plutôt que la rotation',
     spellen: 'donnes',
     standaard: 'défaut',
     gespeeld: 'Jouée',
@@ -525,6 +531,8 @@ export interface TournamentTrainingProps {
   activeBoardIndex?: number;
   onActiveBoardChange?: (index: number) => void;
   spelerPaarNummer?: number;
+  alleenZuid?: boolean;
+  onAlleenZuidChange?: (val: boolean) => void;
 }
 
 export function vereistVoortijdigAfsluitBevestiging(
@@ -722,10 +730,14 @@ export function TournamentTraining({
   activeBoardIndex: activeBoardIndexProp,
   onActiveBoardChange,
   spelerPaarNummer,
+  alleenZuid: alleenZuidProp,
+  onAlleenZuidChange,
 }: TournamentTrainingProps): ReactElement {
   const { taal: i18nTaal } = useTranslation();
   const taal = taalProp ?? i18nTaal;
   const txt = TRAINING_UI_TEKSTEN[taal] ?? TRAINING_UI_TEKSTEN.nl;
+  const [alleenZuidLocal, setAlleenZuidLocal] = useState<boolean>(alleenZuidProp ?? false);
+  const isAlleenZuid = Boolean(alleenZuidProp ?? alleenZuidLocal);
 
   const tournament = useMemo<HistoricalTournament>(() => {
     if (tournamentProp) return tournamentProp;
@@ -978,13 +990,22 @@ export function TournamentTraining({
   // Active board (uit de zichtbare bordenlijst)
   const currentBoard: HistoricalBoard = visibleBoards[activeBoardIdx] || visibleBoards[0];
 
-  const currentBordPositie = useMemo(
-    () => haalSpelerPositieVoorBord(actiefPaarNummer, currentBoard.boardNumber),
-    [actiefPaarNummer, currentBoard.boardNumber]
-  );
+  const currentBordPositie = useMemo(() => {
+    if (isAlleenZuid) {
+      return {
+        lijn: 'NS' as SpelerLijn,
+        spelerPositieNl: 'Zuid' as const,
+        spelerPositieEn: 'south' as const,
+      };
+    }
+    return haalSpelerPositieVoorBord(actiefPaarNummer, currentBoard.boardNumber);
+  }, [isAlleenZuid, actiefPaarNummer, currentBoard.boardNumber]);
+
   const isCurrentEw = currentBordPositie.lijn === 'EW';
-  const getBoardLine = (boardNumber: number, existingLine?: SpelerLijn): SpelerLijn =>
-    existingLine ?? haalSpelerPositieVoorBord(actiefPaarNummer, boardNumber).lijn;
+  const getBoardLine = (boardNumber: number, existingLine?: SpelerLijn): SpelerLijn => {
+    if (isAlleenZuid) return 'NS';
+    return existingLine ?? haalSpelerPositieVoorBord(actiefPaarNummer, boardNumber).lijn;
+  };
 
   // Gegevens van het gespeelde resultaat op dit specifieke bord (indien aanwezig)
   const currentBoardResult = standing.results[currentBoard.boardNumber];
@@ -1914,6 +1935,25 @@ export function TournamentTraining({
                 ))}
             </select>
           </div>
+
+          <label
+            data-testid="toernooi-alleen-zuid-label"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-300/80 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none"
+            title={txt.alleenZuidToelichting}
+          >
+            <input
+              type="checkbox"
+              data-testid="toernooi-alleen-zuid-toggle"
+              checked={isAlleenZuid}
+              onChange={(e) => {
+                const nextVal = e.target.checked;
+                setAlleenZuidLocal(nextVal);
+                onAlleenZuidChange?.(nextVal);
+              }}
+              className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
+            />
+            <span className="font-semibold">{txt.alleenZuidOptie}</span>
+          </label>
         </div>
 
         {/* Rechts in dezelfde balk: Voortgang & primaire actieknop Speel aan Speeltafel */}

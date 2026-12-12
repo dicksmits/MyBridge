@@ -18,6 +18,7 @@ import {
   FileUp,
   CheckCircle2,
   CalendarClock,
+  Info,
 } from 'lucide-react';
 import { TournamentTraining } from './components/TournamentTraining';
 import { ClubCompetitieView } from './components/ClubCompetitieView';
@@ -58,10 +59,26 @@ import { useTranslation } from '../i18n';
 const TOERNOOI_VIEW_TEKSTEN = {
   nl: {
     modusHistorisch: 'Historische Toernooien',
-    modusClubavond: 'Clubzitting Naspelen',
-    modusClubcompetitie: 'Clubcompetitie',
+    modusClubavond: 'Clubzitting',
+    modusClubcompetitie: 'Competitie',
     modusSimulator: 'Competitie Simulator',
     devBadge: 'Dev',
+    uitlegKortHistorisch:
+      'Speel een compleet historisch toernooi via een clubloopschema en behaal een percentage ten opzichte van het originele toernooi.',
+    tooltipHistorisch:
+      'Je speelt het hele toernooi volgens een clubloopschema (waarbij een NBB Multiplex-schema wordt gevolgd) en wordt beloond met een percentage dat tot stand komt door vergelijking met het historische toernooi. Optioneel kun je ervoor kiezen om alleen Zuid te spelen via de instellingen.',
+    uitlegKortClubavond:
+      'Kies een paarnummer en speel de clubzitting na met frequentietabellen.',
+    tooltipClubavond:
+      'Kies een paarnummer en speel de clubzitting na volgens een clubloopschema (waarbij een NBB Multiplex-schema wordt gevolgd). Je kunt een echte clubzitting van je eigen club met frequentietabellen laden, waarbij je als je je eigen paarnummer kiest vergeleken wordt met jezelf en er geen mogelijkheid is om alleen Zuid te zitten.',
+    uitlegKortClubcompetitie:
+      'Speel een competitiezitting met een willekeurig paarnummer en een clubloopschema.',
+    tooltipClubcompetitie:
+      'Je speelt met een willekeurig paarnummer en een clubloopschema (waarbij een NBB Multiplex-schema wordt gevolgd) binnen de competitie, inclusief zittingen, standen per lijn en automatische promotie en degradatie.',
+    infoKnopAria: 'Meer informatie en uitleg over',
+    meerUitleg: 'Uitleg',
+    alleenZuidOptie: 'Alleen Zuid spelen',
+    alleenZuidToelichting: 'speel elk bord als Zuid in plaats van clubrotatie',
     telmethodeLabel: 'Telmethode:',
     parenPct: 'Paren (%)',
     butlerImp: 'Butler (IMP)',
@@ -74,13 +91,30 @@ const TOERNOOI_VIEW_TEKSTEN = {
     spellen: 'spellen',
     telling: 'Telling:',
     sluitMelding: 'Sluit melding',
+    sluitenBtn: 'Sluiten',
   },
   en: {
     modusHistorisch: 'Historical Tournaments',
-    modusClubavond: 'Replay Club Session',
-    modusClubcompetitie: 'Club Championship',
+    modusClubavond: 'Club Session',
+    modusClubcompetitie: 'Competition',
     modusSimulator: 'Competition Simulator',
     devBadge: 'Dev',
+    uitlegKortHistorisch:
+      'Play a full historical tournament following a club movement and earn a percentage against the historical event.',
+    tooltipHistorisch:
+      'You play the entire tournament using a club movement (following an NBB Multiplex movement) and earn a percentage calculated by comparing your results with the historical event. Optionally, you can choose to play South only in the settings.',
+    uitlegKortClubavond:
+      'Choose a pair number and replay the club session with frequency tables.',
+    tooltipClubavond:
+      'Choose a pair number and replay the club session using a club movement (following an NBB Multiplex movement). You can load a real club session from your own club with frequency tables. If you select your own pair number, you are compared with yourself. In this mode, there is no option to sit South only.',
+    uitlegKortClubcompetitie:
+      'Play a league session with a random pair number and a club movement.',
+    tooltipClubcompetitie:
+      'You play with a random pair number and a club movement (following an NBB Multiplex movement) in the competition, complete with sessions, division standings, and automatic promotion and relegation.',
+    infoKnopAria: 'More information and explanation about',
+    meerUitleg: 'Explanation',
+    alleenZuidOptie: 'Play South only',
+    alleenZuidToelichting: 'play every board as South instead of rotating',
     telmethodeLabel: 'Scoring:',
     parenPct: 'Pairs (%)',
     butlerImp: 'Butler (IMP)',
@@ -93,13 +127,30 @@ const TOERNOOI_VIEW_TEKSTEN = {
     spellen: 'boards',
     telling: 'Scoring:',
     sluitMelding: 'Close notification',
+    sluitenBtn: 'Close',
   },
   fr: {
     modusHistorisch: 'Tournois historiques',
-    modusClubavond: 'Rejouer Séance Club',
-    modusClubcompetitie: 'Championnat de Club',
+    modusClubavond: 'Séance de club',
+    modusClubcompetitie: 'Compétition',
     modusSimulator: 'Simulateur de compétition',
     devBadge: 'Dev',
+    uitlegKortHistorisch:
+      "Jouez un tournoi historique complet selon un schéma de club et obtenez un pourcentage par rapport au tournoi d'origine.",
+    tooltipHistorisch:
+      "Vous jouez l'intégralité du tournoi selon un schéma de club (en suivant un schéma NBB Multiplex) et obtenez un pourcentage calculé en comparaison avec l'événement historique. Vous pouvez facultativement choisir de jouer uniquement Sud dans les options.",
+    uitlegKortClubavond:
+      'Choisissez un numéro de paire et rejouez la séance de club avec les tableaux de fréquences.',
+    tooltipClubavond:
+      "Choisissez un numéro de paire et rejouez la séance de club selon un schéma de club (en suivant un schéma NBB Multiplex). Vous pouvez charger une vraie séance de votre propre club avec ses tableaux de fréquences. En choisissant votre propre numéro de paire, vous êtes comparé à vous-même. Dans ce mode, il n'est pas possible de jouer uniquement Sud.",
+    uitlegKortClubcompetitie:
+      'Jouez une séance de compétition avec un numéro de paire aléatoire et un schéma de club.',
+    tooltipClubcompetitie:
+      'Vous jouez avec un numéro de paire aléatoire et un schéma de club (en suivant un schéma NBB Multiplex) au sein de la compétition, avec séances, classements par division et promotions/relégations automatiques.',
+    infoKnopAria: 'Plus d’informations et explications sur',
+    meerUitleg: 'Explications',
+    alleenZuidOptie: 'Jouer Sud uniquement',
+    alleenZuidToelichting: 'jouer chaque donne en Sud plutôt que la rotation',
     telmethodeLabel: 'Calcul :',
     parenPct: 'Paires (%)',
     butlerImp: 'Butler (IMP)',
@@ -112,6 +163,7 @@ const TOERNOOI_VIEW_TEKSTEN = {
     spellen: 'donnes',
     telling: 'Calcul :',
     sluitMelding: 'Fermer',
+    sluitenBtn: 'Fermer',
   },
 } as const;
 
@@ -307,10 +359,39 @@ export function TournamentView({
     });
   };
 
-  // 1) Onafhankelijke staat voor Historische Toernooien
   const [loadedTournament, setLoadedTournament] = useState<HistoricalTournament | null>(null);
   const [closedPropTournamentId, setClosedPropTournamentId] = useState<string | null>(null);
   const [sessionPaarNummer, setSessionPaarNummer] = useState<number | undefined>(undefined);
+  const [alleenZuid, setAlleenZuid] = useState<boolean>(false);
+  const [toonTooltipModal, setToonTooltipModal] = useState<boolean>(false);
+  const [actieveTooltipModus, setActieveTooltipModus] = useState<
+    'training' | 'clubavond' | 'clubcompetitie'
+  >('training');
+
+  const getModusInfo = (tab: ToernooiSubTab) => {
+    switch (tab) {
+      case 'clubavond':
+        return {
+          label: txt.modusClubavond,
+          korteUitleg: txt.uitlegKortClubavond,
+          tooltip: txt.tooltipClubavond,
+        };
+      case 'clubcompetitie':
+        return {
+          label: txt.modusClubcompetitie,
+          korteUitleg: txt.uitlegKortClubcompetitie,
+          tooltip: txt.tooltipClubcompetitie,
+        };
+      case 'training':
+      default:
+        return {
+          label: txt.modusHistorisch,
+          korteUitleg: txt.uitlegKortHistorisch,
+          tooltip: txt.tooltipHistorisch,
+        };
+    }
+  };
+  const actieveModusInfo = getModusInfo(activeSubTab);
   const [importFout, setImportFout] = useState<string | null>(null);
   const bestandInputRef = useRef<HTMLInputElement | null>(null);
   const activeTournament = bepaalActiefToernooi({
@@ -809,6 +890,96 @@ export function TournamentView({
         )}
       </div>
 
+      {/* Contextuele Uitleg & Info-tooltip (NL / EN / FR) */}
+      <div
+        data-testid="toernooi-modus-uitleg-balk"
+        className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 text-slate-700 dark:text-slate-300 shadow-2xs"
+      >
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <Info className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 text-slate-700 dark:text-slate-300">
+            <strong className="text-slate-900 dark:text-slate-100 mr-1.5">
+              {actieveModusInfo.label}:
+            </strong>
+            <span data-testid="toernooi-modus-korte-uitleg">
+              {actieveModusInfo.korteUitleg}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-testid={`toernooi-info-tooltip-btn-${activeSubTab}`}
+            aria-label={`${txt.infoKnopAria} ${actieveModusInfo.label}`}
+            title={actieveModusInfo.tooltip}
+            onClick={() => {
+              setActieveTooltipModus(
+                activeSubTab === 'clubavond' || activeSubTab === 'clubcompetitie'
+                  ? activeSubTab
+                  : 'training'
+              );
+              setToonTooltipModal(true);
+            }}
+            className="px-2.5 py-1 rounded-lg text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-300/70 dark:border-emerald-700/70 cursor-pointer inline-flex items-center gap-1.5 font-bold transition-colors"
+          >
+            <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{txt.meerUitleg}</span>
+          </button>
+        </div>
+
+        {/* Verborgen toegankelijke tooltip-beschrijving voor screenreaders en static markup */}
+        <div
+          data-testid={`toernooi-uitgebreide-tooltip-tekst-${activeSubTab}`}
+          className="sr-only"
+        >
+          {actieveModusInfo.tooltip}
+        </div>
+      </div>
+
+      {/* Uitgebreide modal dialog */}
+      {toonTooltipModal && (
+        <div
+          data-testid="toernooi-uitgebreide-tooltip-modal"
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Info className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {getModusInfo(actieveTooltipModus).label} — {txt.meerUitleg}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setToonTooltipModal(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold cursor-pointer"
+                aria-label={txt.sluitenBtn}
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+              {getModusInfo(actieveTooltipModus).tooltip}
+            </p>
+
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setToonTooltipModal(false)}
+                className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+              >
+                {txt.sluitenBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {activeSubTab === 'training' ? (
         <div className="space-y-3">
           {rrsBevestiging && (
@@ -847,7 +1018,9 @@ export function TournamentView({
               onCloseTournament={handleSluitToernooi}
               standing={standing}
               onStandingChange={onStandingChange}
-              spelerPaarNummer={standing?.spelerPaarNummer ?? sessionPaarNummer}
+              spelerPaarNummer={alleenZuid ? undefined : (standing?.spelerPaarNummer ?? sessionPaarNummer)}
+              alleenZuid={alleenZuid}
+              onAlleenZuidChange={setAlleenZuid}
               activeBoardIndex={activeBoardIndex}
               onActiveBoardChange={onActiveBoardChange}
             />
@@ -866,6 +1039,28 @@ export function TournamentView({
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   {txt.geenActiefSubtitel}
                 </p>
+              </div>
+
+              {/* Onopvallende keuze om alleen Zuid te spelen */}
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+                <label
+                  data-testid="toernooi-alleen-zuid-label"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <input
+                    type="checkbox"
+                    data-testid="toernooi-alleen-zuid-toggle"
+                    checked={alleenZuid}
+                    onChange={(e) => setAlleenZuid(e.target.checked)}
+                    className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
+                  />
+                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                    {txt.alleenZuidOptie}
+                  </span>
+                  <span className="text-slate-500 text-[11px]">
+                    ({txt.alleenZuidToelichting})
+                  </span>
+                </label>
               </div>
 
               {importFout && (
