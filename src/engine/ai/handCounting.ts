@@ -87,6 +87,32 @@ function toKaartKleur(k: unknown): Kleur | undefined {
   return undefined;
 }
 
+const COMPLEET_SPEL: readonly Kaart[] = ALLE_KLEUREN.flatMap((kleur) =>
+  ALLE_RANGEN.map((rang) => ({ kleur, rang }))
+);
+
+const biedProfielenCache = new WeakMap<
+  readonly Bid[],
+  { length: number; profielen: Record<Speler, BiedProfiel> }
+>();
+
+function kloonBiedProfielen(
+  bron: Record<Speler, BiedProfiel>
+): Record<Speler, BiedProfiel> {
+  const kloon = (p: BiedProfiel): BiedProfiel => ({
+    ...p,
+    minKleurlengtes: { ...p.minKleurlengtes },
+    maxKleurlengtes: { ...p.maxKleurlengtes },
+    genoemdeKleuren: [...p.genoemdeKleuren],
+  });
+  return {
+    north: kloon(bron.north),
+    east: kloon(bron.east),
+    south: kloon(bron.south),
+    west: kloon(bron.west),
+  };
+}
+
 /**
  * Leidt statistische minimum- en maximumgrenzen af voor kleurlengtes en HCP
  * voor elke speler op basis van het veilingverloop.
@@ -94,6 +120,11 @@ function toKaartKleur(k: unknown): Kleur | undefined {
 export function leidProfielenAfUitBiedverloop(
   biedingen: readonly Bid[]
 ): Record<Speler, BiedProfiel> {
+  const cached = biedProfielenCache.get(biedingen);
+  if (cached && cached.length === biedingen.length) {
+    return cached.profielen;
+  }
+
   const profielen: Record<Speler, BiedProfiel> = {
     north: maakInitieelProfiel('north'),
     east: maakInitieelProfiel('east'),
@@ -295,6 +326,7 @@ export function leidProfielenAfUitBiedverloop(
     }
   }
 
+  biedProfielenCache.set(biedingen, { length: biedingen.length, profielen });
   return profielen;
 }
 
@@ -325,7 +357,7 @@ export function berekenWaarschijnlijkhedenOnbekendeKaarten(
   const { bekendeKaarten, bekendeSpelers, biedverloop = [] } = opties;
   const effectieveSlagen = gespeeldeSlagenArg ?? opties.gespeeldeSlagen ?? [];
 
-  const profielen = leidProfielenAfUitBiedverloop(biedverloop);
+  const profielen = kloonBiedProfielen(leidProfielenAfUitBiedverloop(biedverloop));
 
   const gespeeldeKaartSleutels = new Set<string>();
   const verwerkteSpelerKaarten = new Set<string>();
@@ -371,22 +403,14 @@ export function berekenWaarschijnlijkhedenOnbekendeKaarten(
     }
   }
 
-  // Bouw een compleet spel van 52 kaarten
-  const compleetSpel: Kaart[] = [];
-  for (const kleur of ALLE_KLEUREN) {
-    for (const rang of ALLE_RANGEN) {
-      compleetSpel.push({ kleur, rang });
-    }
-  }
-
   // Filter kaarten die reeds bekend of al gespeeld zijn
-  const onbekendeKaarten = compleetSpel.filter(
-    (k) =>
-      !gespeeldeKaartSleutels.has(`${k.kleur}:${k.rang}`) &&
-      !bekendeKaarten.some(
-        (bk) => bk.kleur === k.kleur && bk.rang === k.rang
-      )
+  const bekendeSleutels = new Set<string>(
+    bekendeKaarten.map((bk) => `${bk.kleur}:${bk.rang}`)
   );
+  const onbekendeKaarten = COMPLEET_SPEL.filter((k) => {
+    const sleutel = `${k.kleur}:${k.rang}`;
+    return !gespeeldeKaartSleutels.has(sleutel) && !bekendeSleutels.has(sleutel);
+  });
 
   const onbekendeSpelers = ALLE_SPELERS.filter(
     (s) => !bekendeSpelers.includes(s)

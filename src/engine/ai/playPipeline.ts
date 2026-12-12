@@ -438,22 +438,57 @@ function bepaalDoorTegenstandersGebodenKleuren(
   const verboden = new Set<Kleur>();
   if (!context.biedverloop || !context.positie) return verboden;
   const partner = getPartnerSeat(context.positie);
+  let eersteBodGezien = false;
   for (const bod of context.biedverloop) {
+    if (bod.type !== BodType.Bod) continue;
+    const isOpening = !eersteBodGezien;
+    eersteBodGezien = true;
     if (
       bod.speler &&
       bod.speler !== context.positie &&
       bod.speler !== partner &&
-      bod.type === BodType.Bod &&
       bod.kleur &&
       !bod.isSansAtout
     ) {
       const kaartKleur = BIED_NAAR_KAART_KLEUR[bod.kleur];
+      // Sla kunstmatige sterke 2♣-opening over
+      if (isOpening && bod.niveau === 2 && kaartKleur === Kleur.Klaveren) {
+        continue;
+      }
       if (kaartKleur && kaartKleur !== context.troef) {
         verboden.add(kaartKleur);
       }
     }
   }
   return verboden;
+}
+
+function bepaalEigenOfPartnerGebodenKleuren(
+  context: SpeelContext
+): Set<Kleur> {
+  const geboden = new Set<Kleur>();
+  if (!context.biedverloop || !context.positie) return geboden;
+  const partner = getPartnerSeat(context.positie);
+  let eersteBodGezien = false;
+  for (const bod of context.biedverloop) {
+    if (bod.type !== BodType.Bod) continue;
+    const isOpening = !eersteBodGezien;
+    eersteBodGezien = true;
+    if (
+      (bod.speler === context.positie || bod.speler === partner) &&
+      bod.kleur &&
+      !bod.isSansAtout
+    ) {
+      const kaartKleur = BIED_NAAR_KAART_KLEUR[bod.kleur];
+      if (isOpening && bod.niveau === 2 && kaartKleur === Kleur.Klaveren) {
+        continue;
+      }
+      if (kaartKleur && kaartKleur !== context.troef) {
+        geboden.add(kaartKleur);
+      }
+    }
+  }
+  return geboden;
 }
 
 function isKleurMetKwetsbareStopper(kaartenInKleur: readonly Kaart[]): boolean {
@@ -1008,10 +1043,36 @@ function evalueerAfwerpMetSignaal(
     }
   }
 
+  const isBeschermdeTenaceTien = (kaart: Kaart): boolean => {
+    if (kaart.rang !== Rang.Tien) return false;
+    const lijst = perKleur[kaart.kleur];
+    if (lijst.length < 3) return false;
+    const topWaarde = rangWaarde(lijst[0].rang);
+    if (topWaarde < rangWaarde(Rang.Vrouw)) return false;
+    // Bescherm een 10 die deel uitmaakt van een gebroken vork/tenace (bijv. A-V-10-8, A-B-10-x, H-B-10-x, H-10-x, V-10-x)
+    const eigenWaarden = new Set(lijst.map((c) => rangWaarde(c.rang)));
+    for (let w = topWaarde - 1; w > 10; w--) {
+      if (
+        !eigenWaarden.has(w) &&
+        !isKaartReedsGespeeld(
+          context,
+          kaart.kleur,
+          w === 13 ? Rang.Heer : w === 12 ? Rang.Vrouw : Rang.Boer
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   // Standaard Hoog-Laag (default)
   if (gewensteKleur) {
     const hogeSpotInGewenst = perKleur[gewensteKleur].find(
-      (k) => rangWaarde(k.rang) >= 7 && rangWaarde(k.rang) <= 10
+      (k) =>
+        rangWaarde(k.rang) >= 7 &&
+        rangWaarde(k.rang) <= 10 &&
+        !isBeschermdeTenaceTien(k)
     );
     if (hogeSpotInGewenst && perKleur[gewensteKleur].length >= 2) {
       return {
@@ -1023,12 +1084,21 @@ function evalueerAfwerpMetSignaal(
     }
   }
 
-  // Standaard: gooi laagste kaart uit een zwakke kleur als af-signaal (zonder stopper te ontbloten)
+  // Standaard: gooi laagste kaart uit een zwakke kleur als af-signaal (zonder stopper of tenace-10 te ontbloten)
   const zwakkeKaarten = veiligeNevenKaarten
+    .filter(
+      (k) =>
+        k.kleur !== gewensteKleur &&
+        rangWaarde(k.rang) <= 10 &&
+        !isBeschermdeTenaceTien(k)
+    )
+    .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
+  const zwakkeKaartenFallback = veiligeNevenKaarten
     .filter((k) => k.kleur !== gewensteKleur && rangWaarde(k.rang) <= 10)
     .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang));
   const gekozenAf =
     zwakkeKaarten[0] ??
+    zwakkeKaartenFallback[0] ??
     veiligeNevenKaarten
       .filter((k) => k.kleur !== gewensteKleur)
       .sort((a, b) => rangWaarde(a.rang) - rangWaarde(b.rang))[0] ??
@@ -6987,6 +7057,167 @@ function evalueerUitkomstOfVoorspelen(
     Boolean(troef) &&
     !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, troef!);
 
+  // 0a2 (Sessie 357 — Rood 10 deel 3): Troefpromotie bij voorspelen in een kleur waarin partner
+  // renonce is (ook bij dubbelrenonce / lege dummy) wanneer we zelf een promoveerbare troefbezitting
+  // hebben (bijv. ♠B-9-5 of ♠V-x met hogere troeven nog uitstaand).
+  if (
+    troef &&
+    partnerSeat &&
+    kanPartnerAftroeven &&
+    (context.gespeeldeSlagen?.length ?? 0) >= 1 &&
+    perKleur[troef].length >= 2
+  ) {
+    const eigenTroeven = perKleur[troef];
+    const topTroef = eigenTroeven[0];
+    const topTroefW = rangWaarde(topTroef.rang);
+    const heeftPromoveerbareTroef =
+      topTroefW >= rangWaarde(Rang.Tien) &&
+      topTroefW <= rangWaarde(Rang.Vrouw) &&
+      !isHoogsteResterendeKaartInKleur(topTroef, context);
+
+    if (heeftPromoveerbareTroef) {
+      const dummyPerKleurPromo =
+        context.dummy && context.dummy.length > 0
+          ? groepeerPerKleur(context.dummy)
+          : undefined;
+      const promoKleur = ALLE_KLEUREN.find(
+        (kl) =>
+          kl !== troef &&
+          perKleur[kl].length > 0 &&
+          heeftSpelerRenonceGetoondInKleur(context, partnerSeat, kl) &&
+          (dubbelrenonceKleuren.has(kl) ||
+            Boolean(dummyPerKleurPromo && dummyPerKleurPromo[kl].length === 0))
+      );
+      if (promoKleur) {
+        const lijst = perKleur[promoKleur];
+        const gekozen = lijst[lijst.length - 1];
+        return {
+          kaart: gekozen,
+          decisionSource: 'RULE_BASED',
+          matchedRuleId: 'DEF_TRUMP_PROMOTION',
+          signalMeaning: 'NONE',
+          trainerExplanation: `Troefpromotie: speel ${formatCardToTraceString(gekozen)} in de dubbelrenonce zodat partner hoog kan introeven/overtroeven en eigen troefhonneur (${formatCardToTraceString(topTroef)}) promoveert.`,
+          developerSummary: `Trump promotion lead ${formatCardToTraceString(gekozen)} in ${promoKleur} to promote ${formatCardToTraceString(topTroef)}.`,
+          candidates: bouwKandidaten(
+            legaleKaarten,
+            gekozen,
+            'DEF_TRUMP_PROMOTION',
+            'Troefpromotie forceren'
+          ),
+        };
+      }
+    }
+  }
+
+  // 0a3 (Sessie 357 — Rood 10 deel 3 & Rood 09 deel 2): Lavinthal-vervolg direct na het winnen van
+  // een aftroever op partners voorspel (bijv. hoge ♣8/♣9 vraagt om de hoogste overige nevenkleur).
+  // Niet na de blinde openingsuitkomst in slag 1 (partner kent onze renonce dan nog niet) en nooit
+  // rechtstreeks in dummy's zichtbare A-H zonder eigen meester.
+  if (
+    troef &&
+    partnerSeat &&
+    context.positie &&
+    context.gespeeldeSlagen &&
+    context.gespeeldeSlagen.length >= 2
+  ) {
+    const laatsteSlag = context.gespeeldeSlagen[context.gespeeldeSlagen.length - 1];
+    const laatsteUitkomer = laatsteSlag.uitkomer ?? laatsteSlag.kaarten?.[0]?.speler;
+    const eigenKaartLaatsteSlag = laatsteSlag.kaarten?.find(
+      (item) => item.speler === context.positie
+    )?.kaart;
+    const partnerKaartLaatsteSlag = laatsteSlag.kaarten?.find(
+      (item) => item.speler === partnerSeat
+    )?.kaart;
+
+    if (
+      laatsteSlag.winnaar === context.positie &&
+      laatsteUitkomer === partnerSeat &&
+      laatsteSlag.voorgespeeldeKleur !== troef &&
+      eigenKaartLaatsteSlag?.kleur === troef &&
+      partnerKaartLaatsteSlag?.kleur === laatsteSlag.voorgespeeldeKleur
+    ) {
+      const ruffSuit = laatsteSlag.voorgespeeldeKleur;
+      const overigeNeven = ALLE_KLEUREN.filter((kl) => kl !== troef && kl !== ruffSuit);
+      if (overigeNeven.length === 2) {
+        const hoogsteNeven = overigeNeven[0];
+        const laagsteNeven = overigeNeven[1];
+        const pWaarde = rangWaarde(partnerKaartLaatsteSlag.rang);
+        const partnerGebodenKleur = kiesPartnerGebodenKleur(context);
+        const partnerWonEerderKleur = (kl: Kleur): boolean =>
+          context.gespeeldeSlagen!.some(
+            (s) =>
+              s.voorgespeeldeKleur === kl &&
+              (s.uitkomer === partnerSeat || s.winnaar === partnerSeat)
+          );
+
+        let gevraagdeKleur: Kleur | undefined;
+        if (pWaarde >= 8 && pWaarde <= 13) {
+          gevraagdeKleur = hoogsteNeven;
+        } else if (pWaarde <= 5) {
+          gevraagdeKleur = laagsteNeven;
+        } else if (
+          partnerGebodenKleur === hoogsteNeven ||
+          (partnerWonEerderKleur(hoogsteNeven) && !partnerWonEerderKleur(laagsteNeven))
+        ) {
+          gevraagdeKleur = hoogsteNeven;
+        } else if (
+          partnerGebodenKleur === laagsteNeven ||
+          (partnerWonEerderKleur(laagsteNeven) && !partnerWonEerderKleur(hoogsteNeven))
+        ) {
+          gevraagdeKleur = laagsteNeven;
+        }
+
+        const dummyInGevraagd = gevraagdeKleur
+          ? (context.dummy ?? []).filter((k) => k.kleur === gevraagdeKleur)
+          : [];
+        const dummyHeeftAasHeerInGevraagd =
+          dummyInGevraagd.some((k) => k.rang === Rang.Aas) &&
+          dummyInGevraagd.some((k) => k.rang === Rang.Heer);
+        const topInGevraagd = gevraagdeKleur ? perKleur[gevraagdeKleur]?.[0] : undefined;
+        const isMeesterTop =
+          Boolean(topInGevraagd) &&
+          (topInGevraagd!.rang === Rang.Aas ||
+            isHoogsteResterendeKaartInKleur(topInGevraagd!, context));
+
+        if (
+          gevraagdeKleur &&
+          perKleur[gevraagdeKleur].length > 0 &&
+          !heeftSpelerRenonceGetoondInKleur(context, partnerSeat, gevraagdeKleur) &&
+          !dubbelrenonceKleuren.has(gevraagdeKleur) &&
+          !(dummyHeeftAasHeerInGevraagd && !isMeesterTop)
+        ) {
+          const lijst = perKleur[gevraagdeKleur];
+          const top = lijst[0];
+          const heeftAansluitendeTop =
+            lijst.length >= 2 &&
+            rangWaarde(top.rang) >= rangWaarde(Rang.Boer) &&
+            rangWaarde(top.rang) - rangWaarde(lijst[1].rang) === 1;
+          const gekozen =
+            isMeesterTop ||
+            lijst.length === 2 ||
+            heeftAansluitendeTop ||
+            rangWaarde(top.rang) <= 10
+              ? top
+              : lijst[lijst.length - 1];
+          return {
+            kaart: gekozen,
+            decisionSource: 'RULE_BASED',
+            matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Volg partners Lavinthal-signaal bij de aftroever (${formatCardToTraceString(partnerKaartLaatsteSlag)} vraagt om ${formatSuitSymbol(gevraagdeKleur)}) en speel ${formatCardToTraceString(gekozen)}.`,
+            developerSummary: `Defense follows partner's Lavinthal ruff signal (${formatCardToTraceString(partnerKaartLaatsteSlag)}) returning ${formatCardToTraceString(gekozen)}.`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              gekozen,
+              'DEF_FOLLOW_PARTNER_SIGNAL',
+              'Partners Lavinthal-signaal na aftroever volgen'
+            ),
+          };
+        }
+      }
+    }
+  }
+
   const slag1 = context.gespeeldeSlagen?.[0];
   const slag1Uitkomer = slag1?.uitkomer ?? slag1?.kaarten?.[0]?.speler;
   const partnerUitkomstKleurSA: Kleur | undefined =
@@ -7311,12 +7542,15 @@ function evalueerUitkomstOfVoorspelen(
 
       const partnerKaartenInKl: Kaart[] = [];
       const partnerUitkomstenInKl: Kaart[] = [];
-      let dummyHadLagereAansluiting = false;
+      let partnerLeiddeEersteRonde = false;
       for (const slag of context.gespeeldeSlagen ?? []) {
         const uitkomerSlag = slag.uitkomer ?? slag.kaarten?.[0]?.speler;
         for (const item of slag.kaarten ?? []) {
           if (item.kaart.kleur !== kl) continue;
           if (item.speler === partnerSeat) {
+            if (partnerKaartenInKl.length === 0 && uitkomerSlag === partnerSeat && slag.voorgespeeldeKleur === kl) {
+              partnerLeiddeEersteRonde = true;
+            }
             partnerKaartenInKl.push(item.kaart);
             if (uitkomerSlag === partnerSeat && slag.voorgespeeldeKleur === kl) {
               partnerUitkomstenInKl.push(item.kaart);
@@ -7324,33 +7558,46 @@ function evalueerUitkomstOfVoorspelen(
           }
         }
       }
-      if (partnerKaartenInKl.length !== 2 || partnerUitkomstenInKl.length !== 2) continue;
+      if (partnerKaartenInKl.length !== 2) continue;
 
-      const eersteWaarde = rangWaarde(partnerUitkomstenInKl[0].rang);
-      const tweedeWaarde = rangWaarde(partnerUitkomstenInKl[1].rang);
-      if (
-        eersteWaarde < rangWaarde(Rang.Boer) ||
-        eersteWaarde >= rangWaarde(Rang.Aas) ||
-        tweedeWaarde >= eersteWaarde
+      const eersteWaarde = rangWaarde(partnerKaartenInKl[0].rang);
+      const tweedeWaarde = rangWaarde(partnerKaartenInKl[1].rang);
+      if (tweedeWaarde >= eersteWaarde) continue;
+
+      let isBewezenDubbelton = false;
+      if (partnerUitkomstenInKl.length === 2) {
+        if (eersteWaarde >= rangWaarde(Rang.Boer) && eersteWaarde < rangWaarde(Rang.Aas)) {
+          const aansluitendeLagere = eersteWaarde - 1;
+          const dummyHadLagereAansluiting =
+            dummyPerKleurVoorVervolg[kl].some((k) => rangWaarde(k.rang) === aansluitendeLagere) ||
+            (context.gespeeldeSlagen ?? []).some((slag) =>
+              (slag.kaarten ?? []).some(
+                (item) =>
+                  item.speler === dummySeatVoorVervolg &&
+                  item.kaart.kleur === kl &&
+                  rangWaarde(item.kaart.rang) === aansluitendeLagere
+              )
+            );
+          const aasDoorPartnerGespeeld = partnerKaartenInKl.some((k) => k.rang === Rang.Aas);
+          if (
+            dummyHadLagereAansluiting &&
+            !(eersteWaarde === rangWaarde(Rang.Heer) && aasDoorPartnerGespeeld)
+          ) {
+            isBewezenDubbelton = true;
+          }
+        }
+      } else if (
+        partnerLeiddeEersteRonde &&
+        eersteWaarde >= 7 &&
+        eersteWaarde <= 10 &&
+        tweedeWaarde <= 6
       ) {
-        continue;
+        // Sessie 357 (Rood 10 / s322 #33): Partner opende de kleur met een hoge spotkaart (7–10)
+        // en bekende op de 2e ronde met een kleine kaart (hoog-laag dubbelton).
+        isBewezenDubbelton = true;
       }
 
-      const aansluitendeLagere = eersteWaarde - 1;
-      dummyHadLagereAansluiting =
-        dummyPerKleurVoorVervolg[kl].some((k) => rangWaarde(k.rang) === aansluitendeLagere) ||
-        (context.gespeeldeSlagen ?? []).some((slag) =>
-          (slag.kaarten ?? []).some(
-            (item) =>
-              item.speler === dummySeatVoorVervolg &&
-              item.kaart.kleur === kl &&
-              rangWaarde(item.kaart.rang) === aansluitendeLagere
-          )
-        );
-      if (!dummyHadLagereAansluiting) continue;
-
-      const aasDoorPartnerGespeeld = partnerKaartenInKl.some((k) => k.rang === Rang.Aas);
-      if (eersteWaarde === rangWaarde(Rang.Heer) && aasDoorPartnerGespeeld) continue;
+      if (!isBewezenDubbelton) continue;
 
       const lijstDubbelton = perKleur[kl];
       const gekozenDubbelton = lijstDubbelton[lijstDubbelton.length - 1];
@@ -7359,7 +7606,7 @@ function evalueerUitkomstOfVoorspelen(
         decisionSource: 'RULE_BASED',
         matchedRuleId: 'DEF_FOLLOW_PARTNER_SIGNAL',
         signalMeaning: 'NONE',
-        trainerExplanation: `Partner toonde een dubbelton in ${formatSuitSymbol(kl)} (${formatCardToTraceString(partnerUitkomstenInKl[0])} gevolgd door ${formatCardToTraceString(partnerUitkomstenInKl[1])}); speel ${formatCardToTraceString(gekozenDubbelton)} door voor een directe aftroever.`,
+        trainerExplanation: `Partner toonde een dubbelton in ${formatSuitSymbol(kl)} (${formatCardToTraceString(partnerKaartenInKl[0])} gevolgd door ${formatCardToTraceString(partnerKaartenInKl[1])}); speel ${formatCardToTraceString(gekozenDubbelton)} door voor een directe aftroever.`,
         developerSummary: `Defense returns ${kl} (${formatCardToTraceString(gekozenDubbelton)}) for partner's proven high-low doubleton ruff.`,
         candidates: bouwKandidaten(
           legaleKaarten,
@@ -7758,6 +8005,17 @@ function evalueerUitkomstOfVoorspelen(
       };
     }
 
+    // Sessie 357 (Rood 09 deel 2): SA-alertheid — wanneer leider dummy's ogenschijnlijk sterkste
+    // 5+ kaart ongemoeid laat en direct een andere kleur aanboort, schakel dan ook actief over met
+    // een gebroken honneurbezetting (bijv. H-B-x-x / H-10-x-x / V-10-x-x) naar dummy's zwakte.
+    const leiderVermeedDummyDreiging =
+      doorLeiderOfDummyAangevallenKleuren.size > 0 &&
+      dummyDreigingKleuren.some(
+        (dKl) =>
+          !doorLeiderOfDummyAangevallenKleuren.has(dKl) &&
+          !(context.gespeeldeSlagen ?? []).some((s) => s.voorgespeeldeKleur === dKl)
+      );
+
     for (const kl of ALLE_KLEUREN) {
       if (
         kl === partnerUitkomstKleurSA ||
@@ -7789,6 +8047,20 @@ function evalueerUitkomstOfVoorspelen(
           kleur: kl,
           kaart: eigen[0],
           reden: `Schakel direct over naar ${formatCardToTraceString(eigen[0])} richting dummy's zwakke ${formatSuitSymbol(kl)} voordat dummy's lange ${formatSuitSymbol(dummyDreigingKleuren[0])}-kleur binnenloopt.`,
+        };
+      }
+
+      if (
+        leiderVermeedDummyDreiging &&
+        eigen.length >= 3 &&
+        topWaarde >= rangWaarde(Rang.Vrouw) &&
+        tweedeWaarde >= rangWaarde(Rang.Tien)
+      ) {
+        const gekozenKaart = eigen[eigen.length - 1];
+        return {
+          kleur: kl,
+          kaart: gekozenKaart,
+          reden: `SA-alertheid (Rood 09): leider liet dummy's sterke ${formatSuitSymbol(dummyDreigingKleuren[0])}-kleur ongemoeid; schakel actief over met ${formatCardToTraceString(gekozenKaart)} richting dummy's zwakke ${formatSuitSymbol(kl)}.`,
         };
       }
     }
@@ -7962,9 +8234,15 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
+  const tegenstanderKleurenVoorUitkomst = bepaalDoorTegenstandersGebodenKleuren(context);
+  const eigenOfPartnerGebodenKleuren = bepaalEigenOfPartnerGebodenKleuren(context);
+
   // 2. Hoogste van een honneurserie (H-V-B, V-B-10, B-10-9, H-V-10)
+  // Sessie 357 (s325 #22): geef prioriteit aan dichte 3-kaart series, langere eigen/partner-series tegen SA
+  // boven een korte gebroken 3-kaart serie zoals A-H-B.
   const isVervolgMetDummyVoorSerie =
     (context.gespeeldeSlagen?.length ?? 0) > 0 && Boolean(context.dummy);
+  const serieKandidaten: Array<{ kleur: Kleur; kaart: Kaart; score: number }> = [];
   for (const kleur of kandidaatKleuren) {
     if (
       isVervolgMetDummyVoorSerie &&
@@ -7975,17 +8253,40 @@ function evalueerUitkomstOfVoorspelen(
     }
     const kaarten = perKleur[kleur];
     if (heeftSerieHoog(kaarten)) {
-      const top = kaarten[0];
-      return {
-        kaart: top,
-        decisionSource: 'RULE_BASED',
-        matchedRuleId: 'LEAD_TOP_OF_SEQUENCE',
-        signalMeaning: 'NONE',
-        trainerExplanation: `Kom uit met ${formatCardToTraceString(top)}, de hoogste kaart van een aaneengesloten honneurserie in ${formatSuitSymbol(kleur)}.`,
-        developerSummary: `Opening lead top of sequence in ${kleur}.`,
-        candidates: bouwKandidaten(legaleKaarten, top, 'LEAD_TOP_OF_SEQUENCE', 'Hoogste van serie'),
-      };
+      const r0 = rangWaarde(kaarten[0].rang);
+      const r1 = rangWaarde(kaarten[1].rang);
+      const r2 = rangWaarde(kaarten[2].rang);
+      const isDichteDrieSerie = r0 >= 10 && r0 - r1 === 1 && r1 - r2 === 1;
+      let score = isDichteDrieSerie ? 40 : 10;
+      if (!troef) {
+        score += kaarten.length * 8;
+      }
+      if (eigenOfPartnerGebodenKleuren.has(kleur)) {
+        score += 20;
+      }
+      if (tegenstanderKleurenVoorUitkomst.has(kleur)) {
+        score -= 18;
+      }
+      serieKandidaten.push({ kleur, kaart: kaarten[0], score });
     }
+  }
+  if (serieKandidaten.length > 0) {
+    serieKandidaten.sort((a, b) => b.score - a.score);
+    const besteSerie = serieKandidaten[0];
+    return {
+      kaart: besteSerie.kaart,
+      decisionSource: 'RULE_BASED',
+      matchedRuleId: 'LEAD_TOP_OF_SEQUENCE',
+      signalMeaning: 'NONE',
+      trainerExplanation: `Kom uit met ${formatCardToTraceString(besteSerie.kaart)}, de hoogste kaart van een aaneengesloten honneurserie in ${formatSuitSymbol(besteSerie.kleur)}.`,
+      developerSummary: `Opening lead top of sequence in ${besteSerie.kleur}.`,
+      candidates: bouwKandidaten(
+        legaleKaarten,
+        besteSerie.kaart,
+        'LEAD_TOP_OF_SEQUENCE',
+        'Hoogste van serie'
+      ),
+    };
   }
 
   // 3. Partners geboden kleur starten
@@ -7997,8 +8298,12 @@ function evalueerUitkomstOfVoorspelen(
     !(isGevaarlijkRuffRisico(partnerKleur) && heeftVeiligeKleurZonderRuffRisico(partnerKleur))
   ) {
     const kaarten = perKleur[partnerKleur];
+    const heeftAansluitendeTopHonneurs =
+      kaarten.length >= 2 &&
+      rangWaarde(kaarten[0].rang) >= rangWaarde(Rang.Boer) &&
+      rangWaarde(kaarten[0].rang) - rangWaarde(kaarten[1].rang) === 1;
     const gekozen =
-      kaarten.length === 2
+      kaarten.length === 2 || heeftAansluitendeTopHonneurs
         ? kaarten[0]
         : kaarten[kaarten.length - 1];
     return {
@@ -8027,8 +8332,12 @@ function evalueerUitkomstOfVoorspelen(
       const dummyZitRechts = volgendeSpelerKloksgewijs(dummySeat) === context.positie;
       const dummyPerKleur = groepeerPerKleur(context.dummy);
 
-      const kiesVeiligeTegenspelVoorspeelkaart = (lijst: readonly Kaart[]): Kaart => {
+      const kiesVeiligeTegenspelVoorspeelkaart = (lijst: readonly Kaart[], kl: Kleur): Kaart => {
         if (lijst.length <= 1) return lijst[0];
+        // Sessie 357 (s325 #23): Onderspeel in een troefcontract nooit het Aas richting een dummy-singleton
+        if (troef && lijst[0].rang === Rang.Aas && dummyPerKleur[kl].length === 1) {
+          return lijst[0];
+        }
         const topWaarde = rangWaarde(lijst[0].rang);
         if (topWaarde <= 10) {
           return lijst[0];
@@ -8082,7 +8391,7 @@ function evalueerUitkomstOfVoorspelen(
 
         if (kwetsbareKleur) {
           const lijst = perKleur[kwetsbareKleur];
-          const gekozen = kiesVeiligeTegenspelVoorspeelkaart(lijst);
+          const gekozen = kiesVeiligeTegenspelVoorspeelkaart(lijst, kwetsbareKleur);
           return {
             kaart: gekozen,
             decisionSource: 'HEURISTIC',
@@ -8112,7 +8421,7 @@ function evalueerUitkomstOfVoorspelen(
         if (dummyHeeftSterkeKleur && zwakkeDummyKleuren.length > 0) {
           const gekozenKleur = zwakkeDummyKleuren[0];
           const lijst = perKleur[gekozenKleur];
-          const gekozen = kiesVeiligeTegenspelVoorspeelkaart(lijst);
+          const gekozen = kiesVeiligeTegenspelVoorspeelkaart(lijst, gekozenKleur);
           return {
             kaart: gekozen,
             decisionSource: 'HEURISTIC',
@@ -8132,20 +8441,74 @@ function evalueerUitkomstOfVoorspelen(
     }
   }
 
-  // 4. Singleton tegen een troefcontract (als meerkleurige hand)
-  // Op slag 2+ alleen een singleton starten voor een aftroever wanneer de verdediger zelf nog troef heeft,
-  // dummy niet renonce is in die kleur en de kleur niet al door leider/dummy is aangevallen.
+  // 3c (Sessie 357 — Rood 10 deel 2): Strategische troefuitkomst wanneer de verdediger sterk tegen
+  // zit in een door de tegenstanders geboden nevenkleur en veilige troeven (<= B) heeft.
   const isEersteSlag =
     (context.gespeeldeSlagen?.length ?? 0) === 0 &&
     (context.trickNumber === undefined || context.trickNumber === 1);
+  if (
+    troef &&
+    isEersteSlag &&
+    tegenstanderKleurenVoorUitkomst.size > 0 &&
+    perKleur[troef].length >= 2 &&
+    perKleur[troef].length <= 4 &&
+    perKleur[troef].every((k) => rangWaarde(k.rang) <= rangWaarde(Rang.Boer))
+  ) {
+    const sterkTegenInGebodenBijkleur = Array.from(tegenstanderKleurenVoorUitkomst).some((kl) => {
+      if (kl === troef || eigenOfPartnerGebodenKleuren.has(kl)) return false;
+      const eigen = perKleur[kl];
+      if (eigen.length < 4) return false;
+      const topHonneurs = eigen.filter((k) => rangWaarde(k.rang) >= rangWaarde(Rang.Boer)).length;
+      const heeftVrouwOfHoger = rangWaarde(eigen[0].rang) >= rangWaarde(Rang.Vrouw);
+      return topHonneurs >= 2 || (eigen.length >= 5 && heeftVrouwOfHoger);
+    });
+    if (sterkTegenInGebodenBijkleur) {
+      const troefKaart = perKleur[troef][perKleur[troef].length - 1];
+      return {
+        kaart: troefKaart,
+        decisionSource: 'RULE_BASED',
+        matchedRuleId: 'LEAD_TRUMP',
+        signalMeaning: 'NONE',
+        trainerExplanation: `Troefuitkomst (Rood 10): met sterke tegenzit in de geboden bijkleur van de tegenpartij beperkt ${formatCardToTraceString(troefKaart)} de introevers van de leider.`,
+        developerSummary: `Strategic trump opening lead ${formatCardToTraceString(troefKaart)} holding length/strength in opponent's bid side suit.`,
+        candidates: bouwKandidaten(legaleKaarten, troefKaart, 'LEAD_TRUMP', 'Strategische troefuitkomst'),
+      };
+    }
+  }
+
+  // 4. Singleton tegen een troefcontract (als meerkleurige hand)
+  // Op slag 2+ alleen een singleton starten voor een aftroever wanneer de verdediger zelf nog troef heeft,
+  // dummy niet renonce is in die kleur en de kleur niet al door leider/dummy is aangevallen.
+  // Sessie 357 (Rood 10 deel 1): geen automatische singleton-uitkomst op slag 1 met 4+ troeven
+  // (forcing-plan: langste kleur starten om leider te verkorten) of in een door tegenstander geboden kleur.
   const dummyPerKleurVoorSingleton =
     context.dummy && context.dummy.length > 0 ? groepeerPerKleur(context.dummy) : undefined;
   const heeftEigenTroef = troef ? perKleur[troef].length > 0 : false;
-  if (troef && isMeerkleurigeHand && (isEersteSlag || heeftEigenTroef)) {
+  const heeftVierTroevenMetForcingKleur =
+    Boolean(troef) &&
+    isEersteSlag &&
+    perKleur[troef!].length >= 4 &&
+    (kandidaatKleuren.some((kl) => perKleur[kl].length >= 5) ||
+      (Boolean(context.biedverloop && context.biedverloop.length > 0) &&
+        kandidaatKleuren.some((kl) => perKleur[kl].length >= 4)));
+  const heeftAlternatiefBuitenTegenstanderKleur = kandidaatKleuren.some(
+    (kl) => !tegenstanderKleurenVoorUitkomst.has(kl) && perKleur[kl].length >= 2
+  );
+  if (
+    troef &&
+    isMeerkleurigeHand &&
+    (isEersteSlag || heeftEigenTroef) &&
+    !heeftVierTroevenMetForcingKleur
+  ) {
     for (const kleur of kandidaatKleuren) {
       if (
         perKleur[kleur].length === 1 &&
         perKleur[kleur][0].rang !== Rang.Aas &&
+        !(
+          isEersteSlag &&
+          tegenstanderKleurenVoorUitkomst.has(kleur) &&
+          heeftAlternatiefBuitenTegenstanderKleur
+        ) &&
         (isEersteSlag ||
           (!doorLeiderOfDummyAangevallenKleuren.has(kleur) &&
             (!dummyPerKleurVoorSingleton || dummyPerKleurVoorSingleton[kleur].length > 0)))
@@ -9527,6 +9890,74 @@ function evalueerLaag2Beslissing(
           };
         }
 
+        // Sessie 357 (Rood 10 deel 3 / s322 #1 T3): Troefpromotie (uppercut) in 3e hand bij renonce
+        // wanneer partner een 3e+ ronde van een nevenkleur wint en 4e hand (leider/dummy) renonce kan
+        // zijn met troeven: troef hoog in met een promoveerbare troefhonneur (V, B of 10) zodat
+        // 4e hand een hoge troef moet inzetten en partners troeven promoveren.
+        const isDefenderUppercut = role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO';
+        if (isDefenderUppercut && troef && voorgespeeld !== troef && context.positie) {
+          const vierdeHandSpeler = volgendeSpelerKloksgewijs(context.positie);
+          const gespeeldeRondenInVoorgespeeld = (context.gespeeldeSlagen ?? []).filter(
+            (s) => s.voorgespeeldeKleur === voorgespeeld
+          ).length;
+          const gespeeldeInKleurAantal = verzamelGespeeldeKaarten(context).filter(
+            (c) => c.kleur === voorgespeeld
+          ).length;
+          const dummySeatUppercut =
+            context.dummyPositie ??
+            (context.leiderPositie ? getPartnerSeat(context.leiderPositie) : undefined);
+          const dummyInVoorgespeeld = (context.dummy ?? []).filter(
+            (c) => c.kleur === voorgespeeld
+          ).length;
+          const vierdeHandIsDummy = vierdeHandSpeler === dummySeatUppercut;
+          const vierdeHandBewezenRenonce =
+            heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, voorgespeeld) ||
+            (vierdeHandIsDummy && dummyInVoorgespeeld === 0);
+          const partnerKaartIsMeester = isHoogsteResterendeKaartInKleur(partnerKaart, context);
+          const vierdeHandWaarschijnlijkRenonce =
+            vierdeHandBewezenRenonce ||
+            (!vierdeHandIsDummy &&
+              gespeeldeRondenInVoorgespeeld >= 2 &&
+              gespeeldeInKleurAantal + dummyInVoorgespeeld >= 10 &&
+              partnerKaartIsMeester);
+          const vierdeHandHeeftNogTroef =
+            !heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, troef) &&
+            (!vierdeHandIsDummy || (context.dummy ?? []).some((c) => c.kleur === troef));
+
+          if (vierdeHandWaarschijnlijkRenonce && vierdeHandHeeftNogTroef) {
+            const minPromoRang = vierdeHandBewezenRenonce
+              ? rangWaarde(Rang.Tien)
+              : rangWaarde(Rang.Boer);
+            const eigenTroevenAflopend = legaleKaarten
+              .filter((k) => k.kleur === troef)
+              .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
+            const promoTroef = eigenTroevenAflopend.find((k) => {
+              const w = rangWaarde(k.rang);
+              return (
+                w >= minPromoRang &&
+                w <= rangWaarde(Rang.Vrouw) &&
+                !isHoogsteResterendeKaartInKleur(k, context)
+              );
+            });
+            if (promoTroef) {
+              return {
+                kaart: promoTroef,
+                decisionSource: 'RULE_BASED',
+                matchedRuleId: 'DEF_TRUMP_PROMOTION',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Troefpromotie (uppercut): troef hoog in met ${formatCardToTraceString(promoTroef)} op partners ${formatCardToTraceString(partnerKaart)} om 4e hand tot overtroeven te dwingen en partners troeven te promoveren.`,
+                developerSummary: `3rd hand defender uppercut with ${formatCardToTraceString(promoTroef)} on partner's ${formatCardToTraceString(partnerKaart)} (DEF_TRUMP_PROMOTION).`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  promoTroef,
+                  'DEF_TRUMP_PROMOTION',
+                  'Uppercut voor troefpromotie'
+                ),
+              };
+            }
+          }
+        }
+
         const afwerp = evalueerAfwerpMetSignaal(
           legaleKaarten,
           context,
@@ -10357,6 +10788,62 @@ function evalueerLaag2Beslissing(
               gekozen = onverslaanbareTroeven[0];
             }
           }
+        } else if (
+          voorgespeeld !== troef &&
+          context.positie &&
+          (role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO') &&
+          winnendeTroeven.length >= 2
+        ) {
+          // Sessie 357 (Rood 10 deel 3 / s322 #26 T4): Uppercut in 3e hand bij verdedigend introeven
+          // wanneer 4e hand (leider/dummy) renonce kan zijn met troeven: troef hoog in met een
+          // promoveerbare troef (V, B of 10) zodat 4e hand een hoge troef moet inzetten.
+          const vierdeHandSpeler = volgendeSpelerKloksgewijs(context.positie);
+          const dummySeat3eDef =
+            context.dummyPositie ??
+            (context.leiderPositie ? getPartnerSeat(context.leiderPositie) : undefined);
+          const dummyInVoorgespeeld = (context.dummy ?? []).filter(
+            (c) => c.kleur === voorgespeeld
+          ).length;
+          const gespeeldeInKleur = verzamelGespeeldeKaarten(context).filter(
+            (c) => c.kleur === voorgespeeld
+          ).length;
+          const vierdeHandIsDummy = vierdeHandSpeler === dummySeat3eDef;
+          const vierdeHandMogelijkRenonce =
+            heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, voorgespeeld) ||
+            (vierdeHandIsDummy && dummyInVoorgespeeld === 0) ||
+            (!vierdeHandIsDummy && gespeeldeInKleur + dummyInVoorgespeeld >= 10);
+          const vierdeHandHeeftMogelijkTroef =
+            !heeftSpelerRenonceGetoondInKleur(context, vierdeHandSpeler, troef) &&
+            (!vierdeHandIsDummy || (context.dummy ?? []).some((c) => c.kleur === troef));
+
+          if (vierdeHandMogelijkRenonce && vierdeHandHeeftMogelijkTroef) {
+            const promoTroef = [...winnendeTroeven]
+              .reverse()
+              .find((k) => {
+                const w = rangWaarde(k.rang);
+                return (
+                  w >= rangWaarde(Rang.Tien) &&
+                  w <= rangWaarde(Rang.Vrouw) &&
+                  !isHoogsteResterendeKaartInKleur(k, context)
+                );
+              });
+            if (promoTroef) {
+              return {
+                kaart: promoTroef,
+                decisionSource: 'RULE_BASED',
+                matchedRuleId: 'DEF_TRUMP_PROMOTION',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Troefpromotie (uppercut): troef hoog in met ${formatCardToTraceString(promoTroef)} om 4e hand tot een dure overtroever te dwingen en partners troeven te promoveren.`,
+                developerSummary: `3rd hand defender uppercut ${formatCardToTraceString(promoTroef)} to force overruff and promote partner's trumps (DEF_TRUMP_PROMOTION).`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  promoTroef,
+                  'DEF_TRUMP_PROMOTION',
+                  'Uppercut voor troefpromotie'
+                ),
+              };
+            }
+          }
         }
         return {
           kaart: gekozen,
@@ -10680,18 +11167,38 @@ function evalueerLaag2Beslissing(
               isLaatEindspelVoorKorteDummy ||
               isDummyLaatsteKaartOfLaatMeester
             ) {
+              // Sessie 357 (s325 #7 T9): Als in het late eindspel een goedkopere kaart in 2e hand
+              // zowel de voorgespeelde kaart als dummy's hoogste kaart al verslaat (bijv. ♣10 uit ♣A-V-10
+              // op ♣4 richting dummy's singleton ♣5), sla het Aas dan niet stuk maar win zo goedkoop mogelijk.
+              let gekozen2eWin = hoogsteEigen2eDef;
+              if (
+                isLaatEindspelVoorKorteDummy &&
+                !isDownSlagMeester2e &&
+                !isDummyLaatsteKaartOfLaatMeester
+              ) {
+                const dummyMaxWaarde2e = Math.max(
+                  ...dummyInVoorgespeeld.map((k) => rangWaarde(k.rang))
+                );
+                const drempel2e = Math.max(rangWaarde(ledCard.rang), dummyMaxWaarde2e);
+                const goedkoopstBovenDummy = inKleurOplopend.find(
+                  (k) => rangWaarde(k.rang) > drempel2e
+                );
+                if (goedkoopstBovenDummy) {
+                  gekozen2eWin = goedkoopstBovenDummy;
+                }
+              }
               return {
-                kaart: hoogsteEigen2eDef,
+                kaart: gekozen2eWin,
                 decisionSource: 'RULE_BASED',
                 matchedRuleId: 'DEF_FOURTH_HAND_CHEAPEST_WIN',
                 signalMeaning: 'NONE',
-                trainerExplanation: `Pak in 2e hand direct de meesterkaart ${formatCardToTraceString(hoogsteEigen2eDef)} in dit troefcontract zodat deze slag niet verloren gaat of wordt afgetroefd.`,
-                developerSummary: `2nd hand defender rise with master ${formatCardToTraceString(hoogsteEigen2eDef)} in trump contract (trick ${trickNum2e}).`,
+                trainerExplanation: `Pak in 2e hand direct met ${formatCardToTraceString(gekozen2eWin)} in dit troefcontract zodat deze slag niet verloren gaat of wordt afgetroefd.`,
+                developerSummary: `2nd hand defender win ${formatCardToTraceString(gekozen2eWin)} in trump contract (trick ${trickNum2e}).`,
                 candidates: bouwKandidaten(
                   legaleKaarten,
-                  hoogsteEigen2eDef,
+                  gekozen2eWin,
                   'DEF_FOURTH_HAND_CHEAPEST_WIN',
-                  'Meesterkaart op tijd pakken in 2e hand'
+                  'Slag op tijd pakken in 2e hand'
                 ),
               };
             }

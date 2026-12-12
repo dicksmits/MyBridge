@@ -74,8 +74,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Uitkomsten',
     status: 'implemented',
     description:
-      'Start met een singleton in een nevenkleur tegen een troefcontract om later in de hand een slag te kunnen introeven.',
-    source: 'NBB Afspel & Uitkomstregels',
+      'Start met een singleton in een nevenkleur tegen een troefcontract om later in de hand een slag te kunnen introeven, behalve bij 4+ troeven (forcing-plan met langste kleur, Rood 10) of een singleton in een door tegenstanders geboden kleur.',
+    source: 'NBB Afspel & Uitkomstregels / Rood 10 / Sessie 357',
     implementedSession: 111,
   },
   {
@@ -96,8 +96,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Uitkomsten',
     status: 'implemented',
     description:
-      'Kom troef uit wanneer het biedverloop of de handstructuur vraagt om het beperken van introevers van de leider, en incasseer op vervolgslagen direct een meestertroef die het contract down legt.',
-    source: 'NBB Afspel & Uitkomstregels / Sessie 349',
+      'Kom troef uit wanneer het biedverloop of sterke tegenzit in een door tegenstanders geboden bijkleur vraagt om het beperken van introevers van de leider (Rood 10), en incasseer op vervolgslagen direct een meestertroef die het contract down legt.',
+    source: 'NBB Afspel & Uitkomstregels / Rood 10 / Sessie 349 & 357',
     implementedSession: 111,
   },
   {
@@ -270,6 +270,17 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     implementedSession: 67,
   },
   {
+    id: 'DEF_TRUMP_PROMOTION',
+    name: 'Tegenspel: Troefpromotie & uppercut',
+    category: 'DEFENSIVE_PLAY',
+    categoryLabel: 'Tegenspel & Signalen',
+    status: 'implemented',
+    description:
+      'Speel een kleur in dubbelrenonce door of troef in 3e hand hoog in (uppercut) met een promoveerbare troefhonneur (V/B/10) om de leider tot overtroeven te dwingen en een extra troefslag voor de verdediging te promoveren (Rood 10).',
+    source: 'NBB Biedermeijer Rood 10 / Sessie 357',
+    implementedSession: 357,
+  },
+  {
     id: 'DEF_AVOID_UNDERRUFF_DISCARD',
     name: 'Tegenspel: Vuiltje wegduwen (nooit onderovertroeven)',
     category: 'DEFENSIVE_PLAY',
@@ -419,8 +430,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Speel een hoge kaart voor de hoogste resterende nevenkleur of een lage kaart voor de laagste resterende nevenkleur (bij aftroever of Lavinthal-afwerp).',
-    source: 'Lavinthal / Bridge TV Tegenspel',
+      'Speel een hoge kaart voor de hoogste resterende nevenkleur of een lage kaart voor de laagste resterende nevenkleur (bij aftroever of Lavinthal-afwerp) en volg partners kleurpreferentie direct na het winnen van de aftroever (Rood 10).',
+    source: 'Lavinthal / Bridge TV Tegenspel & Rood 10 / Sessie 163 & 357',
     implementedSession: 163,
   },
   {
@@ -430,8 +441,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Lees partners aan-, af-, kleurpreferentie- of bewezen hoog-laag doubletonsignaal uit eerdere slagen uit om partners kleur of aftroever aan te spelen (met deblokkade van een tophonneur waar nodig), mits dummy niet zichtbaar renonce is met troeven terwijl een veilige uitweg bestaat.',
-    source: 'Modulaire Tegenspel-AI (Sessie 163, 347 & 349)',
+      'Lees partners aan-, af-, kleurpreferentie- (inclusief Lavinthal na aftroever) of bewezen hoog-laag doubletonsignaal uit eerdere slagen uit om partners kleur of aftroever aan te spelen (met deblokkade van een tophonneur waar nodig), mits dummy niet zichtbaar renonce is met troeven terwijl een veilige uitweg bestaat.',
+    source: 'Modulaire Tegenspel-AI (Sessie 163, 347, 349 & 357)',
     implementedSession: 163,
   },
   {
@@ -452,8 +463,8 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     categoryLabel: 'Tegenspel & Signalen',
     status: 'implemented',
     description:
-      'Kies als tegenspeler rechts van dummy een kleur waarin dummy zwak is (geen honneurs) en vermijd het voorspelen in dummy’s vorken (A-V, H-B), introefrisico’s of een zichtbare dummy-meesterkleur.',
-    source: 'NBB Tegenspel / Sessie 168 & 349',
+      'Kies als tegenspeler rechts van dummy een kleur waarin dummy zwak is (ook actief tegen SA bij ongemoeide dummy-dreiging, Rood 09), onderspeel geen Aas tegen troef richting een dummy-singleton en vermijd dummy’s vorken (A-V, H-B), introefrisico’s of een zichtbare dummy-meesterkleur.',
+    source: 'NBB Tegenspel & Rood 09 / Sessie 168, 349 & 357',
     implementedSession: 168,
   },
   {
@@ -691,8 +702,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Opening Lead: Singleton against a Trump Contract',
       categoryLabel: 'Opening Leads',
       description:
-        'Lead a singleton side suit against a trump contract to ruff a later trick in hand.',
-      source: 'NBB Card Play & Lead Rules',
+        'Lead a singleton side suit against a trump contract to ruff a later trick in hand, except with 4+ trumps (forcing plan from your longest suit, Red 10) or a singleton in an opponent-bid suit.',
+      source: 'NBB Card Play & Lead Rules / Red 10 / Session 357',
     },
     LEAD_TOP_OF_DOUBLETON: {
       name: 'Opening Lead: Top of a Doubleton',
@@ -705,8 +716,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Opening Lead: Trump Lead',
       categoryLabel: 'Opening Leads',
       description:
-        'Lead a trump when the auction or hand shape calls for cutting down declarer’s ruffs, and cash a master trump immediately on follow-up tricks when it sets the contract.',
-      source: 'NBB Card Play & Lead Rules / Session 349',
+        'Lead a trump when the auction or holding length and strength in an opponent-bid side suit calls for cutting down declarer’s ruffs (Red 10), and cash a master trump immediately on follow-up tricks when it sets the contract.',
+      source: 'NBB Card Play & Lead Rules / Red 10 / Session 349 & 357',
     },
     LEAD_KING_FROM_AK: {
       name: 'Opening Lead: King from Ace-King',
@@ -813,6 +824,13 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
         'When void in the led suit, use the lowest trump that wins or overruffs an uncollected trick, the bottom of an unbeatable top sequence under overruff danger, or ruff high enough in second seat ahead of a void dummy to force out a high dummy trump.',
       source: 'Session 67, 347 & 349 Card Play AI',
     },
+    DEF_TRUMP_PROMOTION: {
+      name: 'Defense: Trump Promotion & Uppercut',
+      categoryLabel: 'Defense & Signals',
+      description:
+        'Continue a suit into a double void or ruff high in third seat (uppercut) with a promotable trump honor (Q/J/10) to force declarer to overruff and promote an extra trump trick for the defense (Red 10).',
+      source: 'NBB Biedermeijer Red 10 / Session 357',
+    },
     DEF_AVOID_UNDERRUFF_DISCARD: {
       name: 'Defense: Discard a Loser (Never Underruff)',
       categoryLabel: 'Defense & Signals',
@@ -908,15 +926,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Signal (Lavinthal): Suit Preference on Discard / Ruff',
       categoryLabel: 'Defense & Signals',
       description:
-        'Play a high card for the higher-ranking remaining side suit or a low card for the lower-ranking side suit (giving a ruff or Lavinthal discard).',
-      source: 'Lavinthal / Bridge TV Defense',
+        'Play a high card for the higher-ranking remaining side suit or a low card for the lower-ranking side suit (giving a ruff or Lavinthal discard), and follow partner’s suit preference immediately after winning the ruff (Red 10).',
+      source: 'Lavinthal / Bridge TV Defense & Red 10 / Session 163 & 357',
     },
     DEF_FOLLOW_PARTNER_SIGNAL: {
       name: "Defense: Follow Partner's Signal from Previous Trick",
       categoryLabel: 'Defense & Signals',
       description:
-        'Read partner’s attitude, suit-preference, or proven high-low doubleton signal from earlier tricks to return partner’s suit or give a ruff (unblocking a top honor when appropriate), unless dummy is visibly void with trumps and a safe alternative exists.',
-      source: 'Modular Defense AI (Session 163, 347 & 349)',
+        'Read partner’s attitude, suit-preference (including Lavinthal after a ruff), or proven high-low doubleton signal from earlier tricks to return partner’s suit or give a ruff (unblocking a top honor when appropriate), unless dummy is visibly void with trumps and a safe alternative exists.',
+      source: 'Modular Defense AI (Session 163, 347, 349 & 357)',
     },
     DEF_LEAD_THROUGH_STRENGTH: {
       name: "Defense: Lead Through Dummy's Strength",
@@ -929,8 +947,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: "Defense: Lead Up to Dummy's Weakness",
       categoryLabel: 'Defense & Signals',
       description:
-        'As the defender on dummy’s right, choose a suit where dummy is weak (no honors) and avoid leading into dummy’s tenaces (A-Q, K-J), known ruff danger, or a visible dummy master suit.',
-      source: 'NBB Defense / Session 168 & 349',
+        'As the defender on dummy’s right, choose a suit where dummy is weak (including active switches against NT when declarer avoids a strong dummy suit, Red 09), avoid underleading an Ace into a dummy singleton against trumps, and stay away from dummy’s tenaces (A-Q, K-J), ruff danger, or visible master suits.',
+      source: 'NBB Defense & Red 09 / Session 168, 349 & 357',
     },
     DEF_DEFENSIVE_HOLD_UP: {
       name: 'Defense: Defensive Hold-Up (Hold Up Ace)',
@@ -1071,8 +1089,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Entame : Singleton contre un contrat à l’atout',
       categoryLabel: 'Entames',
       description:
-        'Entamez d’un singleton dans une couleur latérale contre un contrat à l’atout afin de pouvoir couper plus tard en main.',
-      source: 'Règles de jeu de la carte NBB',
+        'Entamez d’un singleton dans une couleur latérale contre un contrat à l’atout afin de pouvoir couper plus tard en main, sauf avec 4+ atouts (jeu de raccourcissement dans votre couleur longue, Rouge 10) ou un singleton dans une couleur nommée par les adversaires.',
+      source: 'Règles de jeu de la carte NBB / Rouge 10 / Session 357',
     },
     LEAD_TOP_OF_DOUBLETON: {
       name: 'Entame : Plus haute d’un doubleton',
@@ -1085,8 +1103,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Entame : Entame à l’atout',
       categoryLabel: 'Entames',
       description:
-        'Entamez à l’atout lorsque la séquence d’enchères ou la structure des mains demande de limiter les coupes du déclarant, et encaissez aussitôt un atout maître en cours de coup lorsqu’il fait chuter le contrat.',
-      source: 'Règles de jeu de la carte NBB / Session 349',
+        'Entamez à l’atout lorsque les enchères ou une forte tenue dans une couleur latérale nommée par les adversaires demandent de limiter les coupes du déclarant (Rouge 10), et encaissez aussitôt un atout maître en cours de coup lorsqu’il fait chuter le contrat.',
+      source: 'Règles de jeu de la carte NBB / Rouge 10 / Session 349 & 357',
     },
     LEAD_KING_FROM_AK: {
       name: 'Entame : Roi de As-Roi',
@@ -1193,6 +1211,13 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
         'En cas de chicane dans la couleur jouée, utilisez le plus petit atout permettant de gagner ou surcouper la levée, la plus basse d’une séquence maîtresse imprenable face au risque de surcoupe, ou coupez assez haut en second devant un mort chicane pour forcer un gros atout du mort.',
       source: 'IA de jeu Sessions 67, 347 & 349',
     },
+    DEF_TRUMP_PROMOTION: {
+      name: 'Défense : Promotion d’atout & uppercut',
+      categoryLabel: 'Défense & Signalisation',
+      description:
+        'Rejouez une couleur en double chicane ou coupez haut en troisième (uppercut) avec un honneur d’atout promotable (D/V/10) pour forcer le déclarant à surcouper et promouvoir une levée d’atout supplémentaire pour la défense (Rouge 10).',
+      source: 'NBB Biedermeijer Rouge 10 / Session 357',
+    },
     DEF_AVOID_UNDERRUFF_DISCARD: {
       name: 'Défense : Défausser une perdante (ne jamais sous-couper)',
       categoryLabel: 'Défense & Signalisation',
@@ -1288,15 +1313,15 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Signal (Lavinthal) : Préférence de couleur en défausse / coupe',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Jouez une grosse carte pour la plus haute des deux couleurs latérales restantes ou une petite carte pour la plus basse (sur coupe ou défausse Lavinthal).',
-      source: 'Lavinthal / Défense Bridge TV',
+        'Jouez une grosse carte pour la plus haute des deux couleurs latérales restantes ou une petite carte pour la plus basse (sur coupe ou défausse Lavinthal), et suivez aussitôt la préférence du partenaire après la coupe (Rouge 10).',
+      source: 'Lavinthal / Défense Bridge TV & Rouge 10 / Session 163 & 357',
     },
     DEF_FOLLOW_PARTNER_SIGNAL: {
       name: 'Défense : Suivre le signal du partenaire de la levée précédente',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'Lisez le signal d’appel, de refus, de préférence ou de doubleton gros-petit avéré du partenaire pour rejouer sa couleur ou donner une coupe (en débloquant un honneur supérieur au besoin), sauf si le mort est visiblement chicane avec atout et qu’une alternative sûre existe.',
-      source: 'IA de défense modulaire (Sessions 163, 347 & 349)',
+        'Lisez le signal d’appel, de refus, de préférence (y compris Lavinthal après coupe) ou de doubleton gros-petit avéré du partenaire pour rejouer sa couleur ou donner une coupe (en débloquant un honneur supérieur au besoin), sauf si le mort est visiblement chicane avec atout et qu’une alternative sûre existe.',
+      source: 'IA de défense modulaire (Sessions 163, 347, 349 & 357)',
     },
     DEF_LEAD_THROUGH_STRENGTH: {
       name: 'Défense : Traverser la force du mort',
@@ -1309,8 +1334,8 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       name: 'Défense : Jouer vers la faiblesse du mort',
       categoryLabel: 'Défense & Signalisation',
       description:
-        'En tant que défenseur à droite du mort, choisissez une couleur faible au mort (sans honneur) et évitez de jouer dans les fourchettes du mort (A-D, R-V), dans un risque de coupe connu ou dans une couleur maîtresse visible au mort.',
-      source: 'Défense NBB / Session 168 & 349',
+        'En tant que défenseur à droite du mort, choisissez une couleur faible au mort (y compris un changement actif à SA lorsque le déclarant évite une longue menace du mort, Rouge 09), ne jouez pas sous un As à l’atout vers un singleton du mort et évitez les fourchettes du mort (A-D, R-V), les risques de coupe ou les couleurs maîtresses visibles.',
+      source: 'Défense NBB & Rouge 09 / Session 168, 349 & 357',
     },
     DEF_DEFENSIVE_HOLD_UP: {
       name: 'Défense : Retenir l’As (Laisser passer défensif)',

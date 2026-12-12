@@ -847,6 +847,30 @@ Status: actief
 Bron: sessie 356
 Besluit: NL/EN/FR-catalogus en versie `Alpha 0.356` (`2026-12-12`) synchroon bijgewerkt —
 Reden: conform B16 en B17.
+
+### PLAY-S357-1
+Status: actief
+Bron: sessie 357
+Besluit: `WeakMap`-cache in `leidProfielenAfUitBiedverloop` klonen vóór renonce-mutaties —
+Reden: snellere handentelling zonder gedeelde state-vervuiling.
+
+### PLAY-S357-2
+Status: actief
+Bron: sessie 357
+Besluit: `DEF_TRUMP_PROMOTION` 3e-hand uppercut gesplitst in winnende-partner-pad (alleen bij meesterkaart en `>= B` of bewezen 4e-hand renonce) en verliezend-partner-pad —
+Reden: voorkomt overtroeven op T3 (`s322 #26`) terwijl T4 `♠10` en `s322 #1` T3 `♠B` slagen.
+
+### PLAY-S357-3
+Status: actief
+Bron: sessie 357
+Besluit: Laat 2e-hand eindspel tegen korte dummy gebruikt `goedkoopstBovenDummy` —
+Reden: spaart `A-V`-vork achter leider (`s325 #7` T9, `4♥` `-2`).
+
+### PLAY-S357-4
+Status: actief
+Bron: sessie 357
+Besluit: NL/EN/FR-catalogus en versie `Alpha 0.357` (`2026-12-12`) bijgewerkt —
+Reden: conform B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 ---

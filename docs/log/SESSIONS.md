@@ -374,5 +374,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 354 | "Sessie 354 (na Alpha 0.353) — Overboden contracten terugdringen & resterende slemkansen benutten" | bidding-ai | 11 | – |
 | 355 | "Sessie 355 (na Alpha 0.354) — Voorbeeldtoernooien bijwerken met BBO Vugraph LIN-bestanden" | tournaments | 0 | – |
 | 356 | "Sessie 356 (na Alpha 0.355) — Afspelsterkte: Gevaarlijke hand & aanwijzingen uit het bieden" | play-ai-dds | 12 | – |
+| 357 | "Sessie 357 (na Alpha 0.356) — Verdedigingssterkte: Speelplan in de verdediging & troefpromotie" | play-ai-dds | 12 | – |
 <!-- END GENERATED SESSIONS -->
 
