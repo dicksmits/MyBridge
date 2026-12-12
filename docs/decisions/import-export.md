@@ -171,5 +171,29 @@ Status: actief
 Bron: sessie 301
 Besluit: `bouwFrequentiestaatUitZaalResultaten` gebruikt `rawColumns.Multiplicity` en `createHistoricalTournamentFromPbn` valt terug op `d.comment`.
 Reden: behoudt exacte groepsfrequenties en PBN-commentaar in de Roy René-sets.
+
+### IMP-S364-1
+Status: actief
+Bron: sessie 364
+Besluit: `versie: 1` behouden naast `schemaVersie: 2` en `appVersie` —
+Reden: achterwaartse compatibiliteit met bestaande v1-back-ups.
+
+### IMP-S364-2
+Status: actief
+Bron: sessie 364
+Besluit: Legacy v1-back-ups zonder `spelgeschiedenis` laten lokale spelgeschiedenis intact, ook bij `overschrijven` —
+Reden: voorkomt gegevensverlies.
+
+### IMP-S364-3
+Status: actief
+Bron: sessie 364
+Besluit: Niet-standaard `[Comment_NL]`/`[Comment_EN]`/`[Comment_FR]`-tags uit PBN-voorbeelden en `createHistoricalTournamentFromPbn` verwijderd en `test/sessie362ToernooiNavigatieEnGeschiedenis.test.tsx` (B6) aangepast naar PBN 2.1 + `.rrs` —
+Reden: PBN 2.1 kent deze tags niet; taalspecifieke commentaartags horen uitsluitend bij `.rrs`.
+
+### IMP-S364-4
+Status: actief
+Bron: sessie 364
+Besluit: Versie bijgewerkt naar `Alpha 0.364` (`2026-12-12`) —
+Reden: verplichte sessieverhoging (B16/B17).
 <!-- END GENERATED DECISIONS -->
 

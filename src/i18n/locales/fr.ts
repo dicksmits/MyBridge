@@ -85,13 +85,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     zwakkeKort: 'Faibles',
     natuurlijkKort: 'Naturel',
     vierdeKleurKort: '4e couleur',
-    profielBackupTitel: 'Sauvegarde de vos systèmes d\'enchères & préférences',
-    profielBackupUitleg: 'Enregistrez tous vos systèmes personnalisés, profils de paire et préférences dans un fichier (mybridge-profiel.json), ou restaurez une sauvegarde.',
+    profielBackupTitel: 'Sauvegarde des préférences, systèmes d\'enchères & historique',
+    profielBackupUitleg: 'Enregistrez vos préférences, systèmes personnalisés et votre historique de donnes dans un seul fichier JSON (mybridge-profiel.json), ou restaurez une sauvegarde.',
     exporteerVolledigProfielKnop: 'Enregistrer la sauvegarde (.json)',
     herstelVolledigProfielKnop: 'Restaurer une sauvegarde (.json)',
-    herstelModusSamenvoegen: 'Lors de la restauration : fusionner avec l\'existant',
-    herstelModusOverschrijven: 'Lors de la restauration : remplacer l\'existant',
-    profielGeexporteerdMelding: 'Sauvegarde enregistrée sous mybridge-profiel.json (systèmes et préférences).',
+    herstelModusSamenvoegen: 'Lors de la restauration : fusionner avec l\'existant (systèmes & historique)',
+    herstelModusOverschrijven: 'Lors de la restauration : remplacer l\'existant (systèmes & historique)',
+    profielGeexporteerdMelding: 'Sauvegarde enregistrée sous mybridge-profiel.json (préférences, systèmes et historique).',
     profielHersteldMelding: 'Sauvegarde restaurée : préférences et {aantal} système(s) personnalisé(s) chargés ({modus}).',
     kloonOmAanTePassenKnop: 'Cloner ce système pour tout personnaliser',
     korteSysteemkaartPdfKnop: 'Feuille courte (PDF)',
@@ -912,10 +912,24 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     },
     backup: {
       herstelModusAriaLabel: 'Mode de restauration de la sauvegarde',
-      exportMislukt: 'Échec de l\'exportation du profil.',
-      ongeldigJson: 'Fichier JSON invalide lors de la restauration du profil.',
-      modusOverschreven: 'systèmes actuels remplacés',
-      modusSamengevoegd: 'fusionnés avec les systèmes actuels',
+      exportMislukt: 'Échec de l\'exportation de la sauvegarde.',
+      ongeldigJson: 'Fichier JSON invalide lors de la restauration de la sauvegarde.',
+      modusOverschreven: 'données actuelles remplacées',
+      modusSamengevoegd: 'fusionnées avec les données actuelles',
+      opslagToelichting:
+        'Sur le web, vos préférences, systèmes d\'enchères personnalisés et votre historique de donnes sont stockés localement dans votre navigateur. Un fichier de sauvegarde JSON permet de sécuriser ces données, par exemple avant de vider le navigateur ou lors du passage vers un autre appareil ou la version bureau.',
+      inhoudSamenvatting:
+        'Contenu exporté : préférences · {systemen} système(s) personnalisé(s) · {spellen} donne(s) dans l\'historique',
+      herstelModusSamenvoegenUitleg:
+        'Fusionner / compléter : vos systèmes personnalisés et votre historique existants sont conservés et complétés à partir du fichier de sauvegarde.',
+      herstelModusOverschrijvenUitleg:
+        'Remplacer : vos systèmes personnalisés et votre historique actuels sont entièrement remplacés par le contenu du fichier de sauvegarde.',
+      exportSamenvattingMelding:
+        'Sauvegarde enregistrée sous mybridge-profiel.json (préférences, {systemen} système(s) personnalisé(s) et {spellen} donne(s) de l\'historique).',
+      herstelSamenvattingMelding:
+        'Sauvegarde restaurée ({modus}) : préférences, {systemen} système(s) personnalisé(s) et {spellen} donne(s) de l\'historique chargés.',
+      herstelSamenvattingZonderGeschiedenisMelding:
+        'Sauvegarde restaurée ({modus}) : préférences et {systemen} système(s) personnalisé(s) chargés (l\'historique existant est resté inchangé).',
     },
   },
   analyseView: {

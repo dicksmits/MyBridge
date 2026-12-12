@@ -1731,6 +1731,12 @@ Status: actief
 Bron: sessie 363
 Besluit: Versie bijgewerkt naar `Alpha 0.363` (`2026-12-12`) —
 Reden: verplichte sessieverhoging (B16/B17).
+
+### UI-S364-1
+Status: actief
+Bron: sessie 364
+Besluit: Browseropslag-uitleg, aantallen (`tabular-nums`) en herstelmodus-uitleg (`min-h`) in tab *Backup & Profiel* —
+Reden: helderheid met Zero Layout Shift.
 <!-- END GENERATED DECISIONS -->
 
 

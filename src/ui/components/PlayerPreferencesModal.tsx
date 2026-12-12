@@ -60,6 +60,11 @@ import {
   herstelVolledigProfielUitJson,
   type ProfielHerstelModus,
 } from '../../stores/userPreferencesStore';
+import {
+  getHandHistory,
+  usePersistentHandHistory,
+} from '../../utils/handHistory';
+import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
 
 export type VoorkeurenTabId = 'presentatie' | 'sortering' | 'niveau' | 'backup';
 
@@ -269,6 +274,10 @@ export function PlayerPreferencesModal({
   );
 
   const profielFileInputRef = useRef<HTMLInputElement | null>(null);
+  const geschiedenisRecords = usePersistentHandHistory();
+  const [aantalEigenSystemen, setAantalEigenSystemen] = useState<number>(
+    () => userBiddingSystemStore.laadAlleGebruikersSystemen().length
+  );
   const [herstelModus, setHerstelModus] = useState<ProfielHerstelModus>('samenvoegen');
   const [backupMelding, setBackupMelding] = useState<string | null>(null);
   const [backupFout, setBackupFout] = useState<string | null>(null);
@@ -276,6 +285,9 @@ export function PlayerPreferencesModal({
   const handleExporteerVolledigProfiel = () => {
     try {
       const jsonStr = exporteerVolledigProfielNaarJson();
+      const aantalSystemen = userBiddingSystemStore.laadAlleGebruikersSystemen().length;
+      const aantalSpellen = getHandHistory().length;
+      setAantalEigenSystemen(aantalSystemen);
       if (
         typeof window !== 'undefined' &&
         typeof Blob !== 'undefined' &&
@@ -290,7 +302,12 @@ export function PlayerPreferencesModal({
         URL.revokeObjectURL(url);
       }
       setBackupFout(null);
-      setBackupMelding(t('biedsysteem.profielGeexporteerdMelding'));
+      setBackupMelding(
+        t('voorkeuren.backup.exportSamenvattingMelding', {
+          systemen: aantalSystemen,
+          spellen: aantalSpellen,
+        })
+      );
     } catch (err) {
       setBackupMelding(null);
       setBackupFout(
@@ -306,7 +323,7 @@ export function PlayerPreferencesModal({
     const reader = new FileReader();
     reader.onload = () => {
       const inhoud = typeof reader.result === 'string' ? reader.result : '';
-      void herstelVolledigProfielUitJson(inhoud, herstelModus)
+      void herstelVolledigProfielUitJson(inhoud, herstelModus, appTaal)
         .then((hersteld) => {
           const p = hersteld.voorkeuren;
           setSorteervolgorde(p.sorteervolgorde === 'kleurlengte' ? 'kleurlengte' : 'standaard');
@@ -322,20 +339,34 @@ export function PlayerPreferencesModal({
           setBiedboxWeergave(p.biedboxWeergave ?? 'auto');
           setSpeelSingletonAutomatisch(Boolean(p.speelSingletonAutomatisch));
           setKaartWeergaveModus(p.kaartWeergaveModus ?? 'gespreid');
+          setPlayerName(p.playerName ?? '');
           if (p.taal === 'nl' || p.taal === 'en' || p.taal === 'fr') {
             setActieveAppTaal(p.taal);
           }
+          setAantalEigenSystemen(userBiddingSystemStore.laadAlleGebruikersSystemen().length);
           onSave(p);
           setBackupFout(null);
-          setBackupMelding(
-            t('biedsysteem.profielHersteldMelding', {
-              aantal: hersteld.systemen.length,
-              modus:
-                herstelModus === 'overschrijven'
-                  ? t('voorkeuren.backup.modusOverschreven')
-                  : t('voorkeuren.backup.modusSamengevoegd'),
-            })
-          );
+          const modusLabel =
+            herstelModus === 'overschrijven'
+              ? t('voorkeuren.backup.modusOverschreven')
+              : t('voorkeuren.backup.modusSamengevoegd');
+          const samenvatting = hersteld.herstelSamenvatting;
+          if (samenvatting?.spelgeschiedenisAanwezig) {
+            setBackupMelding(
+              t('voorkeuren.backup.herstelSamenvattingMelding', {
+                modus: modusLabel,
+                systemen: samenvatting.aantalSystemenGeimporteerd,
+                spellen: samenvatting.aantalSpellenGeimporteerd,
+              })
+            );
+          } else {
+            setBackupMelding(
+              t('voorkeuren.backup.herstelSamenvattingZonderGeschiedenisMelding', {
+                modus: modusLabel,
+                systemen: samenvatting?.aantalSystemenGeimporteerd ?? hersteld.systemen.length,
+              })
+            );
+          }
         })
         .catch((err: unknown) => {
           setBackupMelding(null);
@@ -1459,6 +1490,23 @@ export function PlayerPreferencesModal({
               </div>
 
               <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 space-y-3">
+                <p
+                  data-testid="backup-opslag-toelichting"
+                  className="text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+                >
+                  {t('voorkeuren.backup.opslagToelichting')}
+                </p>
+
+                <p
+                  data-testid="backup-inhoud-samenvatting"
+                  className="text-xs font-medium text-slate-700 dark:text-slate-200 tabular-nums"
+                >
+                  {t('voorkeuren.backup.inhoudSamenvatting', {
+                    systemen: aantalEigenSystemen,
+                    spellen: geschiedenisRecords.length,
+                  })}
+                </p>
+
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -1503,6 +1551,15 @@ export function PlayerPreferencesModal({
                     {t('biedsysteem.herstelVolledigProfielKnop')}
                   </button>
                 </div>
+
+                <p
+                  data-testid="backup-herstel-modus-uitleg"
+                  className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 min-h-[2.25rem]"
+                >
+                  {herstelModus === 'overschrijven'
+                    ? t('voorkeuren.backup.herstelModusOverschrijvenUitleg')
+                    : t('voorkeuren.backup.herstelModusSamenvoegenUitleg')}
+                </p>
 
                 {backupFout && (
                   <div

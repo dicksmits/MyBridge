@@ -28,6 +28,14 @@ import {
   isDevBiddingTraceEnabled,
   setDevBiddingTraceEnabled,
 } from '../utils/devMode';
+import {
+  getHandHistory,
+  isGeldigHandHistoryRecord,
+  samenvoegenHandHistoryRecords,
+  vervangHandHistoryRecords,
+  type HandHistoryRecord,
+} from '../utils/handHistory';
+import { APP_VERSION } from '../config/version';
 
 export const USER_PREFERENCES_STORAGE_KEY = 'mybridge_user_preferences';
 export const PLAYER_PREFERENCES_STORAGE_KEY = 'mybridge_player_preferences';
@@ -55,14 +63,26 @@ export interface ActieveSysteemIds {
 
 export type ProfielHerstelModus = 'samenvoegen' | 'overschrijven';
 
+export interface ProfielHerstelSamenvatting {
+  aantalSystemenGeimporteerd: number;
+  totaalSystemen: number;
+  aantalSpellenGeimporteerd: number;
+  totaalSpellen: number;
+  spelgeschiedenisAanwezig: boolean;
+}
+
 export interface MyBridgeProfielBundel {
   versie: 1;
+  schemaVersie?: 2;
+  appVersie?: string;
   geexporteerdOp: string;
   actiefSysteemId: string;
   systeemIdNZ: string;
   systeemIdOW: string;
   voorkeuren: PlayerPreferences;
   systemen: BiedSysteemProfiel[];
+  spelgeschiedenis?: HandHistoryRecord[];
+  herstelSamenvatting?: ProfielHerstelSamenvatting;
 }
 
 export interface UserPreferencesStoreOpties {
@@ -469,14 +489,18 @@ export class UserPreferencesStore {
 
   public exporteerVolledigProfielNaarJson(nu: Date = new Date()): string {
     const systemen = this.biddingStore.laadAlleGebruikersSystemen();
+    const spelgeschiedenis = getHandHistory();
     const bundel: MyBridgeProfielBundel = {
       versie: 1,
+      schemaVersie: 2,
+      appVersie: APP_VERSION,
       geexporteerdOp: nu.toISOString(),
       actiefSysteemId: this.actiefSysteemId,
       systeemIdNZ: this.systeemIdNZ,
       systeemIdOW: this.systeemIdOW,
       voorkeuren: { ...this.voorkeuren },
       systemen,
+      spelgeschiedenis,
     };
     return JSON.stringify(bundel, null, 2);
   }
@@ -510,7 +534,7 @@ export class UserPreferencesStore {
     }
 
     const obj = ruw as Record<string, unknown>;
-    if (obj.versie !== 1) {
+    if (obj.versie !== 1 && obj.versie !== 2) {
       if (taal === 'en') {
         throw new Error(
           `Invalid profile file: unsupported profile version "${String(obj.versie)}".`
@@ -548,6 +572,44 @@ export class UserPreferencesStore {
         throw new Error('Fichier de profil non valide : la section "systemen" doit être une liste.');
       }
       throw new Error('Ongeldig profielbestand: sectie "systemen" moet een lijst zijn.');
+    }
+
+    const spelgeschiedenisAanwezig = obj.spelgeschiedenis !== undefined;
+    const gevalideerdeSpellen: HandHistoryRecord[] = [];
+    if (spelgeschiedenisAanwezig) {
+      if (!Array.isArray(obj.spelgeschiedenis)) {
+        if (taal === 'en') {
+          throw new Error(
+            'Invalid backup file: section "spelgeschiedenis" (hand history) must be a list.'
+          );
+        }
+        if (taal === 'fr') {
+          throw new Error(
+            'Fichier de sauvegarde non valide : la section "spelgeschiedenis" (historique des donnes) doit être une liste.'
+          );
+        }
+        throw new Error(
+          'Ongeldig back-upbestand: sectie "spelgeschiedenis" moet een lijst zijn.'
+        );
+      }
+      for (const item of obj.spelgeschiedenis) {
+        if (!isGeldigHandHistoryRecord(item)) {
+          if (taal === 'en') {
+            throw new Error(
+              'Invalid backup file: one of the hand history records ("spelgeschiedenis") is invalid.'
+            );
+          }
+          if (taal === 'fr') {
+            throw new Error(
+              'Fichier de sauvegarde non valide : l’une des donnes de l’historique ("spelgeschiedenis") est non valide.'
+            );
+          }
+          throw new Error(
+            'Ongeldig back-upbestand: een van de spellen in "spelgeschiedenis" is ongeldig.'
+          );
+        }
+        gevalideerdeSpellen.push(item);
+      }
     }
 
     const gevalideerdeSystemen: BiedSysteemProfiel[] = [];
@@ -650,6 +712,17 @@ export class UserPreferencesStore {
           : gewenstActief;
 
       this.stelActiefSysteemIn(gewenstActief, { nz: gewenstNZ, ow: gewenstOW });
+
+      if (spelgeschiedenisAanwezig) {
+        if (modus === 'overschrijven') {
+          vervangHandHistoryRecords(gevalideerdeSpellen);
+        } else {
+          const bestaandeSpellen = getHandHistory();
+          vervangHandHistoryRecords(
+            samenvoegenHandHistoryRecords(bestaandeSpellen, gevalideerdeSpellen)
+          );
+        }
+      }
     } finally {
       this.bezigMetInterneSync = false;
     }
@@ -657,8 +730,16 @@ export class UserPreferencesStore {
     await this.flush();
     this.meldListeners();
 
+    const hersteldeSystemen = this.biddingStore.laadAlleGebruikersSystemen();
+    const hersteldeSpellen = getHandHistory();
+
     return {
       versie: 1,
+      schemaVersie: 2,
+      appVersie:
+        typeof obj.appVersie === 'string' && obj.appVersie.trim().length > 0
+          ? obj.appVersie
+          : APP_VERSION,
       geexporteerdOp:
         typeof obj.geexporteerdOp === 'string'
           ? obj.geexporteerdOp
@@ -667,7 +748,15 @@ export class UserPreferencesStore {
       systeemIdNZ: this.systeemIdNZ,
       systeemIdOW: this.systeemIdOW,
       voorkeuren: { ...this.voorkeuren },
-      systemen: this.biddingStore.laadAlleGebruikersSystemen(),
+      systemen: hersteldeSystemen,
+      spelgeschiedenis: hersteldeSpellen,
+      herstelSamenvatting: {
+        aantalSystemenGeimporteerd: gevalideerdeSystemen.length,
+        totaalSystemen: hersteldeSystemen.length,
+        aantalSpellenGeimporteerd: gevalideerdeSpellen.length,
+        totaalSpellen: hersteldeSpellen.length,
+        spelgeschiedenisAanwezig,
+      },
     };
   }
 }

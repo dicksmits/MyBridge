@@ -867,40 +867,16 @@ export function createHistoricalTournamentFromPbn(
       totalResultRows += 1;
     }
 
-    const commentNlTag = getTag('COMMENT_NL')?.trim() || undefined;
-    const commentEnTag = getTag('COMMENT_EN')?.trim() || undefined;
-    const commentFrTag = getTag('COMMENT_FR')?.trim() || undefined;
-    const genericCommentTag =
-      (
-        getTag('COMMENT') ??
-        d.tags.find((t) => {
-          const upper = t.name.toUpperCase();
-          return (
-            upper.includes('COMMENT') &&
-            upper !== 'COMMENT_NL' &&
-            upper !== 'COMMENT_EN' &&
-            upper !== 'COMMENT_FR'
-          );
-        })?.value ??
-        d.comment
-      )?.trim() || undefined;
-
-    const heeftMeertaligeTags = Boolean(commentNlTag || commentEnTag || commentFrTag);
-    const commentNl = commentNlTag
-      ? opmakenEducatiefCommentaar(commentNlTag, 'nl')
-      : !heeftMeertaligeTags && genericCommentTag
-        ? opmakenEducatiefCommentaar(genericCommentTag, 'nl')
-        : undefined;
-    const commentEn = commentEnTag ? opmakenEducatiefCommentaar(commentEnTag, 'en') : undefined;
-    const commentFr = commentFrTag
-      ? opmakenEducatiefCommentaar(commentFrTag, 'fr')
-      : genericCommentTag
-        ? opmakenEducatiefCommentaar(genericCommentTag, 'fr')
-        : undefined;
-    const comment =
-      !heeftMeertaligeTags && genericCommentTag
-        ? opmakenEducatiefCommentaar(genericCommentTag, 'nl')
-        : undefined;
+    // PBN 2.1 kent geen taalspecifieke [Comment_NL]/[Comment_EN]/[Comment_FR]-tags;
+    // alleen standaard PBN-commentaar ({...} / [Note "..."], verzameld in d.comment) wordt ingelezen.
+    // Taalspecifieke commentaartags (comment_NL/EN/FR) zijn voorbehouden aan .rrs-bestanden.
+    const standaardPbnCommentaar = d.comment?.trim() || undefined;
+    const comment = standaardPbnCommentaar
+      ? opmakenEducatiefCommentaar(standaardPbnCommentaar, 'nl')
+      : undefined;
+    const commentFr = standaardPbnCommentaar
+      ? opmakenEducatiefCommentaar(standaardPbnCommentaar, 'fr')
+      : undefined;
 
     const sectionTag = getTag('SECTION') ?? getTag('LIJN') ?? getTag('LINE');
     const cleanSection =
@@ -920,8 +896,6 @@ export function createHistoricalTournamentFromPbn(
       scoreNs: effectieveScoreNs,
       comment,
       commentFr,
-      commentNl,
-      commentEn,
       players: d.players,
       section: cleanSection,
       tableResults,

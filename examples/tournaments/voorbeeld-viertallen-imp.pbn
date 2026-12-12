@@ -16,7 +16,6 @@ Pass Pass Pass
 [Contract "3NT"]
 [Declarer "E"]
 [Result "10"]
-[Comment "In 3SA door Oost mag Zuid zijn vierkaart schoppen niet afwerpen op het vrijspelen van de rode kleuren."]
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  2 3NT   E 10   -430    430
  3  4 3NT   E  9   -400    400
@@ -34,7 +33,6 @@ Pass 1H X 2NT
 [Contract "4S"]
 [Declarer "E"]
 [Result "11"]
-[Comment "Na de start met ♥A kan Noord met ♥9/♥B ruitensignaal geven; als Zuid niet direct ruiten switcht maakt Oost een overslag."]
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  4 4S    E 11   -450    450
  3  2 4S    E 10   -420    420
@@ -53,7 +51,6 @@ Pass Pass Pass
 [Contract "2H"]
 [Declarer "E"]
 [Result "9"]
-[Comment "Na een zwakke 1SA-volgbod (met ruitenstop) brengt West met 2♦ (Jacoby naar harten) Oost in het rustige deelcontract 2♥."]
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  2 2H    E  9   -140    140
  3  4 1NT   E  8   -120    120
@@ -73,7 +70,6 @@ Pass
 [Contract "4S"]
 [Declarer "S"]
 [Result "11"]
-[Comment "Met twee hoge kleuren bij Noord biedt Zuid 4♠ af. Na ♣A en ruiten retour snijdt de leider over ♥H en wint elf slagen."]
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  4 4S    S 11    650   -650
  3  2 4S    S 10    620   -620
@@ -92,7 +88,6 @@ Pass Pass
 [Contract "4H"]
 [Declarer "N"]
 [Result "10"]
-[Comment "Zar-opening (11 HCP, 32 Zar): met een 6-4-3-0 klaverenrenonce en 5 controls opent Noord met 11 HCP 1♥ (NBB Standaard Hoog & 5-kaart Hoog / 2/1) en speelt manche 4♥."]
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  2 4H    N 11    650   -650
  3  4 4H    N 10    620   -620
@@ -113,8 +108,6 @@ Pass Pass
 [Contract "6S"]
 [Declarer "N"]
 [Result "12"]
-[Comment "Zar-cuebid slem (14 HCP, 36 Zar): in 5-kaart Hoog / 2/1 (4♣ cuebid) en NBB Standaard Hoog (4♦ cuebid) doet Noord na 3♠-fit een 4-niveau controlebod op weg naar 6♠."]
 [ScoreTable "PairId_NS\2R;PairId_EW\2R;Contract\5L;Declarer\1R;Result\2R;Score_NS\6R;Score_EW\6R"]
  1  4 6S    N 12    980   -980
  3  2 4S    N 12    480   -480
-

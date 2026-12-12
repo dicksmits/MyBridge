@@ -85,13 +85,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     zwakkeKort: 'Weak',
     natuurlijkKort: 'Natural',
     vierdeKleurKort: '4th suit',
-    profielBackupTitel: 'Backup your bidding systems & preferences',
-    profielBackupUitleg: 'Save all custom bidding systems, active pair profiles and preferences into one file (mybridge-profiel.json), or restore an earlier backup.',
+    profielBackupTitel: 'Backup preferences, bidding systems & hand history',
+    profielBackupUitleg: 'Save your preferences, custom bidding systems and hand history in a single JSON file (mybridge-profiel.json), or restore an earlier backup.',
     exporteerVolledigProfielKnop: 'Save backup (.json)',
     herstelVolledigProfielKnop: 'Restore backup (.json)',
-    herstelModusSamenvoegen: 'When restoring: merge with existing systems',
-    herstelModusOverschrijven: 'When restoring: replace existing systems',
-    profielGeexporteerdMelding: 'Backup saved as mybridge-profiel.json (all custom systems and preferences).',
+    herstelModusSamenvoegen: 'When restoring: merge with existing systems & hand history',
+    herstelModusOverschrijven: 'When restoring: replace existing systems & hand history',
+    profielGeexporteerdMelding: 'Backup saved as mybridge-profiel.json (preferences, custom systems and hand history).',
     profielHersteldMelding: 'Backup restored: preferences and {aantal} custom system(s) loaded ({modus}).',
     kloonOmAanTePassenKnop: 'Clone this system to customize all choices',
     korteSysteemkaartPdfKnop: 'Short Convention Card (PDF)',
@@ -909,10 +909,24 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     },
     backup: {
       herstelModusAriaLabel: 'Restore mode when loading backup',
-      exportMislukt: 'Failed to export profile.',
-      ongeldigJson: 'Invalid JSON file when restoring profile.',
-      modusOverschreven: 'existing systems replaced',
-      modusSamengevoegd: 'merged with existing systems',
+      exportMislukt: 'Failed to export backup.',
+      ongeldigJson: 'Invalid JSON file when restoring backup.',
+      modusOverschreven: 'existing data replaced',
+      modusSamengevoegd: 'merged with existing data',
+      opslagToelichting:
+        'On the web, your preferences, custom bidding systems and hand history are stored locally in your browser. Use a JSON backup file to keep your data safe — for example before clearing browser storage or when moving to another device or the desktop version.',
+      inhoudSamenvatting:
+        'Included in export: preferences · {systemen} custom bidding system(s) · {spellen} hand(s) in hand history',
+      herstelModusSamenvoegenUitleg:
+        'Merge / append: existing custom bidding systems and hands in your hand history are kept and combined with the backup file.',
+      herstelModusOverschrijvenUitleg:
+        'Overwrite: your current custom bidding systems and hand history are completely replaced by the contents of the backup file.',
+      exportSamenvattingMelding:
+        'Backup saved as mybridge-profiel.json (preferences, {systemen} custom system(s) and {spellen} hand(s) from hand history).',
+      herstelSamenvattingMelding:
+        'Backup restored ({modus}): preferences, {systemen} custom system(s) and {spellen} hand(s) in hand history loaded.',
+      herstelSamenvattingZonderGeschiedenisMelding:
+        'Backup restored ({modus}): preferences and {systemen} custom system(s) loaded (existing hand history remained unchanged).',
     },
   },
   analyseView: {

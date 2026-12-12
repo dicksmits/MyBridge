@@ -90,13 +90,24 @@ const listeners = new Set<Listener>();
 let cachedSnapshotRaw: string | null | undefined = undefined;
 let cachedSnapshotRecords: HandHistoryRecord[] = [];
 
+function isGeldigeStorage(kandidaat: unknown): kandidaat is Storage {
+  if (!kandidaat || typeof kandidaat !== 'object') {
+    return false;
+  }
+  const s = kandidaat as Partial<Storage>;
+  return typeof s.getItem === 'function' && typeof s.setItem === 'function';
+}
+
 function getDefaultStorage(): Storage | null {
   try {
-    if (typeof window !== 'undefined' && window.localStorage) {
+    if (typeof window !== 'undefined' && isGeldigeStorage(window.localStorage)) {
       return window.localStorage;
     }
     if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis) {
-      return (globalThis as { localStorage?: Storage }).localStorage ?? null;
+      const kandidaat = (globalThis as { localStorage?: unknown }).localStorage;
+      if (isGeldigeStorage(kandidaat)) {
+        return kandidaat;
+      }
     }
   } catch {
     return null;
@@ -275,9 +286,89 @@ export function deleteHandHistoryRecord(
 export function clearHandHistoryStorage(storage?: Storage): void {
   const targetStorage = storage ?? getDefaultStorage();
   if (targetStorage) {
-    targetStorage.removeItem(HAND_HISTORY_STORAGE_KEY);
+    if (typeof targetStorage.removeItem === 'function') {
+      targetStorage.removeItem(HAND_HISTORY_STORAGE_KEY);
+    } else if (typeof targetStorage.setItem === 'function') {
+      targetStorage.setItem(HAND_HISTORY_STORAGE_KEY, '[]');
+    }
   }
   emitHandHistoryChange();
+}
+
+/**
+ * Controleert of een onbekend JSON-item een geldig HandHistoryRecord is
+ * voor veilige import/herstel vanuit een back-upbestand.
+ */
+export function isGeldigHandHistoryRecord(waarde: unknown): waarde is HandHistoryRecord {
+  if (!waarde || typeof waarde !== 'object' || Array.isArray(waarde)) {
+    return false;
+  }
+  const obj = waarde as Record<string, unknown>;
+  if (typeof obj.id !== 'string' || obj.id.trim().length === 0) {
+    return false;
+  }
+  if (typeof obj.timestamp !== 'number' || !Number.isFinite(obj.timestamp)) {
+    return false;
+  }
+  if (
+    !obj.deal ||
+    typeof obj.deal !== 'object' ||
+    Array.isArray(obj.deal)
+  ) {
+    return false;
+  }
+  const deal = obj.deal as Record<string, unknown>;
+  if (
+    !Array.isArray(deal.north) ||
+    !Array.isArray(deal.east) ||
+    !Array.isArray(deal.south) ||
+    !Array.isArray(deal.west)
+  ) {
+    return false;
+  }
+  if (!Array.isArray(obj.biedverloop) || !Array.isArray(obj.slagen)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Voegt bestaande en geïmporteerde spelgeschiedenis samen zonder dubbele ID's,
+ * gesorteerd op meest recente timestamp eerst en begrensd op MAX_HAND_HISTORY_RECORDS.
+ */
+export function samenvoegenHandHistoryRecords(
+  bestaand: readonly HandHistoryRecord[],
+  geimporteerd: readonly HandHistoryRecord[]
+): HandHistoryRecord[] {
+  const perId = new Map<string, HandHistoryRecord>();
+  for (const rec of bestaand) {
+    perId.set(rec.id, rec);
+  }
+  for (const rec of geimporteerd) {
+    perId.set(rec.id, rec);
+  }
+  return Array.from(perId.values())
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, MAX_HAND_HISTORY_RECORDS);
+}
+
+/**
+ * Vervangt de volledige opgeslagen spelgeschiedenis door een gevalideerde lijst
+ * (nieuwste eerst, begrensd op MAX_HAND_HISTORY_RECORDS).
+ */
+export function vervangHandHistoryRecords(
+  records: readonly HandHistoryRecord[],
+  storage?: Storage
+): HandHistoryRecord[] {
+  const gesorteerd = [...records]
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, MAX_HAND_HISTORY_RECORDS);
+  if (gesorteerd.length === 0) {
+    clearHandHistoryStorage(storage);
+    return [];
+  }
+  schrijfNaarStorage(gesorteerd, storage);
+  return gesorteerd;
 }
 
 export interface CreateHandHistoryOptions {

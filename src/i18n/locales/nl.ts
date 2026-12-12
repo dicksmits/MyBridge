@@ -79,14 +79,14 @@ export const nlVertalingen = {
     zwakkeKort: 'Zwakke',
     natuurlijkKort: 'Natuurlijk',
     vierdeKleurKort: '4e kleur',
-    profielBackupTitel: 'Backup van je biedsystemen & voorkeuren',
-    profielBackupUitleg: 'Sla al je eigen biedsystemen, gekozen paarprofielen en voorkeuren op in één bestand (mybridge-profiel.json), of zet een eerdere backup terug.',
+    profielBackupTitel: 'Back-up van voorkeuren, biedsystemen & spelgeschiedenis',
+    profielBackupUitleg: 'Sla al je voorkeuren, eigen biedsystemen en spelgeschiedenis op in één overzichtelijk JSON-bestand (mybridge-profiel.json), of zet een eerdere back-up terug.',
     exporteerVolledigProfielKnop: 'Backup opslaan (.json)',
     herstelVolledigProfielKnop: 'Backup terugzetten (.json)',
-    herstelModusSamenvoegen: 'Bij terugzetten: toevoegen aan huidige systemen',
-    herstelModusOverschrijven: 'Bij terugzetten: huidige systemen vervangen',
-    profielGeexporteerdMelding: 'Backup opgeslagen als mybridge-profiel.json (alle eigen biedsystemen en voorkeuren).',
-    profielHersteldMelding: 'Backup hersteld: voorkeuren en {aantal} gebruikerssyste(e)m(en) ingeladen ({modus}).',
+    herstelModusSamenvoegen: 'Bij terugzetten: toevoegen aan huidige systemen & spelgeschiedenis',
+    herstelModusOverschrijven: 'Bij terugzetten: huidige systemen vervangen (incl. spelgeschiedenis)',
+    profielGeexporteerdMelding: 'Back-up opgeslagen als mybridge-profiel.json (voorkeuren, eigen biedsystemen en spelgeschiedenis).',
+    profielHersteldMelding: 'Back-up hersteld: voorkeuren en {aantal} gebruikerssyste(e)m(en) ingeladen ({modus}).',
     kloonOmAanTePassenKnop: 'Kloon dit systeem om alle keuzes aan te passen',
     korteSysteemkaartPdfKnop: 'Korte systeemkaart (PDF)',
     uitgebreideSysteemkaartPdfKnop: 'Uitgebreide systeemkaart (PDF)',
@@ -902,10 +902,24 @@ export const nlVertalingen = {
     },
     backup: {
       herstelModusAriaLabel: 'Herstelmodus bij terugzetten van backup',
-      exportMislukt: 'Profiel exporteren mislukt.',
-      ongeldigJson: 'Ongeldig JSON-bestand bij herstellen van profiel.',
-      modusOverschreven: 'huidige systemen vervangen',
-      modusSamengevoegd: 'toegevoegd aan huidige systemen',
+      exportMislukt: 'Back-up exporteren mislukt.',
+      ongeldigJson: 'Ongeldig JSON-bestand bij herstellen van back-up.',
+      modusOverschreven: 'huidige gegevens vervangen',
+      modusSamengevoegd: 'samengevoegd met huidige gegevens',
+      opslagToelichting:
+        'Op het web staan je voorkeuren, eigen biedsystemen en spelgeschiedenis lokaal in je browseropslag. Met een JSON-back-upbestand stel je deze gegevens veilig — bijvoorbeeld vóór het opschonen van browsergegevens of bij een overstap naar een ander apparaat of de desktopversie.',
+      inhoudSamenvatting:
+        'Inhoud bij export: voorkeuren · {systemen} eigen biedsyste(e)m(en) · {spellen} spel(len) in spelgeschiedenis',
+      herstelModusSamenvoegenUitleg:
+        'Samenvoegen / aanvullen: bestaande eigen biedsystemen en spellen in je spelgeschiedenis blijven behouden en worden aangevuld vanuit het back-upbestand.',
+      herstelModusOverschrijvenUitleg:
+        'Overschrijven: je huidige eigen biedsystemen en spelgeschiedenis worden volledig vervangen door de inhoud van het back-upbestand.',
+      exportSamenvattingMelding:
+        'Back-up opgeslagen als mybridge-profiel.json (voorkeuren, {systemen} eigen biedsyste(e)m(en) en {spellen} spel(len) uit spelgeschiedenis).',
+      herstelSamenvattingMelding:
+        'Back-up hersteld ({modus}): voorkeuren, {systemen} eigen biedsyste(e)m(en) en {spellen} spel(len) uit spelgeschiedenis geladen.',
+      herstelSamenvattingZonderGeschiedenisMelding:
+        'Back-up hersteld ({modus}): voorkeuren en {systemen} eigen biedsyste(e)m(en) geladen (bestaande spelgeschiedenis bleef ongewijzigd).',
     },
   },
   analyseView: {

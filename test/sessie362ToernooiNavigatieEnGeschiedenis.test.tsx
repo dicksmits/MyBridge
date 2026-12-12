@@ -27,6 +27,7 @@ import { TournamentTraining } from '../src/ui/components/TournamentTraining';
 import {
   bepaalEducatiefCommentaarVoorTaal,
   createHistoricalTournamentFromPbn,
+  createHistoricalTournamentFromRrs,
 } from '../src/engine/tournament/historicalTournament';
 import {
   createInitialTournamentStanding,
@@ -427,8 +428,8 @@ describe('Sessie 362 — Opnieuw spelen vanuit Geschiedenis & Terugweg vanuit An
     });
   });
 
-  describe('4. Historisch Toernooischerm — geen Zaalresultaten per Tafel, vaste commentaarplek & commentaar in doeltaal (NL/EN/FR)', () => {
-    const PBN_MET_SCORETABLE_EN_MEERTALIG_COMMENTAAR = `
+  describe('4. Historisch Toernooischerm — geen Zaalresultaten per Tafel, vaste commentaarplek & taalspecifiek commentaar uitsluitend voor .rrs (NL/EN/FR)', () => {
+    const PBN_MET_SCORETABLE_EN_BRACE_COMMENTAAR = `
 [Event "Historisch Simultané Test"]
 [Site "BridgePlus"]
 [Date "2015.01.08"]
@@ -439,18 +440,38 @@ describe('Sessie 362 — Opnieuw spelen vanuit Geschiedenis & Terugweg vanuit An
 [Contract "3NT"]
 [Declarer "S"]
 [Score "NS 400"]
-[Comment_NL "Nederlandse toelichting voor bord 1 met ♠A."]
-[Comment_EN "English commentary for board 1 with ♠A."]
-[Comment_FR "Commentaire français pour la donne 1 avec ♠A."]
-{Commentaire français pour la donne 1 avec ♠A.}
 [ScoreTable "Multiplicity\\4R;Score_NS\\6R;Percentage_NS\\6R;Percentage_EW\\6R;IMP_NS\\5R"]
   12    430  85.00  15.00   +1
   20    400  50.00  50.00    0
+{Standaard PBN brace-commentaar voor bord 1 met ♠A.}
+`;
+
+    const RRS_MET_MEERTALIG_COMMENTAAR = `
+[Tour]
+Event=Historisch RRS Test
+Date=2015.01.08
+Pairs=100
+Num Board=1
+[Board 1]
+deal=N:AKQJ.AKQ.AKQ.AKQ T987.JT9.JT9.JT9 6543.876.876.876 2.5432.5432.5432
+Dealer=N
+vulnab=None
+Bidding=^^3NT
+Contract=3NT
+Declarer=S
+NrTricks=9
+ParScNS=400
+comment=Commentaire français pour la donne 1 avec $A.
+comment_NL=Nederlandse toelichting voor bord 1 met ♠A.
+comment_EN=English commentary for board 1 with ♠A.
+comment_FR=Commentaire français pour la donne 1 avec ♠A.
+fnr=1
+fr1= 20 ^ 400 ^ 0 ^ 50,0 ^ 50,0 ^ 0 ^ 0 ^ 0 ^ 0
 `;
 
     it('toont nooit het blok Zaalresultaten per Tafel op het Historisch Toernooischerm, ook niet bij PBN met ScoreTable (NL/EN/FR)', () => {
       const tour = createHistoricalTournamentFromPbn(
-        PBN_MET_SCORETABLE_EN_MEERTALIG_COMMENTAAR,
+        PBN_MET_SCORETABLE_EN_BRACE_COMMENTAAR,
         'hist-geen-zaalresultaten'
       );
       expect(tour.boards[0].tableResults?.length).toBeGreaterThan(0);
@@ -478,14 +499,39 @@ describe('Sessie 362 — Opnieuw spelen vanuit Geschiedenis & Terugweg vanuit An
       }
     });
 
-    it('plaatst het educatief commentaar bij PBN op dezelfde vaste plek boven actief-bord-arena (direct zichtbaar na spelen, zonder ingeklapte uitklap onderaan) en toont de doeltaal in NL/EN/FR', () => {
-      const tour = createHistoricalTournamentFromPbn(
-        PBN_MET_SCORETABLE_EN_MEERTALIG_COMMENTAAR,
-        'hist-commentaar-plek'
+    it('plaatst het educatief commentaar bij PBN en RRS op dezelfde vaste plek boven actief-bord-arena en toont voor .rrs de doeltaal in NL/EN/FR', () => {
+      // 1) PBN: standaard brace-commentaar boven actief-bord-arena (zonder ingeklapte uitklap)
+      const pbnTour = createHistoricalTournamentFromPbn(
+        PBN_MET_SCORETABLE_EN_BRACE_COMMENTAAR,
+        'hist-pbn-commentaar-plek'
       );
-      const standing = recordBoardResult(
-        createInitialTournamentStanding(1, tour.id),
-        tour.boards[0],
+      const pbnStanding = recordBoardResult(
+        createInitialTournamentStanding(1, pbnTour.id),
+        pbnTour.boards[0],
+        400,
+        { contract: '3NT', declarer: 'S', tricks: 9, playerSeat: 'S', playedLine: 'NS' }
+      );
+      stelActieveTaalIn('nl');
+      const pbnHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <TournamentTraining tournament={pbnTour} initialStanding={pbnStanding} hideTopScoringBar={true} />
+        </I18nProvider>
+      );
+      expect(pbnHtml).not.toContain('data-testid="historisch-commentaar-uitklap"');
+      expect(pbnHtml).toContain('data-testid="educatief-commentaar-sectie"');
+      expect(pbnHtml).toContain('Standaard PBN brace-commentaar voor bord 1 met ♠A.');
+      expect(pbnHtml.indexOf('data-testid="educatief-commentaar-sectie"')).toBeLessThan(
+        pbnHtml.indexOf('data-testid="actief-bord-arena"')
+      );
+
+      // 2) RRS: taalspecifieke comment_NL / comment_EN / comment_FR in doeltaal op vaste plek
+      const rrsTour = createHistoricalTournamentFromRrs(
+        RRS_MET_MEERTALIG_COMMENTAAR,
+        'hist-rrs-commentaar-plek'
+      );
+      const rrsStanding = recordBoardResult(
+        createInitialTournamentStanding(1, rrsTour.id),
+        rrsTour.boards[0],
         400,
         { contract: '3NT', declarer: 'S', tricks: 9, playerSeat: 'S', playedLine: 'NS' }
       );
@@ -516,12 +562,11 @@ describe('Sessie 362 — Opnieuw spelen vanuit Geschiedenis & Terugweg vanuit An
         stelActieveTaalIn(taal);
         const html = renderToStaticMarkup(
           <I18nProvider initieleTaal={taal}>
-            <TournamentTraining tournament={tour} initialStanding={standing} hideTopScoringBar={true} />
+            <TournamentTraining tournament={rrsTour} initialStanding={rrsStanding} hideTopScoringBar={true} />
           </I18nProvider>
         );
 
         expect(html).not.toContain('data-testid="historisch-commentaar-uitklap"');
-        expect(html).not.toContain('data-testid="rrs-advies-paneel"');
         expect(html).toContain('data-testid="educatief-commentaar-sectie"');
         expect(html).toContain(verwacht);
         for (const andereTaalTekst of verboden) {
@@ -548,14 +593,45 @@ describe('Sessie 362 — Opnieuw spelen vanuit Geschiedenis & Terugweg vanuit An
       );
     });
 
-    it('bevat meertalig commentaar (NL, EN en FR) in de meegeleverde PBN-voorbeeldtoernooien', () => {
-      for (const bestand of [
+    it('bevat geen niet-standaard Comment_NL/EN/FR-tags in PBN-voorbeeldtoernooien en negeert deze in PBN-parser, terwijl .rrs-voorbeeldtoernooien wel meertalig (NL/EN/FR) commentaar bevatten', () => {
+      for (const pbnBestand of [
         'public/data/tournaments/150108R_1531.pbn',
         'public/data/tournaments/150109R_1532.pbn',
         'public/data/tournaments/voorbeeld-viertallen-imp.pbn',
+        'examples/tournaments/voorbeeld-viertallen-imp.pbn',
       ]) {
-        const tekst = readFileSync(resolve(process.cwd(), bestand), 'utf-8');
-        const tour = createHistoricalTournamentFromPbn(tekst, bestand);
+        const tekst = readFileSync(resolve(process.cwd(), pbnBestand), 'utf-8');
+        expect(tekst).not.toMatch(/\[Comment_(NL|EN|FR)\s+"/i);
+        const tour = createHistoricalTournamentFromPbn(tekst, pbnBestand);
+        expect(tour.boards.length).toBeGreaterThan(0);
+        expect(tour.boards[0].commentNl).toBeUndefined();
+        expect(tour.boards[0].commentEn).toBeUndefined();
+      }
+
+      // PBN-parser negeert eventuele niet-standaard [Comment_NL/EN/FR]-tags
+      const pbnMetNietStandaardTag = `
+[Event "Niet-standaard tag test"]
+[Board "1"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AKQJ.AKQ.AKQ.AKQ T987.JT9.JT9.JT9 6543.876.876.876 2.5432.5432.5432"]
+[Comment_NL "Mag niet geparsed worden"]
+[Comment_EN "Should be ignored"]
+[Comment_FR "Doit être ignoré"]
+`;
+      const tourZonderBrace = createHistoricalTournamentFromPbn(pbnMetNietStandaardTag, 'ignore-nonstandard');
+      expect(tourZonderBrace.boards[0].comment).toBeUndefined();
+      expect(tourZonderBrace.boards[0].commentNl).toBeUndefined();
+      expect(tourZonderBrace.boards[0].commentEn).toBeUndefined();
+      expect(tourZonderBrace.boards[0].commentFr).toBeUndefined();
+
+      // Alleen .rrs-bestanden leveren taalspecifiek NL/EN/FR commentaar
+      for (const rrsBestand of [
+        'public/data/tournaments/150108R_1531.rrs',
+        'public/data/tournaments/150109R_1532.rrs',
+      ]) {
+        const tekst = readFileSync(resolve(process.cwd(), rrsBestand), 'utf-8');
+        const tour = createHistoricalTournamentFromRrs(tekst, rrsBestand);
         const bord1 = tour.boards[0];
 
         const nl = bepaalEducatiefCommentaarVoorTaal(bord1, 'nl');
