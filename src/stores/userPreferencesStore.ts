@@ -202,6 +202,10 @@ function normaliseerVoorkeuren(
       typeof bron.speelSingletonAutomatisch === 'boolean'
         ? bron.speelSingletonAutomatisch
         : Boolean(basis.speelSingletonAutomatisch),
+    kaartWeergaveModus:
+      bron.kaartWeergaveModus === 'overlappend' || bron.kaartWeergaveModus === 'gespreid'
+        ? bron.kaartWeergaveModus
+        : (basis.kaartWeergaveModus ?? 'gespreid'),
     playerName:
       typeof bron.playerName === 'string'
         ? bron.playerName.trim().slice(0, 28)

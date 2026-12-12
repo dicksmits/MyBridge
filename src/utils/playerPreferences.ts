@@ -22,6 +22,7 @@ export type ThemeOptie = 'light' | 'dark' | 'system';
 export type InspectieModus = 'off' | 'trainer' | 'developer';
 export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
 export type BiedboxWeergaveOptie = 'auto' | 'uitgeklapt' | 'compact';
+export type KaartWeergaveModus = 'gespreid' | 'overlappend';
 
 export interface PlayerPreferences {
   playerName?: string;
@@ -45,6 +46,7 @@ export interface PlayerPreferences {
   theme?: ThemeOptie;
   biedboxWeergave?: BiedboxWeergaveOptie;
   speelSingletonAutomatisch?: boolean;
+  kaartWeergaveModus?: KaartWeergaveModus;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -63,6 +65,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   theme: 'system',
   biedboxWeergave: 'auto',
   speelSingletonAutomatisch: false,
+  kaartWeergaveModus: 'gespreid',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -261,6 +264,11 @@ export function getStoredPreferences(): PlayerPreferences {
         typeof parsed.speelSingletonAutomatisch === 'boolean'
           ? parsed.speelSingletonAutomatisch
           : Boolean(DEFAULT_PREFERENCES.speelSingletonAutomatisch),
+      kaartWeergaveModus:
+        parsed.kaartWeergaveModus === 'overlappend' ||
+        parsed.kaartWeergaveModus === 'gespreid'
+          ? parsed.kaartWeergaveModus
+          : DEFAULT_PREFERENCES.kaartWeergaveModus,
     };
 
     const isDeveloper =

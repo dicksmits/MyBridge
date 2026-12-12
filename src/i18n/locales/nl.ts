@@ -501,6 +501,11 @@ export const nlVertalingen = {
     slagPauzeAuto: 'Auto',
     slagPauzeHandmatig: 'Handmatig',
     speelSingletonAutomatischLabel: 'Speel singleton automatisch:',
+    kaartWeergaveLabel: 'Kaartweergave:',
+    kaartWeergaveGespreid: 'Gespreid',
+    kaartWeergaveOverlappend: 'Overlappend',
+    kaartWeergaveToggleNaarOverlappend: 'Kaartweergave: gespreid — klik voor overlappend',
+    kaartWeergaveToggleNaarGespreid: 'Kaartweergave: overlappend — klik voor gespreid',
     slagentellerLabel: 'Slagenteller:',
     claimKnop: 'Claim',
     claimTooltip: 'Claim of concedeer resterende slagen',
@@ -864,6 +869,12 @@ export const nlVertalingen = {
       speelSingletonTooltipTitel: 'Speel singleton automatisch',
       speelSingletonTooltipTekst:
         'Ja: wanneer je moet bekennen en nog maar één legale kaart in de gevraagde kleur hebt (niet bij uitkomen), wordt deze automatisch na ~400 ms bijgespeeld.\nNee: je klikt altijd zelf elke kaart aan.',
+      kaartWeergaveLabel: 'Kaartweergave op speeltafel',
+      kaartWeergaveTooltipTitel: 'Kaartweergave op speeltafel',
+      kaartWeergaveTooltipTekst:
+        'Gespreid: kaarten liggen ruimer naast elkaar op de speeltafel.\nOverlappend: kaarten schuiven compacter dakpansgewijs over elkaar heen met behoud van leesbare rang en kleur. Ook direct te wisselen via het tandwieltje en het icoontje rechtsboven op de tafel.',
+      kaartWeergaveGespreid: 'Gespreid',
+      kaartWeergaveOverlappend: 'Overlappend',
     },
     niveau: {
       titel: 'Bied- & Speelniveau',

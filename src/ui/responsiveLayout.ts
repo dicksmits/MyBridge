@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import type { KaartWeergaveModus } from '../utils/playerPreferences';
 
 export interface ViewportDimensions {
   width: number;
@@ -316,6 +317,44 @@ export function berekenDummyRijOverlap(
   const voorkeursStap = Math.min(kaartBreedtePx + 3, maxStapBreedte);
   const stapBreedte = clampGetal(voorkeursStap, Math.min(12, maxStapBreedte), kaartBreedtePx + 3);
   return stapBreedte - kaartBreedtePx;
+}
+
+export interface IntraSuitKaartOverlapOpties {
+  kaartWeergaveModus: KaartWeergaveModus;
+  cardWidthPx: number;
+  waaierOverlapPx: number;
+  standaardDesktopOverlapPx: number;
+  isMobielOfTablet: boolean;
+}
+
+/**
+ * Berekent de horizontale intra-suit overlap (in px) voor gespreide of overlappende kaartweergave.
+ * In gespreide modus blijft de vertrouwde speeltafel-overlap exact behouden.
+ * In overlappende modus schuiven kaarten binnen dezelfde kleur compacter over elkaar heen,
+ * terwijl de linkerrand (rang + kleursymbool) gegarandeerd ruim zichtbaar en selecteerbaar blijft.
+ */
+export function berekenIntraSuitKaartOverlapPx({
+  kaartWeergaveModus,
+  cardWidthPx,
+  waaierOverlapPx,
+  standaardDesktopOverlapPx,
+  isMobielOfTablet,
+}: IntraSuitKaartOverlapOpties): number {
+  const veiligeKaartBreedte = Math.max(32, Math.round(cardWidthPx));
+  const gespreideOverlap = !isMobielOfTablet
+    ? Math.min(standaardDesktopOverlapPx, waaierOverlapPx)
+    : Math.min(-6, waaierOverlapPx);
+
+  if (kaartWeergaveModus !== 'overlappend') {
+    return gespreideOverlap;
+  }
+
+  // Behoud een duidelijke zichtbare linker indexstrook (rang + kleur) voor leesbaarheid en aanklikbaarheid.
+  const zichtbareStrookPx = !isMobielOfTablet
+    ? Math.max(34, Math.round(veiligeKaartBreedte * 0.4))
+    : Math.max(22, Math.round(veiligeKaartBreedte * 0.42));
+  const doelOverlap = -(veiligeKaartBreedte - Math.min(veiligeKaartBreedte - 8, zichtbareStrookPx));
+  return Math.min(doelOverlap, gespreideOverlap);
 }
 
 /**

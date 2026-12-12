@@ -507,6 +507,11 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     slagPauzeAuto: 'Auto',
     slagPauzeHandmatig: 'Manuel',
     speelSingletonAutomatischLabel: 'Jouer le singleton automatiquement :',
+    kaartWeergaveLabel: 'Cartes :',
+    kaartWeergaveGespreid: 'Étalées',
+    kaartWeergaveOverlappend: 'Chevauchées',
+    kaartWeergaveToggleNaarOverlappend: 'Affichage des cartes : étalées — cliquer pour chevauchées',
+    kaartWeergaveToggleNaarGespreid: 'Affichage des cartes : chevauchées — cliquer pour étalées',
     slagentellerLabel: 'Levées :',
     claimKnop: 'Tabler',
     claimTooltip: 'Réclamer ou concéder les levées restantes',
@@ -872,6 +877,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       speelSingletonTooltipTitel: 'Jouer le singleton automatiquement',
       speelSingletonTooltipTekst:
         'Oui : lorsque vous devez fournir à la couleur et qu\'il ne reste qu\'une seule carte légale (hors entame de levée), elle est jouée automatiquement après ~400 ms.\nNon : vous cliquez toujours manuellement sur chaque carte.',
+      kaartWeergaveLabel: 'Affichage des cartes à la table',
+      kaartWeergaveTooltipTitel: 'Affichage des cartes à la table',
+      kaartWeergaveTooltipTekst:
+        'Étalées : les cartes sont disposées plus largement sur la table.\nChevauchées : les cartes se chevauchent de manière plus compacte tout en gardant la valeur et la couleur bien lisibles. Également modifiable depuis le menu engrenage et l\'icône en haut à droite de la table.',
+      kaartWeergaveGespreid: 'Étalées',
+      kaartWeergaveOverlappend: 'Chevauchées',
     },
     niveau: {
       titel: 'Niveau d\'enchères & de jeu',

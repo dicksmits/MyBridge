@@ -241,15 +241,15 @@ export function HandHistoryView({
   };
 
   return (
-    <div data-testid="hand-history-view" className="space-y-4">
-      {/* Header & Filterbalk */}
-      <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
-            <History className="w-4 h-4" />
+    <div data-testid="hand-history-view" className="space-y-3">
+      {/* Compacte Header & Filterbalk */}
+      <div className="px-4 py-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div className="space-y-0.5 min-w-0">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
+            <History className="w-3.5 h-3.5 shrink-0" />
             <span>{t('spelgeschiedenis.badge')}</span>
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
             {t('spelgeschiedenis.titel', { count: records.length })}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -257,14 +257,14 @@ export function HandHistoryView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           {/* Filter knoppen */}
-          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1">
+          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5">
             <button
               type="button"
               data-testid="history-filter-alles"
               onClick={() => setFilterModus('alles')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 filterModus === 'alles'
                   ? 'bg-emerald-700 text-white shadow-2xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -277,7 +277,7 @@ export function HandHistoryView({
               type="button"
               data-testid="history-filter-debug"
               onClick={() => setFilterModus('debug')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 filterModus === 'debug'
                   ? 'bg-amber-600 text-white shadow-2xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -296,7 +296,7 @@ export function HandHistoryView({
               type="button"
               data-testid="history-clear-btn"
               onClick={() => setBevestigWissen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 border border-rose-200/80 dark:border-rose-800/80 rounded-xl transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{t('spelgeschiedenis.geschiedenisWissen')}</span>
@@ -316,14 +316,14 @@ export function HandHistoryView({
                   clearHandHistoryStorage();
                   setBevestigWissen(false);
                 }}
-                className="px-2 py-1 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
+                className="px-2 py-0.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
               >
                 {t('spelgeschiedenis.jaWis')}
               </button>
               <button
                 type="button"
                 onClick={() => setBevestigWissen(false)}
-                className="px-2 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
+                className="px-2 py-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 cursor-pointer"
               >
                 {t('spelgeschiedenis.annuleer')}
               </button>
@@ -336,7 +336,7 @@ export function HandHistoryView({
       <div
         data-testid="history-alpha-feedback-status"
         aria-live="polite"
-        className={`min-h-[20px] px-1 text-xs font-semibold transition-opacity ${
+        className={`min-h-[18px] px-1 text-xs font-semibold transition-opacity ${
           alphaFeedbackStatusBoardNr === null
             ? 'opacity-0 pointer-events-none select-none'
             : 'opacity-100 text-emerald-700 dark:text-emerald-400'
@@ -351,7 +351,7 @@ export function HandHistoryView({
       {gefilterdeRecords.length === 0 ? (
         <div
           data-testid="history-empty-state"
-          className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-2"
+          className="p-6 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1.5"
         >
           <p className="font-semibold text-slate-700 dark:text-slate-300">
             {filterModus === 'debug'
@@ -365,7 +365,7 @@ export function HandHistoryView({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-1.5">
           {gefilterdeRecords.map((rec) => {
             const isDebug = Boolean(rec.gemarkeerdVoorDebug) || Boolean(rec.notitie?.trim());
             const resultaatTekst = formatCompactContractResult(rec, taal);
@@ -376,19 +376,19 @@ export function HandHistoryView({
               <div
                 key={rec.id}
                 data-testid={`history-row-${rec.id}`}
-                className={`p-3.5 sm:p-4 bg-white dark:bg-slate-900 rounded-xl border transition-all space-y-2.5 shadow-2xs ${
+                className={`px-3 py-2 bg-white dark:bg-slate-900 rounded-xl border transition-colors space-y-1.5 ${
                   isDebug
-                    ? 'border-amber-300 dark:border-amber-700/80 bg-amber-50/30 dark:bg-amber-950/10'
-                    : 'border-slate-200 dark:border-slate-800'
+                    ? 'border-amber-200/90 dark:border-amber-800/70 bg-amber-50/25 dark:bg-amber-950/10'
+                    : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 {/* Compacte hoofdregel */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs min-w-0">
+                    <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                       {formatDatumKort(rec.timestamp)}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
+                    <span className="px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
                       {(() => {
                         const modusStr = rec.modus as string;
                         if (modusStr === 'Vrij spel')
@@ -408,77 +408,43 @@ export function HandHistoryView({
                       })()}{' '}
                       · {t('spelgeschiedenis.bordKort', { nr: rec.boardNumber })}
                     </span>
-                    <span className="font-mono font-bold text-sm text-slate-900 dark:text-white tabular-nums">
+                    <span className="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 tabular-nums shrink-0">
                       {resultaatTekst}
                     </span>
                     {rec.uitkomstKaart && (
-                      <span className="text-slate-600 dark:text-slate-300">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                         {t('spelgeschiedenis.uitkomstLabel')}{' '}
-                        <strong>{formatKaart(rec.uitkomstKaart, taal)}</strong>
+                        <strong className="font-semibold text-slate-700 dark:text-slate-200">
+                          {formatKaart(rec.uitkomstKaart, taal)}
+                        </strong>
                       </span>
                     )}
-                    <span className="text-slate-600 dark:text-slate-300">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[260px]">
                       {t('spelgeschiedenis.systeemLabel')}{' '}
-                      <strong>{rec.systeemNZ.naam}</strong>
+                      <strong className="font-medium text-slate-700 dark:text-slate-200">
+                        {rec.systeemNZ.naam}
+                      </strong>
                       {rec.systeemOW.id !== rec.systeemNZ.id ? ` / ${rec.systeemOW.naam}` : ''}
                     </span>
                     {rec.notitie && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold">
-                        <Flag className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] bg-amber-100/80 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-medium">
+                        <Flag className="w-3 h-3 shrink-0" />
                         <span>{rec.notitie}</span>
                       </span>
                     )}
                   </div>
 
-                  {/* 1-Klik Actieknoppen */}
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      data-testid={`history-flag-btn-${rec.id}`}
-                      onClick={() => toggleHandHistoryDebugMarkering(rec.id)}
-                      title={
-                        isDebug
-                          ? t('spelgeschiedenis.debugVlagVerwijderen')
-                          : t('spelgeschiedenis.debugVlagToevoegen')
-                      }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
-                        isDebug
-                          ? 'bg-amber-100 dark:bg-amber-900/60 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200'
-                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      <Flag className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid={`history-note-btn-${rec.id}`}
-                      onClick={() => handleStartBewerkNotitie(rec)}
-                      title={t('spelgeschiedenis.notitieTitle')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                    >
-                      <MessageSquarePlus className="w-3.5 h-3.5" />
-                      <span>{t('spelgeschiedenis.notitieKnop')}</span>
-                    </button>
-
+                  {/* Rustige, compacte 1-klik acties */}
+                  <div className="flex flex-wrap items-center gap-1 shrink-0">
                     <button
                       type="button"
                       data-testid={`history-open-analysetafel-${rec.id}`}
                       onClick={() => onOpenInAnalysetafel(rec)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                      title={t('spelgeschiedenis.openInAnalysetafel')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-emerald-700/95 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer"
                     >
-                      <Layers className="w-3.5 h-3.5" />
+                      <Layers className="w-3.5 h-3.5 shrink-0" />
                       <span>{t('spelgeschiedenis.openInAnalysetafel')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid={`history-open-handwerkplaats-${rec.id}`}
-                      onClick={() => onOpenInHandwerkplaats(rec)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <Sliders className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                      <span>{t('spelgeschiedenis.openInHandwerkplaats')}</span>
                     </button>
 
                     {onSpeelOpnieuwAanTafel && (
@@ -486,14 +452,62 @@ export function HandHistoryView({
                         type="button"
                         data-testid={`history-speel-opnieuw-${rec.id}`}
                         onClick={() => onSpeelOpnieuwAanTafel(rec)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
+                        title={t('spelgeschiedenis.speelOpnieuw')}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
                       >
-                        <PlayCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                        <PlayCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                         <span>{t('spelgeschiedenis.speelOpnieuw')}</span>
                       </button>
                     )}
 
-                    {/* Keuzeknop: Kopieer Debug-Rapport / Verstuur via Alpha feedback */}
+                    <button
+                      type="button"
+                      data-testid={`history-open-handwerkplaats-${rec.id}`}
+                      onClick={() => onOpenInHandwerkplaats(rec)}
+                      title={t('spelgeschiedenis.openInHandwerkplaats')}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Sliders className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                      <span>{t('spelgeschiedenis.openInHandwerkplaats')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid={`history-note-btn-${rec.id}`}
+                      onClick={() => handleStartBewerkNotitie(rec)}
+                      title={t('spelgeschiedenis.notitieTitle')}
+                      aria-label={t('spelgeschiedenis.notitieTitle')}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    >
+                      <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
+                      <span>{t('spelgeschiedenis.notitieKnop')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid={`history-flag-btn-${rec.id}`}
+                      onClick={() => toggleHandHistoryDebugMarkering(rec.id)}
+                      aria-pressed={isDebug}
+                      aria-label={
+                        isDebug
+                          ? t('spelgeschiedenis.debugVlagVerwijderen')
+                          : t('spelgeschiedenis.debugVlagToevoegen')
+                      }
+                      title={
+                        isDebug
+                          ? t('spelgeschiedenis.debugVlagVerwijderen')
+                          : t('spelgeschiedenis.debugVlagToevoegen')
+                      }
+                      className={`inline-flex items-center justify-center p-1.5 text-[11px] font-medium rounded-lg border transition-colors cursor-pointer ${
+                        isDebug
+                          ? 'bg-amber-50 dark:bg-amber-900/40 border-amber-300/90 dark:border-amber-700 text-amber-800 dark:text-amber-200'
+                          : 'bg-transparent border-slate-200/80 dark:border-slate-700/80 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700'
+                      }`}
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                    </button>
+
+                    {/* Rustige subtiele keuzeknop: Kopieer Debug-Rapport / Verstuur via Alpha feedback */}
                     <div
                       ref={isKeuzeMenuOpen ? openMenuContainerRef : null}
                       className="relative inline-flex items-stretch rounded-lg"
@@ -501,23 +515,25 @@ export function HandHistoryView({
                       <button
                         type="button"
                         data-testid={`history-copy-debug-${rec.id}`}
+                        title={t('spelgeschiedenis.kopieerDebugRapport')}
+                        aria-label={t('spelgeschiedenis.kopieerDebugRapport')}
                         onClick={() => {
                           void handleKopieerRapport(rec);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-l-lg border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-l-lg border transition-colors cursor-pointer ${
                           gekopieerdId === rec.id
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 text-emerald-800 dark:text-emerald-300'
-                            : 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white hover:bg-slate-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/80 hover:text-slate-800 dark:hover:text-slate-100'
                         }`}
                       >
                         {gekopieerdId === rec.id ? (
                           <>
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-3.5 h-3.5 shrink-0" />
                             <span>{t('spelgeschiedenis.gekopieerd')}</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                             <span>{t('spelgeschiedenis.kopieerDebugRapport')}</span>
                           </>
                         )}
@@ -529,13 +545,14 @@ export function HandHistoryView({
                         aria-haspopup="menu"
                         aria-expanded={isKeuzeMenuOpen}
                         aria-label={t('spelgeschiedenis.debugKeuzeMenuLabel')}
+                        title={t('spelgeschiedenis.debugKeuzeMenuLabel')}
                         onClick={() =>
                           setOpenKeuzeMenuId((prev) => (prev === rec.id ? null : rec.id))
                         }
-                        className={`inline-flex items-center justify-center px-2 py-1.5 text-xs font-bold rounded-r-lg border-y border-r transition-colors cursor-pointer ${
+                        className={`inline-flex items-center justify-center px-1.5 py-1 text-[11px] font-medium rounded-r-lg border-y border-r transition-colors cursor-pointer ${
                           gekopieerdId === rec.id
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 text-emerald-800 dark:text-emerald-300'
-                            : 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white hover:bg-slate-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/80 hover:text-slate-800 dark:hover:text-slate-100'
                         }`}
                       >
                         <ChevronDown className="w-3.5 h-3.5" />
@@ -578,7 +595,8 @@ export function HandHistoryView({
                       data-testid={`history-delete-btn-${rec.id}`}
                       onClick={() => deleteHandHistoryRecord(rec.id)}
                       title={t('spelgeschiedenis.verwijderSpelTitle')}
-                      className="inline-flex items-center p-1.5 text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg transition-colors cursor-pointer"
+                      aria-label={t('spelgeschiedenis.verwijderSpelTitle')}
+                      className="inline-flex items-center justify-center p-1.5 text-[11px] text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

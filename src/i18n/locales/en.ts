@@ -507,6 +507,11 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     slagPauzeAuto: 'Auto',
     slagPauzeHandmatig: 'Manual',
     speelSingletonAutomatischLabel: 'Auto-play singleton:',
+    kaartWeergaveLabel: 'Card layout:',
+    kaartWeergaveGespreid: 'Spread',
+    kaartWeergaveOverlappend: 'Overlapping',
+    kaartWeergaveToggleNaarOverlappend: 'Card layout: spread — click for overlapping',
+    kaartWeergaveToggleNaarGespreid: 'Card layout: overlapping — click for spread',
     slagentellerLabel: 'Tricks:',
     claimKnop: 'Claim',
     claimTooltip: 'Claim or concede remaining tricks',
@@ -870,6 +875,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       speelSingletonTooltipTitel: 'Auto-play singleton',
       speelSingletonTooltipTekst:
         'Yes: when following suit with only one legal card remaining (not when leading a trick), it is played automatically after ~400 ms.\nNo: you always click every card manually.',
+      kaartWeergaveLabel: 'Card layout at table',
+      kaartWeergaveTooltipTitel: 'Card layout at table',
+      kaartWeergaveTooltipTekst:
+        'Spread: cards are spaced more widely across the table.\nOverlapping: cards overlap more compactly while keeping rank and suit clearly readable. Also toggleable via the table gear menu and the top-right table icon.',
+      kaartWeergaveGespreid: 'Spread',
+      kaartWeergaveOverlappend: 'Overlapping',
     },
     niveau: {
       titel: 'Bidding & Play Level',

@@ -34,7 +34,7 @@ import {
   maakClubavondReferentie,
   type ClubavondSpeelContext,
 } from '../../engine/tournament/clubavondReplay';
-import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy } from 'lucide-react';
+import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy, ChevronsLeftRight, ChevronsRightLeft } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
 import { addCompletedGame } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
@@ -118,6 +118,7 @@ import {
   useResponsiveSpeeltafelLayout,
   berekenGegroepeerdeHandWaaier,
   berekenIdealeKaartBreedte,
+  berekenIntraSuitKaartOverlapPx,
 } from '../responsiveLayout';
 import { ResponsiveDrawer } from './ResponsiveDrawer';
 
@@ -2964,6 +2965,54 @@ export function GameTable({
               </div>
             </div>
 
+            {/* Kaartweergave op speeltafel (Gespreid / Overlappend) — synchroon met Voorkeuren */}
+            <div
+              data-testid="tandwiel-kaartweergave-sectie"
+              className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800"
+            >
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {t('speeltafel.kaartWeergaveLabel')}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-testid="tandwiel-kaartweergave-gespreid"
+                  aria-pressed={(preferences.kaartWeergaveModus ?? 'gespreid') === 'gespreid'}
+                  onClick={() =>
+                    handleSavePreferences({
+                      ...preferences,
+                      kaartWeergaveModus: 'gespreid',
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                    (preferences.kaartWeergaveModus ?? 'gespreid') === 'gespreid'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {t('speeltafel.kaartWeergaveGespreid')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="tandwiel-kaartweergave-overlappend"
+                  aria-pressed={preferences.kaartWeergaveModus === 'overlappend'}
+                  onClick={() =>
+                    handleSavePreferences({
+                      ...preferences,
+                      kaartWeergaveModus: 'overlappend',
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                    preferences.kaartWeergaveModus === 'overlappend'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {t('speeltafel.kaartWeergaveOverlappend')}
+                </button>
+              </div>
+            </div>
+
             {/* Wedstrijdregels aan/uit */}
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
@@ -3148,10 +3197,23 @@ export function GameTable({
                   biedKaartBreedte,
                   suitGapPx
                 );
+                const huidigeKaartWeergaveModus = preferences.kaartWeergaveModus ?? 'gespreid';
+                const isKaartWeergaveOverlappend = huidigeKaartWeergaveModus === 'overlappend';
+                const biedIntraSuitOverlapPx = berekenIntraSuitKaartOverlapPx({
+                  kaartWeergaveModus: huidigeKaartWeergaveModus,
+                  cardWidthPx: biedWaaier.cardWidthPx,
+                  waaierOverlapPx: biedWaaier.overlapMarginLeftPx,
+                  standaardDesktopOverlapPx: biedWaaier.overlapMarginLeftPx,
+                  isMobielOfTablet: true,
+                });
+                const biedToggleLabel = isKaartWeergaveOverlappend
+                  ? t('speeltafel.kaartWeergaveToggleNaarGespreid')
+                  : t('speeltafel.kaartWeergaveToggleNaarOverlappend');
                 const isZuidAanZet = !isWachtenOpStartSpelen && actieveSpeler === mensPositie;
                 return (
                   <div
                     data-testid="speeltafel-laken"
+                    data-kaart-weergave={huidigeKaartWeergaveModus}
                     className="relative flex-1 min-h-0 w-full max-w-full min-w-0 box-border flex flex-col justify-between gap-1.5 p-2 sm:p-2.5 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl overflow-hidden transition-all duration-200"
                   >
                     {/* Zwevende Biedbox of Eindcontract-bevestiging + 4-koloms Veilinghistorie midden op het laken */}
@@ -3274,6 +3336,32 @@ export function GameTable({
                             {mensNaam}
                           </span>
                         </div>
+                        <button
+                          type="button"
+                          data-testid="speeltafel-kaartweergave-toggle"
+                          aria-pressed={isKaartWeergaveOverlappend}
+                          aria-label={biedToggleLabel}
+                          title={biedToggleLabel}
+                          onClick={() =>
+                            handleSavePreferences({
+                              ...preferences,
+                              kaartWeergaveModus: isKaartWeergaveOverlappend
+                                ? 'gespreid'
+                                : 'overlappend',
+                            })
+                          }
+                          className={`inline-flex items-center justify-center w-6 h-6 rounded-md border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                            isKaartWeergaveOverlappend
+                              ? 'bg-emerald-900/90 border-amber-400/60 text-amber-200 hover:bg-emerald-800'
+                              : 'bg-[#102b18]/75 border-[#388e53]/65 text-emerald-200/80 hover:text-white hover:bg-[#184524]'
+                          }`}
+                        >
+                          {isKaartWeergaveOverlappend ? (
+                            <ChevronsLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronsRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                        </button>
                       </div>
                       <div
                         data-single-row-fan="true"
@@ -3294,7 +3382,7 @@ export function GameTable({
                                 key={`${k.kleur}-${k.rang}`}
                                 style={
                                   idx > 0
-                                    ? { marginLeft: `${biedWaaier.overlapMarginLeftPx}px` }
+                                    ? { marginLeft: `${biedIntraSuitOverlapPx}px` }
                                     : undefined
                                 }
                                 className="inline-flex shrink-0"
@@ -3425,10 +3513,22 @@ export function GameTable({
                     biedKaartDims.widthPx,
                     biedSuitGapPx
                   );
-                  const biedOverlapPx = Math.min(-4, biedWaaier.overlapMarginLeftPx);
+                  const huidigeKaartWeergaveModus = preferences.kaartWeergaveModus ?? 'gespreid';
+                  const isKaartWeergaveOverlappend = huidigeKaartWeergaveModus === 'overlappend';
+                  const biedOverlapPx = berekenIntraSuitKaartOverlapPx({
+                    kaartWeergaveModus: huidigeKaartWeergaveModus,
+                    cardWidthPx: biedKaartDims.widthPx,
+                    waaierOverlapPx: biedWaaier.overlapMarginLeftPx,
+                    standaardDesktopOverlapPx: -4,
+                    isMobielOfTablet: false,
+                  });
+                  const biedToggleLabel = isKaartWeergaveOverlappend
+                    ? t('speeltafel.kaartWeergaveToggleNaarGespreid')
+                    : t('speeltafel.kaartWeergaveToggleNaarOverlappend');
                   return (
                     <div
                       data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
+                      data-kaart-weergave={huidigeKaartWeergaveModus}
                       className={`${
                         desktopBiedMaten.isCompactDesktop ? 'p-3 space-y-1.5' : 'p-4 space-y-2.5'
                       } bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
@@ -3454,6 +3554,32 @@ export function GameTable({
                             {mensNaam}
                           </span>
                         </div>
+                        <button
+                          type="button"
+                          data-testid="speeltafel-kaartweergave-toggle"
+                          aria-pressed={isKaartWeergaveOverlappend}
+                          aria-label={biedToggleLabel}
+                          title={biedToggleLabel}
+                          onClick={() =>
+                            handleSavePreferences({
+                              ...preferences,
+                              kaartWeergaveModus: isKaartWeergaveOverlappend
+                                ? 'gespreid'
+                                : 'overlappend',
+                            })
+                          }
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                            isKaartWeergaveOverlappend
+                              ? 'bg-emerald-900/90 border-amber-400/60 text-amber-200 hover:bg-emerald-800'
+                              : 'bg-[#102b18]/80 border-[#388e53]/65 text-emerald-200/80 hover:text-white hover:bg-[#184524]'
+                          }`}
+                        >
+                          {isKaartWeergaveOverlappend ? (
+                            <ChevronsLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronsRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                        </button>
                       </div>
                       <div
                         style={{
@@ -3562,6 +3688,16 @@ export function GameTable({
                         renderedInsideGameTable={true}
                         containerBreedtePx={responsiveLayout.width}
                         containerHoogtePx={responsiveLayout.height}
+                        kaartWeergaveModus={preferences.kaartWeergaveModus ?? 'gespreid'}
+                        onToggleKaartWeergaveModus={() =>
+                          handleSavePreferences({
+                            ...preferences,
+                            kaartWeergaveModus:
+                              preferences.kaartWeergaveModus === 'overlappend'
+                                ? 'gespreid'
+                                : 'overlappend',
+                          })
+                        }
                         eindscoreOverlayContent={
                           <div className="space-y-2 text-center w-full tabular-nums">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
@@ -3934,6 +4070,16 @@ export function GameTable({
                 isMobielOfTablet={responsiveLayout.isMobielOfTablet}
                 containerBreedtePx={responsiveLayout.width}
                 containerHoogtePx={responsiveLayout.height}
+                kaartWeergaveModus={preferences.kaartWeergaveModus ?? 'gespreid'}
+                onToggleKaartWeergaveModus={() =>
+                  handleSavePreferences({
+                    ...preferences,
+                    kaartWeergaveModus:
+                      preferences.kaartWeergaveModus === 'overlappend'
+                        ? 'gespreid'
+                        : 'overlappend',
+                  })
+                }
               />
             </div>
 

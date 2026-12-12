@@ -1707,6 +1707,30 @@ Status: actief
 Bron: sessie 362
 Besluit: Versie bijgewerkt naar `Alpha 0.362` (`2026-12-12`) —
 Reden: verplichte sessieverhoging (B16/B17).
+
+### UI-S363-1
+Status: actief
+Bron: sessie 363
+Besluit: Zwaar zwart `bg-slate-900`-blok van *Kopieer Debug-Rapport* vervangen door een subtiele lichtgrijze actie met behoud van bestaande `data-testid`-attributen —
+Reden: verlaagt visuele dominantie en houdt bestaande regressietests intact.
+
+### UI-S363-2
+Status: actief
+Bron: sessie 363
+Besluit: `kaartWeergaveModus` centraal opgeslagen via `playerPreferences` en `userPreferencesStore`, gedeeld tussen Voorkeuren, Tandwieltje en het subtiele toggle-icoontje rechtsboven op het laken —
+Reden: garandeert realtime synchronisatie tussen alle drie de bedienpunten zonder dubbele state.
+
+### UI-S363-3
+Status: actief
+Bron: sessie 363
+Besluit: Pure functie `berekenIntraSuitKaartOverlapPx` behoudt in gespreide modus exact de oude overlap en waarborgt in overlappende modus een zichtbare indexstrook (>= 34px desktop, >= 22px mobiel/tablet) met `hover:z-10`/`z-20` bij selectie —
+Reden: waarborgt Zero Layout Shift, leesbaarheid van rang/kleur en foutloze kaartselectie.
+
+### UI-S363-4
+Status: actief
+Bron: sessie 363
+Besluit: Versie bijgewerkt naar `Alpha 0.363` (`2026-12-12`) —
+Reden: verplichte sessieverhoging (B16/B17).
 <!-- END GENERATED DECISIONS -->
 
 

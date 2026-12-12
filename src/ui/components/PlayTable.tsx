@@ -13,9 +13,21 @@ import {
   isRodeKleur,
 } from '../bridgeConstants';
 import { getCardBackPath } from '../../utils/cardAssets';
-import { getStoredPreferences, type KaartRugOptie } from '../../utils/playerPreferences';
+import {
+  getStoredPreferences,
+  type KaartRugOptie,
+  type KaartWeergaveModus,
+} from '../../utils/playerPreferences';
+import { userPreferencesStore } from '../../stores/userPreferencesStore';
 
-import { Flag, RotateCcw, Search, Shield } from 'lucide-react';
+import {
+  ChevronsLeftRight,
+  ChevronsRightLeft,
+  Flag,
+  RotateCcw,
+  Search,
+  Shield,
+} from 'lucide-react';
 import type { Vulnerability } from '../../types/dealer';
 import { useTranslation } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
@@ -25,6 +37,7 @@ import {
   berekenGegroepeerdeHandWaaier,
   berekenDummyRijOverlap,
   berekenIdealeKaartBreedte,
+  berekenIntraSuitKaartOverlapPx,
 } from '../responsiveLayout';
 import { groepeerKaartenPerKleur } from '../HandView';
 
@@ -84,6 +97,8 @@ export interface PlayTableProps {
   renderedInsideGameTable?: boolean;
   extraOnderRuimtePx?: number;
   taal?: 'nl' | 'en' | 'fr';
+  kaartWeergaveModus?: KaartWeergaveModus;
+  onToggleKaartWeergaveModus?: () => void;
 }
 
 export const BOT_SYSTEEMKAART_TEKSTEN = {
@@ -686,6 +701,8 @@ export function PlayTable({
   renderedInsideGameTable = false,
   extraOnderRuimtePx = 0,
   taal: taalProp,
+  kaartWeergaveModus: kaartWeergaveModusProp,
+  onToggleKaartWeergaveModus,
 }: PlayTableProps): ReactElement {
   const effectieveContainerBreedtePx =
     containerBreedtePx ?? (isMobielOfTablet ? 390 : 1440);
@@ -699,6 +716,36 @@ export function PlayTable({
   const formatSpelerKort = (speler: 'Noord' | 'Oost' | 'Zuid' | 'West') =>
     formatWindrichting(SPELER_NL_TO_EN[speler], taal);
   const customSpelerNaam = (getStoredPreferences().playerName ?? '').trim();
+  const [storeKaartWeergaveModus, setStoreKaartWeergaveModus] = useState<KaartWeergaveModus>(
+    () =>
+      userPreferencesStore.haalVoorkeurenOp().kaartWeergaveModus ??
+      getStoredPreferences().kaartWeergaveModus ??
+      'gespreid'
+  );
+  useEffect(() => {
+    return userPreferencesStore.abonneer(() => {
+      setStoreKaartWeergaveModus(
+        userPreferencesStore.haalVoorkeurenOp().kaartWeergaveModus ?? 'gespreid'
+      );
+    });
+  }, []);
+  const effectieveKaartWeergave: KaartWeergaveModus =
+    kaartWeergaveModusProp ?? storeKaartWeergaveModus;
+  const isKaartWeergaveOverlappend = effectieveKaartWeergave === 'overlappend';
+  const handleToggleKaartWeergave = () => {
+    if (onToggleKaartWeergaveModus) {
+      onToggleKaartWeergaveModus();
+      return;
+    }
+    const volgende: KaartWeergaveModus = isKaartWeergaveOverlappend
+      ? 'gespreid'
+      : 'overlappend';
+    setStoreKaartWeergaveModus(volgende);
+    userPreferencesStore.werkVoorkeurenBij({ kaartWeergaveModus: volgende });
+  };
+  const kaartWeergaveToggleLabel = isKaartWeergaveOverlappend
+    ? t('speeltafel.kaartWeergaveToggleNaarGespreid')
+    : t('speeltafel.kaartWeergaveToggleNaarOverlappend');
   const [actueleTrickDelayMs, setActueleTrickDelayMs] = useState<number>(trickDelayMs);
   const [actueleSlagDelayModus, setActueleSlagDelayModus] = useState<'automatisch' | 'handmatig'>(
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
@@ -1172,10 +1219,13 @@ export function PlayTable({
       speelKaartDims.widthPx,
       suitGapPx
     );
-    if (!isMobielOfTablet) {
-      return Math.min(desktopMaten.intraSuitOverlapPx, waaier.overlapMarginLeftPx);
-    }
-    return Math.min(-6, waaier.overlapMarginLeftPx);
+    return berekenIntraSuitKaartOverlapPx({
+      kaartWeergaveModus: effectieveKaartWeergave,
+      cardWidthPx: speelKaartDims.widthPx,
+      waaierOverlapPx: waaier.overlapMarginLeftPx,
+      standaardDesktopOverlapPx: desktopMaten.intraSuitOverlapPx,
+      isMobielOfTablet,
+    });
   };
 
   const bovenIntraSuitOverlapPx = berekenIntraSuitOverlapPx(
@@ -1609,6 +1659,7 @@ export function PlayTable({
       {/* Groene Speeltafel (Felt table arena) */}
       <div
         data-testid="speeltafel-laken"
+        data-kaart-weergave={effectieveKaartWeergave}
         data-eindscore-open-handen={eindscoreOverlayContent ? 'true' : undefined}
         data-robot-claim-actief={extraOnderRuimtePx > 0 ? 'true' : undefined}
         onClick={() => {
@@ -1632,7 +1683,7 @@ export function PlayTable({
       >
         <div className="absolute inset-0 bg-radial from-[#318549]/70 via-[#246637]/80 to-[#184524]/90 pointer-events-none" />
 
-        {/* Bovenste HUD-strook in normale flow: Gecombineerde Spel-/Contractbadge + Uniforme Slagentelling (alle 5 viewports) */}
+        {/* Bovenste HUD-strook in normale flow: Gecombineerde Spel-/Contractbadge + Uniforme Slagentelling + subtiele kaartweergave-switch (alle 5 viewports) */}
         <div
           className={`relative z-20 flex items-center justify-between gap-2 w-full min-w-0 shrink-0 ${
             isCompactLandscapeMode
@@ -1651,11 +1702,37 @@ export function PlayTable({
             spelerLijnBadge={spelerLijnBadge}
             compact={isMobielOfTablet}
           />
-          <div
-            data-testid="laken-hoek-slagen-badge"
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-[#102b18]/90 border border-[#388e53]/80 shadow-md text-[11px] sm:text-xs font-mono font-bold tabular-nums text-emerald-100 backdrop-blur-xs shrink-0 whitespace-nowrap"
-          >
-            <span>{slagentellerTekst}</span>
+          <div className="inline-flex items-center gap-1.5 shrink-0">
+            <div
+              data-testid="laken-hoek-slagen-badge"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-[#102b18]/90 border border-[#388e53]/80 shadow-md text-[11px] sm:text-xs font-mono font-bold tabular-nums text-emerald-100 backdrop-blur-xs shrink-0 whitespace-nowrap"
+            >
+              <span>{slagentellerTekst}</span>
+            </div>
+            <button
+              type="button"
+              data-testid="speeltafel-kaartweergave-toggle"
+              aria-pressed={isKaartWeergaveOverlappend}
+              aria-label={kaartWeergaveToggleLabel}
+              title={kaartWeergaveToggleLabel}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleToggleKaartWeergave();
+              }}
+              className={`inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                isCompactLandscapeMode ? 'w-6 h-6' : 'w-7 h-7'
+              } ${
+                isKaartWeergaveOverlappend
+                  ? 'bg-emerald-900/90 border-amber-400/60 text-amber-200 hover:bg-emerald-800'
+                  : 'bg-[#102b18]/80 border-[#388e53]/65 text-emerald-200/80 hover:text-white hover:bg-[#184524]'
+              }`}
+            >
+              {isKaartWeergaveOverlappend ? (
+                <ChevronsLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronsRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
 
@@ -1741,8 +1818,10 @@ export function PlayTable({
                                   ...(idx > 0 ? { marginLeft: `${bovenIntraSuitOverlapPx}px` } : {}),
                                   ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
                                 }}
-                                className={`relative inline-flex flex-col items-center transition-transform ${
-                                  isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
+                                className={`relative inline-flex flex-col items-center transition-transform hover:z-10 ${
+                                  isGeselecteerd ? 'z-20' : ''
+                                } ${
+                                  isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5 z-10' : ''
                                 }`}
                               >
                                 {isHinted && (
@@ -2381,8 +2460,10 @@ export function PlayTable({
                               ...(idx > 0 ? { marginLeft: `${onderIntraSuitOverlapPx}px` } : {}),
                               ...(isGeselecteerd ? { transform: 'translateY(-14px)' } : {}),
                             }}
-                            className={`relative inline-flex flex-col items-center transition-transform ${
-                              isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5' : ''
+                            className={`relative inline-flex flex-col items-center transition-transform hover:z-10 ${
+                              isGeselecteerd ? 'z-20' : ''
+                            } ${
+                              isHinted ? 'ring-2 ring-indigo-400 rounded-md -translate-y-1.5 z-10' : ''
                             }`}
                           >
                             {isHinted && (
