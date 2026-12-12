@@ -6,16 +6,16 @@ import {
   getFormattedVersion,
 } from '../src/config/version';
 
-describe('Sessie 357 — Centrale versieconfiguratie & Grondregel B17 (NL/EN/FR)', () => {
+describe('Sessie 358 — Centrale versieconfiguratie & Grondregel B17 (NL/EN/FR)', () => {
   it('definieert geldige sessie en versienummers', () => {
-    expect(APP_SESSION).toBe(357);
-    expect(APP_VERSION).toBe('Alpha 0.357');
+    expect(APP_SESSION).toBe(358);
+    expect(APP_VERSION).toBe('Alpha 0.358');
     expect(APP_BUILD_DATE).toBe('2026-12-12');
   });
 
   it('formatteert het versielabel correct in alle drie de talen (NL, EN, FR)', () => {
-    expect(getFormattedVersion('nl')).toBe('Versie: Alpha 0.357 (2026-12-12)');
-    expect(getFormattedVersion('en')).toBe('Version: Alpha 0.357 (2026-12-12)');
-    expect(getFormattedVersion('fr')).toBe('Version : Alpha 0.357 (2026-12-12)');
+    expect(getFormattedVersion('nl')).toBe('Versie: Alpha 0.358 (2026-12-12)');
+    expect(getFormattedVersion('en')).toBe('Version: Alpha 0.358 (2026-12-12)');
+    expect(getFormattedVersion('fr')).toBe('Version : Alpha 0.358 (2026-12-12)');
   });
 });

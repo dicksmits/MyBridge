@@ -375,5 +375,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 355 | "Sessie 355 (na Alpha 0.354) — Voorbeeldtoernooien bijwerken met BBO Vugraph LIN-bestanden" | tournaments | 0 | – |
 | 356 | "Sessie 356 (na Alpha 0.355) — Afspelsterkte: Gevaarlijke hand & aanwijzingen uit het bieden" | play-ai-dds | 12 | – |
 | 357 | "Sessie 357 (na Alpha 0.356) — Verdedigingssterkte: Speelplan in de verdediging & troefpromotie" | play-ai-dds | 12 | – |
+| 358 | "Sessie 358 (na Alpha 0.357) — Herstel & polijst: afspel- en tegenspeluitschieters" | play-ai-dds | 12 | – |
 <!-- END GENERATED SESSIONS -->
 

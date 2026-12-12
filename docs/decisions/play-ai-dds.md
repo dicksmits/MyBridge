@@ -871,6 +871,24 @@ Status: actief
 Bron: sessie 357
 Besluit: NL/EN/FR-catalogus en versie `Alpha 0.357` (`2026-12-12`) bijgewerkt —
 Reden: conform B16 en B17.
+
+### PLAY-S358-1
+Status: actief
+Bron: sessie 358
+Besluit: `directeWinnaars`-blokkade op geïsoleerde Azen beperkt tot SA (`!troef`) —
+Reden: in troefcontracten leidt uitstellen tot aftroeven (`s321 #23`, `s325 #15`).
+
+### PLAY-S358-2
+Status: actief
+Bron: sessie 358
+Besluit: 3e-hand `H-B`-snit na gespeeld Aas vereist `>= 3` kaarten in de kleur (`H-B-x`) —
+Reden: beschermt `6SA` blote `♥H-B` (`sessie331` #4) terwijl `♦H-B-9-4` blijft snijden (`s324 #8`).
+
+### PLAY-S358-3
+Status: actief
+Bron: sessie 358
+Besluit: Versie bijgewerkt naar `Alpha 0.358` (`2026-12-12`) zonder nieuwe regel-ID's —
+Reden: conform B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 ---
