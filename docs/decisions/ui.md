@@ -1785,6 +1785,30 @@ Status: actief
 Bron: sessie 366
 Besluit: Versie bijgewerkt naar `Alpha 0.366` (`2026-12-12`) —
 Reden: verplichte sessieverhoging (B17).
+
+### UI-S367-1
+Status: actief
+Bron: sessie 367
+Besluit: `historyOrder` (`'newest-first'` vs. `'session'`) in `gameHistoryStore` geïntroduceerd i.p.v. array-mutatie —
+Reden: behoudt nieuwste-eerst in Spelgeschiedenis en `1..N` PBN-volgorde in `BoardTable`.
+
+### UI-S367-2
+Status: actief
+Bron: sessie 367
+Besluit: Vaste `h-7` controlestrook bovenaan `analysetafel-vilt` i.p.v. absolute overlay op Noord —
+Reden: voorkomt overlap en reflow (Zero Layout Shift).
+
+### UI-S367-3
+Status: actief
+Bron: sessie 367
+Besluit: Kaarten op Analysetafel in `overlappend` vergroot op mobile en tablet portrait (`< lg`), desktop ongewijzigd —
+Reden: benut vrijgekomen ruimte voor betere leesbaarheid met vaste rijhoogtes (Zero Layout Shift).
+
+### UI-S367-4
+Status: actief
+Bron: sessie 367
+Besluit: Versie bijgewerkt naar `Alpha 0.367` (`2026-12-13`) —
+Reden: verplichte sessieverhoging (B17).
 <!-- END GENERATED DECISIONS -->
 
 

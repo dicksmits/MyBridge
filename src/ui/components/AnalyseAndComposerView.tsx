@@ -1,6 +1,6 @@
-import { useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { Sliders, Layers, History, ChevronLeft } from 'lucide-react';
-import { addCompletedGame } from '../../store/gameHistoryStore';
+import { addCompletedGame, setActiveGameId } from '../../store/gameHistoryStore';
 import type { Deal } from '../../types/cards';
 import type { Bid } from '../../types/bidding';
 import type { Vulnerability } from '../../types/dealer';
@@ -55,6 +55,7 @@ export function AnalyseAndComposerView({
   onSubTabWissel,
   onSpeelAanTafel,
   onSpeelOpnieuwAanTafel,
+  geselecteerdSpelId,
   initialComposedInspectie = null,
   onTerug,
   terugLabel,
@@ -95,6 +96,14 @@ export function AnalyseAndComposerView({
   );
   const [composerSpelOverride, setComposerSpelOverride] = useState<WerkplaatsSpel | null>(null);
   const [composerRefreshCounter, setComposerRefreshCounter] = useState<number>(0);
+
+  useEffect(() => {
+    if (geselecteerdSpelId) {
+      setComposedInspectie(null);
+      setOpenInBiedenTab(false);
+      setActiveGameId(geselecteerdSpelId);
+    }
+  }, [geselecteerdSpelId]);
 
   const handleKiesSubTab = (tab: Exclude<AnalyseSubTab, 'inspector'>) => {
     setInterneSubTab(tab);

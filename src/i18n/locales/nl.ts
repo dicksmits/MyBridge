@@ -1066,6 +1066,10 @@ export const nlVertalingen = {
     auditGevalideerd: 'Gevalideerd',
     ddsToggleToon: 'Toon DD-matrix',
     ddsToggleVerberg: 'Verberg DD-matrix',
+    kaartWeergaveToggleNaarOverlappend:
+      'Kaartweergave: gespreid — klik voor overlappend',
+    kaartWeergaveToggleNaarGespreid:
+      'Kaartweergave: overlappend — klik voor gespreid',
     sidebar: {
       titel: 'Analyse',
       rondgepast: 'Rondgepast',

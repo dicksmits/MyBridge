@@ -13,16 +13,20 @@ import {
 
 type Listener = () => void;
 
+export type GameHistoryOrder = 'newest-first' | 'session';
+
 interface HistoryState {
   games: CompletedGame[];
   activeGameId: string | null;
   origineleSpellen: Readonly<Record<string, CompletedGame>>;
+  historyOrder: GameHistoryOrder;
 }
 
 let state: HistoryState = {
   games: [],
   activeGameId: null,
   origineleSpellen: {},
+  historyOrder: 'newest-first',
 };
 
 const listeners = new Set<Listener>();
@@ -53,6 +57,7 @@ export function addCompletedGame(game: CompletedGame): void {
     games: [game, ...state.games.filter((g) => g.id !== game.id)],
     activeGameId: game.id,
     origineleSpellen: overigeOriginelen,
+    historyOrder: 'newest-first',
   };
   activeerAnalyseNaSpel(game);
   emitChange();
@@ -101,6 +106,7 @@ export function clearGameHistory(): void {
     games: [],
     activeGameId: null,
     origineleSpellen: {},
+    historyOrder: 'newest-first',
   };
   resetAnalyse();
   emitChange();
@@ -121,6 +127,7 @@ export function laadPbnZittingInGameHistory(
     games: [...importedGames],
     activeGameId: eersteSpel.id,
     origineleSpellen: {},
+    historyOrder: 'session',
   };
   laadSpelVoorAnalyse(eersteSpel, { cursor: 0 });
   emitChange();
@@ -210,6 +217,7 @@ export function useGameHistory(): {
   activeGameId: string | null;
   activeGame: CompletedGame | undefined;
   origineelActiefSpel: CompletedGame | undefined;
+  historyOrder: GameHistoryOrder;
   setActiveGameId: (id: string | null) => void;
   clearHistory: () => void;
 } {
@@ -229,6 +237,7 @@ export function useGameHistory(): {
     activeGameId: currentSnapshot.activeGameId,
     activeGame,
     origineelActiefSpel,
+    historyOrder: currentSnapshot.historyOrder,
     setActiveGameId,
     clearHistory: clearGameHistory,
   };

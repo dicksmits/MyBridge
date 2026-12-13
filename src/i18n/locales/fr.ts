@@ -1076,6 +1076,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     auditGevalideerd: 'Vérifié',
     ddsToggleToon: 'Afficher matrice DD',
     ddsToggleVerberg: 'Masquer matrice DD',
+    kaartWeergaveToggleNaarOverlappend:
+      'Affichage des cartes : étalées — cliquer pour chevauchées',
+    kaartWeergaveToggleNaarGespreid:
+      'Affichage des cartes : chevauchées — cliquer pour étalées',
     sidebar: {
       titel: 'Analyse',
       rondgepast: 'Passe général',

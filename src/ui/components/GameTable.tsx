@@ -36,7 +36,7 @@ import {
 } from '../../engine/tournament/clubavondReplay';
 import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy, ChevronsLeftRight, ChevronsRightLeft } from 'lucide-react';
 import { calculateScore } from '../../engine/scoring';
-import { addCompletedGame } from '../../store/gameHistoryStore';
+import { addCompletedGame, getGameById, setActiveGameId } from '../../store/gameHistoryStore';
 import type { CompletedGame, CompletedTrick, CompletedTrickCard } from '../../types/gameHistory';
 import {
   type PlayerPreferences,
@@ -2249,6 +2249,7 @@ export function GameTable({
     return {
       id: spelIdRef.current,
       timestamp: Date.now(),
+      boardNumber,
       contract: effectiefContract,
       contractString: veilingStatus.contractString,
       leider: veilingStatus.status.contract?.leider ?? null,
@@ -2271,6 +2272,7 @@ export function GameTable({
     };
   }, [
     isSpelVoltooid,
+    boardNumber,
     effectiefFinalContract,
     slagenVoorLeider,
     vulnerability,
@@ -2284,148 +2286,161 @@ export function GameTable({
     mensPositie,
   ]);
 
-  // Sla afgesloten spel automatisch op in de centrale spelhistorie
-  useEffect(() => {
-    if (isSpelVoltooid && !heeftSpelOpgeslagenRef.current) {
-      heeftSpelOpgeslagenRef.current = true;
-      const effectiefContract = veilingStatus.finalContract ?? initialFinalContract ?? null;
-      let scoreWaarde = 0;
-      let scoreNsWaarde = 0;
-      if (effectiefContract) {
+  const bouwEnSlaVoltooidSpelOp = () => {
+    const effectiefContract = veilingStatus.finalContract ?? initialFinalContract ?? null;
+    let scoreWaarde = 0;
+    let scoreNsWaarde = 0;
+    if (effectiefContract) {
+      try {
+        const scoreObj = calculateScore(effectiefContract, slagenVoorLeider, vulnerability);
+        scoreWaarde = scoreObj.score;
+        scoreNsWaarde = scoreObj.nsScore;
+      } catch {
+        scoreWaarde = 0;
+        scoreNsWaarde = 0;
+      }
+    }
+
+    const declarerLetter = effectiefContract?.declarer
+      ? (effectiefContract.declarer[0].toUpperCase() as 'N' | 'S' | 'E' | 'W')
+      : undefined;
+
+    const eersteKaart = voltooideSlagenRef.current[0]?.kaarten[0]?.kaart;
+    const openingLead = eersteKaart
+      ? `${KLEUR_SYMBOLEN[eersteKaart.kleur]}${
+          eersteKaart.rang === CardsRang.Tien
+            ? '10'
+            : eersteKaart.rang === CardsRang.Aas
+              ? 'A'
+              : eersteKaart.rang === CardsRang.Heer
+                ? 'H'
+                : eersteKaart.rang === CardsRang.Vrouw
+                  ? 'V'
+                  : eersteKaart.rang === CardsRang.Boer
+                    ? 'B'
+                    : eersteKaart.rang
+        }`
+      : undefined;
+
+    onSpelVoltooid?.({
+      scoreNs: scoreNsWaarde,
+      contract: veilingStatus.contractString,
+      declarer: declarerLetter,
+      tricks: slagenVoorLeider,
+      openingLead,
+    });
+
+    const geverIdx = SPELERS_NL.indexOf(gever);
+    const biddingTraces: BiddingTrace[] = [];
+    const verrijktBiedverloop: Bid[] = biedingen.map((bod, idx) => {
+      const spelerNl = SPELERS_NL[(geverIdx + idx) % 4];
+      const spelerEn = bod.speler ?? SPELER_NL_TO_EN[spelerNl];
+      if (bod.trace) {
+        biddingTraces.push(bod.trace as BiddingTrace);
+        return bod;
+      }
+      const spelerHand = deal[spelerEn];
+      if (spelerHand && spelerHand.length > 0) {
         try {
-          const scoreObj = calculateScore(effectiefContract, slagenVoorLeider, vulnerability);
-          scoreWaarde = scoreObj.score;
-          scoreNsWaarde = scoreObj.nsScore;
+          const isNz = spelerEn === 'north' || spelerEn === 'south';
+          const ctx = bepaalBiedContext(biedingen.slice(0, idx), {
+            speler: spelerEn,
+            dealer: SPELER_NL_TO_EN[gever],
+            systeemIdNZ,
+            systeemIdOW,
+          });
+          const generatedTrace = kiesBiedingMetTrace(
+            spelerHand,
+            ctx,
+            undefined,
+            isNz ? systeemIdNZ : systeemIdOW
+          ).trace;
+          biddingTraces.push(generatedTrace);
+          return { ...bod, speler: spelerEn, trace: generatedTrace };
         } catch {
-          scoreWaarde = 0;
-          scoreNsWaarde = 0;
+          // Fallback als mock-hand incompleet is
         }
       }
+      return bod;
+    });
 
-      const declarerLetter = effectiefContract?.declarer
-        ? (effectiefContract.declarer[0].toUpperCase() as 'N' | 'S' | 'E' | 'W')
+    const sysNZ = getActiefJsonSysteem('north', { systeemIdNZ, systeemIdOW });
+    const sysOW = getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW });
+    const effectieveModus: HandHistoryModus =
+      spelModus ?? (isToernooiModus ? 'Paren' : 'Vrij spel');
+    const impResultaat =
+      closedRoomScoreNs !== undefined
+        ? berekenTeamsImpVoorBord(
+            isMensOw ? -scoreNsWaarde : scoreNsWaarde,
+            isMensOw ? -closedRoomScoreNs : closedRoomScoreNs
+          ).imps
         : undefined;
 
-      const eersteKaart = voltooideSlagenRef.current[0]?.kaarten[0]?.kaart;
-      const openingLead = eersteKaart
-        ? `${KLEUR_SYMBOLEN[eersteKaart.kleur]}${
-            eersteKaart.rang === CardsRang.Tien
-              ? '10'
-              : eersteKaart.rang === CardsRang.Aas
-                ? 'A'
-                : eersteKaart.rang === CardsRang.Heer
-                  ? 'H'
-                  : eersteKaart.rang === CardsRang.Vrouw
-                    ? 'V'
-                    : eersteKaart.rang === CardsRang.Boer
-                      ? 'B'
-                      : eersteKaart.rang
-          }`
-        : undefined;
-
-      onSpelVoltooid?.({
-        scoreNs: scoreNsWaarde,
-        contract: veilingStatus.contractString,
-        declarer: declarerLetter,
-        tricks: slagenVoorLeider,
-        openingLead,
-      });
-
-      const geverIdx = SPELERS_NL.indexOf(gever);
-      const biddingTraces: BiddingTrace[] = [];
-      const verrijktBiedverloop: Bid[] = biedingen.map((bod, idx) => {
-        const spelerNl = SPELERS_NL[(geverIdx + idx) % 4];
-        const spelerEn = bod.speler ?? SPELER_NL_TO_EN[spelerNl];
-        if (bod.trace) {
-          biddingTraces.push(bod.trace as BiddingTrace);
-          return bod;
-        }
-        const spelerHand = deal[spelerEn];
-        if (spelerHand && spelerHand.length > 0) {
-          try {
-            const isNz = spelerEn === 'north' || spelerEn === 'south';
-            const ctx = bepaalBiedContext(biedingen.slice(0, idx), {
-              speler: spelerEn,
-              dealer: SPELER_NL_TO_EN[gever],
-              systeemIdNZ,
-              systeemIdOW,
-            });
-            const generatedTrace = kiesBiedingMetTrace(
-              spelerHand,
-              ctx,
-              undefined,
-              isNz ? systeemIdNZ : systeemIdOW
-            ).trace;
-            biddingTraces.push(generatedTrace);
-            return { ...bod, speler: spelerEn, trace: generatedTrace };
-          } catch {
-            // Fallback als mock-hand incompleet is
-          }
-        }
-        return bod;
-      });
-
-      const sysNZ = getActiefJsonSysteem('north', { systeemIdNZ, systeemIdOW });
-      const sysOW = getActiefJsonSysteem('east', { systeemIdNZ, systeemIdOW });
-      const effectieveModus: HandHistoryModus =
-        spelModus ?? (isToernooiModus ? 'Paren' : 'Vrij spel');
-      const impResultaat =
-        closedRoomScoreNs !== undefined
-          ? berekenTeamsImpVoorBord(
-              isMensOw ? -scoreNsWaarde : scoreNsWaarde,
-              isMensOw ? -closedRoomScoreNs : closedRoomScoreNs
-            ).imps
-          : undefined;
-
-      const completedGame: CompletedGame = {
-        id: spelIdRef.current,
-        timestamp: Date.now(),
-        boardNumber,
-        contract: effectiefContract,
-        contractString: veilingStatus.contractString,
-        leider: veilingStatus.status.contract?.leider ?? null,
-        tricksMade: slagenVoorLeider,
-        score: scoreWaarde,
-        vulnerability,
-        isRondgepast: veilingStatus.isRondgepast ?? false,
-        deal: {
-          north: deal.north,
-          east: deal.east,
-          south: deal.south,
-          west: deal.west,
-        },
-        biedverloop: verrijktBiedverloop,
-        biddingTraces,
-        slagen: [...voltooideSlagenRef.current],
-        gever,
-        cardPlayTraces: [...getCardPlayTraces()],
-        mensPositie,
-        spelers: {
-          [SPELER_NL_TO_EN[mensPositie]]: getWeergaveSpelerNaam(preferencesRef.current, taal),
-        },
+    const completedGame: CompletedGame = {
+      id: spelIdRef.current,
+      timestamp: Date.now(),
+      boardNumber,
+      contract: effectiefContract,
+      contractString: veilingStatus.contractString,
+      leider: veilingStatus.status.contract?.leider ?? null,
+      tricksMade: slagenVoorLeider,
+      score: scoreWaarde,
+      vulnerability,
+      isRondgepast: veilingStatus.isRondgepast ?? false,
+      deal: {
+        north: deal.north,
+        east: deal.east,
+        south: deal.south,
+        west: deal.west,
+      },
+      biedverloop: verrijktBiedverloop,
+      biddingTraces,
+      slagen: [...voltooideSlagenRef.current],
+      gever,
+      cardPlayTraces: [...getCardPlayTraces()],
+      mensPositie,
+      spelers: {
+        [SPELER_NL_TO_EN[mensPositie]]: getWeergaveSpelerNaam(preferencesRef.current, taal),
+      },
+      modus: effectieveModus,
+      systeemIdNZ: sysNZ.id,
+      systeemIdOW: sysOW.id,
+      systeemNaamNZ: sysNZ.naam,
+      systeemNaamOW: sysOW.naam,
+      ...(impResultaat !== undefined ? { impResultaat } : {}),
+      ...(toernooiNaam ? { toernooiNaam } : {}),
+      ...(clubavondContext
+        ? { clubavondReferentie: maakClubavondReferentie(clubavondContext) }
+        : {}),
+    };
+    addCompletedGame(completedGame);
+    saveHandHistoryRecord(
+      createHandHistoryRecordFromCompletedGame(completedGame, {
         modus: effectieveModus,
         systeemIdNZ: sysNZ.id,
         systeemIdOW: sysOW.id,
         systeemNaamNZ: sysNZ.naam,
         systeemNaamOW: sysOW.naam,
-        ...(impResultaat !== undefined ? { impResultaat } : {}),
-        ...(toernooiNaam ? { toernooiNaam } : {}),
-        ...(clubavondContext
-          ? { clubavondReferentie: maakClubavondReferentie(clubavondContext) }
-          : {}),
-      };
-      addCompletedGame(completedGame);
-      saveHandHistoryRecord(
-        createHandHistoryRecordFromCompletedGame(completedGame, {
-          modus: effectieveModus,
-          systeemIdNZ: sysNZ.id,
-          systeemIdOW: sysOW.id,
-          systeemNaamNZ: sysNZ.naam,
-          systeemNaamOW: sysOW.naam,
-          impResultaat,
-          toernooiNaam,
-        })
-      );
+        impResultaat,
+        toernooiNaam,
+      })
+    );
+  };
+
+  const handleOpenAnalyseVanafResultaat = () => {
+    if (!heeftSpelOpgeslagenRef.current || !getGameById(spelIdRef.current)) {
+      heeftSpelOpgeslagenRef.current = true;
+      bouwEnSlaVoltooidSpelOp();
+    }
+    setActiveGameId(spelIdRef.current);
+    onBekijkAnalyse?.(spelIdRef.current);
+  };
+
+  // Sla afgesloten spel automatisch op in de centrale spelhistorie
+  useEffect(() => {
+    if (isSpelVoltooid && !heeftSpelOpgeslagenRef.current) {
+      heeftSpelOpgeslagenRef.current = true;
+      bouwEnSlaVoltooidSpelOp();
     }
   }, [
     isSpelVoltooid,
@@ -3748,7 +3763,7 @@ export function GameTable({
                               <button
                                 type="button"
                                 data-testid="eindscore-analyse-dds-btn"
-                                onClick={() => onBekijkAnalyse?.(spelIdRef.current)}
+                                onClick={handleOpenAnalyseVanafResultaat}
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-colors"
                               >
                                 <Eye className="w-3.5 h-3.5" />
@@ -3796,7 +3811,7 @@ export function GameTable({
                             isSpelerProfiel={isSpelerProfiel}
                             onNieuwSpel={handleNieuwSpel}
                             onBekijkAnalyse={
-                              onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined
+                              onBekijkAnalyse ? handleOpenAnalyseVanafResultaat : undefined
                             }
                             onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
                             isToernooiModus={kanTerugNaarToernooi}
@@ -3893,7 +3908,7 @@ export function GameTable({
                       claimStatus={resultaatClaimStatus}
                       isSpelerProfiel={isSpelerProfiel}
                       onNieuwSpel={handleNieuwSpel}
-                      onBekijkAnalyse={onBekijkAnalyse ? () => onBekijkAnalyse(spelIdRef.current) : undefined}
+                      onBekijkAnalyse={onBekijkAnalyse ? handleOpenAnalyseVanafResultaat : undefined}
                       onTerugNaarToernooi={kanTerugNaarToernooi ? onTerugNaarToernooi : undefined}
                       isToernooiModus={kanTerugNaarToernooi}
                       isClubzitting={Boolean(clubavondContext)}
@@ -4287,7 +4302,7 @@ export function GameTable({
               <button
                 type="button"
                 data-testid="bekijk-analyse-rondgepast-btn"
-                onClick={() => onBekijkAnalyse(spelIdRef.current)}
+                onClick={handleOpenAnalyseVanafResultaat}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
               >
                 <Eye className="w-4 h-4 text-emerald-400" />

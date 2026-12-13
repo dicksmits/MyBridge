@@ -41,6 +41,8 @@ import {
   Sparkles,
   Terminal,
   SlidersHorizontal,
+  ChevronsLeftRight,
+  ChevronsRightLeft,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import { formatKaart, formatLijn, formatWindrichting } from '../i18n/bridgeFormat';
@@ -108,6 +110,7 @@ import {
 import {
   type AnalyseSidebarModus,
   type KaartSetOptie,
+  type KaartWeergaveModus,
 } from '../utils/playerPreferences';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { isFourColorDeck } from '../utils/suitColors';
@@ -132,6 +135,8 @@ export interface BoardTableProps {
   initialPbnMenuOpen?: boolean;
   initialPbnFoutmelding?: string | null;
   initieelContractKiezerOpen?: boolean;
+  kaartWeergaveModus?: KaartWeergaveModus;
+  onToggleKaartWeergaveModus?: () => void;
 }
 
 const PARTNER_NL: Readonly<Record<SpelerWindrichting, SpelerWindrichting>> = {
@@ -264,6 +269,8 @@ export function BoardTable({
   initialPbnMenuOpen = false,
   initialPbnFoutmelding = null,
   initieelContractKiezerOpen = false,
+  kaartWeergaveModus,
+  onToggleKaartWeergaveModus,
 }: BoardTableProps = {}): ReactElement {
   const effectiveInitialModus = initialAnalyseModus ?? userRole;
   const { t, taal } = useTranslation();
@@ -272,6 +279,7 @@ export function BoardTable({
     activeGameId,
     activeGame: storeActiveGame,
     origineelActiefSpel: storeOrigineelActiefSpel,
+    historyOrder,
     setActiveGameId,
   } = useGameHistory();
   const activeGame = composedInspectie ? null : storeActiveGame;
@@ -413,10 +421,37 @@ export function BoardTable({
 
   const kaartSet: KaartSetOptie = preferences.kaartSet ?? 'set1-2color';
   const fourColorActive = isFourColorDeck(kaartSet);
+  const effectieveKaartWeergave: KaartWeergaveModus =
+    kaartWeergaveModus ?? preferences.kaartWeergaveModus ?? 'gespreid';
+  const isKaartWeergaveOverlappend = effectieveKaartWeergave === 'overlappend';
+  const kaartWeergaveToggleLabel = isKaartWeergaveOverlappend
+    ? t('analysetafel.kaartWeergaveToggleNaarGespreid')
+    : t('analysetafel.kaartWeergaveToggleNaarOverlappend');
+
+  const handleToggleKaartWeergave = () => {
+    if (onToggleKaartWeergaveModus) {
+      onToggleKaartWeergaveModus();
+      return;
+    }
+    const volgende: KaartWeergaveModus = isKaartWeergaveOverlappend
+      ? 'gespreid'
+      : 'overlappend';
+    setPreferences((prev) => ({ ...prev, kaartWeergaveModus: volgende }));
+    userPreferencesStore.werkVoorkeurenBij({ kaartWeergaveModus: volgende });
+  };
 
   const [boardNumber, setBoardNumber] = useState<number>(
-    composedInspectie?.boardNumber ?? initialBoard ?? 1
+    composedInspectie?.boardNumber ??
+      initialBoard ??
+      storeActiveGame?.boardNumber ??
+      1
   );
+
+  useEffect(() => {
+    if (!composedInspectie && activeGame?.boardNumber !== undefined) {
+      setBoardNumber(activeGame.boardNumber);
+    }
+  }, [composedInspectie, activeGame?.id, activeGame?.boardNumber]);
   const [dealState, setDealState] = useState<DealState>(() => {
     const startDeal = composedInspectie?.deal ?? initialDeal;
     if (startDeal) {
@@ -955,6 +990,14 @@ export function BoardTable({
     return games.findIndex((g) => g.id === activeGame.id);
   }, [activeGame, games]);
 
+  const isNewestFirstHistory = historyOrder === 'newest-first';
+  const vorigSpelDisabled = isNewestFirstHistory
+    ? actieveSpelIndex === -1 || actieveSpelIndex >= games.length - 1
+    : actieveSpelIndex <= 0;
+  const volgendSpelDisabled = isNewestFirstHistory
+    ? actieveSpelIndex <= 0
+    : actieveSpelIndex >= 0 && actieveSpelIndex >= games.length - 1;
+
   const handleSelecteerSpelUitZitting = (gameId: string | null) => {
     onClearComposedInspectie?.();
     setActiveGameId(gameId);
@@ -966,8 +1009,13 @@ export function BoardTable({
 
   const handleVorigSpelInZitting = () => {
     if (games.length === 0) return;
-    const targetIdx =
-      actieveSpelIndex > 0 ? actieveSpelIndex - 1 : 0;
+    const targetIdx = isNewestFirstHistory
+      ? actieveSpelIndex >= 0 && actieveSpelIndex < games.length - 1
+        ? actieveSpelIndex + 1
+        : games.length - 1
+      : actieveSpelIndex > 0
+        ? actieveSpelIndex - 1
+        : 0;
     const target = games[targetIdx];
     if (target) {
       handleSelecteerSpelUitZitting(target.id);
@@ -976,8 +1024,11 @@ export function BoardTable({
 
   const handleVolgendSpelInZitting = () => {
     if (games.length === 0) return;
-    const targetIdx =
-      actieveSpelIndex >= 0 && actieveSpelIndex < games.length - 1
+    const targetIdx = isNewestFirstHistory
+      ? actieveSpelIndex > 0
+        ? actieveSpelIndex - 1
+        : 0
+      : actieveSpelIndex >= 0 && actieveSpelIndex < games.length - 1
         ? actieveSpelIndex + 1
         : actieveSpelIndex === -1
           ? 0
@@ -1792,7 +1843,7 @@ export function BoardTable({
                 type="button"
                 data-testid="analysetafel-vorig-spel-btn"
                 onClick={handleVorigSpelInZitting}
-                disabled={actieveSpelIndex <= 0}
+                disabled={vorigSpelDisabled}
                 aria-label={t('analysetafel.vorigSpelAria')}
                 className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
               >
@@ -1818,6 +1869,9 @@ export function BoardTable({
                     {t('analysetafel.vrijBordOptie', { board: boardNumber })}
                   </option>
                   {games.map((g, idx) => {
+                    const spelNummer = isNewestFirstHistory
+                      ? games.length - idx
+                      : idx + 1;
                     const heeftBiedInfo = Boolean(
                       g.contractString &&
                         g.contractString.trim() !== '' &&
@@ -1828,17 +1882,17 @@ export function BoardTable({
                       (g.tricksMade > 0 || g.score !== 0 || g.slagen.length > 0);
                     const optieLabel = !heeftBiedInfo
                       ? t('analysetafel.spelOptieZonderBiedinfo', {
-                          nr: idx + 1,
+                          nr: spelNummer,
                           totaal: games.length,
                         })
                       : !heeftScoreOfSlagen
                         ? t('analysetafel.spelOptieZonderScore', {
-                            nr: idx + 1,
+                            nr: spelNummer,
                             totaal: games.length,
                             contract: g.contractString,
                           })
                         : t('analysetafel.spelOptie', {
-                            nr: idx + 1,
+                            nr: spelNummer,
                             totaal: games.length,
                             contract: g.contractString,
                             score: g.score >= 0 ? `+${g.score}` : g.score,
@@ -1856,9 +1910,7 @@ export function BoardTable({
                 type="button"
                 data-testid="analysetafel-volgend-spel-btn"
                 onClick={handleVolgendSpelInZitting}
-                disabled={
-                  actieveSpelIndex >= 0 && actieveSpelIndex >= games.length - 1
-                }
+                disabled={volgendSpelDisabled}
                 aria-label={t('analysetafel.volgendSpelAria')}
                 className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
               >
@@ -1898,6 +1950,17 @@ export function BoardTable({
           >
             {activeGame ? (
               <>
+                <span
+                  data-testid="analysetafel-actief-bord-badge"
+                  className="font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap"
+                >
+                  {t('analysetafel.bordHash', {
+                    board: activeGame.boardNumber ?? boardNumber,
+                  })}
+                </span>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                  ·
+                </span>
                 {activeGame.contractString &&
                 activeGame.contractString.trim() !== '' &&
                 activeGame.contractString.trim() !== '-' ? (
@@ -2433,8 +2496,37 @@ export function BoardTable({
         {/* LINKERKOLOM: Rustige Groene Vilt-tafel & Strakke Slag-navigatie */}
         <div className="min-w-0 space-y-3 sm:space-y-4">
           {/* Groene Vilt-tafel (#0F5132) met ruime kompas-indeling */}
-          <div className="relative p-3.5 sm:p-5 rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden">
-            <div className="relative z-10 space-y-3.5">
+          <div
+            data-testid="analysetafel-vilt"
+            data-kaart-weergave={effectieveKaartWeergave}
+            className={`relative ${
+              isKaartWeergaveOverlappend ? 'p-2.5 sm:p-5' : 'p-3.5 sm:p-5'
+            } rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden`}
+          >
+            <div className="relative z-10 space-y-2.5 sm:space-y-3">
+              {/* Rustige bovenstrook op het vilt voor kaartweergave-schakelaar (<> / ><) zonder overlap op Noord (Zero Layout Shift) */}
+              <div className="h-7 flex items-center justify-end">
+                <button
+                  type="button"
+                  data-testid="analysetafel-kaartweergave-toggle"
+                  aria-pressed={isKaartWeergaveOverlappend}
+                  aria-label={kaartWeergaveToggleLabel}
+                  title={kaartWeergaveToggleLabel}
+                  onClick={handleToggleKaartWeergave}
+                  className={`w-7 h-7 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    isKaartWeergaveOverlappend
+                      ? 'bg-emerald-900/90 border-amber-400/60 text-amber-200 hover:bg-emerald-800'
+                      : 'bg-[#102b18]/80 border-[#388e53]/65 text-emerald-200/80 hover:text-white hover:bg-[#184524]'
+                  }`}
+                >
+                  {isKaartWeergaveOverlappend ? (
+                    <ChevronsLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronsRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
               {/* Noord (bovenaan, kaarten op 1 rij) */}
               <div
                 data-testid="kaartentafel-hand-north"
@@ -2448,6 +2540,7 @@ export function BoardTable({
                   actief={spelerAanZet === 'north'}
                   rolLabel={getRoleForSeat('Noord')}
                   kaartSet={kaartSet}
+                  kaartWeergaveModus={effectieveKaartWeergave}
                   onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'north')}
                   geselecteerdeKaart={geselecteerdeKaart}
                   kaartEvaluaties={
@@ -2464,7 +2557,11 @@ export function BoardTable({
               </div>
 
               {/* Middenrij: West - Ruime Centrale Slagzone & Kompas - Oost */}
-              <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] gap-3 sm:gap-3.5 items-center">
+              <div
+                className={`grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] ${
+                  isKaartWeergaveOverlappend ? 'gap-2 sm:gap-3.5' : 'gap-3 sm:gap-3.5'
+                } items-center`}
+              >
                 <div
                   data-testid="kaartentafel-hand-west"
                   className="min-w-0 order-2 md:order-1"
@@ -2477,6 +2574,7 @@ export function BoardTable({
                     actief={spelerAanZet === 'west'}
                     rolLabel={getRoleForSeat('West')}
                     kaartSet={kaartSet}
+                    kaartWeergaveModus={effectieveKaartWeergave}
                     onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'west')}
                     geselecteerdeKaart={geselecteerdeKaart}
                     kaartEvaluaties={
@@ -2501,7 +2599,7 @@ export function BoardTable({
                     <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-emerald-200 border-b border-emerald-800/80 pb-1">
                       <span className="font-bold text-white truncate">
                         {activeGame?.contractString
-                          ? activeGame.contractString
+                          ? `#${activeGame.boardNumber ?? boardNumber} · ${activeGame.contractString}`
                           : t('analysetafel.bordHash', {
                               board: activeGame?.boardNumber ?? boardNumber,
                             })}
@@ -2644,6 +2742,7 @@ export function BoardTable({
                     actief={spelerAanZet === 'east'}
                     rolLabel={getRoleForSeat('Oost')}
                     kaartSet={kaartSet}
+                    kaartWeergaveModus={effectieveKaartWeergave}
                     onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'east')}
                     geselecteerdeKaart={geselecteerdeKaart}
                     kaartEvaluaties={
@@ -2673,6 +2772,7 @@ export function BoardTable({
                   actief={spelerAanZet === 'south'}
                   rolLabel={getRoleForSeat('Zuid')}
                   kaartSet={kaartSet}
+                  kaartWeergaveModus={effectieveKaartWeergave}
                   onKaartKlik={(kaart) => handleKaartKlikNaspeel(kaart, 'south')}
                   geselecteerdeKaart={geselecteerdeKaart}
                   kaartEvaluaties={

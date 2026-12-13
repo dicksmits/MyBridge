@@ -449,7 +449,7 @@ export function App({
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
 
-  const { games } = useGameHistory();
+  const { games, activeGameId } = useGameHistory();
   const persistedHistory = usePersistentHandHistory();
 
   useEffect(() => {
@@ -1596,6 +1596,7 @@ export function App({
               onSubTabWissel={setAnalyseSubTab}
               onSpeelAanTafel={handleSpeelComposerDealAanTafel}
               onSpeelOpnieuwAanTafel={handleSpeelHistoryRecordAanTafel}
+              geselecteerdSpelId={activeGameId}
               huidigeDealFallback={actueleSpelState.deal}
               onTerug={handleGaTerug}
               vorigeSnapshot={vorigeNavigatieSnapshot}

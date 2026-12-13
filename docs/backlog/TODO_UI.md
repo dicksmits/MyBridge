@@ -11,6 +11,7 @@ Prio 1 = hoog, prio 5 = laag. Open items staan gesorteerd op prioriteit en daarb
 
 | Datum      | Wens |
 | ---------- | ---- |
+| 2026-12-13 | Analysetafel (`BoardTable` + `HandView`): knop `<>` / `><` (`analysetafel-kaartweergave-toggle`) voor overlappende vs. gespreide kaartweergave toegevoegd, gesynchroniseerd met Speeltafel en Voorkeuren in NL/EN/FR met Zero Layout Shift (Sessie 367) |
 | 2026-12-04 | Smartphone/Android/Firefox: P&L: Schermisrommelig en onleesbaar.Kaarten in een waaier half doorschijnened werkt helemaal niet. Aparteset voor mobile? |
 | 2026-12-04 | IPAD/Safari/P&L: Als NZ speelt dan kan je noet op de kaarten van N klikken. visueel worden ze niet gespeeld. In de engine wel. |
 | 2026-11-26 | Voorkeuren: Eigen spelersnaam instellen in Voorkeuren (NL/EN/FR) met automatische meertalige fallback `Speler (jij)` / `Player (you)` / `Joueur (vous)` bij leeg veld, weergegeven op Speeltafel, Analysetafel, Resultaatscherm, Clubcompetitie en in `[South "<Naam>"]` in PBN-export (Sessie 241) |

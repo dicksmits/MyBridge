@@ -381,5 +381,11 @@ Status: actief
 Bron: sessie 362
 Besluit: Conform B6 zijn verouderde UI-asserties in `test/sessie276HistorischeToernooienOpschonen.test.tsx` (sectie 2) en `test/import-routing-tournament.test.tsx` (regel 274) bewust bijgewerkt —
 Reden: expliciete architect-instructie om Zaalresultaten per Tafel te verwijderen en commentaar boven `actief-bord-arena` te plaatsen.
+
+### PRC-S367-1
+Status: actief
+Bron: sessie 367
+Besluit: `disabled` string-check en rijhoogte-assertions in `test/sessie367AnalysetafelVrijSpelEnKaartweergave.test.tsx` bijgewerkt (B6) —
+Reden: Tailwind `disabled:opacity-45` bevat altijd `disabled`, en `overlappend` vereist grotere kaarten/rijhoogtes op mobile en tablet portrait.
 <!-- END GENERATED DECISIONS -->
 

@@ -6,6 +6,7 @@ Prio 1 = hoog, prio 5 = laag. Open conventies staan gesorteerd op prioriteit en 
 
 | Datum      | Conventie | Categorie | Specificatie & Bridge-regels | Prio |
 | ---------- | --------- | --------- | ---------------------------- | :--: |
+| 2026-12-13 | Sterke 2♦ (8/9 slagen, relay 2♥) | Opening | 2ruiten geeft 8 a 9 slagen aan en is op zoek naar de manche of 3SA, relay is 2H. | 3 |
 
 ## Klaar ✅
 

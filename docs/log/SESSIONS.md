@@ -384,5 +384,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 364 | "Sessie 364 (na Alpha 0.363) — Opslaginventarisatie & Gecombineerde JSON Back-up/Herstel" | import-export | 4 | – |
 | 365 | "Sessie 365 (na Alpha 0.364) — Startscherm-layout/kleuren & Drietalige gebruikersinstructie opslag/back-up" | ui | 5 | – |
 | 366 | "Sessie 366 (na Alpha 0.365) — Branding-update MyBridge Classic Light, PWA/Favicons & Desktop-iconen" | ui | 6 | – |
+| 367 | "Sessie 367 (na Alpha 0.366) — Analysetafel: juiste spel laden vanuit Vrij Spel-resultaat & kaartweergave (<> / ><)" | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

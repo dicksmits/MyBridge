@@ -1073,6 +1073,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     auditGevalideerd: 'Verified',
     ddsToggleToon: 'Show DD Matrix',
     ddsToggleVerberg: 'Hide DD Matrix',
+    kaartWeergaveToggleNaarOverlappend:
+      'Card layout: spread — click for overlapping',
+    kaartWeergaveToggleNaarGespreid:
+      'Card layout: overlapping — click for spread',
     sidebar: {
       titel: 'Analysis',
       rondgepast: 'Passed out',

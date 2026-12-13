@@ -11,6 +11,7 @@ import {
 } from './bridgeConstants';
 import {
   type KaartSetOptie,
+  type KaartWeergaveModus,
   getWeergaveSpelerNaam,
 } from '../utils/playerPreferences';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
@@ -30,6 +31,7 @@ export interface HandViewProps {
   onKaartHover?: (kaart: Kaart | null) => void;
   hoveredKaart?: Kaart | null;
   kaartSet?: KaartSetOptie;
+  kaartWeergaveModus?: KaartWeergaveModus;
   rolLabel?: 'Leider' | 'Dummy' | null;
   opEenRij?: boolean;
   compact?: boolean;
@@ -76,6 +78,7 @@ export function HandView({
   onKaartHover,
   hoveredKaart = null,
   kaartSet,
+  kaartWeergaveModus,
   rolLabel = null,
   opEenRij = false,
   compact,
@@ -97,6 +100,9 @@ export function HandView({
 
   const activeKaartSet: KaartSetOptie =
     kaartSet ?? storedPrefs.kaartSet ?? 'set1-2color';
+  const activeKaartWeergaveModus: KaartWeergaveModus =
+    kaartWeergaveModus ?? storedPrefs.kaartWeergaveModus ?? 'gespreid';
+  const isOverlappend = activeKaartWeergaveModus === 'overlappend';
   const activeTaal = taal;
 
   // Normaliseer PBN 'T' naar Rang.Tien vóór evaluatie (voorkomt NaN op HCP/ZAR)
@@ -189,8 +195,12 @@ export function HandView({
             : 'bg-slate-600 text-white';
 
     const kaartMaatClass = isCompact
-      ? 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]'
-      : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px]';
+      ? isOverlappend
+        ? 'w-10 h-[58px] sm:w-12 sm:h-[68px] lg:w-10 lg:h-[58px]'
+        : 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]'
+      : isOverlappend
+        ? 'w-10 h-[58px] sm:w-[60px] sm:h-[86px] md:w-[72px] md:h-[102px] lg:w-12 lg:h-[68px]'
+        : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px]';
     const isAfbeeldingFout = Boolean(mislukteAssets[assetPath]);
     const isInteractief = Boolean(onKaartKlik || onKaartHover);
     const randClass = isAfbeeldingFout
@@ -264,6 +274,14 @@ export function HandView({
   };
 
   const bepaalKleurRijOverlapClass = (aantal: number): string => {
+    if (isOverlappend) {
+      if (aantal <= 1) return 'gap-0';
+      if (aantal <= 3) return '-space-x-4 sm:-space-x-5 lg:-space-x-4';
+      if (aantal === 4) return '-space-x-5 sm:-space-x-6 lg:-space-x-4.5';
+      if (aantal === 5) return '-space-x-5.5 sm:-space-x-7 lg:-space-x-5';
+      if (aantal === 6) return '-space-x-6 sm:-space-x-7.5 lg:-space-x-6';
+      return '-space-x-6.5 sm:-space-x-8 lg:-space-x-6.5';
+    }
     if (aantal <= 3) return 'gap-1';
     if (aantal === 4) return '-space-x-2 sm:-space-x-2.5';
     if (aantal === 5) return '-space-x-3.5 sm:-space-x-4';
@@ -287,7 +305,13 @@ export function HandView({
   return (
     <div
       className={`rounded-xl border ${
-        isCompact ? 'p-2 sm:p-2.5' : 'p-2 sm:p-3'
+        isCompact
+          ? isOverlappend
+            ? 'p-1.5 sm:p-2.5'
+            : 'p-2 sm:p-2.5'
+          : isOverlappend
+            ? 'p-1.5 sm:p-3'
+            : 'p-2 sm:p-3'
       } bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs transition-colors min-w-0 flex flex-col justify-between ${
         actief
           ? 'border-amber-500/80 dark:border-amber-400/70 shadow-md ring-1 ring-amber-400/50'
@@ -349,13 +373,22 @@ export function HandView({
         </div>
 
         {opEenRij ? (
-          /* Kaarten op 1 rij gegroepeerd per kleur (♠, ♥, ♦, ♣): dichter op elkaar binnen dezelfde kleur, duidelijke ruimte tussen kleuren */
+          /* Kaarten op 1 rij gegroepeerd per kleur (♠, ♥, ♦, ♣): in overlappende modus benutten mobile & tablet portrait de vrijgekomen ruimte voor grotere kaarten (desktop lg: blijft gelijk) */
           <div
             data-testid={`handview-een-rij-${windrichting.toLowerCase()}`}
-            className={`flex items-center justify-center flex-nowrap gap-1.5 sm:gap-2.5 py-0.5 ${
+            data-kaart-weergave={activeKaartWeergaveModus}
+            className={`flex items-center justify-center flex-nowrap ${
+              isOverlappend
+                ? 'gap-0.5 sm:gap-1.5 md:gap-2 lg:gap-1.5'
+                : 'gap-1.5 sm:gap-2.5'
+            } py-0.5 ${
               isCompact
-                ? 'h-[50px] sm:h-[56px] lg:h-[62px]'
-                : 'h-[56px] sm:h-[68px] md:h-[72px]'
+                ? isOverlappend
+                  ? 'h-[62px] sm:h-[72px] lg:h-[62px]'
+                  : 'h-[50px] sm:h-[56px] lg:h-[62px]'
+                : isOverlappend
+                  ? 'h-[62px] sm:h-[90px] md:h-[106px] lg:h-[72px]'
+                  : 'h-[56px] sm:h-[68px] md:h-[72px]'
             } max-w-2xl mx-auto overflow-hidden`}
           >
             {kleurGroepenOpRij.length === 0 ? (
@@ -365,10 +398,17 @@ export function HandView({
                 <div
                   key={groep.kleur}
                   data-suit-group={groep.kleur}
-                  className="inline-flex items-center flex-nowrap -space-x-3 sm:-space-x-2 lg:-space-x-1.5"
+                  className={`inline-flex items-center flex-nowrap ${
+                    isOverlappend
+                      ? '-space-x-6.5 sm:-space-x-8 md:-space-x-10 lg:-space-x-6'
+                      : '-space-x-3 sm:-space-x-2 lg:-space-x-1.5'
+                  }`}
                 >
                   {groep.kaarten.map((k, idx) =>
-                    renderKaartKnop(k, idx < groep.kaarten.length - 1)
+                    renderKaartKnop(
+                      k,
+                      idx < groep.kaarten.length - 1
+                    )
                   )}
                 </div>
               ))
@@ -378,6 +418,7 @@ export function HandView({
           /* Kaartenweergave in 4 rijen met vaste rijhoogte gelijk aan de kaarthoogte ook bij 0 kaarten (Zero Layout Shift) */
           <div
             data-testid={`handview-vier-rijen-${windrichting.toLowerCase()}`}
+            data-kaart-weergave={activeKaartWeergaveModus}
             className="space-y-1 text-sm"
           >
             {KLEUR_VOLGORDE.map((kleur) => {
@@ -388,11 +429,19 @@ export function HandView({
               const isWaaier = kaarten.length > 4;
               const overlapClass = bepaalKleurRijOverlapClass(kaarten.length);
               const kleurRijHoogteClass = isCompact
-                ? 'h-[46px] sm:h-[52px] lg:h-[58px]'
-                : 'h-[52px] sm:h-16 md:h-[68px]';
+                ? isOverlappend
+                  ? 'h-[58px] sm:h-[68px] lg:h-[58px]'
+                  : 'h-[46px] sm:h-[52px] lg:h-[58px]'
+                : isOverlappend
+                  ? 'h-[58px] sm:h-[86px] md:h-[102px] lg:h-[68px]'
+                  : 'h-[52px] sm:h-16 md:h-[68px]';
               const buitenRijMinHoogteClass = isCompact
-                ? 'min-h-[46px] sm:min-h-[54px] lg:min-h-[62px]'
-                : 'min-h-[56px] sm:min-h-[68px] md:min-h-[72px]';
+                ? isOverlappend
+                  ? 'min-h-[58px] sm:min-h-[70px] lg:min-h-[62px]'
+                  : 'min-h-[46px] sm:min-h-[54px] lg:min-h-[62px]'
+                : isOverlappend
+                  ? 'min-h-[62px] sm:min-h-[90px] md:min-h-[106px] lg:min-h-[72px]'
+                  : 'min-h-[56px] sm:min-h-[68px] md:min-h-[72px]';
 
               return (
                 <div
@@ -411,7 +460,10 @@ export function HandView({
                       <span className="text-slate-400 font-mono text-xs">-</span>
                     ) : (
                       kaarten.map((k, idx) =>
-                        renderKaartKnop(k, isWaaier && idx < kaarten.length - 1)
+                        renderKaartKnop(
+                          k,
+                          (isWaaier || isOverlappend) && idx < kaarten.length - 1
+                        )
                       )
                     )}
                   </div>
