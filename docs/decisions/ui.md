@@ -1761,6 +1761,30 @@ Status: actief
 Bron: sessie 365
 Besluit: Versie bijgewerkt naar `Alpha 0.365` (`2026-12-12`) —
 Reden: verplichte sessieverhoging (B16/B17).
+
+### UI-S366-1
+Status: actief
+Bron: sessie 366
+Besluit: Zero-dependency Node.js Bézier-rasterizer in `scripts/generate-brand-icons.mjs` gebruikt i.p.v. externe grafische packages —
+Reden: reproduceerbare PNG/ICO-generatie zonder extra npm-dependency (B3).
+
+### UI-S366-2
+Status: actief
+Bron: sessie 366
+Besluit: Verouderde hardcoded Sessie 302-assertions in `test/sessie302PwaEnBase.test.ts` bijgewerkt naar `#1E5631`, `#F9F7F2`, `./favicon.svg` en `/mybridge-v0\.\d+/` (B6) —
+Reden: directe vervanging door Classic Light-huisstijl.
+
+### UI-S366-3
+Status: actief
+Bron: sessie 366
+Besluit: Desktop-iconen in `electron/icons/` geplaatst i.p.v. `build/` en `metadata.json`-check in test 5 optioneel gemaakt (B6) —
+Reden: `build/` staat in `.gitignore` (verdwijnt bij ZIP-export/Git) en `metadata.json` is een AI Studio-bestand dat lokaal kan afwijken of ontbreken.
+
+### UI-S366-4
+Status: actief
+Bron: sessie 366
+Besluit: Versie bijgewerkt naar `Alpha 0.366` (`2026-12-12`) —
+Reden: verplichte sessieverhoging (B17).
 <!-- END GENERATED DECISIONS -->
 
 

@@ -2,9 +2,11 @@ appId: nl.mybridge.app
 productName: MyBridge
 directories:
   output: release
+  buildResources: electron/icons
 files:
   - dist/**/*
   - electron/main.cjs
+  - electron/icons/**/*
   - package.json
 asar: true
 extraResources:
@@ -19,16 +21,19 @@ extraResources:
   to: examples
 forceCodeSigning: false
 linux:
+  icon: electron/icons/icon.png
   target:
     - AppImage
   category: Game
 win:
+  icon: electron/icons/icon.ico
   target:
     - portable
   forceCodeSigning: false
   signExecutable: false
   signtoolOptions: null
 mac:
+  icon: electron/icons/icon.png
   target:
     - zip
   category: public.app-category.card-games

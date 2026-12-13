@@ -12,7 +12,8 @@ import {
   VoorkeurenOpgeslagenToast,
 } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
-import { BookOpen, CheckCircle, ChevronLeft, ExternalLink, Info, Layers, MessageSquare, ShieldCheck } from 'lucide-react';
+import { MyBridgeIcon } from './ui/components/MyBridgeLogo';
+import { CheckCircle, ChevronLeft, ExternalLink, Info, Layers, MessageSquare, ShieldCheck } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import { BRIDGEWIJS_URL } from './config/support';
 import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
@@ -169,8 +170,8 @@ function OverMyBridgeView(): ReactElement {
       <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <MyBridgeIcon size={28} variant="badge" />
+            <h1 className="font-display text-lg font-bold tracking-tight text-[#163E23] dark:text-slate-100">
               {t('overScherm.titel')}
             </h1>
           </div>
@@ -301,7 +302,8 @@ function AppFooterContent({
     >
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">MyBridge</span>
+          <MyBridgeIcon size={18} />
+          <span className="font-display font-semibold text-[#163E23] dark:text-slate-200">MyBridge</span>
           <span aria-hidden="true">·</span>
           <span className="font-mono text-slate-400">
             <span className="text-slate-900 dark:text-slate-100">♠</span>{' '}
@@ -1303,8 +1305,8 @@ export function App({
       <div
         className={
           isSpeeltafelActief
-            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full min-w-0 font-sans transition-colors'
-            : 'min-h-[100dvh] w-full bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
+            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full min-w-0 font-sans transition-colors'
+            : 'min-h-[100dvh] w-full bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
         }
       >
         <AppShell

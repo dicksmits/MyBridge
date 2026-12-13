@@ -43,9 +43,9 @@ describe('Sessie 302 — GitHub Pages (base: "./") & PWA-ondersteuning', () => {
 
     const html = fs.readFileSync(path.resolve(ROOT, 'index.html'), 'utf8');
     expect(html).toContain('<link rel="manifest" href="./manifest.webmanifest"');
-    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="./icon.svg"');
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg"');
     expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"');
-    expect(html).toContain('<meta name="theme-color" content="#047857"');
+    expect(html).toContain('<meta name="theme-color" content="#1E5631"');
     expect(html).toContain('<meta name="mobile-web-app-capable" content="yes"');
     expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes"');
     expect(html).toContain('<meta name="apple-mobile-web-app-title" content="MyBridge"');
@@ -105,8 +105,8 @@ describe('Sessie 302 — GitHub Pages (base: "./") & PWA-ondersteuning', () => {
     expect(manifest.scope).toBe('./');
     expect(manifest.display).toBe('standalone');
     expect(manifest.orientation).toBe('any');
-    expect(manifest.theme_color).toBe('#047857');
-    expect(manifest.background_color).toBe('#f8fafc');
+    expect(manifest.theme_color).toBe('#1E5631');
+    expect(manifest.background_color).toBe('#F9F7F2');
 
     const icons = manifest.icons ?? [];
     expect(icons.length).toBeGreaterThanOrEqual(3);
@@ -151,7 +151,7 @@ describe('Sessie 302 — GitHub Pages (base: "./") & PWA-ondersteuning', () => {
     expect(fs.existsSync(swPath)).toBe(true);
 
     const swSrc = fs.readFileSync(swPath, 'utf8');
-    expect(swSrc).toContain('mybridge-v0.302');
+    expect(swSrc).toMatch(/mybridge-v0\.\d+/);
     expect(swSrc).toContain('./index.html');
     expect(swSrc).toContain('./manifest.webmanifest');
     expect(swSrc).toContain('./data/tournaments/manifest.json');

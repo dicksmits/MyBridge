@@ -481,16 +481,16 @@ export function PlayerPreferencesModal({
     >
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-900 dark:bg-slate-950 text-white shrink-0 border-b border-slate-800">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#163E23] dark:bg-slate-950 text-white shrink-0 border-b border-[#1E5631]/60 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 shrink-0">
+            <span className="p-2 rounded-xl bg-[#1E5631] dark:bg-slate-800 border border-[#D4AF37]/40 dark:border-slate-700 text-[#D4AF37] shrink-0">
               <Settings className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-base font-bold tracking-tight truncate">
+              <h3 className="font-display text-base font-bold tracking-tight truncate">
                 {t('voorkeuren.titel')}
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5 truncate">
+              <p className="text-xs text-emerald-100/80 dark:text-slate-400 mt-0.5 truncate">
                 {t('voorkeuren.subtitel')}
               </p>
             </div>
@@ -524,9 +524,9 @@ export function PlayerPreferencesModal({
                 aria-selected={isActief}
                 data-testid={`voorkeuren-tab-${tab.id}`}
                 onClick={() => setActieveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] ${
                   isActief
-                    ? 'bg-emerald-600 text-white font-semibold'
+                    ? 'bg-[#1E5631] text-white font-semibold'
                     : 'bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/70'
                 }`}
               >
@@ -1621,7 +1621,7 @@ export function PlayerPreferencesModal({
             type="button"
             data-testid="save-preferences-btn"
             onClick={handleSave}
-            className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-bold text-white bg-[#1E5631] rounded-lg hover:bg-[#163E23] transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
           >
             {t('voorkeuren.opslaanKnop')}
           </button>
@@ -1648,9 +1648,9 @@ export function VoorkeurenOpgeslagenToast({
       role="status"
       aria-live="polite"
       data-testid="voorkeuren-opgeslagen-toast"
-      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-700 dark:bg-emerald-600 text-white shadow-lg border border-emerald-500/40 text-xs font-semibold animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1E5631] dark:bg-emerald-700 text-white shadow-lg border border-[#D4AF37]/45 text-xs font-semibold animate-in fade-in slide-in-from-bottom-2 duration-200"
     >
-      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-100" />
+      <CheckCircle2 className="w-4 h-4 shrink-0 text-[#D4AF37]" />
       <span>{t('voorkeuren.opgeslagenBevestiging')}</span>
       <button
         type="button"

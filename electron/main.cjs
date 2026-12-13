@@ -13,8 +13,31 @@ const {
 } = require('electron');
 
 const DIST_DIR = path.resolve(__dirname, '../dist');
+const ELECTRON_ICONS_DIR = path.resolve(__dirname, 'icons');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
 const ROOT_PUBLIC_FOLDERS = new Set(['cards', 'cardbacks', 'wasm']);
+
+function resolveWindowIconPath() {
+  const candidates =
+    process.platform === 'win32'
+      ? [
+          path.join(ELECTRON_ICONS_DIR, 'icon.ico'),
+          path.join(DIST_DIR, 'favicon.ico'),
+          path.join(ELECTRON_ICONS_DIR, 'icon.png'),
+          path.join(DIST_DIR, 'icon-512.png'),
+        ]
+      : [
+          path.join(ELECTRON_ICONS_DIR, 'icon.png'),
+          path.join(DIST_DIR, 'icon-512.png'),
+          path.join(DIST_DIR, 'pwa-512x512.png'),
+        ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
 
 const DEFAULT_WINDOW_WIDTH = 1440;
 const DEFAULT_WINDOW_HEIGHT = 920;
@@ -337,6 +360,7 @@ function createMainWindow() {
     height: primaryWorkAreaSize.height,
   });
 
+  const windowIconPath = resolveWindowIconPath();
   const win = new BrowserWindow({
     width: initialBounds.width,
     height: initialBounds.height,
@@ -346,6 +370,7 @@ function createMainWindow() {
       ? { x: initialBounds.x, y: initialBounds.y }
       : { center: true }),
     title: 'MyBridge',
+    ...(windowIconPath ? { icon: windowIconPath } : {}),
     autoHideMenuBar: process.platform !== 'darwin',
     webPreferences: {
       contextIsolation: true,
@@ -505,6 +530,7 @@ if (typeof app !== 'undefined') {
 
 module.exports = {
   resolveLocalDistAssetPath,
+  resolveWindowIconPath,
   isAllowedNavigation,
   getSaveFilters,
   calculateInitialWindowBounds,

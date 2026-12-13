@@ -383,5 +383,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 363 | "Sessie 363 (na Alpha 0.362) — Compacter Geschiedenis-scherm & Overlappende kaarten op de Speeltafel" | ui | 6 | – |
 | 364 | "Sessie 364 (na Alpha 0.363) — Opslaginventarisatie & Gecombineerde JSON Back-up/Herstel" | import-export | 4 | – |
 | 365 | "Sessie 365 (na Alpha 0.364) — Startscherm-layout/kleuren & Drietalige gebruikersinstructie opslag/back-up" | ui | 5 | – |
+| 366 | "Sessie 366 (na Alpha 0.365) — Branding-update MyBridge Classic Light, PWA/Favicons & Desktop-iconen" | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

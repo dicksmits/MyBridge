@@ -4,6 +4,7 @@ import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
 import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
 import { useTranslation } from '../i18n';
+import { MyBridgeLogo } from './components/MyBridgeLogo';
 
 export type HoofdNavigatiePijler =
   | 'spelen'
@@ -124,12 +125,7 @@ export function Header({
             onClick={() => handleNavClick('spelen')}
             className="flex items-center gap-1.5 min-h-[40px] hover:opacity-90 transition-opacity cursor-pointer text-left"
           >
-            <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-              MyBridge
-            </span>
-            <span className="text-emerald-700 dark:text-emerald-400 text-lg leading-none" aria-hidden="true">
-              ♠
-            </span>
+            <MyBridgeLogo size="md" />
           </button>
         </div>
 
@@ -142,9 +138,9 @@ export function Header({
             type="button"
             data-testid="nav-spelen-btn"
             onClick={() => handleNavClick('spelen')}
-            className={`min-h-[40px] px-1 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerSpelen
-                ? 'text-slate-900 dark:text-white font-semibold border-emerald-700 dark:border-emerald-400'
+                ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
@@ -155,9 +151,9 @@ export function Header({
             type="button"
             data-testid="nav-analyse-btn"
             onClick={() => handleNavClick('analyse')}
-            className={`min-h-[40px] px-1 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerAnalyse
-                ? 'text-slate-900 dark:text-white font-semibold border-emerald-700 dark:border-emerald-400'
+                ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
@@ -168,9 +164,9 @@ export function Header({
             type="button"
             data-testid="nav-biedsystemen-btn"
             onClick={() => handleNavClick('biedsystemen')}
-            className={`min-h-[40px] px-1 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerBiedsystemen
-                ? 'text-slate-900 dark:text-white font-semibold border-emerald-700 dark:border-emerald-400'
+                ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
@@ -181,9 +177,9 @@ export function Header({
             type="button"
             data-testid="nav-voorkeuren-btn"
             onClick={() => handleNavClick('voorkeuren')}
-            className={`min-h-[40px] px-1 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerVoorkeuren
-                ? 'text-slate-900 dark:text-white font-semibold border-emerald-700 dark:border-emerald-400'
+                ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
@@ -264,7 +260,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onNieuwSpel}
-                className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+                className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
               >
                 {t('header.nieuweDeal')}
               </button>
@@ -304,7 +300,7 @@ export function Header({
             onClick={() => handleNavClick(item.id)}
             className={`min-h-[40px] px-1 text-xs font-semibold truncate border-b-2 transition-colors cursor-pointer ${
               item.actief
-                ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                ? 'border-[#1E5631] dark:border-emerald-400 text-[#163E23] dark:text-emerald-300 font-bold'
                 : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >

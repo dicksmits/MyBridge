@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ActieveTab } from '../Header';
 import { useTranslation } from '../../i18n';
+import { MyBridgeLogo } from './MyBridgeLogo';
 
 export interface AppShellProps {
   actieveTab: ActieveTab;
@@ -101,12 +102,7 @@ export function AppShell({
             onClick={() => onTabWissel('spelen')}
             className="flex items-center gap-1.5 text-left cursor-pointer"
           >
-            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              MyBridge
-            </span>
-            <span className="text-emerald-700 dark:text-emerald-400 text-sm leading-none" aria-hidden="true">
-              ♠
-            </span>
+            <MyBridgeLogo size="sm" />
           </button>
 
           {!isStartscherm && actieveTab !== 'over' && !isPijlerBiedsystemen && (
@@ -138,7 +134,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={onNieuwSpel}
-                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-bold bg-[#1E5631] hover:bg-[#163E23] text-white cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>{t('header.nieuweDeal')}</span>
@@ -179,7 +175,7 @@ export function AppShell({
                   onClick={() => onTabWissel(tab.id)}
                   className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                     tab.active
-                      ? 'text-emerald-700 dark:text-emerald-400 font-bold'
+                      ? 'text-[#1E5631] dark:text-emerald-400 font-bold'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >

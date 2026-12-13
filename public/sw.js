@@ -1,12 +1,15 @@
-const CACHE_NAME = 'mybridge-v0.302-1';
+const CACHE_NAME = 'mybridge-v0.366-1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './favicon.svg',
+  './favicon.ico',
   './icon.svg',
-  './pwa-192x192.png',
-  './pwa-512x512.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
   './apple-touch-icon.png',
   './data/tournaments/manifest.json',
 ];

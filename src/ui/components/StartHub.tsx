@@ -5,6 +5,7 @@ import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCata
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import { useTranslation } from '../../i18n';
+import { MyBridgeIcon } from './MyBridgeLogo';
 
 export interface StartHubProps {
   onStartVrijSpel: () => void;
@@ -65,22 +66,17 @@ export function StartHub({
             data-testid="start-hub-intro-brand"
             className="hidden lg:flex items-center gap-3 min-w-0"
           >
-            {/* Groot groen kaarticoon verborgen op Mobile Portrait & Mobile Landscape */}
+            {/* MyBridge Classic Light merkicoon verborgen op Mobile Portrait & Mobile Landscape */}
             <div
               data-testid="start-hub-logo-slot"
               aria-hidden="true"
-              className="start-hub-logo-slot hidden sm:flex [@media(orientation:landscape)_and_(max-height:520px)]:hidden shrink-0 w-10 h-10 rounded-xl bg-emerald-800 dark:bg-emerald-900/90 border border-emerald-700/60 dark:border-emerald-700/80 shadow-xs items-center justify-center select-none"
+              className="start-hub-logo-slot hidden sm:flex [@media(orientation:landscape)_and_(max-height:520px)]:hidden shrink-0 w-10 h-10 rounded-xl items-center justify-center select-none"
             >
-              <div className="grid grid-cols-2 gap-0.5 text-[11px] font-bold leading-none">
-                <span className="text-white">♠</span>
-                <span className="text-red-300">♥</span>
-                <span className="text-red-300">♦</span>
-                <span className="text-white">♣</span>
-              </div>
+              <MyBridgeIcon size={40} variant="badge" />
             </div>
 
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
-              <h1 className="text-base sm:text-lg [@media(orientation:landscape)_and_(max-height:520px)]:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
+              <h1 className="font-display text-base sm:text-lg [@media(orientation:landscape)_and_(max-height:520px)]:text-sm font-bold tracking-tight text-[#163E23] dark:text-slate-100 whitespace-nowrap">
                 {t('startHub.welkomTitel')}
               </h1>
               <span className="hidden sm:inline text-slate-300 dark:text-slate-600" aria-hidden="true">
@@ -120,22 +116,22 @@ export function StartHub({
         </div>
       </div>
 
-      {/* 3 Keuzekaarten (3 kolommen op Desktop, Tablet & Mobile Landscape; compact op Mobile Portrait) */}
+      {/* 3 Keuzekaarten (3 kolommen op Desktop, Tablet & Mobile Landscape; subgrid lijnt de 3 gekleurde hoofdknoppen exact op één hoogte uit) */}
       <div
         data-testid="start-hub-cards-grid"
-        className="grid grid-cols-1 md:grid-cols-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-3 gap-3 sm:gap-4 [@media(orientation:landscape)_and_(max-height:520px)]:gap-2"
+        className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-[auto_auto_1fr] [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-[auto_auto_1fr] gap-3 sm:gap-4 md:gap-y-0 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-2 [@media(orientation:landscape)_and_(max-height:520px)]:gap-y-0"
       >
         {/* Kaart 1: Vrij Spel */}
         <div
           data-testid="start-hub-card-vrij-spel"
-          className="flex flex-col justify-between p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-emerald-600/60 dark:hover:border-emerald-500/70 hover:shadow-md transition-all space-y-2.5 sm:space-y-4 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-1.5"
+          className="flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#1E5631]/55 dark:hover:border-emerald-500/70 hover:shadow-md transition-all"
         >
-          <div className="space-y-1.5 sm:space-y-2">
+          <div className="space-y-1.5 sm:space-y-2 pb-2.5 sm:pb-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-1.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 flex items-center justify-center text-emerald-800 dark:text-emerald-300 shrink-0">
-                <Play className="w-4 h-4 [@media(orientation:landscape)_and_(max-height:520px)]:w-3 [@media(orientation:landscape)_and_(max-height:520px)]:h-3 fill-emerald-800 dark:fill-emerald-300" />
+              <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-[#1E5631]/10 dark:bg-emerald-950/70 flex items-center justify-center text-[#1E5631] dark:text-emerald-300 shrink-0">
+                <Play className="w-4 h-4 [@media(orientation:landscape)_and_(max-height:520px)]:w-3 [@media(orientation:landscape)_and_(max-height:520px)]:h-3 fill-[#1E5631] dark:fill-emerald-300" />
               </div>
-              <h2 className="text-sm sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
+              <h2 className="font-display text-sm sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
                 {t('startHub.kaart1Titel')}
               </h2>
             </div>
@@ -144,42 +140,46 @@ export function StartHub({
             </p>
           </div>
 
-          <div className="space-y-1.5">
+          <div data-testid="start-hub-primary-action-slot" className="self-start w-full">
             <button
               type="button"
               data-testid="start-hub-vrij-spel-btn"
               onClick={onStartVrijSpel}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
             >
               <Play className="w-3.5 h-3.5 fill-white shrink-0" />
               <span>{t('startHub.kaart1Knop')}</span>
             </button>
+          </div>
 
-            {onImporteerSpel && (
+          {onImporteerSpel ? (
+            <div className="space-y-1.5 pt-1.5">
               <button
                 type="button"
                 data-testid="start-hub-importeer-btn"
                 onClick={onImporteerSpel}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] dark:text-emerald-200 bg-[#1E5631]/8 dark:bg-emerald-950/60 hover:bg-[#1E5631]/14 dark:hover:bg-emerald-900/70 border border-[#1E5631]/20 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
               >
-                <FolderInput className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <FolderInput className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
                 <span>{t('startHub.importeerSpelKnop')}</span>
               </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div aria-hidden="true" />
+          )}
         </div>
 
         {/* Kaart 2: Toernooien & Competitie */}
         <div
           data-testid="start-hub-card-toernooi"
-          className="flex flex-col justify-between p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-amber-600/60 dark:hover:border-amber-500/70 hover:shadow-md transition-all space-y-2.5 sm:space-y-4 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-1.5"
+          className="flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#D4AF37]/80 dark:hover:border-amber-500/70 hover:shadow-md transition-all"
         >
-          <div className="space-y-1.5 sm:space-y-2">
+          <div className="space-y-1.5 sm:space-y-2 pb-2.5 sm:pb-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-1.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-amber-100 dark:bg-amber-950/70 flex items-center justify-center text-amber-800 dark:text-amber-300 shrink-0">
+              <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-[#D4AF37]/18 dark:bg-amber-950/70 flex items-center justify-center text-[#8A6D14] dark:text-amber-300 shrink-0">
                 <Trophy className="w-4 h-4 [@media(orientation:landscape)_and_(max-height:520px)]:w-3 [@media(orientation:landscape)_and_(max-height:520px)]:h-3" />
               </div>
-              <h2 className="text-sm sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
+              <h2 className="font-display text-sm sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
                 {t('startHub.kaart2Titel')}
               </h2>
             </div>
@@ -188,28 +188,32 @@ export function StartHub({
             </p>
           </div>
 
-          <button
-            type="button"
-            data-testid="start-hub-toernooi-btn"
-            onClick={onOpenToernooien}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-          >
-            <Trophy className="w-3.5 h-3.5 shrink-0" />
-            <span>{t('startHub.kaart2Knop')}</span>
-          </button>
+          <div data-testid="start-hub-primary-action-slot" className="self-start w-full">
+            <button
+              type="button"
+              data-testid="start-hub-toernooi-btn"
+              onClick={onOpenToernooien}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] bg-[#D4AF37] hover:bg-[#c5a02c] rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+            >
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('startHub.kaart2Knop')}</span>
+            </button>
+          </div>
+
+          <div aria-hidden="true" />
         </div>
 
         {/* Kaart 3: Verder, Geschiedenis & Spellen */}
         <div
           data-testid="start-hub-card-verder"
-          className="flex flex-col justify-between p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-indigo-600/60 dark:hover:border-indigo-500/70 hover:shadow-md transition-all space-y-2.5 sm:space-y-4 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-1.5"
+          className="flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-indigo-600/60 dark:hover:border-indigo-500/70 hover:shadow-md transition-all"
         >
-          <div className="space-y-1.5 sm:space-y-2">
+          <div className="space-y-1.5 sm:space-y-2 pb-2.5 sm:pb-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-1.5">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 flex items-center justify-center text-indigo-800 dark:text-indigo-300 shrink-0">
                 <RotateCcw className="w-4 h-4 [@media(orientation:landscape)_and_(max-height:520px)]:w-3 [@media(orientation:landscape)_and_(max-height:520px)]:h-3" />
               </div>
-              <h2 className="text-sm sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
+              <h2 className="font-display text-sm sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
                 {t('startHub.kaart3Titel')}
               </h2>
             </div>
@@ -218,7 +222,7 @@ export function StartHub({
             </p>
           </div>
 
-          <div className="space-y-1.5">
+          <div data-testid="start-hub-primary-action-slot" className="self-start w-full">
             {(heeftLopendSpel || onHervatTafel) && (
               <button
                 type="button"
@@ -230,41 +234,47 @@ export function StartHub({
                 <span>{t('startHub.hervatSpelKnop')}</span>
               </button>
             )}
-
-            {onOpenGeschiedenis && (
-              <button
-                type="button"
-                data-testid="start-hub-geschiedenis-btn"
-                onClick={onOpenGeschiedenis}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer whitespace-nowrap tabular-nums"
-              >
-                <History className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                <span>
-                  {t('startHub.geschiedenisKnop', {
-                    count: aantalGeschiedenisSpellen,
-                  })}
-                </span>
-              </button>
-            )}
-
-            {Boolean(onOpenHandwerkplaats || onOpenInspectorMetSpel) && (
-              <button
-                type="button"
-                data-testid="start-hub-handwerkplaats-btn"
-                onClick={() => {
-                  if (onOpenHandwerkplaats) {
-                    onOpenHandwerkplaats();
-                  } else if (onOpenInspectorMetSpel) {
-                    onOpenInspectorMetSpel(laatsteSpel?.id);
-                  }
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
-              >
-                <Sliders className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400 shrink-0" />
-                <span>{t('startHub.handwerkplaatsKnop')}</span>
-              </button>
-            )}
           </div>
+
+          {Boolean(onOpenGeschiedenis || onOpenHandwerkplaats || onOpenInspectorMetSpel) ? (
+            <div className="space-y-1.5 pt-1.5">
+              {onOpenGeschiedenis && (
+                <button
+                  type="button"
+                  data-testid="start-hub-geschiedenis-btn"
+                  onClick={onOpenGeschiedenis}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                >
+                  <History className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                  <span>
+                    {t('startHub.geschiedenisKnop', {
+                      count: aantalGeschiedenisSpellen,
+                    })}
+                  </span>
+                </button>
+              )}
+
+              {Boolean(onOpenHandwerkplaats || onOpenInspectorMetSpel) && (
+                <button
+                  type="button"
+                  data-testid="start-hub-handwerkplaats-btn"
+                  onClick={() => {
+                    if (onOpenHandwerkplaats) {
+                      onOpenHandwerkplaats();
+                    } else if (onOpenInspectorMetSpel) {
+                      onOpenInspectorMetSpel(laatsteSpel?.id);
+                    }
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                >
+                  <Sliders className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400 shrink-0" />
+                  <span>{t('startHub.handwerkplaatsKnop')}</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div aria-hidden="true" />
+          )}
         </div>
       </div>
     </div>
