@@ -387,5 +387,11 @@ Status: actief
 Bron: sessie 367
 Besluit: `disabled` string-check en rijhoogte-assertions in `test/sessie367AnalysetafelVrijSpelEnKaartweergave.test.tsx` bijgewerkt (B6) —
 Reden: Tailwind `disabled:opacity-45` bevat altijd `disabled`, en `overlappend` vereist grotere kaarten/rijhoogtes op mobile en tablet portrait.
+
+### PRC-S368-1
+Status: actief
+Bron: sessie 368
+Besluit: `BUG-187` (`test/ddsBugBoard1.test.ts`) voor `idx = 11..13` bijgewerkt naar `13` / `+1` (B6) —
+Reden: na Oosts uitkomst `♦5` maakt 6NT op slag 4 (10 over) double-dummy werkelijk 13 slagen (dwang op West) tot Noord op `idx = 14` `♥V` kiest (`12` / `=`).
 <!-- END GENERATED DECISIONS -->
 

@@ -12200,6 +12200,11 @@ function kiesExacteKaartNaGeweigerdeClaim(
     return null;
   }
 
+  const claimRangWaarde = (r: Rang | string): number =>
+    (r as string) === 'T' ? 10 : rangWaarde(r as Rang);
+  const zijnClaimKaartenGelijk = (a: Kaart, b: Kaart): boolean =>
+    a.kleur === b.kleur && claimRangWaarde(a.rang) === claimRangWaarde(b.rang);
+
   const spelerHand = claimCtx.resterendeHanden[positie] ?? [];
   const remTricks = spelerHand.length;
   if (remTricks === 0 || remTricks > 6) {
@@ -12212,8 +12217,29 @@ function kiesExacteKaartNaGeweigerdeClaim(
       ? [...context.huidigeSlagSpelers]
       : bouwHuidigeSlagVoorDds(context);
 
+  const slagSleutels = new Set(
+    huidigeSlag.map((item) => `${item.kaart.kleur}:${claimRangWaarde(item.kaart.rang)}`)
+  );
+  const genormaliseerdeHanden: Deal =
+    slagSleutels.size > 0
+      ? {
+          north: (claimCtx.resterendeHanden.north ?? []).filter(
+            (k) => !slagSleutels.has(`${k.kleur}:${claimRangWaarde(k.rang)}`)
+          ),
+          east: (claimCtx.resterendeHanden.east ?? []).filter(
+            (k) => !slagSleutels.has(`${k.kleur}:${claimRangWaarde(k.rang)}`)
+          ),
+          south: (claimCtx.resterendeHanden.south ?? []).filter(
+            (k) => !slagSleutels.has(`${k.kleur}:${claimRangWaarde(k.rang)}`)
+          ),
+          west: (claimCtx.resterendeHanden.west ?? []).filter(
+            (k) => !slagSleutels.has(`${k.kleur}:${claimRangWaarde(k.rang)}`)
+          ),
+        }
+      : claimCtx.resterendeHanden;
+
   const basisEvaluaties = evalueerKaartenMetExacteDds({
-    deal: claimCtx.resterendeHanden,
+    deal: genormaliseerdeHanden,
     troef: troefDenom,
     aanZet: positie,
     huidigeSlag,
@@ -12233,11 +12259,11 @@ function kiesExacteKaartNaGeweigerdeClaim(
   if (leiderPartij === claimCtx.claimendePartij) {
     const opp1: Speler = claimCtx.claimendePartij === 'NS' ? 'east' : 'north';
     const opp2: Speler = claimCtx.claimendePartij === 'NS' ? 'west' : 'south';
-    const handOpp1 = claimCtx.resterendeHanden[opp1];
-    const handOpp2 = claimCtx.resterendeHanden[opp2];
+    const handOpp1 = genormaliseerdeHanden[opp1];
+    const handOpp2 = genormaliseerdeHanden[opp2];
     if (handOpp1.length === handOpp2.length) {
       const geswapteDeal: Deal = {
-        ...claimCtx.resterendeHanden,
+        ...genormaliseerdeHanden,
         [opp1]: [...handOpp2],
         [opp2]: [...handOpp1],
       };
@@ -12259,7 +12285,7 @@ function kiesExacteKaartNaGeweigerdeClaim(
     for (const ev of swapEvaluaties) {
       if (ev.isLegaal) {
         swapSlagenMap.set(
-          `${ev.kaart.kleur}:${ev.kaart.rang}`,
+          `${ev.kaart.kleur}:${claimRangWaarde(ev.kaart.rang)}`,
           eigenSlagenVan(ev.nsSlagen)
         );
       }
@@ -12271,7 +12297,7 @@ function kiesExacteKaartNaGeweigerdeClaim(
   const vijandHeeftTroef =
     context.troef !== undefined &&
     oppSeats.some((sp) =>
-      claimCtx.resterendeHanden[sp].some((k) => k.kleur === context.troef)
+      genormaliseerdeHanden[sp].some((k) => k.kleur === context.troef)
     );
   const isUitkomst = huidigeSlag.length === 0;
 
@@ -12285,12 +12311,12 @@ function kiesExacteKaartNaGeweigerdeClaim(
   for (const ev of basisEvaluaties) {
     if (!ev.isLegaal) continue;
     const legaleMatch = context.legaleKaarten.find((lk) =>
-      zijnKaartenGelijk(lk, ev.kaart)
+      zijnClaimKaartenGelijk(lk, ev.kaart)
     );
     if (!legaleMatch) continue;
     const eigenSlagen = eigenSlagenVan(ev.nsSlagen);
     const swapSlagen = swapSlagenMap.get(
-      `${ev.kaart.kleur}:${ev.kaart.rang}`
+      `${ev.kaart.kleur}:${claimRangWaarde(ev.kaart.rang)}`
     );
     const gegarandeerdeSlagen =
       swapSlagen !== undefined
@@ -12322,9 +12348,9 @@ function kiesExacteKaartNaGeweigerdeClaim(
           return bTroef - aTroef;
         }
       }
-      return rangWaarde(b.kaart.rang) - rangWaarde(a.kaart.rang);
+      return claimRangWaarde(b.kaart.rang) - claimRangWaarde(a.kaart.rang);
     }
-    return rangWaarde(a.kaart.rang) - rangWaarde(b.kaart.rang);
+    return claimRangWaarde(a.kaart.rang) - claimRangWaarde(b.kaart.rang);
   });
 
   const beste = kandidaten[0];

@@ -162,12 +162,16 @@ const VORIGE_SPELER_MAP: Readonly<Record<Speler, Speler>> = {
   west: 'south',
 };
 
-function rangWaarde(rang: Rang): number {
-  return RANG_WAARDEN[rang] ?? 0;
+function normaliseerRang(rang: Rang | string): Rang {
+  return (rang as string) === 'T' ? Rang.Tien : (rang as Rang);
 }
 
-function kaartHcp(rang: Rang): number {
-  switch (rang) {
+function rangWaarde(rang: Rang | string): number {
+  return RANG_WAARDEN[normaliseerRang(rang)] ?? 0;
+}
+
+function kaartHcp(rang: Rang | string): number {
+  switch (normaliseerRang(rang)) {
     case Rang.Aas:
       return 4;
     case Rang.Heer:
@@ -467,7 +471,11 @@ function extraheerPubliekeSpeelInformatie(context: SpeelContext): PubliekeSpeelI
   const ruweEigenHand =
     context.hand && context.hand.length > 0
       ? context.hand
-      : context.legaleKaarten;
+      : context.deal?.[aanZet] && context.deal[aanZet].length > 0
+        ? context.deal[aanZet]
+        : aanZet === dummySeat && context.dummy && context.dummy.length > 0
+          ? context.dummy
+          : context.legaleKaarten;
   const eigenHand = ruweEigenHand.filter(
     (k) => !gespeeldeSleutels.has(kaartSleutel(k))
   );
@@ -1037,7 +1045,8 @@ function comprimeerWereldVoorExacteDds(
   huidigeSlag: GespeeldeSlagKaart[],
   troef: Denominatie,
   maxRest = 7,
-  aanZet?: Speler
+  aanZet?: Speler,
+  verplichteKaarten?: readonly Kaart[]
 ): Deal {
   const gespeeldInSlag = new Set(huidigeSlag.map((s) => s.speler));
   const actieveKleur =
@@ -1071,20 +1080,38 @@ function comprimeerWereldVoorExacteDds(
       return rangWaarde(b.rang) - rangWaarde(a.rang);
     });
 
-    // Sessie 336: Behoud voor aanZet bij uitkomst minstens de hoogste kaart van elke beschikbare kleur
-    // (zodat een singleton nevenkleur zoals ♣6 niet uit de compressie wegvalt).
-    if (aanZet && sp === aanZet && huidigeSlag.length === 0 && doelLengte >= 4) {
+    if (aanZet && sp === aanZet) {
       const geselecteerd: Kaart[] = [];
-      const gezienKleur = new Set<Kleur>();
-      const perKleurHoog = [...hand].sort(
-        (a, b) => rangWaarde(b.rang) - rangWaarde(a.rang)
-      );
-      for (const kaart of perKleurHoog) {
-        if (!gezienKleur.has(kaart.kleur) && geselecteerd.length < doelLengte) {
-          gezienKleur.add(kaart.kleur);
-          geselecteerd.push(kaart);
+
+      // 1. Behoud eerst de verplichte kandidaat-representanten van deze evaluatie-batch
+      if (verplichteKaarten && verplichteKaarten.length > 0) {
+        for (const req of verplichteKaarten) {
+          if (geselecteerd.length >= doelLengte) break;
+          const match = hand.find((c) => zijnKaartenGelijk(c, req));
+          if (match && !geselecteerd.some((g) => zijnKaartenGelijk(g, match))) {
+            geselecteerd.push(match);
+          }
         }
       }
+
+      // 2. Behoud minstens de hoogste kaart van elke beschikbare kleur (ongeacht huidigeSlag.length)
+      if (doelLengte >= 4) {
+        const gezienKleur = new Set<Kleur>(geselecteerd.map((g) => g.kleur));
+        const perKleurHoog = [...hand].sort(
+          (a, b) => rangWaarde(b.rang) - rangWaarde(a.rang)
+        );
+        for (const kaart of perKleurHoog) {
+          if (geselecteerd.length >= doelLengte) break;
+          if (!gezienKleur.has(kaart.kleur)) {
+            gezienKleur.add(kaart.kleur);
+            if (!geselecteerd.some((g) => zijnKaartenGelijk(g, kaart))) {
+              geselecteerd.push(kaart);
+            }
+          }
+        }
+      }
+
+      // 3. Vul aan tot doelLengte met de hoogst geprioriteerde kaarten uit gesorteerd
       for (const kaart of gesorteerd) {
         if (geselecteerd.length >= doelLengte) break;
         if (!geselecteerd.some((g) => zijnKaartenGelijk(g, kaart))) {
@@ -1099,6 +1126,52 @@ function comprimeerWereldVoorExacteDds(
   }
 
   return gecomprimeerd;
+}
+
+function normaliseerSpelerWind(waarde: unknown): Speler | undefined {
+  if (typeof waarde !== 'string') return undefined;
+  const v = waarde.trim().toLowerCase();
+  if (v === 'north' || v === 'noord' || v === 'n') return 'north';
+  if (v === 'east' || v === 'oost' || v === 'e' || v === 'o') return 'east';
+  if (v === 'south' || v === 'zuid' || v === 's' || v === 'z') return 'south';
+  if (v === 'west' || v === 'w') return 'west';
+  return undefined;
+}
+
+function bepaalSlagWinnaarVoorPimc(
+  slag: NonNullable<SpeelContext['gespeeldeSlagen']>[number],
+  contractTroef?: Denominatie
+): Speler | undefined {
+  const expliciet = normaliseerSpelerWind(slag.winnaar);
+  if (expliciet) return expliciet;
+
+  const kaarten = slag.kaarten;
+  if (!kaarten || kaarten.length === 0) return undefined;
+
+  const voorgespeeld = slag.voorgespeeldeKleur ?? kaarten[0].kaart.kleur;
+  const effTroef: Denominatie | undefined = slag.troef ?? contractTroef;
+
+  let beste = kaarten[0];
+  for (let i = 1; i < kaarten.length; i++) {
+    const kand = kaarten[i];
+    const besteIsTroef =
+      effTroef !== undefined && effTroef !== 'sans_atout' && beste.kaart.kleur === effTroef;
+    const kandIsTroef =
+      effTroef !== undefined && effTroef !== 'sans_atout' && kand.kaart.kleur === effTroef;
+
+    if (kandIsTroef && !besteIsTroef) {
+      beste = kand;
+    } else if (kandIsTroef && besteIsTroef) {
+      if (rangWaarde(kand.kaart.rang) > rangWaarde(beste.kaart.rang)) {
+        beste = kand;
+      }
+    } else if (!besteIsTroef && kand.kaart.kleur === voorgespeeld) {
+      if (rangWaarde(kand.kaart.rang) > rangWaarde(beste.kaart.rang)) {
+        beste = kand;
+      }
+    }
+  }
+  return normaliseerSpelerWind(beste.speler) ?? beste.speler;
 }
 
 function extraheerContractDoelSlagen(context: SpeelContext): {
@@ -1122,12 +1195,13 @@ function extraheerContractDoelSlagen(context: SpeelContext): {
   let leiderGewonnen = 0;
   let verdedigingGewonnen = 0;
   for (const slag of context.gespeeldeSlagen ?? []) {
+    const winnaar = bepaalSlagWinnaarVoorPimc(slag, context.troef);
     if (
-      slag.winnaar === info.leiderSeat ||
-      slag.winnaar === info.dummySeat
+      winnaar === info.leiderSeat ||
+      winnaar === info.dummySeat
     ) {
       leiderGewonnen += 1;
-    } else if (slag.winnaar) {
+    } else if (winnaar) {
       verdedigingGewonnen += 1;
     }
   }
@@ -1311,10 +1385,12 @@ export function evalueerMetPimc(
 
   const gewogenSlagenSom = new Map<string, number>();
   const gewogenContractSom = new Map<string, number>();
+  const gewogenGewichtPerRep = new Map<string, number>();
   for (const gr of groepen) {
     const key = kaartSleutel(gr.representant);
     gewogenSlagenSom.set(key, 0);
     gewogenContractSom.set(key, 0);
+    gewogenGewichtPerRep.set(key, 0);
   }
 
   let totaalGewicht = 0;
@@ -1323,25 +1399,34 @@ export function evalueerMetPimc(
   const verwerkEvaluaties = (
     exactEvals: NonNullable<ReturnType<typeof evalueerKaartenMetExacteDds>>,
     effRemTricks: number,
-    gewicht: number
+    gewicht: number,
+    doelGroepen: readonly EquivalenteKaartGroep[],
+    telWereld = true
   ) => {
-    totaalGewicht += gewicht;
-    geëvalueerdeWerelden += 1;
+    if (telWereld) {
+      totaalGewicht += gewicht;
+      geëvalueerdeWerelden += 1;
+    }
 
-    for (const gr of groepen) {
+    for (const gr of doelGroepen) {
       const rep = gr.representant;
       const repKey = kaartSleutel(rep);
       const match = exactEvals.find(
         (e) => e.isLegaal && zijnKaartenGelijk(e.kaart, rep)
       );
-      const eigenSlagen = match
-        ? isAanZetNs
-          ? match.nsSlagen
-          : effRemTricks - match.nsSlagen
-        : 0;
+      if (!match) {
+        continue;
+      }
+      const eigenSlagen = isAanZetNs
+        ? match.nsSlagen
+        : effRemTricks - match.nsSlagen;
       const schaalBonus = Math.max(0, info.remTricks - effRemTricks);
       const totaalResterendVoorPartij = eigenSlagen + schaalBonus;
 
+      gewogenGewichtPerRep.set(
+        repKey,
+        (gewogenGewichtPerRep.get(repKey) ?? 0) + gewicht
+      );
       gewogenSlagenSom.set(
         repKey,
         (gewogenSlagenSom.get(repKey) ?? 0) + gewicht * totaalResterendVoorPartij
@@ -1355,7 +1440,36 @@ export function evalueerMetPimc(
     }
   };
 
+  const maakBatchGedeeld = (
+    wereld: Deal,
+    maxRest: number,
+    batchGroepen: readonly EquivalenteKaartGroep[]
+  ): Deal =>
+    info.remTricks <= maxRest
+      ? wereld
+      : comprimeerWereldVoorExacteDds(
+          wereld,
+          info.huidigeSlag,
+          troefDenom,
+          maxRest,
+          info.aanZet,
+          batchGroepen.map((g) => g.representant)
+        );
+
+  const bouwBatches = (maxRest: number): EquivalenteKaartGroep[][] => {
+    if (info.remTricks <= maxRest || groepen.length <= maxRest) {
+      return [groepen];
+    }
+    const batches: EquivalenteKaartGroep[][] = [];
+    for (let i = 0; i < groepen.length; i += maxRest) {
+      batches.push(groepen.slice(i, i + maxRest));
+    }
+    return batches;
+  };
+
   const basisMaxNodes = info.remTricks <= 6 ? 15_000 : 6_000;
+  const basisBatches = bouwBatches(7);
+  const ongelosteWereldIndices: number[] = [];
 
   for (let w = 0; w < werelden.length; w++) {
     if (w >= 6 && Number.isFinite(maxTijdMs) && performance.now() - t0 > maxTijdMs) {
@@ -1364,30 +1478,34 @@ export function evalueerMetPimc(
 
     const wereld = werelden[w];
     const gewicht = berekenWereldGewicht(wereld, context);
+    let wereldGeteld = false;
 
-    const dealVoorDds =
-      info.remTricks <= 7
-        ? wereld
-        : comprimeerWereldVoorExacteDds(
-            wereld,
-            info.huidigeSlag,
-            troefDenom,
-            7,
-            info.aanZet
-          );
-    const effRemTricks = dealVoorDds[info.aanZet]?.length ?? info.remTricks;
+    for (let b = 0; b < basisBatches.length; b++) {
+      const batch = basisBatches[b];
+      const dealVoorDds = maakBatchGedeeld(wereld, 7, batch);
+      const effRemTricks = dealVoorDds[info.aanZet]?.length ?? info.remTricks;
 
-    const exactEvals = evalueerKaartenMetExacteDds({
-      deal: dealVoorDds,
-      troef: troefDenom,
-      aanZet: info.aanZet,
-      huidigeSlag: info.huidigeSlag,
-      maxNodes: basisMaxNodes,
-    });
+      const exactEvals = evalueerKaartenMetExacteDds({
+        deal: dealVoorDds,
+        troef: troefDenom,
+        aanZet: info.aanZet,
+        huidigeSlag: info.huidigeSlag,
+        maxNodes: basisMaxNodes,
+      });
 
-    if (exactEvals && exactEvals.length > 0) {
-      verwerkEvaluaties(exactEvals, effRemTricks, gewicht);
-    } else if (info.remTricks >= 8 && geëvalueerdeWerelden === 0 && w >= 2) {
+      if (exactEvals && exactEvals.length > 0) {
+        verwerkEvaluaties(exactEvals, effRemTricks, gewicht, batch, !wereldGeteld);
+        wereldGeteld = true;
+      } else if (b === 0) {
+        break;
+      }
+    }
+
+    if (!wereldGeteld) {
+      ongelosteWereldIndices.push(w);
+    }
+
+    if (!wereldGeteld && info.remTricks >= 8 && geëvalueerdeWerelden === 0 && w >= 2) {
       // Sessie 338: Stop verspilling van tientallen 6k-pogingen op complexe 7-kaarts
       // gecomprimeerde middenspelwerelden zodra 3 werelden op rij niet oplossen;
       // schakel direct door naar het strak begrensde vervolgbudget.
@@ -1395,50 +1513,55 @@ export function evalueerMetPimc(
     }
   }
 
-  // Sessie 336–338: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
-  // 0 werelden wist op te lossen (bijv. complexe middenspelstanden op 7–9 kaarten).
-  if (geëvalueerdeWerelden === 0 && werelden.length > 0) {
-    const maxVervolgWerelden = Math.min(werelden.length, 4);
-    const totaalVervolgNodePlafond = 120_000;
+  // Sessie 336–338 / 368: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
+  // te weinig werelden wist op te lossen (< 3) op complexe middenspelstanden (7–9 kaarten).
+  const gewenstMinimumWerelden = Math.min(werelden.length, 3);
+  if (geëvalueerdeWerelden < gewenstMinimumWerelden && werelden.length > 0) {
+    const kandidaatIndices: number[] = [...ongelosteWereldIndices];
+    for (let i = 0; i < werelden.length && kandidaatIndices.length < 4; i++) {
+      if (!kandidaatIndices.includes(i) && (ongelosteWereldIndices.includes(i) || i > 2)) {
+        kandidaatIndices.push(i);
+      }
+    }
+    const vervolgIndices =
+      geëvalueerdeWerelden === 0
+        ? werelden.slice(0, 4).map((_, idx) => idx)
+        : kandidaatIndices.slice(0, 4);
+    const totaalVervolgNodePlafond = 200_000;
     const vervolgTijdPlafondMs = Number.isFinite(maxTijdMs)
       ? Math.max(maxTijdMs, 65)
       : Infinity;
     let verbruikteVervolgNodes = 0;
     let deal7Mislukt = false;
+    const batches6 = bouwBatches(6);
 
-    for (let w = 0; w < maxVervolgWerelden; w++) {
+    for (let wi = 0; wi < vervolgIndices.length; wi++) {
+      if (geëvalueerdeWerelden >= 4) break;
       if (
         verbruikteVervolgNodes >= totaalVervolgNodePlafond ||
         (Number.isFinite(vervolgTijdPlafondMs) &&
-          w >= 1 &&
+          wi >= 1 &&
           performance.now() - t0 > vervolgTijdPlafondMs)
       ) {
         break;
       }
 
+      const w = vervolgIndices[wi];
       const wereld = werelden[w];
       const gewicht = berekenWereldGewicht(wereld, context);
 
-      let exactEvals: ReturnType<typeof evalueerKaartenMetExacteDds> = null;
-      let effRemTricks = Math.min(info.remTricks, 7);
+      let wereldGeteld = false;
 
       if (!deal7Mislukt || info.remTricks <= 6) {
-        const deal7 =
-          info.remTricks <= 7
-            ? wereld
-            : comprimeerWereldVoorExacteDds(
-                wereld,
-                info.huidigeSlag,
-                troefDenom,
-                7,
-                info.aanZet
-              );
-        const restBudget7 = Math.min(
-          30_000,
-          totaalVervolgNodePlafond - verbruikteVervolgNodes
-        );
-        if (restBudget7 >= 10_000) {
-          exactEvals = evalueerKaartenMetExacteDds({
+        for (let b = 0; b < basisBatches.length; b++) {
+          const batch = basisBatches[b];
+          const deal7 = maakBatchGedeeld(wereld, 7, batch);
+          const restBudget7 = Math.min(
+            30_000,
+            totaalVervolgNodePlafond - verbruikteVervolgNodes
+          );
+          if (restBudget7 < 10_000) break;
+          const exactEvals7 = evalueerKaartenMetExacteDds({
             deal: deal7,
             troef: troefDenom,
             aanZet: info.aanZet,
@@ -1446,27 +1569,29 @@ export function evalueerMetPimc(
             maxNodes: restBudget7,
           });
           verbruikteVervolgNodes += restBudget7;
-        }
-        effRemTricks = deal7[info.aanZet]?.length ?? info.remTricks;
-        if ((!exactEvals || exactEvals.length === 0) && info.remTricks > 6) {
-          deal7Mislukt = true;
+          const effRem7 = deal7[info.aanZet]?.length ?? info.remTricks;
+          if (exactEvals7 && exactEvals7.length > 0) {
+            verwerkEvaluaties(exactEvals7, effRem7, gewicht, batch, !wereldGeteld);
+            wereldGeteld = true;
+          } else {
+            if (b === 0 && info.remTricks > 6) {
+              deal7Mislukt = true;
+            }
+            break;
+          }
         }
       }
 
-      if ((!exactEvals || exactEvals.length === 0) && info.remTricks > 6) {
-        const deal6 = comprimeerWereldVoorExacteDds(
-          wereld,
-          info.huidigeSlag,
-          troefDenom,
-          6,
-          info.aanZet
-        );
-        const restBudget6 = Math.min(
-          20_000,
-          totaalVervolgNodePlafond - verbruikteVervolgNodes
-        );
-        if (restBudget6 >= 8_000) {
-          exactEvals = evalueerKaartenMetExacteDds({
+      if (!wereldGeteld && info.remTricks > 6) {
+        for (let b = 0; b < batches6.length; b++) {
+          const batch = batches6[b];
+          const deal6 = maakBatchGedeeld(wereld, 6, batch);
+          const restBudget6 = Math.min(
+            20_000,
+            totaalVervolgNodePlafond - verbruikteVervolgNodes
+          );
+          if (restBudget6 < 8_000) break;
+          const exactEvals6 = evalueerKaartenMetExacteDds({
             deal: deal6,
             troef: troefDenom,
             aanZet: info.aanZet,
@@ -1474,21 +1599,25 @@ export function evalueerMetPimc(
             maxNodes: restBudget6,
           });
           verbruikteVervolgNodes += restBudget6;
-          effRemTricks = deal6[info.aanZet]?.length ?? 6;
+          const effRem6 = deal6[info.aanZet]?.length ?? 6;
+          if (exactEvals6 && exactEvals6.length > 0) {
+            verwerkEvaluaties(exactEvals6, effRem6, gewicht, batch, !wereldGeteld);
+            wereldGeteld = true;
+          } else if (b === 0) {
+            break;
+          }
         }
-      }
-
-      if (exactEvals && exactEvals.length > 0) {
-        verwerkEvaluaties(exactEvals, effRemTricks, gewicht);
       }
     }
   }
 
-  const deler = totaalGewicht > 0 ? totaalGewicht : 1;
+  const globaleDeler = totaalGewicht > 0 ? totaalGewicht : 1;
 
   const kandidaten: PimcKandidaatScore[] = [];
   for (const gr of groepen) {
     const repKey = kaartSleutel(gr.representant);
+    const repGewicht = gewogenGewichtPerRep.get(repKey) ?? 0;
+    const deler = repGewicht > 0 ? repGewicht : globaleDeler;
     const verwachteSlagen =
       Math.round(((gewogenSlagenSom.get(repKey) ?? 0) / deler) * 100) / 100;
     const kansContract =

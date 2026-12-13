@@ -639,16 +639,22 @@ export function berekenAnalyseDdsSlagenStatus(
 
     let exactGevonden = false;
     if (
-      resterendeSlagen <= 9 &&
+      resterendeSlagen <= 10 &&
       effAanZet !== undefined &&
       heeftConsistenteEndgameHanden(remainingHands, actieveSlag, effAanZet)
     ) {
+      const exactMaxNodes =
+        resterendeSlagen <= 8
+          ? 350_000
+          : resterendeSlagen === 9
+            ? 500_000
+            : 600_000;
       const exactRes = berekenExactePartieleDds({
         deal: remainingHands,
         troef,
         aanZet: effAanZet,
         huidigeSlag: actieveSlag,
-        maxNodes: resterendeSlagen <= 8 ? 250_000 : 180_000,
+        maxNodes: exactMaxNodes,
       });
       if (exactRes !== null) {
         const declarerIsNs = declarer === 'north' || declarer === 'south';
@@ -979,11 +985,11 @@ export function evalueerSpeelbareKaartenMetDds(
   const effectieveDeclarer = declarer ?? spelerAanZet;
   const isSpelerOpLeiderPartij = isZelfdePartij(spelerAanZet, effectieveDeclarer);
 
-  // Exacte per-kaart Double Dummy evaluatie in het eindspel (<= 8 resterende slagen)
+  // Exacte per-kaart Double Dummy evaluatie in het eindspel en laat middenspel (<= 9 resterende slagen)
   if (
     exactDdsToestaan &&
     hand.length >= 1 &&
-    hand.length <= 8 &&
+    hand.length <= 9 &&
     heeftConsistenteEndgameHanden(deal, huidigeSlag, spelerAanZet)
   ) {
     const exactEvals = evalueerKaartenMetExacteDds({
@@ -991,7 +997,7 @@ export function evalueerSpeelbareKaartenMetDds(
       troef,
       aanZet: spelerAanZet,
       huidigeSlag,
-      maxNodes: 250_000,
+      maxNodes: hand.length <= 8 ? 350_000 : 1_200_000,
     });
     if (exactEvals !== null && exactEvals.length > 0) {
       const declarerIsNs =

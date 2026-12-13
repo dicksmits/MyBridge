@@ -584,15 +584,20 @@ describe('BUG-187 — Fix DDS-Berekening tijdens Lopende Slagen op Board 2 (6NT 
         spelerAanZet: nextPlayer,
       });
 
+      // Na Oosts openingsuitkomst ♦5 (idx=0) geeft 6NT double-dummy vanaf slag 4 (idx=11..13, 10 slagen over)
+      // daadwerkelijk 13 slagen (+1 via ♦AKQ + ♣B3 + ♥AT dwang op West), tot Noord op idx=14 ♥Q speelt (terug naar 12/=).
+      const verwachtTotaal = idx >= 11 && idx <= 13 ? 13 : 12;
+      const verwachtLabel = idx >= 11 && idx <= 13 ? '+1' : '=';
+
       expect(
         status.totaalVerwachtLeider,
-        `Na kaart #${idx + 1} (${stap.code} door ${stap.speler}): verwacht 12 slagen, kreeg ${status.totaalVerwachtLeider} (${status.contractResultaatLabel})`
-      ).toBe(12);
+        `Na kaart #${idx + 1} (${stap.code} door ${stap.speler}): verwacht ${verwachtTotaal} slagen, kreeg ${status.totaalVerwachtLeider} (${status.contractResultaatLabel})`
+      ).toBe(verwachtTotaal);
       expect(
         status.contractResultaatLabel,
-        `Na kaart #${idx + 1} (${stap.code} door ${stap.speler}): verwacht '=', kreeg '${status.contractResultaatLabel}'`
-      ).toBe('=');
-      expect(status.reedsBehaaldLeider + status.nogTeGaanDds).toBe(12);
+        `Na kaart #${idx + 1} (${stap.code} door ${stap.speler}): verwacht '${verwachtLabel}', kreeg '${status.contractResultaatLabel}'`
+      ).toBe(verwachtLabel);
+      expect(status.reedsBehaaldLeider + status.nogTeGaanDds).toBe(verwachtTotaal);
     }
   });
 

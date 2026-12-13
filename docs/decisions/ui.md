@@ -1809,6 +1809,12 @@ Status: actief
 Bron: sessie 367
 Besluit: Versie bijgewerkt naar `Alpha 0.367` (`2026-12-13`) —
 Reden: verplichte sessieverhoging (B17).
+
+### UI-S368-1
+Status: actief
+Bron: sessie 368
+Besluit: Versie bijgewerkt naar `Alpha 0.368` (`2026-12-13`) —
+Reden: verplichte sessieverhoging (B17).
 <!-- END GENERATED DECISIONS -->
 
 

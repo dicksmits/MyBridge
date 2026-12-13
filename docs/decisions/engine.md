@@ -504,5 +504,23 @@ Status: actief
 Bron: sessie 318
 Besluit: `controleerPerspectiefRollen` behandelt `openerRol === 'onbekend'` met `fase: 'eerste_antwoord'` als partner-opening —
 Reden: voorkomt dat Landy 2♣ (`volgbod`) een Stayman 2♣-antwoord overstemt.
+
+### ENG-S368-1
+Status: actief
+Bron: sessie 368
+Besluit: `berekenExactePartieleDds` verruimd naar `resterendeSlagen <= 10` (`600_000`) en `evalueerSpeelbareKaartenMetDds` naar `hand.length <= 9` (`1_200_000`) —
+Reden: verhelpt DDS-vertraging rond slag 4–5 zonder node-explosie.
+
+### ENG-S368-2
+Status: actief
+Bron: sessie 368
+Besluit: `DEFAULT_MAX_STEPS = 250_000`, `DEFAULT_MAX_DURATION_MS = 400` en `swapGeverifieerd` in `claimEngine.ts` —
+Reden: voorkomt false negatives op `R = 8` en false positives bij afgebroken swapcheck.
+
+### ENG-S368-3
+Status: actief
+Bron: sessie 368
+Besluit: `Alpha 0.359` bied- en kaartspelheuristiek ongemoeid gelaten —
+Reden: expliciete randvoorwaarde.
 <!-- END GENERATED DECISIONS -->
 

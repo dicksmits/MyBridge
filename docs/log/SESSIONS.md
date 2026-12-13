@@ -385,5 +385,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 365 | "Sessie 365 (na Alpha 0.364) — Startscherm-layout/kleuren & Drietalige gebruikersinstructie opslag/back-up" | ui | 5 | – |
 | 366 | "Sessie 366 (na Alpha 0.365) — Branding-update MyBridge Classic Light, PWA/Favicons & Desktop-iconen" | ui | 6 | – |
 | 367 | "Sessie 367 (na Alpha 0.366) — Analysetafel: juiste spel laden vanuit Vrij Spel-resultaat & kaartweergave (<> / ><)" | ui | 4 | – |
+| 368 | "Sessie 368 (na Alpha 0.367) — Bugfix Analysetafel (DDS mid-play), Audit PIMC / Monte Carlo & Audit Claim Engine" | engine | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

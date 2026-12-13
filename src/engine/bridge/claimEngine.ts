@@ -55,8 +55,8 @@ export interface ClaimEvaluatieResultaat {
   eindSlagenEw: number;
 }
 
-const DEFAULT_MAX_STEPS = 40_000;
-const DEFAULT_MAX_DURATION_MS = 80;
+const DEFAULT_MAX_STEPS = 250_000;
+const DEFAULT_MAX_DURATION_MS = 400;
 const FALLBACK_MAX_STEPS = 20_000;
 
 const RANG_WAARDE: Record<string, number> = {
@@ -865,7 +865,37 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
 
   const isNs = isNsSpeler(claimendeSpeler);
   const claimendePartij = isNs ? 'NS' : 'EW';
-  const R = (resterendeHanden[claimendeSpeler] ?? []).length;
+  const heeftLopendeSlag = (huidigeSlag?.length ?? 0) > 0;
+  const gespeeldInHuidigeSlagKeys = heeftLopendeSlag
+    ? new Set(
+        (huidigeSlag ?? []).map(
+          (item) => `${item.kaart.kleur}:${rangWaarde(item.kaart.rang)}`
+        )
+      )
+    : null;
+  const resterendeHandenZonderSlag: Deal = gespeeldInHuidigeSlagKeys
+    ? {
+        north: (resterendeHanden.north ?? []).filter(
+          (k) => !gespeeldInHuidigeSlagKeys.has(`${k.kleur}:${rangWaarde(k.rang)}`)
+        ),
+        east: (resterendeHanden.east ?? []).filter(
+          (k) => !gespeeldInHuidigeSlagKeys.has(`${k.kleur}:${rangWaarde(k.rang)}`)
+        ),
+        south: (resterendeHanden.south ?? []).filter(
+          (k) => !gespeeldInHuidigeSlagKeys.has(`${k.kleur}:${rangWaarde(k.rang)}`)
+        ),
+        west: (resterendeHanden.west ?? []).filter(
+          (k) => !gespeeldInHuidigeSlagKeys.has(`${k.kleur}:${rangWaarde(k.rang)}`)
+        ),
+      }
+    : resterendeHanden;
+
+  const R = heeftLopendeSlag
+    ? Math.max(
+        (resterendeHandenZonderSlag[aanZet] ?? []).length,
+        ...SPELER_LIJST.map((sp) => (resterendeHandenZonderSlag[sp] ?? []).length)
+      )
+    : (resterendeHanden[claimendeSpeler] ?? []).length;
 
   // Law 69: Concession of Tricks
   if (geclaimdeSlagen <= 0) {
@@ -907,10 +937,14 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
   }
 
   // Law 68A / Law 70: O(1) quick-tricks check wanneer leider/aanZet al genoeg gegarandeerde topslagen heeft
-  const heeftLopendeSlag = (huidigeSlag?.length ?? 0) > 0;
+  let quickTricksOndergrens = 0;
   if (!heeftLopendeSlag && isNsSpeler(aanZet) === isNs) {
-    const quickTricks = berekenDirecteQuickTricksVoorSpeler(resterendeHanden, troef, aanZet);
-    if (quickTricks >= geclaimdeSlagen) {
+    quickTricksOndergrens = berekenDirecteQuickTricksVoorSpeler(
+      resterendeHandenZonderSlag,
+      troef,
+      aanZet
+    );
+    if (quickTricksOndergrens >= geclaimdeSlagen) {
       const geaccepteerdeSlagen = geclaimdeSlagen;
       const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
       const ewBonus = isNs ? R - geaccepteerdeSlagen : geaccepteerdeSlagen;
@@ -919,7 +953,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
         claimendeSpeler,
         geclaimdeSlagen,
         geaccepteerdeSlagen,
-        ddsGarandeertSlagen: quickTricks,
+        ddsGarandeertSlagen: quickTricksOndergrens,
         resterendeSlagen: R,
         reden: 'watertight_claim' as const,
         eindSlagenNs: reedsBehaaldeSlagen.ns + nsBonus,
@@ -937,7 +971,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
   const maxStepsBudget = Math.max(1, maxSteps ?? DEFAULT_MAX_STEPS);
   const maxDurationBudget = Math.max(1, maxDurationMs ?? DEFAULT_MAX_DURATION_MS);
 
-  const ddsStatus = berekenExacteDoubleDummyStatus(resterendeHanden, troef, aanZet, {
+  const ddsStatus = berekenExacteDoubleDummyStatus(resterendeHandenZonderSlag, troef, aanZet, {
     huidigeSlag,
     maxSteps: maxStepsBudget,
     maxDurationMs: maxDurationBudget,
@@ -951,39 +985,44 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
   // Law 68A / Law 70: Anti-"Glazen Bol" vangnet — verwissel de twee vijandelijke handen om uit te
   // sluiten dat de claim leunt op een verborgen snit of ligging van tegenstanderskaarten.
   let ddsGarandeertSlagen = ruweDdsSlagen;
+  let swapGeverifieerd = true;
   if (!ddsStatus.aborted && geclaimdeSlagen <= ruweDdsSlagen) {
     const [opp1, opp2]: [Speler, Speler] = isNs ? ['east', 'west'] : ['north', 'south'];
-    const opp1Hand = resterendeHanden[opp1] ?? [];
-    const opp2Hand = resterendeHanden[opp2] ?? [];
+    const opp1Hand = resterendeHandenZonderSlag[opp1] ?? [];
+    const opp2Hand = resterendeHandenZonderSlag[opp2] ?? [];
     const resterendeSteps = maxStepsBudget - ddsStatus.nodesBezocht;
     const resterendeDurationMs = maxDurationBudget - (Date.now() - startMs);
 
-    if (
-      opp1Hand.length === opp2Hand.length &&
-      resterendeSteps > 0 &&
-      resterendeDurationMs > 0
-    ) {
-      const geswapteHanden: Deal = {
-        ...resterendeHanden,
-        [opp1]: opp2Hand,
-        [opp2]: opp1Hand,
-      };
-      const geswapteStatus = berekenExacteDoubleDummyStatus(geswapteHanden, troef, aanZet, {
-        huidigeSlag,
-        maxSteps: resterendeSteps,
-        maxDurationMs: resterendeDurationMs,
-      });
-      if (!geswapteStatus.aborted) {
-        const geswapteSlagen =
-          claimendePartij === 'NS'
-            ? geswapteStatus.nsSlagen
-            : geswapteStatus.resterendeSlagen - geswapteStatus.nsSlagen;
-        ddsGarandeertSlagen = Math.min(ruweDdsSlagen, geswapteSlagen);
+    if (opp1Hand.length === opp2Hand.length) {
+      if (resterendeSteps > 0 && resterendeDurationMs > 0) {
+        const geswapteHanden: Deal = {
+          ...resterendeHandenZonderSlag,
+          [opp1]: opp2Hand,
+          [opp2]: opp1Hand,
+        };
+        const geswapteStatus = berekenExacteDoubleDummyStatus(geswapteHanden, troef, aanZet, {
+          huidigeSlag,
+          maxSteps: resterendeSteps,
+          maxDurationMs: resterendeDurationMs,
+        });
+        if (!geswapteStatus.aborted) {
+          const geswapteSlagen =
+            claimendePartij === 'NS'
+              ? geswapteStatus.nsSlagen
+              : geswapteStatus.resterendeSlagen - geswapteStatus.nsSlagen;
+          ddsGarandeertSlagen = Math.min(ruweDdsSlagen, geswapteSlagen);
+        } else {
+          swapGeverifieerd = false;
+          ddsGarandeertSlagen = quickTricksOndergrens;
+        }
+      } else {
+        swapGeverifieerd = false;
+        ddsGarandeertSlagen = quickTricksOndergrens;
       }
     }
   }
 
-  if (!ddsStatus.aborted && geclaimdeSlagen <= ddsGarandeertSlagen) {
+  if (!ddsStatus.aborted && swapGeverifieerd && geclaimdeSlagen <= ddsGarandeertSlagen) {
     // Law 68A & Law 70: Waterdichte claim
     const geaccepteerdeSlagen = geclaimdeSlagen;
     const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
