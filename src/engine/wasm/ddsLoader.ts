@@ -424,6 +424,28 @@ function getOrCreateDdsWorker(): Worker | null {
 }
 
 /**
+ * Geeft de reeds geladen WASM DDS-module synchroon terug (null indien uitgeschakeld of nog niet geladen).
+ */
+export function getLoadedDdsWasmModuleSync(): DdsWasmModule | null {
+  if (!wasmEnabled) {
+    return null;
+  }
+  return ddsModuleInstance;
+}
+
+/**
+ * Laadt de single-threaded WASM DDS-module vooraf (zonder waarschuwing te loggen in Node tenzij expliciet).
+ */
+export async function preloadDdsWasmModule(options?: {
+  ignoreNodeCheck?: boolean;
+}): Promise<DdsWasmModule | null> {
+  if (!wasmEnabled) {
+    return null;
+  }
+  return loadSingleThreadedDdsWasmModule(options);
+}
+
+/**
  * Berekent een 20-cellen DDS-matrix asynchroon met PBN-caching:
  * 1. Controleert de in-memory PBN-cache (0 ms bij hit).
  * 2. Stuurt in de browser een verzoek naar de standaard Web Worker (`ddsWorker.ts`).
@@ -462,6 +484,10 @@ export async function berekenViaDdsWorkerAsync(
       // Pad 1: Standaard Web Worker in de browser
       const worker = getOrCreateDdsWorker();
       if (worker) {
+        // Warm gelijktijdig de main-thread WASM-module op voor directe synchrone SolveBoard-aanroepen
+        if (!ddsModuleInstance && isDdsEnvironmentSupported()) {
+          void loadSingleThreadedDdsWasmModule();
+        }
         const reqId = nextRequestId++;
         const workerMatrix = await new Promise<DoubleDummyResultaat | null>(
           (resolve) => {
@@ -502,6 +528,85 @@ export async function berekenViaDdsWorkerAsync(
 
   inFlightPbnPromises.set(normPbn, computePromise);
   return computePromise;
+}
+
+export interface WasmSolvePlaysCardResult {
+  suit: number; // 0=S, 1=H, 2=D, 3=C
+  rank: number; // 2..14
+  score: number; // exact tricks for side on lead/move
+}
+
+export interface WasmSolvePlaysResult {
+  ok: boolean;
+  statusCode: number;
+  cards: WasmSolvePlaysCardResult[];
+}
+
+/**
+ * Roept Bo Haglunds C++ WASM-functie `dds_web_solve_plays` rechtstreeks aan voor
+ * willekeurige mid-play posities (R = 1..13, lopende slag = 0..3 kaarten).
+ *
+ * Out-buffer layout (40 x i32 = 160 bytes):
+ * - int[0]: aantal opgeloste kaarten (count, 0..13)
+ * - int[1 + i*3 + 0]: suit (0=S, 1=H, 2=D, 3=C)
+ * - int[1 + i*3 + 1]: rank (2..14)
+ * - int[1 + i*3 + 2]: score (exacte resterende slagen voor de partij van de speler aan zet)
+ */
+export function solvePlaysViaWasm(
+  module: DdsWasmModule,
+  pbn: string,
+  trumpIndex: number,
+  firstIndex: number,
+  currentTrick: ReadonlyArray<{ suit: number; rank: number }> = []
+): WasmSolvePlaysResult {
+  if (currentTrick.length > 3) {
+    throw new RangeError(
+      `solvePlaysViaWasm: currentTrick mag maximaal 3 kaarten bevatten, ontvangen: ${currentTrick.length}`
+    );
+  }
+  const s0 = currentTrick[0]?.suit ?? 0;
+  const r0 = currentTrick[0]?.rank ?? 0;
+  const s1 = currentTrick[1]?.suit ?? 0;
+  const r1 = currentTrick[1]?.rank ?? 0;
+  const s2 = currentTrick[2]?.suit ?? 0;
+  const r2 = currentTrick[2]?.rank ?? 0;
+
+  const outPtr = module._malloc(44 * 4);
+  try {
+    const rc = module.ccall(
+      'dds_web_solve_plays',
+      'number',
+      [
+        'string',
+        'number',
+        'number',
+        'number',
+        'number',
+        'number',
+        'number',
+        'number',
+        'number',
+        'number',
+      ],
+      [pbn, trumpIndex, firstIndex, s0, r0, s1, r1, s2, r2, outPtr]
+    );
+    if (rc !== 1) {
+      return { ok: false, statusCode: rc, cards: [] };
+    }
+    const count = Math.max(0, Math.min(13, module.getValue(outPtr, 'i32')));
+    const cards: WasmSolvePlaysCardResult[] = [];
+    for (let i = 0; i < count; i++) {
+      const base = outPtr + (1 + i * 3) * 4;
+      cards.push({
+        suit: module.getValue(base, 'i32'),
+        rank: module.getValue(base + 4, 'i32'),
+        score: module.getValue(base + 8, 'i32'),
+      });
+    }
+    return { ok: true, statusCode: rc, cards };
+  } finally {
+    module._free(outPtr);
+  }
 }
 
 /**

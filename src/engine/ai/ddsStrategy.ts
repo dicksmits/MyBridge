@@ -13,7 +13,13 @@
 
 import { berekenDDS } from '../double-dummy';
 import { evalueerSpeelbareKaartenMetDds, type GespeeldeSlagKaart } from '../ddsCardEvaluation';
-import { evalueerKaartenMetExacteDds } from '../exactPartialDds';
+import { buildCanonicalDdsPosition, type DdsPosition } from '../dds/canonicalDdsPosition';
+import {
+  evaluateCanonicalPlayableCards,
+  type CanonicalDdsSource,
+  type CanonicalDdsStatus,
+} from '../dds/canonicalDdsSolver';
+import { getLoadedDdsWasmModuleSync } from '../wasm/ddsLoader';
 import {
   formatCardToTraceString,
   getPartnerSeat,
@@ -97,6 +103,7 @@ export interface PimcKandidaatScore {
   verwachteSlagen: number;
   kansContract: number;
   equivalenteKaarten: Kaart[];
+  evaluatieStatus?: CanonicalDdsStatus;
 }
 
 export interface PimcEvaluatieResultaat {
@@ -107,6 +114,8 @@ export interface PimcEvaluatieResultaat {
   scoreVorm: 'imp' | 'mp';
   uitleg: Required<MeertaligeBiedTekst>;
   uitlegTekst: string;
+  status?: CanonicalDdsStatus;
+  ddsBron?: CanonicalDdsSource;
 }
 
 const ALLE_SPELERS: readonly Speler[] = ['north', 'east', 'south', 'west'];
@@ -1272,7 +1281,8 @@ function bouwPimcCacheSleutel(
   scoreVorm: 'imp' | 'mp',
   contractDoel: number,
   aantalWerelden: number,
-  seed: number | undefined
+  seed: number | undefined,
+  wasmActief: boolean
 ): string {
   const bekendeDeel = ALLE_SPELERS.map((sp) => {
     const kaarten = info.bekendeHanden[sp];
@@ -1302,6 +1312,7 @@ function bouwPimcCacheSleutel(
     .join(',');
 
   return [
+    wasmActief ? 'wasm' : 'ts',
     info.aanZet,
     troefDenom,
     scoreVorm,
@@ -1354,6 +1365,7 @@ export function evalueerMetPimc(
   const isAanZetNs = info.aanZet === 'north' || info.aanZet === 'south';
   const { contractDoel } = extraheerContractDoelSlagen(context);
 
+  const wasmLoaded = getLoadedDdsWasmModuleSync() !== null;
   const cacheSleutel = bouwPimcCacheSleutel(
     context,
     info,
@@ -1361,7 +1373,8 @@ export function evalueerMetPimc(
     scoreVorm,
     contractDoel,
     gewenstAantalWerelden,
-    opties?.seed
+    opties?.seed,
+    wasmLoaded
   );
   const gecacht = pimcEvaluatieCache.get(cacheSleutel);
   if (gecacht) {
@@ -1395,10 +1408,35 @@ export function evalueerMetPimc(
 
   let totaalGewicht = 0;
   let geëvalueerdeWerelden = 0;
+  let gebruikteBron: CanonicalDdsSource = wasmLoaded
+    ? 'wasm-solve-plays'
+    : 'ts-incomplete';
 
-  const verwerkEvaluaties = (
-    exactEvals: NonNullable<ReturnType<typeof evalueerKaartenMetExacteDds>>,
-    effRemTricks: number,
+  const evalueerDealCanoniek = (
+    dealVoorDds: Deal,
+    optiesSolve: { preferWasm: boolean; allowTsFallback: boolean; maxNodes?: number }
+  ) => {
+    let pos: DdsPosition;
+    try {
+      pos = buildCanonicalDdsPosition({
+        deal: dealVoorDds,
+        troef: troefDenom,
+        declarer: info.leiderSeat,
+        aanZet: info.aanZet,
+        huidigeSlag: info.huidigeSlag,
+      });
+    } catch {
+      return null;
+    }
+    const res = evaluateCanonicalPlayableCards(pos, optiesSolve);
+    if (res.status !== 'exact' || res.cards.length === 0) {
+      return null;
+    }
+    return res;
+  };
+
+  const verwerkCanoniekeEvaluaties = (
+    res: NonNullable<ReturnType<typeof evalueerDealCanoniek>>,
     gewicht: number,
     doelGroepen: readonly EquivalenteKaartGroep[],
     telWereld = true
@@ -1406,15 +1444,17 @@ export function evalueerMetPimc(
     if (telWereld) {
       totaalGewicht += gewicht;
       geëvalueerdeWerelden += 1;
+      gebruikteBron = res.source;
     }
 
+    const effRemTricks = res.resterendeSlagen;
     for (const gr of doelGroepen) {
       const rep = gr.representant;
       const repKey = kaartSleutel(rep);
-      const match = exactEvals.find(
-        (e) => e.isLegaal && zijnKaartenGelijk(e.kaart, rep)
+      const match = res.cards.find(
+        (e) => e.isLegal && e.nsSlagen !== null && zijnKaartenGelijk(e.kaart, rep)
       );
-      if (!match) {
+      if (!match || match.nsSlagen === null) {
         continue;
       }
       const eigenSlagen = isAanZetNs
@@ -1440,171 +1480,178 @@ export function evalueerMetPimc(
     }
   };
 
-  const maakBatchGedeeld = (
-    wereld: Deal,
-    maxRest: number,
-    batchGroepen: readonly EquivalenteKaartGroep[]
-  ): Deal =>
-    info.remTricks <= maxRest
-      ? wereld
-      : comprimeerWereldVoorExacteDds(
-          wereld,
-          info.huidigeSlag,
-          troefDenom,
-          maxRest,
-          info.aanZet,
-          batchGroepen.map((g) => g.representant)
-        );
-
-  const bouwBatches = (maxRest: number): EquivalenteKaartGroep[][] => {
-    if (info.remTricks <= maxRest || groepen.length <= maxRest) {
-      return [groepen];
-    }
-    const batches: EquivalenteKaartGroep[][] = [];
-    for (let i = 0; i < groepen.length; i += maxRest) {
-      batches.push(groepen.slice(i, i + maxRest));
-    }
-    return batches;
-  };
-
-  const basisMaxNodes = info.remTricks <= 6 ? 15_000 : 6_000;
-  const basisBatches = bouwBatches(7);
-  const ongelosteWereldIndices: number[] = [];
-
-  for (let w = 0; w < werelden.length; w++) {
-    if (w >= 6 && Number.isFinite(maxTijdMs) && performance.now() - t0 > maxTijdMs) {
-      break;
-    }
-
-    const wereld = werelden[w];
-    const gewicht = berekenWereldGewicht(wereld, context);
-    let wereldGeteld = false;
-
-    for (let b = 0; b < basisBatches.length; b++) {
-      const batch = basisBatches[b];
-      const dealVoorDds = maakBatchGedeeld(wereld, 7, batch);
-      const effRemTricks = dealVoorDds[info.aanZet]?.length ?? info.remTricks;
-
-      const exactEvals = evalueerKaartenMetExacteDds({
-        deal: dealVoorDds,
-        troef: troefDenom,
-        aanZet: info.aanZet,
-        huidigeSlag: info.huidigeSlag,
-        maxNodes: basisMaxNodes,
-      });
-
-      if (exactEvals && exactEvals.length > 0) {
-        verwerkEvaluaties(exactEvals, effRemTricks, gewicht, batch, !wereldGeteld);
-        wereldGeteld = true;
-      } else if (b === 0) {
+  if (wasmLoaded) {
+    // Primaire engine: Bo Haglund WASM SolveBoard evalueert volledige werelden (tot R=13)
+    // in één aanroep per wereld zonder compressie of kunstmatige batching.
+    for (let w = 0; w < werelden.length; w++) {
+      if (w >= 6 && Number.isFinite(maxTijdMs) && performance.now() - t0 > maxTijdMs) {
         break;
       }
-    }
-
-    if (!wereldGeteld) {
-      ongelosteWereldIndices.push(w);
-    }
-
-    if (!wereldGeteld && info.remTricks >= 8 && geëvalueerdeWerelden === 0 && w >= 2) {
-      // Sessie 338: Stop verspilling van tientallen 6k-pogingen op complexe 7-kaarts
-      // gecomprimeerde middenspelwerelden zodra 3 werelden op rij niet oplossen;
-      // schakel direct door naar het strak begrensde vervolgbudget.
-      break;
-    }
-  }
-
-  // Sessie 336–338 / 368: Gericht & strikt begrensd vervolgbudget wanneer de snelle basisstap (6_000 nodes)
-  // te weinig werelden wist op te lossen (< 3) op complexe middenspelstanden (7–9 kaarten).
-  const gewenstMinimumWerelden = Math.min(werelden.length, 3);
-  if (geëvalueerdeWerelden < gewenstMinimumWerelden && werelden.length > 0) {
-    const kandidaatIndices: number[] = [...ongelosteWereldIndices];
-    for (let i = 0; i < werelden.length && kandidaatIndices.length < 4; i++) {
-      if (!kandidaatIndices.includes(i) && (ongelosteWereldIndices.includes(i) || i > 2)) {
-        kandidaatIndices.push(i);
-      }
-    }
-    const vervolgIndices =
-      geëvalueerdeWerelden === 0
-        ? werelden.slice(0, 4).map((_, idx) => idx)
-        : kandidaatIndices.slice(0, 4);
-    const totaalVervolgNodePlafond = 200_000;
-    const vervolgTijdPlafondMs = Number.isFinite(maxTijdMs)
-      ? Math.max(maxTijdMs, 65)
-      : Infinity;
-    let verbruikteVervolgNodes = 0;
-    let deal7Mislukt = false;
-    const batches6 = bouwBatches(6);
-
-    for (let wi = 0; wi < vervolgIndices.length; wi++) {
-      if (geëvalueerdeWerelden >= 4) break;
-      if (
-        verbruikteVervolgNodes >= totaalVervolgNodePlafond ||
-        (Number.isFinite(vervolgTijdPlafondMs) &&
-          wi >= 1 &&
-          performance.now() - t0 > vervolgTijdPlafondMs)
-      ) {
-        break;
-      }
-
-      const w = vervolgIndices[wi];
       const wereld = werelden[w];
       const gewicht = berekenWereldGewicht(wereld, context);
+      const wasmEval = evalueerDealCanoniek(wereld, {
+        preferWasm: true,
+        allowTsFallback: false,
+      });
+      if (wasmEval) {
+        verwerkCanoniekeEvaluaties(wasmEval, gewicht, groepen, true);
+      }
+    }
+  } else {
+    // Begrensde TS-fallback wanneer WASM niet geladen is (bijv. koude Node-testomgeving):
+    // behoud 7/6-kaarts compressie en strikt begrensde node-budgetten.
+    const maakBatchGedeeld = (
+      wereld: Deal,
+      maxRest: number,
+      batchGroepen: readonly EquivalenteKaartGroep[]
+    ): Deal =>
+      info.remTricks <= maxRest
+        ? wereld
+        : comprimeerWereldVoorExacteDds(
+            wereld,
+            info.huidigeSlag,
+            troefDenom,
+            maxRest,
+            info.aanZet,
+            batchGroepen.map((g) => g.representant)
+          );
 
+    const bouwBatches = (maxRest: number): EquivalenteKaartGroep[][] => {
+      if (info.remTricks <= maxRest || groepen.length <= maxRest) {
+        return [groepen];
+      }
+      const batches: EquivalenteKaartGroep[][] = [];
+      for (let i = 0; i < groepen.length; i += maxRest) {
+        batches.push(groepen.slice(i, i + maxRest));
+      }
+      return batches;
+    };
+
+    const basisMaxNodes = info.remTricks <= 6 ? 15_000 : 6_000;
+    const basisBatches = bouwBatches(7);
+    const ongelosteWereldIndices: number[] = [];
+
+    for (let w = 0; w < werelden.length; w++) {
+      if (w >= 6 && Number.isFinite(maxTijdMs) && performance.now() - t0 > maxTijdMs) {
+        break;
+      }
+
+      const wereld = werelden[w];
+      const gewicht = berekenWereldGewicht(wereld, context);
       let wereldGeteld = false;
 
-      if (!deal7Mislukt || info.remTricks <= 6) {
-        for (let b = 0; b < basisBatches.length; b++) {
-          const batch = basisBatches[b];
-          const deal7 = maakBatchGedeeld(wereld, 7, batch);
-          const restBudget7 = Math.min(
-            30_000,
-            totaalVervolgNodePlafond - verbruikteVervolgNodes
-          );
-          if (restBudget7 < 10_000) break;
-          const exactEvals7 = evalueerKaartenMetExacteDds({
-            deal: deal7,
-            troef: troefDenom,
-            aanZet: info.aanZet,
-            huidigeSlag: info.huidigeSlag,
-            maxNodes: restBudget7,
-          });
-          verbruikteVervolgNodes += restBudget7;
-          const effRem7 = deal7[info.aanZet]?.length ?? info.remTricks;
-          if (exactEvals7 && exactEvals7.length > 0) {
-            verwerkEvaluaties(exactEvals7, effRem7, gewicht, batch, !wereldGeteld);
-            wereldGeteld = true;
-          } else {
-            if (b === 0 && info.remTricks > 6) {
-              deal7Mislukt = true;
-            }
-            break;
-          }
+      for (let b = 0; b < basisBatches.length; b++) {
+        const batch = basisBatches[b];
+        const dealVoorDds = maakBatchGedeeld(wereld, 7, batch);
+
+        const exactEvals = evalueerDealCanoniek(dealVoorDds, {
+          preferWasm: false,
+          allowTsFallback: true,
+          maxNodes: basisMaxNodes,
+        });
+
+        if (exactEvals) {
+          verwerkCanoniekeEvaluaties(exactEvals, gewicht, batch, !wereldGeteld);
+          wereldGeteld = true;
+        } else if (b === 0) {
+          break;
         }
       }
 
-      if (!wereldGeteld && info.remTricks > 6) {
-        for (let b = 0; b < batches6.length; b++) {
-          const batch = batches6[b];
-          const deal6 = maakBatchGedeeld(wereld, 6, batch);
-          const restBudget6 = Math.min(
-            20_000,
-            totaalVervolgNodePlafond - verbruikteVervolgNodes
-          );
-          if (restBudget6 < 8_000) break;
-          const exactEvals6 = evalueerKaartenMetExacteDds({
-            deal: deal6,
-            troef: troefDenom,
-            aanZet: info.aanZet,
-            huidigeSlag: info.huidigeSlag,
-            maxNodes: restBudget6,
-          });
-          verbruikteVervolgNodes += restBudget6;
-          const effRem6 = deal6[info.aanZet]?.length ?? 6;
-          if (exactEvals6 && exactEvals6.length > 0) {
-            verwerkEvaluaties(exactEvals6, effRem6, gewicht, batch, !wereldGeteld);
-            wereldGeteld = true;
-          } else if (b === 0) {
-            break;
+      if (!wereldGeteld) {
+        ongelosteWereldIndices.push(w);
+      }
+
+      if (!wereldGeteld && info.remTricks >= 8 && geëvalueerdeWerelden === 0 && w >= 2) {
+        break;
+      }
+    }
+
+    const gewenstMinimumWerelden = Math.min(werelden.length, 3);
+    if (geëvalueerdeWerelden < gewenstMinimumWerelden && werelden.length > 0) {
+      const kandidaatIndices: number[] = [...ongelosteWereldIndices];
+      for (let i = 0; i < werelden.length && kandidaatIndices.length < 4; i++) {
+        if (!kandidaatIndices.includes(i) && (ongelosteWereldIndices.includes(i) || i > 2)) {
+          kandidaatIndices.push(i);
+        }
+      }
+      const vervolgIndices =
+        geëvalueerdeWerelden === 0
+          ? werelden.slice(0, 4).map((_, idx) => idx)
+          : kandidaatIndices.slice(0, 4);
+      const totaalVervolgNodePlafond = 200_000;
+      const vervolgTijdPlafondMs = Number.isFinite(maxTijdMs)
+        ? Math.max(maxTijdMs, 65)
+        : Infinity;
+      let verbruikteVervolgNodes = 0;
+      let deal7Mislukt = false;
+      const batches6 = bouwBatches(6);
+
+      for (let wi = 0; wi < vervolgIndices.length; wi++) {
+        if (geëvalueerdeWerelden >= 4) break;
+        if (
+          verbruikteVervolgNodes >= totaalVervolgNodePlafond ||
+          (Number.isFinite(vervolgTijdPlafondMs) &&
+            wi >= 1 &&
+            performance.now() - t0 > vervolgTijdPlafondMs)
+        ) {
+          break;
+        }
+
+        const w = vervolgIndices[wi];
+        const wereld = werelden[w];
+        const gewicht = berekenWereldGewicht(wereld, context);
+
+        let wereldGeteld = false;
+
+        if (!deal7Mislukt || info.remTricks <= 6) {
+          for (let b = 0; b < basisBatches.length; b++) {
+            const batch = basisBatches[b];
+            const deal7 = maakBatchGedeeld(wereld, 7, batch);
+            const restBudget7 = Math.min(
+              30_000,
+              totaalVervolgNodePlafond - verbruikteVervolgNodes
+            );
+            if (restBudget7 < 10_000) break;
+            const exactEvals7 = evalueerDealCanoniek(deal7, {
+              preferWasm: false,
+              allowTsFallback: true,
+              maxNodes: restBudget7,
+            });
+            verbruikteVervolgNodes += restBudget7;
+            if (exactEvals7) {
+              verwerkCanoniekeEvaluaties(exactEvals7, gewicht, batch, !wereldGeteld);
+              wereldGeteld = true;
+            } else {
+              if (b === 0 && info.remTricks > 6) {
+                deal7Mislukt = true;
+              }
+              break;
+            }
+          }
+        }
+
+        if (!wereldGeteld && info.remTricks > 6) {
+          for (let b = 0; b < batches6.length; b++) {
+            const batch = batches6[b];
+            const deal6 = maakBatchGedeeld(wereld, 6, batch);
+            const restBudget6 = Math.min(
+              20_000,
+              totaalVervolgNodePlafond - verbruikteVervolgNodes
+            );
+            if (restBudget6 < 8_000) break;
+            const exactEvals6 = evalueerDealCanoniek(deal6, {
+              preferWasm: false,
+              allowTsFallback: true,
+              maxNodes: restBudget6,
+            });
+            verbruikteVervolgNodes += restBudget6;
+            if (exactEvals6) {
+              verwerkCanoniekeEvaluaties(exactEvals6, gewicht, batch, !wereldGeteld);
+              wereldGeteld = true;
+            } else if (b === 0) {
+              break;
+            }
           }
         }
       }
@@ -1617,11 +1664,15 @@ export function evalueerMetPimc(
   for (const gr of groepen) {
     const repKey = kaartSleutel(gr.representant);
     const repGewicht = gewogenGewichtPerRep.get(repKey) ?? 0;
-    const deler = repGewicht > 0 ? repGewicht : globaleDeler;
-    const verwachteSlagen =
-      Math.round(((gewogenSlagenSom.get(repKey) ?? 0) / deler) * 100) / 100;
-    const kansContract =
-      Math.round(((gewogenContractSom.get(repKey) ?? 0) / deler) * 1000) / 1000;
+    const isOpgelost = repGewicht > 0;
+    const deler = isOpgelost ? repGewicht : globaleDeler;
+    const verwachteSlagen = isOpgelost
+      ? Math.round(((gewogenSlagenSom.get(repKey) ?? 0) / deler) * 100) / 100
+      : 0;
+    const kansContract = isOpgelost
+      ? Math.round(((gewogenContractSom.get(repKey) ?? 0) / deler) * 1000) / 1000
+      : 0;
+    const evaluatieStatus: CanonicalDdsStatus = isOpgelost ? 'exact' : 'incomplete';
 
     for (const kaart of gr.groep) {
       kandidaten.push({
@@ -1630,11 +1681,17 @@ export function evalueerMetPimc(
         verwachteSlagen,
         kansContract,
         equivalenteKaarten: gr.groep,
+        evaluatieStatus,
       });
     }
   }
 
   const gesorteerd = [...kandidaten].sort((a, b) => {
+    const aOpgelost = a.evaluatieStatus !== 'incomplete' ? 1 : 0;
+    const bOpgelost = b.evaluatieStatus !== 'incomplete' ? 1 : 0;
+    if (aOpgelost !== bOpgelost) {
+      return bOpgelost - aOpgelost;
+    }
     if (scoreVorm === 'imp') {
       if (Math.abs(b.kansContract - a.kansContract) > 0.015) {
         return b.kansContract - a.kansContract;
@@ -1652,8 +1709,11 @@ export function evalueerMetPimc(
     verwachteSlagen: 0,
     kansContract: 0,
     equivalenteKaarten: [legaleKaarten[0]],
+    evaluatieStatus: 'incomplete' as CanonicalDdsStatus,
   };
 
+  const overallStatus: CanonicalDdsStatus =
+    geëvalueerdeWerelden > 0 ? 'exact' : 'incomplete';
   const duurMs = Math.round((performance.now() - t0) * 100) / 100;
   const kansPct = Math.round(beste.kansContract * 100);
   const slagenStr = beste.verwachteSlagen.toFixed(2);
@@ -1673,6 +1733,8 @@ export function evalueerMetPimc(
     scoreVorm,
     uitleg,
     uitlegTekst: uitleg[taal] ?? uitleg.nl,
+    status: overallStatus,
+    ddsBron: geëvalueerdeWerelden > 0 ? gebruikteBron : 'ts-incomplete',
   };
 
   if (pimcEvaluatieCache.size >= PIMC_CACHE_MAX_ENTRIES) {

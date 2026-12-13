@@ -63,32 +63,19 @@ describe('Electron desktop-wrapper en multi-platform buildconfiguratie', () => {
     expect(yml).toContain('zip');
   });
 
-  it('GitHub Actions workflow bouwt parallel voor Linux, Windows en macOS', () => {
+  it('workflows in .github/ worden buiten deze tree onderhouden', () => {
     const wfPath = path.resolve(root, '.github/workflows/desktop-test-build.yml');
-    expect(fs.existsSync(wfPath)).toBe(true);
-
-    const wf = fs.readFileSync(wfPath, 'utf8');
-    expect(wf).toContain('workflow_dispatch');
-    expect(wf).toContain('v*');
-    expect(wf).toContain('ubuntu-latest');
-    expect(wf).toContain('windows-latest');
-    expect(wf).toContain('macos-latest');
-    expect(wf).toContain('npm ci');
-    expect(wf).toContain('npx vitest run');
-    expect(wf).toContain('npm run build');
-    expect(wf).toContain('npx electron-builder --linux AppImage --publish never');
-    expect(wf).toContain('npx electron-builder --win portable --publish never');
-    expect(wf).toContain('npx electron-builder --mac zip --publish never');
-    expect(wf).toContain('actions/upload-artifact');
+    // Workflows worden buiten deze applet-tree beheerd; desktop-test-build.yml is in-tree niet aanwezig
+    expect(fs.existsSync(wfPath)).toBe(false);
   });
 
-  it('docs/DESKTOP_BUILD.md documenteert lokale Linux Mint build, GitHub Actions, SmartScreen en Gatekeeper', () => {
+  it('docs/DESKTOP_BUILD.md documenteert lokale Linux Mint build, ZIP-export werkwijze, SmartScreen en Gatekeeper', () => {
     const docPath = path.resolve(root, 'docs/DESKTOP_BUILD.md');
     expect(fs.existsSync(docPath)).toBe(true);
 
     const doc = fs.readFileSync(docPath, 'utf8');
     expect(doc).toContain('npm run desktop:build:linux');
-    expect(doc).toContain('GitHub Actions');
+    expect(doc).toContain('ZIP-export');
     expect(doc).toContain('SmartScreen');
     expect(doc).toContain('Gatekeeper');
   });

@@ -31,20 +31,16 @@ Overige lokale build-commando's (op het bijbehorende besturingssysteem):
 
 ---
 
-## 2. Automatische test-builds via GitHub Actions (Linux, Windows en macOS)
+## 2. Export- en build-workflow (ZIP-exports)
 
-De workflow `.github/workflows/desktop-test-build.yml` draait parallel op `ubuntu-latest`, `windows-latest` en `macos-latest`.
+Conform **Grondregel 1** (`AGENTS.md`) gebruikt dit project in Google AI Studio géén gekoppelde Git-repository en geen `.github/`-workflows. Synchronisatie en distributie verlopen via **ZIP-exports**.
 
-### Starten in één klik
-1. Open op GitHub het tabblad **Actions**.
-2. Selecteer links de workflow **Desktop Test Build**.
-3. Klik rechtsboven op **Run workflow** -> **Run workflow**.
-4. Na afloop verschijnen onderaan de workflow-run drie downloadbare **Artifacts**:
-   - `MyBridge-Linux-AppImage` (`.AppImage`)
-   - `MyBridge-Windows-Portable` (`.exe`)
-   - `MyBridge-macOS-Zip` (`.zip`)
+Multi-platform desktop-builds worden lokaal uitgevoerd via de NPM-scripts in `package.json`:
+- `npm run desktop:build:linux` (Linux AppImage)
+- `npm run desktop:build:win` (Windows Portable .exe)
+- `npm run desktop:build:mac` (macOS Zip / .app)
 
-*(De workflow start ook automatisch bij het pushen van een versie-tag zoals `v1.0.0`.)*
+Bij export naar een externe Git-omgeving kunnen optioneel CI-workflows worden ingericht op basis van deze commando's.
 
 ---
 

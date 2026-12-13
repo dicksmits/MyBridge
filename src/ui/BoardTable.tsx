@@ -86,6 +86,10 @@ import {
   isWasmDdsEnabled,
 } from '../engine/double-dummy';
 import {
+  getLoadedDdsWasmModuleSync,
+  preloadDdsWasmModule,
+} from '../engine/wasm/ddsLoader';
+import {
   bepaalOptimaalContract,
   formatParOptimumSamenvatting,
   formatPartijOptimumSamenvatting,
@@ -1118,6 +1122,25 @@ export function BoardTable({
     }
   }, [actieveDeal]);
 
+  const [wasmDdsReady, setWasmDdsReady] = useState<boolean>(
+    () => getLoadedDdsWasmModuleSync() !== null
+  );
+
+  useEffect(() => {
+    if (wasmDdsReady || !isDdsEnvironmentSupported() || !isWasmDdsEnabled()) {
+      return;
+    }
+    let cancelled = false;
+    void preloadDdsWasmModule().then((mod) => {
+      if (!cancelled && mod !== null) {
+        setWasmDdsReady(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [wasmDdsReady]);
+
   const [asyncDdsState, setAsyncDdsState] = useState<{
     pbn: string;
     matrix: DoubleDummyResultaat | null;
@@ -1275,6 +1298,7 @@ export function BoardTable({
     currentTrickCards,
     leadKleur,
     spelerAanZet,
+    wasmDdsReady,
   ]);
 
   const ddsInvariantResultaat = useMemo<DdsVerdedigerInvariantResultaat | null>(() => {
@@ -1426,6 +1450,7 @@ export function BoardTable({
     currentTrickCards,
     leadKleur,
     spelerAanZet,
+    wasmDdsReady,
   ]);
 
   const actieveInspectieKaart = hoveredKaart ?? geselecteerdeKaart;

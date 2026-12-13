@@ -386,5 +386,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 366 | "Sessie 366 (na Alpha 0.365) — Branding-update MyBridge Classic Light, PWA/Favicons & Desktop-iconen" | ui | 6 | – |
 | 367 | "Sessie 367 (na Alpha 0.366) — Analysetafel: juiste spel laden vanuit Vrij Spel-resultaat & kaartweergave (<> / ><)" | ui | 4 | – |
 | 368 | "Sessie 368 (na Alpha 0.367) — Bugfix Analysetafel (DDS mid-play), Audit PIMC / Monte Carlo & Audit Claim Engine" | engine | 10 | – |
+| 369 | "Sessie 369 (na Alpha 0.368) — Architectuur-unificatie DDS-laag: Canonieke DdsPosition-adapter, Bo Haglund WASM SSOT & Differentiële Oracle-tests" | engine | 11 | – |
+| 370 | "Sessie 370 (na Alpha 0.369) — Sanering .github/ workflows conform Grondregel 1 (ZIP-exports)" | process | 0 | – |
 <!-- END GENERATED SESSIONS -->
 

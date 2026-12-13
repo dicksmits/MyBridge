@@ -48,7 +48,14 @@ import {
   groepeerEquivalenteKaarten,
   type DdsStrategieOpties,
 } from './ddsStrategy';
-import { evalueerKaartenMetExacteDds } from '../exactPartialDds';
+import {
+  buildCanonicalDdsPosition,
+  type DdsPosition,
+} from '../dds/canonicalDdsPosition';
+import {
+  evaluateCanonicalPlayableCards,
+  type CanonicalCardEvaluationEntry,
+} from '../dds/canonicalDdsSolver';
 import type { Denominatie } from '../../types/double-dummy';
 
 export type AnalytischeKiezer = (
@@ -12238,14 +12245,25 @@ function kiesExacteKaartNaGeweigerdeClaim(
         }
       : claimCtx.resterendeHanden;
 
-  const basisEvaluaties = evalueerKaartenMetExacteDds({
-    deal: genormaliseerdeHanden,
-    troef: troefDenom,
-    aanZet: positie,
-    huidigeSlag,
+  let basisPos: DdsPosition;
+  try {
+    basisPos = buildCanonicalDdsPosition({
+      deal: genormaliseerdeHanden,
+      troef: troefDenom,
+      declarer: context.leiderPositie ?? positie,
+      aanZet: positie,
+      huidigeSlag,
+    });
+  } catch {
+    return null;
+  }
+
+  const basisEvalRes = evaluateCanonicalPlayableCards(basisPos, {
+    preferWasm: true,
+    allowTsFallback: true,
     maxNodes: 20_000,
   });
-  if (!basisEvaluaties || basisEvaluaties.length === 0) {
+  if (basisEvalRes.status !== 'exact' || basisEvalRes.cards.length === 0) {
     return null;
   }
 
@@ -12255,35 +12273,47 @@ function kiesExacteKaartNaGeweigerdeClaim(
       ? 'NS'
       : 'EW'
     : null;
-  let swapEvaluaties: typeof basisEvaluaties | null = null;
+  let swapCards: readonly CanonicalCardEvaluationEntry[] | null = null;
   if (leiderPartij === claimCtx.claimendePartij) {
     const opp1: Speler = claimCtx.claimendePartij === 'NS' ? 'east' : 'north';
     const opp2: Speler = claimCtx.claimendePartij === 'NS' ? 'west' : 'south';
-    const handOpp1 = genormaliseerdeHanden[opp1];
-    const handOpp2 = genormaliseerdeHanden[opp2];
+    const handOpp1 = basisPos.deal[opp1];
+    const handOpp2 = basisPos.deal[opp2];
     if (handOpp1.length === handOpp2.length) {
       const geswapteDeal: Deal = {
-        ...genormaliseerdeHanden,
+        ...basisPos.deal,
         [opp1]: [...handOpp2],
         [opp2]: [...handOpp1],
       };
-      swapEvaluaties = evalueerKaartenMetExacteDds({
-        deal: geswapteDeal,
-        troef: troefDenom,
-        aanZet: positie,
-        huidigeSlag,
-        maxNodes: 20_000,
-      });
+      try {
+        const swapPos = buildCanonicalDdsPosition({
+          deal: geswapteDeal,
+          troef: troefDenom,
+          declarer: context.leiderPositie ?? positie,
+          aanZet: positie,
+          huidigeSlag,
+        });
+        const swapEvalRes = evaluateCanonicalPlayableCards(swapPos, {
+          preferWasm: true,
+          allowTsFallback: true,
+          maxNodes: 20_000,
+        });
+        if (swapEvalRes.status === 'exact') {
+          swapCards = swapEvalRes.cards;
+        }
+      } catch {
+        swapCards = null;
+      }
     }
   }
 
   const eigenSlagenVan = (nsSlagen: number): number =>
-    spelerPartij === 'NS' ? nsSlagen : remTricks - nsSlagen;
+    spelerPartij === 'NS' ? nsSlagen : basisPos.resterendeSlagen - nsSlagen;
 
   const swapSlagenMap = new Map<string, number>();
-  if (swapEvaluaties) {
-    for (const ev of swapEvaluaties) {
-      if (ev.isLegaal) {
+  if (swapCards) {
+    for (const ev of swapCards) {
+      if (ev.isLegal && ev.nsSlagen !== null) {
         swapSlagenMap.set(
           `${ev.kaart.kleur}:${claimRangWaarde(ev.kaart.rang)}`,
           eigenSlagenVan(ev.nsSlagen)
@@ -12297,9 +12327,9 @@ function kiesExacteKaartNaGeweigerdeClaim(
   const vijandHeeftTroef =
     context.troef !== undefined &&
     oppSeats.some((sp) =>
-      genormaliseerdeHanden[sp].some((k) => k.kleur === context.troef)
+      basisPos.deal[sp].some((k) => k.kleur === context.troef)
     );
-  const isUitkomst = huidigeSlag.length === 0;
+  const isUitkomst = basisPos.huidigeSlag.length === 0;
 
   interface ClaimKandidaat {
     kaart: Kaart;
@@ -12308,8 +12338,8 @@ function kiesExacteKaartNaGeweigerdeClaim(
   }
 
   const kandidaten: ClaimKandidaat[] = [];
-  for (const ev of basisEvaluaties) {
-    if (!ev.isLegaal) continue;
+  for (const ev of basisEvalRes.cards) {
+    if (!ev.isLegal || ev.nsSlagen === null) continue;
     const legaleMatch = context.legaleKaarten.find((lk) =>
       zijnClaimKaartenGelijk(lk, ev.kaart)
     );
@@ -12522,6 +12552,7 @@ function toetsMiddenspelUitkomstMetPimc(
     });
     const aanbevolen = pimc.aanbevolenKaart;
     const heeftGeldigeEvaluatie =
+      pimc.status !== 'incomplete' &&
       pimc.aantalWerelden >= 2 &&
       pimc.kandidaten.some((c) => c.verwachteSlagen > 0);
     if (

@@ -393,5 +393,11 @@ Status: actief
 Bron: sessie 368
 Besluit: `BUG-187` (`test/ddsBugBoard1.test.ts`) voor `idx = 11..13` bijgewerkt naar `13` / `+1` (B6) —
 Reden: na Oosts uitkomst `♦5` maakt 6NT op slag 4 (10 over) double-dummy werkelijk 13 slagen (dwang op West) tot Noord op `idx = 14` `♥V` kiest (`12` / `=`).
+
+### PRC-S370-1
+Status: actief
+Bron: sessie 370
+Besluit: `.github/workflows/desktop-test-build.yml` gesaneerd en testdekking in `test/desktop-build-config.test.ts` bijgewerkt —
+Reden: workflows in `.github/` worden buiten deze applet-tree onderhouden; in-tree is `desktop-test-build.yml` niet verplicht.
 <!-- END GENERATED DECISIONS -->
 

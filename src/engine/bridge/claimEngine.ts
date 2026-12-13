@@ -10,9 +10,16 @@
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../../types/cards';
 import type { Denominatie } from '../../types/double-dummy';
 import {
-  berekenExactePartieleDds,
-  type PartialSlagKaart,
-} from '../exactPartialDds';
+  buildCanonicalDdsPosition,
+  type DdsPosition,
+} from '../dds/canonicalDdsPosition';
+import {
+  solveCanonicalPosition,
+  type CanonicalDdsSource,
+  type CanonicalDdsStatus,
+} from '../dds/canonicalDdsSolver';
+import type { PartialSlagKaart } from '../exactPartialDds';
+import { getLoadedDdsWasmModuleSync } from '../wasm/ddsLoader';
 import type { OndersteundeTaal } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
 
@@ -53,6 +60,8 @@ export interface ClaimEvaluatieResultaat {
   reden: 'watertight_claim' | 'insufficient_tricks' | 'concession_accepted';
   eindSlagenNs: number;
   eindSlagenEw: number;
+  solverStatus?: CanonicalDdsStatus;
+  ddsBron?: CanonicalDdsSource | 'quick-tricks' | 'guardrail-fallback';
 }
 
 const DEFAULT_MAX_STEPS = 250_000;
@@ -125,29 +134,6 @@ function geefLegaleKaartenLocal(hand: Kaart[], voorgespeeldeKleur?: Kleur): Kaar
   if (!voorgespeeldeKleur) return hand;
   const bekennend = hand.filter((k) => k.kleur === voorgespeeldeKleur);
   return bekennend.length > 0 ? bekennend : hand;
-}
-
-function heeftGeldigeHandLengtesVoorPartieleDds(
-  handen: Deal,
-  huidigeSlag: PartialSlagKaart[],
-  aanZet: Speler
-): boolean {
-  if (huidigeSlag.length >= 4) return false;
-  const gespeeld = new Set(huidigeSlag.map((item) => item.speler));
-  if (huidigeSlag.length === 0) {
-    const r = (handen.north ?? []).length;
-    return (
-      (handen.east ?? []).length === r &&
-      (handen.south ?? []).length === r &&
-      (handen.west ?? []).length === r
-    );
-  }
-  const remTricks = (handen[aanZet] ?? []).length;
-  if (gespeeld.has(aanZet)) return false;
-  return SPELER_LIJST.every((sp) => {
-    const verwacht = gespeeld.has(sp) ? remTricks - 1 : remTricks;
-    return (handen[sp] ?? []).length === verwacht;
-  });
 }
 
 function maakTranspositieSleutel(
@@ -664,10 +650,18 @@ function berekenExacteDoubleDummyStatus(
   troef: Denominatie,
   aanZet: Speler,
   opties?: DdsSolverGuardrailOpties
-): { nsSlagen: number; resterendeSlagen: number; aborted: boolean; nodesBezocht: number } {
+): {
+  nsSlagen: number;
+  resterendeSlagen: number;
+  aborted: boolean;
+  nodesBezocht: number;
+  status: CanonicalDdsStatus;
+  source: CanonicalDdsSource | 'quick-tricks' | 'guardrail-fallback';
+} {
   const huidigeSlag = opties?.huidigeSlag ?? [];
   const maxSteps = Math.max(1, opties?.maxSteps ?? DEFAULT_MAX_STEPS);
   const maxDurationMs = Math.max(1, opties?.maxDurationMs ?? DEFAULT_MAX_DURATION_MS);
+  const wasmLoaded = getLoadedDdsWasmModuleSync() !== null;
 
   const rNorth = (handen.north ?? []).length;
   const rEast = (handen.east ?? []).length;
@@ -675,11 +669,32 @@ function berekenExacteDoubleDummyStatus(
   const rWest = (handen.west ?? []).length;
 
   if (rNorth === 0 && rEast === 0 && rSouth === 0 && rWest === 0 && huidigeSlag.length === 0) {
-    return { nsSlagen: 0, resterendeSlagen: 0, aborted: false, nodesBezocht: 0 };
+    return {
+      nsSlagen: 0,
+      resterendeSlagen: 0,
+      aborted: false,
+      nodesBezocht: 0,
+      status: 'exact',
+      source: wasmLoaded ? 'wasm-solve-plays' : 'ts-exact-partial',
+    };
   }
 
-  // Snelle O(1) controle als de speler aan zet alle resterende slagen direct van bovenaf wint
+  let canonicalPos: DdsPosition | null = null;
+  try {
+    canonicalPos = buildCanonicalDdsPosition({
+      deal: handen,
+      troef,
+      declarer: aanZet,
+      aanZet,
+      huidigeSlag,
+    });
+  } catch {
+    canonicalPos = null;
+  }
+
+  // Snelle O(1) controle als WASM nog niet geladen is en speler aan zet alle resterende slagen wint
   if (
+    !wasmLoaded &&
     huidigeSlag.length === 0 &&
     rNorth === rEast &&
     rNorth === rSouth &&
@@ -693,33 +708,36 @@ function berekenExacteDoubleDummyStatus(
         resterendeSlagen: rNorth,
         aborted: false,
         nodesBezocht: 1,
+        status: 'exact',
+        source: 'quick-tricks',
       };
     }
   }
 
-  // O(1) aanroep naar de geoptimaliseerde bitmask + equivalence-pruning + TT DDS-solver
-  if (heeftGeldigeHandLengtesVoorPartieleDds(handen, huidigeSlag, aanZet)) {
-    const exact = berekenExactePartieleDds({
-      deal: handen,
-      troef,
-      aanZet,
-      huidigeSlag,
+  // Canonieke solver-pipeline (Bo Haglund WASM SolveBoard primair, TS-eindspel fallback)
+  if (canonicalPos !== null) {
+    const solveRes = solveCanonicalPosition(canonicalPos, {
+      preferWasm: true,
+      allowTsFallback: true,
       maxNodes: maxSteps,
     });
-    if (exact !== null) {
+    if (solveRes.status === 'exact' && solveRes.nsSlagen !== null) {
       return {
-        nsSlagen: exact.nsSlagen,
-        resterendeSlagen: exact.resterendeSlagen,
+        nsSlagen: solveRes.nsSlagen,
+        resterendeSlagen: solveRes.resterendeSlagen,
         aborted: false,
-        nodesBezocht: exact.nodesBezocht,
+        nodesBezocht: solveRes.nodesBezocht,
+        status: 'exact',
+        source: solveRes.source,
       };
     }
-    // maxNodes bereikt: direct afbreken zonder combinatorische fallback
     return {
       nsSlagen: 0,
-      resterendeSlagen: (handen[aanZet] ?? []).length,
+      resterendeSlagen: canonicalPos.resterendeSlagen,
       aborted: true,
       nodesBezocht: maxSteps,
+      status: 'incomplete',
+      source: 'ts-incomplete',
     };
   }
 
@@ -731,6 +749,8 @@ function berekenExacteDoubleDummyStatus(
       resterendeSlagen: Math.max(rNorth, rSouth, rEast, rWest),
       aborted: true,
       nodesBezocht: 0,
+      status: 'incomplete',
+      source: 'ts-incomplete',
     };
   }
 
@@ -747,6 +767,8 @@ function berekenExacteDoubleDummyStatus(
     resterendeSlagen: Math.max(rNorth, rSouth, rEast, rWest),
     aborted: fallback.aborted,
     nodesBezocht: fallback.nodesBezocht,
+    status: fallback.aborted ? 'incomplete' : 'exact',
+    source: fallback.aborted ? 'ts-incomplete' : 'guardrail-fallback',
   };
 }
 
@@ -897,6 +919,8 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       )
     : (resterendeHanden[claimendeSpeler] ?? []).length;
 
+  const wasmLoaded = getLoadedDdsWasmModuleSync() !== null;
+
   // Law 69: Concession of Tricks
   if (geclaimdeSlagen <= 0) {
     const eindNs = isNs ? reedsBehaaldeSlagen.ns : reedsBehaaldeSlagen.ns + R;
@@ -911,6 +935,8 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       reden: 'concession_accepted' as const,
       eindSlagenNs: eindNs,
       eindSlagenEw: eindEw,
+      solverStatus: 'exact' as CanonicalDdsStatus,
+      ddsBron: (wasmLoaded ? 'wasm-solve-plays' : 'quick-tricks') as ClaimEvaluatieResultaat['ddsBron'],
     };
     return {
       ...baseResult,
@@ -929,6 +955,8 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       reden: 'insufficient_tricks' as const,
       eindSlagenNs: reedsBehaaldeSlagen.ns,
       eindSlagenEw: reedsBehaaldeSlagen.ew,
+      solverStatus: 'exact' as CanonicalDdsStatus,
+      ddsBron: (wasmLoaded ? 'wasm-solve-plays' : 'quick-tricks') as ClaimEvaluatieResultaat['ddsBron'],
     };
     return {
       ...baseResult,
@@ -936,7 +964,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     };
   }
 
-  // Law 68A / Law 70: O(1) quick-tricks check wanneer leider/aanZet al genoeg gegarandeerde topslagen heeft
+  // Law 68A / Law 70: O(1) quick-tricks ondergrens (alleen shortcut wanneer WASM niet geladen is)
   let quickTricksOndergrens = 0;
   if (!heeftLopendeSlag && isNsSpeler(aanZet) === isNs) {
     quickTricksOndergrens = berekenDirecteQuickTricksVoorSpeler(
@@ -944,7 +972,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       troef,
       aanZet
     );
-    if (quickTricksOndergrens >= geclaimdeSlagen) {
+    if (!wasmLoaded && quickTricksOndergrens >= geclaimdeSlagen) {
       const geaccepteerdeSlagen = geclaimdeSlagen;
       const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
       const ewBonus = isNs ? R - geaccepteerdeSlagen : geaccepteerdeSlagen;
@@ -958,6 +986,8 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
         reden: 'watertight_claim' as const,
         eindSlagenNs: reedsBehaaldeSlagen.ns + nsBonus,
         eindSlagenEw: reedsBehaaldeSlagen.ew + ewBonus,
+        solverStatus: 'exact' as CanonicalDdsStatus,
+        ddsBron: 'quick-tricks' as const,
       };
       return {
         ...baseResult,
@@ -966,7 +996,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     }
   }
 
-  // Law 68A / Law 70: Directe DDS-verificatie binnen totaal maxSteps/maxDurationMs budget
+  // Law 68A / Law 70: Directe canonieke DDS-verificatie (WASM primair, TS begrensd fallback)
   const startMs = Date.now();
   const maxStepsBudget = Math.max(1, maxSteps ?? DEFAULT_MAX_STEPS);
   const maxDurationBudget = Math.max(1, maxDurationMs ?? DEFAULT_MAX_DURATION_MS);
@@ -976,17 +1006,18 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     maxSteps: maxStepsBudget,
     maxDurationMs: maxDurationBudget,
   });
-  const ruweDdsSlagen = ddsStatus.aborted
-    ? 0
-    : claimendePartij === 'NS'
-      ? ddsStatus.nsSlagen
-      : ddsStatus.resterendeSlagen - ddsStatus.nsSlagen;
+  const ruweDdsSlagen =
+    ddsStatus.aborted || ddsStatus.status === 'incomplete'
+      ? 0
+      : claimendePartij === 'NS'
+        ? ddsStatus.nsSlagen
+        : ddsStatus.resterendeSlagen - ddsStatus.nsSlagen;
 
   // Law 68A / Law 70: Anti-"Glazen Bol" vangnet — verwissel de twee vijandelijke handen om uit te
   // sluiten dat de claim leunt op een verborgen snit of ligging van tegenstanderskaarten.
   let ddsGarandeertSlagen = ruweDdsSlagen;
   let swapGeverifieerd = true;
-  if (!ddsStatus.aborted && geclaimdeSlagen <= ruweDdsSlagen) {
+  if (!ddsStatus.aborted && ddsStatus.status === 'exact' && geclaimdeSlagen <= ruweDdsSlagen) {
     const [opp1, opp2]: [Speler, Speler] = isNs ? ['east', 'west'] : ['north', 'south'];
     const opp1Hand = resterendeHandenZonderSlag[opp1] ?? [];
     const opp2Hand = resterendeHandenZonderSlag[opp2] ?? [];
@@ -994,7 +1025,7 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     const resterendeDurationMs = maxDurationBudget - (Date.now() - startMs);
 
     if (opp1Hand.length === opp2Hand.length) {
-      if (resterendeSteps > 0 && resterendeDurationMs > 0) {
+      if (wasmLoaded || (resterendeSteps > 0 && resterendeDurationMs > 0)) {
         const geswapteHanden: Deal = {
           ...resterendeHandenZonderSlag,
           [opp1]: opp2Hand,
@@ -1002,10 +1033,10 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
         };
         const geswapteStatus = berekenExacteDoubleDummyStatus(geswapteHanden, troef, aanZet, {
           huidigeSlag,
-          maxSteps: resterendeSteps,
-          maxDurationMs: resterendeDurationMs,
+          maxSteps: Math.max(1, resterendeSteps),
+          maxDurationMs: Math.max(1, resterendeDurationMs),
         });
-        if (!geswapteStatus.aborted) {
+        if (!geswapteStatus.aborted && geswapteStatus.status === 'exact') {
           const geswapteSlagen =
             claimendePartij === 'NS'
               ? geswapteStatus.nsSlagen
@@ -1022,7 +1053,12 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
     }
   }
 
-  if (!ddsStatus.aborted && swapGeverifieerd && geclaimdeSlagen <= ddsGarandeertSlagen) {
+  const solverStatus: CanonicalDdsStatus =
+    !ddsStatus.aborted && ddsStatus.status === 'exact' && swapGeverifieerd
+      ? 'exact'
+      : 'incomplete';
+
+  if (solverStatus === 'exact' && geclaimdeSlagen <= ddsGarandeertSlagen) {
     // Law 68A & Law 70: Waterdichte claim
     const geaccepteerdeSlagen = geclaimdeSlagen;
     const nsBonus = isNs ? geaccepteerdeSlagen : R - geaccepteerdeSlagen;
@@ -1037,6 +1073,8 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       reden: 'watertight_claim' as const,
       eindSlagenNs: reedsBehaaldeSlagen.ns + nsBonus,
       eindSlagenEw: reedsBehaaldeSlagen.ew + ewBonus,
+      solverStatus: 'exact' as const,
+      ddsBron: ddsStatus.source,
     };
     return {
       ...baseResult,
@@ -1054,6 +1092,8 @@ export function evalueerClaim(verzoek: ClaimVerzoek): ClaimEvaluatieResultaat {
       reden: 'insufficient_tricks' as const,
       eindSlagenNs: reedsBehaaldeSlagen.ns,
       eindSlagenEw: reedsBehaaldeSlagen.ew,
+      solverStatus,
+      ddsBron: solverStatus === 'exact' ? ddsStatus.source : 'ts-incomplete',
     };
     return {
       ...baseResult,

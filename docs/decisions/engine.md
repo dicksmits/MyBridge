@@ -522,5 +522,23 @@ Status: actief
 Bron: sessie 368
 Besluit: `Alpha 0.359` bied- en kaartspelheuristiek ongemoeid gelaten —
 Reden: expliciete randvoorwaarde.
+
+### ENG-S369-1
+Status: actief
+Bron: sessie 369
+Besluit: Canonieke `DdsPosition`-laag in `src/engine/dds/` met `status: 'exact' | 'incomplete'` —
+Reden: elimineert dubbele seat/'T'/slag-vertaling en stille node-limietdegradatie.
+
+### ENG-S369-2
+Status: actief
+Bron: sessie 369
+Besluit: `ddsStrategy.ts` evalueert volledige werelden via WASM zodra geladen —
+Reden: voorkomt informatieverlies door 7-kaarts compressie in browser-speelmodus terwijl Vitest-fallback deterministisch blijft.
+
+### ENG-S369-3
+Status: actief
+Bron: sessie 369
+Besluit: `Alpha 0.359` bied- en kaartspelheuristiek ongemoeid —
+Reden: expliciete sessie-eis.
 <!-- END GENERATED DECISIONS -->
 
