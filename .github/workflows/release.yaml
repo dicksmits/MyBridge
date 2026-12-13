@@ -65,6 +65,14 @@ jobs:
           name: web-dist
           path: dist
 
+      - name: Sync version from tag into package.json
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag_name != '')
+        shell: bash
+        run: |
+          RAW_TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}"
+          CLEAN_VER="${RAW_TAG#v}"
+          npm version "$CLEAN_VER" --no-git-tag-version --allow-same-version
+
       - name: Build Linux AppImage
         run: npx electron-builder --linux AppImage --publish never
 
@@ -100,6 +108,14 @@ jobs:
           name: web-dist
           path: dist
 
+      - name: Sync version from tag into package.json
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag_name != '')
+        shell: bash
+        run: |
+          RAW_TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}"
+          CLEAN_VER="${RAW_TAG#v}"
+          npm version "$CLEAN_VER" --no-git-tag-version --allow-same-version
+
       - name: Build Windows portable
         run: npx electron-builder --win portable --publish never
 
@@ -134,6 +150,14 @@ jobs:
         with:
           name: web-dist
           path: dist
+
+      - name: Sync version from tag into package.json
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag_name != '')
+        shell: bash
+        run: |
+          RAW_TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}"
+          CLEAN_VER="${RAW_TAG#v}"
+          npm version "$CLEAN_VER" --no-git-tag-version --allow-same-version
 
       - name: Build macOS zip
         run: npx electron-builder --mac zip --publish never
