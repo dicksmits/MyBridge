@@ -172,8 +172,15 @@ export function AppShell({
                   type="button"
                   data-testid={tab.testId}
                   aria-current={tab.active ? 'page' : undefined}
-                  onClick={() => onTabWissel(tab.id)}
-                  className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  onClick={() => {
+                    if (tab.id === 'spelen' && (isSpeeltafelActief || isToernooiActief)) return;
+                    onTabWissel(tab.id);
+                  }}
+                  className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                    tab.id === 'spelen' && (isSpeeltafelActief || isToernooiActief)
+                      ? 'cursor-default'
+                      : 'cursor-pointer'
+                  } ${
                     tab.active
                       ? 'text-[#1E5631] dark:text-emerald-400 font-bold'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'

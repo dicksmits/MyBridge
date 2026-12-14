@@ -1340,7 +1340,7 @@ export function HandComposer({
                     onClick={() => setActieveSpeler(s.key)}
                     className={`px-2 py-1 text-xs font-semibold rounded-lg border transition-colors text-center cursor-pointer tabular-nums ${
                       actieveSpeler === s.key
-                        ? 'bg-slate-900 dark:bg-emerald-700 text-white border-slate-900 dark:border-emerald-700'
+                        ? 'bg-[#1E5631] dark:bg-emerald-700 text-white border-[#1E5631] dark:border-emerald-700'
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
                   >
@@ -1589,7 +1589,7 @@ export function HandComposer({
                                 isSelectedForActive
                                   ? 'bg-emerald-700 text-white ring-1 ring-emerald-500'
                                   : toegewezen
-                                  ? 'bg-slate-800 dark:bg-slate-600 text-slate-100'
+                                  ? 'bg-[#1E5631]/15 text-[#163E23] border border-[#1E5631]/40 dark:bg-slate-600 dark:text-slate-100 dark:border-transparent'
                                   : isRood
                                   ? 'bg-red-50/80 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/60'
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1950,33 +1950,33 @@ export function HandComposer({
 
                   {/* Midden-kompas met bordinfo */}
                   <div className="sm:col-start-2 sm:row-start-2 flex items-center justify-center">
-                    <div className="w-full max-w-[176px] rounded-lg bg-slate-900 dark:bg-slate-950 text-slate-100 border border-slate-700/80 px-2.5 py-2 text-center space-y-1 shadow-2xs">
-                      <div className="text-[10px] font-bold tracking-widest text-emerald-400">
+                    <div className="w-full max-w-[176px] rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700/80 px-2.5 py-2 text-center space-y-1 shadow-2xs">
+                      <div className="text-[10px] font-bold tracking-widest text-[#1E5631] dark:text-emerald-400">
                         {formatWindrichting('north', taal)}
                       </div>
                       <div className="flex items-center justify-between gap-1 text-xs">
-                        <span className="text-[10px] font-bold text-slate-400">
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                           {formatWindrichting('west', taal)}
                         </span>
                         <div className="space-y-0.5 min-w-0">
-                          <div className="font-mono tabular-nums font-bold text-sm text-white leading-tight">
+                          <div className="font-mono tabular-nums font-bold text-sm text-slate-900 dark:text-white leading-tight">
                             {t('handWerkplaats.bordLabel', { nr: boardNumber })}
                           </div>
-                          <div className="text-[10px] text-slate-300 truncate">
+                          <div className="text-[10px] text-slate-600 dark:text-slate-300 truncate">
                             {t('handWerkplaats.geverKort')}:{' '}
-                            <span className="font-bold text-amber-300">
+                            <span className="font-bold text-amber-700 dark:text-amber-300">
                               {formatWindrichting(dealer, taal)}
                             </span>
                           </div>
-                          <div className="text-[10px] text-slate-400 truncate">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                             {t(`handWerkplaats.kwetsbaarheidOpties.${vulnerable}`)}
                           </div>
                         </div>
-                        <span className="text-[10px] font-bold text-slate-400">
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                           {formatWindrichting('east', taal)}
                         </span>
                       </div>
-                      <div className="text-[10px] font-bold tracking-widest text-emerald-400">
+                      <div className="text-[10px] font-bold tracking-widest text-[#1E5631] dark:text-emerald-400">
                         {formatWindrichting('south', taal)}
                       </div>
                     </div>

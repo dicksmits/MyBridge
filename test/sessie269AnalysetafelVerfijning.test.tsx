@@ -323,7 +323,7 @@ describe('Sessie 269 — Analysetafel Verfijnen (Rustige Header, Werkplek-naviga
       expect(uiStandaard).toContain('Handwerkplaats');
       expect(uiStandaard).toContain('Aan de beurt');
       expect(APP_SESSION).toBeGreaterThanOrEqual(269);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
     });
   });
 });

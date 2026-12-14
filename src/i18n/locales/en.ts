@@ -591,6 +591,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     kleurSansAtout: 'No Trump',
     doubletTooltip: 'Double (X)',
     redoubletTooltip: 'Redouble (XX)',
+    wisselPositieTooltip: 'Swap Bidding Box and Auction History position',
   },
   biddingHistory: {
     titel: 'Auction History',
@@ -872,6 +873,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       biedboxAuto: 'Automatic (compact on tablet/mobile)',
       biedboxUitgeklapt: 'Always expanded',
       biedboxCompact: 'Always compact',
+      biedboxPositieLabel: 'Bidding Box & Auction History position',
+      biedboxPositieLinks: 'Bidding Box left · Auction History right',
+      biedboxPositieRechts: 'Auction History left · Bidding Box right',
       speelSingletonAutomatischLabel: 'Auto-play singleton',
       speelSingletonTooltipTitel: 'Auto-play singleton',
       speelSingletonTooltipTekst:

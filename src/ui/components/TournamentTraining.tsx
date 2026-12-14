@@ -575,12 +575,12 @@ function CompactToernooiHand({
   return (
     <div
       data-testid={`compact-hand-${windrichting.toLowerCase()}`}
-      className="rounded-xl border border-slate-700 bg-slate-800/90 p-3 text-slate-100 space-y-2"
+      className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 p-3 text-slate-900 dark:text-slate-100 space-y-2"
     >
-      <div className="flex items-center justify-between border-b border-slate-700/80 pb-1.5 text-xs">
-        <span className="font-bold text-white tracking-tight">{label ?? windrichting}</span>
-        <span className="font-mono text-[11px] text-slate-300 tabular-nums">
-          <strong className="text-emerald-400">{beoordeling.hcp}</strong> HCP · {beoordeling.vorm}
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/80 pb-1.5 text-xs">
+        <span className="font-bold text-slate-900 dark:text-white tracking-tight">{label ?? windrichting}</span>
+        <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+          <strong className="text-[#1E5631] dark:text-emerald-400">{beoordeling.hcp}</strong> HCP · {beoordeling.vorm}
         </span>
       </div>
       <div className="space-y-1 text-xs">
@@ -588,7 +588,7 @@ function CompactToernooiHand({
           const kaarten = perKleur[kleur];
           const suitColorClass = getSuitColorClass(kleur, kaartSet);
           const symboolClass =
-            suitColorClass.includes('text-slate-900') ? 'text-slate-100' : suitColorClass;
+            suitColorClass.includes('text-slate-900') ? 'text-slate-900 dark:text-slate-100' : suitColorClass;
           const kleurNaam = KLEUR_VERTALINGEN[taal]?.[kleur]?.naam ?? kleur;
           return (
             <div key={kleur} className="flex items-baseline gap-2 leading-snug">
@@ -599,7 +599,7 @@ function CompactToernooiHand({
               >
                 {KLEUR_SYMBOLEN[kleur]}
               </span>
-              <span className="font-mono font-semibold tracking-wide text-slate-100">
+              <span className="font-mono font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 {kaarten.length === 0
                   ? '—'
                   : kaarten.map((k) => formatHonneur(k.rang, taal)).join(' ')}
@@ -1265,43 +1265,43 @@ export function TournamentTraining({
       {isViertallen ? (
         <div
           data-testid="viertallen-team-scorebord"
-          className="px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-white shadow-md flex flex-wrap items-center justify-between gap-3"
+          className="px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white shadow-sm flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Trophy className="w-3 h-3 text-emerald-400" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-[#1E5631] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+                <Trophy className="w-3 h-3 text-[#1E5631] dark:text-emerald-400" />
                 <span>{isCurrentEw ? txt.viertallenBannerTitelEw : txt.viertallenBannerTitel}</span>
               </span>
               {actiefPaarNummer !== undefined && (
                 <span
                   data-testid="toernooi-paar-badge"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/30"
                 >
                   {formatSpelerPaarTekst(actiefPaarNummer, taal)}
                 </span>
               )}
-              <h2 className="text-base font-bold tracking-tight text-white">
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
                 {tournament.title}
               </h2>
             </div>
-            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
               {tournament.date && (
                 <>
                   <span>
-                    <strong className="text-white">{tournament.date}</strong>
+                    <strong className="text-slate-900 dark:text-white">{tournament.date}</strong>
                   </span>
                   <span aria-hidden="true">·</span>
                 </>
               )}
               <span>
-                <strong className="text-white">{tournament.numBoards}</strong> {txt.spellen}
+                <strong className="text-slate-900 dark:text-white">{tournament.numBoards}</strong> {txt.spellen}
               </span>
               {tournament.pairsCount && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    <strong className="text-white">{tournament.pairsCount}</strong> {txt.paren}
+                    <strong className="text-slate-900 dark:text-white">{tournament.pairsCount}</strong> {txt.paren}
                   </span>
                 </>
               )}
@@ -1317,38 +1317,38 @@ export function TournamentTraining({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3">
+            <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 rounded-lg flex items-center gap-3">
               <div className="text-center">
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   {txt.teamstandImp}
                 </span>
-                <div className="flex items-center justify-center gap-1.5 font-mono font-black text-lg">
+                <div className="flex items-center justify-center gap-1.5 font-mono font-black text-lg tabular-nums">
                   <span
-                    className="text-emerald-400"
+                    className="text-[#1E5631] dark:text-emerald-400"
                     title={t('toernooiTrainingExtra.jouwTeamOpenKamer')}
                   >
                     {teamsStanding.jouwTeamImps}
                   </span>
-                  <span className="text-slate-500 font-normal">:</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-normal">:</span>
                   <span
-                    className="text-rose-400"
+                    className="text-rose-600 dark:text-rose-400"
                     title={t('toernooiTrainingExtra.tegenstandersGeslotenKamer')}
                   >
                     {teamsStanding.tegenstanderImps}
                   </span>
                 </div>
               </div>
-              <div className="text-xs font-mono border-l border-slate-700 pl-3 space-y-0.5">
-                <div className={teamsStanding.saldoImps > 0 ? 'text-emerald-400 font-bold' : teamsStanding.saldoImps < 0 ? 'text-rose-400 font-bold' : 'text-slate-300 font-bold'}>
+              <div className="text-xs font-mono border-l border-slate-200 dark:border-slate-700 pl-3 space-y-0.5 tabular-nums">
+                <div className={teamsStanding.saldoImps > 0 ? 'text-[#1E5631] dark:text-emerald-400 font-bold' : teamsStanding.saldoImps < 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-700 dark:text-slate-300 font-bold'}>
                   {txt.saldo}: {teamsStanding.saldoImps > 0 ? `+${teamsStanding.saldoImps}` : teamsStanding.saldoImps} IMP
                 </div>
                 {teamsStanding.vpJouwTeam !== undefined && teamsStanding.vpTegenstanders !== undefined && (
-                  <div className="text-[10px] text-slate-300">
-                    WBF VP: <strong className="text-white">{teamsStanding.vpJouwTeam} – {teamsStanding.vpTegenstanders}</strong>
+                  <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                    WBF VP: <strong className="text-slate-900 dark:text-white">{teamsStanding.vpJouwTeam} – {teamsStanding.vpTegenstanders}</strong>
                   </div>
                 )}
                 {standing.playedBoardsCount > 0 && (
-                  <div className="text-[10px] text-emerald-400">
+                  <div className="text-[10px] text-[#1E5631] dark:text-emerald-400">
                     {teamsStanding.deltaTovOrigineel >= 0 ? `+${teamsStanding.deltaTovOrigineel}` : teamsStanding.deltaTovOrigineel} IMP {txt.tovOrigineel} ({teamsStanding.origOpenImps} – {teamsStanding.origTegenstanderImps} IMP)
                   </div>
                 )}
@@ -1360,7 +1360,7 @@ export function TournamentTraining({
                 type="button"
                 data-testid="download-bestand-btn"
                 onClick={() => setDownloadModalOpen(true)}
-                className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                 title={t('toernooiTrainingExtra.downloadBestand')}
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1372,7 +1372,7 @@ export function TournamentTraining({
                   type="button"
                   data-testid="reset-toernooistand-btn"
                   onClick={handleResetAll}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white dark:border-slate-700 rounded-lg text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   title={t('toernooiTrainingExtra.wisScoresTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -1391,7 +1391,7 @@ export function TournamentTraining({
                       onCloseTournament();
                     }
                   }}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-lg text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 hover:border-rose-300 dark:bg-slate-800 dark:hover:bg-rose-950/80 dark:text-slate-200 dark:hover:text-rose-200 dark:border-slate-700 dark:hover:border-rose-700/60 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                   title={t('toernooiTrainingExtra.toernooiAfsluitenTitle')}
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -1404,43 +1404,43 @@ export function TournamentTraining({
       ) : isButler ? (
         <div
           data-testid="butler-scorebord"
-          className="px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-white shadow-md flex flex-wrap items-center justify-between gap-3"
+          className="px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white shadow-sm flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Trophy className="w-3 h-3 text-emerald-400" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-[#1E5631] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+                <Trophy className="w-3 h-3 text-[#1E5631] dark:text-emerald-400" />
                 <span>{t('toernooiTelling.butlerBadge')}</span>
               </span>
               {actiefPaarNummer !== undefined && (
                 <span
                   data-testid="toernooi-paar-badge"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/30"
                 >
                   {formatSpelerPaarTekst(actiefPaarNummer, taal)}
                 </span>
               )}
-              <h2 className="text-base font-bold tracking-tight text-white">
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
                 {tournament.title}
               </h2>
             </div>
-            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
               {tournament.date && (
                 <>
                   <span>
-                    <strong className="text-white">{tournament.date}</strong>
+                    <strong className="text-slate-900 dark:text-white">{tournament.date}</strong>
                   </span>
                   <span aria-hidden="true">·</span>
                 </>
               )}
               <span>
-                <strong className="text-white">{tournament.numBoards}</strong> {txt.spellen}
+                <strong className="text-slate-900 dark:text-white">{tournament.numBoards}</strong> {txt.spellen}
               </span>
               {tournament.pairsCount && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    <strong className="text-white">{tournament.pairsCount}</strong> {txt.paren}
+                    <strong className="text-slate-900 dark:text-white">{tournament.pairsCount}</strong> {txt.paren}
                   </span>
                 </>
               )}
@@ -1452,25 +1452,25 @@ export function TournamentTraining({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3">
+            <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 rounded-lg flex items-center gap-3">
               <div className="text-center">
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   {t('toernooiTelling.totaalStandImp')}
                 </span>
                 <div
                   data-testid="butler-totaal-imp"
-                  className={`text-lg font-black font-mono ${
+                  className={`text-lg font-black font-mono tabular-nums ${
                     butlerStanding.totaalImps > 0
-                      ? 'text-emerald-400'
+                      ? 'text-[#1E5631] dark:text-emerald-400'
                       : butlerStanding.totaalImps < 0
-                      ? 'text-rose-400'
-                      : 'text-slate-200'
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   {formatButlerImp(butlerStanding.totaalImps)}
                 </div>
               </div>
-              <div className="text-[11px] font-mono text-slate-300 border-l border-slate-700 pl-3">
+              <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300 border-l border-slate-200 dark:border-slate-700 pl-3 tabular-nums">
                 {t('toernooiTelling.gemiddeldPerSpel', {
                   gem:
                     butlerStanding.gemiddeldImpsPerSpel > 0
@@ -1485,7 +1485,7 @@ export function TournamentTraining({
                 type="button"
                 data-testid="download-bestand-btn"
                 onClick={() => setDownloadModalOpen(true)}
-                className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                 title={t('toernooiTrainingExtra.downloadBestand')}
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1497,7 +1497,7 @@ export function TournamentTraining({
                   type="button"
                   data-testid="reset-toernooistand-btn"
                   onClick={handleResetAll}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white dark:border-slate-700 rounded-lg text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   title={t('toernooiTrainingExtra.wisScoresTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -1516,7 +1516,7 @@ export function TournamentTraining({
                       onCloseTournament();
                     }
                   }}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-lg text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 hover:border-rose-300 dark:bg-slate-800 dark:hover:bg-rose-950/80 dark:text-slate-200 dark:hover:text-rose-200 dark:border-slate-700 dark:hover:border-rose-700/60 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                   title={t('toernooiTrainingExtra.toernooiAfsluitenTitle')}
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -1529,43 +1529,43 @@ export function TournamentTraining({
       ) : (
         <div
           data-testid="rolling-percentage-banner"
-          className="px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-white shadow-md flex flex-wrap items-center justify-between gap-3"
+          className="px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white shadow-sm flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Trophy className="w-3 h-3 text-emerald-400" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-[#1E5631] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+                <Trophy className="w-3 h-3 text-[#1E5631] dark:text-emerald-400" />
                 <span>{isRrsTournament ? 'RRS' : 'PBN'} · {isCurrentEw ? txt.windLang.W : txt.windLang.S}</span>
               </span>
               {actiefPaarNummer !== undefined && (
                 <span
                   data-testid="toernooi-paar-badge"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/30"
                 >
                   {formatSpelerPaarTekst(actiefPaarNummer, taal)}
                 </span>
               )}
-              <h2 className="text-base font-bold tracking-tight text-white">
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
                 {tournament.title}
               </h2>
             </div>
-            <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
               {tournament.date && (
                 <>
                   <span>
-                    <strong className="text-white">{tournament.date}</strong>
+                    <strong className="text-slate-900 dark:text-white">{tournament.date}</strong>
                   </span>
                   <span aria-hidden="true">·</span>
                 </>
               )}
               <span>
-                <strong className="text-white">{tournament.numBoards}</strong> {txt.spellen}
+                <strong className="text-slate-900 dark:text-white">{tournament.numBoards}</strong> {txt.spellen}
               </span>
               {tournament.pairsCount && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    <strong className="text-white">{tournament.pairsCount}</strong> {txt.paren}
+                    <strong className="text-slate-900 dark:text-white">{tournament.pairsCount}</strong> {txt.paren}
                   </span>
                 </>
               )}
@@ -1577,20 +1577,20 @@ export function TournamentTraining({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="px-3 py-1.5 bg-slate-800/90 border border-slate-700/80 rounded-lg flex items-center gap-3 tabular-nums">
+            <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 rounded-lg flex items-center gap-3 tabular-nums">
               <div className="text-center">
-                <span className="text-[10px] font-mono text-slate-200 uppercase tracking-wider block">
+                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-200 uppercase tracking-wider block">
                   {txt.gemiddelde}
                 </span>
-                <div className="text-lg font-black font-mono text-emerald-300">
+                <div className="text-lg font-black font-mono text-[#1E5631] dark:text-emerald-300">
                   {standing.rollingPercentage.toFixed(1).replace('.', ',')}%
                 </div>
               </div>
-              <div className="text-[11px] text-slate-200 border-l border-slate-700 pl-3">
-                <div className="font-semibold text-white">
+              <div className="text-[11px] text-slate-600 dark:text-slate-200 border-l border-slate-200 dark:border-slate-700 pl-3">
+                <div className="font-semibold text-slate-900 dark:text-white">
                   {formatPerformanceRating(standing.playedBoardsCount, standing.rollingPercentage, taal)}
                 </div>
-                <div className="text-[10px] text-slate-300 font-mono">
+                <div className="text-[10px] text-slate-500 dark:text-slate-300 font-mono">
                   MP%: {standing.totalMatchpointsPctSum.toFixed(1).replace('.', ',')}%
                 </div>
               </div>
@@ -1601,7 +1601,7 @@ export function TournamentTraining({
                 type="button"
                 data-testid="download-bestand-btn"
                 onClick={() => setDownloadModalOpen(true)}
-                className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                 title={t('toernooiTrainingExtra.downloadBestand')}
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1613,7 +1613,7 @@ export function TournamentTraining({
                   type="button"
                   data-testid="reset-toernooistand-btn"
                   onClick={handleResetAll}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs transition-colors border border-slate-700 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white dark:border-slate-700 rounded-lg text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   title={t('toernooiTrainingExtra.wisScoresTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -1632,7 +1632,7 @@ export function TournamentTraining({
                       onCloseTournament();
                     }
                   }}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 rounded-lg text-xs font-semibold transition-colors border border-slate-700 hover:border-rose-700/60 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 hover:border-rose-300 dark:bg-slate-800 dark:hover:bg-rose-950/80 dark:text-slate-200 dark:hover:text-rose-200 dark:border-slate-700 dark:hover:border-rose-700/60 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                   title={t('toernooiTrainingExtra.toernooiAfsluitenTitle')}
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -2324,17 +2324,17 @@ export function TournamentTraining({
         {/* Kolom 1 & 2: Handverdeling & Interactief Meespelen */}
         <div className="lg:col-span-2 space-y-6">
           {/* Bord Detail Card */}
-          <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl text-white shadow-xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-900 dark:text-white shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 bg-emerald-600 font-mono font-bold text-xs rounded-lg text-white">
+                <span className="px-2.5 py-1 bg-[#1E5631] dark:bg-emerald-600 font-mono font-bold text-xs rounded-lg text-white">
                   {txt.bordPrefix} #{currentBoard.boardNumber}
                 </span>
-                <span className="text-xs text-slate-300">
+                <span className="text-xs text-slate-600 dark:text-slate-300">
                   {txt.gever}:{' '}
-                  <strong className="text-white">{txt.windLang[currentBoard.dealer]}</strong> ·{' '}
+                  <strong className="text-slate-900 dark:text-white">{txt.windLang[currentBoard.dealer]}</strong> ·{' '}
                   {txt.kwetsbaarheid}:{' '}
-                  <strong className="text-white">
+                  <strong className="text-slate-900 dark:text-white">
                     {txt.kwetsbaarMap[currentBoard.vulnerability]}
                   </strong>
                 </span>
@@ -2344,7 +2344,7 @@ export function TournamentTraining({
                 {currentBoardResult ? (
                   <span
                     data-testid="bord-status-badge"
-                    className="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-lg flex items-center gap-1 font-mono"
+                    className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/20 text-[#1E5631] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold rounded-lg flex items-center gap-1 font-mono tabular-nums"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>
@@ -2376,7 +2376,7 @@ export function TournamentTraining({
                 ) : (
                   <span
                     data-testid="bord-status-badge"
-                    className="px-2.5 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold rounded-lg flex items-center gap-1 font-mono"
+                    className="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30 text-xs font-bold rounded-lg flex items-center gap-1 font-mono"
                   >
                     <AlertCircle className="w-3.5 h-3.5" />
                     <span>{txt.nogNietGespeeld}</span>
@@ -2385,7 +2385,7 @@ export function TournamentTraining({
 
                 {/* Toernooiuitslag (uitsluitend zichtbaar na afloop of bij onthulling, niet bij RRS om duplicaat te voorkomen) */}
                 {isCurrentBoardRevealed && !isRrsTournament && currentBoard.contract && (
-                  <div className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-500/40 px-3 py-1 rounded-lg">
+                  <div className="text-xs font-mono font-bold text-[#1E5631] dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-500/40 px-3 py-1 rounded-lg">
                     {txt.toernooiUitslag} {formatRrsContractVoorTaal(currentBoard.contract, taal)} (
                     {currentBoard.declarer
                       ? txt.windLang[currentBoard.declarer]
@@ -2403,16 +2403,16 @@ export function TournamentTraining({
             {!isCurrentBoardRevealed ? (
               <div
                 data-testid="hand-verdeling-afgeschermd"
-                className="p-8 bg-slate-800/80 border border-slate-700 rounded-xl text-center space-y-4 my-2"
+                className="p-8 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-center space-y-4 my-2"
               >
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-700/80 border border-slate-600 flex items-center justify-center text-emerald-400 shadow-inner">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-slate-700/80 border border-emerald-200 dark:border-slate-600 flex items-center justify-center text-[#1E5631] dark:text-emerald-400 shadow-inner">
                   <Lock className="w-7 h-7" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
-                  <h4 className="text-base font-bold text-white tracking-tight">
+                  <h4 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                     {txt.handAfgeschermdTitel}
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isCurrentEw ? txt.handAfgeschermdTekstEw : txt.handAfgeschermdTekst}
                   </p>
                 </div>
@@ -2422,7 +2422,7 @@ export function TournamentTraining({
                     type="button"
                     data-testid="speel-aan-speeltafel-banner-btn"
                     onClick={() => (onOpenAtGameTable ?? onOpenAtBoardTable)?.(currentBoard, activeBoardIdx)}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
                   >
                     <PlayCircle className="w-4 h-4" />
                     <span>{txt.speelAanSpeeltafel}</span>
@@ -2430,7 +2430,7 @@ export function TournamentTraining({
                   <button
                     type="button"
                     onClick={handleRevealCurrentBoard}
-                    className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-600"
+                    className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-200 dark:border-slate-600 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>{txt.onthulKaartenToch}</span>
@@ -2449,16 +2449,16 @@ export function TournamentTraining({
                   <CompactToernooiHand hand={currentBoard.deal.west} windrichting="West" label={txt.windLang.W} />
                 </div>
                 <div className="md:col-start-2 md:row-start-2 flex justify-center py-2">
-                  <div className="w-36 p-3 rounded-xl bg-slate-800 border border-slate-700 text-center">
-                    <div className="text-[10px] font-mono text-slate-400 uppercase">
+                  <div className="w-36 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                    <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">
                       {txt.bordPrefix} {currentBoard.boardNumber}
                     </div>
-                    <div className="text-sm font-bold text-white my-1">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white my-1">
                       {currentBoard.contract
                         ? formatRrsContractVoorTaal(currentBoard.contract, taal)
                         : txt.vrijSpel}
                     </div>
-                    <div className="text-[10px] text-emerald-400 font-mono">
+                    <div className="text-[10px] text-[#1E5631] dark:text-emerald-400 font-mono">
                       {txt.gever}: {txt.windLang[currentBoard.dealer]}
                     </div>
                   </div>

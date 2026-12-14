@@ -245,7 +245,7 @@ export function ConventieBibliotheekView({
             {toonRuweJson && (
               <pre
                 data-testid="conventie-ruwe-json"
-                className="p-3 rounded-lg bg-slate-950 text-slate-100 border border-slate-800 text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed"
+                className="p-3 rounded-lg bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-800 text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed"
               >
                 {geselecteerdItem.ruweJson}
               </pre>

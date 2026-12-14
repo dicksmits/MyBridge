@@ -377,7 +377,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
   describe('5. Versienummer & UI-standaard documentatie (Alpha 0.273)', () => {
     it('heeft APP_SESSION >= 273 en documenteert Sessie 273 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(273);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(process.cwd(), 'docs/ui-standaard.md'),

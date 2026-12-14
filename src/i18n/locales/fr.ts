@@ -591,6 +591,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     kleurSansAtout: 'Sans-Atout',
     doubletTooltip: 'Contre (X)',
     redoubletTooltip: 'Surcontre (XX)',
+    wisselPositieTooltip: 'Inverser la position de la boîte et de l’historique',
   },
   biddingHistory: {
     titel: 'Historique des enchères',
@@ -874,6 +875,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       biedboxAuto: 'Automatique (compact sur tablette/mobile)',
       biedboxUitgeklapt: 'Toujours dépliée',
       biedboxCompact: 'Toujours compacte',
+      biedboxPositieLabel: 'Position de la boîte & de l’historique',
+      biedboxPositieLinks: 'Boîte à gauche · Historique à droite',
+      biedboxPositieRechts: 'Historique à gauche · Boîte à droite',
       speelSingletonAutomatischLabel: 'Jouer le singleton automatiquement',
       speelSingletonTooltipTitel: 'Jouer le singleton automatiquement',
       speelSingletonTooltipTekst:

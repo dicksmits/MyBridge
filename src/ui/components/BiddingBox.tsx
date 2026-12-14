@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, type ReactElement } from 'react';
-import { X } from 'lucide-react';
+import { ArrowLeftRight, X } from 'lucide-react';
 import {
   BodType,
   Kleur,
@@ -14,7 +14,7 @@ import { useTranslation } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
 
 import type { Hand, Deal } from '../../types/cards';
-import type { BiedboxWeergaveOptie } from '../../utils/playerPreferences';
+import type { BiedboxPositieOptie, BiedboxWeergaveOptie } from '../../utils/playerPreferences';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
 
 export interface BiddingBoxProps {
@@ -33,6 +33,8 @@ export interface BiddingBoxProps {
   onInspectBod?: (bod: Bid, speler: 'Noord' | 'Oost' | 'Zuid' | 'West', index: number) => void;
   initialWeergave?: 'standaard' | 'compact';
   biedboxWeergave?: BiedboxWeergaveOptie;
+  biedboxPositie?: BiedboxPositieOptie;
+  onWisselBiedboxPositie?: () => void;
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
   isSpelVoltooid?: boolean;
   isAnalyseTafel?: boolean;
@@ -100,6 +102,8 @@ export function BiddingBox({
   onInspectBod,
   initialWeergave,
   biedboxWeergave,
+  biedboxPositie,
+  onWisselBiedboxPositie,
   mensPositie = 'Zuid',
   isSpelVoltooid,
   isAnalyseTafel,
@@ -120,16 +124,26 @@ export function BiddingBox({
   const [storedBiedboxWeergave, setStoredBiedboxWeergave] = useState<BiedboxWeergaveOptie>(
     () => userPreferencesStore.haalVoorkeurenOp().biedboxWeergave ?? 'auto'
   );
+  const [storedBiedboxPositie, setStoredBiedboxPositie] = useState<BiedboxPositieOptie>(
+    () => userPreferencesStore.haalVoorkeurenOp().biedboxPositie ?? 'links'
+  );
 
   useEffect(() => {
-    setStoredBiedboxWeergave(userPreferencesStore.haalVoorkeurenOp().biedboxWeergave ?? 'auto');
+    const huidig = userPreferencesStore.haalVoorkeurenOp();
+    setStoredBiedboxWeergave(huidig.biedboxWeergave ?? 'auto');
+    setStoredBiedboxPositie(huidig.biedboxPositie ?? 'links');
     return userPreferencesStore.abonneer(() => {
-      setStoredBiedboxWeergave(userPreferencesStore.haalVoorkeurenOp().biedboxWeergave ?? 'auto');
+      const nieuw = userPreferencesStore.haalVoorkeurenOp();
+      setStoredBiedboxWeergave(nieuw.biedboxWeergave ?? 'auto');
+      setStoredBiedboxPositie(nieuw.biedboxPositie ?? 'links');
     });
   }, []);
 
   const effectieveBiedboxWeergave: BiedboxWeergaveOptie =
     biedboxWeergave ?? storedBiedboxWeergave ?? 'auto';
+  const effectieveBiedboxPositie: BiedboxPositieOptie =
+    biedboxPositie ?? storedBiedboxPositie ?? 'links';
+  const isBiedboxRechts = effectieveBiedboxPositie === 'rechts';
 
   const bepaalWeergaveModus = (voorkeur: BiedboxWeergaveOptie): 'standaard' | 'compact' => {
     if (initialWeergave !== undefined) {
@@ -366,55 +380,63 @@ export function BiddingBox({
     onSelectBod?.(bod, speler, index);
   };
 
-  return (
+  const controlsColumn = (
     <div
-      data-testid="bidding-box-compact"
-      data-floating-landscape={isLandscapeFloating ? 'true' : undefined}
+      key="controls"
+      data-testid="bidding-box-controls-column"
       className={
         isLandscapeFloating
-          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-3xl min-w-0 box-border mx-auto'
+          ? 'space-y-1.5 min-w-0'
           : isFloatingLaken
-            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-lg min-w-0 box-border mx-auto'
-            : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-full min-w-0 box-border'
+            ? 'order-2 space-y-1.5 min-w-0'
+            : 'lg:col-span-6 space-y-2.5 min-w-0'
       }
     >
-      {/* Linker kolom op Desktop, Tablet Landscape én Mobile Landscape: Biedbox Matrix (Standaard of 3-rijen Compact) */}
-      <div
-        data-testid="bidding-box-controls-column"
-        className={
-          isLandscapeFloating
-            ? 'space-y-1.5 min-w-0'
-            : isFloatingLaken
-              ? 'order-2 space-y-1.5 min-w-0'
-              : 'lg:col-span-6 space-y-2.5 min-w-0'
-        }
-      >
-        <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-wrap min-h-[26px]">
-          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              {t('biddingBox.titel')}
+      <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-nowrap min-h-[26px]">
+        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            {t('biddingBox.titel')}
+          </span>
+          <span
+            data-testid="bidding-box-beurt-status"
+            className={`inline-flex items-center gap-1.5 ${
+              isMensAanDeBeurtInBox ? '' : 'invisible'
+            }`}
+          >
+            <span className="text-xs text-slate-400">·</span>
+            <span className="text-xs text-slate-600 dark:text-slate-300">
+              {t('biddingBox.aanDeBeurt')}{' '}
+              <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                {aanDeBeurtLabel}
+              </strong>
             </span>
-            <span
-              data-testid="bidding-box-beurt-status"
-              className={`inline-flex items-center gap-1.5 ${
-                isMensAanDeBeurtInBox ? '' : 'invisible'
-              }`}
-            >
-              <span className="text-xs text-slate-400">·</span>
-              <span className="text-xs text-slate-600 dark:text-slate-300">
-                {t('biddingBox.aanDeBeurt')}{' '}
-                <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                  {aanDeBeurtLabel}
-                </strong>
-              </span>
+          </span>
+          {isVergrendeld && (
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
+              {t('biddingBox.vergrendeld')}
             </span>
-            {isVergrendeld && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
-                {t('biddingBox.vergrendeld')}
-              </span>
-            )}
-          </div>
+          )}
         </div>
+
+        <button
+          type="button"
+          data-testid="biedbox-wissel-positie-btn"
+          onClick={() => {
+            if (onWisselBiedboxPositie) {
+              onWisselBiedboxPositie();
+            } else {
+              userPreferencesStore.werkVoorkeurenBij({
+                biedboxPositie: isBiedboxRechts ? 'links' : 'rechts',
+              });
+            }
+          }}
+          title={t('biddingBox.wisselPositieTooltip')}
+          aria-label={t('biddingBox.wisselPositieTooltip')}
+          className="inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-500 hover:text-[#1E5631] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-300 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-pointer shrink-0"
+        >
+          <ArrowLeftRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
 
         {weergaveModus === 'compact' ? (
           <div data-testid="bidding-box-compact-rows" className="space-y-1.5">
@@ -588,92 +610,114 @@ export function BiddingBox({
           </>
         )}
       </div>
+  );
 
-      {/* Rechter kolom op Desktop, Tablet Landscape én Mobile Landscape (of bovenste blok op Portrait via order-1): 4-koloms Veilinghistorie */}
-      {isFloatingLaken ? (
-        <div className={`${isLandscapeFloating ? '' : 'order-1'} space-y-1.5 min-w-0`}>
-          <BiddingHistory
-            biedingen={huidigeBiedingHistorie}
-            gever={normGever}
-            aanDeBeurt={normAanDeBeurt}
-            isCompact={true}
-            isCompactLandscape={isLandscapeFloating}
-            boardNumber={boardNumber}
-            vulnerability={vulnerability}
-            onResetSpelNummer={onResetSpelNummer}
-            spelerLijnBadge={spelerLijnBadge}
-            handen={handen}
-            deal={deal}
-            inlineSelectionMode={true}
-            selectedBidIndex={geselecteerdTegenstanderBodIdx}
-            onSelectBod={handleSelectBodMetPopover}
-            onInspectBod={onInspectBod}
-            mensPositie={mensPositie}
-            isSpelVoltooid={isSpelVoltooid}
-            isAnalyseTafel={isAnalyseTafel}
-            tegenstandersSysteemNaam={tegenstandersSysteemNaam}
-            eigenSysteemNaam={eigenSysteemNaam}
-          />
+  const historyColumn = isFloatingLaken ? (
+    <div key="history" data-testid="bidding-box-history-column" className={`${isLandscapeFloating ? '' : 'order-1'} space-y-1.5 min-w-0`}>
+      <BiddingHistory
+        biedingen={huidigeBiedingHistorie}
+        gever={normGever}
+        aanDeBeurt={normAanDeBeurt}
+        isCompact={true}
+        isCompactLandscape={isLandscapeFloating}
+        boardNumber={boardNumber}
+        vulnerability={vulnerability}
+        onResetSpelNummer={onResetSpelNummer}
+        spelerLijnBadge={spelerLijnBadge}
+        handen={handen}
+        deal={deal}
+        inlineSelectionMode={true}
+        selectedBidIndex={geselecteerdTegenstanderBodIdx}
+        onSelectBod={handleSelectBodMetPopover}
+        onInspectBod={onInspectBod}
+        mensPositie={mensPositie}
+        isSpelVoltooid={isSpelVoltooid}
+        isAnalyseTafel={isAnalyseTafel}
+        tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+        eigenSysteemNaam={eigenSysteemNaam}
+      />
 
-          {actieveTegenstanderPopover && (
-            <div
-              data-testid="opponent-bid-uitleg-popover"
-              className="p-2.5 rounded-xl bg-slate-900 text-slate-100 border border-amber-400/70 shadow-lg text-xs space-y-1"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono font-bold text-[11px]">
-                    {actieveTegenstanderPopover.bodLabel}
-                  </span>
-                  <span className="font-bold text-emerald-300">
-                    {actieveTegenstanderPopover.spelerLabel}
-                  </span>
-                  <span className="text-[10px] text-slate-300">
-                    · {t('speeltafel.publiekeSysteemuitlegTitel', { systeem: actieveTegenstanderPopover.systeemNaam })}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  data-testid="close-opponent-bid-popover-btn"
-                  onClick={() => setGeselecteerdTegenstanderBodIdx(null)}
-                  className="p-0.5 rounded text-slate-300 hover:text-white cursor-pointer"
-                  title={t('speeltafel.sluit')}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <div className="text-[11px] font-semibold text-amber-200">
-                {actieveTegenstanderPopover.regelNaam}
-              </div>
-              <div className="text-[11px] text-slate-200 leading-snug">
-                {actieveTegenstanderPopover.publiekeUitleg}
-              </div>
+      {actieveTegenstanderPopover && (
+        <div
+          data-testid="opponent-bid-uitleg-popover"
+          className="p-2.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-2 border-[#1E5631]/40 dark:border-amber-400/70 shadow-lg text-xs space-y-1"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-400 text-amber-950 dark:text-slate-950 font-mono font-bold text-[11px] border border-amber-300 dark:border-transparent">
+                {actieveTegenstanderPopover.bodLabel}
+              </span>
+              <span className="font-bold text-[#1E5631] dark:text-emerald-300">
+                {actieveTegenstanderPopover.spelerLabel}
+              </span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-300">
+                · {t('speeltafel.publiekeSysteemuitlegTitel', { systeem: actieveTegenstanderPopover.systeemNaam })}
+              </span>
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4 min-w-0">
-          <BiddingHistory
-            biedingen={huidigeBiedingHistorie}
-            gever={normGever}
-            aanDeBeurt={normAanDeBeurt}
-            isCompact={false}
-            boardNumber={boardNumber}
-            vulnerability={vulnerability}
-            onResetSpelNummer={onResetSpelNummer}
-            spelerLijnBadge={spelerLijnBadge}
-            handen={handen}
-            deal={deal}
-            onSelectBod={onSelectBod}
-            onInspectBod={onInspectBod}
-            mensPositie={mensPositie}
-            isSpelVoltooid={isSpelVoltooid}
-            isAnalyseTafel={isAnalyseTafel}
-            tegenstandersSysteemNaam={tegenstandersSysteemNaam}
-            eigenSysteemNaam={eigenSysteemNaam}
-          />
+            <button
+              type="button"
+              data-testid="close-opponent-bid-popover-btn"
+              onClick={() => setGeselecteerdTegenstanderBodIdx(null)}
+              className="p-0.5 rounded text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer"
+              title={t('speeltafel.sluit')}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+            {actieveTegenstanderPopover.regelNaam}
+          </div>
+          <div className="text-[11px] text-slate-700 dark:text-slate-200 leading-snug">
+            {actieveTegenstanderPopover.publiekeUitleg}
+          </div>
         </div>
       )}
+    </div>
+  ) : (
+    <div
+      key="history"
+      data-testid="bidding-box-history-column"
+      className={`lg:col-span-6 min-w-0 ${
+        isBiedboxRechts
+          ? 'border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 pb-3 lg:pb-0 lg:pr-4'
+          : 'border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4'
+      }`}
+    >
+      <BiddingHistory
+        biedingen={huidigeBiedingHistorie}
+        gever={normGever}
+        aanDeBeurt={normAanDeBeurt}
+        isCompact={false}
+        boardNumber={boardNumber}
+        vulnerability={vulnerability}
+        onResetSpelNummer={onResetSpelNummer}
+        spelerLijnBadge={spelerLijnBadge}
+        handen={handen}
+        deal={deal}
+        onSelectBod={onSelectBod}
+        onInspectBod={onInspectBod}
+        mensPositie={mensPositie}
+        isSpelVoltooid={isSpelVoltooid}
+        isAnalyseTafel={isAnalyseTafel}
+        tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+        eigenSysteemNaam={eigenSysteemNaam}
+      />
+    </div>
+  );
+
+  return (
+    <div
+      data-testid="bidding-box-compact"
+      data-floating-landscape={isLandscapeFloating ? 'true' : undefined}
+      className={
+        isLandscapeFloating
+          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-3xl min-w-0 box-border mx-auto'
+          : isFloatingLaken
+            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-lg min-w-0 box-border mx-auto'
+            : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-full min-w-0 box-border'
+      }
+    >
+      {isBiedboxRechts ? [historyColumn, controlsColumn] : [controlsColumn, historyColumn]}
     </div>
   );
 }

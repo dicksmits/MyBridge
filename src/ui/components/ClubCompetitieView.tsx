@@ -640,30 +640,30 @@ export function ClubCompetitieView({
       {/* 1. Rustige, compacte Competitie-header (één regel metadata + zwevend Beheer-menu zonder layout-shift) */}
       <div
         data-testid="clubcompetitie-header"
-        className="min-h-[48px] px-4 py-2.5 bg-slate-900 text-white rounded-xl border border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+        className="min-h-[48px] px-4 py-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
       >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300 tabular-nums min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-bold text-sm text-white whitespace-nowrap shrink-0">
-            <Trophy className="w-4 h-4 shrink-0 text-emerald-400" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums min-w-0">
+          <div className="inline-flex items-center gap-1.5 font-bold text-sm text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+            <Trophy className="w-4 h-4 shrink-0 text-[#1E5631] dark:text-emerald-400" aria-hidden="true" />
             <span>{txt.titel}</span>
           </div>
-          <span className="text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
           <span
             data-testid="club-actieve-lijn-badge"
-            className="font-bold text-emerald-300 whitespace-nowrap"
+            className="font-bold text-[#1E5631] dark:text-emerald-300 whitespace-nowrap"
           >
             {txt.lijnLabel(state.spelerLijn)}
           </span>
-          <span className="text-slate-600" aria-hidden="true">·</span>
-          <span className="text-slate-200 font-medium whitespace-nowrap">
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
             {txt.rondeLabel(state.competitieRonde)}
           </span>
-          <span className="text-slate-600" aria-hidden="true">·</span>
-          <span className="text-slate-200 font-medium whitespace-nowrap">
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
             {formatSpelerPaarTekst(state.spelerPaarNummer, taal)}
           </span>
-          <span className="text-slate-600" aria-hidden="true">·</span>
-          <span className="text-slate-300 whitespace-nowrap">
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+          <span className="text-slate-600 dark:text-slate-300 whitespace-nowrap">
             {txt.zittingVoortgang(
               state.huidigeZitting.zittingNummer,
               state.config.zittingenPerRonde,
@@ -671,8 +671,8 @@ export function ClubCompetitieView({
               state.config.spellenPerZitting
             )}
           </span>
-          <span className="text-slate-600" aria-hidden="true">·</span>
-          <span className="font-bold text-amber-300 whitespace-nowrap tabular-nums">
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+          <span className="font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap tabular-nums">
             {txt.positieSamenvatting(
               spelerRij?.rang ?? 1,
               formatPct(spelerRij?.gemiddeldePercentage ?? 50)
@@ -688,19 +688,19 @@ export function ClubCompetitieView({
           >
             <summary
               data-testid="club-beheer-menu-btn"
-              className="list-none [&::-webkit-details-marker]:hidden min-h-[34px] px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 border border-slate-700/80 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap select-none"
+              className="list-none [&::-webkit-details-marker]:hidden min-h-[34px] px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/80 inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap select-none"
             >
-              <Sliders className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+              <Sliders className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
               <span>{txt.beheerBtn}</span>
               <ChevronDown
-                className="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"
+                className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
 
             <div
               data-testid="club-beheer-menu-paneel"
-              className="absolute right-0 top-full mt-1.5 z-30 w-60 rounded-xl bg-slate-900 border border-slate-700 shadow-lg p-1.5 space-y-0.5"
+              className="absolute right-0 top-full mt-1.5 z-30 w-60 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg p-1.5 space-y-0.5"
             >
               <button
                 type="button"
@@ -710,9 +710,9 @@ export function ClubCompetitieView({
                   setConfigDraft(state.config);
                   setToonSeizoenConfig((prev) => !prev);
                 }}
-                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-100 hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <Sliders className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                <Sliders className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <span>{txt.nieuwSeizoenBtn}</span>
               </button>
 
@@ -723,9 +723,9 @@ export function ClubCompetitieView({
                   sluitBeheerMenu();
                   handleExportJson();
                 }}
-                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-100 hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <Download className="w-3.5 h-3.5 text-sky-400 shrink-0" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
                 <span>{txt.exportBtn}</span>
               </button>
 
@@ -956,13 +956,13 @@ export function ClubCompetitieView({
             {promotieOverzicht.mutatiesPerLijn.map((mut) => (
               <div
                 key={mut.lijn}
-                className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-700/80 text-xs space-y-2"
+                className="p-2.5 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 text-xs space-y-2"
               >
-                <div className="font-bold text-slate-100 border-b border-slate-800 pb-1">
+                <div className="font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-1">
                   {txt.lijnLabel(mut.lijn)}
                 </div>
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                  <div className="text-[11px] font-bold text-[#1E5631] dark:text-emerald-400 flex items-center gap-1">
                     <ArrowUpCircle className="w-3.5 h-3.5" />
                     <span>{txt.promoveertNaar(mut.lijn)}</span>
                   </div>
@@ -970,20 +970,20 @@ export function ClubCompetitieView({
                     mut.promovendi.map((p) => (
                       <div
                         key={p.paarId}
-                        className="text-[11px] text-emerald-200 truncate"
+                        className="text-[11px] text-emerald-800 dark:text-emerald-200 truncate"
                       >
                         #{p.rang} {formatPaarNaam(p.naam, p.isSpeler)} ({formatPct(p.gemiddeldePercentage)}%)
                       </div>
                     ))
                   ) : (
-                    <div className="text-[11px] text-slate-400 italic">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 italic">
                       {txt.geenPromotieHoogste}
                     </div>
                   )}
                 </div>
 
-                <div className="space-y-1 pt-1 border-t border-slate-800/80">
-                  <div className="text-[11px] font-bold text-rose-400 flex items-center gap-1">
+                <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-800/80">
+                  <div className="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
                     <ArrowDownCircle className="w-3.5 h-3.5" />
                     <span>{txt.degradeertUit(mut.lijn)}</span>
                   </div>

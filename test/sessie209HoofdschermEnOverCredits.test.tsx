@@ -32,7 +32,6 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
             aantalGeschiedenisSpellen={3}
             onHervatTafel={() => {}}
             heeftLopendSpel={true}
-            onOpenOver={() => {}}
           />
         </I18nProvider>
       );
@@ -61,7 +60,6 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
             aantalGeschiedenisSpellen={3}
             onHervatTafel={() => {}}
             heeftLopendSpel={true}
-            onOpenOver={() => {}}
           />
         </I18nProvider>
       );
@@ -87,7 +85,6 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
             aantalGeschiedenisSpellen={3}
             onHervatTafel={() => {}}
             heeftLopendSpel={true}
-            onOpenOver={() => {}}
           />
         </I18nProvider>
       );

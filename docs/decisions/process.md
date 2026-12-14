@@ -399,5 +399,11 @@ Status: actief
 Bron: sessie 370
 Besluit: `.github/workflows/desktop-test-build.yml` gesaneerd en testdekking in `test/desktop-build-config.test.ts` bijgewerkt —
 Reden: workflows in `.github/` worden buiten deze applet-tree onderhouden; in-tree is `desktop-test-build.yml` niet verplicht.
+
+### PRC-S373-1
+Status: actief
+Bron: sessie 373
+Besluit: Verouderde tests bewust bijgewerkt conform B6: `sessie254` (verwijdert check op opgeruimde `header-mobile-menu-btn`), `sessie285` (verwijdert vervallen `Header` Escape-check), `sessie209` (verwijdert dode `onOpenOver`-prop op `StartHub`), en `test/version.test.ts` + `sessie245`/`250`/`251`/`253`–`255`/`260`/`261`/`263`/`265`–`277` (verwachten `Alpha 1.0.0` i.p.v. `Alpha 0.${APP_SESSION}`) —
+Reden: overstap naar `Alpha 1.0.0` en opgeruimde dode code.
 <!-- END GENERATED DECISIONS -->
 

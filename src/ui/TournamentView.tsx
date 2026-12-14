@@ -831,7 +831,7 @@ export function TournamentView({
               onClick={() => setActiveSubTab('simulator')}
               className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                 activeSubTab === 'simulator'
-                  ? 'bg-slate-800 dark:bg-slate-600 text-white shadow-xs'
+                  ? 'bg-[#1E5631] dark:bg-slate-600 text-white shadow-xs'
                   : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >

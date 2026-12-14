@@ -446,16 +446,16 @@ export function PbnModal({
           {gedetecteerdLoopschema && (
             <div
               data-testid="import-loopschema-info"
-              className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg space-y-3"
+              className="p-4 bg-emerald-50/70 dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl border border-emerald-200 dark:border-slate-800 shadow-sm space-y-3"
             >
               <div className="space-y-1">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#1E5631] dark:text-emerald-400 font-bold">
                   {t('pbnModal.loopschemaGedetecteerd', {
                     formaat: gedetecteerdLoopschema.metadata?.bronFormaat?.toUpperCase() ?? 'SCHEMA',
                   })}
                 </div>
-                <h3 className="text-sm font-bold text-white">{gedetecteerdLoopschema.naam}</h3>
-                <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{gedetecteerdLoopschema.naam}</h3>
+                <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
                   <span>
                     {t('pbnModal.aantalTafels', { count: gedetecteerdLoopschema.aantalTafels })}
                   </span>
@@ -478,7 +478,7 @@ export function PbnModal({
                 type="button"
                 data-testid="open-loopschema-toernooischerm-btn"
                 onClick={handleOpenLoopschema}
-                className="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full px-4 py-2.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <Layers className="w-4 h-4 text-emerald-200 shrink-0" />
                 <span>{t('pbnModal.openLoopschemaKnop')}</span>
@@ -490,17 +490,17 @@ export function PbnModal({
           {geanalyseerd && geanalyseerd.heeftResultaten && (
             <div
               data-testid="import-keuzescherm"
-              className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg space-y-3"
+              className="p-4 bg-emerald-50/70 dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl border border-emerald-200 dark:border-slate-800 shadow-sm space-y-3"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#1E5631] dark:text-emerald-400 font-bold">
                     {t('pbnModal.toernooiGedetecteerd')}
                   </div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     {geanalyseerd.bestandsnaam ?? geanalyseerd.tournament.title}
                   </h3>
-                  <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
+                  <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
                     <span>
                       {t('pbnModal.formaatPrefix', { formaat: geanalyseerd.formaat.toUpperCase() })}
                     </span>
@@ -522,7 +522,7 @@ export function PbnModal({
                 </div>
               </div>
 
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {t('pbnModal.keuzeUitleg')}
               </p>
 
@@ -531,7 +531,7 @@ export function PbnModal({
                   type="button"
                   data-testid="keuze-open-toernooischerm-btn"
                   onClick={handleOpenInToernooischerm}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  className="px-4 py-2.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>{t('pbnModal.openInToernooischerm')}</span>
@@ -541,9 +541,9 @@ export function PbnModal({
                   type="button"
                   data-testid="keuze-speel-speeltafel-btn"
                   onClick={() => handleSpeelAanSpeeltafel()}
-                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <PlayCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <PlayCircle className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />
                   <span>{t('pbnModal.speelAanSpeeltafel')}</span>
                 </button>
               </div>
@@ -636,9 +636,9 @@ export function PbnModal({
                   type="button"
                   data-testid="importeer-nieuw-toernooi-btn"
                   onClick={handleOpenInToernooischerm}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors bg-slate-800 hover:bg-slate-700 text-white"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700"
                 >
-                  <Trophy className="w-4 h-4 text-amber-300" />
+                  <Trophy className="w-4 h-4 text-amber-600 dark:text-amber-300" />
                   <span>{t('pbnModal.openAlsToernooi')}</span>
                 </button>
               )}

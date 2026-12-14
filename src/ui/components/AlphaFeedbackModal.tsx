@@ -262,7 +262,10 @@ export function AlphaFeedbackModal({
       context,
       taal,
     });
-    return `Aan: ${ALPHA_FEEDBACK_EMAIL}\nOnderwerp: ${onderwerp}\n\n${body}`;
+    const aanLabel = taal === 'en' ? 'To:' : taal === 'fr' ? 'À :' : 'Aan:';
+    const onderwerpLabel =
+      taal === 'en' ? 'Subject:' : taal === 'fr' ? 'Objet :' : 'Onderwerp:';
+    return `${aanLabel} ${ALPHA_FEEDBACK_EMAIL}\n${onderwerpLabel} ${onderwerp}\n\n${body}`;
   }, [actieveCategorieLabel, omschrijving, afzender, context, taal]);
 
   if (!isOpen) return null;

@@ -1415,7 +1415,6 @@ export function App({
                   }}
                   heeftLopendSpel={Boolean(actueleSpelState)}
                   laatsteSpel={games.length > 0 ? games[0] : null}
-                  onOpenOver={() => setActieveTab('over')}
                 />
               )}
 
@@ -1597,7 +1596,6 @@ export function App({
               onSpeelAanTafel={handleSpeelComposerDealAanTafel}
               onSpeelOpnieuwAanTafel={handleSpeelHistoryRecordAanTafel}
               geselecteerdSpelId={activeGameId}
-              huidigeDealFallback={actueleSpelState.deal}
               onTerug={handleGaTerug}
               vorigeSnapshot={vorigeNavigatieSnapshot}
               toernooiBronContext={analyseToernooiBronContext}
@@ -1641,6 +1639,7 @@ export function App({
                 vorigeSnapshot={vorigeNavigatieSnapshot}
               />
               <PlayerPreferencesModal
+                variant="pagina"
                 preferences={userPreferencesStore.haalVoorkeurenOp()}
                 onSave={(newPrefs) => {
                   userPreferencesStore.werkVoorkeurenBij(newPrefs);

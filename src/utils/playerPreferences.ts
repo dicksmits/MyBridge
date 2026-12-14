@@ -22,6 +22,7 @@ export type ThemeOptie = 'light' | 'dark' | 'system';
 export type InspectieModus = 'off' | 'trainer' | 'developer';
 export type AnalyseSidebarModus = 'speler' | 'trainer' | 'developer';
 export type BiedboxWeergaveOptie = 'auto' | 'uitgeklapt' | 'compact';
+export type BiedboxPositieOptie = 'links' | 'rechts';
 export type KaartWeergaveModus = 'gespreid' | 'overlappend';
 
 export interface PlayerPreferences {
@@ -45,6 +46,7 @@ export interface PlayerPreferences {
   wedstrijdregels?: boolean;
   theme?: ThemeOptie;
   biedboxWeergave?: BiedboxWeergaveOptie;
+  biedboxPositie?: BiedboxPositieOptie;
   speelSingletonAutomatisch?: boolean;
   kaartWeergaveModus?: KaartWeergaveModus;
 }
@@ -64,6 +66,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   wedstrijdregels: false,
   theme: 'system',
   biedboxWeergave: 'auto',
+  biedboxPositie: 'links',
   speelSingletonAutomatisch: false,
   kaartWeergaveModus: 'gespreid',
 };
@@ -260,6 +263,10 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.biedboxWeergave === 'auto'
           ? parsed.biedboxWeergave
           : DEFAULT_PREFERENCES.biedboxWeergave,
+      biedboxPositie:
+        parsed.biedboxPositie === 'rechts' || parsed.biedboxPositie === 'links'
+          ? parsed.biedboxPositie
+          : DEFAULT_PREFERENCES.biedboxPositie,
       speelSingletonAutomatisch:
         typeof parsed.speelSingletonAutomatisch === 'boolean'
           ? parsed.speelSingletonAutomatisch

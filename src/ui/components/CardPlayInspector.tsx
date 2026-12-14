@@ -204,9 +204,9 @@ export function CardPlayInspector({
     >
       <div className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-900 text-white border-b border-slate-800 gap-3">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
+            <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-[#1E5631] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
               <Search className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -216,8 +216,8 @@ export function CardPlayInspector({
                   data-testid="cardplay-inspector-mode-badge"
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 ${
                     isDeveloper
-                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                      : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
+                      ? 'bg-amber-100 dark:bg-amber-400/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/40'
+                      : 'bg-sky-100 dark:bg-sky-400/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-400/40'
                   }`}
                 >
                   {isDeveloper ? (
@@ -230,28 +230,28 @@ export function CardPlayInspector({
                     </>
                   )}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-emerald-300 border border-slate-700 shrink-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-white dark:bg-slate-800 text-[#1E5631] dark:text-emerald-300 border border-emerald-300 dark:border-slate-700 shrink-0">
                   <Radio className="w-3 h-3" />
                   {t(`afspelInspector.signaalSystemen.${activeSignalConvention}`)}
                 </span>
               </div>
               {activeTrace ? (
-                <p className="text-[11px] text-slate-400 mt-0.5 truncate">
-                  {t('afspelInspector.slagPrefix')} <strong className="text-slate-200 tabular-nums">{activeTrace.context.trickNumber}</strong>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 truncate">
+                  {t('afspelInspector.slagPrefix')} <strong className="text-slate-900 dark:text-slate-200 tabular-nums">{activeTrace.context.trickNumber}</strong>
                   {' · '}
-                  {t('afspelInspector.zitplaatsPrefix')} <strong className="text-slate-200">{formatWindrichting(activeTrace.context.seat, taal)}</strong>
+                  {t('afspelInspector.zitplaatsPrefix')} <strong className="text-slate-900 dark:text-slate-200">{formatWindrichting(activeTrace.context.seat, taal)}</strong>
                   {' ('}
                   <span>{t(`afspelInspector.rollen.${activeTrace.context.dutchRole}`)}</span>
                   {`) · ${t('afspelInspector.kaartPrefix')} `}
-                  <strong className="text-emerald-400 font-mono">{formatKaart(activeTrace.chosenCard, taal)}</strong>
+                  <strong className="text-[#1E5631] dark:text-emerald-400 font-mono">{formatKaart(activeTrace.chosenCard, taal)}</strong>
                   {isDeveloper && (
-                    <span className="ml-2 font-mono text-[10px] text-amber-300">
+                    <span className="ml-2 font-mono text-[10px] text-amber-700 dark:text-amber-300">
                       [{activeTrace.matchedRuleId}]
                     </span>
                   )}
                 </p>
               ) : (
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {t('afspelInspector.geenTracesSub')}
                 </p>
               )}
@@ -260,7 +260,7 @@ export function CardPlayInspector({
 
           <div className="flex items-center gap-2 shrink-0">
             {onToggleMode && (
-              <div className="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700 text-xs">
+              <div className="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-800 p-0.5 border border-slate-300 dark:border-slate-700 text-xs">
                 <button
                   type="button"
                   data-testid="cardplay-toggle-mode-trainer"
@@ -268,7 +268,7 @@ export function CardPlayInspector({
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     mode === 'trainer'
                       ? 'bg-sky-600 text-white shadow-xs'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {t('biedInspector.trainerKnop')}
@@ -280,7 +280,7 @@ export function CardPlayInspector({
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     mode === 'developer'
                       ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {t('biedInspector.developerKnop')}
@@ -292,7 +292,7 @@ export function CardPlayInspector({
               type="button"
               data-testid="close-cardplay-inspector-btn"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               title={t('biedInspector.sluiten')}
             >
               <X className="w-4 h-4" />
@@ -713,7 +713,7 @@ export function CardPlayInspector({
                   onClick={() => setCatalogFilter('all')}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     catalogFilter === 'all'
-                      ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                      ? 'bg-[#1E5631] dark:bg-slate-100 text-white dark:text-slate-900'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -821,7 +821,7 @@ export function CardPlayInspector({
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
           >
             {t('biedInspector.sluiten')}
           </button>

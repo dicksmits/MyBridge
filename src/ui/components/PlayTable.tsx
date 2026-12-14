@@ -518,7 +518,7 @@ function TegenstanderSysteemkaartPopover({
           onSluit();
         }
       }}
-      className={`absolute top-full mt-1.5 z-40 w-64 sm:w-72 p-3 rounded-xl bg-slate-950/95 border border-emerald-500/40 shadow-2xl text-left text-[11px] text-emerald-50 space-y-1.5 transition-opacity duration-150 ${
+      className={`absolute top-full mt-1.5 z-40 w-64 sm:w-72 p-3 rounded-xl bg-white/95 dark:bg-slate-950/95 border border-emerald-600/35 dark:border-emerald-500/40 shadow-2xl text-left text-[11px] text-slate-800 dark:text-emerald-50 space-y-1.5 transition-opacity duration-150 ${
         zijde === 'links' ? 'left-0' : 'right-0'
       } ${
         isOpen
@@ -526,11 +526,11 @@ function TegenstanderSysteemkaartPopover({
           : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
       }`}
     >
-      <div className="flex items-center gap-1.5 font-bold text-emerald-300 border-b border-emerald-800/60 pb-1">
-        <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+      <div className="flex items-center gap-1.5 font-bold text-[#163E23] dark:text-emerald-300 border-b border-slate-200 dark:border-emerald-800/60 pb-1">
+        <Shield className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
         <span>{tekst.knopLabel}</span>
       </div>
-      <ul className="list-disc pl-4 space-y-1 text-slate-200 leading-snug">
+      <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-snug">
         {tekst.regels.map((regel, idx) => (
           <li key={idx}>{regel}</li>
         ))}
@@ -1519,8 +1519,8 @@ export function PlayTable({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap shrink-0 ${
                   !isClaimKnopActief
-                    ? 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed'
-                    : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700 cursor-pointer'
+                    ? 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/50 dark:text-slate-500 dark:border-slate-800 cursor-not-allowed'
+                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 cursor-pointer'
                 }`}
                 title={
                   !isClaimKnopActief

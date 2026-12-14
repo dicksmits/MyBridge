@@ -40,7 +40,6 @@ export interface AnalyseAndComposerViewProps {
   onSpeelAanTafel?: (payload: ComposerSessionPayload) => void;
   onSpeelOpnieuwAanTafel?: (record: HandHistoryRecord) => void;
   geselecteerdSpelId?: string | null;
-  huidigeDealFallback?: Deal;
   initialComposedInspectie?: ComposedInspectieData | null;
   onTerug?: () => void;
   terugLabel?: string;

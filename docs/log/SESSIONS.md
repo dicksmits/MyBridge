@@ -390,5 +390,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 370 | "Sessie 370 (na Alpha 0.369) — Sanering .github/ workflows conform Grondregel 1 (ZIP-exports)" | process | 0 | – |
 | 371 | "Sessie 371 (na Alpha 0.370) — Tactische Leerteksten naar Spelheuristiek: Kaart Bijspelen, Uittellen & False Cards" | play-ai-dds | 11 | – |
 | 372 | "Sessie 372 (na Alpha 0.371) — Slem-afspel Analyse & Verbetering (6- en 7-niveau)" | play-ai-dds | 5 | – |
+| 373 | "Sessie 373 (na Alpha 0.372) — UI-Opschoonronde & Doorstap naar Alpha 1.0.0" | ui | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

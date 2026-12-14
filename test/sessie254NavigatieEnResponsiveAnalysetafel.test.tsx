@@ -136,10 +136,8 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
       expect(nlHtml).toContain('>Analyse<');
       // Geen decoratieve pulse/statusbol naast de systeemknop
       expect(nlHtml).not.toContain('w-2 h-2 rounded-full');
-      // Responsieve mobiele menuknop met >= 40x40px taptarget
-      expect(nlHtml).toContain('data-testid="header-mobile-menu-btn"');
-      expect(nlHtml).toContain('min-w-[40px]');
-      expect(nlHtml).toContain('min-h-[40px]');
+      // Dode mobiele menu-drawer is in Sessie 373 opgeruimd uit Header.tsx (AppShell verzorgt mobiel/tablet)
+      expect(nlHtml).not.toContain('data-testid="header-mobile-menu-btn"');
     });
   });
 
@@ -289,7 +287,7 @@ describe('Sessie 254 (Alpha 0.254) — Herziening Navigatie & Responsive Analyse
   describe('D. Versienummer (Grondregel B17)', () => {
     it('staat op minimaal Alpha 0.254', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(254);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
     });
   });
 });

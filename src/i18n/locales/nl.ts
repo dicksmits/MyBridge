@@ -585,6 +585,7 @@ export const nlVertalingen = {
     kleurSansAtout: 'Sans Atout',
     doubletTooltip: 'Doublet (X)',
     redoubletTooltip: 'Redoublet (XX)',
+    wisselPositieTooltip: 'Wissel positie Biedbox en Veilinghistorie',
   },
   biddingHistory: {
     titel: 'Veilinghistorie',
@@ -866,6 +867,9 @@ export const nlVertalingen = {
       biedboxAuto: 'Automatisch (compact op tablet/mobiel)',
       biedboxUitgeklapt: 'Altijd uitgeklapt',
       biedboxCompact: 'Altijd compact',
+      biedboxPositieLabel: 'Positie Biedbox & Veilinghistorie',
+      biedboxPositieLinks: 'Biedbox links · Veilinghistorie rechts',
+      biedboxPositieRechts: 'Veilinghistorie links · Biedbox rechts',
       speelSingletonAutomatischLabel: 'Speel singleton automatisch',
       speelSingletonTooltipTitel: 'Speel singleton automatisch',
       speelSingletonTooltipTekst:

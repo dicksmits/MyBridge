@@ -920,7 +920,7 @@ export function ConventieJsonEditor({
                 onClick={() => setPreviewModus('regel')}
                 className={`px-2.5 py-1 rounded-md cursor-pointer ${
                   previewModus === 'regel'
-                    ? 'bg-slate-900 dark:bg-slate-800 text-white font-semibold'
+                    ? 'bg-[#1E5631] dark:bg-emerald-700 text-white font-semibold'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
@@ -931,7 +931,7 @@ export function ConventieJsonEditor({
                 onClick={() => setPreviewModus('systeem')}
                 className={`px-2.5 py-1 rounded-md cursor-pointer ${
                   previewModus === 'systeem'
-                    ? 'bg-slate-900 dark:bg-slate-800 text-white font-semibold'
+                    ? 'bg-[#1E5631] dark:bg-emerald-700 text-white font-semibold'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
@@ -962,7 +962,7 @@ export function ConventieJsonEditor({
           </div>
         </div>
 
-        <pre className="max-h-72 overflow-auto p-3 rounded-lg bg-slate-900 border border-slate-300 dark:border-slate-800 text-[11px] font-mono text-emerald-200 leading-relaxed">
+        <pre className="max-h-72 overflow-auto p-3 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-[11px] font-mono text-slate-800 dark:text-emerald-200 leading-relaxed">
           {liveJsonTekst}
         </pre>
       </div>

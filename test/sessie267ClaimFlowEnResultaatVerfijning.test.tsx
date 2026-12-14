@@ -294,7 +294,7 @@ describe('Sessie 267 — Claim-flow & Resultaatscherm Verfijnen', () => {
       expect(uiStandaard.toLowerCase()).toContain('robot-claim');
       expect(uiStandaard).toContain('scheidsrechter');
       expect(APP_SESSION).toBeGreaterThanOrEqual(267);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
     });
   });
 });

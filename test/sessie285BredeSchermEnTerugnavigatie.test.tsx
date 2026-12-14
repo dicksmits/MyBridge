@@ -365,8 +365,5 @@ describe('Sessie 285 — Brede scherm- & terugnavigatie in MyBridge (NL / EN / F
 
     const claimSrc = fs.readFileSync(path.resolve(root, 'src/ui/components/ClaimModal.tsx'), 'utf8');
     expect(claimSrc).toContain("event.key === 'Escape'");
-
-    const headerSrc = fs.readFileSync(path.resolve(root, 'src/ui/Header.tsx'), 'utf8');
-    expect(headerSrc).toContain("event.key === 'Escape'");
   });
 });

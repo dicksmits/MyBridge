@@ -321,7 +321,7 @@ Pass Pass
   describe('4. Versie & UI-standaard documentatie (Grondregel B8 & B17)', () => {
     it('zet versienummer op >= Alpha 0.271 en documenteert Sessie 271 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(271);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(__dirname, '../docs/ui-standaard.md'),

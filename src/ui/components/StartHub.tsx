@@ -17,7 +17,6 @@ export interface StartHubProps {
   heeftLopendSpel?: boolean;
   laatsteSpel?: CompletedGame | null;
   actiefSysteemNaam?: string;
-  onOpenOver?: () => void;
   onImporteerSpel?: () => void;
   onOpenHandwerkplaats?: () => void;
 }

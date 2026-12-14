@@ -247,9 +247,9 @@ export function BiddingInspector({
     >
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-[#1E5631] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
               <Search className="w-4 h-4" />
             </div>
             <div>
@@ -259,8 +259,8 @@ export function BiddingInspector({
                   data-testid="inspector-mode-badge"
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                     isDeveloper
-                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                      : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
+                      ? 'bg-amber-100 dark:bg-amber-400/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/40'
+                      : 'bg-sky-100 dark:bg-sky-400/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-400/40'
                   }`}
                 >
                   {isDeveloper ? (
@@ -275,30 +275,30 @@ export function BiddingInspector({
                 </span>
                 <span
                   data-testid="inspector-active-system-badge"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-[#1E5631] dark:text-emerald-200 border border-emerald-300 dark:border-emerald-400/40"
                 >
                   {t('biedInspector.actiefSysteem', { naam: actieveSysteemNaam })}
                   {isCustomSysteem && (
                     <span
                       data-testid="inspector-custom-system-badge"
-                      className="ml-1 px-1 py-0.2 rounded bg-emerald-400/30 text-emerald-100 uppercase text-[9px] font-bold"
+                      className="ml-1 px-1 py-0.2 rounded bg-emerald-200 dark:bg-emerald-400/30 text-emerald-900 dark:text-emerald-100 uppercase text-[9px] font-bold"
                     >
                       {t('biedInspector.externCustom')}
                     </span>
                   )}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 {t('biedInspector.spelerLabel')}{' '}
-                <strong className="text-slate-200">
+                <strong className="text-slate-900 dark:text-slate-200">
                   {WINDRICHTING_INPUTS.has(speler.trim().toLowerCase())
                     ? formatWindrichting(speler, taal, { volledig: true })
                     : speler}
                 </strong>{' '}
                 · {t('biedInspector.bodLabel')}{' '}
-                <strong className="text-emerald-400 font-mono">{selectedBidDisplay}</strong>
+                <strong className="text-[#1E5631] dark:text-emerald-400 font-mono">{selectedBidDisplay}</strong>
                 {isDeveloper && (
-                  <span className="ml-2 font-mono text-[10px] text-amber-300">
+                  <span className="ml-2 font-mono text-[10px] text-amber-700 dark:text-amber-300">
                     (triggeringRuleId: {trace.selectedBid.triggeringRuleId})
                   </span>
                 )}
@@ -308,7 +308,7 @@ export function BiddingInspector({
 
           <div className="flex items-center gap-2">
             {onToggleMode && (
-              <div className="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700 text-xs">
+              <div className="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-800 p-0.5 border border-slate-300 dark:border-slate-700 text-xs">
                 <button
                   type="button"
                   data-testid="toggle-mode-trainer"
@@ -316,7 +316,7 @@ export function BiddingInspector({
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                     mode === 'trainer'
                       ? 'bg-sky-600 text-white shadow-xs'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {t('biedInspector.trainerKnop')}
@@ -328,7 +328,7 @@ export function BiddingInspector({
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                     mode === 'developer'
                       ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {t('biedInspector.developerKnop')}
@@ -340,7 +340,7 @@ export function BiddingInspector({
               type="button"
               data-testid="close-inspector-btn"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               title={t('biedInspector.sluiten')}
             >
               <X className="w-4 h-4" />
@@ -818,7 +818,7 @@ export function BiddingInspector({
                   onClick={() => setCatalogDomain('bidding')}
                   className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     catalogDomain === 'bidding'
-                      ? 'bg-slate-900 dark:bg-emerald-700 text-white shadow-2xs'
+                      ? 'bg-[#1E5631] dark:bg-emerald-700 text-white shadow-2xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -879,7 +879,7 @@ export function BiddingInspector({
                         onClick={() => setCatalogFilter('all')}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                           catalogFilter === 'all'
-                            ? 'bg-slate-900 dark:bg-slate-700 text-white'
+                            ? 'bg-[#1E5631] dark:bg-slate-700 text-white'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                         }`}
                       >
@@ -1042,7 +1042,7 @@ export function BiddingInspector({
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-[#1E5631] hover:bg-[#163E23] dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
           >
             {t('biedInspector.sluiten')}
           </button>

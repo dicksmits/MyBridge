@@ -151,14 +151,14 @@ export function BiddingAnalysisModal({
     >
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
+        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400">
+            <span className="p-2 rounded-xl bg-emerald-100 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-[#1E5631] dark:text-emerald-400">
               {isActiefSpel ? (
                 isTegenstander ? (
                   <Compass className="w-5 h-5" />
                 ) : (
-                  <Shield className="w-5 h-5 text-sky-400" />
+                  <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" />
                 )
               ) : (
                 <Compass className="w-5 h-5" />
@@ -173,7 +173,7 @@ export function BiddingAnalysisModal({
                       : t('biedAnalyseModal.eigenPartijTitel')
                     : t('biedAnalyseModal.titel')}
                 </h3>
-                <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-[#1E5631] dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">
                   {spelerLabel}
                 </span>
                 <span
@@ -191,7 +191,7 @@ export function BiddingAnalysisModal({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isActiefSpel
                   ? isTegenstander
                     ? t('biedAnalyseModal.tegenstanderSubtitel')
@@ -205,7 +205,7 @@ export function BiddingAnalysisModal({
             type="button"
             data-testid="close-analysis-modal"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             title={t('biedAnalyseModal.sluiten')}
           >
             <X className="w-5 h-5" />

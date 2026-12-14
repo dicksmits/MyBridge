@@ -234,7 +234,7 @@ describe('Sessie 253 (Alpha 0.253) — Volledige 3-taligheid (NL / EN / FR) voor
   describe('D. Versiebeheer Alpha 0.253 (Grondregel B17)', () => {
     it('is geüpdatet naar minimaal Sessie 253 en Alpha 0.253', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(253);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
     });
   });
 });

@@ -319,7 +319,7 @@ describe('Sessie 275 — Verfijning Clubzitting Resultaatscherm (Clubzitting, Te
   describe('3. Versienummer & UI-standaard documentatie (Alpha 0.275)', () => {
     it('heeft APP_SESSION >= 275 en documenteert Sessie 275 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(275);
-      expect(APP_VERSION).toBe(`Alpha 0.${APP_SESSION}`);
+      expect(APP_VERSION).toBe('Alpha 1.0.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(process.cwd(), 'docs/ui-standaard.md'),

@@ -345,7 +345,7 @@ export function AnalyseSidebar({
                 <div
                   role="tooltip"
                   data-testid="speler-dds-hint-tooltip"
-                  className={`absolute left-0 top-full mt-1.5 z-30 w-64 p-2.5 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-[11px] leading-snug shadow-lg border border-slate-700 transition-opacity ${
+                  className={`absolute left-0 top-full mt-1.5 z-30 w-64 p-2.5 rounded-lg bg-white dark:bg-slate-800 text-slate-800 dark:text-white text-[11px] leading-snug shadow-lg border border-slate-200 dark:border-slate-700 transition-opacity ${
                     isSpelerDdsHintOpen
                       ? 'opacity-100 pointer-events-auto'
                       : 'opacity-0 pointer-events-none group-hover:opacity-100 group-focus-within:opacity-100'
@@ -725,7 +725,7 @@ export function AnalyseSidebar({
 
                 {isDeveloperTraceActief &&
                   activeCardPlayTrace.developerSummary && (
-                    <div className="px-2.5 py-1.5 rounded bg-slate-900 dark:bg-slate-950 text-slate-200 font-mono text-[10px] border border-slate-800">
+                    <div className="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-mono text-[10px] border border-slate-200 dark:border-slate-800">
                       {activeCardPlayTrace.developerSummary}
                     </div>
                   )}

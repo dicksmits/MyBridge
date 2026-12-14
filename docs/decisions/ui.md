@@ -1839,6 +1839,30 @@ Status: actief
 Bron: sessie 372
 Besluit: `SLAM_TRUMP_SAFETY` en `SLAM_PIMC_PLAN_OPTIMAL` drietalig geregistreerd in `CARD_PLAY_RULE_CATALOG` en versie bijgewerkt naar `Alpha 0.372` (`2026-12-14`) —
 Reden: grondregels B16 en B17.
+
+### UI-S373-1
+Status: actief
+Bron: sessie 373
+Besluit: Dode mobiele menu-drawer alleen uit `Header.tsx` verwijderd en navigatie-tabs in actieve tafel/toernooi als no-op ingericht —
+Reden: `AppShell` beheert tablet/mobiel en `bepaalTabWisselDoel` blijft als pure hulpfunctie intact.
+
+### UI-S373-2
+Status: actief
+Bron: sessie 373
+Besluit: `#voorkeuren` als `variant="pagina"` inline onder `TopTerugBalk` gerenderd met behoud van `variant="modal"` —
+Reden: consistente paginaflow zonder regressies op eventuele modale aanroepen.
+
+### UI-S373-3
+Status: actief
+Bron: sessie 373
+Besluit: `biedboxPositie` en `BiddingBox` wisselknop op zowel `speeltafel` als `PlayerPreferencesModal` gekoppeld met volledige `NL`/`EN`/`FR` sleutels —
+Reden: directe speler-ergonomie en Grondregel B16.
+
+### UI-S373-4
+Status: actief
+Bron: sessie 373
+Besluit: `claim-btn` voorzien van `bg-white ... dark:bg-slate-800` —
+Reden: Classic Light in lichtemodus en volledige compatibiliteit met donkere modus en bestaande `sessie261`/`sessie263` klassencontroles.
 <!-- END GENERATED DECISIONS -->
 
 

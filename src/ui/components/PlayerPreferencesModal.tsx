@@ -45,6 +45,7 @@ import {
   type InspectieModus,
   type ThemeOptie,
   type BiedboxWeergaveOptie,
+  type BiedboxPositieOptie,
   type KaartWeergaveModus,
   DEFAULT_PREFERENCES,
 } from '../../utils/playerPreferences';
@@ -75,6 +76,7 @@ export interface PlayerPreferencesModalProps {
   onClose: () => void;
   initieleTab?: VoorkeurenTabId;
   initieelDevTraceBevestigingOpen?: boolean;
+  variant?: 'modal' | 'pagina';
 }
 
 export interface DevTraceKlikResultaat {
@@ -209,6 +211,7 @@ export function PlayerPreferencesModal({
   onClose,
   initieleTab = 'presentatie',
   initieelDevTraceBevestigingOpen = false,
+  variant = 'modal',
 }: PlayerPreferencesModalProps): ReactElement {
   const { t, taal: appTaal, setTaal: setActieveAppTaal } = useTranslation();
 
@@ -244,6 +247,9 @@ export function PlayerPreferencesModal({
   const [biedboxWeergave, setBiedboxWeergave] = useState<BiedboxWeergaveOptie>(
     preferences.biedboxWeergave ?? 'auto'
   );
+  const [biedboxPositie, setBiedboxPositie] = useState<BiedboxPositieOptie>(
+    preferences.biedboxPositie ?? 'links'
+  );
   const [speelSingletonAutomatisch, setSpeelSingletonAutomatisch] = useState<boolean>(
     Boolean(preferences.speelSingletonAutomatisch)
   );
@@ -256,10 +262,12 @@ export function PlayerPreferencesModal({
 
   useEffect(() => {
     setBiedboxWeergave(preferences.biedboxWeergave ?? 'auto');
+    setBiedboxPositie(preferences.biedboxPositie ?? 'links');
     setSpeelSingletonAutomatisch(Boolean(preferences.speelSingletonAutomatisch));
     setKaartWeergaveModus(preferences.kaartWeergaveModus ?? 'gespreid');
   }, [
     preferences.biedboxWeergave,
+    preferences.biedboxPositie,
     preferences.speelSingletonAutomatisch,
     preferences.kaartWeergaveModus,
   ]);
@@ -339,6 +347,7 @@ export function PlayerPreferencesModal({
           setWedstrijdregels(Boolean(p.wedstrijdregels));
           setTheme(p.theme ?? 'system');
           setBiedboxWeergave(p.biedboxWeergave ?? 'auto');
+          setBiedboxPositie(p.biedboxPositie ?? 'links');
           setSpeelSingletonAutomatisch(Boolean(p.speelSingletonAutomatisch));
           setKaartWeergaveModus(p.kaartWeergaveModus ?? 'gespreid');
           setPlayerName(p.playerName ?? '');
@@ -402,6 +411,7 @@ export function PlayerPreferencesModal({
       wedstrijdregels,
       theme,
       biedboxWeergave,
+      biedboxPositie,
       speelSingletonAutomatisch,
       kaartWeergaveModus,
       playerName: playerName.trim().slice(0, 28),
@@ -469,17 +479,34 @@ export function PlayerPreferencesModal({
     taal === 'en' || taal === 'fr' || taal === 'de' ? taal : 'nl';
   const kanDevTraceBedienen = inspectieModus === 'developer';
 
+  const isPaginaVariant = variant === 'pagina';
+
   return (
     <div
       data-testid="player-preferences-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          handleAnnuleer();
-        }
-      }}
+      data-variant={variant}
+      className={
+        isPaginaVariant
+          ? 'w-full'
+          : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200'
+      }
+      onClick={
+        isPaginaVariant
+          ? undefined
+          : (e) => {
+              if (e.target === e.currentTarget) {
+                handleAnnuleer();
+              }
+            }
+      }
     >
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[92vh]">
+      <div
+        className={
+          isPaginaVariant
+            ? 'relative w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col'
+            : 'relative w-full max-w-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[92vh]'
+        }
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-[#163E23] dark:bg-slate-950 text-white shrink-0 border-b border-[#1E5631]/60 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
@@ -500,7 +527,7 @@ export function PlayerPreferencesModal({
             type="button"
             data-testid="close-preferences-btn"
             onClick={handleAnnuleer}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="p-1.5 text-emerald-100/80 hover:text-white rounded-lg hover:bg-[#1E5631] dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             title={t('algemeen.sluiten')}
             aria-label={t('algemeen.sluiten')}
           >
@@ -537,7 +564,13 @@ export function PlayerPreferencesModal({
         </nav>
 
         {/* Content per actief tabblad */}
-        <div className="p-5 sm:p-6 space-y-5 font-sans overflow-y-auto flex-1">
+        <div
+          className={
+            isPaginaVariant
+              ? 'p-5 sm:p-6 space-y-5 font-sans'
+              : 'p-5 sm:p-6 space-y-5 font-sans overflow-y-auto flex-1'
+          }
+        >
           {actieveTab === 'presentatie' && (
             <div data-testid="voorkeuren-paneel-presentatie" className="space-y-5">
               {/* Spelersnaam (Algemeen / Profiel) */}
@@ -1157,6 +1190,59 @@ export function PlayerPreferencesModal({
                       {t('voorkeuren.sortering.biedboxCompact')}
                     </span>
                     {biedboxWeergave === 'compact' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 6b. Positie Biedbox & Veilinghistorie (Links / Rechts) */}
+              <div
+                data-testid="biedbox-positie-sectie"
+                className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800"
+              >
+                <div className="flex items-center gap-1.5">
+                  <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {t('voorkeuren.sortering.biedboxPositieLabel')}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="biedbox-positie-option-links"
+                    aria-pressed={biedboxPositie === 'links'}
+                    onClick={() => setBiedboxPositie('links')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      biedboxPositie === 'links'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.biedboxPositieLinks')}
+                    </span>
+                    {biedboxPositie === 'links' && (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="biedbox-positie-option-rechts"
+                    aria-pressed={biedboxPositie === 'rechts'}
+                    onClick={() => setBiedboxPositie('rechts')}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 text-xs ${
+                      biedboxPositie === 'rechts'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 font-bold text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-bold">
+                      {t('voorkeuren.sortering.biedboxPositieRechts')}
+                    </span>
+                    {biedboxPositie === 'rechts' && (
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
                   </button>

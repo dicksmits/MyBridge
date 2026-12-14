@@ -1595,15 +1595,15 @@ export function BoardTable({
         </div>
 
         <div className="grid grid-cols-1 gap-2">
-          <div className="p-2.5 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 space-y-0.5">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 space-y-0.5">
             <div className="flex items-center justify-between gap-1.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#1E5631] dark:text-emerald-400">
                 {t('analysetafel.parHeader')}
               </span>
               {optimaalResultaat.algemeenOptimum.isOffer && (
                 <span
                   data-testid="dds-par-offer-badge"
-                  className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[9px] font-bold uppercase tracking-wider whitespace-nowrap"
+                  className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-400/50 text-amber-800 dark:text-amber-300 text-[9px] font-bold uppercase tracking-wider whitespace-nowrap"
                 >
                   {t('analysetafel.parOfferBadge')}
                 </span>
@@ -1612,7 +1612,7 @@ export function BoardTable({
             <div className="text-xs font-bold truncate">
               {formatParOptimumSamenvatting(optimaalResultaat.algemeenOptimum, taal)}
             </div>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">
               {optimaalResultaat.algemeenOptimum.isOffer
                 ? t('analysetafel.parSubtitelOffer')
                 : t('analysetafel.parSubtitelNormaal')}
@@ -2445,7 +2445,7 @@ export function BoardTable({
                       type="button"
                       data-testid="analysetafel-pbn-laad-tekst-btn"
                       onClick={() => verwerkPbnInhoudVoorZitting(pbnPlakTekst)}
-                      className="w-full min-h-[34px] px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-semibold transition-colors cursor-pointer"
+                      className="w-full min-h-[34px] px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold transition-colors cursor-pointer"
                     >
                       {t('analysetafel.pbnLaadZittingKnop')}
                     </button>
@@ -2820,16 +2820,16 @@ export function BoardTable({
                 {actieveInspectieEvaluatie ? (
                   <div
                     data-testid="dds-kaart-inspectie"
-                    className="h-full px-3 bg-slate-900/95 border border-emerald-700/60 rounded-xl text-white text-xs flex items-center justify-between gap-2 overflow-hidden"
+                    className="h-full px-3 bg-white/95 dark:bg-slate-900/95 border border-emerald-600/40 dark:border-emerald-700/60 rounded-xl text-slate-900 dark:text-white text-xs flex items-center justify-between gap-2 overflow-hidden"
                   >
                     <div className="flex items-center gap-2 min-w-0 truncate">
-                      <span className="font-bold text-sm text-emerald-400 font-mono shrink-0">
+                      <span className="font-bold text-sm text-[#1E5631] dark:text-emerald-400 font-mono shrink-0">
                         {formatKaart(
                           actieveInspectieEvaluatie.evaluatie.kaart,
                           taal
                         )}
                       </span>
-                      <span className="text-slate-300 shrink-0">
+                      <span className="text-slate-600 dark:text-slate-300 shrink-0">
                         (
                         {formatWindrichting(
                           actieveInspectieEvaluatie.speler,
@@ -2838,10 +2838,10 @@ export function BoardTable({
                         )}
                         )
                       </span>
-                      <span aria-hidden="true" className="text-slate-600 shrink-0">
+                      <span aria-hidden="true" className="text-slate-400 dark:text-slate-600 shrink-0">
                         ·
                       </span>
-                      <span className="font-semibold text-slate-100 tabular-nums truncate">
+                      <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums truncate">
                         {actieveInspectieEvaluatie.evaluatie.tooltip}
                       </span>
                     </div>
@@ -2852,7 +2852,7 @@ export function BoardTable({
                             ? 'bg-emerald-600 text-white'
                             : actieveInspectieEvaluatie.evaluatie.isUitschot
                               ? 'bg-orange-600 text-white'
-                              : 'bg-slate-700 text-slate-200'
+                              : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                         }`}
                       >
                         {actieveInspectieEvaluatie.evaluatie.isOptimaal

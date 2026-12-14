@@ -218,6 +218,10 @@ function normaliseerVoorkeuren(
       bron.biedboxWeergave === 'auto'
         ? bron.biedboxWeergave
         : (basis.biedboxWeergave ?? 'auto'),
+    biedboxPositie:
+      bron.biedboxPositie === 'rechts' || bron.biedboxPositie === 'links'
+        ? bron.biedboxPositie
+        : (basis.biedboxPositie ?? 'links'),
     speelSingletonAutomatisch:
       typeof bron.speelSingletonAutomatisch === 'boolean'
         ? bron.speelSingletonAutomatisch
