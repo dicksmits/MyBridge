@@ -56,6 +56,11 @@ import {
   evaluateCanonicalPlayableCards,
   type CanonicalCardEvaluationEntry,
 } from '../dds/canonicalDdsSolver';
+import { berekenUitgeteldeVerdeling } from './tactischeVerdeling';
+import {
+  evalueerKostelozeFalseCardBijGelijkeKaarten,
+  type TactischeHeuristiekOpties,
+} from './tactischeTieBreaker';
 import type { Denominatie } from '../../types/double-dummy';
 
 export type AnalytischeKiezer = (
@@ -103,6 +108,8 @@ export interface SpeelContext {
   };
   /** Sla per-kaart DDS-traceverrijking over wanneer ddsOptimalCards op de trace niet nodig is. */
   slaDdsTraceVerrijkingOver?: boolean;
+  /** Optionele schakelaars en marges voor de tactische heuristieken uit Sessie 371. */
+  tactischeOpties?: TactischeHeuristiekOpties;
 }
 
 export interface PlayEvaluationResult {
@@ -1898,7 +1905,10 @@ function bepaalGevaarlijkeHandVoorLeider(
       // Blauw 07 (dubbele positionele stop na Slag 1, bijv. ♣A-2 bij Zuid tegenover ♣B-7 bij Noord met ♣V uit):
       // De uitkomer (West) speelt richting de kwetsbare tweede stop (♣B-7) -> veilig;
       // partner van uitkomer (Oost) speelt door ♣A-2 heen en kraakt beide stoppers -> gevaarlijk!
-      if (onbespeeldTop.length >= 3 && hoogsteOnbespeeld === Rang.Aas) {
+      if (
+        onbespeeldTop.length >= 3 &&
+        (hoogsteOnbespeeld === Rang.Aas || hoogsteOnbespeeld === Rang.Heer)
+      ) {
         const derdeOnbespeeld = onbespeeldTop[2];
         const nsHeeftTweede =
           eigenInKl.some((k) => k.rang === tweedeOnbespeeld) ||
@@ -2131,6 +2141,29 @@ function bepaalVoorkeursSnitDoelwit(
   }
   if (v2Renonce && !v1Renonce) {
     return { doelwit: verdediger1, reden: `${verdediger2} is renonce in ${kleur}` };
+  }
+
+  // Sessie 371 (Pijler 2 — Uittellen van verdeling): exacte 13-kaarts sluiting
+  if (
+    context.tactischeOpties?.actief !== false &&
+    context.tactischeOpties?.uittellen !== false &&
+    (context.gespeeldeSlagen?.length ?? 0) >= 3
+  ) {
+    const verdeling = berekenUitgeteldeVerdeling(context);
+    const b1 = verdeling.bounds[verdediger1][kleur];
+    const b2 = verdeling.bounds[verdediger2][kleur];
+    if (b1.max === 0 && b2.min > 0) {
+      return {
+        doelwit: verdediger2,
+        reden: `13-kaarts uittelling sluit ${verdediger1} uit in ${kleur} (max 0)`,
+      };
+    }
+    if (b2.max === 0 && b1.min > 0) {
+      return {
+        doelwit: verdediger1,
+        reden: `13-kaarts uittelling sluit ${verdediger2} uit in ${kleur} (max 0)`,
+      };
+    }
   }
 
   const heeftBiedverloop = Boolean(context.biedverloop && context.biedverloop.length > 0);
@@ -9590,6 +9623,31 @@ function evalueerLaag2Beslissing(
       if (winnendeKaarten.length > 0) {
         const gekozen = winnendeKaarten[0];
         const isIntroeven = Boolean(troef && gekozen.kleur === troef && voorgespeeld !== troef);
+        if (!isIntroeven) {
+          const fc = evalueerKostelozeFalseCardBijGelijkeKaarten(
+            gekozen,
+            legaleKaarten,
+            context,
+            role,
+            context.tactischeOpties
+          );
+          if (fc) {
+            return {
+              kaart: fc.kaart,
+              decisionSource: 'RULE_BASED',
+              matchedRuleId: fc.regelId,
+              signalMeaning: 'NONE',
+              trainerExplanation: fc.reden.nl,
+              developerSummary: `4th hand costless touching-honor false card (${fc.regelId}).`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                fc.kaart,
+                fc.regelId,
+                fc.reden.nl
+              ),
+            };
+          }
+        }
         const ruleId = isIntroeven ? 'DEF_RUFF_OR_OVERRUFF' : 'DEF_FOURTH_HAND_CHEAPEST_WIN';
         return {
           kaart: gekozen,
@@ -10258,6 +10316,7 @@ function evalueerLaag2Beslissing(
           aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
           maxTijdMs:
             context.ddsOpties?.maxTijdMs ?? (isTestEnv3e ? Infinity : 35),
+          tactischeOpties: context.tactischeOpties,
         });
         const heeftGeldigePimc3e =
           pimc &&
@@ -11859,6 +11918,7 @@ function evalueerLaag2Beslissing(
                         context.ddsOpties?.maxTijdMs ??
                         (isTestEnvPimc2e ? Infinity : 35),
                       seed: 337,
+                      tactischeOpties: context.tactischeOpties,
                     });
                     const heeftGeldigePimc =
                       pimc2e.aantalWerelden >= 2 &&
@@ -12549,6 +12609,7 @@ function toetsMiddenspelUitkomstMetPimc(
       maxTijdMs:
         context.ddsOpties?.maxTijdMs ?? (isTestEnvPimc ? Infinity : 35),
       seed: 335,
+      tactischeOpties: context.tactischeOpties,
     });
     const aanbevolen = pimc.aanbevolenKaart;
     const heeftGeldigeEvaluatie =

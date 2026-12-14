@@ -1827,6 +1827,12 @@ Status: actief
 Bron: sessie 370
 Besluit: Versie bijgewerkt naar `Alpha 0.370` (`2026-12-13`) —
 Reden: verplichte sessieverhoging (B17).
+
+### UI-S371-1
+Status: actief
+Bron: sessie 371
+Besluit: Alle 5 nieuwe `TAC_*` regel-ID's drietalig geregistreerd in `CARD_PLAY_RULE_CATALOG` en versie bijgewerkt naar `Alpha 0.371` (`2026-12-14`) —
+Reden: grondregels B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 

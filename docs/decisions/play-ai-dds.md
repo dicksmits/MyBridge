@@ -889,6 +889,24 @@ Status: actief
 Bron: sessie 358
 Besluit: Versie bijgewerkt naar `Alpha 0.358` (`2026-12-12`) zonder nieuwe regel-ID's —
 Reden: conform B16 en B17.
+
+### PLAY-S371-1
+Status: actief
+Bron: sessie 371
+Besluit: Tactische tie-breaker strikt begrensd op `maxSlagMarge: 0.03` en `maxKansMarge: 0.015` —
+Reden: DDS/PIMC blijft altijd leidend op bewezen slagen; A/B-benchmark over 73 borden toont nul regressies en -1 afspelfout op `s325`.
+
+### PLAY-S371-2
+Status: actief
+Bron: sessie 371
+Besluit: Verdedigers-false-cards in Laag 2 uitgesloten en in PIMC geblokkeerd bij signaalbehoefte/entree-risico —
+Reden: voorkomt verwarring van partner bij aanloop-, tel- en kleurvoorkeursignalen.
+
+### PLAY-S371-3
+Status: actief
+Bron: sessie 371
+Besluit: `vindPositioneleStopperHand` uitgebreid van alleen `Aas` naar meester-`Aas`/`Heer` —
+Reden: voorkomt dat een F1-false-card met `♣A` uit `♣A-H-2` (Bord #15) de Blauw-07 detectie van dubbele positionele stoppers verstoort.
 <!-- END GENERATED DECISIONS -->
 
 ---

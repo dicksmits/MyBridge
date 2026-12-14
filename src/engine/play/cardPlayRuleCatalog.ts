@@ -640,6 +640,61 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     source: 'Sessie 40 & 66 DDS Integratie',
     implementedSession: 40,
   },
+  {
+    id: 'TAC_BIJSPEL_HONNEUR_REDDEN',
+    name: 'Tactiek: Kaart bijspelen — honneurs redden',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Tie-breaker bij gelijke slagverwachting: bescherm kwetsbare honneurs (zoals H-x of V-x-x) door een veilig vuiltje uit een dode kleur af te werpen in plaats van de honneur te ontbloten.',
+    source: 'Tactische leertekst Kaart bijspelen / Sessie 371',
+    implementedSession: 371,
+  },
+  {
+    id: 'TAC_BIJSPEL_TEMPO_ENTREE',
+    name: 'Tactiek: Kaart bijspelen — tempo & entrees bewaken',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Tie-breaker bij gelijke slagverwachting: behoud kritieke entrees en communicatie naar dummy of partner en vermijd onnodig spelen onder kwetsbare vorken.',
+    source: 'Tactische leertekst Kaart bijspelen / Sessie 371',
+    implementedSession: 371,
+  },
+  {
+    id: 'TAC_BIJSPEL_DOWN_SCENARIO',
+    name: 'Tactiek: Kaart bijspelen — spelen op het down-scenario',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Tie-breaker voor verdedigers bij gelijke slagverwachting: incasseer direct de beslissende meesterkaart wanneer nog één slag genoeg is voor down, of bewaar aanvalsentrees bij een groter tekort.',
+    source: 'Tactische leertekst Kaart bijspelen / Sessie 371',
+    implementedSession: 371,
+  },
+  {
+    id: 'TAC_UITTELLEN_VERDELING',
+    name: 'Tactiek: Uittellen van verdeling & open plaatsen',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Sluitende 13-kaarts verdelingsdeductie uit bieden, uitkomst (Regel van 11), gespeelde slagen en renonces om snitkeuzes en renonce-risico bij gelijke slagverwachting te verfijnen.',
+    source: 'Tactische leertekst Uittellen van verdeling / Sessie 371',
+    implementedSession: 371,
+  },
+  {
+    id: 'TAC_FALSE_CARD',
+    name: 'Tactiek: Kosteloze false card (misleiding met vangrails)',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Speelt onder strikte vangrails een onverwachte maar strategisch gelijkwaardige kaart (zoals de hoogste van gelijke honneurs in 4e hand) zonder eigen slagverlies of schade aan partnersignalen.',
+    source: 'Tactische leertekst False cards / Sessie 371',
+    implementedSession: 371,
+  },
 ];
 
 interface CardPlayRuleLocaleFields {
@@ -1055,6 +1110,41 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
         'Analytical card choice determined by a Double Dummy Solver (WASM/DDS) or Monte Carlo trick evaluation.',
       source: 'Session 40 & 66 DDS Integration',
     },
+    TAC_BIJSPEL_HONNEUR_REDDEN: {
+      name: 'Tactic: Card Play — Protecting Vulnerable Honors',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Tie-breaker at equal expected tricks: keep vulnerable honors (such as K-x or Q-x-x) guarded by discarding a safe spot from an idle suit instead of unguarding the honor.',
+      source: 'Tactical Guide Card Play / Session 371',
+    },
+    TAC_BIJSPEL_TEMPO_ENTREE: {
+      name: 'Tactic: Card Play — Preserving Tempo & Entries',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Tie-breaker at equal expected tricks: protect critical entries and communication to dummy or partner while avoiding unnecessary leads away from vulnerable tenaces.',
+      source: 'Tactical Guide Card Play / Session 371',
+    },
+    TAC_BIJSPEL_DOWN_SCENARIO: {
+      name: 'Tactic: Card Play — Playing for the Setting Scenario',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Defensive tie-breaker at equal expected tricks: cash a sure master card immediately when one trick defeats the contract, or retain attacking entries when more tricks are needed.',
+      source: 'Tactical Guide Card Play / Session 371',
+    },
+    TAC_UITTELLEN_VERDELING: {
+      name: 'Tactic: Counting Distribution & Vacant Places',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Closed 13-card distribution deduction from bidding, opening lead (Rule of 11), played tricks, and shows-out to refine finesse direction and ruff risk at equal expected tricks.',
+      source: 'Tactical Guide Counting Distribution / Session 371',
+    },
+    TAC_FALSE_CARD: {
+      name: 'Tactic: Costless False Card (Guarded Deception)',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Under strict guardrails, plays an unexpected but strategically equivalent card (such as the higher of touching honors in 4th hand) at zero trick cost and without disrupting partner signals.',
+      source: 'Tactical Guide False Cards / Session 371',
+    },
   },
   fr: {
     LEAD_TOP_OF_SEQUENCE: {
@@ -1441,6 +1531,41 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       description:
         'Choix de carte analytique déterminé par un solveur Double Dummy (WASM/DDS) ou une évaluation de levées Monte Carlo.',
       source: 'Intégration DDS Sessions 40 & 66',
+    },
+    TAC_BIJSPEL_HONNEUR_REDDEN: {
+      name: 'Tactique : Jeu de la carte — Protéger les honneurs vulnérables',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Départage à levées attendues égales : conservez la garde des honneurs vulnérables (comme R-x ou D-x-x) en défaussant une petite carte inutile dans une couleur morte.',
+      source: 'Guide tactique Jeu de la carte / Session 371',
+    },
+    TAC_BIJSPEL_TEMPO_ENTREE: {
+      name: 'Tactique : Jeu de la carte — Préserver le tempo et les rentrées',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Départage à levées attendues égales : préservez les rentrées et communications cruciales vers le mort ou le partenaire tout en évitant d’ouvrir des fourchettes fragiles.',
+      source: 'Guide tactique Jeu de la carte / Session 371',
+    },
+    TAC_BIJSPEL_DOWN_SCENARIO: {
+      name: 'Tactique : Jeu de la carte — Jouer le plan de chute',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Départage défensif à levées attendues égales : encaissez immédiatement la carte maîtresse lorsqu’une seule levée fait chuter le contrat, ou conservez vos rentrées offensives sinon.',
+      source: 'Guide tactique Jeu de la carte / Session 371',
+    },
+    TAC_UITTELLEN_VERDELING: {
+      name: 'Tactique : Comptage de la distribution et des places vacantes',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Déduction complète des 13 cartes à partir des enchères, de l’entame (Règle des 11), des levées jouées et des coupes pour affiner les impasses et risques de coupe à levées égales.',
+      source: 'Guide tactique Comptage de la distribution / Session 371',
+    },
+    TAC_FALSE_CARD: {
+      name: 'Tactique : Fausse carte gratuite (tromperie encadrée)',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Sous garde-fous stricts, joue une carte inattendue mais stratégiquement équivalente (ex. le plus haut d’honneurs contigus en 4e position) sans perte de levée ni gêne pour la signalisation.',
+      source: 'Guide tactique Fausses cartes / Session 371',
     },
   },
 };

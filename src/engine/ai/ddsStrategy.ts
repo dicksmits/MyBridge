@@ -26,6 +26,13 @@ import {
   inferPlayRole,
 } from '../bridge/playTracing';
 import { leidProfielenAfUitBiedverloop } from './handCounting';
+import { berekenUitgeteldeVerdeling } from './tactischeVerdeling';
+import {
+  kiesTactischeTieBreakerVoorPimc,
+  STANDAARD_TACTISCHE_OPTIES,
+  type TactischeHeuristiekOpties,
+  type TactischeRegelId,
+} from './tactischeTieBreaker';
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../../types/cards';
 import type { Denominatie } from '../../types/double-dummy';
 import type { OndersteundeTaal } from '../../i18n';
@@ -95,6 +102,7 @@ export interface PimcOpties {
   scoreVorm?: 'imp' | 'mp';
   taal?: OndersteundeTaal;
   seed?: number;
+  tactischeOpties?: TactischeHeuristiekOpties;
 }
 
 export interface PimcKandidaatScore {
@@ -116,6 +124,8 @@ export interface PimcEvaluatieResultaat {
   uitlegTekst: string;
   status?: CanonicalDdsStatus;
   ddsBron?: CanonicalDdsSource;
+  tactischeRegelId?: TactischeRegelId;
+  tactischeReden?: Required<MeertaligeBiedTekst>;
 }
 
 const ALLE_SPELERS: readonly Speler[] = ['north', 'east', 'south', 'west'];
@@ -763,6 +773,28 @@ export function genereerConsistenteWerelden(
     }
   }
 
+  // Sessie 371 (Pijler 2 — Uittellen van verdeling): scherpt resterende kleurgrenzen
+  // aan via 13-kaarts sluiting wanneer het volledige spelverloop (52 kaarten) zichtbaar is.
+  const effTactischeOptiesWereld = opties?.tactischeOpties ?? context.tactischeOpties;
+  const gebruikUittellenInWerelden =
+    effTactischeOptiesWereld?.actief !== false &&
+    effTactischeOptiesWereld?.uittellen !== false;
+  if (gebruikUittellenInWerelden && totaalOnbekendInDek === somDoelOnbekend) {
+    const verdeling = berekenUitgeteldeVerdeling(context);
+    for (const sp of onbekendeSpelers) {
+      for (const kl of ALLE_KLEUREN) {
+        if (renonces[sp][kl]) continue;
+        const b = verdeling.bounds[sp][kl];
+        const nieuwMax = Math.min(restMaxKleur[sp][kl], b.max);
+        const nieuwMin = Math.max(restMinKleur[sp][kl], b.min);
+        if (nieuwMin <= nieuwMax) {
+          restMinKleur[sp][kl] = nieuwMin;
+          restMaxKleur[sp][kl] = nieuwMax;
+        }
+      }
+    }
+  }
+
   // Sessie 356 (Rood 09 deel 1): Pas exacte 40-HCP-behoudswet toe op de twee onbekende handen (O(1))
   if (onbekendeSpelers.length === 2) {
     const totaalOnbekendHcp = ALLE_KLEUREN.reduce(
@@ -1271,7 +1303,14 @@ function kloonPimcResultaat(res: PimcEvaluatieResultaat): PimcEvaluatieResultaat
       equivalenteKaarten: c.equivalenteKaarten.map((ek) => ({ ...ek })),
     })),
     uitleg: { ...res.uitleg },
+    ...(res.tactischeReden ? { tactischeReden: { ...res.tactischeReden } } : {}),
   };
+}
+
+function bouwTactischeCacheTag(opties?: TactischeHeuristiekOpties): string {
+  const eff = { ...STANDAARD_TACTISCHE_OPTIES, ...(opties ?? {}) };
+  if (!eff.actief) return 'tac:off';
+  return `tac:${eff.kaartBijspelen ? 1 : 0}${eff.uittellen ? 1 : 0}${eff.falseCards ? 1 : 0}:${eff.maxSlagMarge}:${eff.maxKansMarge}`;
 }
 
 function bouwPimcCacheSleutel(
@@ -1282,7 +1321,8 @@ function bouwPimcCacheSleutel(
   contractDoel: number,
   aantalWerelden: number,
   seed: number | undefined,
-  wasmActief: boolean
+  wasmActief: boolean,
+  tactischeOpties?: TactischeHeuristiekOpties
 ): string {
   const bekendeDeel = ALLE_SPELERS.map((sp) => {
     const kaarten = info.bekendeHanden[sp];
@@ -1313,6 +1353,7 @@ function bouwPimcCacheSleutel(
 
   return [
     wasmActief ? 'wasm' : 'ts',
+    bouwTactischeCacheTag(tactischeOpties),
     info.aanZet,
     troefDenom,
     scoreVorm,
@@ -1365,6 +1406,9 @@ export function evalueerMetPimc(
   const isAanZetNs = info.aanZet === 'north' || info.aanZet === 'south';
   const { contractDoel } = extraheerContractDoelSlagen(context);
 
+  const effTactischeOpties: TactischeHeuristiekOpties | undefined =
+    opties?.tactischeOpties ?? context.tactischeOpties;
+
   const wasmLoaded = getLoadedDdsWasmModuleSync() !== null;
   const cacheSleutel = bouwPimcCacheSleutel(
     context,
@@ -1374,7 +1418,8 @@ export function evalueerMetPimc(
     contractDoel,
     gewenstAantalWerelden,
     opties?.seed,
-    wasmLoaded
+    wasmLoaded,
+    effTactischeOpties
   );
   const gecacht = pimcEvaluatieCache.get(cacheSleutel);
   if (gecacht) {
@@ -1394,6 +1439,7 @@ export function evalueerMetPimc(
     aantalWerelden: gewenstAantalWerelden,
     maxTijdMs: Number.isFinite(maxTijdMs) ? Math.max(20, maxTijdMs * 0.4) : Infinity,
     seed: opties?.seed,
+    tactischeOpties: effTactischeOpties,
   });
 
   const gewogenSlagenSom = new Map<string, number>();
@@ -1703,7 +1749,7 @@ export function evalueerMetPimc(
     return b.kansContract - a.kansContract;
   });
 
-  const beste = gesorteerd[0] ?? {
+  let beste = gesorteerd[0] ?? {
     kaart: legaleKaarten[0],
     cardString: formatCardToTraceString(legaleKaarten[0]),
     verwachteSlagen: 0,
@@ -1711,6 +1757,27 @@ export function evalueerMetPimc(
     equivalenteKaarten: [legaleKaarten[0]],
     evaluatieStatus: 'incomplete' as CanonicalDdsStatus,
   };
+
+  let tactischeRegelId: TactischeRegelId | undefined;
+  let tactischeReden: Required<MeertaligeBiedTekst> | undefined;
+  if (
+    gesorteerd.length >= 2 &&
+    effTactischeOpties?.actief !== false
+  ) {
+    const verdelingVoorTieBreak = berekenUitgeteldeVerdeling(context);
+    const tieBreak = kiesTactischeTieBreakerVoorPimc(
+      gesorteerd,
+      context,
+      verdelingVoorTieBreak,
+      effTactischeOpties,
+      scoreVorm
+    );
+    beste = tieBreak.gekozen;
+    if (tieBreak.toegepasteRegelId) {
+      tactischeRegelId = tieBreak.toegepasteRegelId;
+      tactischeReden = tieBreak.reden;
+    }
+  }
 
   const overallStatus: CanonicalDdsStatus =
     geëvalueerdeWerelden > 0 ? 'exact' : 'incomplete';
@@ -1720,9 +1787,9 @@ export function evalueerMetPimc(
   const nWerelden = Math.max(1, geëvalueerdeWerelden);
 
   const uitleg: Required<MeertaligeBiedTekst> = {
-    nl: `PIMC Monte Carlo (${nWerelden} werelden, ${scoreVorm.toUpperCase()}): ${beste.cardString} geeft ${slagenStr} verwachte slagen (${kansPct}% kans op doel) met Vacant Places & Restricted Choice.`,
-    en: `PIMC Monte Carlo (${nWerelden} worlds, ${scoreVorm.toUpperCase()}): ${beste.cardString} yields ${slagenStr} expected tricks (${kansPct}% target probability) using Vacant Places & Restricted Choice.`,
-    fr: `PIMC Monte Carlo (${nWerelden} mondes, ${scoreVorm.toUpperCase()}) : ${beste.cardString} donne ${slagenStr} levées attendues (${kansPct}% de réussite) avec Places Vacantes & Choix Restreint.`,
+    nl: `PIMC Monte Carlo (${nWerelden} werelden, ${scoreVorm.toUpperCase()}): ${beste.cardString} geeft ${slagenStr} verwachte slagen (${kansPct}% kans op doel) met Vacant Places & Restricted Choice.${tactischeReden ? ` ${tactischeReden.nl}` : ''}`,
+    en: `PIMC Monte Carlo (${nWerelden} worlds, ${scoreVorm.toUpperCase()}): ${beste.cardString} yields ${slagenStr} expected tricks (${kansPct}% target probability) using Vacant Places & Restricted Choice.${tactischeReden ? ` ${tactischeReden.en}` : ''}`,
+    fr: `PIMC Monte Carlo (${nWerelden} mondes, ${scoreVorm.toUpperCase()}) : ${beste.cardString} donne ${slagenStr} levées attendues (${kansPct}% de réussite) avec Places Vacantes & Choix Restreint.${tactischeReden ? ` ${tactischeReden.fr}` : ''}`,
   };
 
   const resultaat: PimcEvaluatieResultaat = {
@@ -1735,6 +1802,8 @@ export function evalueerMetPimc(
     uitlegTekst: uitleg[taal] ?? uitleg.nl,
     status: overallStatus,
     ddsBron: geëvalueerdeWerelden > 0 ? gebruikteBron : 'ts-incomplete',
+    ...(tactischeRegelId ? { tactischeRegelId } : {}),
+    ...(tactischeReden ? { tactischeReden } : {}),
   };
 
   if (pimcEvaluatieCache.size >= PIMC_CACHE_MAX_ENTRIES) {
