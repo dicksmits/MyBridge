@@ -181,5 +181,11 @@ Status: actief
 Bron: sessie 355
 Besluit: Manifest-1.json gemerged in manifest.json en verwijderd —
 Reden: er is één canoniek toernooimanifest in `public/data/tournaments/manifest.json`.
+
+### TRN-S374-1
+Status: actief
+Bron: sessie 374
+Besluit: Systeemkaartnamen in `ClubCompetitieView` verplaatst naar directe Classic Light tooltips op paarnamen (met `underline decoration-dotted`, `Info`-icoon en `role="tooltip"` op bordbalk, frequentiestaat en standen) en `Naspelen in Analysetafel`-knop in Classic Light gestyled —
+Reden: smallere tabellen zonder layout-shift bij direct zichtbare NL/EN/FR-systeemkaartinfo.
 <!-- END GENERATED DECISIONS -->
 

@@ -6,9 +6,9 @@ import {
   getFormattedVersion,
 } from '../src/config/version';
 
-describe('Sessie 373 — Centrale versieconfiguratie & Grondregel B17 (NL/EN/FR)', () => {
+describe('Sessie 374 — Centrale versieconfiguratie & Grondregel B17 (NL/EN/FR)', () => {
   it('definieert geldige sessie en versienummers', () => {
-    expect(APP_SESSION).toBe(373);
+    expect(APP_SESSION).toBe(374);
     expect(APP_VERSION).toBe('Alpha 1.0.0');
     expect(APP_BUILD_DATE).toBe('2026-12-14');
   });

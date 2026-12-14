@@ -168,6 +168,7 @@ describe('Sessie 212 — Uniforme Toernooi-lay-out over alle Telmethodes + NL / 
         initialBoardIndex={0}
         initialStanding={standing}
         initialScoringMethod="matchpoints"
+        initialBoardTab="spelen"
       />
     );
     const parenBadge = extractStatusBadge(htmlParen);
@@ -184,6 +185,7 @@ describe('Sessie 212 — Uniforme Toernooi-lay-out over alle Telmethodes + NL / 
         initialBoardIndex={0}
         initialStanding={standing}
         initialScoringMethod="butler"
+        initialBoardTab="spelen"
       />
     );
     const butlerBadge = extractStatusBadge(htmlButler);
@@ -200,6 +202,7 @@ describe('Sessie 212 — Uniforme Toernooi-lay-out over alle Telmethodes + NL / 
         initialBoardIndex={0}
         initialStanding={standing}
         initialScoringMethod="viertallen"
+        initialBoardTab="spelen"
       />
     );
     const teamBadge = extractStatusBadge(htmlViertallen);

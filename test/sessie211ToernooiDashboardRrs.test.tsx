@@ -223,17 +223,31 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     const htmlNl = renderToStaticMarkup(
       <TournamentTraining tournament={rrsTournament} initialBoardIndex={0} />
     );
+    const htmlNlRes = renderToStaticMarkup(
+      <TournamentTraining
+        tournament={rrsTournament}
+        initialBoardIndex={0}
+        initialBoardTab="resultaten"
+      />
+    );
     expect(htmlNl).toContain('Gemiddelde');
     expect(htmlNl).toContain('Nog geen spellen gespeeld');
     expect(htmlNl).toContain('Handverdeling afgeschermd vóór het spelen');
     expect(htmlNl).toContain('Hand voor Hand Resultaat Registratie (Zuid)');
     expect(htmlNl).toContain('Sla Resultaat Op');
-    expect(htmlNl).toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
+    expect(htmlNlRes).toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
 
     // 2) Engels
     stelActieveTaalIn('en');
     const htmlEn = renderToStaticMarkup(
       <TournamentTraining tournament={rrsTournament} initialBoardIndex={0} />
+    );
+    const htmlEnRes = renderToStaticMarkup(
+      <TournamentTraining
+        tournament={rrsTournament}
+        initialBoardIndex={0}
+        initialBoardTab="resultaten"
+      />
     );
     expect(htmlEn).toContain('Average');
     expect(htmlEn).not.toContain('Gemiddelde');
@@ -245,13 +259,20 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     expect(htmlEn).not.toContain('Hand voor Hand Resultaat Registratie');
     expect(htmlEn).toContain('Save Result');
     expect(htmlEn).not.toContain('Sla Resultaat Op');
-    expect(htmlEn).toContain('Frequency Table &amp; Notes Hidden');
-    expect(htmlEn).not.toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
+    expect(htmlEnRes).toContain('Frequency Table &amp; Notes Hidden');
+    expect(htmlEnRes).not.toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
 
     // 3) Frans
     stelActieveTaalIn('fr');
     const htmlFr = renderToStaticMarkup(
       <TournamentTraining tournament={rrsTournament} initialBoardIndex={0} />
+    );
+    const htmlFrRes = renderToStaticMarkup(
+      <TournamentTraining
+        tournament={rrsTournament}
+        initialBoardIndex={0}
+        initialBoardTab="resultaten"
+      />
     );
     expect(htmlFr).toContain('Moyenne');
     expect(htmlFr).not.toContain('Gemiddelde');
@@ -263,7 +284,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     expect(htmlFr).not.toContain('Hand voor Hand Resultaat Registratie');
     expect(htmlFr).toContain('Enregistrer le résultat');
     expect(htmlFr).not.toContain('Sla Resultaat Op');
-    expect(htmlFr).toContain('Feuille de fréquences &amp; explications masquées');
-    expect(htmlFr).not.toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
+    expect(htmlFrRes).toContain('Feuille de fréquences &amp; explications masquées');
+    expect(htmlFrRes).not.toContain('Frequentiestaat &amp; Toelichting Afgeschermd');
   });
 });

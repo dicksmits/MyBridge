@@ -391,5 +391,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 371 | "Sessie 371 (na Alpha 0.370) — Tactische Leerteksten naar Spelheuristiek: Kaart Bijspelen, Uittellen & False Cards" | play-ai-dds | 11 | – |
 | 372 | "Sessie 372 (na Alpha 0.371) — Slem-afspel Analyse & Verbetering (6- en 7-niveau)" | play-ai-dds | 5 | – |
 | 373 | "Sessie 373 (na Alpha 0.372) — UI-Opschoonronde & Doorstap naar Alpha 1.0.0" | ui | 8 | – |
+| 374 | "Sessie 374 (na Alpha 1.0.0) — Toernooischermen Opschonen & Overzichtelijker Maken" | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

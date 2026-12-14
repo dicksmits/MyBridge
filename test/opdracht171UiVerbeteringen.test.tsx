@@ -378,6 +378,7 @@ describe('Opdracht 171 — Dummy Troefpositie (WBF Law 41D), Grotere Kaarten Zui
           tournament={tour}
           initialBoardIndex={0}
           initialStanding={standing}
+          initialBoardTab="spelen"
         />
       );
 

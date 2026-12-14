@@ -39,17 +39,17 @@ export function SampleTournamentsList({
     <section
       data-testid="sample-tournaments-list"
       aria-label={t('toernooiSimulator.voorbeeldenSectieTitel')}
-      className="text-left rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/40 p-4 space-y-3"
+      className="text-left rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/40 p-3 space-y-2.5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <span>{t('toernooiSimulator.voorbeeldenSectieTitel')}</span>
             <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
               {resolvedEntries.length}
             </span>
           </h3>
-          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
             {t('toernooiSimulator.voorbeeldenSectieSubtitel')}
           </p>
         </div>
@@ -58,19 +58,19 @@ export function SampleTournamentsList({
       {isLoadingManifest && resolvedEntries.length === 0 ? (
         <div
           data-testid="sample-tournaments-loading"
-          className="min-h-[96px] rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300"
+          className="min-h-[72px] rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300"
         >
           {t('toernooiSimulator.voorbeeldSetLaden')}
         </div>
       ) : resolvedEntries.length === 0 ? (
         <div
           data-testid="sample-tournaments-empty"
-          className="min-h-[56px] rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50 px-3 py-2 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300"
+          className="min-h-[48px] rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50 px-3 py-2 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300"
         >
           {t('toernooiSimulator.manifestLeegHint')}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {resolvedEntries.map((item, idx) => {
             const rawEntry = filteredRaw[idx];
             const isClubSession = item.type === 'club_session';
@@ -81,16 +81,16 @@ export function SampleTournamentsList({
               <div
                 key={item.id}
                 data-testid={`sample-tournament-card-${item.id}`}
-                className="min-h-[104px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 flex flex-col justify-between gap-2.5 shadow-2xs"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 flex flex-col justify-between gap-2 shadow-2xs"
               >
-                <div className="space-y-1.5 min-w-0">
+                <div className="space-y-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       data-testid={`sample-tournament-type-${item.id}`}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-bold border ${
                         isClubSession
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                          : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-[#1E5631] dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                       }`}
                     >
                       {isClubSession ? (
@@ -110,24 +110,27 @@ export function SampleTournamentsList({
                     </span>
                   </div>
 
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2" title={item.title}>
                     {item.title}
                   </h4>
 
                   {item.description && (
-                    <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <p
+                      className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug line-clamp-2"
+                      title={item.description}
+                    >
                       {item.description}
                     </p>
                   )}
                 </div>
 
-                <div className="flex justify-end pt-1">
+                <div className="flex justify-end pt-0.5">
                   <button
                     type="button"
                     data-testid={`sample-tournament-start-${item.id}`}
                     disabled={isBusy}
                     onClick={() => onSelectEntry(rawEntry)}
-                    className="min-w-[136px] min-h-[30px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="min-w-[128px] min-h-[28px] px-2.5 py-1 rounded-lg bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Play className="w-3 h-3 shrink-0" />
                     <span>

@@ -520,8 +520,11 @@ fr1= 20 ^ 400 ^ 0 ^ 50,0 ^ 50,0 ^ 0 ^ 0 ^ 0 ^ 0
       expect(pbnHtml).not.toContain('data-testid="historisch-commentaar-uitklap"');
       expect(pbnHtml).toContain('data-testid="educatief-commentaar-sectie"');
       expect(pbnHtml).toContain('Standaard PBN brace-commentaar voor bord 1 met ♠A.');
+      expect(pbnHtml.indexOf('data-testid="actief-bord-arena"')).toBeLessThan(
+        pbnHtml.indexOf('data-testid="educatief-commentaar-sectie"')
+      );
       expect(pbnHtml.indexOf('data-testid="educatief-commentaar-sectie"')).toBeLessThan(
-        pbnHtml.indexOf('data-testid="actief-bord-arena"')
+        pbnHtml.indexOf('data-testid="frequentiestaat-sectie"')
       );
 
       // 2) RRS: taalspecifieke comment_NL / comment_EN / comment_FR in doeltaal op vaste plek
@@ -575,9 +578,12 @@ fr1= 20 ^ 400 ^ 0 ^ 50,0 ^ 50,0 ^ 0 ^ 0 ^ 0 ^ 0
 
         const idxCommentaar = html.indexOf('data-testid="educatief-commentaar-sectie"');
         const idxArena = html.indexOf('data-testid="actief-bord-arena"');
+        const idxFreq = html.indexOf('data-testid="frequentiestaat-sectie"');
         expect(idxCommentaar).toBeGreaterThan(-1);
         expect(idxArena).toBeGreaterThan(-1);
-        expect(idxCommentaar).toBeLessThan(idxArena);
+        expect(idxFreq).toBeGreaterThan(-1);
+        expect(idxArena).toBeLessThan(idxCommentaar);
+        expect(idxCommentaar).toBeLessThan(idxFreq);
       }
     });
 

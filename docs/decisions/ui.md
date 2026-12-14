@@ -1863,6 +1863,18 @@ Status: actief
 Bron: sessie 373
 Besluit: `claim-btn` voorzien van `bg-white ... dark:bg-slate-800` —
 Reden: Classic Light in lichtemodus en volledige compatibiliteit met donkere modus en bestaande `sessie261`/`sessie263` klassencontroles.
+
+### UI-S374-1
+Status: actief
+Bron: sessie 374
+Besluit: Uitlegbalk onder de toernooi-subtabs vervangen door compact info-icoon rechts in `toernooi-compacte-bovenbalk` —
+Reden: minder verticale ruis terwijl volledige uitleg en `sr-only` hulptekst in NL/EN/FR behouden blijven (B16).
+
+### UI-S374-2
+Status: actief
+Bron: sessie 374
+Besluit: Actief bord in `TournamentTraining` opgesplitst in `spelen` (standaard bij open bord) en `resultaten` (standaard na spelen) met optionele `initialBoardTab`-prop —
+Reden: voorkomt dubbele lock-blokken vóór spelen en toont resultaten direct na spelen zonder layout-shift.
 <!-- END GENERATED DECISIONS -->
 
 

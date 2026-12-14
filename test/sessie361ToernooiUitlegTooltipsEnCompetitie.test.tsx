@@ -48,11 +48,8 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="training" />
         </I18nProvider>
       );
-      expect(htmlHist).toContain('data-testid="toernooi-modus-uitleg-balk"');
-      expect(htmlHist).toContain('data-testid="toernooi-modus-korte-uitleg"');
-      expect(htmlHist).toContain(
-        'Speel een compleet historisch toernooi via een clubloopschema en behaal een percentage ten opzichte van het originele toernooi.'
-      );
+      expect(htmlHist).not.toContain('data-testid="toernooi-modus-uitleg-balk"');
+      expect(htmlHist).not.toContain('data-testid="toernooi-modus-korte-uitleg"');
       expect(htmlHist).toContain('data-testid="toernooi-info-tooltip-btn-training"');
       // Tooltiptekst bevat NBB Multiplex en alleen Zuid
       expect(htmlHist).toContain('NBB Multiplex');
@@ -64,9 +61,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="clubavond" />
         </I18nProvider>
       );
-      expect(htmlClub).toContain(
-        'Kies een paarnummer en speel de clubzitting na met frequentietabellen.'
-      );
+      expect(htmlClub).not.toContain('data-testid="toernooi-modus-uitleg-balk"');
       expect(htmlClub).toContain('data-testid="toernooi-info-tooltip-btn-clubavond"');
       expect(htmlClub).toContain('vergeleken wordt met jezelf');
       expect(htmlClub).toContain('geen mogelijkheid is om alleen Zuid te zitten');
@@ -77,9 +72,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="clubcompetitie" />
         </I18nProvider>
       );
-      expect(htmlComp).toContain(
-        'Speel een competitiezitting met een willekeurig paarnummer en een clubloopschema.'
-      );
+      expect(htmlComp).not.toContain('data-testid="toernooi-modus-uitleg-balk"');
       expect(htmlComp).toContain('data-testid="toernooi-info-tooltip-btn-clubcompetitie"');
       expect(htmlComp).toContain('promotie');
       expect(htmlComp).toContain('degradatie');
@@ -94,9 +87,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="training" />
         </I18nProvider>
       );
-      expect(htmlHistEn).toContain(
-        'Play a full historical tournament following a club movement and earn a percentage against the historical event.'
-      );
+      expect(htmlHistEn).toContain('data-testid="toernooi-info-tooltip-btn-training"');
       expect(htmlHistEn).toContain('NBB Multiplex');
       expect(htmlHistEn).toContain('South only');
 
@@ -106,9 +97,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="clubavond" />
         </I18nProvider>
       );
-      expect(htmlClubEn).toContain(
-        'Choose a pair number and replay the club session with frequency tables.'
-      );
+      expect(htmlClubEn).toContain('data-testid="toernooi-info-tooltip-btn-clubavond"');
       expect(htmlClubEn).toContain('compared with yourself');
       expect(htmlClubEn).toContain('no option to sit South only');
 
@@ -118,9 +107,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="clubcompetitie" />
         </I18nProvider>
       );
-      expect(htmlCompEn).toContain(
-        'Play a league session with a random pair number and a club movement.'
-      );
+      expect(htmlCompEn).toContain('data-testid="toernooi-info-tooltip-btn-clubcompetitie"');
       expect(htmlCompEn).toContain('promotion and relegation');
     });
 
@@ -133,9 +120,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="training" />
         </I18nProvider>
       );
-      expect(htmlHistFr).toContain(
-        'Jouez un tournoi historique complet selon un schéma de club et obtenez un pourcentage par rapport au tournoi d&#x27;origine.'
-      );
+      expect(htmlHistFr).toContain('data-testid="toernooi-info-tooltip-btn-training"');
       expect(htmlHistFr).toContain('NBB Multiplex');
       expect(htmlHistFr).toContain('Sud uniquement');
 
@@ -145,9 +130,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="clubavond" />
         </I18nProvider>
       );
-      expect(htmlClubFr).toContain(
-        'Choisissez un numéro de paire et rejouez la séance de club avec les tableaux de fréquences.'
-      );
+      expect(htmlClubFr).toContain('data-testid="toernooi-info-tooltip-btn-clubavond"');
       expect(htmlClubFr).toContain('comparé à vous-même');
       expect(htmlClubFr).toContain('pas possible de jouer uniquement Sud');
 
@@ -157,9 +140,7 @@ describe('Sessie 361 — Toernooischerm uitleg & tooltips + Rustiger Competities
           <TournamentView initialSubTab="clubcompetitie" />
         </I18nProvider>
       );
-      expect(htmlCompFr).toContain(
-        'Jouez une séance de compétition avec un numéro de paire aléatoire et un schéma de club.'
-      );
+      expect(htmlCompFr).toContain('data-testid="toernooi-info-tooltip-btn-clubcompetitie"');
       expect(htmlCompFr).toContain('promotions/relégations');
     });
   });

@@ -28,14 +28,24 @@ describe('Sessie 85 — TournamentTraining UI (Spoiler-Vrij & Gespeelde Status)'
   });
 
   it('2) Status Open: TournamentTraining schermt frequentiestaat en educatief commentaar af', () => {
-    const html = renderToStaticMarkup(
+    const htmlSpelen = renderToStaticMarkup(
       <TournamentTraining tournament={sampleTour} initialBoardIndex={0} />
     );
+    expect(htmlSpelen).toContain('data-testid="hand-verdeling-afgeschermd"');
+    expect(htmlSpelen).not.toContain('data-testid="frequentiestaat-sectie"');
+    expect(htmlSpelen).not.toContain('data-testid="educatief-commentaar-sectie"');
 
-    expect(html).toContain('data-testid="spoiler-afscherming-banner"');
-    expect(html).toContain('Afgeschermd wegens trainingswaarde');
-    expect(html).not.toContain('data-testid="frequentiestaat-sectie"');
-    expect(html).not.toContain('data-testid="educatief-commentaar-sectie"');
+    const htmlResultaten = renderToStaticMarkup(
+      <TournamentTraining
+        tournament={sampleTour}
+        initialBoardIndex={0}
+        initialBoardTab="resultaten"
+      />
+    );
+    expect(htmlResultaten).toContain('data-testid="spoiler-afscherming-banner"');
+    expect(htmlResultaten).toContain('Afgeschermd wegens trainingswaarde');
+    expect(htmlResultaten).not.toContain('data-testid="frequentiestaat-sectie"');
+    expect(htmlResultaten).not.toContain('data-testid="educatief-commentaar-sectie"');
   });
 
   it('3) Status Gespeeld: TournamentTraining toont frequentiestaat en educatief commentaar na registratie', () => {

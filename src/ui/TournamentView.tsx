@@ -16,7 +16,6 @@ import {
   Download,
   AlertCircle,
   FileUp,
-  CheckCircle2,
   CalendarClock,
   Info,
 } from 'lucide-react';
@@ -236,6 +235,7 @@ export interface TournamentViewProps {
   sampleManifestSets?: readonly SampleTournamentManifestEntry[];
   alleenZuid?: boolean;
   onAlleenZuidChange?: (alleenZuid: boolean) => void;
+  initialBoardTab?: 'spelen' | 'resultaten';
 }
 
 export function TournamentView({
@@ -274,6 +274,7 @@ export function TournamentView({
   sampleManifestSets,
   alleenZuid: alleenZuidProp,
   onAlleenZuidChange,
+  initialBoardTab,
 }: TournamentViewProps = {}): ReactElement {
   const { taal, t } = useTranslation();
   const txt = TOERNOOI_VIEW_TEKSTEN[taal] ?? TOERNOOI_VIEW_TEKSTEN.nl;
@@ -461,12 +462,6 @@ export function TournamentView({
     setScoringFormat(bepaalStandaardTelmethode(activeTournament));
   }
 
-  const [rrsBevestiging, setRrsBevestiging] = useState<{
-    titel: string;
-    numBoards: number;
-    tellingLabel: string;
-  } | null>(null);
-
   const handleSluitToernooi = () => {
     setLoadedTournament(null);
     if (tournament) {
@@ -474,7 +469,6 @@ export function TournamentView({
     }
     setSessionPaarNummer(undefined);
     setImportFout(null);
-    setRrsBevestiging(null);
     onCloseTournament?.();
   };
 
@@ -534,16 +528,6 @@ export function TournamentView({
         setActiveSubTab('clubavond');
       } else {
         setClosedPropTournamentId(null);
-        if (res.formaat === 'rrs') {
-          setRrsBevestiging({
-            titel: res.tournament.title,
-            numBoards: res.tournament.boards.length,
-            tellingLabel:
-              res.tournament.scoringType === 'imp' ? txt.viertallenImp : txt.parenPct,
-          });
-        } else {
-          setRrsBevestiging(null);
-        }
         setSessionPaarNummer(effectiveAlleenZuid ? undefined : kiesWillekeurigPaarNummer());
         setLoadedTournament(res.tournament);
         setScoringFormat(bepaalStandaardTelmethode(res.tournament));
@@ -586,15 +570,6 @@ export function TournamentView({
     try {
       const res = await leesImportBestandAlsToernooi(file);
       setClosedPropTournamentId(null);
-      if (res.formaat === 'rrs') {
-        setRrsBevestiging({
-          titel: res.tournament.title,
-          numBoards: res.tournament.boards.length,
-          tellingLabel: res.tournament.scoringType === 'imp' ? txt.viertallenImp : txt.parenPct,
-        });
-      } else {
-        setRrsBevestiging(null);
-      }
       setSessionPaarNummer(effectiveAlleenZuid ? undefined : kiesWillekeurigPaarNummer());
       setLoadedTournament(res.tournament);
       setScoringFormat(bepaalStandaardTelmethode(res.tournament));
@@ -844,86 +819,68 @@ export function TournamentView({
           )}
         </div>
 
-        {activeSubTab === 'training' && (
-          <div
-            data-testid="telmethode-schakelaar"
-            className="inline-flex items-center gap-1.5"
-          >
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 hidden sm:inline">
-              {txt.telmethodeLabel}
-            </span>
-            <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-              <button
-                type="button"
-                data-testid="telmethode-matchpoints-btn"
-                title={t('toernooiTelling.parenMatchpoints')}
-                onClick={() => {
-                  setScoringFormat('matchpoints');
-                  setActiveSubTab('training');
-                }}
-                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                  scoringFormat === 'matchpoints'
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {txt.parenPct}
-              </button>
-              <button
-                type="button"
-                data-testid="telmethode-butler-btn"
-                title={t('toernooiTelling.butlerImp')}
-                onClick={() => {
-                  setScoringFormat('butler');
-                  setActiveSubTab('training');
-                }}
-                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                  scoringFormat === 'butler'
-                    ? 'bg-indigo-700 text-white shadow-xs'
-                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {txt.butlerImp}
-              </button>
-              <button
-                type="button"
-                data-testid="telmethode-viertallen-btn"
-                title={t('toernooiTelling.viertallenImp')}
-                onClick={() => {
-                  setScoringFormat('viertallen');
-                  setActiveSubTab('training');
-                }}
-                className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
-                  scoringFormat === 'viertallen'
-                    ? 'bg-amber-700 text-white shadow-xs'
-                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {txt.viertallenImp}
-              </button>
+        <div className="flex items-center gap-2 ml-auto">
+          {activeSubTab === 'training' && (
+            <div
+              data-testid="telmethode-schakelaar"
+              className="inline-flex items-center gap-1.5"
+            >
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 hidden sm:inline">
+                {txt.telmethodeLabel}
+              </span>
+              <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                <button
+                  type="button"
+                  data-testid="telmethode-matchpoints-btn"
+                  title={t('toernooiTelling.parenMatchpoints')}
+                  onClick={() => {
+                    setScoringFormat('matchpoints');
+                    setActiveSubTab('training');
+                  }}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                    scoringFormat === 'matchpoints'
+                      ? 'bg-[#1E5631] dark:bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {txt.parenPct}
+                </button>
+                <button
+                  type="button"
+                  data-testid="telmethode-butler-btn"
+                  title={t('toernooiTelling.butlerImp')}
+                  onClick={() => {
+                    setScoringFormat('butler');
+                    setActiveSubTab('training');
+                  }}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                    scoringFormat === 'butler'
+                      ? 'bg-[#1E5631] dark:bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {txt.butlerImp}
+                </button>
+                <button
+                  type="button"
+                  data-testid="telmethode-viertallen-btn"
+                  title={t('toernooiTelling.viertallenImp')}
+                  onClick={() => {
+                    setScoringFormat('viertallen');
+                    setActiveSubTab('training');
+                  }}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer transition-colors ${
+                    scoringFormat === 'viertallen'
+                      ? 'bg-[#1E5631] dark:bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {txt.viertallenImp}
+                </button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
 
-      {/* Contextuele Uitleg & Info-tooltip (NL / EN / FR) */}
-      <div
-        data-testid="toernooi-modus-uitleg-balk"
-        className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 text-slate-700 dark:text-slate-300 shadow-2xs"
-      >
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Info className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-          <div className="min-w-0 text-slate-700 dark:text-slate-300">
-            <strong className="text-slate-900 dark:text-slate-100 mr-1.5">
-              {actieveModusInfo.label}:
-            </strong>
-            <span data-testid="toernooi-modus-korte-uitleg">
-              {actieveModusInfo.korteUitleg}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             data-testid={`toernooi-info-tooltip-btn-${activeSubTab}`}
@@ -937,19 +894,19 @@ export function TournamentView({
               );
               setToonTooltipModal(true);
             }}
-            className="px-2.5 py-1 rounded-lg text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-300/70 dark:border-emerald-700/70 cursor-pointer inline-flex items-center gap-1.5 font-bold transition-colors"
+            className="w-7 h-7 rounded-lg text-[#1E5631] dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-700/70 cursor-pointer inline-flex items-center justify-center font-bold transition-colors shrink-0"
           >
             <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{txt.meerUitleg}</span>
+            <span className="sr-only">{txt.meerUitleg}</span>
           </button>
-        </div>
 
-        {/* Verborgen toegankelijke tooltip-beschrijving voor screenreaders en static markup */}
-        <div
-          data-testid={`toernooi-uitgebreide-tooltip-tekst-${activeSubTab}`}
-          className="sr-only"
-        >
-          {actieveModusInfo.tooltip}
+          {/* Verborgen toegankelijke tooltip-beschrijving voor screenreaders en static markup */}
+          <div
+            data-testid={`toernooi-uitgebreide-tooltip-tekst-${activeSubTab}`}
+            className="sr-only"
+          >
+            {actieveModusInfo.tooltip}
+          </div>
         </div>
       </div>
 
@@ -998,28 +955,6 @@ export function TournamentView({
 
       {activeSubTab === 'training' ? (
         <div className="space-y-3">
-          {rrsBevestiging && (
-            <div
-              data-testid="rrs-import-bevestiging"
-              className="p-2.5 bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 rounded-xl text-xs text-purple-900 dark:text-purple-200 flex items-center justify-between gap-3 shadow-xs"
-            >
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                <span>
-                  {txt.toernooiGeladen} <strong>{rrsBevestiging.titel}</strong> ({rrsBevestiging.numBoards} {txt.spellen}) · {txt.telling} <strong className="px-1.5 py-0.5 rounded bg-purple-200/60 dark:bg-purple-900/60">{rrsBevestiging.tellingLabel}</strong>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRrsBevestiging(null)}
-                className="text-purple-500 hover:text-purple-700 dark:hover:text-purple-300 font-bold px-2 py-0.5 cursor-pointer text-sm"
-                title={txt.sluitMelding}
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
           {activeTournament ? (
             <TournamentTraining
               key={activeTournament.id}
@@ -1041,65 +976,59 @@ export function TournamentView({
               onAlleenZuidChange={handleAlleenZuidChange}
               activeBoardIndex={activeBoardIndex}
               onActiveBoardChange={onActiveBoardChange}
+              initialBoardTab={initialBoardTab}
             />
           ) : (
             <div
               data-testid="toernooi-lege-staat"
-              className="p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
+              className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3.5"
             >
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-                <Trophy className="w-7 h-7" />
-              </div>
-              <div className="space-y-2 max-w-lg mx-auto">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  {txt.geenActiefToernooi}
-                </h2>
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {txt.geenActiefSubtitel}
-                </p>
-              </div>
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    {txt.geenActiefToernooi}
+                  </h2>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {txt.geenActiefSubtitel}
+                  </p>
+                </div>
 
-              {/* Onopvallende keuze om alleen Zuid te spelen */}
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-                <label
-                  data-testid="toernooi-alleen-zuid-label"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <input
-                    type="checkbox"
-                    data-testid="toernooi-alleen-zuid-toggle"
-                    checked={effectiveAlleenZuid}
-                    onChange={(e) => handleAlleenZuidChange(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
-                  />
-                  <span className="font-bold text-slate-900 dark:text-slate-100">
-                    {txt.alleenZuidOptie}
-                  </span>
-                  <span className="text-slate-500 text-[11px]">
-                    ({txt.alleenZuidToelichting})
-                  </span>
-                </label>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <label
+                    data-testid="toernooi-alleen-zuid-label"
+                    title={txt.alleenZuidToelichting}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      data-testid="toernooi-alleen-zuid-toggle"
+                      checked={effectiveAlleenZuid}
+                      onChange={(e) => handleAlleenZuidChange(e.target.checked)}
+                      className="rounded border-slate-300 dark:border-slate-600 text-[#1E5631] focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
+                    />
+                    <span className="font-bold text-slate-900 dark:text-slate-100">
+                      {txt.alleenZuidOptie}
+                    </span>
+                  </label>
+
+                  <button
+                    type="button"
+                    data-testid="btn-laad-toernooibestand"
+                    onClick={() => bestandInputRef.current?.click()}
+                    className="px-4 py-2 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+                  >
+                    <FileUp className="w-4 h-4 shrink-0" />
+                    <span>{txt.laadBestandBtn}</span>
+                  </button>
+                </div>
               </div>
 
               {importFout && (
-                <div className="max-w-md mx-auto p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center justify-center gap-2">
+                <div className="p-2.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   <span>{importFout}</span>
                 </div>
               )}
-
-              {/* Duidelijke hoofdactie */}
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  data-testid="btn-laad-toernooibestand"
-                  onClick={() => bestandInputRef.current?.click()}
-                  className="px-5 py-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
-                >
-                  <FileUp className="w-4 h-4 shrink-0" />
-                  <span>{txt.laadBestandBtn}</span>
-                </button>
-              </div>
 
               {/* Gebundelde Voorbeeldtoernooien & Clubzittingen uit public/data/tournaments/ */}
               <SampleTournamentsList

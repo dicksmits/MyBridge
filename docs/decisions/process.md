@@ -405,5 +405,11 @@ Status: actief
 Bron: sessie 373
 Besluit: Verouderde tests bewust bijgewerkt conform B6: `sessie254` (verwijdert check op opgeruimde `header-mobile-menu-btn`), `sessie285` (verwijdert vervallen `Header` Escape-check), `sessie209` (verwijdert dode `onOpenOver`-prop op `StartHub`), en `test/version.test.ts` + `sessie245`/`250`/`251`/`253`–`255`/`260`/`261`/`263`/`265`–`277` (verwachten `Alpha 1.0.0` i.p.v. `Alpha 0.${APP_SESSION}`) —
 Reden: overstap naar `Alpha 1.0.0` en opgeruimde dode code.
+
+### PRC-S374-1
+Status: actief
+Bron: sessie 374
+Besluit: Gekoppelde legacy-tests bewust bijgewerkt conform B6 (`sessie361` voor verdwenen uitlegbalk; `historical-tournament-ui`, `historical-tournament-spoiler`, `sessie211`, `sessie212`, `sessie213`, `sessie276`, `sessie362`, `opdracht171`, `import-routing-tournament` voor de 2-tab indeling met `initialBoardTab`; `version.test.ts` en `sessie373` voor `APP_SESSION = 374` bij behoud van `Alpha 1.0.0`) —
+Reden: tests moeten exact beide nieuwe bord-tabs en de opgeschoonde bovenbalk toetsen.
 <!-- END GENERATED DECISIONS -->
 

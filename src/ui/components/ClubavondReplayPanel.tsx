@@ -260,39 +260,35 @@ export function ClubavondReplayPanel({
     return (
       <div
         data-testid="clubavond-lege-staat"
-        className="p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center space-y-6"
+        className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3.5"
       >
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-          <Users className="w-7 h-7" />
-        </div>
-
-        <div className="space-y-2 max-w-lg mx-auto">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            {txt.titel}
-          </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            {txt.subtitel}
-          </p>
-        </div>
-
-        {importFout && (
-          <div className="max-w-md mx-auto p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center justify-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-            <span>{importFout}</span>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              {txt.titel}
+            </h2>
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              {txt.subtitel}
+            </p>
           </div>
-        )}
 
-        <div className="flex justify-center">
           <button
             type="button"
             data-testid="btn-laad-clubavondbestand"
             onClick={onTriggerBestandLaden}
-            className="px-5 py-3 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+            className="px-4 py-2 bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs shrink-0 self-start lg:self-auto"
           >
             <FileUp className="w-4 h-4 shrink-0" />
             <span>{txt.laadBestandBtn}</span>
           </button>
         </div>
+
+        {importFout && (
+          <div className="p-2.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-800 dark:text-red-200 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+            <span>{importFout}</span>
+          </div>
+        )}
 
         {sampleSets !== undefined && onSelectSampleSet && (
           <SampleTournamentsList
@@ -304,13 +300,13 @@ export function ClubavondReplayPanel({
         )}
 
         {sampleSets === undefined && onLaadVoorbeeldClubavond && (
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-400">
             <span>{txt.ofProbeer}</span>
             <button
               type="button"
               data-testid="btn-laad-voorbeeld-clubavond"
               onClick={onLaadVoorbeeldClubavond}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-[#1E5631] dark:hover:text-emerald-400 underline underline-offset-2 cursor-pointer transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>{txt.voorbeeldClubavond}</span>

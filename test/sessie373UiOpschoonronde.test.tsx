@@ -353,7 +353,7 @@ describe('Sessie 373 — UI-Opschoonronde (MyBridge Classic Light) & Alpha 1.0.0
   });
 
   it('8. Versie is bijgewerkt naar Alpha 1.0.0 (Sessie 373) in version.ts (Grondregel B17)', () => {
-    expect(APP_SESSION).toBe(373);
+    expect(APP_SESSION).toBeGreaterThanOrEqual(373);
     expect(APP_VERSION).toBe('Alpha 1.0.0');
     expect(getFormattedVersion('nl')).toBe(`Versie: Alpha 1.0.0 (${APP_BUILD_DATE})`);
     expect(getFormattedVersion('en')).toBe(`Version: Alpha 1.0.0 (${APP_BUILD_DATE})`);

@@ -15,6 +15,7 @@ import {
   Sparkles,
   Users,
   Eye,
+  Info,
 } from 'lucide-react';
 import {
   type ClubCompetitieConfig,
@@ -91,6 +92,7 @@ const CLUB_TEKSTEN = {
     naspelenAnalysetafel: 'Naspelen in Analysetafel',
     tegenstanderLabel: 'Tegen:',
     jouwSysteemLabel: 'Jouw systeem:',
+    systeemkaartTooltipPrefix: 'Systeemkaart:',
     jouwResultaatLabel: 'Jouw resultaat:',
     ddsParLabel: 'DDS Par:',
     frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
@@ -99,8 +101,8 @@ const CLUB_TEKSTEN = {
     afgeschermdUitleg:
       'Speel dit bord eerst aan de Speeltafel om de resultaten en systeemkaarten van de alle 6 tafels in jouw lijn te ontgrendelen.',
     kolomTafel: 'Tafel',
-    kolomNzPaar: 'NZ-Paar & Systeem',
-    kolomOwPaar: 'OW-Paar & Systeem',
+    kolomNzPaar: 'NZ-Paar',
+    kolomOwPaar: 'OW-Paar',
     kolomContract: 'Contract',
     kolomLeider: 'Leider',
     kolomUitkomst: 'Uitkomst',
@@ -192,6 +194,7 @@ const CLUB_TEKSTEN = {
     naspelenAnalysetafel: 'Replay at Analysis Table',
     tegenstanderLabel: 'Vs:',
     jouwSysteemLabel: 'Your system:',
+    systeemkaartTooltipPrefix: 'System card:',
     jouwResultaatLabel: 'Your result:',
     ddsParLabel: 'DDS Par:',
     frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
@@ -200,8 +203,8 @@ const CLUB_TEKSTEN = {
     afgeschermdUitleg:
       'Play this board at the Play Table first to unlock the results and system cards of all 6 tables in your division.',
     kolomTafel: 'Table',
-    kolomNzPaar: 'NS Pair & System',
-    kolomOwPaar: 'EW Pair & System',
+    kolomNzPaar: 'NS Pair',
+    kolomOwPaar: 'EW Pair',
     kolomContract: 'Contract',
     kolomLeider: 'Decl.',
     kolomUitkomst: 'Lead',
@@ -293,6 +296,7 @@ const CLUB_TEKSTEN = {
     naspelenAnalysetafel: 'Rejouer sur la table d’analyse',
     tegenstanderLabel: 'Contre :',
     jouwSysteemLabel: 'Votre système :',
+    systeemkaartTooltipPrefix: 'Feuille de conventions :',
     jouwResultaatLabel: 'Votre résultat :',
     ddsParLabel: 'Par DDS :',
     frequentiestaatTitel: (lijn: LijnLetter, bord: number) =>
@@ -301,8 +305,8 @@ const CLUB_TEKSTEN = {
     afgeschermdUitleg:
       'Jouez d’abord cette donne à la table de jeu pour déverrouiller les résultats et feuilles de conventions des 6 tables de votre division.',
     kolomTafel: 'Table',
-    kolomNzPaar: 'Paire NS & Système',
-    kolomOwPaar: 'Paire EO & Système',
+    kolomNzPaar: 'Paire NS',
+    kolomOwPaar: 'Paire EO',
     kolomContract: 'Contrat',
     kolomLeider: 'Décl.',
     kolomUitkomst: 'Entame',
@@ -458,6 +462,7 @@ export function ClubCompetitieView({
   const [configDraft, setConfigDraft] = useState<ClubCompetitieConfig>(state.config);
   const [statusMelding, setStatusMelding] = useState<string | null>(null);
   const [foutMelding, setFoutMelding] = useState<string | null>(null);
+  const [actiefSysteemTooltipKey, setActiefSysteemTooltipKey] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const beheerMenuRef = useRef<HTMLDetailsElement | null>(null);
   const sluitBeheerMenu = () => {
@@ -465,6 +470,54 @@ export function ClubCompetitieView({
       beheerMenuRef.current.open = false;
     }
   };
+
+  const renderPaarMetSysteemTooltip = ({
+    keyId,
+    label,
+    systeemNaam,
+    tooltipTestId,
+    direction = 'up',
+    extraClassName,
+  }: {
+    keyId: string;
+    label: string;
+    systeemNaam: string;
+    tooltipTestId: string;
+    direction?: 'up' | 'down';
+    extraClassName?: string;
+  }) => (
+    <span className="relative inline-flex items-center group/systip">
+      <button
+        type="button"
+        title={`${txt.systeemkaartTooltipPrefix} ${systeemNaam}`}
+        onClick={() => setActiefSysteemTooltipKey((prev) => (prev === keyId ? null : keyId))}
+        onBlur={() => setActiefSysteemTooltipKey((prev) => (prev === keyId ? null : prev))}
+        className={`inline-flex items-center gap-1 underline decoration-dotted decoration-slate-400/80 dark:decoration-slate-500 underline-offset-2 cursor-help text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-600 rounded-xs ${extraClassName ?? ''}`}
+      >
+        <span>{label}</span>
+        <Info
+          className="w-3 h-3 text-slate-400 group-hover/systip:text-[#1E5631] dark:group-hover/systip:text-emerald-400 shrink-0"
+          aria-hidden="true"
+        />
+      </button>
+      <span
+        role="tooltip"
+        data-testid={tooltipTestId}
+        className={`pointer-events-none absolute left-0 ${
+          direction === 'down' ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
+        } z-40 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-slate-900 dark:text-slate-100 shadow-lg text-[11px] font-medium whitespace-nowrap transition-opacity duration-100 ${
+          actiefSysteemTooltipKey === keyId
+            ? 'opacity-100'
+            : 'opacity-0 group-hover/systip:opacity-100 group-focus-within/systip:opacity-100'
+        }`}
+      >
+        <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">
+          {txt.systeemkaartTooltipPrefix}
+        </span>
+        <span className="font-bold text-[#1E5631] dark:text-emerald-300">{systeemNaam}</span>
+      </span>
+    </span>
+  );
 
   const veiligeBordIndex = Math.max(
     0,
@@ -736,9 +789,9 @@ export function ClubCompetitieView({
                   sluitBeheerMenu();
                   fileInputRef.current?.click();
                 }}
-                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-100 hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <Upload className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
                 <span>{txt.importBtn}</span>
               </button>
             </div>
@@ -911,15 +964,15 @@ export function ClubCompetitieView({
       {state.isRondeVoltooid && promotieOverzicht && (
         <div
           data-testid="club-promotie-degradatie-overzicht"
-          className="p-4 bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 text-white rounded-xl border border-emerald-700/60 shadow-sm space-y-3"
+          className="p-4 bg-emerald-50/70 dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl border border-emerald-200 dark:border-emerald-700/60 shadow-sm space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-sm font-bold text-emerald-300">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#1E5631] dark:text-emerald-300">
                 <Sparkles className="w-4 h-4" />
                 <span>{txt.rondeVoltooidTitel(state.competitieRonde)}</span>
               </div>
-              <p className="text-xs text-slate-200 font-medium">
+              <p className="text-xs text-slate-700 dark:text-slate-200 font-medium">
                 {promotieOverzicht.spelerMutatie === 'promotie'
                   ? txt.spelerPromotieTekst(
                       promotieOverzicht.spelerHuidigeLijn,
@@ -946,7 +999,7 @@ export function ClubCompetitieView({
               type="button"
               data-testid="club-start-volgende-ronde-btn"
               onClick={handleStartVolgendeRonde}
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-colors"
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-colors"
             >
               {txt.startVolgendeRondeBtn}
             </button>
@@ -976,25 +1029,25 @@ export function ClubCompetitieView({
                       </div>
                     ))
                   ) : (
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 italic">
                       {txt.geenPromotieHoogste}
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-800/80">
-                  <div className="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                  <div className="text-[11px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1">
                     <ArrowDownCircle className="w-3.5 h-3.5" />
                     <span>{txt.degradeertUit(mut.lijn)}</span>
                   </div>
                   {mut.degradanten.length > 0 ? (
                     mut.degradanten.map((p) => (
-                      <div key={p.paarId} className="text-[11px] text-rose-200 truncate">
+                      <div key={p.paarId} className="text-[11px] text-rose-700 dark:text-rose-300 truncate">
                         #{p.rang} {formatPaarNaam(p.naam, p.isSpeler)} ({formatPct(p.gemiddeldePercentage)}%)
                       </div>
                     ))
                   ) : (
-                    <div className="text-[11px] text-slate-400 italic">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 italic">
                       {txt.geenDegradatieLaagste}
                     </div>
                   )}
@@ -1084,26 +1137,58 @@ export function ClubCompetitieView({
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <span
-            data-testid="club-speler-lijn-positie-badge"
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-              actiefBord.spelerLijn === 'EW'
-                ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
-                : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800'
-            }`}
-          >
-            {formatSpelerLijnTekst(actiefBord.spelerLijn, taal)}
+          <span className="relative inline-flex items-center group/systip">
+            <button
+              type="button"
+              data-testid="club-speler-lijn-positie-badge"
+              title={`${txt.jouwSysteemLabel} ${spelerActiefSysteemNaam}`}
+              onClick={() =>
+                setActiefSysteemTooltipKey((prev) =>
+                  prev === 'bord-speler' ? null : 'bord-speler'
+                )
+              }
+              onBlur={() =>
+                setActiefSysteemTooltipKey((prev) => (prev === 'bord-speler' ? null : prev))
+              }
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-help focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-600 ${
+                actiefBord.spelerLijn === 'EW'
+                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
+                  : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800'
+              }`}
+            >
+              <span>{formatSpelerLijnTekst(actiefBord.spelerLijn, taal)}</span>
+              <Info className="w-3 h-3 opacity-75 shrink-0" aria-hidden="true" />
+            </button>
+            <span
+              role="tooltip"
+              data-testid="club-bord-speler-systeem-tooltip"
+              className={`pointer-events-none absolute left-0 top-full mt-1.5 z-40 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-slate-900 dark:text-slate-100 shadow-lg text-[11px] font-medium whitespace-nowrap transition-opacity duration-100 ${
+                actiefSysteemTooltipKey === 'bord-speler'
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover/systip:opacity-100 group-focus-within/systip:opacity-100'
+              }`}
+            >
+              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">
+                {txt.jouwSysteemLabel}
+              </span>
+              <span className="font-bold text-[#1E5631] dark:text-emerald-300">
+                {spelerActiefSysteemNaam}
+              </span>
+            </span>
           </span>
 
           <span className="text-xs text-slate-600 dark:text-slate-300">
             {txt.geverLabel} <strong>{txt.windMap[actiefBord.dealer]}</strong> ·{' '}
             <strong>{txt.kwetsbaarMap[actiefBord.vulnerability]}</strong> ·{' '}
-            {txt.jouwSysteemLabel} <strong>{spelerActiefSysteemNaam}</strong> ·{' '}
             {txt.tegenstanderLabel}{' '}
-            <strong>
-              {formatSpelerPaarTekst(actiefBord.tegenstanderPaarNummer, taal)} (
-              {actiefBord.tegenstanderPaarNaam} · {tegenstanderSysteemNaamActief})
-            </strong>
+            {renderPaarMetSysteemTooltip({
+              keyId: 'bord-tegenstander',
+              label: `${formatSpelerPaarTekst(actiefBord.tegenstanderPaarNummer, taal)} (${actiefBord.tegenstanderPaarNaam})`,
+              systeemNaam: tegenstanderSysteemNaamActief,
+              tooltipTestId: 'club-bord-tegenstander-systeem-tooltip',
+              direction: 'down',
+              extraClassName: 'font-bold text-slate-900 dark:text-slate-100',
+            })}
           </span>
         </div>
 
@@ -1113,7 +1198,7 @@ export function ClubCompetitieView({
               type="button"
               data-testid="club-naspelen-analysetafel-btn"
               onClick={handleNaspelenInAnalysetafel}
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#1E5631] border border-emerald-300 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 dark:text-emerald-200 dark:border-emerald-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>{txt.naspelenAnalysetafel}</span>
@@ -1250,31 +1335,40 @@ export function ClubCompetitieView({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto md:overflow-visible">
               <table className="w-full text-xs text-left border-collapse tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                    <th className="py-1.5 px-2">{txt.kolomTafel}</th>
-                    <th className="py-1.5 px-2">{txt.kolomNzPaar}</th>
-                    <th className="py-1.5 px-2">{txt.kolomOwPaar}</th>
-                    <th className="py-1.5 px-2">{txt.kolomContract}</th>
-                    <th className="py-1.5 px-2">{txt.kolomLeider}</th>
-                    <th className="py-1.5 px-2">{txt.kolomUitkomst}</th>
-                    <th className="py-1.5 px-2">{txt.kolomSlagen}</th>
-                    <th className="py-1.5 px-2 text-right">{txt.kolomScoreNs}</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                    <th className="py-1.5 px-1.5">{txt.kolomTafel}</th>
+                    <th className="py-1.5 px-1.5">{txt.kolomNzPaar}</th>
+                    <th className="py-1.5 px-1.5">{txt.kolomOwPaar}</th>
+                    <th className="py-1.5 px-1.5">{txt.kolomContract}</th>
+                    <th className="py-1.5 px-1.5">{txt.kolomLeider}</th>
+                    <th className="py-1.5 px-1.5">{txt.kolomUitkomst}</th>
+                    <th className="py-1.5 px-1.5">{txt.kolomSlagen}</th>
+                    <th className="py-1.5 px-1.5 text-right">{txt.kolomScoreNs}</th>
                     <th
                       data-testid="club-frequentiestaat-pct-ns-header"
-                      className="py-1.5 px-2 text-right font-bold text-emerald-700 dark:text-emerald-400"
+                      className="py-1.5 px-1.5 text-right font-bold text-[#1E5631] dark:text-emerald-400"
                     >
                       {txt.kolomPctNs} ↓
                     </th>
-                    <th className="py-1.5 px-2 text-right">{txt.kolomPctOw}</th>
+                    <th className="py-1.5 px-1.5 text-right">{txt.kolomPctOw}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {tafelsVoorActiefBord.map((tafel) => {
+                  {tafelsVoorActiefBord.map((tafel, rowIdx) => {
                     const leiderCode =
                       tafel.declarer ?? normaliseerClubContractKort(tafel.contract).afgeleideLeider;
+                    const nsSysteemNaam =
+                      tafel.nsPaarId === 'speler-paar'
+                        ? spelerActiefSysteemNaam
+                        : haalClubSysteemNaam(tafel.nsSysteemId, taal, tafel.nsSysteemKaart);
+                    const ewSysteemNaam =
+                      tafel.ewPaarId === 'speler-paar'
+                        ? spelerActiefSysteemNaam
+                        : haalClubSysteemNaam(tafel.ewSysteemId, taal, tafel.ewSysteemKaart);
+                    const tipDir = rowIdx < 2 ? 'down' : 'up';
                     return (
                     <tr
                       key={tafel.tafelNummer}
@@ -1285,56 +1379,52 @@ export function ClubCompetitieView({
                           : ''
                       }`}
                     >
-                      <td className="py-1.5 px-2 font-mono">T{tafel.tafelNummer}</td>
-                      <td className="py-1.5 px-2">
-                        <div>
-                          #{tafel.nsPaarNummer}{' '}
-                          {formatPaarNaam(
+                      <td className="py-1.5 px-1.5 font-mono">T{tafel.tafelNummer}</td>
+                      <td className="py-1.5 px-1.5" title={nsSysteemNaam}>
+                        {renderPaarMetSysteemTooltip({
+                          keyId: `freq-${tafel.tafelNummer}-ns`,
+                          label: `#${tafel.nsPaarNummer} ${formatPaarNaam(
                             tafel.nsPaarNaam,
                             tafel.nsPaarId === 'speler-paar'
-                          )}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {tafel.nsPaarId === 'speler-paar'
-                            ? spelerActiefSysteemNaam
-                            : haalClubSysteemNaam(tafel.nsSysteemId, taal, tafel.nsSysteemKaart)}
-                        </div>
+                          )}`,
+                          systeemNaam: nsSysteemNaam,
+                          tooltipTestId: `club-freq-${tafel.tafelNummer}-ns-systeem-tooltip`,
+                          direction: tipDir,
+                        })}
                       </td>
-                      <td className="py-1.5 px-2">
-                        <div>
-                          #{tafel.ewPaarNummer}{' '}
-                          {formatPaarNaam(
+                      <td className="py-1.5 px-1.5" title={ewSysteemNaam}>
+                        {renderPaarMetSysteemTooltip({
+                          keyId: `freq-${tafel.tafelNummer}-ew`,
+                          label: `#${tafel.ewPaarNummer} ${formatPaarNaam(
                             tafel.ewPaarNaam,
                             tafel.ewPaarId === 'speler-paar'
-                          )}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {tafel.ewPaarId === 'speler-paar'
-                            ? spelerActiefSysteemNaam
-                            : haalClubSysteemNaam(tafel.ewSysteemId, taal, tafel.ewSysteemKaart)}
-                        </div>
+                          )}`,
+                          systeemNaam: ewSysteemNaam,
+                          tooltipTestId: `club-freq-${tafel.tafelNummer}-ew-systeem-tooltip`,
+                          direction: tipDir,
+                        })}
                       </td>
-                      <td className="py-1.5 px-2 font-bold">
+                      <td className="py-1.5 px-1.5 font-bold">
                         {formatClubContractVoorTaal(tafel.contract, taal)}
                       </td>
-                      <td className="py-1.5 px-2">
+                      <td className="py-1.5 px-1.5">
                         {leiderCode ? txt.windMap[leiderCode] : '—'}
                       </td>
-                      <td className="py-1.5 px-2 font-mono">
+                      <td className="py-1.5 px-1.5 font-mono">
                         {formatLeadVoorTaal(tafel.openingLead, taal)}
                       </td>
-                      <td className="py-1.5 px-2">{tafel.tricksMade ?? '—'}</td>
-                      <td className="py-1.5 px-2 text-right font-mono">
+                      <td className="py-1.5 px-1.5">{tafel.tricksMade ?? '—'}</td>
+                      <td className="py-1.5 px-1.5 text-right font-mono">
                         {tafel.scoreNs !== null
                           ? tafel.scoreNs > 0
                             ? `+${tafel.scoreNs}`
                             : tafel.scoreNs
                           : '—'}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono">
+                      <td className="py-1.5 px-1.5 text-right font-mono">
                         {formatPct(tafel.matchpointPctNs)}%
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono">
+                      <td className="py-1.5 px-1.5 text-right font-mono">
                         {formatPct(tafel.matchpointPctEw)}%
                       </td>
                     </tr>
@@ -1384,14 +1474,14 @@ export function ClubCompetitieView({
             {txt.zittingSpellenOverzichtTitel}
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
+            <table className="w-full text-xs text-left border-collapse tabular-nums">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                  <th className="py-1.5 px-2">{txt.bordPrefix}</th>
-                  <th className="py-1.5 px-2">{txt.kolomLijn}</th>
-                  <th className="py-1.5 px-2">{txt.kolomContract}</th>
-                  <th className="py-1.5 px-2 text-right">{txt.kolomPersoonlijkeScore}</th>
-                  <th className="py-1.5 px-2 text-right">{txt.kolomJouwPct}</th>
+                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                  <th className="py-1.5 px-1.5">{txt.bordPrefix}</th>
+                  <th className="py-1.5 px-1.5">{txt.kolomLijn}</th>
+                  <th className="py-1.5 px-1.5">{txt.kolomContract}</th>
+                  <th className="py-1.5 px-1.5 text-right">{txt.kolomPersoonlijkeScore}</th>
+                  <th className="py-1.5 px-1.5 text-right">{txt.kolomJouwPct}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1414,10 +1504,10 @@ export function ClubCompetitieView({
                         idx === veiligeBordIndex ? 'bg-emerald-50/50 dark:bg-emerald-950/30 font-semibold' : ''
                       }`}
                     >
-                      <td className="py-1.5 px-2 font-mono">
+                      <td className="py-1.5 px-1.5 font-mono">
                         {txt.bordPrefix} {b.boardNumber}
                       </td>
-                      <td className="py-1.5 px-2">
+                      <td className="py-1.5 px-1.5">
                         <span
                           className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
                             isEW
@@ -1428,13 +1518,13 @@ export function ClubCompetitieView({
                           {lijnKort}
                         </span>
                       </td>
-                      <td className="py-1.5 px-2">
+                      <td className="py-1.5 px-1.5">
                         {res ? formatClubContractVoorTaal(res.contract, taal) : txt.open}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono">
+                      <td className="py-1.5 px-1.5 text-right font-mono">
                         {pScore !== null ? (pScore > 0 ? `+${pScore}` : pScore) : '—'}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                      <td className="py-1.5 px-1.5 text-right font-mono font-bold text-[#1E5631] dark:text-emerald-400">
                         {pPct !== null ? `${formatPct(pPct)}%` : '—'}
                       </td>
                     </tr>
@@ -1483,23 +1573,22 @@ export function ClubCompetitieView({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
+          <div className="overflow-x-auto md:overflow-visible">
+            <table className="w-full text-xs text-left border-collapse tabular-nums">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                  <th className="py-1.5 px-2">{txt.kolomRang}</th>
-                  <th className="py-1.5 px-2">{txt.kolomPaar}</th>
-                  <th className="py-1.5 px-2">{txt.kolomSysteem}</th>
+                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                  <th className="py-1.5 px-1.5">{txt.kolomRang}</th>
+                  <th className="py-1.5 px-1.5">{txt.kolomPaar}</th>
                   {Array.from({ length: state.config.zittingenPerRonde }, (_, i) => (
-                    <th key={i} className="py-1.5 px-2 text-right font-mono">
+                    <th key={i} className="py-1.5 px-1.5 text-right font-mono">
                       {txt.zittingKolomPrefix(i + 1)}
                     </th>
                   ))}
-                  <th className="py-1.5 px-2 text-right">{txt.kolomGemiddelde}</th>
+                  <th className="py-1.5 px-1.5 text-right">{txt.kolomGemiddelde}</th>
                 </tr>
               </thead>
               <tbody>
-                {gekozenLijnStand.map((rij) => {
+                {gekozenLijnStand.map((rij, rowIdx) => {
                   const rijKleur =
                     rij.zone === 'promotie'
                       ? 'bg-emerald-50/70 dark:bg-emerald-950/30'
@@ -1516,7 +1605,7 @@ export function ClubCompetitieView({
                       data-testid={rij.isSpeler ? 'club-stand-speler-rij' : undefined}
                       className={`border-b border-slate-100 dark:border-slate-800 ${rijKleur} ${spelerRing}`}
                     >
-                      <td className="py-1.5 px-2 font-mono">
+                      <td className="py-1.5 px-1.5 font-mono">
                         <span className="inline-flex items-center gap-1.5">
                           <span>{rij.rang}</span>
                           {rij.zone === 'promotie' && (
@@ -1531,21 +1620,21 @@ export function ClubCompetitieView({
                           )}
                         </span>
                       </td>
-                      <td className="py-1.5 px-2">
-                        <span className="text-slate-400 font-mono mr-1.5">
-                          #{rij.paarNummerInLijn}
-                        </span>
-                        <span>{formatPaarNaam(rij.naam, rij.isSpeler)}</span>
-                      </td>
-                      <td className="py-1.5 px-2 text-slate-600 dark:text-slate-300">
-                        {rij.systeemKaart}
+                      <td className="py-1.5 px-1.5" title={rij.systeemKaart}>
+                        {renderPaarMetSysteemTooltip({
+                          keyId: `stand-${rij.paarId}`,
+                          label: `#${rij.paarNummerInLijn} ${formatPaarNaam(rij.naam, rij.isSpeler)}`,
+                          systeemNaam: rij.systeemKaart,
+                          tooltipTestId: `club-stand-${rij.paarId}-systeem-tooltip`,
+                          direction: rowIdx < 2 ? 'down' : 'up',
+                        })}
                       </td>
                       {rij.zittingPercentages.map((zPct, zIdx) => (
-                        <td key={zIdx} className="py-1.5 px-2 text-right font-mono">
+                        <td key={zIdx} className="py-1.5 px-1.5 text-right font-mono">
                           {zPct !== null ? `${formatPct(zPct)}%` : '—'}
                         </td>
                       ))}
-                      <td className="py-1.5 px-2 text-right font-mono font-bold">
+                      <td className="py-1.5 px-1.5 text-right font-mono font-bold">
                         {formatPct(rij.gemiddeldePercentage)}%
                       </td>
                     </tr>

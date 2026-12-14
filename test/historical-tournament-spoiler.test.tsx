@@ -30,17 +30,24 @@ describe('Sessie 85 — Spoiler-Vrije Toernooimodus & Afgeschermde Frequentiesta
       expect(html).toContain('Nog niet gespeeld');
       expect(html).toContain('data-testid="speel-aan-speeltafel-btn"');
 
-      // Spoiler-vrije afscherming van handverdeling en toernooiuitslag
+      // Spoiler-vrije afscherming van handverdeling en toernooiuitslag op tab Spelen
       expect(html).toContain('data-testid="hand-verdeling-afgeschermd"');
       expect(html).toContain('Handverdeling afgeschermd vóór het spelen');
       expect(html).not.toContain('Toernooiuitslag:');
       expect(html).not.toContain('data-testid="open-vierhanden-arena"');
 
-      // Spoiler-vrije afscherming van frequentiestaat en commentaar
-      expect(html).toContain('data-testid="spoiler-afscherming-banner"');
-      expect(html).toContain('Afgeschermd wegens trainingswaarde');
-      expect(html).not.toContain('data-testid="frequentiestaat-sectie"');
-      expect(html).not.toContain('data-testid="educatief-commentaar-sectie"');
+      // Spoiler-vrije afscherming van frequentiestaat en commentaar op tab Resultaten
+      const htmlResultaten = renderToStaticMarkup(
+        <TournamentTraining
+          tournament={sampleTour}
+          initialBoardIndex={0}
+          initialBoardTab="resultaten"
+        />
+      );
+      expect(htmlResultaten).toContain('data-testid="spoiler-afscherming-banner"');
+      expect(htmlResultaten).toContain('Afgeschermd wegens trainingswaarde');
+      expect(htmlResultaten).not.toContain('data-testid="frequentiestaat-sectie"');
+      expect(htmlResultaten).not.toContain('data-testid="educatief-commentaar-sectie"');
 
       // Geen uitslag mag zichtbaar zijn in invoervelden of headers bij een te spelen bord
       // Het geheime toernooicontract (3NT) en score (-430) van Bord 1 mogen NIET ingevuld staan
@@ -76,20 +83,26 @@ describe('Sessie 85 — Spoiler-Vrije Toernooimodus & Afgeschermde Frequentiesta
         />
       );
 
-      // Speelstatus moet Gespeeld zijn
-      expect(html).toContain('Gespeeld');
+      // Standaard tab na spelen: Frequentiestaat en commentaar direct zichtbaar
       expect(html).not.toContain('data-testid="spoiler-afscherming-banner"');
-      expect(html).not.toContain('data-testid="hand-verdeling-afgeschermd"');
-
-      // Handverdeling en toernooiuitslag moeten zichtbaar zijn
-      expect(html).toContain('data-testid="open-vierhanden-arena"');
-      expect(html).toContain('Toernooiuitslag:');
-
-      // Frequentiestaat en commentaar moeten nu wel getoond worden
       expect(html).toContain('data-testid="frequentiestaat-sectie"');
       expect(html).toContain('data-testid="educatief-commentaar-sectie"');
       expect(html).toContain('48,1%');
       expect(html).toContain('♣');
+
+      // Tab Spelen & Handverdeling toont status Gespeeld, 4 handen en toernooiuitslag
+      const htmlHand = renderToStaticMarkup(
+        <TournamentTraining
+          tournament={sampleTour}
+          initialBoardIndex={0}
+          initialStanding={standingWithBoard1}
+          initialBoardTab="spelen"
+        />
+      );
+      expect(htmlHand).toContain('Gespeeld');
+      expect(htmlHand).not.toContain('data-testid="hand-verdeling-afgeschermd"');
+      expect(htmlHand).toContain('data-testid="open-vierhanden-arena"');
+      expect(htmlHand).toContain('Toernooiuitslag:');
     });
   });
 

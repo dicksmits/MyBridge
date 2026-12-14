@@ -308,10 +308,21 @@ describe('Sessie 213 — Echte Clubavond-rotatie (NBB 12-paren Multiplex + Tafel
         />
       </I18nProvider>
     );
+    const htmlNlEwSpelen = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TournamentTraining
+          tournament={rrsTournament}
+          initialBoardIndex={0}
+          initialStanding={standingEw}
+          initialScoringMethod="matchpoints"
+          initialBoardTab="spelen"
+        />
+      </I18nProvider>
+    );
     expect(htmlNlEw).toContain('data-testid="speler-lijn-badge"');
     expect(htmlNlEw).toContain('Jij speelt OW (West)');
     expect(htmlNlEw).toContain('8 spellen');
-    expect(htmlNlEw).toContain('Behaalde OW-Score:');
+    expect(htmlNlEwSpelen).toContain('Behaalde OW-Score:');
     expect(htmlNlEw).toContain('data-active-kolom="pct-ew"');
     expect(htmlNlEw).toContain('51,9%');
 
@@ -332,19 +343,20 @@ describe('Sessie 213 — Echte Clubavond-rotatie (NBB 12-paren Multiplex + Tafel
 
     // FR - EW bord 1
     stelActieveTaalIn('fr');
-    const htmlFrEw = renderToStaticMarkup(
+    const htmlFrEwSpelen = renderToStaticMarkup(
       <I18nProvider initieleTaal="fr">
         <TournamentTraining
           tournament={rrsTournament}
           initialBoardIndex={0}
           initialStanding={standingEw}
           initialScoringMethod="matchpoints"
+          initialBoardTab="spelen"
         />
       </I18nProvider>
     );
-    expect(htmlFrEw).toContain('Vous jouez EO (Ouest)');
-    expect(htmlFrEw).toContain('8 donnes');
-    expect(htmlFrEw).toContain('Score EO obtenu :');
+    expect(htmlFrEwSpelen).toContain('Vous jouez EO (Ouest)');
+    expect(htmlFrEwSpelen).toContain('8 donnes');
+    expect(htmlFrEwSpelen).toContain('Score EO obtenu :');
   });
 
   it('5. toont het toebedeelde paarnummer duidelijk in NL/EN/FR in de toernooibanner, bordstepper en op de speeltafel', () => {

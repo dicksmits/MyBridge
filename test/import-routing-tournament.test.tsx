@@ -267,12 +267,21 @@ describe('Sessie 131 — Import-routing & Toernooischerm voor PBN ([ScoreTable])
       const htmlPbn = renderToStaticMarkup(
         <TournamentView tournament={pbnTour} standing={standing} activeBoardIndex={0} />
       );
+      const htmlPbnSpelen = renderToStaticMarkup(
+        <TournamentView
+          tournament={pbnTour}
+          standing={standing}
+          activeBoardIndex={0}
+          initialBoardTab="spelen"
+        />
+      );
 
       expect(htmlPbn).toContain('NBB Clubavond Paren');
       expect(htmlPbn).toContain('data-testid="frequentiestaat-sectie"');
       expect(htmlPbn).toContain('75,0%');
       expect(htmlPbn).not.toContain('data-testid="zaalresultaten-tabel"');
-      expect(htmlPbn).toContain('3NT');
+      expect(htmlPbn).toContain('3SA');
+      expect(htmlPbnSpelen).toContain('3NT');
 
       const linTour = createHistoricalTournamentFromLin(LIN_MET_RESULTATEN);
       let linStanding = createInitialTournamentStanding(linTour.numBoards);
@@ -305,13 +314,21 @@ describe('Sessie 131 — Import-routing & Toernooischerm voor PBN ([ScoreTable])
         tricks: 9,
       });
 
-      // In Toernooi 1 is Bord 1 gespeeld: handen en frequentiestaat zijn zichtbaar
+      // In Toernooi 1 is Bord 1 gespeeld: resultaten (frequentiestaat) zijn direct zichtbaar, handen staan op tab Spelen
       const htmlTour1 = renderToStaticMarkup(
         <TournamentView tournament={tour1} standing={standing1} activeBoardIndex={0} />
       );
-      expect(htmlTour1).not.toContain('data-testid="hand-verdeling-afgeschermd"');
-      expect(htmlTour1).toContain('data-testid="open-vierhanden-arena"');
+      const htmlTour1Spelen = renderToStaticMarkup(
+        <TournamentView
+          tournament={tour1}
+          standing={standing1}
+          activeBoardIndex={0}
+          initialBoardTab="spelen"
+        />
+      );
       expect(htmlTour1).toContain('data-testid="frequentiestaat-sectie"');
+      expect(htmlTour1Spelen).not.toContain('data-testid="hand-verdeling-afgeschermd"');
+      expect(htmlTour1Spelen).toContain('data-testid="open-vierhanden-arena"');
 
       // Nu laadt de speler een tweede toernooi (bijv. LIN of ander PBN-bestand) dat óók een Bord 1 heeft
       const import2 = analyseerEnParseImportBestand(LIN_MET_RESULTATEN, {
@@ -327,13 +344,21 @@ describe('Sessie 131 — Import-routing & Toernooischerm voor PBN ([ScoreTable])
       const htmlTour2 = renderToStaticMarkup(
         <TournamentView tournament={tour2} standing={standing1} activeBoardIndex={0} />
       );
+      const htmlTour2Resultaten = renderToStaticMarkup(
+        <TournamentView
+          tournament={tour2}
+          standing={standing1}
+          activeBoardIndex={0}
+          initialBoardTab="resultaten"
+        />
+      );
 
       expect(htmlTour2).toContain('BBO Club Kampioenschap');
       expect(htmlTour2).toContain('0 / 2 gespeeld');
       expect(htmlTour2).toContain('data-testid="hand-verdeling-afgeschermd"');
       expect(htmlTour2).not.toContain('data-testid="open-vierhanden-arena"');
-      expect(htmlTour2).toContain('data-testid="spoiler-afscherming-banner"');
-      expect(htmlTour2).not.toContain('data-testid="frequentiestaat-sectie"');
+      expect(htmlTour2Resultaten).toContain('data-testid="spoiler-afscherming-banner"');
+      expect(htmlTour2Resultaten).not.toContain('data-testid="frequentiestaat-sectie"');
     });
   });
 });
