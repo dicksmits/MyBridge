@@ -695,6 +695,28 @@ export const CARD_PLAY_RULE_CATALOG: readonly CardPlayRuleCatalogItem[] = [
     source: 'Tactische leertekst False cards / Sessie 371',
     implementedSession: 371,
   },
+  {
+    id: 'SLAM_TRUMP_SAFETY',
+    name: 'Slem-afspel: Troefveiligheid & troefcontrole (6-/7-niveau)',
+    category: 'DECLARER_PLAY',
+    categoryLabel: 'Leider & Dummy',
+    status: 'implemented',
+    description:
+      'Voorkomt in 6- en 7-contracten vroegtijdige zijkleursnits of incasseren vóórdat een meestertroef of laatste vijandelijke troef veilig is weggetrokken.',
+    source: 'Slem-afspel heuristiek / Sessie 372',
+    implementedSession: 372,
+  },
+  {
+    id: 'SLAM_PIMC_PLAN_OPTIMAL',
+    name: 'Slem-afspel: Adaptieve PIMC-speelplantoets (6-/7-niveau)',
+    category: 'SOLVER_HEURISTIC',
+    categoryLabel: 'Solver & Wettelijke Regels',
+    status: 'implemented',
+    description:
+      'Toetst voor leider en dummy in klein en groot slem (6-/7-niveau) de optimale slagvolgorde, entrees en afworpen via publieke PIMC-simulaties met ruisluwe overrule-drempels.',
+    source: 'Slem-afspel PIMC / Sessie 372',
+    implementedSession: 372,
+  },
 ];
 
 interface CardPlayRuleLocaleFields {
@@ -1145,6 +1167,20 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
         'Under strict guardrails, plays an unexpected but strategically equivalent card (such as the higher of touching honors in 4th hand) at zero trick cost and without disrupting partner signals.',
       source: 'Tactical Guide False Cards / Session 371',
     },
+    SLAM_TRUMP_SAFETY: {
+      name: 'Slam Play: Trump Safety & Control (6-/7-Level)',
+      categoryLabel: 'Declarer & Dummy',
+      description:
+        'In 6- and 7-level contracts, draws a master trump or the last opposing trump before risking an early side-suit finesse or cashing side winners.',
+      source: 'Slam Play Heuristic / Session 372',
+    },
+    SLAM_PIMC_PLAN_OPTIMAL: {
+      name: 'Slam Play: Adaptive PIMC Plan Verification (6-/7-Level)',
+      categoryLabel: 'Solver & Bridge Laws',
+      description:
+        'Evaluates declarer and dummy lines in small and grand slams (6-/7-level) via public-information PIMC simulations with noise-resistant override thresholds.',
+      source: 'Slam Play PIMC / Session 372',
+    },
   },
   fr: {
     LEAD_TOP_OF_SEQUENCE: {
@@ -1566,6 +1602,20 @@ const CARD_PLAY_RULE_TRANSLATIONS: Readonly<
       description:
         'Sous garde-fous stricts, joue une carte inattendue mais stratégiquement équivalente (ex. le plus haut d’honneurs contigus en 4e position) sans perte de levée ni gêne pour la signalisation.',
       source: 'Guide tactique Fausses cartes / Session 371',
+    },
+    SLAM_TRUMP_SAFETY: {
+      name: 'Jeu de chelem : Sécurité et contrôle d’atout (palier 6/7)',
+      categoryLabel: 'Déclarant & Mort',
+      description:
+        'Dans les contrats au palier de 6 ou 7, encaisse l’atout maître ou purge le dernier atout adverse avant de tenter une impasse latérale précoce ou d’encaisser des couleurs annexes.',
+      source: 'Heuristique de chelem / Session 372',
+    },
+    SLAM_PIMC_PLAN_OPTIMAL: {
+      name: 'Jeu de chelem : Vérification adaptative PIMC du plan (palier 6/7)',
+      categoryLabel: 'Solveur & Lois du Bridge',
+      description:
+        'Évalue le plan de jeu du déclarant et du mort en petit et grand chelem (palier 6/7) par simulations PIMC sur information publique avec seuils résistants au bruit.',
+      source: 'PIMC de chelem / Session 372',
     },
   },
 };

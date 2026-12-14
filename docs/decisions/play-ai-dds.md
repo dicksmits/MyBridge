@@ -907,6 +907,18 @@ Status: actief
 Bron: sessie 371
 Besluit: `vindPositioneleStopperHand` uitgebreid van alleen `Aas` naar meester-`Aas`/`Heer` —
 Reden: voorkomt dat een F1-false-card met `♣A` uit `♣A-H-2` (Bord #15) de Blauw-07 detectie van dubbele positionele stoppers verstoort.
+
+### PLAY-S372-1
+Status: actief
+Bron: sessie 372
+Besluit: Slem-PIMC-scope beperkt tot niveau 6–7 (`DECLARER`/`DUMMY`) en gekoppeld aan `getLoadedDdsWasmModuleSync() !== null` boven 4 resterende slagen —
+Reden: elimineert slem-uitschieters met exacte WASM-evaluaties zonder TS-fallbackruis of regressies op deelscores/manches/tegenspel.
+
+### PLAY-S372-2
+Status: actief
+Bron: sessie 372
+Besluit: Middenspel-contractkansdrempel in `beoordeelSlemOverrule` op `9%` (7-slem) / `10%` (6-slem) gezet —
+Reden: pakt beslissende troef-/entree-keuzes (`s1 #14` T6: `61%` vs `50%`) op terwijl vroege slagruis (slag 2–3) geblokkeerd blijft.
 <!-- END GENERATED DECISIONS -->
 
 ---

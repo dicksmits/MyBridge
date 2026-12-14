@@ -1833,6 +1833,12 @@ Status: actief
 Bron: sessie 371
 Besluit: Alle 5 nieuwe `TAC_*` regel-ID's drietalig geregistreerd in `CARD_PLAY_RULE_CATALOG` en versie bijgewerkt naar `Alpha 0.371` (`2026-12-14`) —
 Reden: grondregels B16 en B17.
+
+### UI-S372-1
+Status: actief
+Bron: sessie 372
+Besluit: `SLAM_TRUMP_SAFETY` en `SLAM_PIMC_PLAN_OPTIMAL` drietalig geregistreerd in `CARD_PLAY_RULE_CATALOG` en versie bijgewerkt naar `Alpha 0.372` (`2026-12-14`) —
+Reden: grondregels B16 en B17.
 <!-- END GENERATED DECISIONS -->
 
 

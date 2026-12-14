@@ -61,6 +61,11 @@ import {
   evalueerKostelozeFalseCardBijGelijkeKaarten,
   type TactischeHeuristiekOpties,
 } from './tactischeTieBreaker';
+import {
+  isSlemContract,
+  toetsSlemAfspelMetPimc,
+  type SlemAfspelOpties,
+} from './slemAfspel';
 import type { Denominatie } from '../../types/double-dummy';
 
 export type AnalytischeKiezer = (
@@ -110,6 +115,8 @@ export interface SpeelContext {
   slaDdsTraceVerrijkingOver?: boolean;
   /** Optionele schakelaars en marges voor de tactische heuristieken uit Sessie 371. */
   tactischeOpties?: TactischeHeuristiekOpties;
+  /** Optionele schakelaars en tijdslimieten voor de slem-afspelmodule (6-/7-niveau) uit Sessie 372. */
+  slemOpties?: SlemAfspelOpties;
 }
 
 export interface PlayEvaluationResult {
@@ -12787,11 +12794,13 @@ export async function evalueerSpeelKaartMetTrace(
     snapshot.role,
     snapshot.activeSignalSystem
   );
-  const beslissing = toetsMiddenspelUitkomstMetPimc(
-    ruweBeslissing,
-    context,
-    snapshot.role
-  );
+  const gebruikSlemPimc =
+    context.slemOpties?.actief !== false &&
+    isSlemContract(context) &&
+    (snapshot.role === 'DECLARER' || snapshot.role === 'DUMMY');
+  const beslissing = gebruikSlemPimc
+    ? toetsSlemAfspelMetPimc(ruweBeslissing, context, snapshot.role)
+    : toetsMiddenspelUitkomstMetPimc(ruweBeslissing, context, snapshot.role);
   const cardStr = formatCardToTraceString(beslissing.kaart);
 
   const basisTrace: CardPlayTrace = {
@@ -12853,17 +12862,21 @@ export function evalueerSpeelKaartSync(context: SpeelContext): PlayEvaluationRes
   }
 
   const geweigerdeClaimBeslissing = kiesExacteKaartNaGeweigerdeClaim(context);
-  const beslissing =
-    geweigerdeClaimBeslissing ??
-    toetsMiddenspelUitkomstMetPimc(
-      evalueerLaag2Beslissing(
-        context,
-        snapshot.role,
-        snapshot.activeSignalSystem
-      ),
+  const beslissing = (() => {
+    if (geweigerdeClaimBeslissing) return geweigerdeClaimBeslissing;
+    const ruweBeslissing = evalueerLaag2Beslissing(
       context,
-      snapshot.role
+      snapshot.role,
+      snapshot.activeSignalSystem
     );
+    const gebruikSlemPimc =
+      context.slemOpties?.actief !== false &&
+      isSlemContract(context) &&
+      (snapshot.role === 'DECLARER' || snapshot.role === 'DUMMY');
+    return gebruikSlemPimc
+      ? toetsSlemAfspelMetPimc(ruweBeslissing, context, snapshot.role)
+      : toetsMiddenspelUitkomstMetPimc(ruweBeslissing, context, snapshot.role);
+  })();
   const cardStr = formatCardToTraceString(beslissing.kaart);
 
   const trace: CardPlayTrace = {

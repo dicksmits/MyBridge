@@ -8,3 +8,4 @@ export * from './handCounting';
 export * from './planVanAanpak';
 export * from './tactischeVerdeling';
 export * from './tactischeTieBreaker';
+export * from './slemAfspel';
