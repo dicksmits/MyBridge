@@ -820,6 +820,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       presentatie: 'Presentation & Cards',
       sortering: 'Sorting & Gameplay',
       niveau: 'Level & Analysis',
+      robots: 'Robots (behaviour & strength)',
       backup: 'Backup & Profile',
     },
     presentatie: {
@@ -912,6 +913,33 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       devTraceBevestigVraag:
         'Are you sure you want to enable the detailed Bidding Engine & Play Plan trace? This shows technical debug information during play.',
       devTraceBevestigKnop: 'Yes, enable trace',
+    },
+    robots: {
+      sectieLabel: 'Card-play compute budget (Monte-Carlo & DDS)',
+      uitlegTooltip:
+        'Controls how much time and how many possible card layouts (worlds) robots evaluate during declarer play and defense. All levels are safely capped so the table stays smooth and responsive.',
+      intro:
+        'Choose the balance between response speed and card-play strength for the robots during play and defense.',
+      vlotTitel: 'Fast',
+      vlotBadge: 'Snappiest pace',
+      vlotDesc:
+        'Lighter calculation for an instant playing rhythm. Great for quick practice hands or older devices.',
+      vlotMeta: 'Up to {werelden} worlds · max {ms} ms per critical play',
+      wedstrijdTitel: 'Match',
+      wedstrijdBadge: 'Recommended',
+      wedstrijdDesc:
+        'Balanced club and tournament strength without noticeable waiting time in the middlegame or endgame.',
+      wedstrijdMeta: 'Up to {werelden} worlds · max {ms} ms per critical play',
+      doordachtTitel: 'Thoughtful',
+      doordachtBadge: 'Strongest play',
+      doordachtDesc:
+        'Searches deeper on tricky endgames and slams with a brief extra pause, while remaining safely capped.',
+      doordachtMeta: 'Up to {werelden} worlds · max {ms} ms per critical play',
+      biedenToelichtingTitel: 'About bidding',
+      biedenToelichting:
+        'Bidding is driven entirely by the selected system card, conventions and custom JSON rules (no simulations) and stays instant and consistent across all presets.',
+      toekomstHint:
+        'This tab gathers robot playing strength and table-behaviour preferences in one place.',
     },
     backup: {
       herstelModusAriaLabel: 'Restore mode when loading backup',

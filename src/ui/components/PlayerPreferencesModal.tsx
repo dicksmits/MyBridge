@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   ShieldAlert,
+  Cpu,
 } from 'lucide-react';
 import {
   isDevBiddingTraceEnabled,
@@ -66,8 +67,20 @@ import {
   usePersistentHandHistory,
 } from '../../utils/handHistory';
 import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
+import {
+  DEFAULT_ROBOT_REKENBUDGET,
+  ROBOT_REKENBUDGET_CONFIGS,
+  ROBOT_REKENBUDGET_VOLGORDE,
+  normaliseerRobotRekenBudgetProfiel,
+  type RobotRekenBudgetProfiel,
+} from '../../engine/ai/robotRekenBudget';
 
-export type VoorkeurenTabId = 'presentatie' | 'sortering' | 'niveau' | 'backup';
+export type VoorkeurenTabId =
+  | 'presentatie'
+  | 'sortering'
+  | 'niveau'
+  | 'robots'
+  | 'backup';
 
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
@@ -259,17 +272,30 @@ export function PlayerPreferencesModal({
   const [playerName, setPlayerName] = useState<string>(
     preferences.playerName ?? ''
   );
+  const [robotRekenBudget, setRobotRekenBudget] = useState<RobotRekenBudgetProfiel>(
+    normaliseerRobotRekenBudgetProfiel(
+      preferences.robotRekenBudget,
+      DEFAULT_ROBOT_REKENBUDGET
+    )
+  );
 
   useEffect(() => {
     setBiedboxWeergave(preferences.biedboxWeergave ?? 'auto');
     setBiedboxPositie(preferences.biedboxPositie ?? 'links');
     setSpeelSingletonAutomatisch(Boolean(preferences.speelSingletonAutomatisch));
     setKaartWeergaveModus(preferences.kaartWeergaveModus ?? 'gespreid');
+    setRobotRekenBudget(
+      normaliseerRobotRekenBudgetProfiel(
+        preferences.robotRekenBudget,
+        DEFAULT_ROBOT_REKENBUDGET
+      )
+    );
   }, [
     preferences.biedboxWeergave,
     preferences.biedboxPositie,
     preferences.speelSingletonAutomatisch,
     preferences.kaartWeergaveModus,
+    preferences.robotRekenBudget,
   ]);
   const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() => {
     const isDev = (preferences.inspectieModus ?? 'off') === 'developer';
@@ -351,6 +377,12 @@ export function PlayerPreferencesModal({
           setSpeelSingletonAutomatisch(Boolean(p.speelSingletonAutomatisch));
           setKaartWeergaveModus(p.kaartWeergaveModus ?? 'gespreid');
           setPlayerName(p.playerName ?? '');
+          setRobotRekenBudget(
+            normaliseerRobotRekenBudgetProfiel(
+              p.robotRekenBudget,
+              DEFAULT_ROBOT_REKENBUDGET
+            )
+          );
           if (p.taal === 'nl' || p.taal === 'en' || p.taal === 'fr') {
             setActieveAppTaal(p.taal);
           }
@@ -415,6 +447,7 @@ export function PlayerPreferencesModal({
       speelSingletonAutomatisch,
       kaartWeergaveModus,
       playerName: playerName.trim().slice(0, 28),
+      robotRekenBudget,
     });
     onSaveConfirmed?.();
     onClose();
@@ -472,6 +505,7 @@ export function PlayerPreferencesModal({
     { id: 'presentatie', label: t('voorkeuren.tabs.presentatie') },
     { id: 'sortering', label: t('voorkeuren.tabs.sortering') },
     { id: 'niveau', label: t('voorkeuren.tabs.niveau') },
+    { id: 'robots', label: t('voorkeuren.tabs.robots') },
     { id: 'backup', label: t('voorkeuren.tabs.backup') },
   ];
 
@@ -1559,6 +1593,141 @@ export function PlayerPreferencesModal({
                 )}
               </div>
             </div>
+          )}
+
+          {actieveTab === 'robots' && (
+            <section
+              data-testid="voorkeuren-paneel-robots"
+              className="space-y-4"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <Cpu className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    {t('voorkeuren.robots.sectieLabel')}
+                  </span>
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-robots-budget"
+                    titel={t('voorkeuren.robots.sectieLabel')}
+                    tekst={t('voorkeuren.robots.uitlegTooltip')}
+                  />
+                </div>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {t('voorkeuren.robots.intro')}
+                </p>
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label={t('voorkeuren.robots.sectieLabel')}
+                className="grid grid-cols-1 gap-2.5"
+              >
+                {ROBOT_REKENBUDGET_VOLGORDE.map((profiel) => {
+                  const cfg = ROBOT_REKENBUDGET_CONFIGS[profiel];
+                  const isActief = robotRekenBudget === profiel;
+                  const titelKey =
+                    profiel === 'vlot'
+                      ? 'voorkeuren.robots.vlotTitel'
+                      : profiel === 'doordacht'
+                        ? 'voorkeuren.robots.doordachtTitel'
+                        : 'voorkeuren.robots.wedstrijdTitel';
+                  const badgeKey =
+                    profiel === 'vlot'
+                      ? 'voorkeuren.robots.vlotBadge'
+                      : profiel === 'doordacht'
+                        ? 'voorkeuren.robots.doordachtBadge'
+                        : 'voorkeuren.robots.wedstrijdBadge';
+                  const descKey =
+                    profiel === 'vlot'
+                      ? 'voorkeuren.robots.vlotDesc'
+                      : profiel === 'doordacht'
+                        ? 'voorkeuren.robots.doordachtDesc'
+                        : 'voorkeuren.robots.wedstrijdDesc';
+                  const metaKey =
+                    profiel === 'vlot'
+                      ? 'voorkeuren.robots.vlotMeta'
+                      : profiel === 'doordacht'
+                        ? 'voorkeuren.robots.doordachtMeta'
+                        : 'voorkeuren.robots.wedstrijdMeta';
+
+                  return (
+                    <button
+                      key={profiel}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActief}
+                      data-testid={`robot-budget-option-${profiel}`}
+                      onClick={() => setRobotRekenBudget(profiel)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] ${
+                        isActief
+                          ? 'bg-[#1E5631]/[0.06] dark:bg-emerald-950/40 border-[#1E5631] dark:border-emerald-500 ring-1 ring-[#1E5631]/25'
+                          : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`text-sm font-bold ${
+                                isActief
+                                  ? 'text-[#1E5631] dark:text-emerald-300'
+                                  : 'text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              {t(titelKey)}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                                isActief
+                                  ? 'bg-[#1E5631] text-white border-[#1E5631]'
+                                  : 'bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600'
+                              }`}
+                            >
+                              {t(badgeKey)}
+                            </span>
+                          </div>
+                          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                            {t(descKey)}
+                          </p>
+                          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                            {t(metaKey, {
+                              werelden: cfg.hoofdWerelden,
+                              ms: cfg.hoofdMaxTijdMs,
+                            })}
+                          </p>
+                        </div>
+
+                        <span
+                          aria-hidden="true"
+                          className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                            isActief
+                              ? 'bg-[#1E5631] border-[#1E5631] text-white'
+                              : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-transparent'
+                          }`}
+                        >
+                          <Check className="w-3 h-3" />
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                data-testid="robot-budget-bieden-toelichting"
+                className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3.5 space-y-1"
+              >
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  {t('voorkeuren.robots.biedenToelichtingTitel')}
+                </p>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {t('voorkeuren.robots.biedenToelichting')}
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 pt-1">
+                  {t('voorkeuren.robots.toekomstHint')}
+                </p>
+              </div>
+            </section>
           )}
 
           {actieveTab === 'backup' && (

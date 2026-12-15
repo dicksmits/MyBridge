@@ -441,5 +441,11 @@ Status: actief
 Bron: sessie 380
 Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 380` (B17/B6) —
 Reden: alle bestaande regressietests blijven groen tot de expliciete `Alpha 1.1.0`-releasetag.
+
+### PRC-S381-1
+Status: actief
+Bron: sessie 381
+Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 381` (B17/B6) —
+Reden: behoudt volledige compatibiliteit met bestaande release-regressietests tot de expliciete `Alpha 1.1.0`-tag.
 <!-- END GENERATED DECISIONS -->
 

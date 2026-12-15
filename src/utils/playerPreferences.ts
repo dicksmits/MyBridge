@@ -5,6 +5,14 @@ import { bepaalGeverEnKwetsbaarheidVoorBord } from '../engine/dealer';
 import { persistentStorage } from '../services/persistentStorage';
 import { bepaalBrowserTaal } from '../i18n';
 import { isDevBiddingTraceEnabled, setDevBiddingTraceEnabled } from './devMode';
+import {
+  DEFAULT_ROBOT_REKENBUDGET,
+  normaliseerRobotRekenBudgetProfiel,
+  setActiefRobotRekenBudgetProfiel,
+  type RobotRekenBudgetProfiel,
+} from '../engine/ai/robotRekenBudget';
+
+export type { RobotRekenBudgetProfiel };
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
 export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
@@ -49,6 +57,7 @@ export interface PlayerPreferences {
   biedboxPositie?: BiedboxPositieOptie;
   speelSingletonAutomatisch?: boolean;
   kaartWeergaveModus?: KaartWeergaveModus;
+  robotRekenBudget?: RobotRekenBudgetProfiel;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -69,6 +78,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   biedboxPositie: 'links',
   speelSingletonAutomatisch: false,
   kaartWeergaveModus: 'gespreid',
+  robotRekenBudget: DEFAULT_ROBOT_REKENBUDGET,
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -276,6 +286,10 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.kaartWeergaveModus === 'gespreid'
           ? parsed.kaartWeergaveModus
           : DEFAULT_PREFERENCES.kaartWeergaveModus,
+      robotRekenBudget: normaliseerRobotRekenBudgetProfiel(
+        parsed.robotRekenBudget,
+        DEFAULT_ROBOT_REKENBUDGET
+      ),
     };
 
     const isDeveloper =
@@ -284,8 +298,10 @@ export function getStoredPreferences(): PlayerPreferences {
       setDevBiddingTraceEnabled(false, storage);
     }
 
+    setActiefRobotRekenBudgetProfiel(result.robotRekenBudget);
     return result;
   } catch {
+    setActiefRobotRekenBudgetProfiel(DEFAULT_ROBOT_REKENBUDGET);
     return { ...DEFAULT_PREFERENCES };
   }
 }
@@ -327,22 +343,31 @@ export function registreerVoorkeurListener(
  */
 export function savePreferences(preferences: PlayerPreferences): void {
   const storage = getLocalStorage();
+  const genormaliseerdBudget = normaliseerRobotRekenBudgetProfiel(
+    preferences.robotRekenBudget,
+    DEFAULT_ROBOT_REKENBUDGET
+  );
+  const opTeSlaan: PlayerPreferences = {
+    ...preferences,
+    robotRekenBudget: genormaliseerdBudget,
+  };
+  setActiefRobotRekenBudgetProfiel(genormaliseerdBudget);
   const isDeveloper =
-    preferences.inspectieModus === 'developer' ||
-    preferences.analyseModus === 'developer';
+    opTeSlaan.inspectieModus === 'developer' ||
+    opTeSlaan.analyseModus === 'developer';
   if (!isDeveloper && isDevBiddingTraceEnabled(storage)) {
     setDevBiddingTraceEnabled(false, storage);
   }
   if (storage) {
     try {
-      storage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+      storage.setItem(STORAGE_KEY, JSON.stringify(opTeSlaan));
     } catch {
       // Negeer eventuele quota of opslag-fouten
     }
   }
-  persistentStorage.schrijfItemSynchroon(STORAGE_KEY, preferences);
+  persistentStorage.schrijfItemSynchroon(STORAGE_KEY, opTeSlaan);
   for (const listener of voorkeurListeners) {
-    listener(preferences);
+    listener(opTeSlaan);
   }
 }
 

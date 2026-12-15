@@ -821,6 +821,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       presentatie: 'Présentation & Cartes',
       sortering: 'Tri & Déroulement du jeu',
       niveau: 'Niveau & Analyse',
+      robots: 'Robots (comportement & niveau)',
       backup: 'Sauvegarde & Profil',
     },
     presentatie: {
@@ -915,6 +916,33 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       devTraceBevestigVraag:
         'Voulez-vous vraiment activer la trace détaillée du moteur d\'enchères et du plan de jeu ? Cela affiche des informations techniques pendant la partie.',
       devTraceBevestigKnop: 'Oui, activer la trace',
+    },
+    robots: {
+      sectieLabel: 'Budget de calcul du jeu de la carte (Monte-Carlo & DDS)',
+      uitlegTooltip:
+        'Définit le temps et le nombre de distributions possibles (mondes) que les robots évaluent pendant le jeu du déclarant et la défense. Chaque choix reste plafonné pour garder une table fluide.',
+      intro:
+        'Choisissez l\'équilibre entre rapidité de réaction et force de jeu des robots pendant le jeu de la carte.',
+      vlotTitel: 'Rapide',
+      vlotBadge: 'Rythme vif',
+      vlotDesc:
+        'Calcul allégé pour un rythme de jeu immédiat. Idéal pour des donnes d\'entraînement rapides ou des appareils plus anciens.',
+      vlotMeta: 'Jusqu\'à {werelden} simulations · max {ms} ms par coup critique',
+      wedstrijdTitel: 'Tournoi',
+      wedstrijdBadge: 'Recommandé',
+      wedstrijdDesc:
+        'Niveau équilibré de club et de tournoi sans attente perceptible en milieu de jeu ni en fin de coup.',
+      wedstrijdMeta: 'Jusqu\'à {werelden} simulations · max {ms} ms par coup critique',
+      doordachtTitel: 'Réfléchi',
+      doordachtBadge: 'Force maximale',
+      doordachtDesc:
+        'Analyse plus approfondie sur les fins de coup délicates et les chelems avec un léger temps de réflexion supplémentaire, toujours plafonné.',
+      doordachtMeta: 'Jusqu\'à {werelden} simulations · max {ms} ms par coup critique',
+      biedenToelichtingTitel: 'À propos des enchères',
+      biedenToelichting:
+        'Les enchères reposent entièrement sur la feuille de conventions choisie et vos règles JSON personnalisées (sans simulations) : elles restent instantanées et identiques quel que soit le réglage.',
+      toekomstHint:
+        'Cet onglet regroupe les réglages de force de jeu et de comportement des robots à la table.',
     },
     backup: {
       herstelModusAriaLabel: 'Mode de restauration de la sauvegarde',

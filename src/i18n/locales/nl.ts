@@ -814,6 +814,7 @@ export const nlVertalingen = {
       presentatie: 'Presentatie & Kaarten',
       sortering: 'Sortering & Spelverloop',
       niveau: 'Niveau & Analyse',
+      robots: 'Robots (gedrag & sterkte)',
       backup: 'Backup & Profiel',
     },
     presentatie: {
@@ -905,6 +906,33 @@ export const nlVertalingen = {
       devTraceBevestigVraag:
         'Weet u zeker dat u de gedetailleerde Biedmotor- & Speelplan-trace wilt inschakelen? Dit toont technische debug-informatie tijdens het spel.',
       devTraceBevestigKnop: 'Ja, schakel trace in',
+    },
+    robots: {
+      sectieLabel: 'Rekenbudget kaartspel (Monte-Carlo & DDS)',
+      uitlegTooltip:
+        'Bepaalt hoeveel tijd en mogelijke kaartverdelingen (werelden) robots tijdens het af- en tegenspelen doorrekenen. Alle keuzes zijn veilig begrensd zodat de tafel altijd soepel blijft reageren.',
+      intro:
+        'Kies de balans tussen reactiesnelheid en speelsterkte van de robots tijdens het afspelen en tegenspelen.',
+      vlotTitel: 'Vlot',
+      vlotBadge: 'Snelste respons',
+      vlotDesc:
+        'Korte doorrekening voor direct speeltempo. Ideaal voor snelle oefenspellen of oudere apparaten.',
+      vlotMeta: 'Tot {werelden} simulaties · max. {ms} ms per kritieke zet',
+      wedstrijdTitel: 'Wedstrijd',
+      wedstrijdBadge: 'Aanbevolen',
+      wedstrijdDesc:
+        'Gebalanceerde club- en wedstrijdsterkte zonder merkbare wachttijd in het middenspel en eindspel.',
+      wedstrijdMeta: 'Tot {werelden} simulaties · max. {ms} ms per kritieke zet',
+      doordachtTitel: 'Doordacht',
+      doordachtBadge: 'Hoogste sterkte',
+      doordachtDesc:
+        'Reken dieper door op lastige eindspellen en slems met een kleine extra denktijd, nog steeds veilig begrensd.',
+      doordachtMeta: 'Tot {werelden} simulaties · max. {ms} ms per kritieke zet',
+      biedenToelichtingTitel: 'Over het bieden',
+      biedenToelichting:
+        'Het bieden werkt volledig volgens de gekozen systeemkaart, conventies en eigen JSON-regels (zonder simulaties) en blijft bij elke keuze direct en consistent.',
+      toekomstHint:
+        'Dit tabblad bundelt de instellingen voor speelsterkte en gedrag van de robots aan tafel.',
     },
     backup: {
       herstelModusAriaLabel: 'Herstelmodus bij terugzetten van backup',

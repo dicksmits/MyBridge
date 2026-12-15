@@ -919,6 +919,12 @@ Status: actief
 Bron: sessie 372
 Besluit: Middenspel-contractkansdrempel in `beoordeelSlemOverrule` op `9%` (7-slem) / `10%` (6-slem) gezet —
 Reden: pakt beslissende troef-/entree-keuzes (`s1 #14` T6: `61%` vs `50%`) op terwijl vroege slagruis (slag 2–3) geblokkeerd blijft.
+
+### PLAY-S381-1
+Status: actief
+Bron: sessie 381
+Besluit: 3 vaste begrensde profielen (`vlot`, `wedstrijd`, `doordacht`) met hard plafond van `48` werelden en `250 ms` per zet —
+Reden: verhoogt speelsterkte merkbaar in eindspel en slem zonder ooit browser-/WASM-freezes of onresponsieve UI te riskeren.
 <!-- END GENERATED DECISIONS -->
 
 ---

@@ -26,6 +26,11 @@ import {
   getPartnerSeat,
 } from '../bridge/playTracing';
 import { evalueerMetPimc, groepeerEquivalenteKaarten } from './ddsStrategy';
+import {
+  begrensPimcBudget,
+  haalRobotRekenBudgetConfig,
+  type RobotRekenBudgetProfiel,
+} from './robotRekenBudget';
 import { getLoadedDdsWasmModuleSync } from '../wasm/ddsLoader';
 import type { SpeelContext } from './playPipeline';
 
@@ -160,16 +165,22 @@ export function isSlemContract(
  */
 export function bepaalSlemPimcBudget(
   trickNumber: number,
-  opties?: SlemAfspelOpties
+  opties?: SlemAfspelOpties,
+  profiel?: RobotRekenBudgetProfiel
 ): SlemPimcBudget {
   const eff = losSlemOptiesOp(opties);
-  if (trickNumber <= 3) {
-    return { aantalWerelden: 8, maxTijdMs: eff.maxTijdMsVroeg };
-  }
-  if (trickNumber <= 8) {
-    return { aantalWerelden: 10, maxTijdMs: eff.maxTijdMsMidden };
-  }
-  return { aantalWerelden: 12, maxTijdMs: eff.maxTijdMsEindspel };
+  const cfg = haalRobotRekenBudgetConfig(profiel);
+  const basisWerelden = trickNumber <= 3 ? 8 : trickNumber <= 8 ? 10 : 12;
+  const basisTijdMs =
+    trickNumber <= 3
+      ? eff.maxTijdMsVroeg
+      : trickNumber <= 8
+        ? eff.maxTijdMsMidden
+        : eff.maxTijdMsEindspel;
+  return begrensPimcBudget({
+    aantalWerelden: Math.round(basisWerelden * cfg.slemSchaalFactor),
+    maxTijdMs: Math.round(basisTijdMs * cfg.slemSchaalFactor),
+  });
 }
 
 /**
@@ -470,11 +481,16 @@ export function toetsSlemAfspelMetPimc<T extends SlemBeslissingLike>(
   }
 
   try {
-    const budget = bepaalSlemPimcBudget(trickNumber, eff);
+    const budget = bepaalSlemPimcBudget(
+      trickNumber,
+      eff,
+      context.ddsOpties?.rekenBudgetProfiel
+    );
     const pimc = evalueerMetPimc(context, {
       scoreVorm: 'imp',
       aantalWerelden: context.ddsOpties?.aantalWerelden ?? budget.aantalWerelden,
       maxTijdMs: context.ddsOpties?.maxTijdMs ?? budget.maxTijdMs,
+      rekenBudgetProfiel: context.ddsOpties?.rekenBudgetProfiel,
       seed: 372,
       tactischeOpties: context.tactischeOpties,
     });

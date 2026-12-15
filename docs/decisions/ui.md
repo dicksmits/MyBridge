@@ -1911,6 +1911,12 @@ Status: actief
 Bron: sessie 380
 Besluit: Voorbeelden worden bij 1-klik toevoegen standaard uitgeschakeld (`enabled: false`) opgeslagen —
 Reden: spelers kunnen het sjabloon veilig bekijken/testen zonder onbedoelde directe wijziging in lopende partijen.
+
+### UI-S381-1
+Status: actief
+Bron: sessie 381
+Besluit: Nieuw Voorkeuren-tabblad `robots` geplaatst tussen `niveau` en `backup` —
+Reden: biedt een rustige vaste plek voor robotsterkte en toekomstige robotgedrag-opties terwijl bestaande tabvolgorde-tests groen blijven.
 <!-- END GENERATED DECISIONS -->
 
 

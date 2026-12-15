@@ -35,6 +35,7 @@ import {
   ddsAnalytischeKiezer,
   type DdsStrategieOpties,
 } from '../ai/ddsStrategy';
+import { getActiefRobotRekenBudgetProfiel } from '../ai/robotRekenBudget';
 import {
   genereerPlanVanAanpak,
   type PlanVanAanpak,
@@ -280,10 +281,19 @@ export class RobotSpeler implements SpelerInterface {
       return gekozen;
     }
 
+    const effectieveDdsOpties: DdsStrategieOpties = {
+      ...this.opties?.ddsOpties,
+      ...context?.ddsOpties,
+      rekenBudgetProfiel:
+        context?.ddsOpties?.rekenBudgetProfiel ??
+        this.opties?.ddsOpties?.rekenBudgetProfiel ??
+        getActiefRobotRekenBudgetProfiel(),
+    };
+
     const analytischeKiezer =
       this.opties?.analytischeKiezer ??
       (this.opties?.gebruikDds
-        ? (ctx) => ddsAnalytischeKiezer(ctx, this.opties?.ddsOpties)
+        ? (ctx) => ddsAnalytischeKiezer(ctx, effectieveDdsOpties)
         : undefined);
 
     // Initialiseer of actualiseer Plan van Aanpak indien deze robot leider of dummy is en partnerhand beschikbaar is.
@@ -423,7 +433,7 @@ export class RobotSpeler implements SpelerInterface {
       dummyPositie: context?.dummyPositie,
       leiderPositie: context?.leiderPositie,
       analytischeKiezer,
-      ddsOpties: context?.ddsOpties ?? this.opties?.ddsOpties,
+      ddsOpties: effectieveDdsOpties,
       biedverloop: context?.biedverloop,
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
       signalSystem: resolvedSignalSystem,

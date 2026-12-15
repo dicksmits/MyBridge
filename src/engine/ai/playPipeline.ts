@@ -48,6 +48,7 @@ import {
   groepeerEquivalenteKaarten,
   type DdsStrategieOpties,
 } from './ddsStrategy';
+import { losEffectiefPimcBudgetOp } from './robotRekenBudget';
 import {
   buildCanonicalDdsPosition,
   type DdsPosition,
@@ -10318,12 +10319,21 @@ function evalueerLaag2Beslissing(
         const isTestEnv3e =
           typeof process !== 'undefined' &&
           Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+        const budget3e = losEffectiefPimcBudgetOp(
+          'tactisch',
+          {
+            aantalWerelden: context.ddsOpties?.aantalWerelden,
+            maxTijdMs: context.ddsOpties?.maxTijdMs,
+            profiel: context.ddsOpties?.rekenBudgetProfiel,
+          },
+          { isTestEnv: isTestEnv3e }
+        );
         const pimc = evalueerMetPimc(context, {
           ...context.ddsOpties,
           scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
-          aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
-          maxTijdMs:
-            context.ddsOpties?.maxTijdMs ?? (isTestEnv3e ? Infinity : 35),
+          aantalWerelden: budget3e.aantalWerelden,
+          maxTijdMs: budget3e.maxTijdMs,
+          rekenBudgetProfiel: budget3e.profiel,
           tactischeOpties: context.tactischeOpties,
         });
         const heeftGeldigePimc3e =
@@ -11919,12 +11929,20 @@ function evalueerLaag2Beslissing(
                     const isTestEnvPimc2e =
                       typeof process !== 'undefined' &&
                       Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+                    const budget2e = losEffectiefPimcBudgetOp(
+                      'tactisch',
+                      {
+                        aantalWerelden: context.ddsOpties?.aantalWerelden,
+                        maxTijdMs: context.ddsOpties?.maxTijdMs,
+                        profiel: context.ddsOpties?.rekenBudgetProfiel,
+                      },
+                      { isTestEnv: isTestEnvPimc2e }
+                    );
                     const pimc2e = evalueerMetPimc(context, {
                       scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
-                      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 6,
-                      maxTijdMs:
-                        context.ddsOpties?.maxTijdMs ??
-                        (isTestEnvPimc2e ? Infinity : 35),
+                      aantalWerelden: budget2e.aantalWerelden,
+                      maxTijdMs: budget2e.maxTijdMs,
+                      rekenBudgetProfiel: budget2e.profiel,
                       seed: 337,
                       tactischeOpties: context.tactischeOpties,
                     });
@@ -12611,11 +12629,20 @@ function toetsMiddenspelUitkomstMetPimc(
     const isTestEnvPimc =
       typeof process !== 'undefined' &&
       Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+    const budgetMidden = losEffectiefPimcBudgetOp(
+      'tactisch',
+      {
+        aantalWerelden: context.ddsOpties?.aantalWerelden,
+        maxTijdMs: context.ddsOpties?.maxTijdMs,
+        profiel: context.ddsOpties?.rekenBudgetProfiel,
+      },
+      { isTestEnv: isTestEnvPimc }
+    );
     const pimc = evalueerMetPimc(context, {
       scoreVorm: context.ddsOpties?.scoreVorm ?? 'imp',
-      aantalWerelden: context.ddsOpties?.aantalWerelden ?? 8,
-      maxTijdMs:
-        context.ddsOpties?.maxTijdMs ?? (isTestEnvPimc ? Infinity : 35),
+      aantalWerelden: budgetMidden.aantalWerelden,
+      maxTijdMs: budgetMidden.maxTijdMs,
+      rekenBudgetProfiel: budgetMidden.profiel,
       seed: 335,
       tactischeOpties: context.tactischeOpties,
     });

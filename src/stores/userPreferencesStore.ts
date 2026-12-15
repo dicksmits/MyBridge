@@ -41,6 +41,10 @@ import {
   type HandHistoryRecord,
 } from '../utils/handHistory';
 import { APP_VERSION } from '../config/version';
+import {
+  DEFAULT_ROBOT_REKENBUDGET,
+  normaliseerRobotRekenBudgetProfiel,
+} from '../engine/ai/robotRekenBudget';
 
 export const USER_PREFERENCES_STORAGE_KEY = 'mybridge_user_preferences';
 export const PLAYER_PREFERENCES_STORAGE_KEY = 'mybridge_player_preferences';
@@ -240,6 +244,10 @@ function normaliseerVoorkeuren(
       typeof bron.playerName === 'string'
         ? bron.playerName.trim().slice(0, 28)
         : (basis.playerName ?? ''),
+    robotRekenBudget: normaliseerRobotRekenBudgetProfiel(
+      bron.robotRekenBudget,
+      basis.robotRekenBudget ?? DEFAULT_ROBOT_REKENBUDGET
+    ),
   };
 }
 

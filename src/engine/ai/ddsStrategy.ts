@@ -38,6 +38,10 @@ import type { Denominatie } from '../../types/double-dummy';
 import type { OndersteundeTaal } from '../../i18n';
 import type { MeertaligeBiedTekst } from '../biddingSchema';
 import type { SpeelContext } from './playPipeline';
+import {
+  losEffectiefPimcBudgetOp,
+  type RobotRekenBudgetProfiel,
+} from './robotRekenBudget';
 
 export interface DdsStrategieOpties {
   /**
@@ -72,9 +76,14 @@ export interface DdsStrategieOpties {
   aantalWerelden?: number;
 
   /**
-   * Maximaal tijdsbudget in milliseconden voor PIMC-simulatie (standaard: 90ms).
+   * Maximaal tijdsbudget in milliseconden voor PIMC-simulatie (standaard: via actief robot-rekenbudget).
    */
   maxTijdMs?: number;
+
+  /**
+   * Optioneel expliciet rekenbudgetprofiel ('vlot' | 'wedstrijd' | 'doordacht').
+   */
+  rekenBudgetProfiel?: RobotRekenBudgetProfiel;
 }
 
 export interface DdsKandidaatEvaluatie {
@@ -103,6 +112,7 @@ export interface PimcOpties {
   taal?: OndersteundeTaal;
   seed?: number;
   tactischeOpties?: TactischeHeuristiekOpties;
+  rekenBudgetProfiel?: RobotRekenBudgetProfiel;
 }
 
 export interface PimcKandidaatScore {
@@ -1393,8 +1403,17 @@ export function evalueerMetPimc(
   const isTestEnv =
     typeof process !== 'undefined' &&
     Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
-  const maxTijdMs = opties?.maxTijdMs ?? (isTestEnv ? Infinity : 150);
-  const gewenstAantalWerelden = opties?.aantalWerelden ?? 24;
+  const effectiefBudget = losEffectiefPimcBudgetOp(
+    'hoofd',
+    {
+      aantalWerelden: opties?.aantalWerelden,
+      maxTijdMs: opties?.maxTijdMs,
+      profiel: opties?.rekenBudgetProfiel,
+    },
+    { isTestEnv }
+  );
+  const maxTijdMs = effectiefBudget.maxTijdMs;
+  const gewenstAantalWerelden = effectiefBudget.aantalWerelden;
 
   const legaleKaarten = context.legaleKaarten ?? [];
   if (legaleKaarten.length === 0) {
@@ -1993,10 +2012,23 @@ export async function ddsAnalytischeKiezer(
     }
 
     // Eerlijke PIMC-evaluatie (gluurt nooit in verborgen handen van context.deal)
+    const isTestEnv =
+      typeof process !== 'undefined' &&
+      Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+    const budget = losEffectiefPimcBudgetOp(
+      'hoofd',
+      {
+        aantalWerelden: opties?.aantalWerelden,
+        maxTijdMs: opties?.maxTijdMs,
+        profiel: opties?.rekenBudgetProfiel,
+      },
+      { isTestEnv }
+    );
     const pimcRes = evalueerMetPimc(context, {
       scoreVorm: opties?.scoreVorm ?? 'imp',
-      aantalWerelden: opties?.aantalWerelden ?? 24,
-      maxTijdMs: opties?.maxTijdMs ?? 90,
+      aantalWerelden: budget.aantalWerelden,
+      maxTijdMs: budget.maxTijdMs,
+      rekenBudgetProfiel: budget.profiel,
     });
     return pimcRes.aanbevolenKaart;
   } catch {
