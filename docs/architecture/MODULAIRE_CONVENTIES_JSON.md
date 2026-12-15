@@ -1,6 +1,6 @@
-# Modulaire Eigen Conventies via JSON-Statements (Fase 1)
+# Modulaire Eigen Conventies via JSON-Statements (Fase 1–3)
 
-*Geïntroduceerd in Sessie 378 (richting Alpha 1.1.0)*
+*Geïntroduceerd in Sessie 378–380 (richting Alpha 1.1.0)*
 
 Dit document beschrijft het datamodel, de strenge JSON-validator, de pure regel-evaluator en de biedengine-koppeling voor gebruikersspecifieke (modulaire) bridgeconventies in MyBridge.
 
@@ -79,4 +79,27 @@ Elke modulaire conventie bestaat uit metadata en een geordende lijst regels (`ru
 - **Functionaliteit:**
   - Overzicht van opgeslagen conventies (gesorteerd op prioriteit) met naam, omschrijving, prioriteit, regelaantal, statusbadge (`Aan`/`Uit`), aan/uit-schakelaar, `.json`-exportknop en verwijderknop met inline bevestiging + veilige **Ongedaan maken (Undo)**-actie.
   - Toevoegen of bijwerken via JSON-editor (plakken) én `.json`-bestandsupload, met directe validatie via `validateConventionJson` vóór opslaan en heldere foutmeldingen per pad.
+
+---
+
+## 7. Voorbeeld-bibliotheek (Fase 3, Sessie 380)
+
+- **Bronbestand:** `src/data/customConventionExamples.ts` (`CUSTOM_CONVENTION_EXAMPLES`, `maakKopieVoorToevoegen`).
+- **Meegeleverde sjablonen:**
+  1. `example-stayman-1nt` — Stayman na 1SA (`2♣`)
+  2. `example-jacoby-transfers-1nt` — Jacoby Transfers na 1SA (`2♦` / `2♥`)
+  3. `example-fourth-suit-forcing` — Vierde Kleur Forcing (`2♦` / `2♣`)
+  4. `example-inverted-minor-1c` — Clubafspraak: Inverted Minor na `1♣` (`2♣` sterk / `3♣` zwak)
+- Alle voorbeelden zijn geautomatiseerd afgedekt via `validateConventionJson` en voorzien van drietalige metadata (`NL`/`EN`/`FR`) en een bijbehorende sandbox-voorbeeldhand.
+- Via `CustomConventionExamplesSection.tsx` kunnen gebruikers elk voorbeeld inline bekijken, naar de JSON-editor kopiëren, direct in de sandbox laden of met één klik (standaard `enabled: false`) aan hun eigen lijst toevoegen.
+
+---
+
+## 8. Live "Test je conventie"-Sandbox (Fase 3, Sessie 380)
+
+- **Pure evaluatielaag:** `src/engine/customConventionSandbox.ts` (`parseSandboxHand`, `parseSandboxAuction`, `genereerSandboxHand`, `testCustomConventionsInSandbox`).
+  - Ondersteunt NL (`H/V/B`), EN (`K/Q/J`) en FR (`R/D/V`) honneurinvoer, 13-kaarten- en duplicaatcontrole, stapsgewijze WBF-legaliteitscontrole op het biedverloop en een injecteerbare RNG voor willekeurige testhanden.
+  - Evaluatie draait geïsoleerd (`negeerActieveCustomConventions: true` bij standaard-fallback) en toont direct het gekozen bod, legaliteitsstatus, alert-status, uitleg en gematchte conventie/regel — of een heldere terugvalmelding naar de standaard biedengine.
+- **UI-component:** `src/ui/components/convention/CustomConventionSandbox.tsx` (volledig drietalig `NL`/`EN`/`FR`, *MyBridge Classic Light*, `tabular-nums`, Zero Layout Shift).
+
 

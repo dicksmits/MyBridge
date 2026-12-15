@@ -1905,6 +1905,12 @@ Status: actief
 Bron: sessie 379
 Besluit: Beheerpaneel geplaatst als 4e tabblad (`Eigen conventies (JSON)`) in `ConventionManagerView` ná `Voorbeeldsystemen` —
 Reden: sluit direct aan bij het biedsystemen- en conventiebeheer en behoudt de bestaande tabvolgorde zonder regressie in bestaande UI-tests.
+
+### UI-S380-1
+Status: actief
+Bron: sessie 380
+Besluit: Voorbeelden worden bij 1-klik toevoegen standaard uitgeschakeld (`enabled: false`) opgeslagen —
+Reden: spelers kunnen het sjabloon veilig bekijken/testen zonder onbedoelde directe wijziging in lopende partijen.
 <!-- END GENERATED DECISIONS -->
 
 

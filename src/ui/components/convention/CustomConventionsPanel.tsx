@@ -24,7 +24,16 @@ import {
   customConventionsStore,
   type CustomConventionsStore,
 } from '../../../storage/customConventionsStore';
+import {
+  maakKopieVoorToevoegen,
+  type CustomConventionExample,
+} from '../../../data/customConventionExamples';
 import { useTranslation } from '../../../i18n';
+import { CustomConventionExamplesSection } from './CustomConventionExamplesSection';
+import {
+  CustomConventionSandbox,
+  type CustomConventionSandboxScenario,
+} from './CustomConventionSandbox';
 
 export interface CustomConventionsPanelProps {
   store?: CustomConventionsStore;
@@ -82,6 +91,9 @@ export function CustomConventionsPanel({
   const [feedbackMelding, setFeedbackMelding] = useState<string | null>(null);
   const [bevestigVerwijderId, setBevestigVerwijderId] = useState<string | null>(null);
   const [laatstVerwijderd, setLaatstVerwijderd] = useState<ConventionDefinition | null>(null);
+  const [sandboxScenario, setSandboxScenario] = useState<
+    (CustomConventionSandboxScenario & { versie: number }) | null
+  >(null);
   const bestandsInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -191,6 +203,40 @@ export function CustomConventionsPanel({
     setValidatieResultaat(null);
     setInvoerFout(null);
   };
+
+  const handleKopieerVoorbeeld = (voorbeeld: CustomConventionExample) => {
+    const jsonTekst = JSON.stringify(voorbeeld.definition, null, 2);
+    setJsonInvoer(jsonTekst);
+    setInvoerFout(null);
+    setValidatieResultaat(validateConventionJson(jsonTekst, taal));
+    setLaatstVerwijderd(null);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(jsonTekst).catch(() => {
+        // Negeer wanneer klembord geblokkeerd is
+      });
+    }
+    const naam = voorbeeld.title[taal] ?? voorbeeld.title.nl;
+    setFeedbackMelding(t('eigenConventies.voorbeeldGekopieerdMelding', { naam }));
+  };
+
+  const handleVoegVoorbeeldToe = (voorbeeld: CustomConventionExample) => {
+    const kopie = maakKopieVoorToevoegen(voorbeeld, false);
+    store.slaConventieOp(kopie, taal);
+    setLaatstVerwijderd(null);
+    const naam = voorbeeld.title[taal] ?? voorbeeld.title.nl;
+    setFeedbackMelding(t('eigenConventies.voorbeeldToegevoegdMelding', { naam }));
+  };
+
+  const handleLaadVoorbeeldInSandbox = (voorbeeld: CustomConventionExample) => {
+    setSandboxScenario((prev) => ({
+      ...voorbeeld.sampleScenario,
+      versie: (prev?.versie ?? 0) + 1,
+    }));
+  };
+
+  const opgeslagenIds = new Set(conventies.map((c) => c.id));
+  const geldigConcept =
+    validatieResultaat && validatieResultaat.valid ? validatieResultaat.convention : null;
 
   return (
     <section
@@ -437,6 +483,21 @@ export function CustomConventionsPanel({
           </div>
         )}
       </div>
+
+      {/* Live "Test je conventie"-sandbox */}
+      <CustomConventionSandbox
+        actieveConventies={conventies}
+        conceptConventie={geldigConcept}
+        externScenario={sandboxScenario}
+      />
+
+      {/* Kant-en-klare voorbeeld-bibliotheek */}
+      <CustomConventionExamplesSection
+        opgeslagenIds={opgeslagenIds}
+        onKopieerNaarEditor={handleKopieerVoorbeeld}
+        onVoegToe={handleVoegVoorbeeldToe}
+        onLaadInSandbox={handleLaadVoorbeeldInSandbox}
+      />
 
       {/* Nieuwe conventie toevoegen (plakken of .json uploaden) */}
       <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/80 space-y-3">

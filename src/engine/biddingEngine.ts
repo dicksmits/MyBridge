@@ -121,6 +121,7 @@ export interface NatuurlijkBiedOpties {
   vierKaartHoog?: boolean;
   useGerber?: boolean;
   customConventions?: readonly ConventionDefinition[];
+  negeerActieveCustomConventions?: boolean;
 }
 
 /**
@@ -1487,11 +1488,13 @@ export function bepaalBieding(
   };
 
   // Sessie 378 — Modulaire Eigen Conventies via JSON krijgen voorrang boven de standaard biedengine
-  const alleCustomConventions: ConventionDefinition[] = [
-    ...(opties?.customConventions ?? []),
-    ...(jsonSysteem.customConventions ?? []),
-    ...actieveCustomConventions,
-  ];
+  const alleCustomConventions: ConventionDefinition[] = opties?.negeerActieveCustomConventions
+    ? [...(opties.customConventions ?? [])]
+    : [
+        ...(opties?.customConventions ?? []),
+        ...(jsonSysteem.customConventions ?? []),
+        ...actieveCustomConventions,
+      ];
   if (alleCustomConventions.length > 0) {
     const customMatch = evaluateCustomConventions(
       alleCustomConventions,

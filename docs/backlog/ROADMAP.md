@@ -157,8 +157,9 @@ Gedetailleerde ontwerpkeuzes en gefaseerde uitwerkingen per domein zijn vastgele
   * [`architectuur_document_module_3_bied_dsl_tactiek.md`](docs/architecture/architectuur_document_module_3_bied_dsl_tactiek.md) — Bied-DSL en tactische biedmodule.
   * [`WBF-2017LawsofDuplicateBridge.pdf`](docs/architecture/WBF-2017LawsofDuplicateBridge.pdf) — Officiële WBF-spelregels (referentie).
 
-* **Biedsystemen (JSON-engine, opslag buiten dev-tree & 5-fasen systeemkaart)** — *Afgerond (Sessie 128–130)*
+* **Biedsystemen (JSON-engine, opslag buiten dev-tree & 5-fasen systeemkaart)** — *Afgerond (Sessie 128–130)*; **Modulaire Eigen Conventies via JSON (Fase 1–3: Schema/Validator/Evaluator, Beheer-UI/Opslag, Voorbeeld-bibliotheek & Test-Sandbox)** — ✅ *Afgerond (Sessie 378–380, richting Alpha 1.1.0)*
 
+  * [`MODULAIRE_CONVENTIES_JSON.md`](docs/architecture/MODULAIRE_CONVENTIES_JSON.md) — Volledige specificatie van het JSON-schema, de drietalige validator, persistente opslag, beheer-UI, voorbeeld-bibliotheek en live sandbox.
   * [`bidding_systems_in_mybridge.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/bidding_systems_in_mybridge.md) — Overzicht van biedsystemen in MyBridge.
   * [`biddingsystems_project.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/biddingsystems_project.md) — Projectopzet subproject Biedsystemen.
   * [`architectuur_en_designimpact_eigen_biedsystemen_biedsysteem_scherm_fase_7_8.md`](docs/architecture/BIDDINGSYSTEMS%20ARCHITECTURE/architectuur_en_designimpact_eigen_biedsystemen_biedsysteem_scherm_fase_7_8.md) — Architectuur en UI-ontwerp voor eigen biedsystemen en NZ/OW-scheiding (Fase 7 & 8).

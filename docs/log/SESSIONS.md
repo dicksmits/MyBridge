@@ -397,5 +397,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 377 | "Sessie 377 (na Alpha 1.0.0) — Drietaligheid (P1 & P2) & Release-puntjes op de i" | ui | 14 | – |
 | 378 | "Sessie 378 (na Alpha 1.0.0) — Modulaire Eigen Conventies via JSON (Fase 1)" | bidding-ai | 12 | – |
 | 379 | "Sessie 379 (na Alpha 1.0.0) — Modulaire Eigen Conventies via JSON (Fase 2)" | ui | 11 | – |
+| 380 | "Sessie 380 (na Alpha 1.0.0) — Modulaire Eigen Conventies via JSON (Fase 3)" | ui | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

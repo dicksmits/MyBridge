@@ -435,5 +435,11 @@ Status: actief
 Bron: sessie 379
 Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 379` (B17) —
 Reden: Fase 3 (sandbox & voorbeeldbibliotheek in Sessie 380) rondt de volledige `Alpha 1.1.0`-feature af.
+
+### PRC-S380-1
+Status: actief
+Bron: sessie 380
+Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 380` (B17/B6) —
+Reden: alle bestaande regressietests blijven groen tot de expliciete `Alpha 1.1.0`-releasetag.
 <!-- END GENERATED DECISIONS -->
 

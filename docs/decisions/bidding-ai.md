@@ -1131,5 +1131,11 @@ Status: actief
 Bron: sessie 378
 Besluit: Regressietest-fixture in `test/sessie378ModulaireConventies.test.ts` bewust gecorrigeerd (B6) —
 Reden: een 5-3-3-2 met 15 HCP opent in NBB Standaard Hoog correct `1SA`; beide gevallen (`1SA` voor 5-3-3-2 en `1♠` voor ongebalanceerde 5-4-3-1) worden nu getoetst.
+
+### BID-S380-1
+Status: actief
+Bron: sessie 380
+Besluit: `negeerActieveCustomConventions?: boolean` toegevoegd aan `NatuurlijkBiedOpties` —
+Reden: garandeert dat de sandbox-terugval naar de standaard biedengine 100% geïsoleerd is van de globale sessie-conventies.
 <!-- END GENERATED DECISIONS -->
 
