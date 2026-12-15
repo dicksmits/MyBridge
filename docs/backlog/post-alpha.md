@@ -34,23 +34,14 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 
 ---
 
-## 5. PWA- MyBridge als progressive web application
-
-* **Doel:** De webversie van **MyBridge** installeerbaar maken als Progressive Web App (PWA) op telefoon, tablet en desktop met betrouwbare cache-updates naast de Electron-desktopversie.
-* **Kern:** Web App Manifest (`manifest.webmanifest`), iconen (`♠♥`), een update-vriendelijkeService Worker (geen vastgelopen oude builds) en behoud van `localStorage` en mobiele UI-weergave.
-
-📄 **Uitwerking / Prompt:** [post-alpha/pwa-mybridge-als-progressive-web-application.md](post-alpha/pwa-mybridge-als-progressive-web-application.md)
-
----
-
-## 6. Bewijzen dat de AI af- en tegenspel pipelines echt Monte Carlo methodes gebruiken gecombineerd met DDS analyses
+## 5. Bewijzen dat de AI af- en tegenspel pipelines echt Monte Carlo methodes gebruiken gecombineerd met DDS analyses
 
 **Doel** Aantonen dat het gebruikt wordt en werkt.
 **Kern** Laat AISTudio aantonen dat de robots bied info gebruiken om onbekende kaarten bij tegenspelers in een scenario neer te zetten en met partiele DDS analyse een koers kiezen
 
 ---
 
-## 7. Tijdbudget (voor Monte-Carlo/DDS berekenngen) varaibel maken om de robots sterker te maken voor wedstrijdbridge. Een gebruikerkeuze.
+## 6. Tijdbudget (voor Monte-Carlo/DDS berekenngen) varaibel maken om de robots sterker te maken voor wedstrijdbridge. Een gebruikerkeuze.
 
 **Doel** MyBride een serieuzere wedstrijdbridger te maken en tegelijk de gebruiker daar dekeuze te geven (hoe snel is i, hoe veel denkt ie).
 
@@ -58,6 +49,12 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 
 ---
 
-## 8. Toevoegen Le SEF Système d’Enseignement Français als standaard systeem
+## 7. Toevoegen Le SEF Système d’Enseignement Français als standaard systeem
 
 **Doel** Franse bridgers makkelijker makenomhet systeem te gebruiken
+
+---
+
+## 8. netwerk play volgens eerder ontwerp
+
+netwerk play volgens eerder ontwerp
