@@ -1757,6 +1757,220 @@ export const nlVertalingen = {
     androidLabel: 'Android-tablet (Chrome):',
     androidStappen: 'Tik op het menu (⋮) → Toevoegen aan startscherm / App installeren.',
   },
+  toernooiModi: {
+    historisch: {
+      tooltip:
+        'Speel spellen uit geïmporteerde of meegeleverde historische toernooien (PBN/LIN/RRS/DLM) en vergelijk je resultaat direct met het oorspronkelijke veld.',
+    },
+    clubavond: {
+      tooltip:
+        'Speel een volledige clubzitting op basis van een echt toernooi volgens het NBB Multiplex-loopschema en behaal een eindpercentage tegen het veld.',
+    },
+    clubcompetitie: {
+      tooltip:
+        'Speel een doorlopende clubcompetitie met meerdere lijnen, eigen zittingsrondes, promotie/degradatie en een volledige frequentiestaat per spel.',
+    },
+  },
+  ddsKaartTooltip: {
+    nietSpeelbaar: 'Niet speelbaar',
+    optimaal: 'Optimaal — {totaal} slagen totaal (geen slagverlies)',
+    suboptimaalEnkel: 'Suboptimaal — {totaal} slagen totaal (-1 slag t.o.v. optimaal {max})',
+    suboptimaalMeervoud: 'Suboptimaal — {totaal} slagen totaal (-{verlies} slagen t.o.v. optimaal {max})',
+    foutEnkel: 'Fout — {totaal} slagen totaal (-1 slag t.o.v. optimaal {max})',
+    foutMeervoud: 'Fout — {totaal} slagen totaal (-{verlies} slagen t.o.v. optimaal {max})',
+    slagenVerwachting: '{totaal} slagen totaal ({verlies} {eenheid} verlies)',
+    slagEnkel: 'slag',
+    slagMeervoud: 'slagen',
+  },
+  systeemConflicten: {
+    'conflict-1sa-verdediging': {
+      titel: 'Conflict bij verdediging tegen 1SA: meerdere verdedigingsconventies tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve 1SA-verdedigingen staan tegelijk actief ({namen}). Deze kennen verschillende betekenissen toe aan X en 2♣/2♦/2♥/2♠ na 1SA. Kies één eenduidige verdediging.',
+    },
+    'conflict-2-openingen': {
+      titel: 'Overlap op 2-niveau: meerdere 2-openingconventies tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve 2-openingconventies staan actief ({namen}). Schakel één eenduidige afspraak voor 2♦/2♥/2♠ in.',
+    },
+    'conflict-1sa-ranges': {
+      titel: 'Dubbele 1SA-openingsrange actief (12–14 én 15–17 HCP)',
+      uitleg:
+        'Meerdere exclusieve 1SA-ranges staan tegelijk actief ({namen}). Kies één eenduidige 1SA-puntenrange.',
+    },
+    'conflict-stayman-1sa': {
+      titel: 'Conflict bij 2♣ na 1SA: Klassiek Stayman én Puppet Stayman tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve 1SA-Staymanvarianten staan tegelijk actief ({namen}). Kies één eenduidige afspraak voor 2♣ na 1SA.',
+    },
+    'conflict-stayman-2sa': {
+      titel: 'Conflict bij 3♣ na 2SA: Klassiek 2SA Stayman én Niemeijer tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve 2SA-Staymanvarianten staan tegelijk actief ({namen}). Kies één eenduidige afspraak voor 3♣ na 2SA.',
+    },
+    'conflict-minor-transfers-1sa': {
+      titel: 'Conflict bij lage-kleur-transfers na 1SA: meerdere varianten tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve minor-transfervarianten na 1SA staan tegelijk actief ({namen}). Kies één eenduidige afspraak voor 2♠/2SA/3♣ na 1SA.',
+    },
+    'conflict-azen-vragen': {
+      titel: 'Conflict bij slem-azenvraag: meerdere 4SA-conventies tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve azenvraag-conventies staan actief ({namen}). Schakel er één aan voor eenduidige 4SA/5SA-antwoorden.',
+    },
+    'conflict-preempts': {
+      titel: 'Conflict bij preëmpts: Normale én Agressieve Preëmpts tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve preëmpt-stijlen staan actief ({namen}). Kies één eenduidige preëmptstijl.',
+    },
+    'conflict-1-openingsstijl': {
+      titel: 'Conflict bij 1-openingsstijl: meerdere 1-openingsvarianten tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve 1-openingsstijlen staan actief ({namen}). Kies één eenduidige 1-openingsstijl.',
+    },
+    'conflict-minor-raises': {
+      titel: 'Conflict bij steun op lage kleur: Natuurlijk én Inverted Minors tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve minor-raise-afspraken staan actief ({namen}). Kies één eenduidige afspraak voor 1♣/1♦-steun.',
+    },
+    'conflict-major-raises': {
+      titel: 'Conflict bij steun op hoge kleur: Standaard én Bergen Raises tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve major-raise-afspraken staan actief ({namen}). Kies één eenduidige afspraak voor 1♥/1♠-steun.',
+    },
+    'conflict-sterke-2-openingen': {
+      titel: 'Conflict bij sterke 2-openingen: meerdere sterke 2♣/2♦-stijlen tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve sterke 2-openingstijlen staan tegelijk actief ({namen}). Kies één eenduidige afspraak (Standaard 2♣, SEF 2♣/2♦ of Benji 2♣/2♦).',
+    },
+    'conflict-checkback-1sa': {
+      titel: 'Conflict bij Checkback na 1SA-herbieding: meerdere varianten tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve Checkback-afspraken na 1SA-herbieding staan actief ({namen}). Kies één eenduidige Checkback-variant.',
+    },
+    'conflict-tweekleuren-volgbiedingen': {
+      titel: 'Conflict bij tweekleuren-volgbiedingen: Michaels/Unusual 2SA én Ghestem tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve tweekleuren-volgbodconventies staan actief ({namen}). Kies één eenduidige tweekleuren-afspraak.',
+    },
+    'conflict-sprongvolgbiedingen': {
+      titel: 'Conflict bij sprongvolgbiedingen: Zwak én Intermediate tegelijk actief',
+      uitleg:
+        'Meerdere exclusieve sprongvolgbod-afspraken staan actief ({namen}). Kies één eenduidige krachtrange voor directe sprongvolgbiedingen.',
+    },
+    'conflict-custom-strafdoublet-dont': {
+      titel: 'Conflict bij verdediging tegen 1SA: eigen Strafdoublet én DONT actief',
+      uitleg:
+        'DONT gebruikt het Doublet na 1SA kunstmatig voor een onbekend 1-kleurenspel (6+ kaart), waardoor een eigen strafdoublet tegen 1SA hiermee botst. Schakel DONT uit of pas uw eigen regel aan.',
+    },
+    'conflict-custom-zwakke-2d-multi': {
+      titel: 'Conflict bij 2♦-opening: eigen 2♦-regel én Multi 2♦ tegelijk actief',
+      uitleg:
+        'Multi 2♦ gebruikt het 2♦-openingsbod kunstmatig (zwakke 2♥/2♠ en optionele varianten) en botst met een eigen natuurlijke of zwakke 2♦-openingsregel. Schakel een van beide uit.',
+    },
+    'conflict-custom-zwakke-2hs-muiderberg': {
+      titel: 'Conflict bij 2♥/2♠-opening: eigen 2♥/2♠-regel én Muiderberg tegelijk actief',
+      uitleg:
+        'Muiderberg gebruikt 2♥/2♠ als tweekleurenopening (5-kaart hoog + 4+ lage kleur) en botst met een eigen zwakke 2♥- of 2♠-openingsregel. Schakel een van beide uit.',
+    },
+  },
+  systeemkaartExtra: {
+    saKortLabel: 'SA',
+    troefKortLabel: 'Troef',
+    schakelOptieAria: 'Schakel {naam} in of uit',
+    standaardNieuweRegelNaam: 'Mijn nieuwe biedregel',
+    standaardNieuweRegelUitleg: 'Beschrijf hier kort de bridge-betekenis en alertering van dit bod.',
+    uitkomsten: {
+      'vierde-van-boven': '4e van boven (standaard)',
+      'eerste-derde-vijfde': '1e / 3e / 5e (Nederlands / Europees)',
+      'hoogste-van-serie': 'Hoogste van serie / 2e van binnenuit',
+      'kleintje-beloofd-plaatje': 'Kleintje belooft plaatje (NBB)',
+      'second-fourth': '2e / 4e van boven',
+      'hoog-laag': 'Hoog-laag (aan / even)',
+      'laag-hoog': 'Laag-hoog (UDCA)',
+      'odd-even': 'Oneven-even (Romeins)',
+      lavinthal: 'Lavinthal (kleurvoorkeur)',
+      schiedams: 'Schiedams (laag = hoog, hoog = laag)',
+      geen: 'Geen specifieke afspraak',
+    },
+  },
+  pbnExtra: {
+    autoDetectBadge: 'AUTO-DETECTIE',
+  },
+  toernooiUiExtra: {
+    scoreNzPlaceholder: 'Score NZ',
+    scoreOwPlaceholder: 'Score OW',
+    partijNzKort: 'NZ',
+    partijOwKort: 'OW',
+    competitieLijnTitel: 'Competitie · Lijn {lijn}',
+    historischToernooiFallback: 'Historisch Toernooi',
+    handwerkplaatsSpelTitel: 'Handwerkplaats Spel',
+    rankSummary: {
+      geenData: 'Geen vergelijkingsdata beschikbaar voor dit spel.',
+      mpSamenvatting: 'Plaats {rang} van {totaal} paren · {score}% (MP)',
+      impSamenvatting: 'Plaats {rang} van {totaal} tafels · {imp} IMP',
+      vergelijkingDetails: '{beter} beter, {gelijk} gelijk, {minder} lager',
+    },
+  },
+  cardPlayInspector: {
+    alternatieveLegaleKaart: 'Alternatieve legale kaart',
+    trainerUitlegFallback: 'Gekozen kaart {kaart} (regel {regel}) in slag {slag}.',
+  },
+  feedbackKlembord: {
+    aanLabel: 'Aan:',
+    onderwerpLabel: 'Onderwerp:',
+    onderwerpWaarde: 'MyBridge Alpha Feedback',
+    geenOpmerkingFallback: '(Geen opmerking ingevuld)',
+  },
+  debugExport: {
+    rapportTitel: '=== MyBridge Spelrapport ===',
+    spelnummer: 'Spelnummer',
+    datum: 'Datum',
+    gever: 'Gever',
+    kwetsbaarheid: 'Kwetsbaarheid',
+    contract: 'Contract',
+    leider: 'Leider',
+    resultaat: 'Resultaat',
+    score: 'Score',
+    slagen: 'Slagen',
+    handenKop: '--- Handen ---',
+    veilingKop: '--- Veiling ---',
+    kaartspelKop: '--- Kaartspel ---',
+    slagLabel: 'Slag',
+    winnaar: 'winnaar',
+    geenBiedingen: '(geen biedingen)',
+    geenSlagen: '(geen slagen gespeeld)',
+    biddingTraceKop: 'Biedtrace',
+    systeem: 'Systeem',
+    zitplaats: 'Zitplaats',
+    veilingTotNu: 'Veiling tot nu',
+    handEvaluatie: 'Handevaluatie',
+    gekozenBod: 'Gekozen bod',
+    regel: 'Regel',
+    toelichting: 'Toelichting',
+    overwogenRegels: 'Overwogen regels',
+    evenwichtig: 'evenwichtig',
+    onevenwichtig: 'onevenwichtig',
+    verklaringMens: 'Handmatig bod {bod} ({hcp} HCP) gekozen door de speler.',
+    verklaringFallbackPas:
+      'Geen specifieke conventieregel van toepassing met {hcp} HCP; standaard Pas gekozen.',
+    verklaringAlgemeen:
+      'Bod {bod} gekozen volgens regel {regel} ({hcp} HCP, verdeling {verdeling}).',
+  },
+  importFouten: {
+    leegBestand: 'Het bestand of de invoer is leeg.',
+    ongeldigePbnGeenDeal: 'Ongeldige PBN-invoer: geen geldige [Deal]-tag gevonden.',
+    ongeldigePbnAlgemeen: 'Het PBN-bestand kon niet worden gelezen. Controleer het bestandsformaat.',
+    ongeldigeLin: 'Geen geldig spel in het LIN-bestand gevonden.',
+    ongeldigeRrs: 'Het RRS-uitslagenbestand kon niet worden verwerkt.',
+    ongeldigeDlm: 'Het DLM-spellenbestand kon niet worden verwerkt.',
+    ongeldigeJson: 'Ongeldige JSON-invoer. Controleer de syntaxis.',
+    ongeldigeCompetitie: 'Het competitiebestand is ongeldig of beschadigd.',
+    handComposerOnmogelijk:
+      'Geen geldige verdeling gevonden binnen het maximumaantal pogingen. Verruim de gekozen voorwaarden.',
+    handComposerLimiet: 'De ingestelde kaarten of puntenvoorwaarden spreken elkaar tegen.',
+    algemeneImportFout: 'Importeren is mislukt. Controleer het bestand en probeer het opnieuw.',
+  },
 } as const;
 
 export type VertalingenSchema = typeof nlVertalingen;

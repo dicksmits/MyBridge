@@ -14,9 +14,11 @@ import type { CompletedGame, SpelerWindrichting } from '../../types/gameHistory'
 import type { Deal, Speler } from '../../types/cards';
 import type { Vulnerability } from '../../types/dealer';
 import {
+  formatBiddingTraceExplanation,
   kiesBiedingMetTrace,
   type BiddingTrace,
 } from '../../engine/bridge/tracing';
+import { formatCardPlayTrainerExplanation } from '../../engine/bridge/playTracing';
 import type { SpeelplanTraceOverzicht } from '../../engine/ai/planVanAanpak';
 import { bepaalBiedContext, getActiefJsonSysteem } from '../../engine/biddingEngine';
 import type {
@@ -34,7 +36,12 @@ import { BiddingHistory } from './BiddingHistory';
 import { BiddingTracePanel } from './BiddingTracePanel';
 import type { Bid } from '../../types/bidding';
 import { useTranslation } from '../../i18n';
-import { formatBod, formatKaart, formatWindrichting } from '../../i18n/bridgeFormat';
+import {
+  formatBod,
+  formatKaart,
+  formatWindrichting,
+  isRondgepastTekst,
+} from '../../i18n/bridgeFormat';
 import { useDevBiddingTraceEnabled } from '../../utils/devMode';
 
 export type AnalyseSidebarTab = 'bidding' | 'play' | 'overview';
@@ -361,11 +368,7 @@ export function AnalyseSidebar({
               : game
                 ? game.contractString
                   ? (() => {
-                      const lowerContract = game.contractString.toLowerCase();
-                      const heeftAlRondgepastLabel =
-                        lowerContract.includes('rondgepast') ||
-                        lowerContract.includes('passed out') ||
-                        lowerContract.includes('passe général');
+                      const heeftAlRondgepastLabel = isRondgepastTekst(game.contractString);
                       return `${game.contractString}${
                         game.isRondgepast && !heeftAlRondgepastLabel
                           ? ` (${t('analysetafel.sidebar.rondgepast')})`
@@ -556,7 +559,7 @@ export function AnalyseSidebar({
                 </div>
 
                 <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                  {activeBiddingTrace.selectedBid.humanExplanation}
+                  {formatBiddingTraceExplanation(activeBiddingTrace, taal)}
                 </p>
 
                 {isDeveloperTraceActief &&
@@ -688,7 +691,7 @@ export function AnalyseSidebar({
                 </div>
 
                 <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                  {activeCardPlayTrace.trainerExplanation}
+                  {formatCardPlayTrainerExplanation(activeCardPlayTrace, taal)}
                 </p>
 
                 {(activeCardPlayTrace.signalMeaning !== 'NONE' ||

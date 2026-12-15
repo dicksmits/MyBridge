@@ -28,6 +28,7 @@ import {
 } from './dds/canonicalDdsSolver';
 import { getLoadedDdsWasmModuleSync } from './wasm/ddsLoader';
 import { RANG_VOLGORDE } from '../ui/bridgeConstants';
+import { t, STANDAARD_TAAL, type OndersteundeTaal } from '../i18n';
 
 export interface GespeeldeSlagKaart {
   speler: Speler;
@@ -61,6 +62,51 @@ export interface DdsKaartEvaluatie {
   tooltip: string; // bijv. "10 slagen totaal (=, optimaal)"
   totaalSlagenLeider?: number;
   contractVerschil?: number | null;
+}
+
+/**
+ * Formatteert de DDS-kaarttooltip volledig drietalig (`nl`, `en`, `fr`) op basis van
+ * de numerieke evaluatievelden in `DdsKaartEvaluatie`.
+ */
+export function formatDdsKaartTooltip(
+  evalItem: DdsKaartEvaluatie,
+  taal: OndersteundeTaal = STANDAARD_TAAL
+): string {
+  if (taal === 'nl' && evalItem.tooltip) {
+    return evalItem.tooltip;
+  }
+  if (!evalItem.isLegaal) {
+    return t('ddsKaartTooltip.nietSpeelbaar', undefined, taal);
+  }
+  const totaal = evalItem.totaalSlagenLeider ?? evalItem.slagen;
+  const verlies = Math.max(0, Math.abs(evalItem.slagenVerschil));
+  const maxTotaal = totaal + verlies;
+  if (evalItem.isOptimaal || verlies === 0) {
+    return t('ddsKaartTooltip.optimaal', { totaal }, taal);
+  }
+  if (verlies === 1) {
+    return t('ddsKaartTooltip.suboptimaalEnkel', { totaal, max: maxTotaal }, taal);
+  }
+  return t('ddsKaartTooltip.foutMeervoud', { totaal, verlies, max: maxTotaal }, taal);
+}
+
+/**
+ * Formatteert de korte DDS-slagenverwachting volledig drietalig (`nl`, `en`, `fr`).
+ */
+export function formatDdsSlagenverwachting(
+  evalItem: DdsKaartEvaluatie,
+  taal: OndersteundeTaal = STANDAARD_TAAL
+): string {
+  if (!evalItem.isLegaal) {
+    return t('ddsKaartTooltip.nietSpeelbaar', undefined, taal);
+  }
+  const totaal = evalItem.totaalSlagenLeider ?? evalItem.slagen;
+  const verlies = Math.max(0, Math.abs(evalItem.slagenVerschil));
+  const eenheid =
+    verlies === 1
+      ? t('ddsKaartTooltip.slagEnkel', undefined, taal)
+      : t('ddsKaartTooltip.slagMeervoud', undefined, taal);
+  return t('ddsKaartTooltip.slagenVerwachting', { totaal, verlies, eenheid }, taal);
 }
 
 export interface HandDdsEvaluatie {

@@ -157,7 +157,7 @@ export function formatParOptimumSamenvatting(
 ): string {
   if (opt.isRondgepast || opt.parContracten.length === 0) {
     if (taal === 'en') return 'Passed out / No makeable contract (0)';
-    if (taal === 'fr') return 'Passe général / Aucun contrat faisable (0)';
+    if (taal === 'fr') return 'Passe générale / Aucun contrat faisable (0)';
     return 'Rondgepast / Geen contract maakbaar (0)';
   }
   const primair = opt.parContracten[0];
@@ -336,11 +336,11 @@ export function bepaalOptimaalContract(
       taal === 'en'
         ? 'Passed out / No makeable contract (0)'
         : taal === 'fr'
-          ? 'Passe général / Aucun contrat faisable (0)'
+          ? 'Passe générale / Aucun contrat faisable (0)'
           : 'Rondgepast / Geen contract maakbaar (0)';
     algemeenOptimum = {
       partij: 'Niemand',
-      contractTekst: taal === 'en' ? 'Passed out' : taal === 'fr' ? 'Passe général' : 'Rondgepast',
+      contractTekst: taal === 'en' ? 'Passed out' : taal === 'fr' ? 'Passe générale' : 'Rondgepast',
       score: 0,
       parScoreNs: 0,
       isOffer: false,

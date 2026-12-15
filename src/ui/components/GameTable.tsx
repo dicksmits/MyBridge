@@ -2932,6 +2932,44 @@ export function GameTable({
               </div>
             </div>
 
+            {/* Biedbox-positie (Links / Rechts) — gelijk aan Voorkeuren */}
+            <div
+              data-testid="tandwiel-biedbox-positie-sectie"
+              className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5"
+            >
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                {t('voorkeuren.sortering.biedboxPositieLabel')}
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { key: 'links', label: t('voorkeuren.sortering.biedboxPositieLinks') },
+                    { key: 'rechts', label: t('voorkeuren.sortering.biedboxPositieRechts') },
+                  ] as const
+                ).map((opt) => {
+                  const actief = (preferences.biedboxPositie ?? 'links') === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      data-testid={`tandwiel-biedbox-positie-${opt.key}`}
+                      onClick={() =>
+                        handleSavePreferences({ ...preferences, biedboxPositie: opt.key })
+                      }
+                      className={`px-2 py-1.5 rounded-lg text-[11px] leading-tight font-semibold text-left cursor-pointer border flex items-center justify-between gap-1 ${
+                        actief
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {actief && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Speel singleton automatisch: Ja / Nee */}
             <div
               data-testid="tandwiel-auto-singleton-sectie"

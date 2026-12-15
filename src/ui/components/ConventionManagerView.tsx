@@ -720,7 +720,7 @@ export function ConventionManagerView({
     jsonSysteem,
     ALLE_BASIS_REGELS
   );
-  const conflicten = detecteerSysteemConflicten(jsonSysteem);
+  const conflicten = detecteerSysteemConflicten(jsonSysteem, taal);
   const nbbBscHomRapport = valideerNbbBscHom2025({
     systeem: jsonSysteem,
     regels: effectieveRegels,
@@ -2251,7 +2251,10 @@ export function ConventionManagerView({
                               : 'Uitkomst- & Kaartcombinatietabel'}
                         </span>
                         <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300">
-                          SA: {actieveUitkomsten.saUitkomst} · Troef: {actieveUitkomsten.troefUitkomst}
+                          {t('systeemkaartExtra.saKortLabel')}:{' '}
+                          {t(`systeemkaartExtra.uitkomsten.${actieveUitkomsten.saUitkomst}`)} ·{' '}
+                          {t('systeemkaartExtra.troefKortLabel')}:{' '}
+                          {t(`systeemkaartExtra.uitkomsten.${actieveUitkomsten.troefUitkomst}`)}
                         </span>
                       </div>
                       <table className="w-full text-[11px] border-collapse">
@@ -2878,7 +2881,10 @@ export function ConventionManagerView({
                             : 'Uitkomst- & Kaartcombinatietabel'}
                       </span>
                       <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300">
-                        SA: {actieveUitkomsten.saUitkomst} · Troef: {actieveUitkomsten.troefUitkomst}
+                        {t('systeemkaartExtra.saKortLabel')}:{' '}
+                        {t(`systeemkaartExtra.uitkomsten.${actieveUitkomsten.saUitkomst}`)} ·{' '}
+                        {t('systeemkaartExtra.troefKortLabel')}:{' '}
+                        {t(`systeemkaartExtra.uitkomsten.${actieveUitkomsten.troefUitkomst}`)}
                       </span>
                     </div>
                     <table className="w-full text-[11px] border-collapse">
@@ -4072,7 +4078,9 @@ export function ConventionManagerView({
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                         familie.ingeschakeld ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
                       }`}
-                      aria-label={`Toggle ${resolveBiedTekst(familie.naam, taal)}`}
+                      aria-label={t('systeemkaartExtra.schakelOptieAria', {
+                        naam: resolveBiedTekst(familie.naam, taal),
+                      })}
                     >
                       <span
                         className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${

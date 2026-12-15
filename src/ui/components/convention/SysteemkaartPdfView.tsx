@@ -318,17 +318,10 @@ export function SysteemkaartPdfView({
                         :
                       </dt>
                       <dd className="font-semibold text-emerald-800 text-right">
-                        {pdf.uitkomsten.saUitkomst === 'eerste-derde-vijfde'
-                          ? taal === 'en'
-                            ? '1st / 3rd / 5th'
-                            : taal === 'fr'
-                              ? '1re / 3e / 5e'
-                              : '1e / 3e / 5e'
-                          : taal === 'en'
-                            ? '4th best'
-                            : taal === 'fr'
-                              ? '4e meilleure'
-                              : '4e van boven'}
+                        {t(
+                          `systeemkaartExtra.uitkomsten.${pdf.uitkomsten.saUitkomst}`,
+                          undefined
+                        )}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -341,17 +334,10 @@ export function SysteemkaartPdfView({
                         :
                       </dt>
                       <dd className="font-semibold text-emerald-800 text-right">
-                        {pdf.uitkomsten.troefUitkomst === 'eerste-derde-vijfde'
-                          ? taal === 'en'
-                            ? '1st / 3rd / 5th'
-                            : taal === 'fr'
-                              ? '1re / 3e / 5e'
-                              : '1e / 3e / 5e'
-                          : taal === 'en'
-                            ? '4th best'
-                            : taal === 'fr'
-                              ? '4e meilleure'
-                              : '4e van boven'}
+                        {t(
+                          `systeemkaartExtra.uitkomsten.${pdf.uitkomsten.troefUitkomst}`,
+                          undefined
+                        )}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2">

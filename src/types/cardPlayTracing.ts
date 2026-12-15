@@ -50,6 +50,7 @@ export interface CandidatePlayTrace {
   score: number;             // Interne heuristische/engine-score
   expectedTricks?: number;   // Verwacht aantal slagen (indien DDS/simulatie actief)
   ruleId?: string;           // Gekoppelde regel uit CardPlayRuleCatalog
+  reasonCode?: 'ALTERNATIVE_LEGAL_CARD'; // Taalonafhankelijke reden-code voor UI-vertaling
   reason: string;            // Korte onderbouwing voor deze kandidaat
 }
 

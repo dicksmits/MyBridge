@@ -23,7 +23,8 @@ import {
   getCardPlayRuleCatalogStats,
   type CardPlayRuleCatalogItem,
 } from '../../engine/play/cardPlayRuleCatalog';
-import { useTranslation, type OndersteundeTaal } from '../../i18n';
+import { formatCardPlayTrainerExplanation } from '../../engine/bridge/playTracing';
+import { t as vertaal, useTranslation, type OndersteundeTaal } from '../../i18n';
 import { formatBod, formatKaart, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export interface CardPlayInspectorProps {
@@ -47,30 +48,16 @@ const CATEGORY_ORDER: readonly PlayRuleCategory[] = [
   'SOLVER_HEURISTIC',
 ];
 
-function formatTrainerExplanationForLanguage(
-  trace: CardPlayTrace,
-  matchedRule: CardPlayRuleCatalogItem | undefined,
-  taal: OndersteundeTaal
-): string {
-  if (taal === 'nl') {
-    return trace.trainerExplanation;
-  }
-  const seatName = formatWindrichting(trace.context.seat, taal, { volledig: true });
-  const cardLabel = formatKaart(trace.chosenCard, taal);
-  if (taal === 'en') {
-    return matchedRule
-      ? `${seatName} plays ${cardLabel} — ${matchedRule.name}.`
-      : `${seatName} plays ${cardLabel}.`;
-  }
-  return matchedRule
-    ? `${seatName} joue ${cardLabel} — ${matchedRule.name}.`
-    : `${seatName} joue ${cardLabel}.`;
-}
-
 function formatCandidateReasonForLanguage(
   cand: CardPlayTrace['candidates'][number],
   taal: OndersteundeTaal
 ): string {
+  if (
+    cand.reasonCode === 'ALTERNATIVE_LEGAL_CARD' ||
+    cand.reason === 'Alternatieve legale kaart'
+  ) {
+    return vertaal('cardPlayInspector.alternatieveLegaleKaart', undefined, taal);
+  }
   if (taal === 'nl') {
     return cand.reason;
   }
@@ -80,13 +67,9 @@ function formatCandidateReasonForLanguage(
   }
   const cardLabel = formatKaart(cand.card, taal);
   if (taal === 'en') {
-    return cand.reason === 'Alternatieve legale kaart'
-      ? 'Alternative legal card'
-      : `Legal candidate (${cardLabel})`;
+    return `Legal candidate (${cardLabel})`;
   }
-  return cand.reason === 'Alternatieve legale kaart'
-    ? 'Carte légale alternative'
-    : `Carte candidate (${cardLabel})`;
+  return `Carte candidate (${cardLabel})`;
 }
 
 export function CardPlayInspector({
@@ -472,7 +455,7 @@ export function CardPlayInspector({
                     )}
 
                     <p className="text-xs leading-relaxed text-emerald-950 dark:text-emerald-100 font-medium pt-1 border-t border-emerald-200/70 dark:border-emerald-800/70">
-                      {formatTrainerExplanationForLanguage(activeTrace, matchedRule, taal)}
+                      {formatCardPlayTrainerExplanation(activeTrace, taal)}
                     </p>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-emerald-800 dark:text-emerald-300 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60">

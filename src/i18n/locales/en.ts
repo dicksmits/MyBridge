@@ -1763,4 +1763,219 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     androidLabel: 'Android tablet (Chrome):',
     androidStappen: 'Tap the menu (⋮) → Add to Home screen / Install app.',
   },
+  toernooiModi: {
+    historisch: {
+      tooltip:
+        'Play boards from imported or bundled historical tournaments (PBN/LIN/RRS/DLM) and immediately compare your result with the original field.',
+    },
+    clubavond: {
+      tooltip:
+        'Play a full club session based on a real tournament following the NBB Multiplex movement and earn a final percentage against the field.',
+    },
+    clubcompetitie: {
+      tooltip:
+        'Play an ongoing club league with multiple divisions, session rounds, promotion/relegation, and full traveller results per board.',
+    },
+  },
+  ddsKaartTooltip: {
+    nietSpeelbaar: 'Not playable',
+    optimaal: 'Optimal — {totaal} total tricks (no trick loss)',
+    suboptimaalEnkel: 'Suboptimal — {totaal} total tricks (-1 trick vs. optimal {max})',
+    suboptimaalMeervoud: 'Suboptimal — {totaal} total tricks (-{verlies} tricks vs. optimal {max})',
+    foutEnkel: 'Mistake — {totaal} total tricks (-1 trick vs. optimal {max})',
+    foutMeervoud: 'Mistake — {totaal} total tricks (-{verlies} tricks vs. optimal {max})',
+    slagenVerwachting: '{totaal} total tricks ({verlies} {eenheid} lost)',
+    slagEnkel: 'trick',
+    slagMeervoud: 'tricks',
+  },
+  systeemConflicten: {
+    'conflict-1sa-verdediging': {
+      titel: 'Conflict in 1NT defense: multiple defense conventions active simultaneously',
+      uitleg:
+        'Multiple mutually exclusive 1NT defenses are active ({namen}). They assign conflicting meanings to X and 2♣/2♦/2♥/2♠ over 1NT. Select one unambiguous defense.',
+    },
+    'conflict-2-openingen': {
+      titel: '2-level overlap: multiple 2-opening conventions active simultaneously',
+      uitleg:
+        'Multiple exclusive 2-opening conventions are enabled ({namen}). Enable one unambiguous agreement for 2♦/2♥/2♠.',
+    },
+    'conflict-1sa-ranges': {
+      titel: 'Duplicate 1NT opening range active (12–14 and 15–17 HCP)',
+      uitleg:
+        'Multiple exclusive 1NT point ranges are active ({namen}). Choose one unambiguous 1NT opening range.',
+    },
+    'conflict-stayman-1sa': {
+      titel: 'Conflict on 2♣ over 1NT: Classic Stayman and Puppet Stayman both active',
+      uitleg:
+        'Multiple exclusive 1NT Stayman variants are active ({namen}). Choose one unambiguous agreement for 2♣ over 1NT.',
+    },
+    'conflict-stayman-2sa': {
+      titel: 'Conflict on 3♣ over 2NT: Classic 2NT Stayman and Niemeijer both active',
+      uitleg:
+        'Multiple exclusive 2NT Stayman variants are active ({namen}). Choose one unambiguous agreement for 3♣ over 2NT.',
+    },
+    'conflict-minor-transfers-1sa': {
+      titel: 'Conflict on minor-suit transfers over 1NT: multiple variants active',
+      uitleg:
+        'Multiple exclusive minor-suit transfer schemes over 1NT are active ({namen}). Choose one unambiguous agreement for 2♠/2NT/3♣ over 1NT.',
+    },
+    'conflict-azen-vragen': {
+      titel: 'Conflict on slam ace-asking: multiple 4NT conventions active',
+      uitleg:
+        'Multiple exclusive ace-asking conventions are active ({namen}). Enable only one for unambiguous 4NT/5NT responses.',
+    },
+    'conflict-preempts': {
+      titel: 'Conflict on preempts: Standard and Aggressive Preempts both active',
+      uitleg:
+        'Multiple exclusive preempt styles are active ({namen}). Choose one unambiguous preempt style.',
+    },
+    'conflict-1-openingsstijl': {
+      titel: 'Conflict on 1-level opening style: multiple variants active',
+      uitleg:
+        'Multiple exclusive 1-level opening styles are active ({namen}). Choose one unambiguous 1-level opening style.',
+    },
+    'conflict-minor-raises': {
+      titel: 'Conflict on minor raises: Natural and Inverted Minors both active',
+      uitleg:
+        'Multiple exclusive minor-raise agreements are active ({namen}). Choose one unambiguous agreement for 1♣/1♦ raises.',
+    },
+    'conflict-major-raises': {
+      titel: 'Conflict on major raises: Standard and Bergen Raises both active',
+      uitleg:
+        'Multiple exclusive major-raise agreements are active ({namen}). Choose one unambiguous agreement for 1♥/1♠ raises.',
+    },
+    'conflict-sterke-2-openingen': {
+      titel: 'Conflict on strong 2-openings: multiple strong 2♣/2♦ styles active',
+      uitleg:
+        'Multiple exclusive strong 2-opening styles are active ({namen}). Choose one unambiguous agreement (Standard 2♣, SEF 2♣/2♦, or Benji 2♣/2♦).',
+    },
+    'conflict-checkback-1sa': {
+      titel: 'Conflict on Checkback after 1NT rebid: multiple variants active',
+      uitleg:
+        'Multiple exclusive Checkback agreements after a 1NT rebid are active ({namen}). Choose one unambiguous Checkback variant.',
+    },
+    'conflict-tweekleuren-volgbiedingen': {
+      titel: 'Conflict on two-suited overcalls: Michaels/Unusual 2NT and Ghestem both active',
+      uitleg:
+        'Multiple exclusive two-suited overcall conventions are active ({namen}). Choose one unambiguous two-suited agreement.',
+    },
+    'conflict-sprongvolgbiedingen': {
+      titel: 'Conflict on jump overcalls: Weak and Intermediate both active',
+      uitleg:
+        'Multiple exclusive jump overcall agreements are active ({namen}). Choose one unambiguous strength range for direct jump overcalls.',
+    },
+    'conflict-custom-strafdoublet-dont': {
+      titel: 'Conflict in 1NT defense: custom Penalty Double and DONT both active',
+      uitleg:
+        'DONT uses Double over 1NT artificially for an unknown single-suited hand (6+ cards), conflicting with your custom penalty double over 1NT. Disable DONT or adjust your custom rule.',
+    },
+    'conflict-custom-zwakke-2d-multi': {
+      titel: 'Conflict on 2♦ opening: custom 2♦ rule and Multi 2♦ both active',
+      uitleg:
+        'Multi 2♦ uses the 2♦ opening artificially (weak 2♥/2♠ and optional variants) and conflicts with a custom natural or weak 2♦ opening rule. Disable one of the two.',
+    },
+    'conflict-custom-zwakke-2hs-muiderberg': {
+      titel: 'Conflict on 2♥/2♠ opening: custom 2♥/2♠ rule and Muiderberg both active',
+      uitleg:
+        'Muiderberg uses 2♥/2♠ as a two-suited opening (5-card major + 4+ minor) and conflicts with a custom weak 2♥ or 2♠ opening rule. Disable one of the two.',
+    },
+  },
+  systeemkaartExtra: {
+    saKortLabel: 'NT',
+    troefKortLabel: 'Trump',
+    schakelOptieAria: 'Toggle {naam}',
+    standaardNieuweRegelNaam: 'My new bidding rule',
+    standaardNieuweRegelUitleg:
+      'Briefly describe the bridge meaning and alert requirement of this call.',
+    uitkomsten: {
+      'vierde-van-boven': '4th highest (standard)',
+      'eerste-derde-vijfde': '1st / 3rd / 5th (European)',
+      'hoogste-van-serie': 'Top of sequence / 2nd from rubbish',
+      'kleintje-beloofd-plaatje': 'Low promises an honour (attitude)',
+      'second-fourth': '2nd / 4th highest',
+      'hoog-laag': 'High-low (standard attitude/count)',
+      'laag-hoog': 'Low-high (UDCA)',
+      'odd-even': 'Odd-even (Roman)',
+      lavinthal: 'Lavinthal (suit preference)',
+      schiedams: 'Schiedams (low = high, high = low)',
+      geen: 'No specific agreement',
+    },
+  },
+  pbnExtra: {
+    autoDetectBadge: 'AUTO DETECT',
+  },
+  toernooiUiExtra: {
+    scoreNzPlaceholder: 'Score NS',
+    scoreOwPlaceholder: 'Score EW',
+    partijNzKort: 'NS',
+    partijOwKort: 'EW',
+    competitieLijnTitel: 'League · Division {lijn}',
+    historischToernooiFallback: 'Historical Tournament',
+    handwerkplaatsSpelTitel: 'Hand Workshop Deal',
+    rankSummary: {
+      geenData: 'No comparison data available for this board.',
+      mpSamenvatting: 'Rank {rang} of {totaal} pairs · {score}% (MP)',
+      impSamenvatting: 'Rank {rang} of {totaal} tables · {imp} IMP',
+      vergelijkingDetails: '{beter} higher, {gelijk} tied, {minder} lower',
+    },
+  },
+  cardPlayInspector: {
+    alternatieveLegaleKaart: 'Alternative legal card',
+    trainerUitlegFallback: 'Selected card {kaart} (rule {regel}) in trick {slag}.',
+  },
+  feedbackKlembord: {
+    aanLabel: 'To:',
+    onderwerpLabel: 'Subject:',
+    onderwerpWaarde: 'MyBridge Alpha Feedback',
+    geenOpmerkingFallback: '(No comment entered)',
+  },
+  debugExport: {
+    rapportTitel: '=== MyBridge Deal Report ===',
+    spelnummer: 'Board',
+    datum: 'Date',
+    gever: 'Dealer',
+    kwetsbaarheid: 'Vulnerability',
+    contract: 'Contract',
+    leider: 'Declarer',
+    resultaat: 'Result',
+    score: 'Score',
+    slagen: 'Tricks',
+    handenKop: '--- Hands ---',
+    veilingKop: '--- Auction ---',
+    kaartspelKop: '--- Card Play ---',
+    slagLabel: 'Trick',
+    winnaar: 'winner',
+    geenBiedingen: '(no bids)',
+    geenSlagen: '(no tricks played)',
+    biddingTraceKop: 'Bidding Trace',
+    systeem: 'System',
+    zitplaats: 'Seat',
+    veilingTotNu: 'Auction so far',
+    handEvaluatie: 'Hand evaluation',
+    gekozenBod: 'Selected call',
+    regel: 'Rule',
+    toelichting: 'Explanation',
+    overwogenRegels: 'Considered rules',
+    evenwichtig: 'balanced',
+    onevenwichtig: 'unbalanced',
+    verklaringMens: 'Manual call {bod} ({hcp} HCP) chosen by the player.',
+    verklaringFallbackPas:
+      'No specific convention rule matched with {hcp} HCP; default Pass chosen.',
+    verklaringAlgemeen:
+      'Call {bod} selected by rule {regel} ({hcp} HCP, shape {verdeling}).',
+  },
+  importFouten: {
+    leegBestand: 'The file or input is empty.',
+    ongeldigePbnGeenDeal: 'Invalid PBN input: no valid [Deal] tag found.',
+    ongeldigePbnAlgemeen: 'Could not read the PBN file. Please verify the file format.',
+    ongeldigeLin: 'No valid deal found in the LIN file.',
+    ongeldigeRrs: 'Could not parse the RRS results file.',
+    ongeldigeDlm: 'Could not parse the DLM deals file.',
+    ongeldigeJson: 'Invalid JSON input. Please check the syntax.',
+    ongeldigeCompetitie: 'The league file is invalid or corrupted.',
+    handComposerOnmogelijk:
+      'No valid deal found within the maximum number of attempts. Try relaxing your constraints.',
+    handComposerLimiet: 'The configured cards or point constraints conflict with each other.',
+    algemeneImportFout: 'Import failed. Please check the file and try again.',
+  },
 };

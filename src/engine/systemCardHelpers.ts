@@ -1375,7 +1375,10 @@ export interface SysteemConflict {
  * Detecteert inhoudelijke bridge-conflicten tussen tegelijk ingeschakelde conventiefamilies
  * aan de hand van de gedeelde CONVENTIE_CONFLICT_MATRIX en custom regelcontroles.
  */
-export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): SysteemConflict[] {
+export function detecteerSysteemConflicten(
+  profiel: BiedSysteemProfiel,
+  taal: OndersteundeTaal = 'nl'
+): SysteemConflict[] {
   const conflicten: SysteemConflict[] = [];
   const alleFamilies = haalAlleSysteemFamiliesOp(profiel);
   const isActief = (famId: string): boolean =>
@@ -1386,11 +1389,19 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
       (f) => f.exclusieveGroep === groep.exclusieveGroep && isActief(f.id)
     );
     if (actieveInGroep.length > 1) {
-      const namen = actieveInGroep.map((f) => resolveBiedTekst(f.naam)).join(', ');
+      const namen = actieveInGroep.map((f) => resolveBiedTekst(f.naam, taal)).join(', ');
+      const vertaaldeTitel = t(`systeemConflicten.${groep.conflictId}.titel`, undefined, taal);
+      const vertaaldeUitleg = t(`systeemConflicten.${groep.conflictId}.uitleg`, { namen }, taal);
       conflicten.push({
         id: groep.conflictId,
-        titel: groep.titel,
-        uitleg: groep.uitlegSjabloon(namen),
+        titel:
+          vertaaldeTitel !== `systeemConflicten.${groep.conflictId}.titel`
+            ? vertaaldeTitel
+            : groep.titel,
+        uitleg:
+          vertaaldeUitleg !== `systeemConflicten.${groep.conflictId}.uitleg`
+            ? vertaaldeUitleg
+            : groep.uitlegSjabloon(namen),
         betrokkenFamilies: actieveInGroep.map((f) => f.id),
       });
     }
@@ -1411,9 +1422,8 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
         );
         conflicten.push({
           id: 'conflict-custom-strafdoublet-dont',
-          titel: 'Conflict bij verdediging tegen 1SA: eigen Strafdoublet én DONT actief',
-          uitleg:
-            'DONT gebruikt het Doublet na 1SA kunstmatig voor een onbekend 1-kleurenspel (6+ kaart), waardoor een eigen strafdoublet tegen 1SA hiermee botst. Schakel DONT uit of pas uw eigen regel aan.',
+          titel: t('systeemConflicten.conflict-custom-strafdoublet-dont.titel', undefined, taal),
+          uitleg: t('systeemConflicten.conflict-custom-strafdoublet-dont.uitleg', undefined, taal),
           betrokkenFamilies: betrokken,
         });
       }
@@ -1435,9 +1445,8 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
           );
           conflicten.push({
             id: 'conflict-custom-zwakke-2d-multi',
-            titel: 'Conflict bij 2♦-opening: eigen 2♦-regel én Multi 2♦ tegelijk actief',
-            uitleg:
-              'Multi 2♦ gebruikt het 2♦-openingsbod kunstmatig (zwakke 2♥/2♠ en optionele varianten) en botst met een eigen natuurlijke of zwakke 2♦-openingsregel. Schakel een van beide uit.',
+            titel: t('systeemConflicten.conflict-custom-zwakke-2d-multi.titel', undefined, taal),
+            uitleg: t('systeemConflicten.conflict-custom-zwakke-2d-multi.uitleg', undefined, taal),
             betrokkenFamilies: betrokken,
           });
         }
@@ -1458,9 +1467,16 @@ export function detecteerSysteemConflicten(profiel: BiedSysteemProfiel): Systeem
           );
           conflicten.push({
             id: 'conflict-custom-zwakke-2hs-muiderberg',
-            titel: 'Conflict bij 2♥/2♠-opening: eigen 2♥/2♠-regel én Muiderberg tegelijk actief',
-            uitleg:
-              'Muiderberg gebruikt 2♥/2♠ als tweekleurenopening (5-kaart hoog + 4+ lage kleur) en botst met een eigen zwakke 2♥- of 2♠-openingsregel. Schakel een van beide uit.',
+            titel: t(
+              'systeemConflicten.conflict-custom-zwakke-2hs-muiderberg.titel',
+              undefined,
+              taal
+            ),
+            uitleg: t(
+              'systeemConflicten.conflict-custom-zwakke-2hs-muiderberg.uitleg',
+              undefined,
+              taal
+            ),
             betrokkenFamilies: betrokken,
           });
         }

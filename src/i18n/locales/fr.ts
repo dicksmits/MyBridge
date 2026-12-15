@@ -1091,7 +1091,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       'Affichage des cartes : chevauchées — cliquer pour étalées',
     sidebar: {
       titel: 'Analyse',
-      rondgepast: 'Passe général',
+      rondgepast: 'Passe générale',
       vrijBord: 'Donne libre',
       modusAria: 'Mode d\'affichage de l\'analyse',
       speler: 'Joueur',
@@ -1108,7 +1108,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       slagenverloopCount: 'Levées ({count} levées)',
       slagWinnaar: 'Levée {nr} · Gagnant : {speler}',
       rondgepastLeeg:
-        'Cette donne s\'est terminée par Passe général (4 Passe). Aucun jeu de la carte.',
+        'Cette donne s\'est terminée par Passe générale (4 Passe). Aucun jeu de la carte.',
       geenSlagenLeeg: 'Aucune levée enregistrée.',
       slagTitel: 'Levée {nr} · {speler} :',
       bodTitel: 'Enchère : {bod} ({speler})',
@@ -1766,5 +1766,221 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     ipadStappen: 'Touchez le bouton Partager → Sur l’écran d’accueil → Ajouter.',
     androidLabel: 'Tablette Android (Chrome) :',
     androidStappen: 'Touchez le menu (⋮) → Ajouter à l’écran d’accueil / Installer l’application.',
+  },
+  toernooiModi: {
+    historisch: {
+      tooltip:
+        'Jouez des donnes issues de tournois historiques importés ou intégrés (PBN/LIN/RRS/DLM) et comparez immédiatement votre score au champ d’origine.',
+    },
+    clubavond: {
+      tooltip:
+        'Jouez une séance de club complète basée sur un tournoi réel selon le mouvement NBB Multiplex et obtenez un pourcentage final face au champ.',
+    },
+    clubcompetitie: {
+      tooltip:
+        'Disputez un championnat de club continu avec plusieurs divisions, séances, montées/descentes et feuilles de route complètes par donne.',
+    },
+  },
+  ddsKaartTooltip: {
+    nietSpeelbaar: 'Non jouable',
+    optimaal: 'Optimal — {totaal} levées au total (aucune perte)',
+    suboptimaalEnkel: 'Sous-optimal — {totaal} levées au total (-1 levée par rapport à {max})',
+    suboptimaalMeervoud:
+      'Sous-optimal — {totaal} levées au total (-{verlies} levées par rapport à {max})',
+    foutEnkel: 'Erreur — {totaal} levées au total (-1 levée par rapport à {max})',
+    foutMeervoud: 'Erreur — {totaal} levées au total (-{verlies} levées par rapport à {max})',
+    slagenVerwachting: '{totaal} levées au total ({verlies} {eenheid} perdue(s))',
+    slagEnkel: 'levée',
+    slagMeervoud: 'levées',
+  },
+  systeemConflicten: {
+    'conflict-1sa-verdediging': {
+      titel: 'Conflit en défense sur 1SA : plusieurs conventions actives simultanément',
+      uitleg:
+        'Plusieurs défenses exclusives sur 1SA sont actives en même temps ({namen}). Elles donnent des significations différentes à X et 2♣/2♦/2♥/2♠ sur 1SA. Choisissez une seule défense.',
+    },
+    'conflict-2-openingen': {
+      titel: 'Chevauchement au palier de 2 : plusieurs ouvertures de 2 actives simultanément',
+      uitleg:
+        'Plusieurs conventions exclusives d’ouvertures au palier de 2 sont actives ({namen}). Activez une seule convention claire pour 2♦/2♥/2♠.',
+    },
+    'conflict-1sa-ranges': {
+      titel: 'Double zone d’ouverture à 1SA active (12–14 et 15–17 H)',
+      uitleg:
+        'Plusieurs zones exclusives pour l’ouverture de 1SA sont actives ({namen}). Choisissez une seule zone de points pour 1SA.',
+    },
+    'conflict-stayman-1sa': {
+      titel: 'Conflit sur 2♣ après 1SA : Stayman classique et Puppet Stayman actifs ensemble',
+      uitleg:
+        'Plusieurs variantes exclusives de Stayman sur 1SA sont actives ({namen}). Choisissez une seule convention pour 2♣ après 1SA.',
+    },
+    'conflict-stayman-2sa': {
+      titel: 'Conflit sur 3♣ après 2SA : Stayman 2SA classique et Niemeijer actifs ensemble',
+      uitleg:
+        'Plusieurs variantes exclusives de Stayman sur 2SA sont actives ({namen}). Choisissez une seule convention pour 3♣ après 2SA.',
+    },
+    'conflict-minor-transfers-1sa': {
+      titel: 'Conflit sur les texas mineurs après 1SA : plusieurs variantes actives',
+      uitleg:
+        'Plusieurs variantes exclusives de texas mineurs après 1SA sont actives ({namen}). Choisissez une seule convention pour 2♠/2SA/3♣ après 1SA.',
+    },
+    'conflict-azen-vragen': {
+      titel: 'Conflit sur le Blackwood : plusieurs conventions 4SA actives simultanément',
+      uitleg:
+        'Plusieurs conventions exclusives d’interrogation aux as sont actives ({namen}). N’en activez qu’une seule pour des réponses 4SA/5SA claires.',
+    },
+    'conflict-preempts': {
+      titel: 'Conflit sur les barrages : barrages normaux et agressifs actifs ensemble',
+      uitleg:
+        'Plusieurs styles exclusifs de barrages sont actifs ({namen}). Choisissez un seul style de barrage.',
+    },
+    'conflict-1-openingsstijl': {
+      titel: 'Conflit sur le style d’ouverture au palier de 1 : plusieurs variantes actives',
+      uitleg:
+        'Plusieurs styles exclusifs d’ouverture au palier de 1 sont actifs ({namen}). Choisissez un seul style d’ouverture.',
+    },
+    'conflict-minor-raises': {
+      titel: 'Conflit sur les soutiens mineurs : Naturel et Mineures inversées actifs ensemble',
+      uitleg:
+        'Plusieurs conventions exclusives de soutien mineur sont actives ({namen}). Choisissez une seule convention pour les soutiens sur 1♣/1♦.',
+    },
+    'conflict-major-raises': {
+      titel: 'Conflit sur les soutiens majeurs : Standard et Bergen Raises actifs ensemble',
+      uitleg:
+        'Plusieurs conventions exclusives de soutien majeur sont actives ({namen}). Choisissez une seule convention pour les soutiens sur 1♥/1♠.',
+    },
+    'conflict-sterke-2-openingen': {
+      titel: 'Conflit sur les ouvertures fortes au palier de 2 : plusieurs styles actifs',
+      uitleg:
+        'Plusieurs styles exclusifs d’ouvertures fortes 2♣/2♦ sont actifs ({namen}). Choisissez une seule convention (2♣ standard, SEF 2♣/2♦ ou Benji 2♣/2♦).',
+    },
+    'conflict-checkback-1sa': {
+      titel: 'Conflit sur le Checkback après redemande à 1SA : plusieurs variantes actives',
+      uitleg:
+        'Plusieurs conventions exclusives de Checkback après 1SA sont actives ({namen}). Choisissez une seule variante de Checkback.',
+    },
+    'conflict-tweekleuren-volgbiedingen': {
+      titel: 'Conflit sur les bicolores : Michaels/2SA inhabituel et Ghestem actifs ensemble',
+      uitleg:
+        'Plusieurs conventions exclusives d’interventions bicolores sont actives ({namen}). Choisissez une seule convention bicolore.',
+    },
+    'conflict-sprongvolgbiedingen': {
+      titel: 'Conflit sur les interventions à saut : Faible et Intermédiaire actives ensemble',
+      uitleg:
+        'Plusieurs conventions exclusives d’interventions à saut sont actives ({namen}). Choisissez une seule zone de force.',
+    },
+    'conflict-custom-strafdoublet-dont': {
+      titel: 'Conflit en défense sur 1SA : Contre punitif personnalisé et DONT actifs ensemble',
+      uitleg:
+        'DONT utilise le Contre sur 1SA artificiellement pour un unicolore inconnu (6+ cartes), ce qui entre en conflit avec votre contre punitif personnalisé. Désactivez DONT ou modifiez votre règle.',
+    },
+    'conflict-custom-zwakke-2d-multi': {
+      titel: 'Conflit sur l’ouverture de 2♦ : règle 2♦ personnalisée et Multi 2♦ actives ensemble',
+      uitleg:
+        'Multi 2♦ utilise 2♦ artificiellement (2♥/2♠ faibles et variantes) et entre en conflit avec une règle 2♦ naturelle ou faible personnalisée. Désactivez l’une des deux.',
+    },
+    'conflict-custom-zwakke-2hs-muiderberg': {
+      titel: 'Conflit sur 2♥/2♠ : règle 2♥/2♠ personnalisée et Muiderberg actives ensemble',
+      uitleg:
+        'Muiderberg utilise 2♥/2♠ comme bicolore (5 cartes majeures + 4+ mineures) et entre en conflit avec une règle faible 2♥ ou 2♠ personnalisée. Désactivez l’une des deux.',
+    },
+  },
+  systeemkaartExtra: {
+    saKortLabel: 'SA',
+    troefKortLabel: 'Atout',
+    schakelOptieAria: 'Activer ou désactiver {naam}',
+    standaardNieuweRegelNaam: 'Ma nouvelle règle d’enchère',
+    standaardNieuweRegelUitleg:
+      'Décrivez brièvement la signification au bridge et l’alerte de cette enchère.',
+    uitkomsten: {
+      'vierde-van-boven': '4e meilleure (standard)',
+      'eerste-derde-vijfde': '1re / 3e / 5e (européenne)',
+      'hoogste-van-serie': 'Tête de séquence / 2e de rien',
+      'kleintje-beloofd-plaatje': 'Petite promet un honneur',
+      'second-fourth': '2e / 4e meilleure',
+      'hoog-laag': 'Haut-bas (appel / pair)',
+      'laag-hoog': 'Bas-haut (UDCA)',
+      'odd-even': 'Impair-pair (romain)',
+      lavinthal: 'Lavinthal (préférence de couleur)',
+      schiedams: 'Schiedams (bas = haut, haut = bas)',
+      geen: 'Aucune convention spécifique',
+    },
+  },
+  pbnExtra: {
+    autoDetectBadge: 'AUTO-DÉTECTION',
+  },
+  toernooiUiExtra: {
+    scoreNzPlaceholder: 'Score NS',
+    scoreOwPlaceholder: 'Score EO',
+    partijNzKort: 'NS',
+    partijOwKort: 'EO',
+    competitieLijnTitel: 'Championnat · Division {lijn}',
+    historischToernooiFallback: 'Tournoi historique',
+    handwerkplaatsSpelTitel: 'Donne Atelier de mains',
+    rankSummary: {
+      geenData: 'Aucune donnée comparative disponible pour cette donne.',
+      mpSamenvatting: 'Rang {rang} sur {totaal} paires · {score} % (MP)',
+      impSamenvatting: 'Rang {rang} sur {totaal} tables · {imp} IMP',
+      vergelijkingDetails: '{beter} mieux, {gelijk} égalité, {minder} moins bien',
+    },
+  },
+  cardPlayInspector: {
+    alternatieveLegaleKaart: 'Carte légale alternative',
+    trainerUitlegFallback: 'Carte jouée {kaart} (règle {regel}) à la levée {slag}.',
+  },
+  feedbackKlembord: {
+    aanLabel: 'À :',
+    onderwerpLabel: 'Objet :',
+    onderwerpWaarde: 'Retour Alpha MyBridge',
+    geenOpmerkingFallback: '(Aucun commentaire saisi)',
+  },
+  debugExport: {
+    rapportTitel: '=== Rapport de donne MyBridge ===',
+    spelnummer: 'Donne',
+    datum: 'Date',
+    gever: 'Donneur',
+    kwetsbaarheid: 'Vulnérabilité',
+    contract: 'Contrat',
+    leider: 'Déclarant',
+    resultaat: 'Résultat',
+    score: 'Score',
+    slagen: 'Levées',
+    handenKop: '--- Mains ---',
+    veilingKop: '--- Enchères ---',
+    kaartspelKop: '--- Jeu de la carte ---',
+    slagLabel: 'Levée',
+    winnaar: 'gagnant',
+    geenBiedingen: '(aucune enchère)',
+    geenSlagen: '(aucune levée jouée)',
+    biddingTraceKop: 'Trace d’enchères',
+    systeem: 'Système',
+    zitplaats: 'Place',
+    veilingTotNu: 'Enchères jusqu’ici',
+    handEvaluatie: 'Évaluation de la main',
+    gekozenBod: 'Enchère choisie',
+    regel: 'Règle',
+    toelichting: 'Explication',
+    overwogenRegels: 'Règles évaluées',
+    evenwichtig: 'régulière',
+    onevenwichtig: 'irrégulière',
+    verklaringMens: 'Enchère manuelle {bod} ({hcp} pts H) choisie par le joueur.',
+    verklaringFallbackPas:
+      'Aucune règle de convention spécifique applicable avec {hcp} pts H ; Passe par défaut.',
+    verklaringAlgemeen:
+      'Enchère {bod} choisie selon la règle {regel} ({hcp} pts H, distribution {verdeling}).',
+  },
+  importFouten: {
+    leegBestand: 'Le fichier ou la saisie est vide.',
+    ongeldigePbnGeenDeal: 'Entrée PBN invalide : aucune balise [Deal] valide trouvée.',
+    ongeldigePbnAlgemeen: 'Impossible de lire le fichier PBN. Vérifiez le format du fichier.',
+    ongeldigeLin: 'Aucune donne valide trouvée dans le fichier LIN.',
+    ongeldigeRrs: 'Impossible de traiter le fichier de résultats RRS.',
+    ongeldigeDlm: 'Impossible de traiter le fichier de donnes DLM.',
+    ongeldigeJson: 'Entrée JSON invalide. Vérifiez la syntaxe.',
+    ongeldigeCompetitie: 'Le fichier de championnat est invalide ou corrompu.',
+    handComposerOnmogelijk:
+      'Aucune donne valide trouvée dans la limite d’essais. Essayez d’assouplir les contraintes.',
+    handComposerLimiet: 'Les cartes ou contraintes de points configurées sont incompatibles.',
+    algemeneImportFout: 'L’importation a échoué. Vérifiez le fichier et réessayez.',
   },
 };

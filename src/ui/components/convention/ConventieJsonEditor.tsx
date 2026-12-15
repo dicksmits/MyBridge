@@ -151,11 +151,11 @@ export function ConventieJsonEditor({
       naam:
         regelNaamEn.trim() || regelNaamFr.trim()
           ? {
-              nl: regelNaamNl.trim() || `Eigen bod ${regelBod}`,
+              nl: regelNaamNl.trim() || `${t('systeemkaartExtra.standaardNieuweRegelNaam')} (${regelBod})`,
               ...(regelNaamEn.trim() ? { en: regelNaamEn.trim() } : {}),
               ...(regelNaamFr.trim() ? { fr: regelNaamFr.trim() } : {}),
             }
-          : regelNaamNl.trim() || `Eigen bod ${regelBod}`,
+          : regelNaamNl.trim() || `${t('systeemkaartExtra.standaardNieuweRegelNaam')} (${regelBod})`,
       beschrijving:
         regelUitlegEn.trim() || regelUitlegFr.trim()
           ? {

@@ -368,8 +368,8 @@ describe('Sessie 375 — Analysetafel Rustiger & Consistenter Maken (MyBridge Cl
       expect(frHtml).not.toContain('Passe général (Passe général)');
     });
 
-    it('houdt versie op Alpha 1.0.0 (Sessie 375) en documenteert in S375.md en docs/ui-standaard.md', () => {
-      expect(APP_SESSION).toBe(375);
+    it('houdt versie op Alpha 1.0.0 (Sessie 375+) en documenteert in S375.md en docs/ui-standaard.md', () => {
+      expect(APP_SESSION).toBeGreaterThanOrEqual(375);
       expect(APP_VERSION).toBe('Alpha 1.0.0');
 
       const s375Path = resolve(process.cwd(), 'docs/sessions/S375.md');

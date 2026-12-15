@@ -50,6 +50,7 @@ import {
   I18nProvider,
   useTranslation,
   bepaalInitieleAppTaal,
+  t,
   type OndersteundeTaal,
 } from './i18n';
 import { userPreferencesStore } from './stores/userPreferencesStore';
@@ -930,7 +931,7 @@ export function App({
       setActiveTournamentBoardIndex(boardIndex);
     }
     setActueleSpelState({
-      event: importedTournament?.title || 'Historisch Toernooi',
+      event: importedTournament?.title || t('toernooiUiExtra.historischToernooiFallback'),
       site: 'MyBridge App',
       board: board.boardNumber,
       dealer: board.dealer,
@@ -1110,7 +1111,9 @@ export function App({
   const handleReplayClubBordInAnalysetafel = (board: HistoricalBoard, boardIndex?: number) => {
     setActiveTournamentSubTab('clubcompetitie');
     setLaatstGespeeldClubBordNummer(board.boardNumber);
-    const titel = `Competitie · Lijn ${clubCompetitieState.spelerLijn}`;
+    const titel = t('toernooiUiExtra.competitieLijnTitel', {
+      lijn: clubCompetitieState.spelerLijn,
+    });
     setAnalyseToernooiBronContext({
       modus: 'clubcompetitie',
       bordNummer: board.boardNumber,
@@ -1218,7 +1221,7 @@ export function App({
     wisActieveBordContexten();
     setAnalyseToernooiBronContext(null);
     setActueleSpelState({
-      event: 'Handwerkplaats Spel',
+      event: t('toernooiUiExtra.handwerkplaatsSpelTitel'),
       site: 'MyBridge App',
       board: payload.boardNumber ?? 1,
       dealer: payload.dealer ?? 'N',
@@ -1664,14 +1667,12 @@ export function App({
             )}
           </main>
 
-          {!isSpeeltafelActief && (
-            <div className="mt-auto">
-              <AppFooterContent
-                onOpenOver={() => handleTabWissel('over')}
-                onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-              />
-            </div>
-          )}
+          <div className="mt-auto">
+            <AppFooterContent
+              onOpenOver={() => handleTabWissel('over')}
+              onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+            />
+          </div>
         </AppShell>
         <VoorkeurenOpgeslagenToast
           zichtbaar={voorkeurenOpgeslagenToastOpen}

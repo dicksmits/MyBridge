@@ -11,7 +11,10 @@ import {
   Sparkles,
   BookOpen,
 } from 'lucide-react';
-import type { BiddingTrace } from '../../engine/bridge/tracing';
+import {
+  formatBiddingTraceExplanation,
+  type BiddingTrace,
+} from '../../engine/bridge/tracing';
 import type { Bid } from '../../types/bidding';
 import type { InspectieModus } from '../../utils/playerPreferences';
 import {
@@ -238,7 +241,7 @@ export function BiddingInspector({
       ? trace.selectedBid.humanExplanation
       : (selectedRule?.resolvedDescription ??
         resolvedTriggeringRule?.description ??
-        trace.selectedBid.humanExplanation);
+        formatBiddingTraceExplanation(trace, taal, actiefSysteem));
 
   return (
     <div

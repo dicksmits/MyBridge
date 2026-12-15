@@ -11,7 +11,10 @@ import { BiddingBox } from '../src/ui/components/BiddingBox';
 import { GameTable } from '../src/ui/components/GameTable';
 import { PlayTable } from '../src/ui/components/PlayTable';
 import { PlayerPreferencesModal } from '../src/ui/components/PlayerPreferencesModal';
-import { AlphaFeedbackModal } from '../src/ui/components/AlphaFeedbackModal';
+import {
+  AlphaFeedbackModal,
+  buildAlphaFeedbackClipboardText,
+} from '../src/ui/components/AlphaFeedbackModal';
 import {
   DEFAULT_PREFERENCES,
   getStoredPreferences,
@@ -335,14 +338,16 @@ describe('Sessie 373 — UI-Opschoonronde (MyBridge Classic Light) & Alpha 1.0.0
   });
 
   it('7. AlphaFeedbackModal localiseert klembord-headers in NL/EN/FR en gebruikt Classic Light styling', () => {
-    const feedbackSrc = readFileSync(
-      resolve(process.cwd(), 'src/ui/components/AlphaFeedbackModal.tsx'),
-      'utf-8'
-    );
-    expect(feedbackSrc).toContain('À :');
-    expect(feedbackSrc).toContain('Objet :');
-    expect(feedbackSrc).toContain('To:');
-    expect(feedbackSrc).toContain('Subject:');
+    const nlClipboard = buildAlphaFeedbackClipboardText('nl', 'Testbericht');
+    const enClipboard = buildAlphaFeedbackClipboardText('en', 'Testbericht');
+    const frClipboard = buildAlphaFeedbackClipboardText('fr', 'Testbericht');
+
+    expect(nlClipboard).toContain('Aan:');
+    expect(nlClipboard).toContain('Onderwerp:');
+    expect(enClipboard).toContain('To:');
+    expect(enClipboard).toContain('Subject:');
+    expect(frClipboard).toContain('À :');
+    expect(frClipboard).toContain('Objet :');
 
     const modalHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="fr">

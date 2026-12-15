@@ -654,48 +654,61 @@ function formatPerformanceRating(
   return 'Zwak (Onder toernooigemiddelde)';
 }
 
-function formatRankSummaryVoorTaal(rankSummary: string, taal: 'nl' | 'en' | 'fr'): string {
-  if (taal === 'nl') return rankSummary;
-  const matchGelijk = rankSummary.match(/Gelijk aan (\d+) (?:paar|paren) in de uitslag \((.*?)% NS\)/);
-  if (matchGelijk) {
-    const count = matchGelijk[1];
-    const pct = matchGelijk[2];
-    if (taal === 'en') {
-      return `Tied with ${count} ${Number(count) === 1 ? 'pair' : 'pairs'} in the results (${pct}% NS)`;
+function formatRankSummaryVoorTaal(
+  freqResult: { rankSummary: string; rankSummaryMeta?: import('../../engine/tournament/historicalTournament').RankSummaryMeta },
+  taal: 'nl' | 'en' | 'fr'
+): string {
+  const meta = freqResult.rankSummaryMeta;
+  const nsKort = taal === 'nl' ? 'NZ' : 'NS';
+  if (meta) {
+    const pctStr =
+      'pctNs' in meta
+        ? taal === 'en'
+          ? meta.pctNs.toFixed(1)
+          : meta.pctNs.toFixed(1).replace('.', ',')
+        : '';
+    switch (meta.kind) {
+      case 'exact':
+        if (taal === 'en') {
+          return `Tied with ${meta.pairCount} ${meta.pairCount === 1 ? 'pair' : 'pairs'} in the results (${pctStr}% ${nsKort})`;
+        }
+        if (taal === 'fr') {
+          return `À égalité avec ${meta.pairCount} ${meta.pairCount === 1 ? 'paire' : 'paires'} (${pctStr} % ${nsKort})`;
+        }
+        return `Gelijk aan ${meta.pairCount} ${meta.pairCount === 1 ? 'paar' : 'paren'} in de uitslag (${pctStr}% ${nsKort})`;
+      case 'top':
+        if (taal === 'en') return `Top board! Better than the entire field (100.0% ${nsKort})`;
+        if (taal === 'fr') return `Top ! Meilleur que l’ensemble du tournoi (100,0 % ${nsKort})`;
+        return `Topscore! Beter dan het gehele toernooiveld (100,0% ${nsKort})`;
+      case 'zero':
+        if (taal === 'en') return `Zero board (0.0% ${nsKort})`;
+        if (taal === 'fr') return `Zéro (0,0 % ${nsKort})`;
+        return `Nulscore (0,0% ${nsKort})`;
+      case 'interpolated':
+        if (taal === 'en') return `Interpolated result: ${pctStr}% ${nsKort}`;
+        if (taal === 'fr') return `Résultat interpolé : ${pctStr} % ${nsKort}`;
+        return `Geïnterpoleerd resultaat: ${pctStr}% ${nsKort}`;
+      case 'dds_par': {
+        const parStr = `${meta.parScoreNs >= 0 ? '+' : ''}${meta.parScoreNs}`;
+        if (taal === 'en') return `DDS Benchmark: Par score achieved (${parStr} pts | Par: ${meta.optimumContract})`;
+        if (taal === 'fr') return `Benchmark DDS : Score Par atteint (${parStr} pts | Par : ${meta.optimumContract})`;
+        return `DDS-Benchmark: Par-score behaald (${parStr} pt | Optimum: ${meta.optimumContract})`;
+      }
+      case 'dds_above': {
+        const parStr = `${meta.parScoreNs >= 0 ? '+' : ''}${meta.parScoreNs}`;
+        if (taal === 'en') return `DDS Benchmark: Par score beaten (+${meta.diff} pts vs Par ${parStr} | Par: ${meta.optimumContract})`;
+        if (taal === 'fr') return `Benchmark DDS : Score Par dépassé (+${meta.diff} pts vs Par ${parStr} | Par : ${meta.optimumContract})`;
+        return `DDS-Benchmark: Par-score overtroffen (+${meta.diff} pt vs Par ${parStr} pt | Optimum: ${meta.optimumContract})`;
+      }
+      case 'dds_below': {
+        const parStr = `${meta.parScoreNs >= 0 ? '+' : ''}${meta.parScoreNs}`;
+        if (taal === 'en') return `DDS Benchmark: Below Par score (${meta.diff} pts vs Par ${parStr} | Par: ${meta.optimumContract})`;
+        if (taal === 'fr') return `Benchmark DDS : Sous le score Par (${meta.diff} pts vs Par ${parStr} | Par : ${meta.optimumContract})`;
+        return `DDS-Benchmark: Onder Par-score (${meta.diff} pt vs Par ${parStr} pt | Optimum: ${meta.optimumContract})`;
+      }
     }
-    if (taal === 'fr') {
-      return `À égalité avec ${count} ${Number(count) === 1 ? 'paire' : 'paires'} (${pct}% NS)`;
-    }
   }
-  if (rankSummary.includes('Topscore!')) {
-    if (taal === 'en') return 'Top board! Better than the entire field (100.0% NS)';
-    if (taal === 'fr') return 'Top ! Meilleur que l’ensemble du tournoi (100.0% NS)';
-  }
-  if (rankSummary.includes('Nulscore')) {
-    if (taal === 'en') return 'Zero board (0.0% NS)';
-    if (taal === 'fr') return 'Zéro (0.0% NS)';
-  }
-  const matchInterp = rankSummary.match(/Geïnterpoleerd resultaat: (.*?)% NS/);
-  if (matchInterp) {
-    if (taal === 'en') return `Interpolated result: ${matchInterp[1]}% NS`;
-    if (taal === 'fr') return `Résultat interpolé : ${matchInterp[1]}% NS`;
-  }
-  if (rankSummary.includes('DDS-Benchmark: Par-score behaald')) {
-    return taal === 'en'
-      ? rankSummary.replace('DDS-Benchmark: Par-score behaald', 'DDS Benchmark: Par score achieved')
-      : rankSummary.replace('DDS-Benchmark: Par-score behaald', 'Benchmark DDS : Score Par atteint');
-  }
-  if (rankSummary.includes('DDS-Benchmark: Par-score overtroffen')) {
-    return taal === 'en'
-      ? rankSummary.replace('DDS-Benchmark: Par-score overtroffen', 'DDS Benchmark: Par score beaten')
-      : rankSummary.replace('DDS-Benchmark: Par-score overtroffen', 'Benchmark DDS : Score Par dépassé');
-  }
-  if (rankSummary.includes('DDS-Benchmark: Onder Par-score')) {
-    return taal === 'en'
-      ? rankSummary.replace('DDS-Benchmark: Onder Par-score', 'DDS Benchmark: Below Par score')
-      : rankSummary.replace('DDS-Benchmark: Onder Par-score', 'Benchmark DDS : Sous le score Par');
-  }
-  return rankSummary;
+  return freqResult.rankSummary;
 }
 
 export function TournamentTraining({
@@ -2442,7 +2455,11 @@ export function TournamentTraining({
                       value={scoreInput}
                       onChange={(e) => setScoreInput(Number(e.target.value))}
                       className="w-28 px-3 py-1.5 text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-700 focus:outline-hidden text-slate-900 dark:text-slate-100 tabular-nums"
-                      placeholder={isCurrentEw ? 'Score OW' : 'Score NS'}
+                      placeholder={
+                        isCurrentEw
+                          ? t('toernooiUiExtra.scoreOwPlaceholder')
+                          : t('toernooiUiExtra.scoreNzPlaceholder')
+                      }
                     />
                     <span className="text-xs text-slate-700 dark:text-slate-300 font-mono tabular-nums">
                       pt ({scoreInput >= 0 ? `+${scoreInput}` : scoreInput})
@@ -2502,11 +2519,13 @@ export function TournamentTraining({
                               : `${(isCurrentEw ? freqResult.matchpointPctEw : freqResult.matchpointPctNs)
                                   .toFixed(1)
                                   .replace('.', ',')}% ${
-                                  isCurrentEw ? (taal === 'nl' ? 'OW' : taal === 'fr' ? 'EO' : 'EW') : 'NS'
+                                  isCurrentEw
+                                    ? t('toernooiUiExtra.partijOwKort')
+                                    : t('toernooiUiExtra.partijNzKort')
                                 }`}
                           </div>
                           <div className="text-[11px] text-emerald-900 dark:text-emerald-300 font-medium">
-                            {formatRankSummaryVoorTaal(freqResult.rankSummary, taal)}
+                            {formatRankSummaryVoorTaal(freqResult, taal)}
                           </div>
                         </div>
                       </div>

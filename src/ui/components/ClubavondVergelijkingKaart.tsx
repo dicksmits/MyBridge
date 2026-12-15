@@ -10,7 +10,13 @@ import {
 } from '../../engine/tournament/clubavondReplay';
 import type { SpelerLijn } from '../../engine/tournament/multiplexClubRotation';
 import { useTranslation, type OndersteundeTaal } from '../../i18n';
-import { formatBod, formatLijn, formatWindrichting } from '../../i18n/bridgeFormat';
+import {
+  formatBod,
+  formatLijn,
+  formatWindrichting,
+  isRondgepastTekst,
+  stripContractLeiderSuffix,
+} from '../../i18n/bridgeFormat';
 
 const VERGELIJKING_TEKSTEN = {
   nl: {
@@ -103,13 +109,16 @@ export function formatClubavondContract(
 ): string {
   if (!contract) return '—';
   // Strip eventuele 'door Noord' / 'by North' / 'par Nord' toevoeging zodat leider nooit dubbel staat
-  const schoon = contract
-    .trim()
-    .replace(/\s+(?:door|by|par)\s+\S+$/i, '')
-    .trim();
+  const schoon = stripContractLeiderSuffix(contract);
   if (!schoon || schoon === '-' || schoon === '?') return '—';
   const upper = schoon.toUpperCase();
-  if (upper === 'PASS' || upper === 'PAS' || upper === 'PASSE' || upper === 'AP') {
+  if (
+    isRondgepastTekst(schoon) ||
+    upper === 'PASS' ||
+    upper === 'PAS' ||
+    upper === 'PASSE' ||
+    upper === 'AP'
+  ) {
     return VERGELIJKING_TEKSTEN[taal]?.rondgepast ?? VERGELIJKING_TEKSTEN.nl.rondgepast;
   }
   const match = /^([1-7]\s*(?:NT|SA|[SHDC♠♥♦♣]))\s*(XX|X|RD|D)?$/i.exec(schoon);

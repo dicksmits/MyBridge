@@ -53,6 +53,7 @@ import {
   type HistoricalBoard,
 } from '../../engine/tournament/historicalTournament';
 import { useTranslation } from '../../i18n';
+import { formatEngineFoutVoorTaal } from '../../i18n/errorFormatter';
 import { formatHonneur } from '../../i18n/bridgeFormat';
 
 const CLUB_TEKSTEN = {
@@ -618,7 +619,7 @@ export function ClubCompetitieView({
       setActieveBordIndex(bepaalInitieelClubBordIndex(hersteld));
       setStatusMelding(txt.importSucces);
     } catch (err) {
-      setFoutMelding(err instanceof Error ? err.message : txt.importFout);
+      setFoutMelding(formatEngineFoutVoorTaal(err, taal, txt.importFout));
     }
   };
 

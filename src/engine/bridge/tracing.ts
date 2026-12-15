@@ -50,6 +50,8 @@ import {
 } from '../biddingEngine';
 import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
 import { resolveBiddingRuleAndFamilyInfo } from './biddingRuleCatalog';
+import { t, STANDAARD_TAAL, type OndersteundeTaal } from '../../i18n';
+import { formatBod, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export type RuleCategory =
   | 'NBB_LESSON'
@@ -992,6 +994,49 @@ export function createSuggestedBidTrace(
 }
 
 /**
+ * Formatteert de trainer-/uitlegtekst van een BiddingTrace naar de gekozen UI-taal (`nl`, `en`, `fr`).
+ * Voorkomt dat Nederlandstalige interne fallback-teksten doorlekken wanneer Engels of Frans actief is.
+ */
+export function formatBiddingTraceExplanation(
+  trace: BiddingTrace,
+  taal: OndersteundeTaal = STANDAARD_TAAL,
+  systeem?: BiedSysteem | null
+): string {
+  if (taal === 'nl') {
+    return trace.selectedBid.humanExplanation;
+  }
+
+  const resolved = resolveBiddingRuleAndFamilyInfo(
+    trace.selectedBid.triggeringRuleId,
+    systeem ?? undefined,
+    taal
+  );
+  if (resolved?.description && resolved.description.trim().length > 0) {
+    return resolved.description;
+  }
+
+  const bodLabel = formatBod(trace.selectedBid.bid, taal);
+  const hcp = trace.handEvaluation.hcp;
+  const verdeling = trace.handEvaluation.distribution.join('-');
+  const ruleIdUpper = (trace.selectedBid.triggeringRuleId ?? '').toUpperCase();
+
+  if (trace.isSuggestedBid || ruleIdUpper.includes('HUMAN') || ruleIdUpper.includes('USER')) {
+    return t('debugExport.verklaringMens', { bod: bodLabel, hcp }, taal);
+  }
+  if (ruleIdUpper.includes('FALLBACK') || ruleIdUpper === 'PASS_FALLBACK') {
+    return t('debugExport.verklaringFallbackPas', { hcp }, taal);
+  }
+  const regelLabel =
+    resolved?.ruleName ??
+    trace.selectedBid.triggeringRuleId;
+  return t(
+    'debugExport.verklaringAlgemeen',
+    { bod: bodLabel, regel: regelLabel, hcp, verdeling },
+    taal
+  );
+}
+
+/**
  * Formatteert een BiddingTrace naar leesbare tekst voor klembord-export of debug-rapport.
  */
 export function formatBiddingTraceText(
@@ -1002,38 +1047,82 @@ export function formatBiddingTraceText(
   const distPoints = trace.handEvaluation.distributionPoints ?? 0;
   const totalPoints = trace.handEvaluation.totalPoints ?? trace.handEvaluation.hcp + distPoints;
   const faseLabel = trace.biddingPhase ?? 'opening';
-  const lines: string[] = [
-    `[Biedmotor Trace] Speler: ${trace.seat} | Systeem: ${trace.systeemNaam ?? trace.systeemId ?? '-'} | Fase: ${faseLabel}`,
-    `Gever: ${trace.dealer ?? '-'} | Kwetsbaarheid: ${trace.vulnerability ?? 'None'} | Veiling: ${
-      trace.auctionHistory.length > 0 ? trace.auctionHistory.join(' - ') : '(opening)'
-    }`,
-    `Gekozen Bod: ${trace.selectedBid.bid}${trace.selectedBid.alert ? ' [ALERT]' : ''}${
-      trace.selectedBid.forcingStatus ? ` [${trace.selectedBid.forcingStatus}]` : ''
-    } | Regel: ${trace.selectedBid.triggeringRuleName ?? trace.selectedBid.triggeringRuleId} (${
-      trace.selectedBid.triggeringRuleId
-    })`,
-    `Handevaluatie: ${trace.handEvaluation.hcp} HCP · ${distPoints} Dist · ${totalPoints} Totaal · ${trace.handEvaluation.zarPoints} ZAR | ♠${s} ♥${h} ♦${d} ♣${c} | ${trace.handEvaluation.playTricks} speelslagen | Stopper: ${
-      trace.handEvaluation.hasStopperInOpponentSuit ? (taal === 'en' ? 'Yes' : taal === 'fr' ? 'Oui' : 'Ja') : taal === 'en' ? 'No' : taal === 'fr' ? 'Non' : 'Nee'
-    }`,
-    `Uitleg: ${trace.selectedBid.humanExplanation}`,
-  ];
 
-  if (trace.selectedBid.fallbackReason) {
-    lines.push(`Fallback-reden: ${trace.selectedBid.fallbackReason}`);
+  if (taal === 'nl') {
+    const lines: string[] = [
+      `[Biedmotor Trace] Speler: ${trace.seat} | Systeem: ${trace.systeemNaam ?? trace.systeemId ?? '-'} | Fase: ${faseLabel}`,
+      `Gever: ${trace.dealer ?? '-'} | Kwetsbaarheid: ${trace.vulnerability ?? 'None'} | Veiling: ${
+        trace.auctionHistory.length > 0 ? trace.auctionHistory.join(' - ') : '(opening)'
+      }`,
+      `Gekozen Bod: ${trace.selectedBid.bid}${trace.selectedBid.alert ? ' [ALERT]' : ''}${
+        trace.selectedBid.forcingStatus ? ` [${trace.selectedBid.forcingStatus}]` : ''
+      } | Regel: ${trace.selectedBid.triggeringRuleName ?? trace.selectedBid.triggeringRuleId} (${
+        trace.selectedBid.triggeringRuleId
+      })`,
+      `Handevaluatie: ${trace.handEvaluation.hcp} HCP · ${distPoints} Dist · ${totalPoints} Totaal · ${trace.handEvaluation.zarPoints} ZAR | ♠${s} ♥${h} ♦${d} ♣${c} | ${trace.handEvaluation.playTricks} speelslagen | Stopper: ${
+        trace.handEvaluation.hasStopperInOpponentSuit ? 'Ja' : 'Nee'
+      }`,
+      `Uitleg: ${trace.selectedBid.humanExplanation}`,
+    ];
+
+    if (trace.selectedBid.fallbackReason) {
+      lines.push(`Fallback-reden: ${trace.selectedBid.fallbackReason}`);
+    }
+
+    if (trace.suggestedBidTrace) {
+      lines.push(
+        `Suggestie Biedmotor: ${trace.suggestedBidTrace.selectedBid.bid} (${trace.suggestedBidTrace.selectedBid.triggeringRuleId}) — ${trace.suggestedBidTrace.selectedBid.humanExplanation}`
+      );
+    }
+
+    lines.push('Geëvalueerde Regels:');
+    for (const rule of trace.consideredRules) {
+      const statusTag = rule.status ?? (rule.matched ? 'MATCHED' : 'REJECTED');
+      const bidSuffix = rule.bid ? ` -> ${rule.bid}` : '';
+      const reden = !rule.matched && rule.rejectionReason ? ` | Reden: ${rule.rejectionReason}` : '';
+      lines.push(`  - [${statusTag}] ${rule.ruleId} (${rule.ruleName})${bidSuffix}${reden}`);
+    }
+
+    return lines.join('\n');
   }
 
+  const seatLabel = formatWindrichting(trace.seat, taal, { volledig: true });
+  const dealerLabel = trace.dealer
+    ? formatWindrichting(trace.dealer, taal, { volledig: true })
+    : '-';
+  const auctionStr =
+    trace.auctionHistory.length > 0
+      ? trace.auctionHistory.map((b) => formatBod(b, taal)).join(' - ')
+      : '(opening)';
+  const selectedBidLabel = formatBod(trace.selectedBid.bid, taal);
+  const explanation = formatBiddingTraceExplanation(trace, taal);
+  const stopperLabel = trace.handEvaluation.hasStopperInOpponentSuit
+    ? t('algemeen.ja', undefined, taal)
+    : t('algemeen.nee', undefined, taal);
+
+  const lines: string[] = [
+    `[${t('debugExport.biddingTraceKop', undefined, taal)}] ${t('debugExport.zitplaats', undefined, taal)}: ${seatLabel} | ${t('debugExport.systeem', undefined, taal)}: ${trace.systeemNaam ?? trace.systeemId ?? '-'} | Phase: ${faseLabel}`,
+    `${t('debugExport.gever', undefined, taal)}: ${dealerLabel} | ${t('debugExport.kwetsbaarheid', undefined, taal)}: ${trace.vulnerability ?? 'None'} | ${t('debugExport.veilingTotNu', undefined, taal)}: ${auctionStr}`,
+    `${t('debugExport.gekozenBod', undefined, taal)}: ${selectedBidLabel}${trace.selectedBid.alert ? ' [ALERT]' : ''}${
+      trace.selectedBid.forcingStatus ? ` [${trace.selectedBid.forcingStatus}]` : ''
+    } | ${t('debugExport.regel', undefined, taal)}: ${trace.selectedBid.triggeringRuleId}`,
+    `${t('debugExport.handEvaluatie', undefined, taal)}: ${trace.handEvaluation.hcp} HCP · ${distPoints} Dist · ${totalPoints} Total · ${trace.handEvaluation.zarPoints} ZAR | ♠${s} ♥${h} ♦${d} ♣${c} | ${trace.handEvaluation.playTricks} | Stopper: ${stopperLabel}`,
+    `${t('debugExport.toelichting', undefined, taal)}: ${explanation}`,
+  ];
+
   if (trace.suggestedBidTrace) {
+    const sugBid = formatBod(trace.suggestedBidTrace.selectedBid.bid, taal);
+    const sugExpl = formatBiddingTraceExplanation(trace.suggestedBidTrace, taal);
     lines.push(
-      `Suggestie Biedmotor: ${trace.suggestedBidTrace.selectedBid.bid} (${trace.suggestedBidTrace.selectedBid.triggeringRuleId}) — ${trace.suggestedBidTrace.selectedBid.humanExplanation}`
+      `Suggested: ${sugBid} (${trace.suggestedBidTrace.selectedBid.triggeringRuleId}) — ${sugExpl}`
     );
   }
 
-  lines.push('Geëvalueerde Regels:');
+  lines.push(`${t('debugExport.overwogenRegels', undefined, taal)}:`);
   for (const rule of trace.consideredRules) {
     const statusTag = rule.status ?? (rule.matched ? 'MATCHED' : 'REJECTED');
-    const bidSuffix = rule.bid ? ` -> ${rule.bid}` : '';
-    const reden = !rule.matched && rule.rejectionReason ? ` | Reden: ${rule.rejectionReason}` : '';
-    lines.push(`  - [${statusTag}] ${rule.ruleId} (${rule.ruleName})${bidSuffix}${reden}`);
+    const bidSuffix = rule.bid ? ` -> ${formatBod(rule.bid, taal)}` : '';
+    lines.push(`  - [${statusTag}] ${rule.ruleId}${bidSuffix}`);
   }
 
   return lines.join('\n');

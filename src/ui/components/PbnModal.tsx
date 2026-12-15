@@ -24,6 +24,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { useTranslation } from '../../i18n';
+import { formatEngineFoutVoorTaal } from '../../i18n/errorFormatter';
 
 export interface PbnModalProps {
   isOpen: boolean;
@@ -121,7 +122,7 @@ export function PbnModal({
   onImporteerToernooi,
   onImporteerLoopschema,
 }: PbnModalProps): ReactElement | null {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
   const [actiefFormaat, setActiefFormaat] = useState<BestandsFormaat>('auto');
   const [importTekst, setImportTekst] = useState<string>(initieleImportTekst);
   const [bestandsnaam, setBestandsnaam] = useState<string | undefined>(initieleBestandsnaam);
@@ -180,9 +181,7 @@ export function PbnModal({
       onImporteerLoopschema?.(schema);
       onClose();
     } catch (err) {
-      setFoutmelding(
-        err instanceof Error ? err.message : t('pbnModal.foutLoopschema')
-      );
+      setFoutmelding(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutLoopschema')));
     }
   };
 
@@ -211,9 +210,7 @@ export function PbnModal({
       }
       onClose();
     } catch (err) {
-      setFoutmelding(
-        err instanceof Error ? err.message : t('pbnModal.foutToernooiImport')
-      );
+      setFoutmelding(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutToernooiImport')));
     }
   };
 
@@ -245,9 +242,7 @@ export function PbnModal({
       onImporteerSpelState(analyse.eersteSpelState, analyse.alleSpelStates);
       onClose();
     } catch (err) {
-      setFoutmelding(
-        err instanceof Error ? err.message : t('pbnModal.foutBestandImport')
-      );
+      setFoutmelding(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutBestandImport')));
     }
   };
 
@@ -289,9 +284,7 @@ export function PbnModal({
           onClose();
         }
       } catch (err) {
-        setFoutmelding(
-          err instanceof Error ? err.message : t('pbnModal.foutBestandLezen')
-        );
+        setFoutmelding(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutBestandLezen')));
       }
     };
     if (typeof lezer.readAsArrayBuffer === 'function') {
@@ -607,7 +600,10 @@ export function PbnModal({
                 <span>{t('pbnModal.plakLabel')}</span>
                 <span className="text-[11px] font-normal text-slate-400 font-mono">
                   {t('pbnModal.formaatPrefix', {
-                    formaat: actiefFormaat === 'auto' ? 'AUTO DETECT' : actiefFormaat.toUpperCase(),
+                    formaat:
+                      actiefFormaat === 'auto'
+                        ? t('pbnExtra.autoDetectBadge')
+                        : actiefFormaat.toUpperCase(),
                   })}
                 </span>
               </label>

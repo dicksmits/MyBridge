@@ -53,6 +53,7 @@ import {
 } from '../utils/importers/loopschemaImporter';
 import type { RollingTournamentStanding } from '../engine/tournament/rollingScore';
 import { kiesWillekeurigPaarNummer } from '../engine/tournament/multiplexClubRotation';
+import { formatEngineFoutVoorTaal } from '../i18n/errorFormatter';
 import { useTranslation } from '../i18n';
 
 const TOERNOOI_VIEW_TEKSTEN = {
@@ -535,8 +536,11 @@ export function TournamentView({
         setActiveSubTab('training');
       }
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : t('toernooiSimulator.voorbeeldLadenFout');
+      const msg = formatEngineFoutVoorTaal(
+        err,
+        taal,
+        t('toernooiSimulator.voorbeeldLadenFout')
+      );
       if (entry.type === 'club_session') {
         setClubzittingImportFout(msg);
       } else {
@@ -575,9 +579,7 @@ export function TournamentView({
       setScoringFormat(bepaalStandaardTelmethode(res.tournament));
       onLoadTournament?.(res.tournament);
     } catch (err) {
-      setImportFout(
-        err instanceof Error ? err.message : t('pbnModal.foutBestandLezen')
-      );
+      setImportFout(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutBestandLezen')));
     }
   };
 
@@ -597,7 +599,7 @@ export function TournamentView({
       onLoadClubzittingTournament?.(res.tournament);
     } catch (err) {
       setClubzittingImportFout(
-        err instanceof Error ? err.message : t('pbnModal.foutBestandLezen')
+        formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutBestandLezen'))
       );
     }
   };
@@ -709,9 +711,7 @@ export function TournamentView({
       setToonLoopschemaInvoer(false);
       onImportLoopschema?.(geparseerd);
     } catch (err) {
-      setLoopschemaFout(
-        err instanceof Error ? err.message : t('pbnModal.foutLoopschema')
-      );
+      setLoopschemaFout(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutLoopschema')));
     }
   };
 
@@ -742,6 +742,8 @@ export function TournamentView({
           <button
             type="button"
             data-testid="subtab-historisch-btn"
+            title={t('toernooiModi.historisch.tooltip')}
+            aria-describedby="toernooi-modus-tooltip-historisch"
             onClick={() => setActiveSubTab('training')}
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'training'
@@ -761,10 +763,15 @@ export function TournamentView({
               />
             )}
           </button>
+          <span id="toernooi-modus-tooltip-historisch" className="sr-only">
+            {t('toernooiModi.historisch.tooltip')}
+          </span>
 
           <button
             type="button"
             data-testid="subtab-clubavond-btn"
+            title={t('toernooiModi.clubavond.tooltip')}
+            aria-describedby="toernooi-modus-tooltip-clubavond"
             onClick={() => setActiveSubTab('clubavond')}
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'clubavond'
@@ -784,10 +791,15 @@ export function TournamentView({
               />
             )}
           </button>
+          <span id="toernooi-modus-tooltip-clubavond" className="sr-only">
+            {t('toernooiModi.clubavond.tooltip')}
+          </span>
 
           <button
             type="button"
             data-testid="subtab-clubcompetitie-btn"
+            title={t('toernooiModi.clubcompetitie.tooltip')}
+            aria-describedby="toernooi-modus-tooltip-clubcompetitie"
             onClick={() => setActiveSubTab('clubcompetitie')}
             className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
               activeSubTab === 'clubcompetitie'
@@ -798,6 +810,9 @@ export function TournamentView({
             <Trophy className="w-3.5 h-3.5 shrink-0" />
             <span>{txt.modusClubcompetitie}</span>
           </button>
+          <span id="toernooi-modus-tooltip-clubcompetitie" className="sr-only">
+            {t('toernooiModi.clubcompetitie.tooltip')}
+          </span>
 
           {isDeveloperRol && (
             <button

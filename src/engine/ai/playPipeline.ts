@@ -1155,6 +1155,7 @@ function bouwKandidaten(
     kandidaten.push({
       card: formatCardToTraceString(k),
       score: 40 + rangWaarde(k.rang),
+      reasonCode: 'ALTERNATIVE_LEGAL_CARD',
       reason: 'Alternatieve legale kaart',
     });
     if (kandidaten.length >= 6) break;

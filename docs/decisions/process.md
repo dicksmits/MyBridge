@@ -417,5 +417,17 @@ Status: actief
 Bron: sessie 375
 Besluit: Gekoppelde tests `kaartentafel-dds-markering.test.tsx`, `kaartentafel-analyse.test.tsx`, `dds-mapping-en-replay.test.tsx`, `analyse-replay-desync.test.tsx` en `version.test.ts` bewust bijgewerkt conform B6 —
 Reden: toetsen na deduplicatie de `naspeel-navigatiebalk`-weergave en zowel de rustige standaardstaat als `initialToonDdsKaartBadges={true}`.
+
+### PRC-S377-1
+Status: actief
+Bron: sessie 377
+Besluit: Sessienummer-check in `test/sessie375AnalysetafelOpschonen.test.tsx` bijgewerkt naar `toBeGreaterThanOrEqual(375)` (B6/B17) —
+Reden: `APP_SESSION` staat nu op `377` met `Alpha 1.0.0`.
+
+### PRC-S377-2
+Status: actief
+Bron: sessie 377
+Besluit: P3-woordenboeken en developer-labels (`HCP`, `ZAR`, `ruleId`, `traceId`, `DEV`) ongemoeid gelaten —
+Reden: buiten scope vóór `Alpha 1.0.0`.
 <!-- END GENERATED DECISIONS -->
 

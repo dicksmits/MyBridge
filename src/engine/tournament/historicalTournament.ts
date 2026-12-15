@@ -31,6 +31,31 @@ import { bepaalOptimaalContractVanDeal } from '../ddsOptimalContract';
 import { parsePbnBiedreeksNaarBids } from '../composer/pbnWorkshop';
 import { detectTournamentSourceFromMetadata } from './bridgePlusAttribution';
 
+export type RankSummaryMeta =
+  | {
+      kind: 'dds_par' | 'dds_above' | 'dds_below';
+      diff: number;
+      parScoreNs: number;
+      optimumContract: string;
+    }
+  | {
+      kind: 'exact';
+      pairCount: number;
+      pctNs: number;
+    }
+  | {
+      kind: 'top';
+      pctNs: number;
+    }
+  | {
+      kind: 'zero';
+      pctNs: number;
+    }
+  | {
+      kind: 'interpolated';
+      pctNs: number;
+    };
+
 export interface ScoreFrequencyResult {
   scoreNs: number;
   scoreEw: number;
@@ -38,6 +63,7 @@ export interface ScoreFrequencyResult {
   matchpointPctEw: number; // e.g. 51.9 (%)
   matchedRow: RrsFrequencyRow | null;
   rankSummary: string; // e.g. "Gelijk aan 131 paren (48,1% NS)"
+  rankSummaryMeta?: RankSummaryMeta;
   nsDimp?: number;
   ewDimp?: number;
   nsPimp?: number;
@@ -1253,6 +1279,12 @@ export function evaluateScoreAgainstFrequency(
       matchpointPctEw,
       matchedRow: null,
       rankSummary,
+      rankSummaryMeta: {
+        kind: diff === 0 ? 'dds_par' : diff > 0 ? 'dds_above' : 'dds_below',
+        diff,
+        parScoreNs,
+        optimumContract: optimum.contractTekst,
+      },
       educationalHint,
       isDdsFallback: true,
       ddsParScoreNs: parScoreNs,
@@ -1273,6 +1305,11 @@ export function evaluateScoreAgainstFrequency(
       matchpointPctEw: exactMatch.pctEw,
       matchedRow: exactMatch,
       rankSummary: `Gelijk aan ${exactMatch.freq} ${exactMatch.freq === 1 ? 'paar' : 'paren'} in de uitslag (${exactMatch.pctNs.toFixed(1).replace('.', ',')}% NS)`,
+      rankSummaryMeta: {
+        kind: 'exact',
+        pairCount: exactMatch.freq,
+        pctNs: exactMatch.pctNs,
+      },
       nsDimp: exactMatch.nsDimp,
       ewDimp: exactMatch.ewDimp,
       nsPimp: exactMatch.nsPimp,
@@ -1291,6 +1328,10 @@ export function evaluateScoreAgainstFrequency(
       matchpointPctEw: 0.0,
       matchedRow: highestRow,
       rankSummary: `Topscore! Beter dan het gehele toernooiveld (100.0% NS)`,
+      rankSummaryMeta: {
+        kind: 'top',
+        pctNs: 100.0,
+      },
       nsDimp: highestRow.nsDimp,
       ewDimp: highestRow.ewDimp,
       nsPimp: highestRow.nsPimp,
@@ -1309,6 +1350,10 @@ export function evaluateScoreAgainstFrequency(
       matchpointPctEw: 100.0,
       matchedRow: lowestRow,
       rankSummary: `Nulscore (0.0% NS)`,
+      rankSummaryMeta: {
+        kind: 'zero',
+        pctNs: 0.0,
+      },
       nsDimp: lowestRow.nsDimp,
       ewDimp: lowestRow.ewDimp,
       nsPimp: lowestRow.nsPimp,
@@ -1347,6 +1392,10 @@ export function evaluateScoreAgainstFrequency(
     matchpointPctEw: interpolatedPctEw,
     matchedRow: upperRow,
     rankSummary: `Geïnterpoleerd resultaat: ${interpolatedPctNs.toFixed(1).replace('.', ',')}% NS`,
+    rankSummaryMeta: {
+      kind: 'interpolated',
+      pctNs: interpolatedPctNs,
+    },
     educationalHint: board.commentNl ?? 'Geen toelichting beschikbaar.',
   };
 }

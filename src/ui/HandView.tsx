@@ -1,12 +1,14 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { Kleur, KLEUR_VERTALINGEN, Rang, type Hand, type Kaart } from '../types/cards';
 import { evaluerenHand } from '../engine/evaluator';
-import type { DdsKaartEvaluatie } from '../engine/ddsCardEvaluation';
+import {
+  formatDdsKaartTooltip,
+  type DdsKaartEvaluatie,
+} from '../engine/ddsCardEvaluation';
 import {
   KLEUR_SYMBOLEN,
   KLEUR_NAMEN,
   KLEUR_VOLGORDE,
-  RANG_NEDERLANDS,
   RANG_VOLGORDE,
 } from './bridgeConstants';
 import {
@@ -16,7 +18,11 @@ import {
 } from '../utils/playerPreferences';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { useTranslation } from '../i18n';
-import { formatHonneur, formatWindrichting } from '../i18n/bridgeFormat';
+import {
+  formatHonneur,
+  formatRangVolledig,
+  formatWindrichting,
+} from '../i18n/bridgeFormat';
 import { getSuitColorClass } from '../utils/suitColors';
 import { getCardAssetPath } from '../utils/cardAssets';
 
@@ -144,12 +150,10 @@ export function HandView({
 
   const renderKaartKnop = (k: Kaart, isOverlappedRight = false) => {
     const normRang = normalizeRang(k.rang);
-    const rangInfo = RANG_NEDERLANDS[normRang];
     const gelokaliseerdeRangLetter = formatHonneur(normRang, activeTaal);
     const kleurNaam =
       KLEUR_VERTALINGEN[activeTaal]?.[k.kleur]?.naam ?? KLEUR_NAMEN[k.kleur];
-    const rangNaam =
-      activeTaal === 'nl' ? rangInfo.naam : gelokaliseerdeRangLetter;
+    const rangNaam = formatRangVolledig(normRang, activeTaal);
     const kaartNaam = t('handWerkplaats.handView.rangVanKleur', {
       rang: rangNaam,
       kleur: kleurNaam,
@@ -179,7 +183,10 @@ export function HandView({
 
     const isNietLegaal = Boolean(actief && ddsEval && !ddsEval.isLegaal);
 
-    const knopTitel = ddsEval ? `${kaartNaam} — ${ddsEval.tooltip}` : kaartNaam;
+    const localizedDdsTooltip = ddsEval
+      ? formatDdsKaartTooltip(ddsEval, activeTaal)
+      : '';
+    const knopTitel = ddsEval ? `${kaartNaam} — ${localizedDdsTooltip}` : kaartNaam;
 
     const badgeColorClass = !ddsEval
       ? ''
@@ -269,7 +276,7 @@ export function HandView({
               className={`absolute ${
                 isOverlappedRight ? 'bottom-0.5 left-0.5' : 'top-0.5 right-0.5'
               } z-20 px-1 py-[1px] rounded text-[9px] font-mono font-extrabold leading-none shadow-sm border border-white/80 pointer-events-none tabular-nums ${badgeColorClass}`}
-              title={ddsEval.tooltip}
+              title={localizedDdsTooltip}
             >
               {ddsEval.badgeTekst}
             </span>

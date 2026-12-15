@@ -12,6 +12,7 @@ import {
   Target,
 } from 'lucide-react';
 import {
+  formatBiddingTraceExplanation,
   formatBiddingTraceText,
   formatBiddingTraceJson,
   type BiddingTrace,
@@ -496,7 +497,7 @@ export function BiddingTracePanel({
                     )}
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {trace.selectedBid.humanExplanation}
+                    {formatBiddingTraceExplanation(trace, taal)}
                   </p>
                   {trace.selectedBid.fallbackReason && (
                     <div className="flex items-start gap-1.5 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-[11px]">
@@ -516,12 +517,12 @@ export function BiddingTracePanel({
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-slate-800 dark:text-indigo-100">
                     <span className="px-2 py-0.5 rounded bg-white dark:bg-indigo-900 border border-emerald-300 dark:border-indigo-600 font-mono font-bold text-[#1E5631] dark:text-indigo-100">
-                      {trace.suggestedBidTrace.selectedBid.bid}
+                      {formatBod(trace.suggestedBidTrace.selectedBid.bid, taal)}
                     </span>
                     <span className="font-mono text-[11px] text-emerald-700 dark:text-indigo-300">
                       ({trace.suggestedBidTrace.selectedBid.triggeringRuleId})
                     </span>
-                    <span>— {trace.suggestedBidTrace.selectedBid.humanExplanation}</span>
+                    <span>— {formatBiddingTraceExplanation(trace.suggestedBidTrace, taal)}</span>
                   </div>
                 </div>
               )}

@@ -393,5 +393,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 373 | "Sessie 373 (na Alpha 0.372) — UI-Opschoonronde & Doorstap naar Alpha 1.0.0" | ui | 8 | – |
 | 374 | "Sessie 374 (na Alpha 1.0.0) — Toernooischermen Opschonen & Overzichtelijker Maken" | ui | 6 | – |
 | 375 | "Sessie 375 (na Alpha 1.0.0) — Analysetafel Rustiger & Consistenter Maken" | ui | 8 | – |
+| 376 | "Sessie 376 (na Alpha 1.0.0) — Pre-Release Audit Drietaligheid (NL / EN / FR)" | ui | 0 | – |
+| 377 | "Sessie 377 (na Alpha 1.0.0) — Drietaligheid (P1 & P2) & Release-puntjes op de i" | ui | 14 | – |
 <!-- END GENERATED SESSIONS -->
 

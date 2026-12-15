@@ -634,7 +634,7 @@ export function normaliseerClubContractKort(
     return { contractKort: 'Pas' };
   }
   const s = rawContract.trim();
-  if (!s || /^(pas|pass|passe|rondgepast|passed\s+out|passe\s+g[eé]n[eé]ral)$/i.test(s)) {
+  if (!s || /^(pas|pass|passe|rondgepast|passed\s+out|passe\s+g[eé]n[eé]rale?)$/i.test(s)) {
     return { contractKort: 'Pas' };
   }
 

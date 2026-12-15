@@ -64,7 +64,8 @@ import {
   isRodeKleur,
 } from '../bridgeConstants';
 import { useTranslation, type OndersteundeTaal } from '../../i18n';
-import { formatBod, formatHonneur, formatWindrichting } from '../../i18n/bridgeFormat';
+import { formatBod, formatHonneur, formatRangVolledig, formatWindrichting } from '../../i18n/bridgeFormat';
+import { formatEngineFoutVoorTaal } from '../../i18n/errorFormatter';
 import { getSuitColorClass } from '../../utils/suitColors';
 import type { KaartSetOptie } from '../../utils/playerPreferences';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
@@ -636,9 +637,7 @@ export function HandComposer({
       setPbnStatusMelding(t('handWerkplaats.status.resterendeAangevuld'));
     } catch (err) {
       setFoutmelding(
-        err instanceof Error
-          ? err.message
-          : t('handWerkplaats.status.resterendeFout')
+        formatEngineFoutVoorTaal(err, taal, t('handWerkplaats.status.resterendeFout'))
       );
     }
   };
@@ -663,11 +662,9 @@ export function HandComposer({
       const deal = generateDeal(constraints);
       werkActiefSpelBij((s) => ({ ...s, deal }));
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : t('handWerkplaats.status.genereerFout');
-      setFoutmelding(message);
+      setFoutmelding(
+        formatEngineFoutVoorTaal(err, taal, t('handWerkplaats.status.genereerFout'))
+      );
     }
   };
 
@@ -730,9 +727,7 @@ export function HandComposer({
       );
     } catch (err) {
       setFoutmelding(
-        err instanceof Error
-          ? err.message
-          : t('handWerkplaats.status.bestandOnleesbaar')
+        formatEngineFoutVoorTaal(err, taal, t('handWerkplaats.status.bestandOnleesbaar'))
       );
     }
   };
@@ -760,7 +755,7 @@ export function HandComposer({
     const nieuwSpel: WerkplaatsSpel = {
       id: `werkplaats-spel-${Date.now()}-${nieuwNummer}`,
       boardNumber: nieuwNummer,
-      event: actiefSpel.event ?? 'Handwerkplaats Spel',
+      event: actiefSpel.event ?? t('toernooiUiExtra.handwerkplaatsSpelTitel'),
       site: actiefSpel.site ?? 'MyBridge App',
       dealer: info.dealer,
       vulnerable: info.vulnerability,
@@ -1565,8 +1560,7 @@ export function HandComposer({
                           const isSelectedForActive = toegewezen === actieveSpeler;
                           const rangTestIdSuffix = RANG_NEDERLANDS[rang].letter;
                           const rangDisplay = formatHonneur(rang, taal);
-                          const rangVolledig =
-                            taal === 'nl' ? RANG_NEDERLANDS[rang].naam : rangDisplay;
+                          const rangVolledig = formatRangVolledig(rang, taal);
                           const spelerShort = toegewezen
                             ? formatWindrichting(toegewezen, taal)
                             : '';

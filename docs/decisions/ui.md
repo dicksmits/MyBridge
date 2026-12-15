@@ -1887,6 +1887,18 @@ Status: actief
 Bron: sessie 375
 Besluit: Dubbele kop in `AnalyseTrickTable` onderdrukken via `hideHeader={true}` binnen `AnalyseSidebar` —
 Reden: elimineert herhaling terwijl losse weergaven hun kop behouden.
+
+### UI-S376-1
+Status: actief
+Bron: sessie 376
+Besluit: Codevrije audit onderscheidt **centrale i18n (`src/i18n/locales/{nl,en,fr}.ts` + `bridgeFormat.ts`)** van **bewust technische/developer-labels** (`HCP`, `ZAR`, `ruleId`, `traceId`, `decisionSource`, JSON-veldnamen) —
+Reden: gerichte opschoonprioritering vóór `Alpha 1.0.0`-release.
+
+### UI-S377-1
+Status: actief
+Bron: sessie 377
+Besluit: Test 7 in `test/sessie373UiOpschoonronde.test.tsx` bewust bijgewerkt (B6): toetst nu `buildAlphaFeedbackClipboardText` runtime in NL/EN/FR i.p.v. broncode-grep op `AlphaFeedbackModal.tsx` —
+Reden: klembordkoppen staan nu in `feedbackKlembord.*`.
 <!-- END GENERATED DECISIONS -->
 
 

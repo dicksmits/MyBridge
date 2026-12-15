@@ -332,3 +332,97 @@ export function formatLijn(
   return map[canon];
 }
 
+const RANG_VOLLEDIG_MAP: Readonly<
+  Record<OndersteundeTaal, Readonly<Record<Rang, string>>>
+> = {
+  nl: {
+    [Rang.Aas]: 'Aas',
+    [Rang.Heer]: 'Heer',
+    [Rang.Vrouw]: 'Vrouw',
+    [Rang.Boer]: 'Boer',
+    [Rang.Tien]: '10',
+    [Rang.Negen]: '9',
+    [Rang.Acht]: '8',
+    [Rang.Zeven]: '7',
+    [Rang.Zes]: '6',
+    [Rang.Vijf]: '5',
+    [Rang.Vier]: '4',
+    [Rang.Drie]: '3',
+    [Rang.Twee]: '2',
+  },
+  en: {
+    [Rang.Aas]: 'Ace',
+    [Rang.Heer]: 'King',
+    [Rang.Vrouw]: 'Queen',
+    [Rang.Boer]: 'Jack',
+    [Rang.Tien]: '10',
+    [Rang.Negen]: '9',
+    [Rang.Acht]: '8',
+    [Rang.Zeven]: '7',
+    [Rang.Zes]: '6',
+    [Rang.Vijf]: '5',
+    [Rang.Vier]: '4',
+    [Rang.Drie]: '3',
+    [Rang.Twee]: '2',
+  },
+  fr: {
+    [Rang.Aas]: 'As',
+    [Rang.Heer]: 'Roi',
+    [Rang.Vrouw]: 'Dame',
+    [Rang.Boer]: 'Valet',
+    [Rang.Tien]: '10',
+    [Rang.Negen]: '9',
+    [Rang.Acht]: '8',
+    [Rang.Zeven]: '7',
+    [Rang.Zes]: '6',
+    [Rang.Vijf]: '5',
+    [Rang.Vier]: '4',
+    [Rang.Drie]: '3',
+    [Rang.Twee]: '2',
+  },
+};
+
+/**
+ * Formatteert de volledige rangnaam voor tooltips en toegankelijke kaartnamen:
+ * - NL: `Aas`, `Heer`, `Vrouw`, `Boer`
+ * - EN: `Ace`, `King`, `Queen`, `Jack`
+ * - FR: `As`, `Roi`, `Dame`, `Valet`
+ */
+export function formatRangVolledig(
+  rang: Rang,
+  taal: OndersteundeTaal = STANDAARD_TAAL
+): string {
+  const map = RANG_VOLLEDIG_MAP[taal] ?? RANG_VOLLEDIG_MAP.nl;
+  return map[rang] ?? String(rang);
+}
+
+/**
+ * Herkent taalonafhankelijk of een contract- of resultaattekst "rondgepast" aangeeft
+ * in NL (`Rondgepast`, `Pas`), EN (`Passed out`, `Pass`) of FR (`Passe générale`, `Passe général`, `Passe`).
+ */
+export function isRondgepastTekst(tekst: string | null | undefined): boolean {
+  if (!tekst) return false;
+  const s = tekst.trim().toLowerCase();
+  if (!s) return false;
+  return (
+    s === 'pas' ||
+    s === 'pass' ||
+    s === 'passe' ||
+    s.includes('rondgepast') ||
+    s.includes('passed out') ||
+    s.includes('passe général') ||
+    s.includes('passe general')
+  );
+}
+
+/**
+ * Verwijdert een eventuele leider-toevoeging aan het einde van een contracttekst
+ * in NL (`door Zuid`), EN (`by South`) of FR (`par Sud`).
+ */
+export function stripContractLeiderSuffix(contractTekst: string): string {
+  return contractTekst
+    .replace(/\s+\b(?:door|by|par)\s+[A-Za-zÀ-ÿ-]+\b.*$/i, '')
+    .trim();
+}
+
+

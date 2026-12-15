@@ -14,6 +14,8 @@ import type {
   TraceSuitSymbol,
 } from '../../types/cardPlayTracing';
 import { getCardPlayRuleById } from '../play/cardPlayRuleCatalog';
+import { t, STANDAARD_TAAL, type OndersteundeTaal } from '../../i18n';
+import { formatKaart, formatWindrichting } from '../../i18n/bridgeFormat';
 
 export * from '../../types/cardPlayTracing';
 export {
@@ -164,4 +166,35 @@ export function verifyCardPlayTraceCatalogIntegrity(trace: CardPlayTrace): boole
     }
   }
   return true;
+}
+
+/**
+ * Formatteert de trainer-uitleg van een CardPlayTrace naar de gekozen UI-taal (`nl`, `en`, `fr`)
+ * zodat in EN en FR geen Nederlandse engine-zinnen doorlekken.
+ */
+export function formatCardPlayTrainerExplanation(
+  trace: CardPlayTrace,
+  taal: OndersteundeTaal = STANDAARD_TAAL
+): string {
+  if (taal === 'nl') {
+    return trace.trainerExplanation;
+  }
+  const matchedRule = getCardPlayRuleById(trace.matchedRuleId, taal);
+  const seatName = formatWindrichting(trace.context.seat, taal, { volledig: true });
+  const cardLabel = formatKaart(trace.chosenCard, taal);
+  if (matchedRule) {
+    if (taal === 'en') {
+      return `${seatName} plays ${cardLabel} — ${matchedRule.name}. ${matchedRule.description}`;
+    }
+    return `${seatName} joue ${cardLabel} — ${matchedRule.name}. ${matchedRule.description}`;
+  }
+  return t(
+    'cardPlayInspector.trainerUitlegFallback',
+    {
+      kaart: cardLabel,
+      regel: trace.matchedRuleId,
+      slag: trace.context.trickNumber,
+    },
+    taal
+  );
 }

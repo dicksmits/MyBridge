@@ -223,6 +223,7 @@ export function HandHistoryView({
     setOpenKeuzeMenuId(null);
     const rapport = formatHandHistoryDebugReport(rec, {
       includeBiddingTrace: devBiddingTraceEnabled,
+      taal,
     });
     setKopieerFoutId(null);
     try {
@@ -675,6 +676,7 @@ export function HandHistoryView({
                       rows={5}
                       value={formatHandHistoryDebugReport(rec, {
                         includeBiddingTrace: devBiddingTraceEnabled,
+                        taal,
                       })}
                       className="w-full p-2 text-[11px] font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200"
                     />

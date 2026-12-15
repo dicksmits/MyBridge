@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, type ReactElement } from 'react';
 import { MessageSquare, Mail, Copy, Check, ShieldCheck, X } from 'lucide-react';
-import { useTranslation, type OndersteundeTaal } from '../../i18n';
+import { t as vertaal, useTranslation, type OndersteundeTaal } from '../../i18n';
 import { APP_VERSION } from '../../config/version';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
@@ -142,6 +142,18 @@ export function bouwAlphaFeedbackOnderwerp(categorieLabel: string): string {
   return `[MyBridge Alpha] ${categorieLabel}`;
 }
 
+export function buildAlphaFeedbackClipboardText(
+  taal: OndersteundeTaal,
+  body: string,
+  onderwerp?: string
+): string {
+  const aanLabel = vertaal('feedbackKlembord.aanLabel', undefined, taal);
+  const onderwerpLabel = vertaal('feedbackKlembord.onderwerpLabel', undefined, taal);
+  const effectiefOnderwerp =
+    onderwerp?.trim() || vertaal('feedbackKlembord.onderwerpWaarde', undefined, taal);
+  return `${aanLabel} ${ALPHA_FEEDBACK_EMAIL}\n${onderwerpLabel} ${effectiefOnderwerp}\n\n${body}`;
+}
+
 export function bouwAlphaFeedbackBericht(params: AlphaFeedbackBerichtParams): string {
   const taal: OndersteundeTaal = params.taal ?? params.context.taal ?? 'nl';
   const lbl = BERICHT_LABELS[taal] ?? BERICHT_LABELS.nl;
@@ -262,10 +274,7 @@ export function AlphaFeedbackModal({
       context,
       taal,
     });
-    const aanLabel = taal === 'en' ? 'To:' : taal === 'fr' ? 'À :' : 'Aan:';
-    const onderwerpLabel =
-      taal === 'en' ? 'Subject:' : taal === 'fr' ? 'Objet :' : 'Onderwerp:';
-    return `${aanLabel} ${ALPHA_FEEDBACK_EMAIL}\n${onderwerpLabel} ${onderwerp}\n\n${body}`;
+    return buildAlphaFeedbackClipboardText(taal, body, onderwerp);
   }, [actieveCategorieLabel, omschrijving, afzender, context, taal]);
 
   if (!isOpen) return null;

@@ -43,6 +43,8 @@ import {
 } from '../engine/bridge/tracing';
 import { isDevBiddingTraceEnabled } from './devMode';
 import { KLEUR_SYMBOLEN, RANG_VOLGORDE } from '../ui/bridgeConstants';
+import { t, type OndersteundeTaal } from '../i18n';
+import { formatBod, formatKaart, formatWindrichting } from '../i18n/bridgeFormat';
 
 export type HandHistoryModus = 'Vrij spel' | 'Paren' | 'Viertallen IMP';
 
@@ -571,7 +573,7 @@ export function formatCompactContractResult(
 
   if (record.isRondgepast || !record.contract) {
     const rondgepastTekst =
-      taal === 'en' ? 'Passed out' : taal === 'fr' ? 'Passe général' : 'Rondgepast';
+      taal === 'en' ? 'Passed out' : taal === 'fr' ? 'Passe générale' : 'Rondgepast';
     return `${rondgepastTekst} (0)${impSuffix}`;
   }
 
@@ -658,6 +660,7 @@ function sortHandDisplay(hand: readonly Card[]): string {
 
 export interface FormatHandHistoryDebugReportOptions {
   includeBiddingTrace?: boolean;
+  taal?: OndersteundeTaal;
 }
 
 /**
@@ -669,48 +672,94 @@ export function formatHandHistoryDebugReport(
   record: HandHistoryRecord,
   options?: FormatHandHistoryDebugReportOptions
 ): string {
+  const taal: OndersteundeTaal = options?.taal ?? 'nl';
   const datumStr = new Date(record.timestamp).toISOString().replace('T', ' ').slice(0, 19);
   const geverIdx = Math.max(0, SPELERS_NL_VOLGORDE.indexOf(record.gever));
 
-  const lines: string[] = [
-    `=== MyBridge Debug-Rapport ===`,
-    `Spel ID: ${record.id} | Bord: ${record.boardNumber} | Datum: ${datumStr} UTC`,
-    `Modus: ${record.modus}${record.toernooiNaam ? ` (${record.toernooiNaam})` : ''}`,
-    `Gever: ${record.gever} | Kwetsbaarheid: ${record.vulnerability}`,
-    `Biedsysteem NZ: ${record.systeemNZ.naam} (${record.systeemNZ.id})`,
-    `Biedsysteem OW: ${record.systeemOW.naam} (${record.systeemOW.id})`,
-    `Resultaat: ${formatCompactContractResult(record)}${record.leider ? ` · Leider: ${record.leider}` : ''}`,
-    `Uitkomstkaart: ${record.uitkomstKaart ? formatKaartKortNl(record.uitkomstKaart) : '-'}`,
-  ];
+  const formatSeat = (speler: SpelerWindrichting | Speler): string =>
+    taal === 'nl'
+      ? speler in SPELER_EN_NAAR_NL
+        ? SPELER_EN_NAAR_NL[speler as Speler]
+        : (speler as SpelerWindrichting)
+      : formatWindrichting(speler, taal, { volledig: true });
+
+  const formatCardForReport = (kaart: Card): string => {
+    const nlStr = formatKaartKortNl(kaart);
+    return taal === 'nl' ? nlStr : formatKaart(nlStr, taal);
+  };
+
+  const formatBidForReport = (bod: Bid): string => {
+    const nlStr = formatBodLeesbaarNl(bod);
+    return taal === 'nl' ? nlStr : formatBod(nlStr, taal);
+  };
+
+  const lines: string[] =
+    taal === 'nl'
+      ? [
+          `=== MyBridge Debug-Rapport ===`,
+          `Spel ID: ${record.id} | Bord: ${record.boardNumber} | Datum: ${datumStr} UTC`,
+          `Modus: ${record.modus}${record.toernooiNaam ? ` (${record.toernooiNaam})` : ''}`,
+          `Gever: ${record.gever} | Kwetsbaarheid: ${record.vulnerability}`,
+          `Biedsysteem NZ: ${record.systeemNZ.naam} (${record.systeemNZ.id})`,
+          `Biedsysteem OW: ${record.systeemOW.naam} (${record.systeemOW.id})`,
+          `Resultaat: ${formatCompactContractResult(record, 'nl')}${record.leider ? ` · Leider: ${record.leider}` : ''}`,
+          `Uitkomstkaart: ${record.uitkomstKaart ? formatKaartKortNl(record.uitkomstKaart) : '-'}`,
+        ]
+      : [
+          t('debugExport.rapportTitel', undefined, taal),
+          `ID: ${record.id} | ${t('debugExport.spelnummer', undefined, taal)}: ${record.boardNumber} | ${t('debugExport.datum', undefined, taal)}: ${datumStr} UTC`,
+          `Mode: ${record.modus}${record.toernooiNaam ? ` (${record.toernooiNaam})` : ''}`,
+          `${t('debugExport.gever', undefined, taal)}: ${formatSeat(record.gever)} | ${t('debugExport.kwetsbaarheid', undefined, taal)}: ${record.vulnerability}`,
+          `${t('debugExport.systeem', undefined, taal)} (${t('toernooiUiExtra.partijNzKort', undefined, taal)}): ${record.systeemNZ.naam} (${record.systeemNZ.id})`,
+          `${t('debugExport.systeem', undefined, taal)} (${t('toernooiUiExtra.partijOwKort', undefined, taal)}): ${record.systeemOW.naam} (${record.systeemOW.id})`,
+          `${t('debugExport.resultaat', undefined, taal)}: ${formatCompactContractResult(record, taal)}${record.leider ? ` · ${t('debugExport.leider', undefined, taal)}: ${formatSeat(record.leider)}` : ''}`,
+          `Lead: ${record.uitkomstKaart ? formatCardForReport(record.uitkomstKaart) : '-'}`,
+        ];
 
   if (record.notitie && record.notitie.trim().length > 0) {
-    lines.push(`Notitie: ${record.notitie.trim()}`);
+    lines.push(`${taal === 'nl' ? 'Notitie' : taal === 'fr' ? 'Note' : 'Note'}: ${record.notitie.trim()}`);
   } else if (record.gemarkeerdVoorDebug) {
-    lines.push(`Status: Gemarkeerd voor debug`);
+    lines.push(
+      taal === 'nl'
+        ? `Status: Gemarkeerd voor debug`
+        : taal === 'fr'
+          ? `Statut : Marqué pour débogage`
+          : `Status: Flagged for debug`
+    );
   }
 
   lines.push('');
-  lines.push('--- Handen ---');
-  lines.push(`Noord: ${sortHandDisplay(record.deal.north)}  (PBN: ${formatHandNaarPbn(record.deal.north)})`);
-  lines.push(`Oost : ${sortHandDisplay(record.deal.east)}  (PBN: ${formatHandNaarPbn(record.deal.east)})`);
-  lines.push(`Zuid : ${sortHandDisplay(record.deal.south)}  (PBN: ${formatHandNaarPbn(record.deal.south)})`);
-  lines.push(`West : ${sortHandDisplay(record.deal.west)}  (PBN: ${formatHandNaarPbn(record.deal.west)})`);
+  lines.push(taal === 'nl' ? '--- Handen ---' : t('debugExport.handenKop', undefined, taal));
+  const handsList: Array<{ label: string; cards: Card[] }> = [
+    { label: formatSeat('Noord').padEnd(5, ' '), cards: record.deal.north },
+    { label: formatSeat('Oost').padEnd(5, ' '), cards: record.deal.east },
+    { label: formatSeat('Zuid').padEnd(5, ' '), cards: record.deal.south },
+    { label: formatSeat('West').padEnd(5, ' '), cards: record.deal.west },
+  ];
+  for (const h of handsList) {
+    lines.push(`${h.label}: ${sortHandDisplay(h.cards)}  (PBN: ${formatHandNaarPbn(h.cards)})`);
+  }
 
   lines.push('');
-  lines.push('--- Biedverloop (incl. Alerts & Redenering) ---');
+  lines.push(
+    taal === 'nl'
+      ? '--- Biedverloop (incl. Alerts & Redenering) ---'
+      : t('debugExport.veilingKop', undefined, taal)
+  );
   if (record.biedverloop.length === 0) {
-    lines.push('(geen biedingen)');
+    lines.push(t('debugExport.geenBiedingen', undefined, taal));
   } else {
     record.biedverloop.forEach((bod, idx) => {
-      const zitting = bod.speler
+      const zittingNl = bod.speler
         ? SPELER_EN_NAAR_NL[bod.speler]
         : SPELERS_NL_VOLGORDE[(geverIdx + idx) % 4];
-      const bodLabel = formatBodLeesbaarNl(bod);
+      const zitting = formatSeat(zittingNl);
+      const bodLabel = formatBidForReport(bod);
       const alertTag = bod.alert ? ' [ALERT]' : '';
       const regelNaam = bod.analyse?.herkomst.regelNaam
         ? ` [${bod.analyse.herkomst.regelNaam}]`
         : '';
-      const uitleg = bod.uitleg ?? bod.analyse?.uitleg ?? '';
+      const uitleg = taal === 'nl' ? (bod.uitleg ?? bod.analyse?.uitleg ?? '') : '';
       lines.push(
         `${String(idx + 1).padStart(2, ' ')}. ${zitting.padEnd(5, ' ')}: ${bodLabel}${alertTag}${regelNaam}${uitleg ? ` — ${uitleg}` : ''}`
       );
@@ -718,17 +767,19 @@ export function formatHandHistoryDebugReport(
   }
 
   lines.push('');
-  lines.push('--- Slagenverloop ---');
+  lines.push(taal === 'nl' ? '--- Slagenverloop ---' : t('debugExport.kaartspelKop', undefined, taal));
   if (record.slagen.length === 0) {
-    lines.push('(geen slagen gespeeld)');
+    lines.push(t('debugExport.geenSlagen', undefined, taal));
   } else {
+    const slagLabel = t('debugExport.slagLabel', undefined, taal);
+    const winnaarLabel = taal === 'nl' ? 'Winnaar' : t('debugExport.winnaar', undefined, taal);
     for (const slag of record.slagen) {
       const kaartenStr = slag.kaarten
-        .map((c) => `${c.speler[0]}:${formatKaartKortNl(c.kaart)}`)
+        .map((c) => `${formatWindrichting(c.speler, taal)}:${formatCardForReport(c.kaart)}`)
         .join('  ');
-      const slagPrefix = `Slag ${slag.slagNummer}:`.padEnd(8, ' ');
+      const slagPrefix = `${slagLabel} ${slag.slagNummer}:`.padEnd(8, ' ');
       lines.push(
-        `${slagPrefix} ${kaartenStr}  -> Winnaar: ${slag.winnaar}`
+        `${slagPrefix} ${kaartenStr}  -> ${winnaarLabel}: ${formatSeat(slag.winnaar)}`
       );
     }
   }
@@ -744,11 +795,11 @@ export function formatHandHistoryDebugReport(
     const dealerEn = spelerNlToEn[record.gever] ?? 'north';
     const tracesVoorRapport: Array<{ idx: number; bod: Bid; trace: BiddingTrace }> = [];
     record.biedverloop.forEach((bod, idx) => {
-      let t =
+      let tr =
         record.biddingTraces?.[idx] ??
         (bod.trace && typeof bod.trace === 'object' ? (bod.trace as BiddingTrace) : undefined);
 
-      if (!t) {
+      if (!tr) {
         const zittingNl = bod.speler
           ? SPELER_EN_NAAR_NL[bod.speler]
           : SPELERS_NL_VOLGORDE[(geverIdx + idx) % 4];
@@ -770,24 +821,28 @@ export function formatHandHistoryDebugReport(
             kwetsbaarheid: kw,
           });
           const sysId = isNz ? record.systeemNZ.id : record.systeemOW.id;
-          t = createBiddingTrace(hand, ctx, bod, { dealer: dealerEn, kwetsbaarheid: kw }, sysId);
+          tr = createBiddingTrace(hand, ctx, bod, { dealer: dealerEn, kwetsbaarheid: kw }, sysId);
         }
       }
 
-      if (t) {
-        tracesVoorRapport.push({ idx, bod, trace: t });
+      if (tr) {
+        tracesVoorRapport.push({ idx, bod, trace: tr });
       }
     });
 
     if (tracesVoorRapport.length > 0) {
       lines.push('');
-      lines.push('--- Biedmotor Trace (Developer) ---');
+      lines.push(
+        taal === 'nl'
+          ? '--- Biedmotor Trace (Developer) ---'
+          : `--- ${t('debugExport.biddingTraceKop', undefined, taal)} (Developer) ---`
+      );
       for (const item of tracesVoorRapport) {
-        const zitting = item.bod.speler
+        const zittingNl = item.bod.speler
           ? SPELER_EN_NAAR_NL[item.bod.speler]
           : SPELERS_NL_VOLGORDE[(geverIdx + item.idx) % 4];
-        lines.push(`# Bod ${item.idx + 1} (${zitting}: ${formatBodLeesbaarNl(item.bod)})`);
-        lines.push(formatBiddingTraceText(item.trace, 'nl'));
+        lines.push(`# ${item.idx + 1} (${formatSeat(zittingNl)}: ${formatBidForReport(item.bod)})`);
+        lines.push(formatBiddingTraceText(item.trace, taal));
       }
     }
   }
