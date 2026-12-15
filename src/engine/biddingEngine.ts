@@ -17,6 +17,8 @@ import type { Vulnerability } from '../types/dealer';
 import { resolveBiedTekst, type BiedFamilie, type BiedSysteem } from './biddingSchema';
 import { haalActieveTaalOp, type OndersteundeTaal } from '../i18n';
 import { checkBiedLegaliteit } from './bidding';
+import type { ConventionDefinition } from '../types/customConventions';
+import { evaluateCustomConventions } from './customConventionsEvaluator';
 import {
   bepaalBiederRol,
   bepaalBiedingMetJSON,
@@ -118,6 +120,7 @@ export interface NatuurlijkBiedOpties {
   saMaxHcp?: number;
   vierKaartHoog?: boolean;
   useGerber?: boolean;
+  customConventions?: readonly ConventionDefinition[];
 }
 
 /**
@@ -1075,6 +1078,17 @@ let actiefBiedSysteem: BiedSysteemDefinitie = STANDAARD_BIEDERMEIJER_ROOD;
 let actiefSysteemIdNZ = DEFAULT_BIDDING_SYSTEM_ID;
 let actiefSysteemIdOW = DEFAULT_BIDDING_SYSTEM_ID;
 let actiefInlineJsonSysteem: BiedSysteem | null = null;
+let actieveCustomConventions: ConventionDefinition[] = [];
+
+export function getActieveCustomConventions(): readonly ConventionDefinition[] {
+  return [...actieveCustomConventions];
+}
+
+export function setActieveCustomConventions(
+  conventions: readonly ConventionDefinition[]
+): void {
+  actieveCustomConventions = [...conventions];
+}
 
 const gevalideerdIngebouwdSysteemCache = new Map<string, BiedSysteem>();
 const gevalideerdGebruikersSysteemCache = new Map<
@@ -1467,6 +1481,56 @@ export function bepaalBieding(
     getActiefJsonSysteem(context.speler, context);
   const beoordeling = evaluerenHand(hand);
 
+  const legalContext: BiedContext = {
+    ...context,
+    isAanBod: context.isAanBod ?? true,
+  };
+
+  // Sessie 378 — Modulaire Eigen Conventies via JSON krijgen voorrang boven de standaard biedengine
+  const alleCustomConventions: ConventionDefinition[] = [
+    ...(opties?.customConventions ?? []),
+    ...(jsonSysteem.customConventions ?? []),
+    ...actieveCustomConventions,
+  ];
+  if (alleCustomConventions.length > 0) {
+    const customMatch = evaluateCustomConventions(
+      alleCustomConventions,
+      hand,
+      legalContext
+    );
+    if (customMatch) {
+      const systeemNaam = resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam);
+      const customAnalyse: BiedAnalyse = {
+        speler: spelerNaam,
+        hand: [...hand],
+        beoordeling,
+        herkomst: {
+          type: customMatch.bid.type === BodType.Pas ? 'pas' : 'conventie',
+          regelId: customMatch.ruleId,
+          regelNaam: customMatch.ruleName,
+          familieId: customMatch.conventionId,
+          familieNaam: customMatch.conventionName,
+          systeemId: jsonSysteem.id,
+          systeemNaam,
+          beschrijving: `Eigen conventie "${customMatch.conventionName}" (${customMatch.ruleName}) gematcht met prioriteit ${customMatch.conventionPriority}.`,
+          niveau: 1,
+        },
+        alert: customMatch.alert,
+        uitleg: customMatch.explanation,
+      };
+      const bodMetAnalyse: Bieding = {
+        ...customMatch.bid,
+        alert: customMatch.alert,
+        uitleg: customMatch.explanation,
+        analyse: customAnalyse,
+      };
+      return {
+        bod: bodMetAnalyse,
+        analyse: customAnalyse,
+      };
+    }
+  }
+
   const alleFamilies = [
     ...ALLE_BASIS_FAMILIES,
     ...(jsonSysteem.customFamilies ?? []),
@@ -1479,11 +1543,6 @@ export function bepaalBieding(
     context,
     hand
   );
-
-  const legalContext: BiedContext = {
-    ...context,
-    isAanBod: context.isAanBod ?? true,
-  };
 
   for (const kandidaat of jsonRes.kandidaatRegels) {
     const regel = kandidaat.regel;

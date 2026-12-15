@@ -1107,5 +1107,29 @@ Status: actief
 Bron: sessie 359
 Besluit: Versie bijgewerkt naar `Alpha 0.359` (`2026-12-12`) —
 Reden: verplichte sessie-versieverhoging conform B16 en B17.
+
+### BID-S378-1
+Status: actief
+Bron: sessie 378
+Besluit: `APP_VERSION` blijft `Alpha 1.0.0` terwijl `APP_SESSION` doortelt naar `378` (B17) —
+Reden: Fase 1 werkt richting `Alpha 1.1.0` en behoudt groene regressietests totdat de volledige 1.1.0-feature (incl. UI-fase) gereed is.
+
+### BID-S378-2
+Status: actief
+Bron: sessie 378
+Besluit: Totaalpunten in `customConventionsEvaluator.ts` gebruiken `hcp + lengtepunten + distributiepunten` —
+Reden: 100% consistent met `jsonBiddingEngine.ts`.
+
+### BID-S378-3
+Status: actief
+Bron: sessie 378
+Besluit: Voorafgaande passen vóór de opening worden genegeerd bij `auctionSequence`-matching tenzij de regel zelf met `Pass` begint —
+Reden: conventies zoals Stayman (`["1NT", "Pass"]`) werken zo ongeacht de positie van de opener.
+
+### BID-S378-4
+Status: actief
+Bron: sessie 378
+Besluit: Regressietest-fixture in `test/sessie378ModulaireConventies.test.ts` bewust gecorrigeerd (B6) —
+Reden: een 5-3-3-2 met 15 HCP opent in NBB Standaard Hoog correct `1SA`; beide gevallen (`1SA` voor 5-3-3-2 en `1♠` voor ongebalanceerde 5-4-3-1) worden nu getoetst.
 <!-- END GENERATED DECISIONS -->
 

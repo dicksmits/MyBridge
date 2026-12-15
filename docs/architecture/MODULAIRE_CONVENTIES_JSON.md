@@ -1,0 +1,63 @@
+# Modulaire Eigen Conventies via JSON-Statements (Fase 1)
+
+*Geïntroduceerd in Sessie 378 (richting Alpha 1.1.0)*
+
+Dit document beschrijft het datamodel, de strenge JSON-validator, de pure regel-evaluator en de biedengine-koppeling voor gebruikersspecifieke (modulaire) bridgeconventies in MyBridge.
+
+---
+
+## 1. Architectuur & Modulen
+
+| Bestand | Verantwoordelijkheid |
+|---|---|
+| `src/types/customConventions.ts` | TypeScript-schema (`ConventionDefinition`), bodbewerker (`parseCustomBidString`), wildcard-validatie (`isValidAuctionToken`) en strenge JSON-validator (`validateConventionJson`) met gelokaliseerde meldingen in NL/EN/FR. |
+| `src/engine/customConventionsEvaluator.ts` | Pure, neveneffectvrije evaluator (`evaluateCustomConventions`) en rolbepaling (`bepaalCustomConventionSeatRole`) met WBF-legaliteitscheck via `checkBiedLegaliteit`. |
+| `src/engine/biddingSchema.ts` | Optioneel veld `customConventions?: ConventionDefinition[]` op `BiedSysteem`. |
+| `src/engine/biddingEngine.ts` | Prioriteitskoppeling in `bepaalBieding(...)` plus `getActieveCustomConventions()` / `setActieveCustomConventions(...)` voor runtime-beheer. |
+
+---
+
+## 2. Schema `ConventionDefinition`
+
+Elke modulaire conventie bestaat uit metadata en een geordende lijst regels (`rules[]`):
+
+- **Metadata:** `id`, `name`, `description`, `author?`, `version?`, `enabled: boolean`, `priority: number` (hoger = eerder geëvalueerd).
+- **Regel (`ConventionRule`):**
+  - `id?`, `name?`
+  - **`when` (`ConventionRuleWhen`):**
+    - `auctionSequence: string[]` — exacte biedingen (`1C..7NT`, `1SA..7SA`, `♠/♥/♦/♣`, `Pass`/`Pas`, `X`, `XX`) en/of wildcards (`anyOpening`, `anySuitOpening`, `any1LevelSuit`, `anyBid`, `anyCall`, `*`). Voorafgaande passen vóór de opening worden automatisch overgeslagen wanneer `auctionSequence` niet met `Pass` begint.
+    - `seatRole?: 'opener' | 'responder' | 'overcaller' | 'advancer'`
+    - `vulnerability?: 'any' | 'none' | 'we' | 'they' | 'both'`
+    - `hcpMin?` / `hcpMax?` (0–40)
+    - `totalPointsMin?` / `totalPointsMax?` (HCP + lengte- + distributiepunten, 0–50)
+    - `suitLength?: Partial<Record<ConventionSuitKey, { min?: number; max?: number }>>`
+      - Exacte kleuren: `S`, `H`, `D`, `C`
+      - Kleurgroepen: `anyMajor` (`S`/`H`), `anyMinor` (`D`/`C`)
+      - Veiling-dynamische kleuren: `openedSuit` (kleur van eerste niet-pas/niet-SA opening), `partnerSuit` (meest recente kleurbod van partner)
+    - `balanced?: boolean`
+  - **`then` (`ConventionRuleThen`):**
+    - `bid: string` — verplicht concreet bridgebod (wildcards zijn niet toegestaan)
+    - `alert: boolean`
+    - `explanation: string`
+    - `forcing?: 'none' | 'one_round' | 'game'`
+
+---
+
+## 3. Strenge Validatie (`validateConventionJson`)
+
+`validateConventionJson(input, taal = 'nl')` accepteert zowel een rauwe JSON-string als een geparseerd object en controleert:
+
+1. Geldige JSON-syntax en root-objectstructuur.
+2. Verplichte metadata-velden (`id`, `name`, `description`, `enabled`, `priority`, niet-lege `rules[]`).
+3. Geldige bridgebiedingen in `then.bid` en geldige veilingtokens in `when.auctionSequence`.
+4. Geldige waarden voor `seatRole`, `vulnerability`, `forcing` en `balanced`.
+5. Consistente bereikgrenzen (`hcpMin <= hcpMax`, `totalPointsMin <= totalPointsMax`, `suitLength[k].min <= max` binnen `0..13`).
+6. Foutmeldingen zijn direct drietalig (`nl`, `en`, `fr`) met stabiele `code` en `path`.
+
+---
+
+## 4. Evaluatie & Biedengine-koppeling
+
+1. `evaluateCustomConventions(conventions, hand, context)` filtert op `enabled === true`, sorteert conventies aflopend op `priority` (met stabiele volgorde bij gelijke prioriteit) en doorloopt `rules[]` in volgorde.
+2. Voor elke passende regel wordt het beoogde bod gecontroleerd met `checkBiedLegaliteit` (`src/engine/bidding.ts` — WBF Laws 17A, 18B, 18E, 19A, 19B). Een illegaal bod (bijv. ontoereikend bod of onwettige doublet) wordt veilig overgeslagen zodat de volgende regel of de standaard biedengine aan bod komt.
+3. In `bepaalBieding(...)` draait `evaluateCustomConventions` met voorrang vóór `bepaalBiedingMetJSON`. Zonder actieve custom conventies (of zonder geldige match) valt de engine direct en zonder regressie terug op het actieve JSON-biedsysteem.

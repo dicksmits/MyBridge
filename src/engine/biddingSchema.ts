@@ -7,6 +7,7 @@
  */
 
 import { Kleur } from '../types/cards';
+import type { ConventionDefinition } from '../types/customConventions';
 import {
   t,
   heeftVertaalSleutel,
@@ -687,6 +688,7 @@ export interface BiedSysteem {
   customFamilies?: BiedFamilie[];
   customRegels?: BiedRegel[];
   customRules?: BiedRegel[];
+  customConventions?: ConventionDefinition[];
   uitkomenEnSignaleren?: UitkomenEnSignalerenConfig;
   uitkomsten?: SysteemUitkomstenConfig;
   tegenspel?: SysteemUitkomstenConfig;
