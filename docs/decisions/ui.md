@@ -1899,6 +1899,12 @@ Status: actief
 Bron: sessie 377
 Besluit: Test 7 in `test/sessie373UiOpschoonronde.test.tsx` bewust bijgewerkt (B6): toetst nu `buildAlphaFeedbackClipboardText` runtime in NL/EN/FR i.p.v. broncode-grep op `AlphaFeedbackModal.tsx` —
 Reden: klembordkoppen staan nu in `feedbackKlembord.*`.
+
+### UI-S379-1
+Status: actief
+Bron: sessie 379
+Besluit: Beheerpaneel geplaatst als 4e tabblad (`Eigen conventies (JSON)`) in `ConventionManagerView` ná `Voorbeeldsystemen` —
+Reden: sluit direct aan bij het biedsystemen- en conventiebeheer en behoudt de bestaande tabvolgorde zonder regressie in bestaande UI-tests.
 <!-- END GENERATED DECISIONS -->
 
 

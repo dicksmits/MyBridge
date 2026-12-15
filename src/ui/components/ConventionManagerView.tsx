@@ -59,6 +59,7 @@ import {
 } from './convention/SysteemkaartPdfView';
 import { ConventieJsonEditor } from './convention/ConventieJsonEditor';
 import { ConventieBibliotheekView } from './convention/ConventieBibliotheekView';
+import { CustomConventionsPanel } from './convention/CustomConventionsPanel';
 import {
   NbbBscHomPanel,
   NbbBscHomStatusBadge,
@@ -567,7 +568,7 @@ export interface ConventionManagerViewProps {
   actiefSysteem?: BiedSysteemDefinitie;
   geselecteerdJsonSysteemId?: string;
   initieleWeergave?: 'overzicht' | 'detail' | 'volledig';
-  initieleOverzichtTab?: 'systemen' | 'conventies' | 'voorbeeldsystemen';
+  initieleOverzichtTab?: 'systemen' | 'conventies' | 'voorbeeldsystemen' | 'eigen-conventies';
   initieelOpenActiesMenuId?: string;
   initieleConventieId?: string;
   initieelConventieJsonOpen?: boolean;
@@ -633,7 +634,7 @@ export function ConventionManagerView({
 
   const [weergave, setWeergave] = useState<'overzicht' | 'detail' | 'volledig'>(initieleWeergave);
   const [actieveOverzichtTab, setActieveOverzichtTab] = useState<
-    'systemen' | 'conventies' | 'voorbeeldsystemen'
+    'systemen' | 'conventies' | 'voorbeeldsystemen' | 'eigen-conventies'
   >(initieleOverzichtTab);
   const [openActiesMenuId, setOpenActiesMenuId] = useState<string | null>(
     initieelOpenActiesMenuId ?? null
@@ -1655,6 +1656,20 @@ export function ConventionManagerView({
             >
               {t('biedsysteem.voorbeeldsystemenTab')}
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={actieveOverzichtTab === 'eigen-conventies'}
+              data-testid="overzicht-tab-eigen-conventies"
+              onClick={() => setActieveOverzichtTab('eigen-conventies')}
+              className={`min-h-[40px] inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                actieveOverzichtTab === 'eigen-conventies'
+                  ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+            >
+              {t('biedsysteem.eigenConventiesTab')}
+            </button>
           </nav>
 
           <div className="flex items-center gap-2 mb-1 shrink-0">
@@ -1733,6 +1748,9 @@ export function ConventionManagerView({
             initieleConventieId={initieleConventieId}
             initieelJsonOpen={initieelConventieJsonOpen}
           />
+        ) : actieveOverzichtTab === 'eigen-conventies' ? (
+          /* Tab 4: Modulaire Eigen Conventies (JSON) */
+          <CustomConventionsPanel />
         ) : actieveOverzichtTab === 'voorbeeldsystemen' ? (
           /* Tab 3: Voorbeeldsystemen inladen */
           <section

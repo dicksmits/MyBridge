@@ -7,6 +7,7 @@ export const BEKENDE_OPSLAG_SLEUTELS = [
   'mybridge_player_preferences',
   'mybridge_user_preferences',
   'mybridge_active_system_ids',
+  'mybridge_custom_conventions',
 ] as const;
 
 const MIGRATIE_VLAG_SLEUTEL = '__mybridge_localstorage_migrated_v1';

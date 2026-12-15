@@ -60,4 +60,23 @@ Elke modulaire conventie bestaat uit metadata en een geordende lijst regels (`ru
 
 1. `evaluateCustomConventions(conventions, hand, context)` filtert op `enabled === true`, sorteert conventies aflopend op `priority` (met stabiele volgorde bij gelijke prioriteit) en doorloopt `rules[]` in volgorde.
 2. Voor elke passende regel wordt het beoogde bod gecontroleerd met `checkBiedLegaliteit` (`src/engine/bidding.ts` — WBF Laws 17A, 18B, 18E, 19A, 19B). Een illegaal bod (bijv. ontoereikend bod of onwettige doublet) wordt veilig overgeslagen zodat de volgende regel of de standaard biedengine aan bod komt.
-3. In `bepaalBieding(...)` draait `evaluateCustomConventions` met voorrang vóór `bepaalBiedingMetJSON`. Zonder actieve custom conventies (of zonder geldige match) valt de engine direct en zonder regressie terug op het actieve JSON-biedsysteem.
+3. In `bepaalBieding(...)` draait `evaluateCustomConventions` met voorrang vóór `bepaalBiedingMetJSON`. Zonder actieve custom conventies (of zonder geldige match) valt de engine direct en zonder regressie terug op het standaard JSON-biedsysteem.
+
+---
+
+## 5. Persistente Opslag & Automatische Engine-koppeling (Fase 2, Sessie 379)
+
+- **Opslaglaag (`src/storage/customConventionsStore.ts`):**
+  - Slaat `ConventionDefinition[]` persistent op onder sleutel `mybridge_custom_conventions` in zowel `localStorage` als `persistentStorage` (`BEKENDE_OPSLAG_SLEUTELS` in `src/services/persistentStorage.ts`, voor web en desktop/IndexedDB).
+  - **Veilig corruptieherstel (`laadConventiesMetStatus`):** beschadigde JSON, ongeldige root-structuren en individuele ongeldige entries worden via `validateConventionJson` veilig overgeslagen en opgeschoond zonder crashes, met gelokaliseerde melding in NL/EN/FR.
+  - **Automatische engine-synchronisatie:** bij laden, hydrateren (`userPreferencesStore.initialiseer()`), importeren, in-/uitschakelen, verwijderen en herstellen (Undo) worden alle ingeschakelde conventies automatisch gesorteerd op prioriteit doorgezet naar `setActieveCustomConventions(...)` in `biddingEngine.ts` (inclusief `alert` en `uitleg` in zowel `bepaalBieding` als `kiesBiedingMetTrace`).
+
+---
+
+## 6. Beheer-UI "Eigen conventies (JSON)" (Fase 2, Sessie 379)
+
+- **Locatie:** tabblad **`Eigen conventies (JSON)`** (`data-testid="overzicht-tab-eigen-conventies"`) in `ConventionManagerView.tsx`, opgebouwd door `src/ui/components/convention/CustomConventionsPanel.tsx` in **MyBridge Classic Light** en volledig drietalig (`NL`, `EN`, `FR`).
+- **Functionaliteit:**
+  - Overzicht van opgeslagen conventies (gesorteerd op prioriteit) met naam, omschrijving, prioriteit, regelaantal, statusbadge (`Aan`/`Uit`), aan/uit-schakelaar, `.json`-exportknop en verwijderknop met inline bevestiging + veilige **Ongedaan maken (Undo)**-actie.
+  - Toevoegen of bijwerken via JSON-editor (plakken) én `.json`-bestandsupload, met directe validatie via `validateConventionJson` vóór opslaan en heldere foutmeldingen per pad.
+

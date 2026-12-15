@@ -429,5 +429,11 @@ Status: actief
 Bron: sessie 377
 Besluit: P3-woordenboeken en developer-labels (`HCP`, `ZAR`, `ruleId`, `traceId`, `DEV`) ongemoeid gelaten —
 Reden: buiten scope vóór `Alpha 1.0.0`.
+
+### PRC-S379-1
+Status: actief
+Bron: sessie 379
+Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 379` (B17) —
+Reden: Fase 3 (sandbox & voorbeeldbibliotheek in Sessie 380) rondt de volledige `Alpha 1.1.0`-feature af.
 <!-- END GENERATED DECISIONS -->
 

@@ -18,6 +18,11 @@ import {
   userBiddingSystemStore,
 } from '../storage/userBiddingSystemStore';
 import {
+  CUSTOM_CONVENTIONS_STORAGE_KEY,
+  CustomConventionsStore,
+  customConventionsStore,
+} from '../storage/customConventionsStore';
+import {
   DEFAULT_PREFERENCES,
   getStoredPreferences,
   registreerVoorkeurListener,
@@ -88,6 +93,7 @@ export interface MyBridgeProfielBundel {
 export interface UserPreferencesStoreOpties {
   persistentStorage?: PersistentStorageService;
   biddingSystemStore?: UserBiddingSystemStore;
+  customConventionsStore?: CustomConventionsStore;
   debounceMs?: number;
 }
 
@@ -240,6 +246,7 @@ function normaliseerVoorkeuren(
 export class UserPreferencesStore {
   private readonly storage: PersistentStorageService;
   private readonly biddingStore: UserBiddingSystemStore;
+  private readonly customConventionsStore: CustomConventionsStore;
   private readonly debounceMs: number;
 
   private voorkeuren: PlayerPreferences = {
@@ -269,6 +276,8 @@ export class UserPreferencesStore {
 
     this.storage = genormaliseerdeOpties.persistentStorage ?? persistentStorage;
     this.biddingStore = genormaliseerdeOpties.biddingSystemStore ?? userBiddingSystemStore;
+    this.customConventionsStore =
+      genormaliseerdeOpties.customConventionsStore ?? customConventionsStore;
     this.debounceMs = genormaliseerdeOpties.debounceMs ?? debounceMsOverride ?? 250;
 
     // Koppel wijzigingen vanuit de gebruikerssysteemopslag
@@ -305,6 +314,16 @@ export class UserPreferencesStore {
       );
       if (Array.isArray(opgeslagenSystemen) && opgeslagenSystemen.length > 0) {
         this.biddingStore.vervangAlleGebruikersSystemen(opgeslagenSystemen);
+      }
+
+      // 1b. Hydrateer modulaire eigen JSON-conventies en koppel ze direct aan de biedengine
+      const opgeslagenConventies = await this.storage.leesItem<unknown[]>(
+        CUSTOM_CONVENTIONS_STORAGE_KEY
+      );
+      if (Array.isArray(opgeslagenConventies)) {
+        this.customConventionsStore.vervangAlleConventies(opgeslagenConventies);
+      } else {
+        this.customConventionsStore.synchroniseerMetBiedEngine();
       }
 
       // 2. Hydrateer persoonlijke voorkeuren
