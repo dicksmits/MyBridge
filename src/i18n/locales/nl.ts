@@ -1070,6 +1070,11 @@ export const nlVertalingen = {
     auditGevalideerd: 'Gevalideerd',
     ddsToggleToon: 'Toon DD-matrix',
     ddsToggleVerberg: 'Verberg DD-matrix',
+    parKort: 'Par:',
+    puntenKort: 'pt',
+    ddKaartWaardenKnop: 'DD-waarden',
+    ddKaartWaardenTitle:
+      'Toon of verberg DD-slagenwaarden permanent op alle speelbare kaarten',
     kaartWeergaveToggleNaarOverlappend:
       'Kaartweergave: gespreid — klik voor overlappend',
     kaartWeergaveToggleNaarGespreid:

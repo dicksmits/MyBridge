@@ -240,11 +240,15 @@ describe('Sessie 116 — Hotfix TypeScript DDS-fallback, Analyse Startpositie & 
       setActiveGameId(game.id);
 
       const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
-      expect(html).toContain('Aan de beurt: Zuid');
+      expect(html).toMatch(/Aan de beurt:\s*(?:<strong[^>]*>)?Zuid/);
       expect(html).toContain('data-testid="dds-slagentelling-balk"');
-      expect(html).toContain('Contract 3SA door Oost:');
-      expect(html).toContain('>-3<');
+      expect(html).toContain('Contract 3SA door Oost: -3');
       expect(html).not.toContain('NaN');
+
+      const metBadgesHtml = renderToStaticMarkup(
+        <BoardTable initialAnalyseModus="trainer" initialToonDdsKaartBadges={true} />
+      );
+      expect(metBadgesHtml).toContain('>-3<');
     });
   });
 

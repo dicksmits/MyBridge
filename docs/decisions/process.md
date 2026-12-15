@@ -411,5 +411,11 @@ Status: actief
 Bron: sessie 374
 Besluit: Gekoppelde legacy-tests bewust bijgewerkt conform B6 (`sessie361` voor verdwenen uitlegbalk; `historical-tournament-ui`, `historical-tournament-spoiler`, `sessie211`, `sessie212`, `sessie213`, `sessie276`, `sessie362`, `opdracht171`, `import-routing-tournament` voor de 2-tab indeling met `initialBoardTab`; `version.test.ts` en `sessie373` voor `APP_SESSION = 374` bij behoud van `Alpha 1.0.0`) —
 Reden: tests moeten exact beide nieuwe bord-tabs en de opgeschoonde bovenbalk toetsen.
+
+### PRC-S375-1
+Status: actief
+Bron: sessie 375
+Besluit: Gekoppelde tests `kaartentafel-dds-markering.test.tsx`, `kaartentafel-analyse.test.tsx`, `dds-mapping-en-replay.test.tsx`, `analyse-replay-desync.test.tsx` en `version.test.ts` bewust bijgewerkt conform B6 —
+Reden: toetsen na deduplicatie de `naspeel-navigatiebalk`-weergave en zowel de rustige standaardstaat als `initialToonDdsKaartBadges={true}`.
 <!-- END GENERATED DECISIONS -->
 

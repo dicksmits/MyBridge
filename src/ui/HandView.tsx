@@ -28,6 +28,7 @@ export interface HandViewProps {
   geselecteerdeKaart?: Kaart | null;
   kaartEvaluaties?: Record<string, DdsKaartEvaluatie>;
   toonDdsMarkering?: boolean;
+  ddsAlleenBijInteractie?: boolean;
   onKaartHover?: (kaart: Kaart | null) => void;
   hoveredKaart?: Kaart | null;
   kaartSet?: KaartSetOptie;
@@ -75,6 +76,7 @@ export function HandView({
   geselecteerdeKaart = null,
   kaartEvaluaties,
   toonDdsMarkering = false,
+  ddsAlleenBijInteractie = false,
   onKaartHover,
   hoveredKaart = null,
   kaartSet,
@@ -258,17 +260,20 @@ export function HandView({
           }}
         />
 
-        {toonDdsMarkering && ddsEval && ddsEval.isLegaal && (
-          <span
-            data-testid="dds-kaart-badge"
-            className={`absolute ${
-              isOverlappedRight ? 'bottom-0.5 left-0.5' : 'top-0.5 right-0.5'
-            } z-20 px-1 py-[1px] rounded text-[9px] font-mono font-extrabold leading-none shadow-sm border border-white/80 pointer-events-none tabular-nums ${badgeColorClass}`}
-            title={ddsEval.tooltip}
-          >
-            {ddsEval.badgeTekst}
-          </span>
-        )}
+        {toonDdsMarkering &&
+          ddsEval &&
+          ddsEval.isLegaal &&
+          (!ddsAlleenBijInteractie || isHovered || isSelected) && (
+            <span
+              data-testid="dds-kaart-badge"
+              className={`absolute ${
+                isOverlappedRight ? 'bottom-0.5 left-0.5' : 'top-0.5 right-0.5'
+              } z-20 px-1 py-[1px] rounded text-[9px] font-mono font-extrabold leading-none shadow-sm border border-white/80 pointer-events-none tabular-nums ${badgeColorClass}`}
+              title={ddsEval.tooltip}
+            >
+              {ddsEval.badgeTekst}
+            </span>
+          )}
       </button>
     );
   };

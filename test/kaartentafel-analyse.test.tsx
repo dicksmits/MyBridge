@@ -96,16 +96,22 @@ describe('Sessie 82 — Stroomlijnen Kaartenscherm als Analysehub (DDS & Naspeel
     expect(html).toContain('data-testid="replay-counter"');
   });
 
-  it('2) BoardTable toont DDS-kaartbadges en slagenverloop tijdens het stapsgewijs naspelen', () => {
+  it('2) BoardTable toont DDS-analyse, optionele DDS-kaartbadges en slagenverloop tijdens het stapsgewijs naspelen', () => {
     addCompletedGame(mockCompletedGame);
     setActiveGameId('game-analyse-82');
 
     const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
 
-    // Visuele DDS markeringen en analyse sectie
+    // Visuele DDS analyse sectie en slagenverloop
     expect(html).toContain('data-testid="dds-optimaal-contract-sectie"');
-    expect(html).toContain('data-testid="dds-kaart-badge"');
+    expect(html).toContain('data-testid="analysetafel-dd-kaartwaarden-toggle"');
     expect(html).toContain('data-testid="slagenverloop-sectie"');
+
+    // Permanente kaartbadges verschijnen zodra de trainer DD-waarden activeert
+    const metBadgesHtml = renderToStaticMarkup(
+      <BoardTable initialAnalyseModus="trainer" initialToonDdsKaartBadges={true} />
+    );
+    expect(metBadgesHtml).toContain('data-testid="dds-kaart-badge"');
   });
 
   it('3) BoardTable toont de actieve slag-arena waarin de kaarten van de huidige slag worden weergegeven', () => {

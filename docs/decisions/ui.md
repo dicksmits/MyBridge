@@ -1875,6 +1875,18 @@ Status: actief
 Bron: sessie 374
 Besluit: Actief bord in `TournamentTraining` opgesplitst in `spelen` (standaard bij open bord) en `resultaten` (standaard na spelen) met optionele `initialBoardTab`-prop —
 Reden: voorkomt dubbele lock-blokken vóór spelen en toont resultaten direct na spelen zonder layout-shift.
+
+### UI-S375-1
+Status: actief
+Bron: sessie 375
+Besluit: Individuele DD-kaartbadges standaard beperken tot hover/selectie (`ddsAlleenBijInteractie`) met schakelaar `analysetafel-dd-kaartwaarden-toggle` (en `initialToonDdsKaartBadges`) —
+Reden: voorkomt badge-drukte over de hele hand bij volledig behoud van Trainer/Developer-inzichten.
+
+### UI-S375-2
+Status: actief
+Bron: sessie 375
+Besluit: Dubbele kop in `AnalyseTrickTable` onderdrukken via `hideHeader={true}` binnen `AnalyseSidebar` —
+Reden: elimineert herhaling terwijl losse weergaven hun kop behouden.
 <!-- END GENERATED DECISIONS -->
 
 

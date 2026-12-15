@@ -43,6 +43,7 @@ import {
   SlidersHorizontal,
   ChevronsLeftRight,
   ChevronsRightLeft,
+  Eye,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import { formatKaart, formatLijn, formatWindrichting } from '../i18n/bridgeFormat';
@@ -139,6 +140,7 @@ export interface BoardTableProps {
   initialPbnMenuOpen?: boolean;
   initialPbnFoutmelding?: string | null;
   initieelContractKiezerOpen?: boolean;
+  initialToonDdsKaartBadges?: boolean;
   kaartWeergaveModus?: KaartWeergaveModus;
   onToggleKaartWeergaveModus?: () => void;
 }
@@ -155,6 +157,13 @@ const SPELER_EN_NAAR_NL: Readonly<Record<Speler, SpelerWindrichting>> = {
   east: 'Oost',
   south: 'Zuid',
   west: 'West',
+};
+
+const SPELER_NL_NAAR_EN: Readonly<Record<SpelerWindrichting, Speler>> = {
+  Noord: 'north',
+  Oost: 'east',
+  Zuid: 'south',
+  West: 'west',
 };
 
 function deelNieuweKaarten(): DealState {
@@ -273,6 +282,7 @@ export function BoardTable({
   initialPbnMenuOpen = false,
   initialPbnFoutmelding = null,
   initieelContractKiezerOpen = false,
+  initialToonDdsKaartBadges = false,
   kaartWeergaveModus,
   onToggleKaartWeergaveModus,
 }: BoardTableProps = {}): ReactElement {
@@ -478,6 +488,9 @@ export function BoardTable({
 
   const [geselecteerdeKaart, setGeselecteerdeKaart] = useState<Kaart | null>(null);
   const [hoveredKaart, setHoveredKaart] = useState<Kaart | null>(null);
+  const [toonAlleDdsKaartWaarden, setToonAlleDdsKaartWaarden] = useState<boolean>(
+    initialToonDdsKaartBadges
+  );
   const [biedHistorie, setBiedHistorie] = useState<Bid[]>([]);
   const [sidebarRequestedTab, setSidebarRequestedTab] = useState<AnalyseSidebarTab | null>(
     initialSidebarTab ?? null
@@ -557,10 +570,6 @@ export function BoardTable({
       W: 'West' as const,
     }[boardInfo.dealer];
   }, [boardInfo.dealer]);
-
-  const kwetsbaarheidTekst = t(
-    `speeltafel.kwetsbaarheid${boardInfo.vulnerability}`
-  );
 
   const isNsKwetsbaar =
     boardInfo.vulnerability === 'NS' || boardInfo.vulnerability === 'All';
@@ -695,13 +704,7 @@ export function BoardTable({
     if (activeGame?.contract?.declarer) {
       declarerKey = activeGame.contract.declarer;
     } else if (activeGame?.leider) {
-      const leiderMap: Record<SpelerWindrichting, Speler> = {
-        Noord: 'north',
-        Oost: 'east',
-        Zuid: 'south',
-        West: 'west',
-      };
-      declarerKey = leiderMap[activeGame.leider];
+      declarerKey = SPELER_NL_NAAR_EN[activeGame.leider];
     }
 
     const contractLevel = activeGame?.contract?.level ?? null;
@@ -821,12 +824,6 @@ export function BoardTable({
       return null;
     }
 
-    const nlToEnSeat: Readonly<Record<SpelerWindrichting, Speler>> = {
-      Noord: 'north',
-      Oost: 'east',
-      Zuid: 'south',
-      West: 'west',
-    };
     const leiderEn = contractMeta.declarerKey;
     const dummyEn: Speler =
       leiderEn === 'north'
@@ -847,13 +844,13 @@ export function BoardTable({
           slag.kaarten.find((c) => c.speler === slag.winnaar)?.kaart ??
           slag.kaarten[0]?.kaart;
         return {
-          winnaar: nlToEnSeat[slag.winnaar],
+          winnaar: SPELER_NL_NAAR_EN[slag.winnaar],
           winnendeKaart,
           voorgespeeldeKleur: slag.leadKleur,
           troef: slag.troefKleur ?? undefined,
-          uitkomer: slag.uitkomst ? nlToEnSeat[slag.uitkomst] : undefined,
+          uitkomer: slag.uitkomst ? SPELER_NL_NAAR_EN[slag.uitkomst] : undefined,
           kaarten: slag.kaarten.map((c) => ({
-            speler: nlToEnSeat[c.speler],
+            speler: SPELER_NL_NAAR_EN[c.speler],
             kaart: c.kaart,
           })),
         };
@@ -1507,9 +1504,9 @@ export function BoardTable({
     isUitgebreideAnalyse && activeGame && ddsSlagenStatus ? (
       <div
         data-testid="dds-slagentelling-balk"
-        className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums"
+        className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] tabular-nums"
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700 dark:text-slate-300 font-mono">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-700 dark:text-slate-300 font-mono">
           <span>
             {t('analysetafel.behaaldLabel')}{' '}
             <strong className="text-slate-900 dark:text-slate-100">
@@ -1534,13 +1531,26 @@ export function BoardTable({
               {ddsSlagenStatus.totaalVerwachtLeider}
             </strong>
           </span>
+          {optimaalResultaat && (
+            <>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                |
+              </span>
+              <span>
+                {t('analysetafel.parKort')}{' '}
+                <strong className="text-[#1E5631] dark:text-emerald-400">
+                  {formatParOptimumSamenvatting(optimaalResultaat.algemeenOptimum, taal)}
+                </strong>
+              </span>
+            </>
+          )}
         </div>
 
         {ddsSlagenStatus.contractResultaatLabel && (
           <span
             className={`font-mono font-bold whitespace-nowrap ${
               (ddsSlagenStatus.contractVerschil ?? 0) >= 0
-                ? 'text-emerald-700 dark:text-emerald-400'
+                ? 'text-[#1E5631] dark:text-emerald-400'
                 : ddsSlagenStatus.contractVerschil === -1
                   ? 'text-orange-700 dark:text-orange-400'
                   : 'text-rose-700 dark:text-rose-400'
@@ -1570,12 +1580,12 @@ export function BoardTable({
     isUitgebreideAnalyse && ddsMatrix && optimaalResultaat ? (
       <div
         data-testid="dds-optimaal-contract-sectie"
-        className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3"
+        className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <BarChart2 className="w-4 h-4 text-[#1E5631] dark:text-emerald-400" />
               <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 {t('analysetafel.ddsTitel')}
               </h3>
@@ -1587,7 +1597,7 @@ export function BoardTable({
           {isExacteDdsBezig && (
             <span
               data-testid="dds-exact-loading-badge"
-              className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-medium inline-flex items-center gap-1.5"
+              className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#1E5631] dark:text-emerald-300 text-[11px] font-medium inline-flex items-center gap-1.5"
             >
               {t('analysetafel.ddsExactBezig')}
             </span>
@@ -1626,8 +1636,8 @@ export function BoardTable({
                   {t('analysetafel.nzOptimumKop')}
                 </span>
                 {optimaalResultaat.noordZuid.besteContract && (
-                  <span className="text-[10px] font-mono font-bold text-emerald-800 dark:text-emerald-300">
-                    +{optimaalResultaat.noordZuid.besteContract.score} pt
+                  <span className="text-[10px] font-mono font-bold text-[#1E5631] dark:text-emerald-300">
+                    +{optimaalResultaat.noordZuid.besteContract.score} {t('analysetafel.puntenKort')}
                   </span>
                 )}
               </div>
@@ -1646,7 +1656,7 @@ export function BoardTable({
                 </span>
                 {optimaalResultaat.oostWest.besteContract && (
                   <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-300">
-                    +{optimaalResultaat.oostWest.besteContract.score} pt
+                    +{optimaalResultaat.oostWest.besteContract.score} {t('analysetafel.puntenKort')}
                   </span>
                 )}
               </div>
@@ -1840,19 +1850,22 @@ export function BoardTable({
   );
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden space-y-3 sm:space-y-4">
-      {/* Eén overzichtelijke kopstrook: spelkeuze + zitting-navigatie, contract/leider/kwetsbaarheid, score en Gecombineerde PBN-actie (geen dubbele statusbalken, Zero Layout Shift) */}
+    <div className="w-full max-w-full overflow-x-hidden space-y-3 sm:space-y-3.5">
+      {/* Compacte, rustige kopstrook (1-2 regels): links spelkeuze + metadata, rechts compacte acties */}
       <div
         data-testid="analysetafel-kopstrook"
-        className="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs"
+        className="relative z-30 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs"
       >
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+        <div
+          data-testid="analysetafel-kopstrook-links"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0"
+        >
           {onOpenGeschiedenis && (
             <button
               type="button"
               data-testid="analysetafel-terug-geschiedenis-btn"
               onClick={onOpenGeschiedenis}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>{t('analyseView.tabs.geschiedenis')}</span>
@@ -1870,13 +1883,13 @@ export function BoardTable({
                 onClick={handleVorigSpelInZitting}
                 disabled={vorigSpelDisabled}
                 aria-label={t('analysetafel.vorigSpelAria')}
-                className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                className="min-h-[34px] px-2 py-1 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
               >
                 {t('analysetafel.vorigSpelKnop')}
               </button>
 
-              <div className="flex items-center gap-1.5 min-w-0">
-                <History className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 hidden sm:inline" />
+              <div className="flex items-center gap-1 min-w-0">
+                <History className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0 hidden sm:inline" />
                 <label htmlFor="spelhistorie-select" className="sr-only">
                   {t('analysetafel.spelhistorieLabel')}
                 </label>
@@ -1888,7 +1901,7 @@ export function BoardTable({
                     const val = e.target.value;
                     handleSelecteerSpelUitZitting(val === 'vrij' ? null : val);
                   }}
-                  className="min-h-[38px] max-w-[220px] sm:max-w-[270px] px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-600 cursor-pointer truncate tabular-nums"
+                  className="min-h-[34px] max-w-[190px] sm:max-w-[235px] px-2 py-1 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 hover:border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#1E5631] cursor-pointer truncate tabular-nums"
                 >
                   <option value="vrij">
                     {t('analysetafel.vrijBordOptie', { board: boardNumber })}
@@ -1937,7 +1950,7 @@ export function BoardTable({
                 onClick={handleVolgendSpelInZitting}
                 disabled={volgendSpelDisabled}
                 aria-label={t('analysetafel.volgendSpelAria')}
-                className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                className="min-h-[34px] px-2 py-1 text-xs font-semibold bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 disabled:pointer-events-none text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
               >
                 {t('analysetafel.volgendSpelKnop')}
               </button>
@@ -1945,23 +1958,23 @@ export function BoardTable({
           )}
 
           {!activeGame && !composedInspectie && (
-            <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-800">
+            <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={handleVorigBoard}
                 aria-label={t('analysetafel.vorigBordAria')}
-                className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="px-2.5 py-1 text-xs font-semibold font-mono text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border-x border-slate-300 dark:border-slate-700 tabular-nums">
+              <span className="px-2 py-1 text-xs font-semibold font-mono text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border-x border-slate-200 dark:border-slate-700 tabular-nums">
                 {t('analysetafel.bordNummer', { board: boardNumber })}
               </span>
               <button
                 type="button"
                 onClick={handleVolgendBoard}
                 aria-label={t('analysetafel.volgendBordAria')}
-                className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -1971,7 +1984,7 @@ export function BoardTable({
           {/* Geconsolideerde spel-, contract-, leider-, kwetsbaarheids- en score-informatie */}
           <div
             data-testid="analysetafel-spel-samenvatting"
-            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums min-w-0"
+            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-300 tabular-nums min-w-0"
           >
             {activeGame ? (
               <>
@@ -1997,7 +2010,7 @@ export function BoardTable({
                         setContractKiezerOpen((prev) => !prev);
                       }}
                       title={t('analysetafel.contractKiezer.knopWijzigen')}
-                      className="font-bold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-dotted underline-offset-4 cursor-pointer"
+                      className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#1E5631] dark:hover:text-emerald-400 underline decoration-dotted underline-offset-4 cursor-pointer"
                     >
                       {activeGame.contractString}
                     </button>
@@ -2038,9 +2051,9 @@ export function BoardTable({
                     activeGame.score !== 0 ||
                     activeGame.slagen.length > 0) && (
                     <span
-                      className={`px-2 py-0.5 rounded-md font-mono font-bold text-xs tabular-nums border whitespace-nowrap ${
+                      className={`px-1.5 py-0.5 rounded-md font-mono font-bold text-xs tabular-nums border whitespace-nowrap ${
                         activeGame.score >= 0
-                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-[#1E5631] dark:text-emerald-300'
                           : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
                       }`}
                     >
@@ -2076,20 +2089,23 @@ export function BoardTable({
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                   ·
                 </span>
-                <span>{kwetsbaarheidTekst}</span>
+                <span>{actieveKwetsbaarheidTekst}</span>
               </>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
+        <div
+          data-testid="analysetafel-kopstrook-acties"
+          className="flex items-center gap-1.5 flex-wrap shrink-0"
+        >
           {isDeveloperTraceZichtbaar && (
             <button
               type="button"
               data-testid="bidding-and-playplan-trace-btn"
               aria-pressed={currentSidebarTab === 'bidding'}
               onClick={() => vraagSidebarTabAan('bidding', true)}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap border ${
                 currentSidebarTab === 'bidding'
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
@@ -2113,10 +2129,10 @@ export function BoardTable({
                 setPbnMenuOpen(false);
                 setContractKiezerOpen((prev) => !prev);
               }}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+              className={`min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                 !heeftBestaandContract
-                  ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700 shadow-2xs'
-                  : 'bg-emerald-50/70 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700'
+                  ? 'bg-[#1E5631] hover:bg-[#163E23] text-white border-[#1E5631] shadow-2xs'
+                  : 'bg-emerald-50/70 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[#1E5631] dark:text-emerald-200 border-emerald-200 dark:border-emerald-700'
               } ${heeftOverschrevenContract ? 'ring-1 ring-amber-400/80' : ''}`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
@@ -2178,7 +2194,7 @@ export function BoardTable({
                             onClick={() => setGekozenNiveau(lvl)}
                             className={`h-8 rounded-lg border font-bold tabular-nums transition-colors cursor-pointer ${
                               actief
-                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                ? 'bg-[#1E5631] text-white border-[#1E5631]'
                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                             }`}
                           >
@@ -2218,7 +2234,7 @@ export function BoardTable({
                             onClick={() => setGekozenTroef(tr.id)}
                             className={`h-8 rounded-lg border font-bold text-sm transition-colors cursor-pointer ${
                               actief
-                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                ? 'bg-[#1E5631] text-white border-[#1E5631]'
                                 : tr.isRood
                                   ? 'bg-slate-50 dark:bg-slate-800 text-rose-600 dark:text-rose-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                                   : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
@@ -2252,7 +2268,7 @@ export function BoardTable({
                                   ? 'bg-rose-600 text-white border-rose-600'
                                   : dbl === 'XX'
                                     ? 'bg-indigo-600 text-white border-indigo-600'
-                                    : 'bg-emerald-700 text-white border-emerald-700'
+                                    : 'bg-[#1E5631] text-white border-[#1E5631]'
                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                             }`}
                           >
@@ -2280,7 +2296,7 @@ export function BoardTable({
                             onClick={() => setGekozenLeider(seat)}
                             className={`h-8 rounded-lg border font-semibold text-[11px] transition-colors cursor-pointer truncate px-1 ${
                               actief
-                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                ? 'bg-[#1E5631] text-white border-[#1E5631]'
                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                             }`}
                           >
@@ -2312,7 +2328,7 @@ export function BoardTable({
                       type="button"
                       data-testid="contract-kiezer-toepassen-btn"
                       onClick={handlePasHandmatigContractToe}
-                      className="min-h-[34px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       {t('analysetafel.contractKiezer.toepassenKnop')}
                     </button>
@@ -2347,7 +2363,7 @@ export function BoardTable({
           {/* Gecombineerde PBN-actie: Importeer PBN (enkel spel of hele zitting) + Exporteer PBN */}
           <div
             data-testid="analysetafel-pbn-actie-groep"
-            className="relative inline-flex items-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xs"
+            className="relative inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xs"
           >
             <input
               ref={pbnFileInputRef}
@@ -2365,10 +2381,10 @@ export function BoardTable({
                 setContractKiezerOpen(false);
                 setPbnMenuOpen((prev) => !prev);
               }}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-l-lg border-r border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-l-lg border-r border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
               title={t('analysetafel.importeerPbnTitle')}
             >
-              <Upload className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <Upload className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
               <span>{t('analysetafel.importeerPbn')}</span>
             </button>
 
@@ -2376,10 +2392,10 @@ export function BoardTable({
               type="button"
               data-testid={activeGame ? 'export-pbn-btn' : 'export-pbn-btn-free'}
               onClick={handleExporteerPbn}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-r-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-r-lg transition-colors cursor-pointer whitespace-nowrap"
               title={t('analysetafel.exporteerPbnTitle')}
             >
-              <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <Download className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
               <span>{t('analysetafel.exporteerPbn')}</span>
             </button>
 
@@ -2419,7 +2435,7 @@ export function BoardTable({
                     type="button"
                     data-testid="analysetafel-pbn-kies-bestand-btn"
                     onClick={() => pbnFileInputRef.current?.click()}
-                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5 shrink-0" />
                     <span>{t('analysetafel.pbnKiesBestandKnop')}</span>
@@ -2439,7 +2455,7 @@ export function BoardTable({
                       value={pbnPlakTekst}
                       onChange={(e) => setPbnPlakTekst(e.target.value)}
                       placeholder={t('analysetafel.pbnPlakPlaceholder')}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-mono text-[11px] focus:outline-hidden focus:ring-2 focus:ring-emerald-600"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-mono text-[11px] focus:outline-hidden focus:ring-2 focus:ring-[#1E5631]"
                     />
                     <button
                       type="button"
@@ -2462,7 +2478,7 @@ export function BoardTable({
                     }}
                     className="w-full min-h-[34px] px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                    <Download className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
                     <span>{t('analysetafel.pbnExportHuidigKnop')}</span>
                   </button>
                   {games.length > 0 && (
@@ -2470,9 +2486,9 @@ export function BoardTable({
                       type="button"
                       data-testid="analysetafel-pbn-export-zitting-btn"
                       onClick={handleExporteerHeleZittingPbn}
-                      className="w-full min-h-[34px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums"
+                      className="w-full min-h-[34px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-[#1E5631] dark:text-emerald-200 font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums"
                     >
-                      <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                      <Download className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
                       <span>
                         {t('analysetafel.pbnExportZittingKnop', {
                           count: games.length,
@@ -2495,7 +2511,7 @@ export function BoardTable({
                 setCustomPlayedCards(null);
                 setCustomCardPlayTraces(null);
               }}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{t('analysetafel.terugNaarVrijBord')}</span>
@@ -2504,7 +2520,7 @@ export function BoardTable({
             <button
               type="button"
               onClick={handleNieuweDeal}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#1E5631] rounded-lg hover:bg-[#163E23] transition-colors cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{t('analysetafel.deelNieuweKaarten')}</span>
@@ -2519,7 +2535,7 @@ export function BoardTable({
         className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)] gap-4 xl:gap-5 items-start"
       >
         {/* LINKERKOLOM: Rustige Groene Vilt-tafel & Strakke Slag-navigatie */}
-        <div className="min-w-0 space-y-3 sm:space-y-4">
+        <div className="min-w-0 space-y-3 sm:space-y-3.5">
           {/* Groene Vilt-tafel (#0F5132) met ruime kompas-indeling */}
           <div
             data-testid="analysetafel-vilt"
@@ -2529,8 +2545,25 @@ export function BoardTable({
             } rounded-2xl bg-[#0F5132] border border-[#0b3d26] shadow-md overflow-hidden`}
           >
             <div className="relative z-10 space-y-2.5 sm:space-y-3">
-              {/* Rustige bovenstrook op het vilt voor kaartweergave-schakelaar (<> / ><) zonder overlap op Noord (Zero Layout Shift) */}
-              <div className="h-7 flex items-center justify-end">
+              {/* Rustige bovenstrook op het vilt voor DD-kaartwaarden schakelaar en kaartweergave-schakelaar (<> / ><) zonder overlap op Noord (Zero Layout Shift) */}
+              <div className="h-7 flex items-center justify-end gap-1.5">
+                {isUitgebreideAnalyse && (
+                  <button
+                    type="button"
+                    data-testid="analysetafel-dd-kaartwaarden-toggle"
+                    aria-pressed={toonAlleDdsKaartWaarden}
+                    title={t('analysetafel.ddKaartWaardenTitle')}
+                    onClick={() => setToonAlleDdsKaartWaarden((prev) => !prev)}
+                    className={`h-7 inline-flex items-center gap-1 px-2 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      toonAlleDdsKaartWaarden
+                        ? 'bg-[#1E5631] border-amber-400/70 text-white hover:bg-[#163E23]'
+                        : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-white'
+                    }`}
+                  >
+                    <Eye className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>{t('analysetafel.ddKaartWaardenKnop')}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   data-testid="analysetafel-kaartweergave-toggle"
@@ -2540,8 +2573,8 @@ export function BoardTable({
                   onClick={handleToggleKaartWeergave}
                   className={`w-7 h-7 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                     isKaartWeergaveOverlappend
-                      ? 'bg-emerald-900/90 border-amber-400/60 text-amber-200 hover:bg-emerald-800'
-                      : 'bg-[#102b18]/80 border-[#388e53]/65 text-emerald-200/80 hover:text-white hover:bg-[#184524]'
+                      ? 'bg-[#1E5631] border-amber-400/70 text-amber-200 hover:bg-[#163E23]'
+                      : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-white'
                   }`}
                 >
                   {isKaartWeergaveOverlappend ? (
@@ -2576,6 +2609,7 @@ export function BoardTable({
                   toonDdsMarkering={
                     isUitgebreideAnalyse && spelerAanZet === 'north'
                   }
+                  ddsAlleenBijInteractie={!toonAlleDdsKaartWaarden}
                   onKaartHover={isUitgebreideAnalyse ? setHoveredKaart : undefined}
                   hoveredKaart={isUitgebreideAnalyse ? hoveredKaart : null}
                 />
@@ -2610,6 +2644,7 @@ export function BoardTable({
                     toonDdsMarkering={
                       isUitgebreideAnalyse && spelerAanZet === 'west'
                     }
+                    ddsAlleenBijInteractie={!toonAlleDdsKaartWaarden}
                     onKaartHover={isUitgebreideAnalyse ? setHoveredKaart : undefined}
                     hoveredKaart={isUitgebreideAnalyse ? hoveredKaart : null}
                   />
@@ -2743,14 +2778,8 @@ export function BoardTable({
                       <div />
                     </div>
 
-                    <div className="h-5 min-h-5 flex items-center justify-center text-[10px] text-emerald-100/90 font-medium pt-1 border-t border-emerald-800/80 truncate">
-                      {activeGame
-                        ? t('analysetafel.aanZet', {
-                            speler: formatWindrichting(spelerAanZet, taal, {
-                              volledig: true,
-                            }),
-                          })
-                        : kwetsbaarheidTekst}
+                    <div className="h-5 min-h-5 flex items-center justify-center text-[10px] text-emerald-100/90 font-medium pt-1 border-t border-emerald-800/80 truncate tabular-nums">
+                      {actieveKwetsbaarheidTekst}
                     </div>
                   </div>
                 </div>
@@ -2778,6 +2807,7 @@ export function BoardTable({
                     toonDdsMarkering={
                       isUitgebreideAnalyse && spelerAanZet === 'east'
                     }
+                    ddsAlleenBijInteractie={!toonAlleDdsKaartWaarden}
                     onKaartHover={isUitgebreideAnalyse ? setHoveredKaart : undefined}
                     hoveredKaart={isUitgebreideAnalyse ? hoveredKaart : null}
                   />
@@ -2808,6 +2838,7 @@ export function BoardTable({
                   toonDdsMarkering={
                     isUitgebreideAnalyse && spelerAanZet === 'south'
                   }
+                  ddsAlleenBijInteractie={!toonAlleDdsKaartWaarden}
                   onKaartHover={isUitgebreideAnalyse ? setHoveredKaart : undefined}
                   hoveredKaart={isUitgebreideAnalyse ? hoveredKaart : null}
                 />
@@ -2875,7 +2906,7 @@ export function BoardTable({
                     </div>
                   </div>
                 ) : (
-                  <div className="h-full px-3 bg-[#0b3d26]/80 border border-emerald-800/50 rounded-xl text-emerald-100/80 text-[11px] flex items-center justify-between gap-2">
+                  <div className="h-full px-3 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 text-[11px] flex items-center justify-between gap-2">
                     <span className="truncate">{t('analysetafel.hoverTip')}</span>
                   </div>
                 )}
@@ -2886,11 +2917,11 @@ export function BoardTable({
           {/* Strakke Slag-navigatiebalk met vaste layout (tabular-nums) en zonder visuele ruis */}
           <div
             data-testid="naspeel-navigatiebalk"
-            className="p-3 sm:p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-2.5"
+            className="p-2.5 sm:p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs space-y-2"
           >
-            <div className="min-h-[32px] flex flex-wrap items-center justify-between gap-2">
+            <div className="min-h-[28px] flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
-                <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <Layers className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />
                 <span
                   data-testid="replay-counter"
                   className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums"
@@ -2999,7 +3030,7 @@ export function BoardTable({
                   className={`min-w-[40px] min-h-[40px] p-2 inline-flex items-center justify-center rounded-lg cursor-pointer text-white ${
                     isAutoPlaying
                       ? 'bg-amber-600 hover:bg-amber-700'
-                      : 'bg-emerald-700 hover:bg-emerald-800'
+                      : 'bg-[#1E5631] hover:bg-[#163E23]'
                   }`}
                   title={
                     isAutoPlaying
@@ -3073,8 +3104,8 @@ export function BoardTable({
                     }}
                     className={`min-h-[40px] px-2.5 py-1.5 rounded-lg cursor-pointer text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap border transition-colors ${
                       currentSidebarTab === 'overview'
-                        ? 'bg-emerald-700 text-white border-emerald-800'
-                        : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                        ? 'bg-[#1E5631] text-white border-[#1E5631]'
+                        : 'bg-emerald-50 dark:bg-emerald-950/50 text-[#1E5631] dark:text-emerald-200 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
                     }`}
                   >
                     <BarChart2 className="w-3.5 h-3.5 shrink-0" />
@@ -3099,7 +3130,7 @@ export function BoardTable({
                   updateReplayStep(Number(e.target.value));
                   setIsAutoPlaying(false);
                 }}
-                className="w-full accent-emerald-700 bg-slate-100 dark:bg-slate-800 h-2 rounded-lg cursor-pointer"
+                className="w-full accent-[#1E5631] bg-slate-100 dark:bg-slate-800 h-2 rounded-lg cursor-pointer"
               />
             )}
           </div>

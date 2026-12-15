@@ -561,12 +561,17 @@ describe('Sessie 116 — Analyse Startpositie (zetIndex = 0) & Sluitende Replay/
       setActiveGameId(game.id);
 
       const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
-      expect(html).toContain('Aan de beurt: Zuid');
+      expect(html).toMatch(/Aan de beurt:\s*(?:<strong[^>]*>)?Zuid/);
       expect(html).toContain('data-testid="dds-slagentelling-balk"');
-      expect(html).toContain('Contract 3SA door Oost:');
-      expect(html).toContain('>=<');
+      expect(html).toContain('Contract 3SA door Oost: =');
       expect(html).not.toContain('>-1<');
       expect(html).not.toContain('NaN');
+
+      const metBadgesHtml = renderToStaticMarkup(
+        <BoardTable initialAnalyseModus="trainer" initialToonDdsKaartBadges={true} />
+      );
+      expect(metBadgesHtml).toContain('>=<');
+      expect(metBadgesHtml).not.toContain('>-1<');
     });
 
     it('houdt leidersperspectief vast en normaliseert geforceerde straf-impacts zodat optimale verdedigingszet altijd baseline oplevert', () => {

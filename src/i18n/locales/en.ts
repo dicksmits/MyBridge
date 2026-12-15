@@ -1077,6 +1077,11 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     auditGevalideerd: 'Verified',
     ddsToggleToon: 'Show DD Matrix',
     ddsToggleVerberg: 'Hide DD Matrix',
+    parKort: 'Par:',
+    puntenKort: 'pts',
+    ddKaartWaardenKnop: 'DD values',
+    ddKaartWaardenTitle:
+      'Show or hide DD trick values permanently on all playable cards',
     kaartWeergaveToggleNaarOverlappend:
       'Card layout: spread — click for overlapping',
     kaartWeergaveToggleNaarGespreid:

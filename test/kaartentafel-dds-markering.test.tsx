@@ -97,14 +97,19 @@ describe('Sessie 74 — Kaartentafel UI Integratie: Dynamische Kaartmarkering & 
     expect(html).toContain('optimaal');
   });
 
-  it('2) BoardTable toont dynamische badges op de speelbare kaarten in spelhistorie modus', () => {
+  it('2) BoardTable houdt kaarten standaard rustig in trainer-modus en toont dynamische badges via DD-waarden toggle', () => {
     addCompletedGame(mockCompletedGame);
     setActiveGameId('game-historie-markering');
 
-    const html = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
+    const rustigeHtml = renderToStaticMarkup(<BoardTable initialAnalyseModus="trainer" />);
+    expect(rustigeHtml).toContain('data-testid="analysetafel-dd-kaartwaarden-toggle"');
+    expect(rustigeHtml).not.toContain('data-testid="dds-kaart-badge"');
 
-    // De speelbare kaarten dragen de dynamische DDS-markering
-    expect(html).toContain('data-testid="dds-kaart-badge"');
+    const toggleAanHtml = renderToStaticMarkup(
+      <BoardTable initialAnalyseModus="trainer" initialToonDdsKaartBadges={true} />
+    );
+    // De speelbare kaarten dragen de dynamische DDS-markering zodra DD-waarden actief is
+    expect(toggleAanHtml).toContain('data-testid="dds-kaart-badge"');
   });
 
   it('3) BoardTable toont de actieve DDS-kaartinspectie banner wanneer een kaart geselecteerd is', () => {

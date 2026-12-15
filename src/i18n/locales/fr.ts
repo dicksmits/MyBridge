@@ -1080,6 +1080,11 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     auditGevalideerd: 'Vérifié',
     ddsToggleToon: 'Afficher matrice DD',
     ddsToggleVerberg: 'Masquer matrice DD',
+    parKort: 'Par :',
+    puntenKort: 'pts',
+    ddKaartWaardenKnop: 'Valeurs DD',
+    ddKaartWaardenTitle:
+      'Afficher ou masquer les valeurs DD en permanence sur toutes les cartes jouables',
     kaartWeergaveToggleNaarOverlappend:
       'Affichage des cartes : étalées — cliquer pour chevauchées',
     kaartWeergaveToggleNaarGespreid:

@@ -3,7 +3,6 @@ import {
   Code2,
   GraduationCap,
   User,
-  Download,
   History,
   Layers,
   MessageSquareText,
@@ -85,7 +84,6 @@ export interface AnalyseSidebarProps {
   onActiveTabChange?: (tab: AnalyseSidebarTab) => void;
   allGames?: readonly CompletedGame[];
   onSelectGame?: (gameId: string) => void;
-  onExportPbn?: () => void;
   optimaalSamenvatting?: string | null;
   nzOptimum?: string | null;
   owOptimum?: string | null;
@@ -116,7 +114,6 @@ export function AnalyseSidebar({
   onActiveTabChange,
   allGames = [],
   onSelectGame,
-  onExportPbn,
   optimaalSamenvatting = null,
   nzOptimum = null,
   owOptimum = null,
@@ -363,12 +360,18 @@ export function AnalyseSidebar({
                 }`
               : game
                 ? game.contractString
-                  ? `${game.contractString}${
-                      game.isRondgepast &&
-                      !game.contractString.toLowerCase().includes('rondgepast')
-                        ? ` (${t('analysetafel.sidebar.rondgepast')})`
-                        : ''
-                    }`
+                  ? (() => {
+                      const lowerContract = game.contractString.toLowerCase();
+                      const heeftAlRondgepastLabel =
+                        lowerContract.includes('rondgepast') ||
+                        lowerContract.includes('passed out') ||
+                        lowerContract.includes('passe général');
+                      return `${game.contractString}${
+                        game.isRondgepast && !heeftAlRondgepastLabel
+                          ? ` (${t('analysetafel.sidebar.rondgepast')})`
+                          : ''
+                      }`;
+                    })()
                   : t('analysetafel.bordHash', { board: game.boardNumber ?? 1 })
                 : t('analysetafel.sidebar.vrijBord')}
           </p>
@@ -384,9 +387,9 @@ export function AnalyseSidebar({
             type="button"
             data-testid="sidebar-mode-speler"
             onClick={() => handleSelectMode('speler')}
-            className={`min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+            className={`min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
               effectiveMode === 'speler'
-                ? 'bg-emerald-700 text-white shadow-2xs'
+                ? 'bg-[#1E5631] text-white shadow-2xs'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
@@ -398,7 +401,7 @@ export function AnalyseSidebar({
             type="button"
             data-testid="sidebar-mode-trainer"
             onClick={() => handleSelectMode('trainer')}
-            className={`min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+            className={`min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
               effectiveMode === 'trainer'
                 ? 'bg-sky-700 text-white shadow-2xs'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
@@ -412,9 +415,9 @@ export function AnalyseSidebar({
             type="button"
             data-testid="sidebar-mode-developer"
             onClick={() => handleSelectMode('developer')}
-            className={`min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+            className={`min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
               effectiveMode === 'developer'
-                ? 'bg-amber-600 text-white shadow-2xs'
+                ? 'bg-amber-700 text-white shadow-2xs'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
@@ -428,15 +431,15 @@ export function AnalyseSidebar({
       <div
         className={`grid ${
           isSpelerModus ? 'grid-cols-2' : 'grid-cols-3'
-        } border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 pt-1.5 gap-1 text-xs font-semibold shrink-0`}
+        } border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 pt-1 gap-1 text-xs font-semibold shrink-0`}
       >
         <button
           type="button"
           data-testid="analyse-tab-bidding"
           onClick={() => handleTabChange('bidding')}
-          className={`min-h-[40px] pb-2 pt-1 px-1.5 border-b-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+          className={`min-h-[38px] pb-1.5 pt-1 px-1.5 border-b-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
             effectiveTab === 'bidding'
-              ? 'border-emerald-700 text-emerald-900 dark:text-emerald-400 font-bold'
+              ? 'border-[#1E5631] text-[#1E5631] dark:text-emerald-400 font-bold'
               : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
@@ -448,9 +451,9 @@ export function AnalyseSidebar({
           type="button"
           data-testid="analyse-tab-play"
           onClick={() => handleTabChange('play')}
-          className={`min-h-[40px] pb-2 pt-1 px-1.5 border-b-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+          className={`min-h-[38px] pb-1.5 pt-1 px-1.5 border-b-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
             effectiveTab === 'play'
-              ? 'border-emerald-700 text-emerald-900 dark:text-emerald-400 font-bold'
+              ? 'border-[#1E5631] text-[#1E5631] dark:text-emerald-400 font-bold'
               : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
@@ -463,9 +466,9 @@ export function AnalyseSidebar({
             type="button"
             data-testid="analyse-tab-overview"
             onClick={() => handleTabChange('overview')}
-            className={`min-h-[40px] pb-2 pt-1 px-1.5 border-b-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+            className={`min-h-[38px] pb-1.5 pt-1 px-1.5 border-b-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
               effectiveTab === 'overview'
-                ? 'border-emerald-700 text-emerald-900 dark:text-emerald-400 font-bold'
+                ? 'border-[#1E5631] text-[#1E5631] dark:text-emerald-400 font-bold'
                 : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
@@ -477,13 +480,13 @@ export function AnalyseSidebar({
 
       {/* Live DDS-slagenstatus (uitsluitend in Trainer/Developer-modus) */}
       {!isSpelerModus && ddsStatusBanner && (
-        <div className="px-3 sm:px-4 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700 shrink-0">
+        <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700 shrink-0">
           {ddsStatusBanner}
         </div>
       )}
 
       {/* Scrollbare Tab Body */}
-      <div className="p-3 sm:p-4 space-y-4 text-xs flex-1 min-h-0 overflow-y-auto">
+      <div className="p-3 space-y-3 text-xs flex-1 min-h-0 overflow-y-auto">
         {/* TAB 1: Bieden & (in Trainer/Developer) Regelanalyse */}
         <div className={effectiveTab === 'bidding' ? 'space-y-4' : 'hidden'}>
           {composedMeta && (
@@ -605,16 +608,16 @@ export function AnalyseSidebar({
         {/* TAB 2: Slagen & Afspel-trace */}
         <div
           data-testid="slagenverloop-sectie"
-          className={effectiveTab === 'play' ? 'space-y-4' : 'hidden'}
+          className={effectiveTab === 'play' ? 'space-y-2.5' : 'hidden'}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 px-0.5">
             <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
               {t('analysetafel.sidebar.slagenverloopCount', {
                 count: slagen.length,
               })}
             </span>
             {actieveSlagSamenvatting && (
-              <span className="text-[11px] text-emerald-800 dark:text-emerald-400 font-semibold tabular-nums whitespace-nowrap">
+              <span className="text-[11px] text-[#1E5631] dark:text-emerald-400 font-semibold tabular-nums whitespace-nowrap">
                 {t('analysetafel.sidebar.slagWinnaar', {
                   nr: actieveSlagSamenvatting.slagNummer,
                   speler: formatWindrichting(
@@ -635,6 +638,7 @@ export function AnalyseSidebar({
             activePlayIndex={activePlayIdx}
             activeTraceId={activeCardPlayTrace?.id ?? null}
             onSelectPlay={handleSelectTrickPlay}
+            hideHeader={true}
             emptyMessage={
               game?.isRondgepast
                 ? t('analysetafel.sidebar.rondgepastLeeg')
@@ -808,17 +812,6 @@ export function AnalyseSidebar({
                 )}
               </div>
             )
-          )}
-
-          {onExportPbn && (
-            <button
-              type="button"
-              onClick={onExportPbn}
-              className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-              <span>{t('analysetafel.sidebar.exporteerPbn')}</span>
-            </button>
           )}
 
           {allGames.length > 0 && onSelectGame && (
