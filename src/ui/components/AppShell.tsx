@@ -105,7 +105,10 @@ export function AppShell({
             <MyBridgeLogo size="sm" />
           </button>
 
-          {!isStartscherm && actieveTab !== 'over' && !isPijlerBiedsystemen && (
+          {!isStartscherm &&
+            actieveTab !== 'over' &&
+            !isPijlerBiedsystemen &&
+            !isPijlerVoorkeuren && (
             <div className="flex items-center gap-1.5">
               {!isAnalysetafelActief && !isPijlerAnalyse && !isToernooiActief && actieveTab !== 'toernooien' && (
                 <>

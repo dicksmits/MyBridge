@@ -1320,10 +1320,12 @@ export function App({
           isToernooiActief={isToernooiActief}
           isStartscherm={isStartschermActief}
           onNieuwSpel={
-            isStartschermActief || actieveTab === 'biedsystemen' ? undefined : handleNieuwSpel
+            isStartschermActief || actieveTab === 'biedsystemen' || actieveTab === 'voorkeuren'
+              ? undefined
+              : handleNieuwSpel
           }
           onOpenPbn={
-            isStartschermActief || actieveTab === 'biedsystemen'
+            isStartschermActief || actieveTab === 'biedsystemen' || actieveTab === 'voorkeuren'
               ? undefined
               : () => setIsPbnModalOpen(true)
           }
@@ -1337,10 +1339,12 @@ export function App({
               isAnalysetafelActief={isAnalysetafelActief}
               isToernooiActief={isToernooiActief}
               onNieuwSpel={
-                isStartschermActief || actieveTab === 'biedsystemen' ? undefined : handleNieuwSpel
+                isStartschermActief || actieveTab === 'biedsystemen' || actieveTab === 'voorkeuren'
+                  ? undefined
+                  : handleNieuwSpel
               }
               onOpenPbn={
-                isStartschermActief || actieveTab === 'biedsystemen'
+                isStartschermActief || actieveTab === 'biedsystemen' || actieveTab === 'voorkeuren'
                   ? undefined
                   : () => setIsPbnModalOpen(true)
               }

@@ -1953,6 +1953,24 @@ Status: actief
 Bron: sessie 387
 Besluit: Gekozen voor een maatwerk WAI-ARIA `role="slider"` 3-staps component (`ThreeStepSlider.tsx`) met versleepbare track, toetsenbordnavigatie (`Arrow*`/`Home`/`End`) en 3 klikbare stopknoppen in plaats van `<input type="range">` —
 Reden: identieke Classic Light vormgeving zonder browser-verschillen, gegarandeerde Zero Layout Shift en volledig behoud van de S381-testgarantie tegen ruwe continue ms-/node-sliders (B6).
+
+### UI-S390-1
+Status: actief
+Bron: sessie 390
+Besluit: Zone 3 in de desktopheader en actieknoppen in de AppShell-topbar worden bij `actieveTab === 'voorkeuren'` volledig verborgen —
+Reden: consistentie met het Biedsysteem-scherm en naleving van `docs/ui-standaard.md` (geen context-vreemde speeltafelacties op configuratieschermen).
+
+### UI-S390-2
+Status: actief
+Bron: sessie 390
+Besluit: De vier hoofdtabs (Spelen, Analyse, Biedsysteem, Voorkeuren) blijven rechtsboven permanent beschikbaar voor directe pijler-navigatie —
+Reden: behoudt consistente navigatiestructuur zonder layout shift.
+
+### UI-S390-3
+Status: actief
+Bron: sessie 390
+Besluit: In `test/sessie277OverEnCreditsOpschonen.test.tsx` test 1 wordt `AppShell` gecontroleerd op `actieveTab="spelen"` i.p.v. `"voorkeuren"` conform B6 —
+Reden: op `"voorkeuren"` is de Over-knop nu conform Sessie 390 bewust verborgen, terwijl `"spelen"` de tab is waar de actiebalk van `AppShell` de Over-knop en diens vertaling toont.
 <!-- END GENERATED DECISIONS -->
 
 

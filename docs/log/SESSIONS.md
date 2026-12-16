@@ -407,5 +407,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 387 | "Sessie 387 (na Alpha 1.0.0) — Robot-voorkeuren als 3-staps sliders: Denkniveau, Biedagressiviteit en Speelpauze robots" | ui | 13 | – |
 | 388 | "Sessie 388 (na Alpha 1.0.0) — Randgevallen uit de nulmeting (db-500-s1/s2/s3) analyseren en verbeteren" | play-ai-dds | 15 | – |
 | 389 | "Sessie 389 (na Alpha 1.0.0) — Tweede ronde randgevallen uit s1/s2/s3 analyseren en verbeteren" | play-ai-dds | 13 | – |
+| 390 | "Sessie 390 (na Alpha 1.0.0) — Header op Voorkeuren-scherm opschonen gelijk aan Biedsysteem" | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

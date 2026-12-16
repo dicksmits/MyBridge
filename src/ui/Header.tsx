@@ -95,7 +95,8 @@ export function Header({
     isAnalysetafelActief || actieveTab === 'analyse' || actieveTab === 'kaartentafel';
   const isToernooiModus = isToernooiActief || actieveTab === 'toernooien';
   const isOverModus = actieveTab === 'over';
-  const verbergZone3Volledig = isStartscherm || isOverModus || isPijlerBiedsystemen;
+  const verbergZone3Volledig =
+    isStartscherm || isOverModus || isPijlerBiedsystemen || isPijlerVoorkeuren;
   const verbergSecundaireHeaderActies =
     isSpeeltafelModus || isAnalysetafelModus || isToernooiModus;
 
