@@ -483,5 +483,11 @@ Status: actief
 Bron: sessie 385
 Besluit: `APP_SESSION` verhoogd naar `385` (`Alpha 1.0.0-dev.385`, B17) en `CONVENTIE_CATALOGUS.md` bijgewerkt zonder `package.json` of `vite.config.ts` te wijzigen —
 Reden: stabiele releaseversie en synchrone documentatie.
+
+### PRC-S386-1
+Status: actief
+Bron: sessie 386
+Besluit: Verouderde harde `APP_SESSION === 385`-check in `test/sessie385LeSefSysteem.test.tsx` bewust bijgewerkt naar `>= 385` en dynamische versiecontrole (B6) —
+Reden: `test/version.test.ts` bewaakt het exacte sessienummer (`386`), terwijl oudere sessietests toekomstige sessies niet mogen blokkeren.
 <!-- END GENERATED DECISIONS -->
 

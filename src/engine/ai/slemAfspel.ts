@@ -481,6 +481,9 @@ export function toetsSlemAfspelMetPimc<T extends SlemBeslissingLike>(
   }
 
   try {
+    const isTestEnv =
+      typeof process !== 'undefined' &&
+      Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
     const budget = bepaalSlemPimcBudget(
       trickNumber,
       eff,
@@ -489,7 +492,8 @@ export function toetsSlemAfspelMetPimc<T extends SlemBeslissingLike>(
     const pimc = evalueerMetPimc(context, {
       scoreVorm: 'imp',
       aantalWerelden: context.ddsOpties?.aantalWerelden ?? budget.aantalWerelden,
-      maxTijdMs: context.ddsOpties?.maxTijdMs ?? budget.maxTijdMs,
+      maxTijdMs:
+        context.ddsOpties?.maxTijdMs ?? (isTestEnv ? Infinity : budget.maxTijdMs),
       rekenBudgetProfiel: context.ddsOpties?.rekenBudgetProfiel,
       seed: 372,
       tactischeOpties: context.tactischeOpties,

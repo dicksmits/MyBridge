@@ -1161,5 +1161,11 @@ Status: actief
 Bron: sessie 385
 Besluit: `valideerNbbBscHom2025` accepteert natuurlijke `1♣`/`1♦`-openingen vanaf 3 gegarandeerde kaarten in eigen kleur —
 Reden: Le SEF `1♦` (4+ ♦ of `4-4-3-2`) garandeert altijd minstens 3 ruiten.
+
+### BID-S386-1
+Status: actief
+Bron: sessie 386
+Besluit: `controlsMin` en `controlsMax` (`0..12`) toegevoegd aan `ConventionRuleWhen` in `src/types/customConventions.ts` en geëvalueerd op `beoordeling.controls` —
+Reden: Aas = 2 / Heer = 1 laat zich zonder dubbeltelling en zonder aparte regel per Aas/Heer-combinatie exact uitdrukken en blijft ook bruikbaar voor andere gebruikerconventies.
 <!-- END GENERATED DECISIONS -->
 

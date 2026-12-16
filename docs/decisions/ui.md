@@ -1935,6 +1935,18 @@ Status: actief
 Bron: sessie 384
 Besluit: Bij partner-uitleg in oefenmodus wordt alleen de systeemkaart- en boduitleg getoond (nooit de werkelijke kaarten of exacte hand-HCP tijdens actief spel) —
 Reden: leerzame biedfeedback zonder het afspel of kaartspel te spoilen.
+
+### UI-S386-1
+Status: actief
+Bron: sessie 386
+Besluit: Naast `Toevoegen` (standaard uitgeschakeld) een 1-klik knop `Laden & activeren` toegevoegd in `CustomConventionExamplesSection.tsx` die de gelokaliseerde definitie direct met `enabled: true` opslaat en het bijbehorende scenario in de sandbox zet —
+Reden: gebruikers kunnen de voorbeeldconventie net als voorbeeldsystemen met één klik live uitproberen aan tafel én in de sandbox zonder bestaande veilige-importtests te breken.
+
+### UI-S386-2
+Status: actief
+Bron: sessie 386
+Besluit: `resolveVoorbeeldDefinitieVoorTaal` past gelokaliseerde namen, omschrijvingen en bieduitleg (`2SA` in NL/FR, `2NT` in EN) toe bij preview, kopiëren en laden —
+Reden: alle UI- en speluitleg blijft consistent in NL, EN en FR (B16) met behoud van canonieke `then.bid`-notatie (`2NT`).
 <!-- END GENERATED DECISIONS -->
 
 

@@ -1,7 +1,8 @@
 import { useState, type ReactElement } from 'react';
-import { BookOpen, Copy, Eye, EyeOff, FlaskConical, Plus } from 'lucide-react';
+import { BookOpen, Copy, Eye, EyeOff, FlaskConical, Play, Plus } from 'lucide-react';
 import {
   CUSTOM_CONVENTION_EXAMPLES,
+  resolveVoorbeeldDefinitieVoorTaal,
   type CustomConventionExample,
   type CustomConventionExampleCategory,
 } from '../../../data/customConventionExamples';
@@ -11,6 +12,7 @@ export interface CustomConventionExamplesSectionProps {
   opgeslagenIds: ReadonlySet<string>;
   onKopieerNaarEditor: (voorbeeld: CustomConventionExample) => void;
   onVoegToe: (voorbeeld: CustomConventionExample) => void;
+  onLaadEnActiveer?: (voorbeeld: CustomConventionExample) => void;
   onLaadInSandbox: (voorbeeld: CustomConventionExample) => void;
 }
 
@@ -30,6 +32,7 @@ export function CustomConventionExamplesSection({
   opgeslagenIds,
   onKopieerNaarEditor,
   onVoegToe,
+  onLaadEnActiveer,
   onLaadInSandbox,
 }: CustomConventionExamplesSectionProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -58,6 +61,7 @@ export function CustomConventionExamplesSection({
           const alOpgeslagen = opgeslagenIds.has(voorbeeld.definition.id);
           const titel = voorbeeld.title[taal] ?? voorbeeld.title.nl;
           const samenvatting = voorbeeld.summary[taal] ?? voorbeeld.summary.nl;
+          const previewDefinitie = resolveVoorbeeldDefinitieVoorTaal(voorbeeld, taal);
 
           return (
             <article
@@ -102,7 +106,7 @@ export function CustomConventionExamplesSection({
                   data-testid={`example-json-preview-${voorbeeld.id}`}
                   className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-800 dark:text-slate-200 overflow-x-auto max-h-52"
                 >
-                  {JSON.stringify(voorbeeld.definition, null, 2)}
+                  {JSON.stringify(previewDefinitie, null, 2)}
                 </pre>
               )}
 
@@ -149,11 +153,23 @@ export function CustomConventionExamplesSection({
                   type="button"
                   data-testid={`example-add-${voorbeeld.id}`}
                   onClick={() => onVoegToe(voorbeeld)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#174426] text-white text-xs font-semibold transition-colors cursor-pointer ml-auto"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{t('eigenConventies.voorbeeldToevoegenKnop')}</span>
                 </button>
+
+                {onLaadEnActiveer && (
+                  <button
+                    type="button"
+                    data-testid={`example-activate-${voorbeeld.id}`}
+                    onClick={() => onLaadEnActiveer(voorbeeld)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#174426] text-white text-xs font-semibold transition-colors cursor-pointer ml-auto"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>{t('eigenConventies.voorbeeldLadenEnActiverenKnop')}</span>
+                  </button>
+                )}
               </div>
             </article>
           );

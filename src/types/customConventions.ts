@@ -41,6 +41,8 @@ export interface ConventionRuleWhen {
   hcpMax?: number;
   totalPointsMin?: number;
   totalPointsMax?: number;
+  controlsMin?: number;
+  controlsMax?: number;
   suitLength?: ConventionSuitLengthCondition;
   balanced?: boolean;
 }
@@ -702,6 +704,36 @@ export function validateConventionJson(
         }
         if (tpMin !== undefined) validatedWhen.totalPointsMin = tpMin;
         if (tpMax !== undefined) validatedWhen.totalPointsMax = tpMax;
+
+        const ctrlMin = validateNumberBound(
+          whenRaw.controlsMin,
+          `${whenPath}.controlsMin`,
+          0,
+          12,
+          taal,
+          errors
+        );
+        const ctrlMax = validateNumberBound(
+          whenRaw.controlsMax,
+          `${whenPath}.controlsMax`,
+          0,
+          12,
+          taal,
+          errors
+        );
+        if (ctrlMin !== undefined && ctrlMax !== undefined && ctrlMin > ctrlMax) {
+          errors.push({
+            path: `${whenPath}.controlsMin`,
+            code: 'CONTRADICTORY_RANGE',
+            message: formatErrorMsg(taal, 'CONTRADICTORY_RANGE', {
+              field: `${whenPath}.controls`,
+              min: ctrlMin,
+              max: ctrlMax,
+            }),
+          });
+        }
+        if (ctrlMin !== undefined) validatedWhen.controlsMin = ctrlMin;
+        if (ctrlMax !== undefined) validatedWhen.controlsMax = ctrlMax;
 
         if (whenRaw.balanced !== undefined) {
           if (typeof whenRaw.balanced !== 'boolean') {

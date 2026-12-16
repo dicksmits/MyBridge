@@ -18,7 +18,19 @@ export type CustomConventionExampleCategory =
 export interface CustomConventionExampleScenario {
   hand: SandboxHandInput;
   auctionText: string;
+  auctionTextByLang?: Readonly<Record<OndersteundeTaal, string>>;
   vulnerability: SandboxVulnerability;
+}
+
+export interface LocalizedConventionRuleText {
+  name?: string;
+  explanation: string;
+}
+
+export interface LocalizedConventionDefinitionOverride {
+  name: string;
+  description: string;
+  rules?: readonly LocalizedConventionRuleText[];
 }
 
 export interface CustomConventionExample {
@@ -28,6 +40,7 @@ export interface CustomConventionExample {
   summary: Readonly<Record<OndersteundeTaal, string>>;
   sampleScenario: CustomConventionExampleScenario;
   definition: ConventionDefinition;
+  localizedDefinitions?: Readonly<Partial<Record<OndersteundeTaal, LocalizedConventionDefinitionOverride>>>;
 }
 
 export const CUSTOM_CONVENTION_EXAMPLES: readonly CustomConventionExample[] = [
@@ -284,7 +297,271 @@ export const CUSTOM_CONVENTION_EXAMPLES: readonly CustomConventionExample[] = [
       ],
     },
   },
+  {
+    id: 'example-control-responses-2c',
+    category: 'constructive',
+    title: {
+      nl: 'Control-antwoorden na sterke 2♣ (Aas = 2, Heer = 1)',
+      en: 'Control-showing responses to strong 2♣ (Ace = 2, King = 1)',
+      fr: 'Réponses aux contrôles après 2♣ fort (As = 2, Roi = 1)',
+    },
+    summary: {
+      nl: 'Na een ongestoorde sterke 2♣-opening toont de antwoorder controlepunten (Aas = 2, Heer = 1): 2♦ = 0, 2♥ = 1, 2♠ = 2, 2SA = 3, 3♣ = 4, 3♦ = 5, 3♥ = 6+.',
+      en: 'After an undisturbed strong 2♣ opening, responder shows control points (Ace = 2, King = 1): 2♦ = 0, 2♥ = 1, 2♠ = 2, 2NT = 3, 3♣ = 4, 3♦ = 5, 3♥ = 6+.',
+      fr: 'Après une ouverture forte de 2♣ sans intervention, le répondant indique ses points de contrôle (As = 2, Roi = 1) : 2♦ = 0, 2♥ = 1, 2♠ = 2, 2SA = 3, 3♣ = 4, 3♦ = 5, 3♥ = 6+.',
+    },
+    sampleScenario: {
+      hand: { S: 'A95', H: 'K84', D: '8732', C: '964' },
+      auctionText: '2♣ - Pas',
+      auctionTextByLang: {
+        nl: '2♣ - Pas',
+        en: '2♣ - Pass',
+        fr: '2♣ - Passe',
+      },
+      vulnerability: 'none',
+    },
+    definition: {
+      id: 'example-control-responses-2c',
+      name: 'Control-antwoorden na sterke 2♣ (Aas = 2, Heer = 1)',
+      description:
+        'Italian Controls na ongestoorde sterke 2♣: toont exact aantal controlepunten (Aas = 2, Heer = 1) via 2♦ (0) t/m 3♥ (6+).',
+      author: 'MyBridge',
+      version: '1.0',
+      enabled: false,
+      priority: 115,
+      rules: [
+        {
+          id: 'controls-2d-0',
+          name: '2♦ = 0 controls',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 0,
+            controlsMax: 0,
+          },
+          then: {
+            bid: '2D',
+            alert: true,
+            explanation: 'Control-antwoord: 0 controlepunten (geen Azen, geen Heren).',
+            forcing: 'one_round',
+          },
+        },
+        {
+          id: 'controls-2h-1',
+          name: '2♥ = 1 control',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 1,
+            controlsMax: 1,
+          },
+          then: {
+            bid: '2H',
+            alert: true,
+            explanation: 'Control-antwoord: 1 controlepunt (precies 1 Heer).',
+            forcing: 'one_round',
+          },
+        },
+        {
+          id: 'controls-2s-2',
+          name: '2♠ = 2 controls',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 2,
+            controlsMax: 2,
+          },
+          then: {
+            bid: '2S',
+            alert: true,
+            explanation: 'Control-antwoord: 2 controlepunten (1 Aas of 2 Heren).',
+            forcing: 'game',
+          },
+        },
+        {
+          id: 'controls-2nt-3',
+          name: '2SA = 3 controls',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 3,
+            controlsMax: 3,
+          },
+          then: {
+            bid: '2NT',
+            alert: true,
+            explanation: 'Control-antwoord: 3 controlepunten (1 Aas + 1 Heer, of 3 Heren).',
+            forcing: 'game',
+          },
+        },
+        {
+          id: 'controls-3c-4',
+          name: '3♣ = 4 controls',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 4,
+            controlsMax: 4,
+          },
+          then: {
+            bid: '3C',
+            alert: true,
+            explanation: 'Control-antwoord: 4 controlepunten (2 Azen, 1 Aas + 2 Heren, of 4 Heren).',
+            forcing: 'game',
+          },
+        },
+        {
+          id: 'controls-3d-5',
+          name: '3♦ = 5 controls',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 5,
+            controlsMax: 5,
+          },
+          then: {
+            bid: '3D',
+            alert: true,
+            explanation: 'Control-antwoord: 5 controlepunten.',
+            forcing: 'game',
+          },
+        },
+        {
+          id: 'controls-3h-6plus',
+          name: '3♥ = 6+ controls',
+          when: {
+            auctionSequence: ['2C', 'Pass'],
+            seatRole: 'responder',
+            controlsMin: 6,
+          },
+          then: {
+            bid: '3H',
+            alert: true,
+            explanation: 'Control-antwoord: 6 of meer controlepunten.',
+            forcing: 'game',
+          },
+        },
+      ],
+    },
+    localizedDefinitions: {
+      en: {
+        name: 'Control-showing responses to strong 2♣ (Ace = 2, King = 1)',
+        description:
+          'Italian Controls over an undisturbed strong 2♣ opening: shows exact control count (Ace = 2, King = 1) from 2♦ (0) up to 3♥ (6+).',
+        rules: [
+          {
+            name: '2♦ = 0 controls',
+            explanation: 'Control response: 0 controls (no Aces, no Kings).',
+          },
+          {
+            name: '2♥ = 1 control',
+            explanation: 'Control response: 1 control (exactly 1 King).',
+          },
+          {
+            name: '2♠ = 2 controls',
+            explanation: 'Control response: 2 controls (1 Ace or 2 Kings).',
+          },
+          {
+            name: '2NT = 3 controls',
+            explanation: 'Control response: 3 controls (1 Ace + 1 King, or 3 Kings).',
+          },
+          {
+            name: '3♣ = 4 controls',
+            explanation: 'Control response: 4 controls (2 Aces, 1 Ace + 2 Kings, or 4 Kings).',
+          },
+          {
+            name: '3♦ = 5 controls',
+            explanation: 'Control response: 5 controls.',
+          },
+          {
+            name: '3♥ = 6+ controls',
+            explanation: 'Control response: 6 or more controls.',
+          },
+        ],
+      },
+      fr: {
+        name: 'Réponses aux contrôles après 2♣ fort (As = 2, Roi = 1)',
+        description:
+          'Contrôles italiens sur ouverture forte de 2♣ sans intervention : indique le nombre de points de contrôle (As = 2, Roi = 1) de 2♦ (0) à 3♥ (6+).',
+        rules: [
+          {
+            name: '2♦ = 0 contrôle',
+            explanation: 'Réponse aux contrôles : 0 point de contrôle (aucun As, aucun Roi).',
+          },
+          {
+            name: '2♥ = 1 contrôle',
+            explanation: 'Réponse aux contrôles : 1 point de contrôle (exactement 1 Roi).',
+          },
+          {
+            name: '2♠ = 2 contrôles',
+            explanation: 'Réponse aux contrôles : 2 points de contrôle (1 As ou 2 Rois).',
+          },
+          {
+            name: '2SA = 3 contrôles',
+            explanation: 'Réponse aux contrôles : 3 points de contrôle (1 As + 1 Roi, ou 3 Rois).',
+          },
+          {
+            name: '3♣ = 4 contrôles',
+            explanation: 'Réponse aux contrôles : 4 points de contrôle (2 As, 1 As + 2 Rois, ou 4 Rois).',
+          },
+          {
+            name: '3♦ = 5 contrôles',
+            explanation: 'Réponse aux contrôles : 5 points de contrôle.',
+          },
+          {
+            name: '3♥ = 6+ contrôles',
+            explanation: 'Réponse aux contrôles : 6 points de contrôle ou plus.',
+          },
+        ],
+      },
+    },
+  },
 ];
+
+/**
+ * Retourneert de voorbeelddefinitie gelokaliseerd voor de actieve UI-taal (`nl`, `en` of `fr`),
+ * met behoud van geldige `ConventionDefinition`-structuur.
+ */
+export function resolveVoorbeeldDefinitieVoorTaal(
+  voorbeeld: CustomConventionExample,
+  taal: OndersteundeTaal = 'nl'
+): ConventionDefinition {
+  const kloon = JSON.parse(JSON.stringify(voorbeeld.definition)) as ConventionDefinition;
+  const vertaald = voorbeeld.localizedDefinitions?.[taal];
+  if (!vertaald) return kloon;
+
+  return {
+    ...kloon,
+    name: vertaald.name,
+    description: vertaald.description,
+    rules: kloon.rules.map((rule, idx) => {
+      const ruleText = vertaald.rules?.[idx];
+      if (!ruleText) return rule;
+      return {
+        ...rule,
+        ...(ruleText.name ? { name: ruleText.name } : {}),
+        then: {
+          ...rule.then,
+          explanation: ruleText.explanation,
+        },
+      };
+    }),
+  };
+}
+
+/**
+ * Geeft het bijbehorende sandbox-testscenario terug met gelokaliseerd biedverloop voor de gekozen taal.
+ */
+export function getSandboxScenarioVoorTaal(
+  voorbeeld: CustomConventionExample,
+  taal: OndersteundeTaal = 'nl'
+): CustomConventionExampleScenario {
+  return {
+    hand: { ...voorbeeld.sampleScenario.hand },
+    auctionText: voorbeeld.sampleScenario.auctionTextByLang?.[taal] ?? voorbeeld.sampleScenario.auctionText,
+    vulnerability: voorbeeld.sampleScenario.vulnerability,
+  };
+}
 
 /**
  * Maakt een onafhankelijke kopie van een voorbeeld-definitie klaar om toe te voegen aan de eigen lijst.
@@ -292,9 +569,10 @@ export const CUSTOM_CONVENTION_EXAMPLES: readonly CustomConventionExample[] = [
  */
 export function maakKopieVoorToevoegen(
   voorbeeld: CustomConventionExample,
-  enabled = false
+  enabled = false,
+  taal: OndersteundeTaal = 'nl'
 ): ConventionDefinition {
-  const kloon = JSON.parse(JSON.stringify(voorbeeld.definition)) as ConventionDefinition;
+  const kloon = resolveVoorbeeldDefinitieVoorTaal(voorbeeld, taal);
   return {
     ...kloon,
     enabled,

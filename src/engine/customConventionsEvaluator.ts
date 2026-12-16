@@ -353,6 +353,14 @@ function matchRuleConditions(
     return false;
   }
 
+  const controls = beoordeling.controls ?? 0;
+  if (when.controlsMin !== undefined && controls < when.controlsMin) {
+    return false;
+  }
+  if (when.controlsMax !== undefined && controls > when.controlsMax) {
+    return false;
+  }
+
   if (when.balanced !== undefined && beoordeling.evenwichtig !== when.balanced) {
     return false;
   }

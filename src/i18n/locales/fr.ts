@@ -2076,10 +2076,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     voorbeeldVerbergenKnop: 'Masquer',
     voorbeeldKopierenKnop: 'Copier dans l’éditeur',
     voorbeeldToevoegenKnop: 'Ajouter',
+    voorbeeldLadenEnActiverenKnop: 'Charger et activer',
     voorbeeldAlToegevoegdBadge: 'Dans votre liste',
     voorbeeldTestenKnop: 'Tester dans le bac à sable',
     voorbeeldToegevoegdMelding:
       'L’exemple « {naam} » a été ajouté (désactivé par défaut — activez l’interrupteur pour l’utiliser).',
+    voorbeeldGeladenEnGeactiveerdMelding:
+      'L’exemple « {naam} » a été chargé et activé immédiatement pour le bac à sable et la table.',
     voorbeeldGekopieerdMelding:
       'Le JSON de « {naam} » a été chargé dans l’éditeur et copié dans le presse-papiers.',
     voorbeeldCategorieNt: 'Sur 1SA',
@@ -2099,6 +2102,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     sandboxPresetNa1Sa: '1SA - Passe',
     sandboxPresetVierdeKleur: '1♣ - Passe - 1♥ - Passe - 1♠ - Passe',
     sandboxPresetNa1Klaveren: '1♣ - Passe',
+    sandboxPresetNa2Klaveren: '2♣ - Passe',
     sandboxKwetsbaarheidLabel: 'Vulnérabilité',
     sandboxKwetsNone: 'Personne',
     sandboxKwetsWe: 'Nous vulnérables',

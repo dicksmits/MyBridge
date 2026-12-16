@@ -125,6 +125,11 @@ export function CustomConventionSandbox({
       label: t('eigenConventies.sandboxPresetNa1Klaveren'),
       value: taal === 'en' ? '1♣ - Pass' : taal === 'fr' ? '1♣ - Passe' : '1♣ - Pas',
     },
+    {
+      id: '2c',
+      label: t('eigenConventies.sandboxPresetNa2Klaveren'),
+      value: taal === 'en' ? '2♣ - Pass' : taal === 'fr' ? '2♣ - Passe' : '2♣ - Pas',
+    },
   ];
 
   const handleSuitChange = (suit: keyof SandboxHandInput, value: string) => {

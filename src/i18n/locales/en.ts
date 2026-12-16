@@ -2070,10 +2070,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     voorbeeldVerbergenKnop: 'Hide',
     voorbeeldKopierenKnop: 'Copy to editor',
     voorbeeldToevoegenKnop: 'Add',
+    voorbeeldLadenEnActiverenKnop: 'Load & activate',
     voorbeeldAlToegevoegdBadge: 'In your list',
     voorbeeldTestenKnop: 'Load in sandbox',
     voorbeeldToegevoegdMelding:
       'Example "{naam}" was added (disabled by default — flip the switch to activate it).',
+    voorbeeldGeladenEnGeactiveerdMelding:
+      'Example "{naam}" was loaded and activated right away for both the sandbox and the table.',
     voorbeeldGekopieerdMelding:
       'JSON for "{naam}" was loaded into the editor and copied to the clipboard.',
     voorbeeldCategorieNt: 'Over 1NT',
@@ -2093,6 +2096,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     sandboxPresetNa1Sa: '1NT - Pass',
     sandboxPresetVierdeKleur: '1♣ - Pass - 1♥ - Pass - 1♠ - Pass',
     sandboxPresetNa1Klaveren: '1♣ - Pass',
+    sandboxPresetNa2Klaveren: '2♣ - Pass',
     sandboxKwetsbaarheidLabel: 'Vulnerability',
     sandboxKwetsNone: 'None',
     sandboxKwetsWe: 'We vulnerable',

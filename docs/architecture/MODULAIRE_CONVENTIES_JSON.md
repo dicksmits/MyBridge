@@ -29,7 +29,8 @@ Elke modulaire conventie bestaat uit metadata en een geordende lijst regels (`ru
     - `seatRole?: 'opener' | 'responder' | 'overcaller' | 'advancer'`
     - `vulnerability?: 'any' | 'none' | 'we' | 'they' | 'both'`
     - `hcpMin?` / `hcpMax?` (0–40)
-    - `totalPointsMin?` / `totalPointsMax?` (HCP + lengte- + distributiepunten, 0–50)
+    - `totalPointsMin?` / `totalPointsMax?` (HCP + lengte- + distributiepunten, 0–60)
+    - `controlsMin?` / `controlsMax?` (controlepunten: Aas = 2, Heer = 1, 0–12)
     - `suitLength?: Partial<Record<ConventionSuitKey, { min?: number; max?: number }>>`
       - Exacte kleuren: `S`, `H`, `D`, `C`
       - Kleurgroepen: `anyMajor` (`S`/`H`), `anyMinor` (`D`/`C`)
@@ -51,7 +52,7 @@ Elke modulaire conventie bestaat uit metadata en een geordende lijst regels (`ru
 2. Verplichte metadata-velden (`id`, `name`, `description`, `enabled`, `priority`, niet-lege `rules[]`).
 3. Geldige bridgebiedingen in `then.bid` en geldige veilingtokens in `when.auctionSequence`.
 4. Geldige waarden voor `seatRole`, `vulnerability`, `forcing` en `balanced`.
-5. Consistente bereikgrenzen (`hcpMin <= hcpMax`, `totalPointsMin <= totalPointsMax`, `suitLength[k].min <= max` binnen `0..13`).
+5. Consistente bereikgrenzen (`hcpMin <= hcpMax`, `totalPointsMin <= totalPointsMax`, `controlsMin <= controlsMax` binnen `0..12`, `suitLength[k].min <= max` binnen `0..13`).
 6. Foutmeldingen zijn direct drietalig (`nl`, `en`, `fr`) met stabiele `code` en `path`.
 
 ---
@@ -82,16 +83,17 @@ Elke modulaire conventie bestaat uit metadata en een geordende lijst regels (`ru
 
 ---
 
-## 7. Voorbeeld-bibliotheek (Fase 3, Sessie 380)
+## 7. Voorbeeld-bibliotheek (Fase 3, Sessie 380 & Sessie 386)
 
-- **Bronbestand:** `src/data/customConventionExamples.ts` (`CUSTOM_CONVENTION_EXAMPLES`, `maakKopieVoorToevoegen`).
+- **Bronbestand:** `src/data/customConventionExamples.ts` (`CUSTOM_CONVENTION_EXAMPLES`, `maakKopieVoorToevoegen`, `resolveVoorbeeldDefinitieVoorTaal`, `getSandboxScenarioVoorTaal`).
 - **Meegeleverde sjablonen:**
   1. `example-stayman-1nt` — Stayman na 1SA (`2♣`)
   2. `example-jacoby-transfers-1nt` — Jacoby Transfers na 1SA (`2♦` / `2♥`)
   3. `example-fourth-suit-forcing` — Vierde Kleur Forcing (`2♦` / `2♣`)
   4. `example-inverted-minor-1c` — Clubafspraak: Inverted Minor na `1♣` (`2♣` sterk / `3♣` zwak)
-- Alle voorbeelden zijn geautomatiseerd afgedekt via `validateConventionJson` en voorzien van drietalige metadata (`NL`/`EN`/`FR`) en een bijbehorende sandbox-voorbeeldhand.
-- Via `CustomConventionExamplesSection.tsx` kunnen gebruikers elk voorbeeld inline bekijken, naar de JSON-editor kopiëren, direct in de sandbox laden of met één klik (standaard `enabled: false`) aan hun eigen lijst toevoegen.
+  5. `example-control-responses-2c` — Control-antwoorden na sterke `2♣` (Aas = 2, Heer = 1: `2♦` = 0, `2♥` = 1, `2♠` = 2, `2SA`/`2NT` = 3, `3♣` = 4, `3♦` = 5, `3♥` = 6+)
+- Alle voorbeelden zijn geautomatiseerd afgedekt via `validateConventionJson` en voorzien van drietalige metadata, regelteksten (`NL`/`EN`/`FR`) en een bijbehorende sandbox-voorbeeldhand.
+- Via `CustomConventionExamplesSection.tsx` kunnen gebruikers elk voorbeeld inline bekijken, naar de JSON-editor kopiëren, direct in de sandbox laden, toevoegen als uitgeschakeld sjabloon (`enabled: false`) of met één klik **`Laden & activeren`** direct inschakelen voor zowel de sandbox als de speeltafel.
 
 ---
 

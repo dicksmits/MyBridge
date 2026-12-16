@@ -25,7 +25,9 @@ import {
   type CustomConventionsStore,
 } from '../../../storage/customConventionsStore';
 import {
+  getSandboxScenarioVoorTaal,
   maakKopieVoorToevoegen,
+  resolveVoorbeeldDefinitieVoorTaal,
   type CustomConventionExample,
 } from '../../../data/customConventionExamples';
 import { useTranslation } from '../../../i18n';
@@ -205,7 +207,8 @@ export function CustomConventionsPanel({
   };
 
   const handleKopieerVoorbeeld = (voorbeeld: CustomConventionExample) => {
-    const jsonTekst = JSON.stringify(voorbeeld.definition, null, 2);
+    const gelokaliseerd = resolveVoorbeeldDefinitieVoorTaal(voorbeeld, taal);
+    const jsonTekst = JSON.stringify(gelokaliseerd, null, 2);
     setJsonInvoer(jsonTekst);
     setInvoerFout(null);
     setValidatieResultaat(validateConventionJson(jsonTekst, taal));
@@ -220,16 +223,30 @@ export function CustomConventionsPanel({
   };
 
   const handleVoegVoorbeeldToe = (voorbeeld: CustomConventionExample) => {
-    const kopie = maakKopieVoorToevoegen(voorbeeld, false);
+    const kopie = maakKopieVoorToevoegen(voorbeeld, false, taal);
     store.slaConventieOp(kopie, taal);
     setLaatstVerwijderd(null);
     const naam = voorbeeld.title[taal] ?? voorbeeld.title.nl;
     setFeedbackMelding(t('eigenConventies.voorbeeldToegevoegdMelding', { naam }));
   };
 
-  const handleLaadVoorbeeldInSandbox = (voorbeeld: CustomConventionExample) => {
+  const handleLaadEnActiveerVoorbeeld = (voorbeeld: CustomConventionExample) => {
+    const actief = maakKopieVoorToevoegen(voorbeeld, true, taal);
+    store.slaConventieOp(actief, taal);
+    setLaatstVerwijderd(null);
+    const scenario = getSandboxScenarioVoorTaal(voorbeeld, taal);
     setSandboxScenario((prev) => ({
-      ...voorbeeld.sampleScenario,
+      ...scenario,
+      versie: (prev?.versie ?? 0) + 1,
+    }));
+    const naam = voorbeeld.title[taal] ?? voorbeeld.title.nl;
+    setFeedbackMelding(t('eigenConventies.voorbeeldGeladenEnGeactiveerdMelding', { naam }));
+  };
+
+  const handleLaadVoorbeeldInSandbox = (voorbeeld: CustomConventionExample) => {
+    const scenario = getSandboxScenarioVoorTaal(voorbeeld, taal);
+    setSandboxScenario((prev) => ({
+      ...scenario,
       versie: (prev?.versie ?? 0) + 1,
     }));
   };
@@ -496,6 +513,7 @@ export function CustomConventionsPanel({
         opgeslagenIds={opgeslagenIds}
         onKopieerNaarEditor={handleKopieerVoorbeeld}
         onVoegToe={handleVoegVoorbeeldToe}
+        onLaadEnActiveer={handleLaadEnActiveerVoorbeeld}
         onLaadInSandbox={handleLaadVoorbeeldInSandbox}
       />
 

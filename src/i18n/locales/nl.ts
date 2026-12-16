@@ -2063,10 +2063,13 @@ export const nlVertalingen = {
     voorbeeldVerbergenKnop: 'Verbergen',
     voorbeeldKopierenKnop: 'Kopiëren naar editor',
     voorbeeldToevoegenKnop: 'Toevoegen',
+    voorbeeldLadenEnActiverenKnop: 'Laden & activeren',
     voorbeeldAlToegevoegdBadge: 'In jouw lijst',
     voorbeeldTestenKnop: 'Laad in sandbox',
     voorbeeldToegevoegdMelding:
       'Voorbeeld "{naam}" is toegevoegd (standaard uitgeschakeld — zet de schakelaar aan om te gebruiken).',
+    voorbeeldGeladenEnGeactiveerdMelding:
+      'Voorbeeld "{naam}" is geladen en direct geactiveerd voor de sandbox en speeltafel.',
     voorbeeldGekopieerdMelding:
       'JSON van "{naam}" is in de editor geladen en naar het klembord gekopieerd.',
     voorbeeldCategorieNt: 'Na 1SA',
@@ -2086,6 +2089,7 @@ export const nlVertalingen = {
     sandboxPresetNa1Sa: '1SA - Pas',
     sandboxPresetVierdeKleur: '1♣ - Pas - 1♥ - Pas - 1♠ - Pas',
     sandboxPresetNa1Klaveren: '1♣ - Pas',
+    sandboxPresetNa2Klaveren: '2♣ - Pas',
     sandboxKwetsbaarheidLabel: 'Kwetsbaarheid',
     sandboxKwetsNone: 'Niemand',
     sandboxKwetsWe: 'Wij kwetsbaar',
