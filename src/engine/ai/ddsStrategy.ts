@@ -336,9 +336,8 @@ export function groepeerEquivalenteKaarten(
         gespeeldeSleutels.add(kaartSleutel(slag.winnendeKaart));
       }
     }
-    for (const k of context.huidigeSlag ?? []) {
-      gespeeldeSleutels.add(kaartSleutel(k));
-    }
+    // Sessie 388: Kaarten in de huidige (lopende) slag zijn nog actief in het spel en
+    // splitsen rank-equivalentie (bijv. ♥B neemt partners ♥10 over terwijl ♥7 duikt).
   }
 
   const groepen: EquivalenteKaartGroep[] = [];

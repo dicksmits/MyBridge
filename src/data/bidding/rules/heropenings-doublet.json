@@ -521,6 +521,54 @@
     "standaardActief": true
   },
   {
+    "id": "heropenings-doublet-resp-4s-na-1s-3niveau",
+    "naam": {
+      "nl": "Antwoord 4♠ na Heropeningsdoublet op 1♠ – (3x) (3+ ♠)",
+      "en": "Response 4♠ after Reopening Double on 1♠ – (3x) (3+ ♠)",
+      "fr": "Réponse 4♠ après Contre de réveil sur 1♠ – (3x) (3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ schoppensteun neemt antwoorder openaars heropeningsdoublet op een 3-niveau volgbod uit naar 4♠",
+      "en": "With 3+ spade support responder pulls opener's reopening double over a 3-level overcall to 4♠",
+      "fr": "Avec 3+ piques le répondant dégage le contre de réveil de l'ouvreur vers 4♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(3C|3R|3D|3H)-PAS-PAS-X-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-resp-4h-na-1h-3niveau",
+    "naam": {
+      "nl": "Antwoord 4♥ na Heropeningsdoublet op 1♥ – (3x) (3+ ♥)",
+      "en": "Response 4♥ after Reopening Double on 1♥ – (3x) (3+ ♥)",
+      "fr": "Réponse 4♥ après Contre de réveil sur 1♥ – (3x) (3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ hartensteun neemt antwoorder openaars heropeningsdoublet op een 3-niveau volgbod uit naar 4♥",
+      "en": "With 3+ heart support responder pulls opener's reopening double over a 3-level overcall to 4♥",
+      "fr": "Avec 3+ cœurs le répondant dégage le contre de réveil de l'ouvreur vers 4♥"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1H-(3C|3R|3D)-PAS-PAS-X-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "heropenings-doublet-resp-na-3niveau",
     "naam": {
       "nl": "Antwoord 4♦ na Heropeningsdoublet op 3-niveau (4+ ♦)",

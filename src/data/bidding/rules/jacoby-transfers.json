@@ -802,5 +802,253 @@
     "bod": "PAS",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-3c",
+    "naam": {
+      "nl": "Antwoorder 3♣ na Jacoby 2♥ (5+ ♥, 5+ ♣ of 4+ ♣ met 14+ HCP, mancheforcing)",
+      "en": "Responder 3♣ after Jacoby 2♥ (5+ ♥, 5+ ♣ or 4+ ♣ with 14+ HCP, game-forcing)",
+      "fr": "Répondant 3♣ après Texas 2♥ (5+ ♥, 5+ ♣ ou 4+ ♣ avec 14+ H, forcing de manche)"
+    },
+    "beschrijving": {
+      "nl": "Na een Jacoby-transfer naar ♥ toont antwoorder met 5+ ♥ en 5+ ♣ (10+ HCP) of 4+ ♣ met slemkracht (14+ HCP) zijn tweede kleur 3♣ (mancheforcing)",
+      "en": "After a Jacoby transfer to ♥, responder shows a second suit 3♣ (game-forcing) with 5+ ♥ and 5+ ♣ (10+ HCP) or 4+ ♣ with slam values (14+ HCP)",
+      "fr": "Après un Texas à ♥, le répondant montre sa seconde couleur 3♣ (forcing de manche) avec 5+ ♥ et 5+ ♣ (10+ H) ou 4+ ♣ avec force de chelem (14+ H)"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 } },
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "klaveren": { "min": 5 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "klaveren": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2h-3d",
+    "naam": {
+      "nl": "Antwoorder 3♦ na Jacoby 2♥ (5+ ♥, 5+ ♦ of 4+ ♦ met 14+ HCP, mancheforcing)",
+      "en": "Responder 3♦ after Jacoby 2♥ (5+ ♥, 5+ ♦ or 4+ ♦ with 14+ HCP, game-forcing)",
+      "fr": "Répondant 3♦ après Texas 2♥ (5+ ♥, 5+ ♦ ou 4+ ♦ avec 14+ H, forcing de manche)"
+    },
+    "beschrijving": {
+      "nl": "Na een Jacoby-transfer naar ♥ toont antwoorder met 5+ ♥ en 5+ ♦ (10+ HCP) of 4+ ♦ met slemkracht (14+ HCP) zijn tweede kleur 3♦ (mancheforcing)",
+      "en": "After a Jacoby transfer to ♥, responder shows a second suit 3♦ (game-forcing) with 5+ ♥ and 5+ ♦ (10+ HCP) or 4+ ♦ with slam values (14+ HCP)",
+      "fr": "Après un Texas à ♥, le répondant montre sa seconde couleur 3♦ (forcing de manche) avec 5+ ♥ et 5+ ♦ (10+ H) ou 4+ ♦ avec force de chelem (14+ H)"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 5 }, "klaveren": { "max": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "ruiten": { "min": 5 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-(2R|2D)-PAS-2H(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-3c",
+    "naam": {
+      "nl": "Antwoorder 3♣ na Jacoby 2♠ (5+ ♠, 5+ ♣ of 4+ ♣ met 14+ HCP, mancheforcing)",
+      "en": "Responder 3♣ after Jacoby 2♠ (5+ ♠, 5+ ♣ or 4+ ♣ with 14+ HCP, game-forcing)",
+      "fr": "Répondant 3♣ après Texas 2♠ (5+ ♠, 5+ ♣ ou 4+ ♣ avec 14+ H, forcing de manche)"
+    },
+    "beschrijving": {
+      "nl": "Na een Jacoby-transfer naar ♠ toont antwoorder met 5+ ♠ en 5+ ♣ (10+ HCP) of 4+ ♣ met slemkracht (14+ HCP) zijn tweede kleur 3♣ (mancheforcing)",
+      "en": "After a Jacoby transfer to ♠, responder shows a second suit 3♣ (game-forcing) with 5+ ♠ and 5+ ♣ (10+ HCP) or 4+ ♣ with slam values (14+ HCP)",
+      "fr": "Après un Texas à ♠, le répondant montre sa seconde couleur 3♣ (forcing de manche) avec 5+ ♠ et 5+ ♣ (10+ H) ou 4+ ♣ avec force de chelem (14+ H)"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "klaveren": { "min": 5 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "klaveren": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "3C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-jacoby-na-2s-3d",
+    "naam": {
+      "nl": "Antwoorder 3♦ na Jacoby 2♠ (5+ ♠, 5+ ♦ of 4+ ♦ met 14+ HCP, mancheforcing)",
+      "en": "Responder 3♦ after Jacoby 2♠ (5+ ♠, 5+ ♦ or 4+ ♦ with 14+ HCP, game-forcing)",
+      "fr": "Répondant 3♦ après Texas 2♠ (5+ ♠, 5+ ♦ ou 4+ ♦ avec 14+ H, forcing de manche)"
+    },
+    "beschrijving": {
+      "nl": "Na een Jacoby-transfer naar ♠ toont antwoorder met 5+ ♠ en 5+ ♦ (10+ HCP) of 4+ ♦ met slemkracht (14+ HCP) zijn tweede kleur 3♦ (mancheforcing)",
+      "en": "After a Jacoby transfer to ♠, responder shows a second suit 3♦ (game-forcing) with 5+ ♠ and 5+ ♦ (10+ HCP) or 4+ ♦ with slam values (14+ HCP)",
+      "fr": "Après un Texas à ♠, le répondant montre sa seconde couleur 3♦ (forcing de manche) avec 5+ ♠ et 5+ ♦ (10+ H) ou 4+ ♦ avec force de chelem (14+ H)"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 93,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 5 }, "klaveren": { "max": 4 } },
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 37 }, "kleurLengte": { "ruiten": { "min": 5 } } },
+        { "hcp": { "min": 14, "max": 37 }, "kleurLengte": { "ruiten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1SA-(PAS|X|2C)-2H-PAS-2S(-PAS)?$"
+    },
+    "bod": "3D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2kleur-3h-fit",
+    "naam": {
+      "nl": "Openaar 3♥ Fit op Jacoby tweekleurenhand (3+ ♥)",
+      "en": "Opener 3♥ Fit after Jacoby two-suiter (3+ ♥)",
+      "fr": "Ouvreur 3♥ Fit après bicolore Texas (3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ ♥-steun bevestigt openaar de hartenfit op 3-niveau (forcing, ruimte voor slemonderzoek)",
+      "en": "With 3+ ♥ support opener sets hearts at the 3-level (forcing, leaving room for slam exploration)",
+      "fr": "Avec 3+ ♥ l'ouvreur confirme le fit à cœur au palier de 3 (forcing, gardant l'espace pour le chelem)"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-(2R|2D)-PAS-2H-PAS-(3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "3H",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2kleur-4c-slemfit",
+    "naam": {
+      "nl": "Openaar 4♣ Slemfit op Jacoby 3♣ (16+ HCP, 3+ ♣)",
+      "en": "Opener 4♣ Slam Fit after Jacoby 3♣ (16+ HCP, 3+ ♣)",
+      "fr": "Ouvreur 4♣ Fit de chelem après Texas 3♣ (16+ H, 3+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart ♥/♠-fit maar met maximum (16+ HCP) en 3+ ♣-steun bevestigt openaar de klaverenfit met sleminteresse via 4♣",
+      "en": "Without 3-card major support but with a maximum (16+ HCP) and 3+ ♣ support, opener sets clubs with slam interest via 4♣",
+      "fr": "Sans fit 3e majeur mais avec le maximum (16+ H) et 3+ ♣, l'ouvreur fixe les trèfles avec intérêt de chelem par 4♣"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-((2R|2D)-PAS-2H|2H-PAS-2S)-PAS-3C(-PAS)?$"
+    },
+    "bod": "4C",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2kleur-4d-slemfit",
+    "naam": {
+      "nl": "Openaar 4♦ Slemfit op Jacoby 3♦ (16+ HCP, 3+ ♦)",
+      "en": "Opener 4♦ Slam Fit after Jacoby 3♦ (16+ HCP, 3+ ♦)",
+      "fr": "Ouvreur 4♦ Fit de chelem après Texas 3♦ (16+ H, 3+ ♦)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart ♥/♠-fit maar met maximum (16+ HCP) en 3+ ♦-steun bevestigt openaar de ruitenfit met sleminteresse via 4♦",
+      "en": "Without 3-card major support but with a maximum (16+ HCP) and 3+ ♦ support, opener sets diamonds with slam interest via 4♦",
+      "fr": "Sans fit 3e majeur mais avec le maximum (16+ H) et 3+ ♦, l'ouvreur fixe les carreaux avec intérêt de chelem par 4♦"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 16, "max": 18 },
+      "kleurLengte": { "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-((2R|2D)-PAS-2H|2H-PAS-2S)-PAS-(3R|3D)(-PAS)?$"
+    },
+    "bod": "4D",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2kleur-3s-fit",
+    "naam": {
+      "nl": "Openaar 3♠ Fit op Jacoby tweekleurenhand (3+ ♠)",
+      "en": "Opener 3♠ Fit after Jacoby two-suiter (3+ ♠)",
+      "fr": "Ouvreur 3♠ Fit après bicolore Texas (3+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Met 3+ ♠-steun bevestigt openaar de schoppenfit op 3-niveau (forcing, ruimte voor slemonderzoek)",
+      "en": "With 3+ ♠ support opener sets spades at the 3-level (forcing, leaving room for slam exploration)",
+      "fr": "Avec 3+ ♠ l'ouvreur confirme le fit à pique au palier de 3 (forcing, gardant l'espace pour le chelem)"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-2H-PAS-2S-PAS-(3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "3S",
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-opener-jacoby-2kleur-3sa",
+    "naam": {
+      "nl": "Openaar 3SA op Jacoby tweekleurenhand (geen fit / minimum)",
+      "en": "Opener 3NT after Jacoby two-suiter (no fit / minimum)",
+      "fr": "Ouvreur 3SA après bicolore Texas (sans fit / minimum)"
+    },
+    "beschrijving": {
+      "nl": "Zonder 3-kaart fit in partners hoge kleur (en zonder sterke lage-kleur slemfit) biedt openaar natuurlijk 3SA",
+      "en": "Without 3-card fit in partner's major (and without a strong minor slam fit) opener bids a natural 3NT",
+      "fr": "Sans fit 3e dans la majeure du partenaire (ni fit mineur de chelem) l'ouvreur conclut naturellement à 3SA"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-((2R|2D)-PAS-2H|2H-PAS-2S)-PAS-(3C|3R|3D)(-PAS)?$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-jacoby-4sa-rkcb-na-4m-fit",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 4♣/4♦ slemfit op Jacoby tweekleurenhand",
+      "en": "Responder 4NT RKCB after 4♣/4♦ slam fit on Jacoby two-suiter",
+      "fr": "Répondant 4SA RKCB après fit de chelem 4♣/4♦ sur bicolore Texas"
+    },
+    "beschrijving": {
+      "nl": "Wanneer openaar de lage kleur op 4-niveau bevestigt (16+ HCP) stelt antwoorder met 14+ HCP direct 4SA RKCB voor slem",
+      "en": "When opener confirms the minor fit at the 4-level (16+ HCP), responder with 14+ HCP asks 4NT RKCB for slam",
+      "fr": "Lorsque l'ouvreur confirme le fit mineur au palier de 4 (16+ H), le répondant avec 14+ H pose le 4SA RKCB"
+    },
+    "familieId": "jacoby-transfers",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "hcp": { "min": 14, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-((2R|2D)-PAS-2H|2H-PAS-2S)-PAS-(3C-PAS-4C|3R-PAS-4R|3D-PAS-4D)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
   }
 ]

@@ -1173,5 +1173,11 @@ Status: actief
 Bron: sessie 387
 Besluit: `Biedagressiviteit` past alleen drempels aan voor vrijwillige 1-niveau kleuropeningen, krappe 1-/2-niveau kleurvolgbiedingen en uitpas-heropeningen, en doet exact niets bij `'normal'` —
 Reden: duidelijke handen, SA-bereiken, conventies en bestaande regressietests blijven 100% ongewijzigd.
+
+### BID-S388-1
+Status: actief
+Bron: sessie 388
+Besluit: Nieuwe biedregels (Power Double, Jacoby tweekleuren, `1M-(3X)`, RKCB `♦/♣`) drietalig (`nl`/`en`/`fr`) en systeem-agnostisch toegevoegd —
+Reden: B16-compliance zonder regressie op `bidding-benchmark-100.json`.
 <!-- END GENERATED DECISIONS -->
 

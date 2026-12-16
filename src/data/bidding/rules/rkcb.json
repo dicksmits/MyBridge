@@ -371,7 +371,8 @@
     "condities": {
       "anyOf": [
         { "hcp": { "min": 15, "max": 37 } },
-        { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } }
+        { "hcp": { "min": 13, "max": 14 }, "zarPunten": { "min": 31 }, "keycards": { "min": 2 } },
+        { "troefKleur": "ruiten", "hcp": { "min": 10, "max": 37 }, "keycards": { "min": 1 } }
       ],
       "heeftTroefVrouw": false,
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$",
@@ -1240,6 +1241,60 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-6d-na-5sa-heren",
+    "naam": {
+      "nl": "RKCB Afronding 6♦ na 5SA Herenvraag",
+      "en": "RKCB Signoff 6♦ after 5NT King Ask",
+      "fr": "RKCB Conclusion 6♦ après 5SA"
+    },
+    "beschrijving": {
+      "nl": "Keert veilig terug naar klein slem 6♦ wanneer groot slem na 5SA Herenvraag (bijv. 6♣ zonder buitenheren) niet gegarandeerd is",
+      "en": "Safely returns to small slam 6♦ when grand slam is not guaranteed after 5NT King Ask (e.g. 6♣ showing zero outside Kings)",
+      "fr": "Revient prudemment au petit chelem à 6♦ lorsque le grand chelem n'est pas garanti après 5SA (par ex. 6♣ sans Roi extérieur)"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 101,
+    "condities": {
+      "troefKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-6C(-(PAS|X))?$"
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-7d-na-5sa-heren-algemeen",
+    "naam": {
+      "nl": "RKCB Groot Slem 7♦ na 5SA Herenvraag (buitenheren bevestigd)",
+      "en": "RKCB Grand Slam 7♦ after 5NT King Ask (outside Kings confirmed)",
+      "fr": "RKCB Grand Chelem 7♦ après 5SA (Rois extérieurs confirmés)"
+    },
+    "beschrijving": {
+      "nl": "Na bevestigde buitenheren (6♥/6♠ of 6♦ met 19+ HCP) op 5SA Herenvraag met ♦ als troef biedt de vragensteller groot slem 7♦",
+      "en": "After confirmed outside Kings (6♥/6♠ or 6♦ with 19+ HCP) to 5NT King Ask with ♦ as trump, asker bids grand slam 7♦",
+      "fr": "Après confirmation des Rois extérieurs (6♥/6♠ ou 6♦ avec 19+ H) sur 5SA avec ♦ atout, le demandeur conclut à 7♦"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 102,
+    "condities": {
+      "troefKleur": "ruiten",
+      "hcp": { "min": 17, "max": 37 },
+      "keycards": { "min": 3 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6H|6S)(-(PAS|X))?$" },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6R|6D)(-(PAS|X))?$",
+          "hcp": { "min": 19, "max": 37 }
+        }
+      ]
+    },
+    "bod": "7D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-6s-na-5sa-heren",
     "naam": {
       "nl": "RKCB Afronding 6♠ na 5SA Herenvraag",
@@ -1680,6 +1735,52 @@
       "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5S(-PAS)?$"
     },
     "bod": "6H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6d-signoff-na-5cdhs",
+    "naam": {
+      "nl": "RKCB 6♦ Signoff na RKCB-antwoord",
+      "en": "RKCB 6♦ Signoff after RKCB response",
+      "fr": "RKCB 6♦ Arrêt après réponse RKCB"
+    },
+    "beschrijving": {
+      "nl": "Wanneer na het RKCB-antwoord met ♦ als troef geen hogere vraag wordt gesteld keert de vragensteller veilig terug naar 6♦",
+      "en": "When no higher ask applies after an RKCB response with ♦ as trump, asker safely places the contract in 6♦",
+      "fr": "Lorsqu'aucune question supérieure ne s'applique après une réponse RKCB avec ♦ atout, le demandeur conclut prudemment à 6♦"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+    },
+    "bod": "6D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-6c-signoff-na-5cdhs",
+    "naam": {
+      "nl": "RKCB 6♣ Signoff na RKCB-antwoord",
+      "en": "RKCB 6♣ Signoff after RKCB response",
+      "fr": "RKCB 6♣ Arrêt après réponse RKCB"
+    },
+    "beschrijving": {
+      "nl": "Wanneer na het RKCB-antwoord met ♣ als troef geen hogere vraag wordt gesteld keert de vragensteller veilig terug naar 6♣",
+      "en": "When no higher ask applies after an RKCB response with ♣ as trump, asker safely places the contract in 6♣",
+      "fr": "Lorsqu'aucune question supérieure ne s'applique après une réponse RKCB avec ♣ atout, le demandeur conclut prudemment à 6♣"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "troefKleur": "klaveren",
+      "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?$"
+    },
+    "bod": "6C",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

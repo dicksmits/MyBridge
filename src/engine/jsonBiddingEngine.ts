@@ -998,6 +998,23 @@ export function bepaalVastgesteldeTroef(context: BiedContext): Kleur | null {
       continue;
     }
 
+    // Competitief cuebid in de door de tegenpartij geboden kleur (bijv. 1♠ – (3♥) – 4♥) is een sterke
+    // steun/slem-uitnodiging voor de eerder natuurlijk geboden eigen kleur, géén eigen troefkleur.
+    if (
+      isEigenPaar &&
+      b.niveau !== undefined &&
+      b.niveau >= 3 &&
+      gezieneKleuren.ander.has(kleur) &&
+      !gezieneKleuren.eigen.has(kleur) &&
+      eigenNatuurlijkeKleuren.length > 0
+    ) {
+      if (!laatsteSteunEigen) {
+        laatsteSteunEigen = eigenNatuurlijkeKleuren[eigenNatuurlijkeKleuren.length - 1];
+      }
+      laatsteEigenBod = { niveau: b.niveau, kleur };
+      continue;
+    }
+
     const bucket = isEigenPaar ? 'eigen' : 'ander';
     if (isEigenPaar) {
       eigenNatuurlijkeKleuren.push(kleur);

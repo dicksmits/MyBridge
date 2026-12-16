@@ -341,6 +341,29 @@
     "standaardActief": true
   },
   {
+    "id": "power-double-na-1x",
+    "naam": {
+      "nl": "Power Double (18+ HCP) na 1-kleuropening",
+      "en": "Power Double (18+ HCP) over 1-suit opening",
+      "fr": "Contre fort (18+ H) sur ouverture de 1 en couleur"
+    },
+    "beschrijving": {
+      "nl": "Met een zeer sterke hand (18+ HCP, te sterk voor een direct volgbod of met lengte in tegenstanders kleur) eerst doubleren om daarna kleur of steun te tonen",
+      "en": "With a very strong hand (18+ HCP, too strong for a simple overcall or holding length in opponent's suit) double first and describe the hand on the next round",
+      "fr": "Avec une main très forte (18+ H, trop forte pour une intervention simple ou longue dans la couleur adverse) contrer d'abord pour décrire la main au tour suivant"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-PAS)?$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
     "id": "info-double-antwoord-straf-pas-1c",
     "naam": {
       "nl": "Antwoord op Informatiedoublet: Strafpas op 1♣",
@@ -6874,22 +6897,269 @@
   {
     "id": "info-double-rebid-4s-na-1x-1s",
     "naam": {
-      "nl": "Doubleerder 4♠ na (1x) – X – Pas – 1♠ (20+ HCP, 4+ ♠)",
-      "en": "Doubler 4♠ after (1x) – X – Pass – 1♠ (20+ HCP, 4+ ♠)",
-      "fr": "Contreur 4♠ après (1x) – X – Passe – 1♠ (20+ H, 4+ ♠)"
+      "nl": "Doubleerder 4♠ na (1x) – X – Pas – 1♠ (20+ HCP, 3+ ♠)",
+      "en": "Doubler 4♠ after (1x) – X – Pass – 1♠ (20+ HCP, 3+ ♠)",
+      "fr": "Contreur 4♠ après (1x) – X – Passe – 1♠ (20+ H, 3+ ♠)"
     },
     "beschrijving": {
-      "nl": "Met zeer sterke hand (20+ HCP) en 4+ ♠-steun plaatst de doubleerder direct 4♠ na antwoorders 1♠",
-      "en": "With a very strong hand (20+ HCP) and 4+ ♠ support, the doubler bids 4♠ directly after responder's 1♠",
-      "fr": "Avec une main très forte (20+ H) et 4+ ♠, le contreur conclut directement à 4♠ après 1♠ du répondant"
+      "nl": "Met zeer sterke hand (20+ HCP) en 3+ ♠-steun plaatst de doubleerder direct 4♠ na antwoorders 1♠ (ook na tussenbod van openaar)",
+      "en": "With a very strong hand (20+ HCP) and 3+ ♠ support, the doubler bids 4♠ directly after responder's 1♠ (including over opener's rebid)",
+      "fr": "Avec une main très forte (20+ H) et 3+ ♠, le contreur conclut directement à 4♠ après 1♠ du répondant"
     },
     "familieId": "informatiedoublet",
     "biedFase": "competitief",
     "prioriteit": 90,
     "condities": {
       "hcp": { "min": 20, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-PAS-1S(-(PAS|2C|2R|2D|2H|3C|3R|3D|3H))?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-rebid-4h-power-na-1x-1h",
+    "naam": {
+      "nl": "Power-Doubleerder 4♥ na (1m) – X – Pas – 1♥ (20+ HCP, 3+ ♥)",
+      "en": "Power Doubler 4♥ after (1m) – X – Pass – 1♥ (20+ HCP, 3+ ♥)",
+      "fr": "Contreur fort 4♥ après (1m) – X – Passe – 1♥ (20+ H, 3+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Met zeer sterke hand (20+ HCP) en 3+ ♥-steun plaatst de power-doubleerder direct 4♥ na antwoorders 1♥",
+      "en": "With a very strong hand (20+ HCP) and 3+ ♥ support, the power doubler bids 4♥ directly after responder's 1♥",
+      "fr": "Avec une main très forte (20+ H) et 3+ ♥, le contreur fort conclut directement à 4♥ après 1♥ du répondant"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 20, "max": 37 },
+      "kleurLengte": { "harten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D)-X-PAS-1H(-(PAS|2C|2R|2D|3C|3R|3D))?$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "power-double-rebid-2h-eigen-kleur",
+    "naam": {
+      "nl": "Power-Doubleerder herbieding 2♥ (18+ HCP, 5+ ♥)",
+      "en": "Power Doubler rebid 2♥ (18+ HCP, 5+ ♥)",
+      "fr": "Redemande du contreur fort 2♥ (18+ H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na een Power Double (18+ HCP) en tegenstandersbod met pas van partner toont de doubleerder zijn sterke 5+ kaart harten met 2♥",
+      "en": "After a Power Double (18+ HCP), opponent's response and partner's pass, the doubler shows a strong 5+ heart suit with 2♥",
+      "fr": "Après un contre fort (18+ H), la réponse adverse et le passe du partenaire, le contreur montre une forte couleur 5+ à cœur par 2♥"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1S)-X-(1R|1D|1S|1SA|1NT|2C|2R|2D)-PAS-(PAS|2C|2R|2D)$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "power-double-rebid-2s-eigen-kleur",
+    "naam": {
+      "nl": "Power-Doubleerder herbieding 2♠ (18+ HCP, 5+ ♠)",
+      "en": "Power Doubler rebid 2♠ (18+ HCP, 5+ ♠)",
+      "fr": "Redemande du contreur fort 2♠ (18+ H, 5+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na een Power Double (18+ HCP) en tegenstandersbod met pas van partner toont de doubleerder zijn sterke 5+ kaart schoppen met 2♠",
+      "en": "After a Power Double (18+ HCP), opponent's response and partner's pass, the doubler shows a strong 5+ spade suit with 2♠",
+      "fr": "Après un contre fort (18+ H), la réponse adverse et le passe du partenaire, le contreur montre une forte couleur 5+ à pique par 2♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 18, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-(1R|1D|1H|1SA|1NT|2C|2R|2D|2H)-PAS-(PAS|2C|2R|2D|2H)$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-cue-4h-na-1s-3h",
+    "naam": {
+      "nl": "Competitief Cuebid 4♥ na 1♠ – (3♥) (15+ HCP, 4+ ♠ slem-invite)",
+      "en": "Competitive Cuebid 4♥ after 1♠ – (3♥) (15+ HCP, 4+ ♠ slam try)",
+      "fr": "Cue-bid compétitif 4♥ après 1♠ – (3♥) (15+ H, 4+ ♠ essai de chelem)"
+    },
+    "beschrijving": {
+      "nl": "Met 4+ schoppensteun en slemkracht (15+ HCP) na een 3♥-sprongvolgbod biedt antwoorder het cuebid 4♥ als slempoging in ♠",
+      "en": "With 4+ spade support and slam values (15+ HCP) over a 3♥ jump overcall, responder cuebids 4♥ as a slam try in ♠",
+      "fr": "Avec 4+ piques et une force de chelem (15+ H) sur 3♥, le répondant fait un cue-bid à 4♥ comme essai de chelem à ♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
       "kleurLengte": { "schoppen": { "min": 4 } },
-      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H)-X-PAS-1S(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*1S-3H$"
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-cue-4d-na-1s-3d",
+    "naam": {
+      "nl": "Competitief Cuebid 4♦ na 1♠ – (3♦) (15+ HCP, 4+ ♠ slem-invite)",
+      "en": "Competitive Cuebid 4♦ after 1♠ – (3♦) (15+ HCP, 4+ ♠ slam try)",
+      "fr": "Cue-bid compétitif 4♦ après 1♠ – (3♦) (15+ H, 4+ ♠ essai de chelem)"
+    },
+    "beschrijving": {
+      "nl": "Met 4+ schoppensteun en slemkracht (15+ HCP) na een 3♦-sprongvolgbod biedt antwoorder het cuebid 4♦ als slempoging in ♠",
+      "en": "With 4+ spade support and slam values (15+ HCP) over a 3♦ jump overcall, responder cuebids 4♦ as a slam try in ♠",
+      "fr": "Avec 4+ piques et une force de chelem (15+ H) sur 3♦, le répondant fait un cue-bid à 4♦ comme essai de chelem à ♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(3R|3D)$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-cue-4c-na-1s-3c",
+    "naam": {
+      "nl": "Competitief Cuebid 4♣ na 1♠ – (3♣) (15+ HCP, 4+ ♠ slem-invite)",
+      "en": "Competitive Cuebid 4♣ after 1♠ – (3♣) (15+ HCP, 4+ ♠ slam try)",
+      "fr": "Cue-bid compétitif 4♣ après 1♠ – (3♣) (15+ H, 4+ ♠ essai de chelem)"
+    },
+    "beschrijving": {
+      "nl": "Met 4+ schoppensteun en slemkracht (15+ HCP) na een 3♣-sprongvolgbod biedt antwoorder het cuebid 4♣ als slempoging in ♠",
+      "en": "With 4+ spade support and slam values (15+ HCP) over a 3♣ jump overcall, responder cuebids 4♣ as a slam try in ♠",
+      "fr": "Avec 4+ piques et une force de chelem (15+ H) sur 3♣, le répondant fait un cue-bid à 4♣ comme essai de chelem à ♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 91,
+    "condities": {
+      "hcp": { "min": 15, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-3C$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4s-na-1s-3x",
+    "naam": {
+      "nl": "Competitieve Manchesteun 4♠ na 1♠ – (3♣/3♦/3♥)",
+      "en": "Competitive Game Raise 4♠ after 1♠ – (3♣/3♦/3♥)",
+      "fr": "Soutien compétitif de manche 4♠ après 1♠ – (3♣/3♦/3♥)"
+    },
+    "beschrijving": {
+      "nl": "Met goede schoppenfit (3+ ♠ met 10–14 HCP of 4+ ♠ met 7–14 HCP) biedt antwoorder direct manche 4♠ over een 3-niveau sprongvolgbod",
+      "en": "With spade fit (3+ ♠ with 10–14 HCP or 4+ ♠ with 7–14 HCP) responder raises directly to 4♠ over a 3-level jump overcall",
+      "fr": "Avec un fit à pique (3+ ♠ et 10–14 H ou 4+ ♠ et 7–14 H) le répondant conclut à 4♠ sur un barrage au palier de 3"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 14 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "hcp": { "min": 7, "max": 14 }, "kleurLengte": { "schoppen": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S-(3C|3R|3D|3H)$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-resp-4h-na-1h-3m",
+    "naam": {
+      "nl": "Competitieve Manchesteun 4♥ na 1♥ – (3♣/3♦)",
+      "en": "Competitive Game Raise 4♥ after 1♥ – (3♣/3♦)",
+      "fr": "Soutien compétitif de manche 4♥ après 1♥ – (3♣/3♦)"
+    },
+    "beschrijving": {
+      "nl": "Met goede hartenfit (3+ ♥ met 10–14 HCP of 4+ ♥ met 7–14 HCP) biedt antwoorder direct manche 4♥ over een 3-niveau sprongvolgbod",
+      "en": "With heart fit (3+ ♥ with 10–14 HCP or 4+ ♥ with 7–14 HCP) responder raises directly to 4♥ over a 3-level jump overcall",
+      "fr": "Avec un fit à cœur (3+ ♥ et 10–14 H ou 4+ ♥ et 7–14 H) le répondant conclut à 4♥ sur un barrage au palier de 3"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "anyOf": [
+        { "hcp": { "min": 10, "max": 14 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "hcp": { "min": 7, "max": 14 }, "kleurLengte": { "harten": { "min": 4 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-(3C|3R|3D)$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4sa-na-1s-3x-cue",
+    "naam": {
+      "nl": "Openaar 4SA RKCB na competitief 4-niveau cuebid op 1♠",
+      "en": "Opener 4NT RKCB after competitive 4-level cuebid over 1♠",
+      "fr": "Ouvreur 4SA RKCB après cue-bid compétitif au palier de 4 sur 1♠"
+    },
+    "beschrijving": {
+      "nl": "Na antwoorders slempoging (4♣/4♦/4♥ cuebid op 1♠ – 3x) stelt openaar met extra speelkracht (13+ HCP, 5+ ♠) direct 4SA RKCB",
+      "en": "After responder's slam-try cuebid (4♣/4♦/4♥ over 1♠ – 3x), opener with extra playing strength (13+ HCP, 5+ ♠) asks 4NT RKCB",
+      "fr": "Après le cue-bid d'essai de chelem du répondant (4♣/4♦/4♥ sur 1♠ – 3x), l'ouvreur avec 13+ H et 5+ ♠ pose le 4SA RKCB"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "slem",
+    "prioriteit": 92,
+    "condities": {
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "biedverloopPatroon": "^(PAS-)*1S-(3C-4C|3R-4R|3D-4D|3H-4H)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "comp-opener-4s-na-1s-3x-cue",
+    "naam": {
+      "nl": "Openaar 4♠ Signoff na competitief 4-niveau cuebid op 1♠",
+      "en": "Opener 4♠ Signoff after competitive 4-level cuebid over 1♠",
+      "fr": "Ouvreur 4♠ Arrêt après cue-bid compétitif au palier de 4 sur 1♠"
+    },
+    "beschrijving": {
+      "nl": "Met een minimale opening (≤ 12 HCP) wijst openaar antwoorders slempoging af met 4♠",
+      "en": "With a minimum opening (≤ 12 HCP) opener declines responder's slam try by signing off in 4♠",
+      "fr": "Avec une ouverture minimum (≤ 12 H) l'ouvreur refuse l'essai de chelem par 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "hcp": { "min": 0, "max": 12 },
+      "biedverloopPatroon": "^(PAS-)*1S-(3C-4C|3R-4R|3D-4D|3H-4H)(-PAS)?$"
     },
     "bod": "4S",
     "forcingStatus": "non-forcing",

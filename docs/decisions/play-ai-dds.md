@@ -931,6 +931,12 @@ Status: actief
 Bron: sessie 387
 Besluit: `RobotSpeler.kiesSpeelKaart` trekt de echte DDS/PIMC-rekentijd af van de gekozen speelpauze (`fast: 250 ms`, `normal: 700 ms`, `relaxed: 1300 ms`) —
 Reden: natuurlijk ritme zonder dubbele vertraging bij `Doordacht` + `Rustig`.
+
+### PLAY-S388-1
+Status: actief
+Bron: sessie 388
+Besluit: `groepeerEquivalenteKaarten` sluit lopende slag uit en `playPipeline` gebruikt algemene combinatie-/down-slagregels —
+Reden: geen bord-specifieke uitzonderingen, 12/12 randgevallen verbeterd zonder regressie.
 <!-- END GENERATED DECISIONS -->
 
 ---

@@ -2313,6 +2313,24 @@ function bepaalForcingVangnetBieding(
   }
 
   // 4. Natuurlijke preference naar partners eerste kleur (met 2+ kaart) of goedkoopste wachtbod
+  // Sessie 388: Na een 4SA-bod (RKCB) mag het vangnet nooit een willekeurige nevenkleur op 5-niveau
+  // (zoals 5♠ bij vastgestelde ♦-troef) verzinnen; keer dan terug naar de meest recent vastgestelde kleur.
+  const heeftVierSaInVerloop = verloop.some(
+    (b) => b.type === BodType.Bod && b.niveau === 4 && b.kleur === BiedKleur.SansAtout
+  );
+  if (heeftVierSaInVerloop && partnerKleuren.length > 0) {
+    const laatstGebodenPartnerKleur = partnerKleuren[partnerKleuren.length - 1];
+    const terugNaarTroef = vindLaagstLegaalBod(laatstGebodenPartnerKleur, 5, 6);
+    if (terugNaarTroef) {
+      return bouwBeslissing(
+        terugNaarTroef,
+        'forcing-vangnet-preference',
+        'Forcing-vangnet — Terugkeer naar troefkleur na 4SA',
+        'Terugkeer naar partners vastgestelde troefkleur na 4SA-slemvraag'
+      );
+    }
+  }
+
   for (const pKleur of partnerKleuren) {
     const ck = BIED_NAAR_CARDS_KLEUR[pKleur];
     if (ck && (lengtes[ck] ?? 0) >= 2) {

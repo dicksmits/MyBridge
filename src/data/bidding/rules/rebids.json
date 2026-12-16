@@ -3051,20 +3051,42 @@
   {
     "id": "rebid-responder-3sa-na-1x-1sa-2sa",
     "naam": {
-      "nl": "Antwoorder 3SA na 1x – 1SA – 2SA (8-11 HCP)",
-      "en": "Responder 3NT after 1x – 1NT – 2NT (8-11 HCP)",
-      "fr": "Répondant 3SA après 1x – 1SA – 2SA (8-11 H)"
+      "nl": "Antwoorder 3SA na 1x – 1SA – 2SA (8-11 HCP of 6-7 HCP met sterke 6+ kleur)",
+      "en": "Responder 3NT after 1x – 1NT – 2NT (8-11 HCP or 6-7 HCP with strong 6+ suit)",
+      "fr": "Répondant 3SA après 1x – 1SA – 2SA (8-11 H ou 6-7 H avec forte couleur 6e+)"
     },
     "beschrijving": {
-      "nl": "Na openaars 18-19 HCP invite 2SA op een 1SA-antwoord gaat antwoorder met 8-11 HCP naar manche 3SA",
-      "en": "After opener's 18-19 HCP 2NT invite over a 1NT response, responder accepts to 3NT with 8-11 HCP",
-      "fr": "Après l'invitation à 2SA (18-19 H) de l'ouvreur sur 1SA, le répondant conclut à 3SA avec 8-11 H"
+      "nl": "Na openaars 18-19 HCP invite 2SA op een 1SA-antwoord gaat antwoorder naar manche 3SA met 8-11 HCP, of met 6-7 HCP en een sterke 6+ kaart kleur (minstens 2 plaatjes)",
+      "en": "After opener's 18-19 HCP 2NT invite over a 1NT response, responder accepts to 3NT with 8-11 HCP, or with 6-7 HCP and a strong 6+ card suit (at least 2 honours)",
+      "fr": "Après l'invitation à 2SA (18-19 H) de l'ouvreur sur 1SA, le répondant conclut à 3SA avec 8-11 H, ou avec 6-7 H et une forte couleur 6e+ (au moins 2 honneurs)"
     },
     "familieId": "herbiedingen",
     "biedFase": "herbieding",
     "prioriteit": 86,
     "condities": {
-      "hcp": { "min": 8, "max": 11 },
+      "anyOf": [
+        { "hcp": { "min": 8, "max": 11 } },
+        {
+          "hcp": { "min": 6, "max": 7 },
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } }
+        },
+        {
+          "hcp": { "min": 6, "max": 7 },
+          "kleurLengte": { "ruiten": { "min": 6 } },
+          "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } }
+        },
+        {
+          "hcp": { "min": 6, "max": 7 },
+          "kleurLengte": { "harten": { "min": 6 } },
+          "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+        },
+        {
+          "hcp": { "min": 6, "max": 7 },
+          "kleurLengte": { "schoppen": { "min": 6 } },
+          "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+        }
+      ],
       "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-(PAS-)?1SA-(PAS-)?2SA(-PAS)?$"
     },
     "bod": "3SA",
