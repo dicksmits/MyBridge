@@ -1137,5 +1137,17 @@ Status: actief
 Bron: sessie 380
 Besluit: `negeerActieveCustomConventions?: boolean` toegevoegd aan `NatuurlijkBiedOpties` —
 Reden: garandeert dat de sandbox-terugval naar de standaard biedengine 100% geïsoleerd is van de globale sessie-conventies.
+
+### BID-S382-1
+Status: actief
+Bron: sessie 382
+Besluit: Competitieve opener-rebidregels ondergebracht in `overcalls.json` (`familieId: "volgbieden"`, prefix `comp-opener-`) —
+Reden: Precision schakelt `herbiedingen` uit, terwijl `volgbieden` in alle 7 systeemkaarten draait en `controleerPerspectiefRollen` op `openerRol === 'eigen'` filtert.
+
+### BID-S382-2
+Status: actief
+Bron: sessie 382
+Besluit: `sterkeEenKlaver: false` op natuurlijke `1♣` 2-niveau SA-/3♣-regels —
+Reden: behoudt onafhankelijkheid van Precision's kunstmatige sterke `1♣`.
 <!-- END GENERATED DECISIONS -->
 

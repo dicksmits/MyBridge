@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **2004 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **2030 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Systeem-ID | Naam | 1SA-bereik | Hoge kleuren | 2-openingen | Actieve families | Actieve regels |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: |
-| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 1117 |
-| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 1374 |
-| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1306 |
-| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 1409 |
-| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1210 |
+| `nbb-biedermeijer-groen` | **NBB Biedermeijer Groen** | 15–17 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 24 | 1143 |
+| `nbb-biedermeijer-blauw` | **NBB Biedermeijer Blauw** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 33 | 1400 |
+| `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1332 |
+| `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 1435 |
+| `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1236 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 
@@ -1972,6 +1972,32 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `comp-opener-accept-2h-na-overcall-1sa` | **4♥** | Opener 4♥ Steun na 1x – (1SA) – 2♥ (4+ ♥ met kortheid of 16+ HCP) | — | — | Nee | `non-forcing` | — |
 | `comp-opener-accept-2s-na-overcall-1sa` | **4♠** | Opener 4♠ Steun na 1x – (1SA) – 2♠ (4+ ♠ met kortheid of 16+ HCP) | — | — | Nee | `non-forcing` | — |
 | `advancer-4h-55-na-2c-2h-3c` | **4♥** | Advancer 4♥ Manche met 5-5 Verdeling na (1x) – 2♣ – 2♥ – 3♣ (13+ HCP, ≤5 verliezers) | 13–37 HCP | 5+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-manchesteun-4h-na-tussenbod` | **4♥** | Opener Manchesteun 4♥ na Tussenbod/Doublet (19–21 HCP, 4+ ♥) | 19–21 HCP | 4+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-sprongsteun-3h-na-tussenbod` | **3♥** | Opener Sprongsteun 3♥ na Tussenbod/Doublet (16–18 HCP, 4+ ♥) | — | 4+ ♥ | Nee | `inviterend` | — |
+| `comp-opener-steun-2h-na-tussenbod` | **2♥** | Opener Steun 2♥ na Tussenbod/Doublet (11–15 HCP, 4+ ♥) | — | 4+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-manchesteun-4s-na-tussenbod` | **4♠** | Opener Manchesteun 4♠ na Tussenbod/Doublet (19–21 HCP, 4+ ♠) | 19–21 HCP | 4+ ♠ | Nee | `non-forcing` | — |
+| `comp-opener-sprongsteun-3s-na-tussenbod` | **3♠** | Opener Sprongsteun 3♠ na Tussenbod/Doublet (16–18 HCP, 4+ ♠) | — | 4+ ♠ | Nee | `inviterend` | — |
+| `comp-opener-steun-2s-na-tussenbod` | **2♠** | Opener Steun 2♠ na Tussenbod/Doublet (11–15 HCP, 4+ ♠) | — | 4+ ♠ | Nee | `non-forcing` | — |
+| `comp-opener-manchesteun-4h-na-2h-tussenbod` | **4♥** | Opener Manchesteun 4♥ na 2♥ Vrijbod op Tussenbod (15+ HCP, 3+ ♥) | — | 3+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-steun-3h-na-2h-tussenbod` | **3♥** | Opener Steun 3♥ na 2♥ Vrijbod op Tussenbod (11–14 HCP, 3+ ♥) | — | 3+ ♥ | Nee | `inviterend` | — |
+| `comp-opener-manchesteun-4s-na-2s-tussenbod` | **4♠** | Opener Manchesteun 4♠ na 2♠ Vrijbod op Tussenbod (15+ HCP, 3+ ♠) | — | 3+ ♠ | Nee | `non-forcing` | — |
+| `comp-opener-steun-3s-na-2s-tussenbod` | **3♠** | Opener Steun 3♠ na 2♠ Vrijbod op Tussenbod (11–14 HCP, 3+ ♠) | — | 3+ ♠ | Nee | `inviterend` | — |
+| `comp-opener-1s-na-tussenbod-1h` | **1♠** | Opener 1♠ (4-kaart ♠) na Tussenbod/Doublet en 1♥ | — | 4 ♠ · ≤3 ♥ | Nee | `non-forcing` | — |
+| `comp-opener-1sa-stopper-na-1niveau` | **1SA** | Opener 1SA met Stopper na Tussenbod en 1-over-1 | — | — | Nee | `non-forcing` | — |
+| `comp-opener-2sa-stopper-na-1niveau` | **2SA** | Opener 2SA met Stopper na Tussenbod en 1-over-1 (18–19 HCP) | 18–19 HCP | — | Nee | `inviterend` | — |
+| `comp-opener-2sa-stopper-na-2niveau-hoog` | **2SA** | Opener 2SA met Stopper na 2-niveau Vrijbod (11–14 HCP) | — | — | Nee | `inviterend` | — |
+| `comp-opener-3sa-stopper-na-2niveau-hoog` | **3SA** | Opener 3SA met Stopper na 2-niveau Vrijbod (15–21 HCP) | — | — | Nee | `non-forcing` | — |
+| `comp-opener-1sa-na-x` | **1SA** | Opener 1SA na Informatiedoublet en 1-over-1 | — | — | Nee | `non-forcing` | — |
+| `comp-opener-2sa-na-x` | **2SA** | Opener 2SA na Informatiedoublet en 1-over-1 (18–19 HCP) | 18–19 HCP | — | Nee | `inviterend` | — |
+| `comp-opener-eigen-2c-na-tussenbod` | **2♣** | Opener Herbiedt 6+ ♣ (2♣) na Tussenbod/Doublet | — | 6+ ♣ | Nee | `non-forcing` | — |
+| `comp-opener-eigen-2d-na-tussenbod` | **2♦** | Opener Herbiedt 6+ ♦ (2♦) na Tussenbod/Doublet | — | 6+ ♦ | Nee | `non-forcing` | — |
+| `comp-opener-eigen-2h-na-tussenbod` | **2♥** | Opener Herbiedt 6+ ♥ (2♥) na Tussenbod/Doublet | — | 6+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-eigen-2s-na-tussenbod` | **2♠** | Opener Herbiedt 6+ ♠ (2♠) na Tussenbod/Doublet | — | 6+ ♠ | Nee | `non-forcing` | — |
+| `comp-opener-eigen-3c-na-2niveau-tussenbod` | **3♣** | Opener Herbiedt 6+ ♣ (3♣) na 2-niveau Vrijbod | — | 6+ ♣ | Nee | `non-forcing` | — |
+| `comp-opener-eigen-3d-na-2niveau-tussenbod` | **3♦** | Opener Herbiedt 6+ ♦ (3♦) na 2-niveau Vrijbod | — | 6+ ♦ | Nee | `non-forcing` | — |
+| `comp-opener-eigen-3h-na-2niveau-tussenbod` | **3♥** | Opener Herbiedt 6+ ♥ (3♥) na 2♠ Vrijbod | — | 6+ ♥ | Nee | `non-forcing` | — |
+| `comp-opener-noodbod-2c-na-tussenbod` | **2♣** | Opener Noodbod 2♣ (5+ ♣) na Tussenbod zonder Stopper | — | 5+ ♣ | Nee | `non-forcing` | — |
+| `comp-opener-noodbod-2d-na-tussenbod` | **2♦** | Opener Noodbod 2♦ (5+ ♦) na Tussenbod zonder Stopper | — | 5+ ♦ | Nee | `non-forcing` | — |
 | `comp-3s-na-1m-3h` | **3♠** | Vrijbod 3♠ na 1♣/1♦ – (3♦/3♥) (10+ HCP, 5+ ♠) | 10–37 HCP | 5+ ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-opener-4c-na-3s-vrije` | **4♣** | Opener 4♣ na 1♣ – (3♦/3♥) – 3♠ (6+ ♣) | 12–37 HCP | 6+ ♣ · ≤2 ♠ | Nee | `forcing-1-ronde` | — |
 | `comp-resp-5c-na-4c` | **5♣** | Antwoorder 5♣ na 1♣ – (3x) – 3♠ – 4♣ (10+ HCP, 3+ ♣) | 10–37 HCP | 3+ ♣ | Nee | `non-forcing` | — |
@@ -2887,3 +2913,4 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
+

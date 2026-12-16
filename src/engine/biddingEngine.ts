@@ -1842,6 +1842,49 @@ function bepaalPartnerForcingStatus(
         return 'manche-forcing';
       }
     }
+
+    // 3d. Nieuwe kleur op 1- of 2-niveau door een ONGEPASTE antwoorder na eigen 1-kleuropening
+    // (ook na vijandelijk tussenbod of informatiedoublet): altijd 1 ronde forcing (zonder sprong)
+    if (
+      openerRol === 'eigen' &&
+      eersteBod?.type === BodType.Bod &&
+      eersteBod.niveau === 1 &&
+      eersteBod.kleur &&
+      eersteBod.kleur !== BiedKleur.SansAtout &&
+      !eersteBod.isSansAtout &&
+      !isMancheOfHoger &&
+      (partnerBod.niveau === 1 || partnerBod.niveau === 2) &&
+      partnerBod.kleur &&
+      partnerBod.kleur !== BiedKleur.SansAtout &&
+      !partnerBod.isSansAtout &&
+      partnerBod.kleur !== eersteBod.kleur
+    ) {
+      const partnerBodIdx = verloop.length - 2;
+      const partnerHeeftEerderGebodenOfGepast = verloop
+        .slice(0, partnerBodIdx)
+        .some((_b, idx) => bepaalBiederRol(verloop, idx, context.speler) === 'partner');
+
+      if (!partnerHeeftEerderGebodenOfGepast) {
+        if (partnerBod.niveau === 1) {
+          return 'forcing-1-ronde';
+        }
+        // Op 2-niveau: laagste legale niveau voor deze kleur (geen zwakke sprong) of cue-bid in vijandelijke kleur
+        let vorigeContractBod: Bieding | undefined;
+        for (let i = partnerBodIdx - 1; i >= 0; i--) {
+          if (verloop[i].type === BodType.Bod) {
+            vorigeContractBod = verloop[i];
+            break;
+          }
+        }
+        const vorigeNiveau = vorigeContractBod?.niveau ?? 1;
+        const vorigeRang = vorigeContractBod?.kleur ? (KLEUR_RANG[vorigeContractBod.kleur] ?? 0) : 0;
+        const nieuwRang = KLEUR_RANG[partnerBod.kleur] ?? 0;
+        const minLegaalNiveau = nieuwRang > vorigeRang ? vorigeNiveau : vorigeNiveau + 1;
+        if (partnerBod.niveau === minLegaalNiveau) {
+          return 'forcing-1-ronde';
+        }
+      }
+    }
   }
 
   return null;
@@ -2054,6 +2097,11 @@ function bepaalForcingVangnetBieding(
     };
   };
 
+  const openerRolVangnet =
+    eersteBodIdx !== -1 ? bepaalBiederRol(verloop, eersteBodIdx, legalContext.speler) : 'onbekend';
+  const isOpenerRebidVangnet = openerRolVangnet === 'eigen' && !isSterke2C && !isSaOpen;
+  const partnerLaatsteBod = verloop.length >= 2 ? verloop[verloop.length - 2] : undefined;
+
   const heeftEigen6KaartOp2Niveau = eigenKleuren.some((k) => {
     const ck = BIED_NAAR_CARDS_KLEUR[k];
     if (!ck || (lengtes[ck] ?? 0) < 6) return false;
@@ -2061,7 +2109,7 @@ function bepaalForcingVangnetBieding(
     return legaal !== null;
   });
 
-  // 1. Troefsteun (3+ kaart in partners hoge kleur of laatst geboden kleur)
+  // 1. Troefsteun (3+ kaart in partners hoge kleur of laatst geboden kleur; voor openaar op 1-niveau hoge kleur eerst 4+ kaart)
   const uniekePartnerKleuren = [...new Set([...partnerKleuren].reverse())];
   const gesorteerdePartnerKleuren = [
     ...uniekePartnerKleuren.filter(
@@ -2087,8 +2135,15 @@ function bepaalForcingVangnetBieding(
       partnerKleuren.length >= 2 &&
       partnerKleuren[0] !== pKleur &&
       partnerKleurenOpLaagNiveau.has(pKleur);
+    const isOpenerSteunOp1NiveauHoog =
+      isOpenerRebidVangnet &&
+      forcingStatus === 'forcing-1-ronde' &&
+      isHogeKleur &&
+      partnerLaatsteBod?.type === BodType.Bod &&
+      partnerLaatsteBod.niveau === 1 &&
+      partnerLaatsteBod.kleur === pKleur;
     const minVereisteSteun = isHogeKleur
-      ? (!isSterke2C && isTweedePartnerKleurOpLaagNiveau ? 4 : 3)
+      ? (!isSterke2C && (isTweedePartnerKleurOpLaagNiveau || isOpenerSteunOp1NiveauHoog) ? 4 : 3)
       : (isSterke2C ? 3 : 4);
     if (steunLen >= minVereisteSteun) {
       let gekozenSteun: Bieding | null = null;
@@ -2113,6 +2168,25 @@ function bepaalForcingVangnetBieding(
           `Troefsteun (${steunLen}-kaart) op forcing bod van partner`
         );
       }
+    }
+  }
+
+  // 1b. Openaar toont ongeboden 4-kaart ♠ op 1-niveau indien legaal (bijv. 1♣ – (1♦) – 1♥ – Pas – 1♠)
+  if (
+    isOpenerRebidVangnet &&
+    forcingStatus === 'forcing-1-ronde' &&
+    (lengtes[CardsKleur.Schoppen] ?? 0) >= 4 &&
+    !eigenKleuren.includes(BiedKleur.Schoppen) &&
+    !partnerKleuren.includes(BiedKleur.Schoppen)
+  ) {
+    const eenSchoppen = vindLaagstLegaalBod(BiedKleur.Schoppen, 1, 1);
+    if (eenSchoppen) {
+      return bouwBeslissing(
+        eenSchoppen,
+        'forcing-vangnet-herhaling',
+        'Forcing-vangnet — Ongeboden 4-kaart ♠',
+        'Ongeboden 4-kaart schoppen op 1-niveau na forcing bod van partner'
+      );
     }
   }
 
@@ -2149,13 +2223,22 @@ function bepaalForcingVangnetBieding(
         : aantalOngebodenGedekt >= ongebodenKleuren.length - 1;
 
     if (vijandGedekt && ongebodenGedekt) {
-      const mikOpManche =
-        beoordeling.hcp >= 11 ||
-        (forcingStatus === 'manche-forcing' && beoordeling.hcp >= 8) ||
-        (isSterke2C && beoordeling.hcp >= 5);
-      let saBod = mikOpManche
-        ? vindLaagstLegaalBod(BiedKleur.SansAtout, 3, 3)
-        : null;
+      let saBod: Bieding | null = null;
+      if (isOpenerRebidVangnet && forcingStatus === 'forcing-1-ronde') {
+        if (beoordeling.hcp >= 20) {
+          saBod = vindLaagstLegaalBod(BiedKleur.SansAtout, 3, 3);
+        } else if (beoordeling.hcp >= 18) {
+          saBod = vindLaagstLegaalBod(BiedKleur.SansAtout, 2, 3);
+        } else {
+          saBod = vindLaagstLegaalBod(BiedKleur.SansAtout, 1, 2);
+        }
+      } else {
+        const mikOpManche =
+          beoordeling.hcp >= 11 ||
+          (forcingStatus === 'manche-forcing' && beoordeling.hcp >= 8) ||
+          (isSterke2C && beoordeling.hcp >= 5);
+        saBod = mikOpManche ? vindLaagstLegaalBod(BiedKleur.SansAtout, 3, 3) : null;
+      }
       if (!saBod) {
         saBod = vindLaagstLegaalBod(BiedKleur.SansAtout, 1, 3);
       }
@@ -2203,6 +2286,24 @@ function bepaalForcingVangnetBieding(
         'Forcing-vangnet — Kleurherhaling',
         'Herhaling van eigen 5+ kaart kleur op forcing bod van partner'
       );
+    }
+  }
+
+  // 3b. Openaar met ongemakkelijke minimumhand (bijv. 4-4 laag zonder stopper): liever eigen 4+ kleur op 2-niveau dan valse 2-kaart preference
+  if (isOpenerRebidVangnet) {
+    for (const k of [...new Set(eigenKleuren)]) {
+      const ck = BIED_NAAR_CARDS_KLEUR[k];
+      if (ck && (lengtes[ck] ?? 0) >= 4) {
+        const eigenVierBod = vindLaagstLegaalBod(k, 2, 2);
+        if (eigenVierBod) {
+          return bouwBeslissing(
+            eigenVierBod,
+            'forcing-vangnet-herhaling',
+            'Forcing-vangnet — Eigen kleur noodbod',
+            'Herhaling van eigen openingskleur (4+ kaart) op forcing bod van partner zonder stopper of fit'
+          );
+        }
+      }
     }
   }
 

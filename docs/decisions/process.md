@@ -447,5 +447,11 @@ Status: actief
 Bron: sessie 381
 Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 381` (B17/B6) —
 Reden: behoudt volledige compatibiliteit met bestaande release-regressietests tot de expliciete `Alpha 1.1.0`-tag.
+
+### PRC-S382-1
+Status: actief
+Bron: sessie 382
+Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 382` (B17/B6) —
+Reden: compatibiliteit met release-tests tot `Alpha 1.1.0`.
 <!-- END GENERATED DECISIONS -->
 

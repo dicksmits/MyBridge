@@ -546,5 +546,11 @@ Status: actief
 Bron: sessie 379
 Besluit: `CustomConventionsStore` valideert elke opgeslagen entry opnieuw bij het laden en schoont corrupte entries direct op —
 Reden: handmatig gewijzigde of beschadigde opslag veroorzaakt nooit een crash en behoudt alle overige geldige conventies.
+
+### ENG-S382-1
+Status: actief
+Bron: sessie 382
+Besluit: `bepaalPartnerForcingStatus` (regel 3d) controleert expliciet of partner ongepast is —
+Reden: nieuwe kleur na tussenbod is bij een ongepaste antwoorder 1-ronde forcing, niet bij een eerder gepaste hand.
 <!-- END GENERATED DECISIONS -->
 
