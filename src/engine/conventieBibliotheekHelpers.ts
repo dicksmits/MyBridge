@@ -449,6 +449,7 @@ export function bepaalActieveSystemenVoorFamilie(familieId: string): {
   const vijfKaart = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'standaard-vijfkaart-hoog');
   const club = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'nbb-standaard-hoog-clubspelers');
   const acol = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'acol-standaard');
+  const leSef = INGEBOUWDE_JSON_SYSTEMEN.find((s) => s.id === 'le-sef');
   const bridgeTv = VOORBEELD_BIEDSYSTEMEN.find((v) => v.id === 'bridge-tv-v1-12')?.data;
   const precision = VOORBEELD_BIEDSYSTEMEN.find(
     (v) => v.id === 'modern-standard-precision'
@@ -459,6 +460,7 @@ export function bepaalActieveSystemenVoorFamilie(familieId: string): {
   const inVijfKaart = isActiefIn(vijfKaart);
   const inClub = isActiefIn(club);
   const inAcol = isActiefIn(acol);
+  const inLeSef = isActiefIn(leSef);
   const inBridgeTv = isActiefIn(bridgeTv);
   const inPrecision = isActiefIn(precision);
 
@@ -478,6 +480,9 @@ export function bepaalActieveSystemenVoorFamilie(familieId: string): {
   }
   if (badges.length < 2 && inAcol) {
     badges.push('Acol');
+  }
+  if (badges.length < 2 && inLeSef) {
+    badges.push('Le SEF');
   }
   if (badges.length < 2 && inPrecision) {
     badges.push('Precision');

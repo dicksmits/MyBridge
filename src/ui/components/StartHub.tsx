@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactElement } from 'react';
 import { Play, Trophy, RotateCcw, History, FolderInput, Sliders } from 'lucide-react';
 import type { CompletedGame } from '../../types/gameHistory';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
+import { resolveBiedTekst } from '../../engine/biddingSchema';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import { useTranslation } from '../../i18n';
@@ -34,7 +35,7 @@ export function StartHub({
   onImporteerSpel,
   onOpenHandwerkplaats,
 }: StartHubProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
   const [userPrefs, setUserPrefs] = useState(() =>
     userPreferencesStore.haalVoorkeurenOp()
   );
@@ -47,7 +48,8 @@ export function StartHub({
 
   const actiefSysteemId = getActiefSysteemIdNZ();
   const actiefSysteem = resolveSysteemVoorInspector(actiefSysteemId);
-  const weergaveSysteemNaam = actiefSysteemNaam ?? actiefSysteem.naam;
+  const weergaveSysteemNaam =
+    actiefSysteemNaam ?? resolveBiedTekst(actiefSysteem.naamI18n ?? actiefSysteem.naam, taal);
   const isWedstrijdregels = userPrefs.wedstrijdregels;
 
   return (

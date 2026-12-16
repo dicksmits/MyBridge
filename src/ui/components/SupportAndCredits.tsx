@@ -126,6 +126,18 @@ export function CreditsSection(): ReactElement {
         </div>
 
         <div
+          data-testid="credits-kaart-ffb"
+          className="sm:col-span-2 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
+        >
+          <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            {t('steunEnCredits.ffbNaam')}
+          </div>
+          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            {t('steunEnCredits.ffbRol')}
+          </p>
+        </div>
+
+        <div
           data-testid="credits-kaart-maker"
           className="sm:col-span-2 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
         >

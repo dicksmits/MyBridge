@@ -691,6 +691,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     bridgePlusRol:
       'Source des données de tournoi du Simultané du Roy René incluses (donnes, feuilles de fréquence et commentaires). Avec nos chaleureux remerciements à Bridge Plus pour l’autorisation d’utiliser ces tournois dans MyBridge.',
     bridgePlusLinkLabel: 'www.bridgeplus.com',
+    ffbNaam: 'Fédération Française de Bridge (FFB) — Le SEF',
+    ffbRol:
+      'Source du système d’enchères officiel français Le SEF (Système d’Enseignement Français) : majeure 5e, ouvertures fortes 2♣/2♦, Roudi et signalisation pair-impair en défense.',
     dickSmitsNaam: 'Développement & Conception - Dick Smits',
     dickSmitsRol:
       'MyBridge a été conçu et développé comme un projet personnel par passion pour le bridge — pour tous ceux qui souhaitent s\'entraîner à leur rythme, jouer des tournois et approfondir leurs enchères et leur jeu de la carte.',

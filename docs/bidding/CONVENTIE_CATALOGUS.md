@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **5 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **2030 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **6 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **2030 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -14,6 +14,7 @@
 | `standaard-vijfkaart-hoog` | **NBB Standaard Hoog** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1332 |
 | `nbb-standaard-hoog-clubspelers` | **NBB Standaard Hoog voor clubspelers** | 15–17 HCP | 5-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 30 | 1435 |
 | `acol-standaard` | **ACOL Standaard** | 12–14 HCP | 4-kaart hoog | 2♣ sterk · Zwakke 2♦/2♥/2♠ | 26 | 1236 |
+| `le-sef` | **Le SEF (Frans Standaard Systeem)** | 15–17 HCP | 5-kaart hoog | SEF 2♣/2♦ (sterk) · Zwakke 2♥/2♠ | 33 | 1371 |
 
 ### Externe / Voorbeeld-Biedsystemen (`examplesRegistry.ts`)
 

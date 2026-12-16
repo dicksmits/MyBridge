@@ -130,8 +130,9 @@ describe('Opdracht 198 — Competitieve Conventie: Verdediging tegen Multi & Mui
         resolved.regels.some((r) => r.familieId === 'verdediging-multi-muiderberg')
       ).toBe(true);
 
-      // Standaard uit in ingebouwde systemen zodat bestaande profielen ongewijzigd blijven
+      // Standaard uit in ingebouwde NBB/Acol-systemen zodat die profielen ongewijzigd blijven (Le SEF gebruikt de conventie wel)
       for (const ingebouwd of INGEBOUWDE_JSON_SYSTEMEN) {
+        if (ingebouwd.id === 'le-sef') continue;
         expect(
           isFamilieActiefVoorSysteem(
             ingebouwd,

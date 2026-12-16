@@ -1149,5 +1149,17 @@ Status: actief
 Bron: sessie 382
 Besluit: `sterkeEenKlaver: false` op natuurlijke `1♣` 2-niveau SA-/3♣-regels —
 Reden: behoudt onafhankelijkheid van Precision's kunstmatige sterke `1♣`.
+
+### BID-S385-1
+Status: actief
+Bron: sessie 385
+Besluit: `le-sef` geregistreerd onder `categorie: "internationaal"` (`secundair: true`) met basisfamilies, `ruleOverrides` en 25 SEF-`customRules` —
+Reden: naadloze aansluiting op het modulaire JSON-biedsysteem zonder bestaande systeemkaarten aan te raken.
+
+### BID-S385-2
+Status: actief
+Bron: sessie 385
+Besluit: `valideerNbbBscHom2025` accepteert natuurlijke `1♣`/`1♦`-openingen vanaf 3 gegarandeerde kaarten in eigen kleur —
+Reden: Le SEF `1♦` (4+ ♦ of `4-4-3-2`) garandeert altijd minstens 3 ruiten.
 <!-- END GENERATED DECISIONS -->
 

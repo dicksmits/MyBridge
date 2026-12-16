@@ -471,5 +471,17 @@ Status: actief
 Bron: sessie 384
 Besluit: `APP_SESSION` verhoogd naar `384` (`Alpha 1.0.0-dev.384`) en `test/version.test.ts` bijgewerkt zonder `package.json` of `vite.config.ts` te wijzigen (B17) —
 Reden: het versiemechanisme loopt centraal via `src/config/version.ts`.
+
+### PRC-S385-1
+Status: actief
+Bron: sessie 385
+Besluit: `test/sessie246ConventieBibliotheekUitbreiding.test.ts`, `test/sessie248ConventieBibliotheekFrEn.test.ts` en `test/verdedigingMultiMuiderberg.test.ts` slaan `le-sef` over in de NBB/Acol standaard-uit controles (B6) —
+Reden: die checks borgen de eerdere NBB/Acol-profielen, terwijl `le-sef` bewust `landy`, `verdediging-multi-muiderberg`, `sef-sterke-opening`, `roudi` en `derde-kleur-forcing` activeert.
+
+### PRC-S385-2
+Status: actief
+Bron: sessie 385
+Besluit: `APP_SESSION` verhoogd naar `385` (`Alpha 1.0.0-dev.385`, B17) en `CONVENTIE_CATALOGUS.md` bijgewerkt zonder `package.json` of `vite.config.ts` te wijzigen —
+Reden: stabiele releaseversie en synchrone documentatie.
 <!-- END GENERATED DECISIONS -->
 

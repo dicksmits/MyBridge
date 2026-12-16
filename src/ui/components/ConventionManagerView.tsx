@@ -1296,11 +1296,11 @@ export function ConventionManagerView({
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-                  {resolveBiedTekst(profiel.naam, taal)}
+                  {resolveBiedTekst(profiel.naamI18n ?? profiel.naam, taal)}
                 </h3>
                 {tooltipTekst && (
                   <InfoTooltip
-                    titel={resolveBiedTekst(profiel.naam, taal)}
+                    titel={resolveBiedTekst(profiel.naamI18n ?? profiel.naam, taal)}
                     tekst={tooltipTekst}
                     testId={`info-tooltip-systeem-${profiel.id}`}
                   />
@@ -1400,7 +1400,7 @@ export function ConventionManagerView({
                   data-testid={`btn-meer-acties-${profiel.id}`}
                   aria-haspopup="menu"
                   aria-expanded={isMenuOpen}
-                  aria-label={`${t('biedsysteem.meerActiesLabel')} ${profiel.naam}`}
+                  aria-label={`${t('biedsysteem.meerActiesLabel')} ${resolveBiedTekst(profiel.naamI18n ?? profiel.naam, taal)}`}
                   onClick={() =>
                     setOpenActiesMenuId((prev) => (prev === profiel.id ? null : profiel.id))
                   }
@@ -1846,7 +1846,7 @@ export function ConventionManagerView({
                   >
                     {alleBeschikbareSystemen.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {resolveBiedTekst(s.naam, taal)}
+                        {resolveBiedTekst(s.naamI18n ?? s.naam, taal)}
                       </option>
                     ))}
                   </select>
@@ -1868,7 +1868,7 @@ export function ConventionManagerView({
                   >
                     {alleBeschikbareSystemen.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {resolveBiedTekst(s.naam, taal)}
+                        {resolveBiedTekst(s.naamI18n ?? s.naam, taal)}
                       </option>
                     ))}
                   </select>
@@ -2070,10 +2070,10 @@ export function ConventionManagerView({
             <div className="space-y-1.5 flex-1">
               {isStandaardSysteem ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{resolveBiedTekst(jsonSysteem.naam, taal)}</h2>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal)}</h2>
                   {jsonSysteem.beschrijving && (
                     <InfoTooltip
-                      titel={resolveBiedTekst(jsonSysteem.naam, taal)}
+                      titel={resolveBiedTekst(jsonSysteem.naamI18n ?? jsonSysteem.naam, taal)}
                       tekst={resolveBiedTekst(jsonSysteem.beschrijving, taal)}
                       testId="info-tooltip-detail-systeem"
                     />

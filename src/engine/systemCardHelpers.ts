@@ -288,6 +288,32 @@ export function bepaalStandaardUitkomenEnSignaleren(
     });
   }
 
+  const isLeSef =
+    profiel.id === 'le-sef' || profiel.bronSysteemId === 'le-sef';
+
+  if (isLeSef) {
+    return normaliseerUitkomenEnSignaleren({
+      uitkomstTegenKleur:
+        '4e van boven (1e/3e/5e optioneel); kleintje van xxx (Pair-impair), hoogste van serie',
+      uitkomstTegenSA:
+        '4e van boven; kleintje van xxx (Pair-impair), hoogste van serie',
+      aanloopSignaal: 'Hoog = aan, laag = af (Pair-impair)',
+      afwerpSignaal: 'Hoog = aan, laag = af (Pair-impair / Lavinthal)',
+      tellenSignaal: 'Pair-impair: hoog-laag = even (2/4/6), laag-hoog = oneven (1/3/5)',
+      opmerkingen:
+        'Conform FFB Le SEF: 4e van boven, hoogste van serie, Pair-impair tegenspelsignalering.',
+      uitkomstKleurStijl: '4e-van-boven',
+      ahTegenKleur: 'aas-van-ah',
+      uitkomstSAStijl: '4e-van-boven',
+      aanloopStijl: 'hoog-aan',
+      afwerpStijl: 'hoog-aan',
+      tellenStijl: 'hoog-even',
+      lavinthalBijAftroever: true,
+      smithEcho: false,
+      ...(profiel.uitkomenEnSignaleren ?? {}),
+    });
+  }
+
   const basisDefaults: UitkomenEnSignalerenConfig = isAcol
     ? {
         uitkomstTegenKleur: '4e van boven (MUD van drie kleintjes)',
@@ -335,6 +361,8 @@ export function bepaalStandaardUitkomsten(
     profiel.id === 'bridge-tv-v1-12' || profiel.bronSysteemId === 'bridge-tv-v1-12';
   const isAcol =
     profiel.id === 'acol-standaard' || profiel.bronSysteemId === 'acol-standaard';
+  const isLeSef =
+    profiel.id === 'le-sef' || profiel.bronSysteemId === 'le-sef';
   const legacyLeads = bepaalStandaardUitkomenEnSignaleren(profiel);
   const bronUitkomsten = profiel.uitkomsten ?? profiel.tegenspel;
 
@@ -362,6 +390,23 @@ export function bepaalStandaardUitkomsten(
         troefUitkomst: 'vierde-van-boven',
         vermijdOnderAasInTroef: true,
         drieKaartKleinUitkomst: 'tweede-mud',
+        signaleren: {
+          aanAf: 'hoog-aan',
+          distributie: 'hoog-laag-even',
+        },
+        ...(bronUitkomsten ?? {}),
+      },
+      legacyLeads
+    );
+  }
+
+  if (isLeSef) {
+    return normaliseerSysteemUitkomsten(
+      {
+        saUitkomst: 'vierde-van-boven',
+        troefUitkomst: 'vierde-van-boven',
+        vermijdOnderAasInTroef: true,
+        drieKaartKleinUitkomst: 'laagste',
         signaleren: {
           aanAf: 'hoog-aan',
           distributie: 'hoog-laag-even',
@@ -452,8 +497,12 @@ export function berekenSysteemKarakteristiek(
       tweeDelen.push(`Muiderberg ${formatBod('2H', taal)}/${formatBod('2S', taal)}`);
     }
     if (isActief('zwakke-twee')) {
+      const heeftZwakke2D = !(profiel.disabledRuleIds ?? []).includes('opening-zwakke-2d');
+      const zwakkeKleuren = heeftZwakke2D
+        ? `${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
+        : `${formatBod('2H', taal)}/${formatBod('2S', taal)}`;
       tweeDelen.push(
-        `${t('biedsysteem.zwakkeKort', undefined, taal)} ${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
+        `${t('biedsysteem.zwakkeKort', undefined, taal)} ${zwakkeKleuren}`
       );
     }
     if (isActief('zwakke-twee-5-6-ogust')) {
@@ -745,15 +794,27 @@ export function bouwSysteemkaartPdfData(
 
   const isActief = (fid: string) =>
     isFamilieActiefVoorSysteem(profiel, fid, alleSysteemFamilies);
-  const eenOpeningenTekst = isActief('prec-1c-sterk')
+  const isPrecision =
+    profiel.id === 'modern-standard-precision' ||
+    profiel.bronSysteemId === 'modern-standard-precision' ||
+    (alleSysteemFamilies.some((f) => f.id === 'prec-1c-sterk') && isActief('prec-1c-sterk'));
+  const isLeSef =
+    profiel.id === 'le-sef' || profiel.bronSysteemId === 'le-sef';
+  const eenOpeningenTekst = isPrecision
     ? (taal === 'en'
         ? '1♣ 16+ HCP artificial forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ card)'
         : taal === 'fr'
         ? '1♣ 16+ H artificiel forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ cartes)'
         : '1♣ 16+ HCP kunstmatig forcing · 1♦ 11–15 (2+ ♦) · 1♥/1♠ 11–15 (5+ kaart)')
-    : isActief('opening-1-montreal-4432')
-      ? `Montreal 1♣ (4432) & 1♦ (4+) · ${karakteristiek.hogeKleuren}`
-      : karakteristiek.hogeKleuren;
+    : isLeSef
+      ? (taal === 'en'
+          ? '1♣ 3+ ♣ · 1♦ 4+ ♦ (or exact 4-4-3-2) · 1♥/1♠ 5+ card'
+          : taal === 'fr'
+            ? '1♣ 3+ ♣ · 1♦ 4+ ♦ (ou 4-4-3-2) · 1♥/1♠ Majeure 5e'
+            : '1♣ 3+ ♣ · 1♦ 4+ ♦ (of exact 4-4-3-2) · 1♥/1♠ 5-kaart hoog')
+      : isActief('opening-1-montreal-4432')
+        ? `Montreal 1♣ (4432) & 1♦ (4+) · ${karakteristiek.hogeKleuren}`
+        : karakteristiek.hogeKleuren;
   const eenSaVijfKaartHoogTekst = isActief('opening-1sa-15-17')
     ? (profiel.familieKeuzes?.['opening-1sa-15-17']?.vijfKaartHoog ?? 'ja') === 'nee'
       ? t('biedsysteem.nietToegestaan', undefined, taal)

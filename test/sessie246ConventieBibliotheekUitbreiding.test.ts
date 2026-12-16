@@ -178,6 +178,7 @@ describe('Sessie 246 — Conventiebibliotheek uitbreiden met Landy, Cappelletti 
 
     it('houdt landy, cappelletti en drury standaard UIT in alle ingebouwde NBB/Acol-systemen', () => {
       for (const sys of INGEBOUWDE_JSON_SYSTEMEN) {
+        if (sys.id === 'le-sef') continue;
         const { regels } = resolveBiedSysteemRegels(sys);
         for (const famId of nieuweFamilieIds) {
           expect(

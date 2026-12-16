@@ -1,0 +1,1216 @@
+{
+  "id": "le-sef",
+  "naam": "Le SEF (Frans Standaard Systeem)",
+  "naamI18n": {
+    "nl": "Le SEF (Frans Standaard Systeem)",
+    "en": "Le SEF (French Standard System)",
+    "fr": "Le SEF (Système d’Enseignement Français)"
+  },
+  "beschrijving": {
+    "nl": "Het officiële Franse basissysteem (Fédération Française de Bridge): 5-kaart hoog, 1♦ 4+ (of 4-4-3-2), 1♣ 3+, 1SA 15–17 HCP, 2♣ Fort indéterminé, 2♦ Forcing de manche, zwakke 2♥/2♠, 2-over-1 (11+ HCP), Roudi 2♣, 3e kleur forcing en RKCB 3041.",
+    "en": "Official French standard system (Fédération Française de Bridge): 5-card majors, 1♦ 4+ (or 4-4-3-2), 1♣ 3+, 1NT 15–17 HCP, 2♣ Fort indéterminé, 2♦ Game Forcing, weak 2♥/2♠, 2-over-1 (11+ HCP), Roudi 2♣, 3rd suit forcing and RKCB 3041.",
+    "fr": "Système de base officiel de la Fédération Française de Bridge (FFB) : majeure 5e, 1♦ 4+ (ou 4-4-3-2), 1♣ 3+, 1SA 15–17 PH, 2♣ Fort indéterminé, 2♦ Forcing de manche, 2♥/2♠ faibles, 2-sur-1 (11+ PH), Roudi 2♣, 3e couleur forcing et Blackwood 3041."
+  },
+  "attributie": {
+    "nl": "Gebaseerd op Le SEF (Système d’Enseignement Français) van de Fédération Française de Bridge (FFB).",
+    "en": "Based on Le SEF (Système d’Enseignement Français) by the Fédération Française de Bridge (FFB).",
+    "fr": "Basé sur Le SEF (Système d’Enseignement Français) de la Fédération Française de Bridge (FFB)."
+  },
+  "categorie": "internationaal",
+  "secundair": true,
+  "versie": "1.0",
+  "schemaVersie": 1,
+  "auteur": "FFB / MyBridge",
+  "ingebouwd": true,
+  "uitkomenEnSignaleren": {
+    "uitkomstTegenKleur": "4e van boven (top van serie)",
+    "uitkomstTegenSA": "4e van boven (top van serie)",
+    "aanloopSignaal": "Hoog = aan, laag = af (Pair-impair)",
+    "afwerpSignaal": "Hoog = aan, laag = af (Pair-impair)",
+    "tellenSignaal": "Hoog-laag = even aantal, laag-hoog = oneven (Pair-impair)",
+    "opmerkingen": "FFB Le SEF tegenspel: 4e van boven en pair-impair signalering.",
+    "uitkomstKleurStijl": "4e-van-boven",
+    "ahTegenKleur": "aas-van-ah",
+    "uitkomstSAStijl": "4e-van-boven",
+    "aanloopStijl": "hoog-aan",
+    "afwerpStijl": "hoog-aan",
+    "tellenStijl": "hoog-even",
+    "lavinthalBijAftroever": true,
+    "smithEcho": false
+  },
+  "uitkomsten": {
+    "saUitkomst": "vierde-van-boven",
+    "troefUitkomst": "vierde-van-boven",
+    "vermijdOnderAasInTroef": true,
+    "drieKaartKleinUitkomst": "laagste",
+    "signaleren": {
+      "aanAf": "hoog-aan",
+      "distributie": "hoog-laag-even"
+    },
+    "combinatieRegels": [
+      {
+        "id": "ahx",
+        "patroon": "AHx / AHxx",
+        "troefUitkomst": {
+          "nl": "A (Aas van AH)",
+          "en": "A (Ace from AK)",
+          "fr": "A (As de AR)"
+        },
+        "saUitkomst": {
+          "nl": "H of 4e van boven",
+          "en": "K or 4th best",
+          "fr": "R ou 4e meilleure"
+        }
+      },
+      {
+        "id": "axxx-ab85",
+        "patroon": "Axxx / AB85 / AVxx",
+        "troefUitkomst": {
+          "nl": "Nooit onder Aas uitkomen (kies andere kleur of A)",
+          "en": "Never under Ace (choose another suit or A)",
+          "fr": "Jamais sous l'As (choisir une autre couleur ou A)"
+        },
+        "saUitkomst": {
+          "nl": "4e van boven (langste ongeboden kleur of partners kleur)",
+          "en": "4th best (longest unbid suit or partner's suit)",
+          "fr": "4e meilleure (longue non nommée ou couleur du partenaire)"
+        }
+      },
+      {
+        "id": "hvbx",
+        "patroon": "HVBx / HV10x / HVx",
+        "troefUitkomst": {
+          "nl": "H (top van serie)",
+          "en": "K (top of sequence)",
+          "fr": "R (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "H (top van serie)",
+          "en": "K (top of sequence)",
+          "fr": "R (tête de séquence)"
+        }
+      },
+      {
+        "id": "vb10x",
+        "patroon": "VB10x / VB9x",
+        "troefUitkomst": {
+          "nl": "V (top van serie)",
+          "en": "Q (top of sequence)",
+          "fr": "D (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "V (top van serie)",
+          "en": "Q (top of sequence)",
+          "fr": "D (tête de séquence)"
+        }
+      },
+      {
+        "id": "b109x",
+        "patroon": "B109x / B108x",
+        "troefUitkomst": {
+          "nl": "B (top van serie)",
+          "en": "J (top of sequence)",
+          "fr": "V (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "B (top van serie)",
+          "en": "J (top of sequence)",
+          "fr": "V (tête de séquence)"
+        }
+      },
+      {
+        "id": "1098x",
+        "patroon": "1098x / 109x",
+        "troefUitkomst": {
+          "nl": "10 (top van serie)",
+          "en": "10 (top of sequence)",
+          "fr": "10 (tête de séquence)"
+        },
+        "saUitkomst": {
+          "nl": "10 (top van serie)",
+          "en": "10 (top of sequence)",
+          "fr": "10 (tête de séquence)"
+        }
+      },
+      {
+        "id": "xx",
+        "patroon": "xx (doubleton)",
+        "troefUitkomst": {
+          "nl": "Hoogste (pair-impair: hoog van even)",
+          "en": "Highest (top of doubleton)",
+          "fr": "Plus haute (pair-impair : en tête d'un pair)"
+        },
+        "saUitkomst": {
+          "nl": "Hoogste (pair-impair: hoog van even)",
+          "en": "Highest (top of doubleton)",
+          "fr": "Plus haute (pair-impair : en tête d'un pair)"
+        }
+      },
+      {
+        "id": "xxx",
+        "patroon": "xxx (3-kaart klein)",
+        "troefUitkomst": {
+          "nl": "Laagste (pair-impair: laag van oneven)",
+          "en": "Lowest (pair-impair: low from odd)",
+          "fr": "Plus basse (pair-impair : en bas d'un impair)"
+        },
+        "saUitkomst": {
+          "nl": "Laagste (pair-impair: laag van oneven)",
+          "en": "Lowest (pair-impair: low from odd)",
+          "fr": "Plus basse (pair-impair : en bas d'un impair)"
+        }
+      }
+    ]
+  },
+  "actieveFamilies": {
+    "opening-1-vijfkaart-hoog": true,
+    "opening-1-montreal-4432": false,
+    "opening-1-vierkaart-hoog": false,
+    "opening-1sa-15-17": true,
+    "opening-1sa-12-14": false,
+    "stayman-klassiek": true,
+    "puppet-stayman-1sa": false,
+    "opening-2sa": true,
+    "stayman-2sa-klassiek": true,
+    "niemeijer-2sa": false,
+    "jacoby-transfers": true,
+    "texas-transfers": true,
+    "minor-transfers-uit": true,
+    "minor-transfers-2s-3c": false,
+    "minor-transfers-four-suit": false,
+    "zwakke-twee": true,
+    "zwakke-twee-5-6-ogust": false,
+    "muiderberg": false,
+    "multi-2d": false,
+    "sterke-2klaver": false,
+    "sef-sterke-opening": true,
+    "benji-2c-2d": false,
+    "minor-raises-natuurlijk": true,
+    "inverted-minors": false,
+    "major-raises-standaard": true,
+    "bergen-raises": false,
+    "checkback-uit": false,
+    "checkback-nmf": false,
+    "xy-sa": false,
+    "roudi": true,
+    "derde-kleur-forcing": true,
+    "gerber": false,
+    "rkcb": true,
+    "klassiek-blackwood": false,
+    "avarelli": false,
+    "volgbieden": true,
+    "zwakke-sprongvolgbiedingen": true,
+    "intermediate-sprongvolgbiedingen": false,
+    "michaels-unusual-2sa": true,
+    "ghestem": false,
+    "informatiedoublet": true,
+    "negatief-doublet": true,
+    "steun-doublet": false,
+    "responsief-doublet": true,
+    "heropenings-doublet": true,
+    "maximaal-doublet": false,
+    "preempts-normaal": true,
+    "preempts-agressief": false,
+    "herbiedingen": true,
+    "reverse": true,
+    "vierde-kleur": true,
+    "lebensohl": true,
+    "multi-landy": false,
+    "landy": true,
+    "cappelletti": false,
+    "dont": false,
+    "strafdoublet-1sa": false,
+    "kwantitatief-4sa": true,
+    "gemengde-cuebids": true,
+    "lightner-doublet": true,
+    "truscott-jordan-2sa": true,
+    "verdediging-multi-muiderberg": true,
+    "drury": false
+  },
+  "familieKeuzes": {
+    "opening-1sa-15-17": {
+      "vijfKaartHoog": "ja"
+    },
+    "rkcb": {
+      "variant": "3041"
+    },
+    "negatief-doublet": {
+      "totEnMetNiveau": "3S"
+    }
+  },
+  "disabledRuleIds": [
+    "rebid-opener-1sa-15-17",
+    "opening-zwakke-2d",
+    "zwakke-twee-resp-2h-nieuwe-kleur",
+    "zwakke-twee-resp-3d-steun",
+    "zwakke-twee-rebid-min-3d",
+    "zwakke-twee-opener-rebid-3d-na-2hs"
+  ],
+  "ruleOverrides": {
+    "vkh-opening-1d": {
+      "naam": {
+        "nl": "1♦ Opening (4+ ♦ of exact 4-4-3-2)",
+        "en": "1♦ Opening (4+ ♦ or exact 4-4-3-2)",
+        "fr": "Ouverture 1♦ (4+ ♦ ou 4-4-3-2 exact)"
+      },
+      "beschrijving": {
+        "nl": "12–21 HCP, 4+ kaart ruiten (of 3-kaart ruiten uitsluitend bij 4♠-4♥-3♦-2♣; 1♣ heeft altijd 3+ ♣)",
+        "en": "12–21 HCP, 4+ card diamonds (or 3-card diamonds only with 4♠-4♥-3♦-2♣; 1♣ always shows 3+ ♣)",
+        "fr": "12–21 PH, 4+ carreaux (ou 3 carreaux uniquement avec 4♠-4♥-3♦-2♣ ; 1♣ promet toujours 3+ ♣)"
+      },
+      "condities": {
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "allOf": [
+          {
+            "anyOf": [
+              { "hcp": { "min": 12, "max": 21 } },
+              { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+            ]
+          },
+          {
+            "anyOf": [
+              { "kleurLengte": { "ruiten": { "min": 4 }, "klaveren": { "max": 4 } } },
+              { "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "max": 5 } } },
+              { "kleurLengte": { "ruiten": { "min": 6 }, "klaveren": { "max": 5 } } },
+              { "kleurLengte": { "ruiten": { "min": 7 } } },
+              {
+                "kleurLengte": {
+                  "schoppen": { "min": 4, "max": 4 },
+                  "harten": { "min": 4, "max": 4 },
+                  "ruiten": { "min": 3, "max": 3 },
+                  "klaveren": { "min": 2, "max": 2 }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vkh-opening-1c": {
+      "naam": {
+        "nl": "1♣ Opening (3+ ♣, nooit 2-kaart)",
+        "en": "1♣ Opening (3+ ♣, never 2-card)",
+        "fr": "Ouverture 1♣ (3+ ♣, jamais 2 cartes)"
+      },
+      "beschrijving": {
+        "nl": "12–21 HCP, minstens 3-kaart klaveren zonder 5-kaart hoog of 4-kaart ruiten",
+        "en": "12–21 HCP, at least 3-card clubs without a 5-card major or 4-card diamonds",
+        "fr": "12–21 PH, au moins 3 trèfles sans majeure 5e ni 4 carreaux"
+      },
+      "condities": {
+        "kleurLengte": { "klaveren": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          { "hcp": { "min": 12, "max": 21 } },
+          { "hcp": { "min": 8, "max": 11 }, "zarPunten": { "min": 26 } }
+        ]
+      }
+    },
+    "opening-2sa": {
+      "naam": {
+        "nl": "2SA Opening (20–21 HCP)",
+        "en": "2NT Opening (20–21 HCP)",
+        "fr": "Ouverture 2SA (20–21 PH)"
+      },
+      "beschrijving": {
+        "nl": "Evenwichtige hand (4333, 4432, 5332) met 20–21 HCP (22–23 gaat via 2♣ Fort indéterminé)",
+        "en": "Balanced hand (4333, 4432, 5332) with 20–21 HCP (22–23 opens 2♣ Fort indéterminé)",
+        "fr": "Main régulière (4333, 4432, 5332) de 20–21 PH (22–23 ouvre de 2♣ Fort indéterminé)"
+      },
+      "condities": {
+        "hcp": { "min": 20, "max": 21 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+      }
+    },
+    "rebid-stayman-2sa-opener-accept-6sa": {
+      "naam": {
+        "nl": "Opener 6SA na kwantitatieve 4SA (21 HCP)",
+        "en": "Opener 6NT after quantitative 4NT (21 HCP)",
+        "fr": "Ouvreur 6SA sur 4SA quantitatif (21 PH)"
+      },
+      "beschrijving": {
+        "nl": "Opener accepteert de kwantitatieve 4SA-invite na 2SA Stayman naar 6SA met een maximum van 21 HCP",
+        "en": "Opener accepts the quantitative 4NT invitation after 2NT Stayman to 6NT with a 21 HCP maximum",
+        "fr": "L'ouvreur accepte l'invitation quantitative 4SA vers 6SA avec un maximum de 21 PH"
+      },
+      "condities": {
+        "hcp": { "min": 21, "max": 21 },
+        "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)-PAS-4SA(-PAS)?$"
+      }
+    },
+    "vkh-antw-2c-na-1dhs": {
+      "naam": {
+        "nl": "2♣ Antwoord (2-over-1, 11+ HCP)",
+        "en": "2♣ Response (2-over-1, 11+ HCP)",
+        "fr": "Réponse 2♣ (2-sur-1, 11+ PH)"
+      },
+      "beschrijving": {
+        "nl": "2-over-1 antwoord 2♣ met 11+ HCP en 4+ klaveren (forcing 1 ronde)",
+        "en": "2-over-1 response 2♣ with 11+ HCP and 4+ clubs (forcing 1 round)",
+        "fr": "Réponse 2-sur-1 à 2♣ avec 11+ PH et 4+ trèfles (forcing 1 tour)"
+      },
+      "condities": {
+        "hcp": { "min": 11, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1R|1D|1H|1S)(-(PAS|X))?$"
+      }
+    },
+    "vkh-antw-2d-na-1hs": {
+      "naam": {
+        "nl": "2♦ Antwoord (2-over-1, 11+ HCP)",
+        "en": "2♦ Response (2-over-1, 11+ HCP)",
+        "fr": "Réponse 2♦ (2-sur-1, 11+ PH)"
+      },
+      "beschrijving": {
+        "nl": "2-over-1 antwoord 2♦ na 1♥/1♠ met 11+ HCP en 4+ ruiten (forcing 1 ronde)",
+        "en": "2-over-1 response 2♦ after 1♥/1♠ with 11+ HCP and 4+ diamonds (forcing 1 round)",
+        "fr": "Réponse 2-sur-1 à 2♦ après 1♥/1♠ avec 11+ PH et 4+ carreaux (forcing 1 tour)"
+      },
+      "condities": {
+        "hcp": { "min": 11, "max": 37 },
+        "kleurLengte": { "ruiten": { "min": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?$"
+      }
+    },
+    "vkh-antw-2h-na-1s": {
+      "naam": {
+        "nl": "2♥ Antwoord (2-over-1 na 1♠, 11+ HCP)",
+        "en": "2♥ Response (2-over-1 after 1♠, 11+ HCP)",
+        "fr": "Réponse 2♥ (2-sur-1 après 1♠, 11+ PH)"
+      },
+      "beschrijving": {
+        "nl": "2-over-1 antwoord 2♥ na 1♠ met 11+ HCP en 5+ harten (forcing 1 ronde)",
+        "en": "2-over-1 response 2♥ after 1♠ with 11+ HCP and 5+ hearts (forcing 1 round)",
+        "fr": "Réponse 2-sur-1 à 2♥ après 1♠ avec 11+ PH et 5+ cœurs (forcing 1 tour)"
+      },
+      "condities": {
+        "hcp": { "min": 11, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
+      }
+    },
+    "vkh-antw-1sa-na-1kleur": {
+      "naam": {
+        "nl": "1SA Antwoord op 1-kleuropening (6–10 HCP)",
+        "en": "1NT Response to 1-Suit Opening (6–10 HCP)",
+        "fr": "Réponse 1SA sur Ouverture 1 à la Couleur (6–10 PH)"
+      },
+      "beschrijving": {
+        "nl": "Natuurlijk niet-forcing 1SA antwoord (6–10 HCP, zonder fit of hoger 1-over-1 bod)",
+        "en": "Natural non-forcing 1NT response (6–10 HCP, without fit or higher 1-over-1 bid)",
+        "fr": "Réponse naturelle 1SA non forcing (6–10 PH, sans fit ni enchère 1-sur-1)"
+      },
+      "condities": {
+        "hcp": { "min": 6, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+      }
+    },
+    "vkh-antw-2sa-na-1kleur": {
+      "naam": {
+        "nl": "2SA Inviterend Antwoord op 1-kleuropening (11–12 HCP)",
+        "en": "2NT Invitational Response to 1-Suit Opening (11–12 HCP)",
+        "fr": "Réponse 2SA Invitante sur Ouverture 1 à la Couleur (11–12 PH)"
+      },
+      "beschrijving": {
+        "nl": "Inviterend natuurlijk 2SA antwoord op 1-kleuropening (11–12 HCP, evenwichtig zonder 4-kaart hoge kleur)",
+        "en": "Invitational natural 2NT response to 1-suit opening (11–12 HCP, balanced without a 4-card major)",
+        "fr": "Réponse naturelle invitante 2SA sur ouverture 1 à la couleur (11–12 PH, régulier sans majeure 4e)"
+      },
+      "prioriteit": 77,
+      "condities": {
+        "hcp": { "min": 11, "max": 12 },
+        "verdeling": ["4333", "4432", "5332"],
+        "kleurLengte": { "harten": { "max": 3 }, "schoppen": { "max": 3 } },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-(PAS|X))?$"
+      }
+    },
+    "zwakke-twee-resp-2sa": {
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-2s-nieuwe-kleur": {
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2H(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-3c-nieuwe-kleur": {
+      "condities": {
+        "hcp": { "min": 12, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?$"
+      }
+    },
+    "zwakke-twee-rebid-max-feature-3c": {
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } }
+        ]
+      }
+    },
+    "zwakke-twee-rebid-max-feature-3h": {
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*2S-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } }
+        ]
+      }
+    },
+    "zwakke-twee-rebid-max-feature-3s": {
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*2H-PAS-2SA(-PAS)?$",
+        "anyOf": [
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["A"] } } },
+          { "honourKwaliteit": { "schoppen": { "vereistePlaatjes": ["K"] } } }
+        ]
+      }
+    },
+    "zwakke-twee-rebid-max-3sa": {
+      "condities": {
+        "hcp": { "min": 8, "max": 10 },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-PAS-2SA(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-na-min-3sa": {
+      "condities": {
+        "hcp": { "min": 19, "max": 37 },
+        "stopperInKleur": { "harten": true, "schoppen": true },
+        "biedverloopPatroon": "^(PAS-)*(2H(-PAS)?-2SA(-PAS)?-3H|2S(-PAS)?-2SA(-PAS)?-3S)(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-na-feature-3sa": {
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "stopperInKleur": { "harten": true, "schoppen": true },
+        "anyOf": [
+          { "biedverloopPatroon": "^(PAS-)*2H(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3S)(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*2S(-PAS)?-2SA(-PAS)?-(3C|3R|3D|3H)(-PAS)?$" }
+        ]
+      }
+    },
+    "zwakke-twee-resp-na-min-pas": {
+      "condities": {
+        "hcp": { "min": 15, "max": 18 },
+        "biedverloopPatroon": "^(PAS-)*(2H(-PAS)?-2SA(-PAS)?-3H|2S(-PAS)?-2SA(-PAS)?-3S)(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-na-3sa-pas": {
+      "condities": {
+        "hcp": { "min": 15, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)(-PAS)?-2SA(-PAS)?-3SA(-PAS)?$"
+      }
+    },
+    "zwakke-twee-opener-steun-3s-na-2s": {
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 3 } },
+        "biedverloopPatroon": "^(PAS-)*2H-PAS-2S(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-4s-na-3s-steun": {
+      "condities": {
+        "hcp": { "min": 13, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2H-PAS-2S-PAS-3S(-PAS)?$"
+      }
+    },
+    "zwakke-twee-resp-xx-sterk": {
+      "condities": {
+        "hcp": { "min": 14, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-X$"
+      }
+    },
+    "zwakke-twee-opener-pas-na-xx": {
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(2H|2S)-X-XX(-PAS)?$"
+      }
+    }
+  },
+  "customRules": [
+    {
+      "id": "sef-2c-antw-2d-relais-negatief",
+      "naam": {
+        "nl": "SEF 2♦ Relais na 2♣ (0–7 HCP)",
+        "en": "SEF 2♦ Relay over 2♣ (0–7 HCP)",
+        "fr": "SEF Relais 2♦ sur 2♣ (0–7 PH)"
+      },
+      "beschrijving": {
+        "nl": "Verplicht wachtbod/relais 2♦ (alert) na SEF 2♣-opening met elke zwakke hand (0–7 HCP).",
+        "en": "Waiting/negative relay 2♦ (alert) after SEF 2♣ opening with any weak hand (0–7 HCP).",
+        "fr": "Relais d'attente/négatif 2♦ (alerte) sur l'ouverture SEF 2♣ avec toute main faible (0–7 PH)."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-antw-2s-positief",
+      "naam": {
+        "nl": "SEF 2♠ Positief na 2♣ (8+ HCP, 5+ ♠)",
+        "en": "SEF 2♠ Positive over 2♣ (8+ HCP, 5+ ♠)",
+        "fr": "SEF 2♠ Positif sur 2♣ (8+ PH, 5+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Positief mancheforcing antwoord 2♠ na SEF 2♣ met 8+ HCP en 5+ kaart schoppen.",
+        "en": "Positive game-forcing 2♠ response over SEF 2♣ with 8+ HCP and 5+ card spades.",
+        "fr": "Réponse positive forcing de manche 2♠ sur SEF 2♣ avec 8+ PH et 5+ cartes à pique."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-antw-2h-positief",
+      "naam": {
+        "nl": "SEF 2♥ Positief na 2♣ (8+ HCP, 5+ ♥)",
+        "en": "SEF 2♥ Positive over 2♣ (8+ HCP, 5+ ♥)",
+        "fr": "SEF 2♥ Positif sur 2♣ (8+ PH, 5+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Positief mancheforcing antwoord 2♥ na SEF 2♣ met 8+ HCP en 5+ kaart harten.",
+        "en": "Positive game-forcing 2♥ response over SEF 2♣ with 8+ HCP and 5+ card hearts.",
+        "fr": "Réponse positive forcing de manche 2♥ sur SEF 2♣ avec 8+ PH et 5+ cartes à cœur."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-antw-3c-positief",
+      "naam": {
+        "nl": "SEF 3♣ Positief na 2♣ (8+ HCP, 5+ ♣)",
+        "en": "SEF 3♣ Positive over 2♣ (8+ HCP, 5+ ♣)",
+        "fr": "SEF 3♣ Positif sur 2♣ (8+ PH, 5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "Positief mancheforcing antwoord 3♣ na SEF 2♣ met 8+ HCP en 5+ kaart klaveren.",
+        "en": "Positive game-forcing 3♣ response over SEF 2♣ with 8+ HCP and 5+ card clubs.",
+        "fr": "Réponse positive forcing de manche 3♣ sur SEF 2♣ avec 8+ PH et 5+ cartes à trèfle."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-antw-3d-positief",
+      "naam": {
+        "nl": "SEF 3♦ Positief na 2♣ (8+ HCP, 5+ ♦)",
+        "en": "SEF 3♦ Positive over 2♣ (8+ HCP, 5+ ♦)",
+        "fr": "SEF 3♦ Positif sur 2♣ (8+ PH, 5+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "Positief mancheforcing antwoord 3♦ na SEF 2♣ met 8+ HCP en 5+ kaart ruiten.",
+        "en": "Positive game-forcing 3♦ response over SEF 2♣ with 8+ HCP and 5+ card diamonds.",
+        "fr": "Réponse positive forcing de manche 3♦ sur SEF 2♣ avec 8+ PH et 5+ cartes à carreau."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "ruiten": { "min": 5 },
+          "klaveren": { "max": 4 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-antw-2sa-positief",
+      "naam": {
+        "nl": "SEF 2SA Positief na 2♣ (8+ HCP gebalanceerd)",
+        "en": "SEF 2NT Positive over 2♣ (8+ HCP balanced)",
+        "fr": "SEF 2SA Positif sur 2♣ (8+ PH régulier)"
+      },
+      "beschrijving": {
+        "nl": "Positief mancheforcing antwoord 2SA na SEF 2♣ met 8+ HCP gebalanceerd zonder 5-kaart.",
+        "en": "Positive game-forcing 2NT response over SEF 2♣ with 8+ HCP balanced without a 5-card suit.",
+        "fr": "Réponse positive forcing de manche 2SA sur SEF 2♣ avec 8+ PH régulier sans couleur 5e."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-antw-2d-wacht-8plus",
+      "naam": {
+        "nl": "SEF 2♦ Wachtbod na 2♣ (8+ HCP ongebalanceerd zonder 5-kaart)",
+        "en": "SEF 2♦ Waiting over 2♣ (8+ HCP unbalanced without 5-card suit)",
+        "fr": "SEF 2♦ d'attente sur 2♣ (8+ PH irrégulier sans couleur 5e)"
+      },
+      "beschrijving": {
+        "nl": "Wachtrelais 2♦ (alert) met 8+ HCP zonder directe 5-kaart of SA-verdeling.",
+        "en": "Waiting relay 2♦ (alert) with 8+ HCP without a 5-card suit or balanced NT hand.",
+        "fr": "Relais d'attente 2♦ (alerte) avec 8+ PH sans couleur 5e ni main régulière."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 88,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*2C(-PAS)?$"
+      },
+      "bod": "2D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-rebid-2s",
+      "naam": {
+        "nl": "SEF Opener 2♠ na 2♣ – 2♦ (ongebalanceerd, 5+ ♠)",
+        "en": "SEF Opener 2♠ after 2♣ – 2♦ (unbalanced, 5+ ♠)",
+        "fr": "SEF Ouvreur 2♠ après 2♣ – 2♦ (irrégulier, 5+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ toont openaar met 2♠ een sterke ongebalanceerde hand met 5+ schoppen.",
+        "en": "After 2♣ – 2♦ opener bids 2♠ showing a strong unbalanced hand with 5+ spades.",
+        "fr": "Après 2♣ – 2♦, l'ouvreur nomme 2♠ avec une main forte irrégulière et 5+ piques."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-rebid-2h",
+      "naam": {
+        "nl": "SEF Opener 2♥ na 2♣ – 2♦ (ongebalanceerd, 5+ ♥)",
+        "en": "SEF Opener 2♥ after 2♣ – 2♦ (unbalanced, 5+ ♥)",
+        "fr": "SEF Ouvreur 2♥ après 2♣ – 2♦ (irrégulier, 5+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ toont openaar met 2♥ een sterke ongebalanceerde hand met 5+ harten.",
+        "en": "After 2♣ – 2♦ opener bids 2♥ showing a strong unbalanced hand with 5+ hearts.",
+        "fr": "Après 2♣ – 2♦, l'ouvreur nomme 2♥ avec une main forte irrégulière et 5+ cœurs."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "2H",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-rebid-3d",
+      "naam": {
+        "nl": "SEF Opener 3♦ na 2♣ – 2♦ (ongebalanceerd, 5+ ♦)",
+        "en": "SEF Opener 3♦ after 2♣ – 2♦ (unbalanced, 5+ ♦)",
+        "fr": "SEF Ouvreur 3♦ après 2♣ – 2♦ (irrégulier, 5+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ toont openaar met 3♦ een sterke ongebalanceerde hand met 5+ ruiten.",
+        "en": "After 2♣ – 2♦ opener bids 3♦ showing a strong unbalanced hand with 5+ diamonds.",
+        "fr": "Après 2♣ – 2♦, l'ouvreur nomme 3♦ avec une main forte irrégulière et 5+ carreaux."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-rebid-3c",
+      "naam": {
+        "nl": "SEF Opener 3♣ na 2♣ – 2♦ (ongebalanceerd, 5+ ♣)",
+        "en": "SEF Opener 3♣ after 2♣ – 2♦ (unbalanced, 5+ ♣)",
+        "fr": "SEF Ouvreur 3♣ après 2♣ – 2♦ (irrégulier, 5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ toont openaar met 3♣ een sterke ongebalanceerde hand met 5+ klaveren.",
+        "en": "After 2♣ – 2♦ opener bids 3♣ showing a strong unbalanced hand with 5+ clubs.",
+        "fr": "Après 2♣ – 2♦, l'ouvreur nomme 3♣ avec une main forte irrégulière et 5+ trèfles."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-2sa-3d-jacoby",
+      "naam": {
+        "nl": "SEF Transfer 3♦ (→ ♥) na 2♣ – 2♦ – 2SA",
+        "en": "SEF Transfer 3♦ (→ ♥) after 2♣ – 2♦ – 2NT",
+        "fr": "SEF Texas 3♦ (→ ♥) après 2♣ – 2♦ – 2SA"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ – 2SA (22–23 SA) vraagt 3♦ (alert) een transfer naar 3♥ met 5+ harten.",
+        "en": "After 2♣ – 2♦ – 2NT (22–23 NT) 3♦ (alert) transfers to 3♥ with 5+ hearts.",
+        "fr": "Après 2♣ – 2♦ – 2SA (22–23 SA), 3♦ (alerte) demande le transfert à 3♥ avec 5+ cœurs."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "3D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-2sa-3h-jacoby",
+      "naam": {
+        "nl": "SEF Transfer 3♥ (→ ♠) na 2♣ – 2♦ – 2SA",
+        "en": "SEF Transfer 3♥ (→ ♠) after 2♣ – 2♦ – 2NT",
+        "fr": "SEF Texas 3♥ (→ ♠) après 2♣ – 2♦ – 2SA"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ – 2SA (22–23 SA) vraagt 3♥ (alert) een transfer naar 3♠ met 5+ schoppen.",
+        "en": "After 2♣ – 2♦ – 2NT (22–23 NT) 3♥ (alert) transfers to 3♠ with 5+ spades.",
+        "fr": "Après 2♣ – 2♦ – 2SA (22–23 SA), 3♥ (alerte) demande le transfert à 3♠ avec 5+ piques."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-2sa-3c-stayman",
+      "naam": {
+        "nl": "SEF Stayman 3♣ na 2♣ – 2♦ – 2SA",
+        "en": "SEF Stayman 3♣ after 2♣ – 2♦ – 2NT",
+        "fr": "SEF Stayman 3♣ après 2♣ – 2♦ – 2SA"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ – 2SA (22–23 SA) vraagt 3♣ Stayman (alert) met 3+ HCP naar een 4-kaart hoog.",
+        "en": "After 2♣ – 2♦ – 2NT (22–23 NT) 3♣ Stayman (alert) with 3+ HCP asks for a 4-card major.",
+        "fr": "Après 2♣ – 2♦ – 2SA (22–23 SA), le Stayman 3♣ (alerte) avec 3+ PH recherche une majeure 4e."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 3, "max": 37 },
+        "anyOf": [
+          { "kleurLengte": { "harten": { "min": 4 } } },
+          { "kleurLengte": { "schoppen": { "min": 4 } } }
+        ],
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-2sa-3sa",
+      "naam": {
+        "nl": "SEF Antwoorder 3SA na 2♣ – 2♦ – 2SA (3+ HCP)",
+        "en": "SEF Responder 3NT after 2♣ – 2♦ – 2NT (3+ HCP)",
+        "fr": "SEF Répondant 3SA après 2♣ – 2♦ – 2SA (3+ PH)"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ – 2SA plaatst antwoorder met 3–9 HCP zonder 4-kaart hoog of 5-kaart hoog de manche in 3SA.",
+        "en": "After 2♣ – 2♦ – 2NT responder with 3–9 HCP bids 3NT game.",
+        "fr": "Après 2♣ – 2♦ – 2SA, le répondant avec 3–9 PH conclut à 3SA."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 3, "max": 9 },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2c-2sa-pas",
+      "naam": {
+        "nl": "SEF Antwoorder Pas na 2♣ – 2♦ – 2SA (0–2 HCP)",
+        "en": "SEF Responder Pass after 2♣ – 2♦ – 2NT (0–2 HCP)",
+        "fr": "SEF Répondant Passe après 2♣ – 2♦ – 2SA (0–2 PH)"
+      },
+      "beschrijving": {
+        "nl": "Na 2♣ – 2♦ – 2SA (niet forcing) past antwoorder met 0–2 HCP zonder 5-kaart hoog.",
+        "en": "After 2♣ – 2♦ – 2NT (non-forcing) responder passes with 0–2 HCP.",
+        "fr": "Après 2♣ – 2♦ – 2SA (non forcing), le répondant passe avec 0–2 PH."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": { "min": 0, "max": 2 },
+        "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2R|2D)-(PAS-)?2SA(-PAS)?$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-2h-relais-negatief",
+      "naam": {
+        "nl": "SEF 2♥ Relais na 2♦ (0–7 HCP)",
+        "en": "SEF 2♥ Relay over 2♦ (0–7 HCP)",
+        "fr": "SEF Relais 2♥ sur 2♦ (0–7 PH)"
+      },
+      "beschrijving": {
+        "nl": "Kunstmatig negatief/wachtrelais 2♥ (alert) na SEF 2♦ Forcing de Manche met 0–7 HCP.",
+        "en": "Artificial negative/waiting relay 2♥ (alert) after SEF 2♦ Game Forcing with 0–7 HCP.",
+        "fr": "Relais artificiel négatif/d'attente 2♥ (alerte) sur l'ouverture SEF 2♦ Forcing de Manche avec 0–7 PH."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 0, "max": 7 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-2s-positief",
+      "naam": {
+        "nl": "SEF 2♠ Positief na 2♦ (8+ HCP, 5+ ♠)",
+        "en": "SEF 2♠ Positive over 2♦ (8+ HCP, 5+ ♠)",
+        "fr": "SEF 2♠ Positif sur 2♦ (8+ PH, 5+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Positief antwoord 2♠ na SEF 2♦ Forcing de Manche met 8+ HCP en 5+ kaart schoppen.",
+        "en": "Positive 2♠ response over SEF 2♦ Game Forcing with 8+ HCP and 5+ card spades.",
+        "fr": "Réponse positive 2♠ sur SEF 2♦ Forcing de Manche avec 8+ PH et 5+ cartes à pique."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-3h-positief",
+      "naam": {
+        "nl": "SEF 3♥ Positief na 2♦ (8+ HCP, 5+ ♥)",
+        "en": "SEF 3♥ Positive over 2♦ (8+ HCP, 5+ ♥)",
+        "fr": "SEF 3♥ Positif sur 2♦ (8+ PH, 5+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Positief antwoord 3♥ na SEF 2♦ Forcing de Manche met 8+ HCP en 5+ kaart harten.",
+        "en": "Positive 3♥ response over SEF 2♦ Game Forcing with 8+ HCP and 5+ card hearts.",
+        "fr": "Réponse positive 3♥ sur SEF 2♦ Forcing de Manche avec 8+ PH et 5+ cartes à cœur."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "3H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-3c-positief",
+      "naam": {
+        "nl": "SEF 3♣ Positief na 2♦ (8+ HCP, 5+ ♣)",
+        "en": "SEF 3♣ Positive over 2♦ (8+ HCP, 5+ ♣)",
+        "fr": "SEF 3♣ Positif sur 2♦ (8+ PH, 5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "Positief antwoord 3♣ na SEF 2♦ Forcing de Manche met 8+ HCP en 5+ kaart klaveren.",
+        "en": "Positive 3♣ response over SEF 2♦ Game Forcing with 8+ HCP and 5+ card clubs.",
+        "fr": "Réponse positive 3♣ sur SEF 2♦ Forcing de Manche avec 8+ PH et 5+ cartes à trèfle."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-3d-positief",
+      "naam": {
+        "nl": "SEF 3♦ Positief na 2♦ (8+ HCP, 5+ ♦)",
+        "en": "SEF 3♦ Positive over 2♦ (8+ HCP, 5+ ♦)",
+        "fr": "SEF 3♦ Positif sur 2♦ (8+ PH, 5+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "Positief antwoord 3♦ na SEF 2♦ Forcing de Manche met 8+ HCP en 5+ kaart ruiten.",
+        "en": "Positive 3♦ response over SEF 2♦ Game Forcing with 8+ HCP and 5+ card diamonds.",
+        "fr": "Réponse positive 3♦ sur SEF 2♦ Forcing de Manche avec 8+ PH et 5+ cartes à carreau."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "kleurLengte": {
+          "ruiten": { "min": 5 },
+          "klaveren": { "max": 4 },
+          "harten": { "max": 4 },
+          "schoppen": { "max": 4 }
+        },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-2sa-positief",
+      "naam": {
+        "nl": "SEF 2SA Positief na 2♦ (8+ HCP gebalanceerd)",
+        "en": "SEF 2NT Positive over 2♦ (8+ HCP balanced)",
+        "fr": "SEF 2SA Positif sur 2♦ (8+ PH régulier)"
+      },
+      "beschrijving": {
+        "nl": "Positief antwoord 2SA na SEF 2♦ Forcing de Manche met 8+ HCP gebalanceerd.",
+        "en": "Positive 2NT response over SEF 2♦ Game Forcing with 8+ HCP balanced.",
+        "fr": "Réponse positive 2SA sur SEF 2♦ Forcing de Manche avec 8+ PH régulier."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 91,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-antw-2h-wacht-8plus",
+      "naam": {
+        "nl": "SEF 2♥ Wachtrelais na 2♦ (8+ HCP zonder 5-kaart)",
+        "en": "SEF 2♥ Waiting Relay over 2♦ (8+ HCP without 5-card suit)",
+        "fr": "SEF Relais d'attente 2♥ sur 2♦ (8+ PH sans couleur 5e)"
+      },
+      "beschrijving": {
+        "nl": "Kunstmatig wachtrelais 2♥ (alert) na SEF 2♦ met 8+ HCP ongebalanceerd zonder 5-kaart.",
+        "en": "Artificial waiting relay 2♥ (alert) after SEF 2♦ with 8+ HCP unbalanced without a 5-card suit.",
+        "fr": "Relais artificiel d'attente 2♥ (alerte) sur SEF 2♦ avec 8+ PH irrégulier sans couleur 5e."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "antwoord",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": { "min": 8, "max": 37 },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+      },
+      "bod": "2H",
+      "alert": true,
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-rebid-2sa-24plus",
+      "naam": {
+        "nl": "SEF Opener 2SA na 2♦ – 2♥ (24+ HCP gebalanceerd)",
+        "en": "SEF Opener 2NT after 2♦ – 2♥ (24+ HCP balanced)",
+        "fr": "SEF Ouvreur 2SA après 2♦ – 2♥ (24+ PH régulier)"
+      },
+      "beschrijving": {
+        "nl": "Na SEF 2♦ – 2♥ herbiedt openaar 2SA (mancheforcing) met 24+ HCP gebalanceerd.",
+        "en": "After SEF 2♦ – 2♥ opener rebids 2NT (game forcing) with 24+ HCP balanced.",
+        "fr": "Après SEF 2♦ – 2♥, l'ouvreur redemande à 2SA (forcing de manche) avec 24+ PH régulier."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": { "min": 24, "max": 37 },
+        "verdeling": ["4333", "4432", "5332"],
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-rebid-2s",
+      "naam": {
+        "nl": "SEF Opener 2♠ na 2♦ – 2♥ (5+ ♠)",
+        "en": "SEF Opener 2♠ after 2♦ – 2♥ (5+ ♠)",
+        "fr": "SEF Ouvreur 2♠ après 2♦ – 2♥ (5+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Na SEF 2♦ – 2♥ toont openaar met 2♠ zijn 5+ kaart schoppen (mancheforcing).",
+        "en": "After SEF 2♦ – 2♥ opener shows 5+ card spades with 2♠ (game forcing).",
+        "fr": "Après SEF 2♦ – 2♥, l'ouvreur montre 5+ piques par 2♠ (forcing de manche)."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "kleurLengte": { "schoppen": { "min": 5 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "2S",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-rebid-3h",
+      "naam": {
+        "nl": "SEF Opener 3♥ na 2♦ – 2♥ (5+ ♥)",
+        "en": "SEF Opener 3♥ after 2♦ – 2♥ (5+ ♥)",
+        "fr": "SEF Ouvreur 3♥ après 2♦ – 2♥ (5+ ♥)"
+      },
+      "beschrijving": {
+        "nl": "Na SEF 2♦ – 2♥ toont openaar met 3♥ zijn 5+ kaart harten (mancheforcing).",
+        "en": "After SEF 2♦ – 2♥ opener shows 5+ card hearts with 3♥ (game forcing).",
+        "fr": "Après SEF 2♦ – 2♥, l'ouvreur montre 5+ cœurs par 3♥ (forcing de manche)."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 93,
+      "condities": {
+        "kleurLengte": { "harten": { "min": 5 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "3H",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-rebid-3d",
+      "naam": {
+        "nl": "SEF Opener 3♦ na 2♦ – 2♥ (5+ ♦)",
+        "en": "SEF Opener 3♦ after 2♦ – 2♥ (5+ ♦)",
+        "fr": "SEF Ouvreur 3♦ après 2♦ – 2♥ (5+ ♦)"
+      },
+      "beschrijving": {
+        "nl": "Na SEF 2♦ – 2♥ toont openaar met 3♦ zijn 5+ kaart ruiten (mancheforcing).",
+        "en": "After SEF 2♦ – 2♥ opener shows 5+ card diamonds with 3♦ (game forcing).",
+        "fr": "Après SEF 2♦ – 2♥, l'ouvreur montre 5+ carreaux par 3♦ (forcing de manche)."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 92,
+      "condities": {
+        "kleurLengte": { "ruiten": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "3D",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "sef-2d-rebid-3c",
+      "naam": {
+        "nl": "SEF Opener 3♣ na 2♦ – 2♥ (5+ ♣)",
+        "en": "SEF Opener 3♣ after 2♦ – 2♥ (5+ ♣)",
+        "fr": "SEF Ouvreur 3♣ après 2♦ – 2♥ (5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "Na SEF 2♦ – 2♥ toont openaar met 3♣ zijn 5+ kaart klaveren (mancheforcing).",
+        "en": "After SEF 2♦ – 2♥ opener shows 5+ card clubs with 3♣ (game forcing).",
+        "fr": "Après SEF 2♦ – 2♥, l'ouvreur montre 5+ trèfles par 3♣ (forcing de manche)."
+      },
+      "familieId": "sef-sterke-opening",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "kleurLengte": { "klaveren": { "min": 5 }, "harten": { "max": 4 }, "schoppen": { "max": 4 } },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D)-(PAS-)?2H(-PAS)?$"
+      },
+      "bod": "3C",
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    }
+  ]
+}

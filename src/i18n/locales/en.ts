@@ -691,6 +691,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     bridgePlusRol:
       'Source of the bundled Roy René Simultané tournament data (deals, frequency tables and analyses). With sincere thanks to Bridge Plus for permission to use these tournaments in MyBridge.',
     bridgePlusLinkLabel: 'www.bridgeplus.com',
+    ffbNaam: 'Fédération Française de Bridge (FFB) — Le SEF',
+    ffbRol:
+      'Source of the official French standard bidding system Le SEF (Système d’Enseignement Français), including 5-card majors, strong 2♣/2♦ openings, Roudi and Pair-impair defensive signals.',
     dickSmitsNaam: 'Development & Concept - Dick Smits',
     dickSmitsRol:
       'MyBridge was designed and built as a personal hobby project out of a passion for bridge — for anyone who wants to practice at their own pace, play tournaments, and deepen their bidding and card play.',

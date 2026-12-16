@@ -83,6 +83,7 @@ import benji2c2dData from './rules/benji-2c-2d.json';
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
 import acolSysData from './systems/acol-standaard.json';
+import leSefSysData from './systems/le-sef.json';
 import standaardHoogSysData from '../../../bidding-systems/standaard-vijfkaart-hoog.json';
 import standaardHoogClubspelersSysData from '../../../bidding-systems/nbb-standaard-hoog-clubspelers.json';
 
@@ -185,6 +186,7 @@ export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [
   normaliseerStandaardSysteem(standaardHoogSysData),
   normaliseerStandaardSysteem(standaardHoogClubspelersSysData),
   normaliseerStandaardSysteem(acolSysData),
+  normaliseerStandaardSysteem(leSefSysData),
 ];
 
 /**

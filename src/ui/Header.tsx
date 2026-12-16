@@ -3,6 +3,7 @@ import { FolderInput, Info, ShieldCheck } from 'lucide-react';
 import { userPreferencesStore } from '../stores/userPreferencesStore';
 import { userBiddingSystemStore } from '../storage/userBiddingSystemStore';
 import { resolveSysteemVoorInspector } from '../engine/bridge/biddingRuleCatalog';
+import { resolveBiedTekst } from '../engine/biddingSchema';
 import { useTranslation } from '../i18n';
 import { MyBridgeLogo } from './components/MyBridgeLogo';
 
@@ -47,7 +48,7 @@ export function Header({
   isAnalysetafelActief = false,
   isToernooiActief = false,
 }: HeaderProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
   const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
   const [storeSysteemId, setStoreSysteemId] = useState(() => userPreferencesStore.haalActiefSysteemIdOp());
 
@@ -64,8 +65,9 @@ export function Header({
     actiefSysteemNaam ??
     (() => {
       const gevonden = userBiddingSystemStore.haalSysteemOp(storeSysteemId);
-      if (gevonden) return gevonden.naam;
-      return resolveSysteemVoorInspector(storeSysteemId).naam;
+      if (gevonden) return resolveBiedTekst(gevonden.naamI18n ?? gevonden.naam, taal);
+      const inspectorSysteem = resolveSysteemVoorInspector(storeSysteemId);
+      return resolveBiedTekst(inspectorSysteem.naamI18n ?? inspectorSysteem.naam, taal);
     })();
 
   const handleToggleWedstrijdregels = () => {

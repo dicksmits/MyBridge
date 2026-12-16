@@ -610,9 +610,11 @@ export function valideerNbbBscHom2025(input: ValideerNbbBscHomInput): NbbBscHomR
     const eigenKleur = bodNaarKleur(normBod);
     const gegarandeerdMin = berekenGegarandeerdeKleurMinima(regel.condities);
     const gegarandeerdMax = berekenGegarandeerdeKleurMaxima(regel.condities);
-    const belooftEigenVierKaart = eigenKleur !== null && gegarandeerdMin[eigenKleur] >= 4;
+    const minNatuurlijkEigen = normBod === '1C' || normBod === '1D' ? 3 : 4;
+    const belooftEigenNatuurlijk =
+      eigenKleur !== null && gegarandeerdMin[eigenKleur] >= minNatuurlijkEigen;
 
-    if (!belooftEigenVierKaart && heeftDisjunctieveOnbekendeKleuren(regel.condities, 4)) {
+    if (!belooftEigenNatuurlijk && heeftDisjunctieveOnbekendeKleuren(regel.condities, 4)) {
       voegBevindingToe({
         categorie: 'HOM',
         code: 'HOM_ONBEKENDE_1_OPENING',
@@ -632,7 +634,7 @@ export function valideerNbbBscHom2025(input: ValideerNbbBscHomInput): NbbBscHomR
     const belooftKortheidInAndereKleur = ALLE_KLEUREN.some(
       (k) => k !== eigenKleur && gegarandeerdMax[k] <= 1
     );
-    if (!belooftEigenVierKaart && belooftKortheidInAndereKleur) {
+    if (!belooftEigenNatuurlijk && belooftKortheidInAndereKleur) {
       voegBevindingToe({
         categorie: 'HOM',
         code: 'HOM_ONBEKENDE_1_OPENING',

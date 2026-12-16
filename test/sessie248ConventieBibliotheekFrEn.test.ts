@@ -190,6 +190,7 @@ describe('Sessie 248 — Conventiebibliotheek completeren voor Frans SEF & Engel
 
     it('houdt de 4 nieuwe families standaard UIT op ingebouwde NBB/Acol-systemen', () => {
       for (const sys of INGEBOUWDE_JSON_SYSTEMEN) {
+        if (sys.id === 'le-sef') continue;
         const { regels } = resolveBiedSysteemRegels(sys);
         for (const famId of NIEUWE_FAMILIES) {
           expect(regels.some((r) => r.familieId === famId)).toBe(false);

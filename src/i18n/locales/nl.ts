@@ -685,6 +685,9 @@ export const nlVertalingen = {
     bridgePlusRol:
       'Bron van de gebundelde Roy René Simultané-toernooigegevens (spellen, frequentiestaten en analyses). Met hartelijke dank aan Bridge Plus voor de toestemming om deze toernooien in MyBridge te mogen gebruiken.',
     bridgePlusLinkLabel: 'www.bridgeplus.com',
+    ffbNaam: 'Fédération Française de Bridge (FFB) — Le SEF',
+    ffbRol:
+      'Bron van het officiële Franse basisbiedsysteem Le SEF (Système d’Enseignement Français) voor het standaardbieden, de sterke 2♣/2♦-openingen, Roudi en Pair-impair tegenspelsignalering.',
     dickSmitsNaam: 'Ontwikkeling & Idee - Dick Smits',
     dickSmitsRol:
       'MyBridge is ontworpen en gebouwd als persoonlijk hobbyproject uit passie voor het bridgespel — voor iedereen die rustig wil oefenen, toernooien wil spelen en zijn bied- en speelplan wil verdiepen.',
