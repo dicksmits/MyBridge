@@ -406,5 +406,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 386 | "Sessie 386 (na Alpha 1.0.0) — Laadbare voorbeeldconventie: Control-antwoorden na sterke 2♣ (Aas = 2, Heer = 1)" | bidding-ai | 6 | – |
 | 387 | "Sessie 387 (na Alpha 1.0.0) — Robot-voorkeuren als 3-staps sliders: Denkniveau, Biedagressiviteit en Speelpauze robots" | ui | 13 | – |
 | 388 | "Sessie 388 (na Alpha 1.0.0) — Randgevallen uit de nulmeting (db-500-s1/s2/s3) analyseren en verbeteren" | play-ai-dds | 15 | – |
+| 389 | "Sessie 389 (na Alpha 1.0.0) — Tweede ronde randgevallen uit s1/s2/s3 analyseren en verbeteren" | play-ai-dds | 13 | – |
 <!-- END GENERATED SESSIONS -->
 

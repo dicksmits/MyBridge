@@ -20,6 +20,159 @@
     "standaardActief": true
   },
   {
+    "id": "rebid-stayman-2sa-na-3s-4sa-slem",
+    "naam": {
+      "nl": "Antwoorder 4♣ Slemverkenning na 2SA – 3♣ – 3♠ (11+ HCP, 4+ ♠)",
+      "en": "Responder 4♣ Slam Try after 2NT – 3♣ – 3♠ (11+ HCP, 4+ ♠)",
+      "fr": "Répondant 4♣ Chelem après 2SA – 3♣ – 3♠ (11+ H, 4+ ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♠ toont antwoorder met 4+ kaart ♠-fit en 11+ HCP (31+ punten samen) sleminteresse via 4♣, zodat 4SA kwantitatief blijft zonder ♠-fit",
+      "en": "After 2NT – 3♣ – 3♠, responder with a 4+ card ♠ fit and 11+ HCP (31+ combined points) initiates a slam try via 4♣, keeping 4NT quantitative without a ♠ fit",
+      "fr": "Après 2SA – 3♣ – 3♠, le répondant avec 4+ ♠ et 11+ H (31+ H ensemble) propose le chelem par 4♣ afin de garder 4SA quantitatif sans fit à ♠"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-opener-na-3s-4c-4d",
+    "naam": {
+      "nl": "Opener 4♦ Controlebod na 2SA – 3♣ – 3♠ – 4♣",
+      "en": "Opener 4♦ Control Cuebid after 2NT – 3♣ – 3♠ – 4♣",
+      "fr": "Ouvreur 4♦ Contrôle après 2SA – 3♣ – 3♠ – 4♣"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♠ – 4♣ toont opener ♦-controle (Aas of Heer) met slembereidheid (2+ Azen)",
+      "en": "After 2NT – 3♣ – 3♠ – 4♣, opener shows a ♦ control (Ace or King) with slam cooperation (2+ Aces)",
+      "fr": "Après 2SA – 3♣ – 3♠ – 4♣, l'ouvreur montre le contrôle ♦ (As ou Roi) avec intérêt de chelem (2+ As)"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "aantalAzen": { "min": 2 },
+      "anyOf": [
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S-PAS-4C(-PAS)?$"
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-opener-na-3s-4c-4h",
+    "naam": {
+      "nl": "Opener 4♥ Controlebod na 2SA – 3♣ – 3♠ – 4♣",
+      "en": "Opener 4♥ Control Cuebid after 2NT – 3♣ – 3♠ – 4♣",
+      "fr": "Ouvreur 4♥ Contrôle après 2SA – 3♣ – 3♠ – 4♣"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♠ – 4♣ toont opener ♥-controle (zonder ♦-controle) met slembereidheid (2+ Azen)",
+      "en": "After 2NT – 3♣ – 3♠ – 4♣, opener shows a ♥ control (without a ♦ control) with slam cooperation (2+ Aces)",
+      "fr": "Après 2SA – 3♣ – 3♠ – 4♣, l'ouvreur montre le contrôle ♥ (sans contrôle ♦) avec intérêt de chelem (2+ As)"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 95,
+    "condities": {
+      "aantalAzen": { "min": 2 },
+      "anyOf": [
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["A"] } } },
+        { "honourKwaliteit": { "harten": { "vereistePlaatjes": ["K"] } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S-PAS-4C(-PAS)?$"
+    },
+    "bod": "4H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-opener-na-3s-4c-4s",
+    "naam": {
+      "nl": "Opener 4♠ Afwijzing na 2SA – 3♣ – 3♠ – 4♣",
+      "en": "Opener 4♠ Signoff after 2NT – 3♣ – 3♠ – 4♣",
+      "fr": "Ouvreur 4♠ Arrêt après 2SA – 3♣ – 3♠ – 4♣"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♠ – 4♣ sluit opener af in 4♠ zonder voldoende slemcontroles",
+      "en": "After 2NT – 3♣ – 3♠ – 4♣, opener signs off in 4♠ without sufficient slam controls",
+      "fr": "Après 2SA – 3♣ – 3♠ – 4♣, l'ouvreur conclut à 4♠ sans contrôles suffisants"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S-PAS-4C(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-resp-na-3s-4c-cue-4sa",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 2SA – 3♣ – 3♠ – 4♣ – controlebod",
+      "en": "Responder 4NT RKCB after 2NT – 3♣ – 3♠ – 4♣ – cuebid",
+      "fr": "Répondant 4SA RKCB après 2SA – 3♣ – 3♠ – 4♣ – contrôle"
+    },
+    "beschrijving": {
+      "nl": "Na openers controlebod (4♦/4♥) op de 4♣-slemverkenning vraagt antwoorder met 11+ HCP naar keycards via 4SA RKCB",
+      "en": "After opener's control cuebid (4♦/4♥) over the 4♣ slam try, responder with 11+ HCP asks for keycards via 4NT RKCB",
+      "fr": "Après le contrôle de l'ouvreur (4♦/4♥) sur 4♣, le répondant avec 11+ H demande les clés par 4SA RKCB"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 96,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S-PAS-4C-PAS-(4R|4D|4H)(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-stayman-2sa-na-3h-4sa-slem",
+    "naam": {
+      "nl": "Antwoorder 4SA RKCB na 2SA – 3♣ – 3♥ (11+ HCP, 4+ ♥)",
+      "en": "Responder 4NT RKCB after 2NT – 3♣ – 3♥ (11+ HCP, 4+ ♥)",
+      "fr": "Répondant 4SA RKCB après 2SA – 3♣ – 3♥ (11+ H, 4+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na 2SA – 3♣ – 3♥ vraagt antwoorder met 4+ kaart ♥-fit en 11+ HCP (31+ punten samen) direct keycards via 4SA RKCB",
+      "en": "After 2NT – 3♣ – 3♥, responder with a 4+ card ♥ fit and 11+ HCP (31+ combined points) asks keycards via 4NT RKCB",
+      "fr": "Après 2SA – 3♣ – 3♥, le répondant avec 4+ ♥ et 11+ H (31+ H ensemble) pose directement le 4SA RKCB"
+    },
+    "familieId": "stayman-2sa-klassiek",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 11, "max": 37 },
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-opener-2sa-na-3c-3h",
     "naam": "Opener 3♥ op 2SA Stayman",
     "beschrijving": "Opener toont 4+ kaart harten na 2SA - 3♣",
@@ -213,9 +366,9 @@
       "fr": "Répondant 4SA Quantitatif après 2SA Stayman (11–12 H)"
     },
     "beschrijving": {
-      "nl": "Na 2SA – 3♣ – (3♦/3♥/3♠) nodigt 4SA kwantitatief uit tot 6SA met 11–12 HCP evenwichtig zonder fit",
-      "en": "After 2NT – 3♣ – (3♦/3♥/3♠), quantitative 4NT invites 6NT with 11–12 HCP balanced without fit",
-      "fr": "Après 2SA – 3♣ – (3♦/3♥/3♠), 4SA quantitatif invite au chelem à 6SA avec 11–12 H régulier sans fit"
+      "nl": "Na 2SA – 3♣ – (3♦) nodigt 4SA kwantitatief uit tot 6SA met 11–12 HCP evenwichtig",
+      "en": "After 2NT – 3♣ – (3♦), quantitative 4NT invites 6NT with 11–12 HCP balanced",
+      "fr": "Après 2SA – 3♣ – (3♦), 4SA quantitatif invite au chelem à 6SA avec 11–12 H régulier"
     },
     "familieId": "stayman-2sa-klassiek",
     "biedFase": "slem",
@@ -223,7 +376,7 @@
     "condities": {
       "hcp": { "min": 11, "max": 12 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
     },
     "bod": "4SA",
     "forcingStatus": "inviterend",
@@ -232,22 +385,39 @@
   {
     "id": "rebid-stayman-2sa-6sa-slem",
     "naam": {
-      "nl": "Antwoorder Direct 6SA na 2SA Stayman (13+ HCP)",
-      "en": "Responder Direct 6NT after 2NT Stayman (13+ HCP)",
-      "fr": "Répondant Direct 6SA après 2SA Stayman (13+ H)"
+      "nl": "Antwoorder Direct 6SA na 2SA Stayman (13+ HCP of 11+ HCP zonder fit)",
+      "en": "Responder Direct 6NT after 2NT Stayman (13+ HCP or 11+ HCP without fit)",
+      "fr": "Répondant Direct 6SA après 2SA Stayman (13+ H ou 11+ H sans fit)"
     },
     "beschrijving": {
-      "nl": "Met 13+ HCP evenwichtig zonder fit na 2SA Stayman biedt antwoorder direct 6SA",
-      "en": "With 13+ HCP balanced without fit after 2NT Stayman responder bids 6NT directly",
-      "fr": "Avec 13+ H régulier sans fit après 2SA Stayman le répondant conclut à 6SA"
+      "nl": "Met 13+ HCP na 3♦ of 11+ HCP evenwichtig zonder fit na 3♥/3♠ biedt antwoorder direct 6SA",
+      "en": "With 13+ HCP after 3♦ or 11+ HCP balanced without fit after 3♥/3♠ responder bids 6NT directly",
+      "fr": "Avec 13+ H après 3♦ ou 11+ H régulier sans fit après 3♥/3♠ le répondant conclut à 6SA"
     },
     "familieId": "stayman-2sa-klassiek",
     "biedFase": "slem",
     "prioriteit": 92,
     "condities": {
-      "hcp": { "min": 13, "max": 37 },
       "verdeling": ["4333", "4432", "5332"],
-      "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D|3H|3S)(-PAS)?$"
+      "anyOf": [
+        {
+          "hcp": { "min": 13, "max": 37 },
+          "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-(3R|3D)(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 11, "max": 37 },
+          "anyOf": [
+            {
+              "kleurLengte": { "harten": { "max": 3 } },
+              "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3H(-PAS)?$"
+            },
+            {
+              "kleurLengte": { "schoppen": { "max": 3 } },
+              "biedverloopPatroon": "^(PAS-)*2SA-PAS-3C-PAS-3S(-PAS)?$"
+            }
+          ]
+        }
+      ]
     },
     "bod": "6SA",
     "forcingStatus": "non-forcing",

@@ -1179,5 +1179,11 @@ Status: actief
 Bron: sessie 388
 Besluit: Nieuwe biedregels (Power Double, Jacoby tweekleuren, `1M-(3X)`, RKCB `♦/♣`) drietalig (`nl`/`en`/`fr`) en systeem-agnostisch toegevoegd —
 Reden: B16-compliance zonder regressie op `bidding-benchmark-100.json`.
+
+### BID-S389-1
+Status: actief
+Bron: sessie 389
+Besluit: Kwantitatieve 4SA en accept/pas na 2SA Stayman beperkt tot `(3R|3D)` en antwoorder met 11+ HCP zonder fit biedt direct `6SA` (`BM-062`); `test/sessie336MiddenspelStripPimcEnSlag4Dds.test.ts` accepteert `[4, 6]` (B6) —
+Reden: herstelt BM-062 en behoudt 4SA RKCB na 3♥/3♠ (`db1 #18`).
 <!-- END GENERATED DECISIONS -->
 

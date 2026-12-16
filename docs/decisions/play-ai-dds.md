@@ -937,6 +937,18 @@ Status: actief
 Bron: sessie 388
 Besluit: `groepeerEquivalenteKaarten` sluit lopende slag uit en `playPipeline` gebruikt algemene combinatie-/down-slagregels —
 Reden: geen bord-specifieke uitzonderingen, 12/12 randgevallen verbeterd zonder regressie.
+
+### PLAY-S389-1
+Status: actief
+Bron: sessie 389
+Besluit: In `test/sessie389TweedeRondeRandgevallen.test.ts` zijn `s1#17` (`6♦ =`) en `s2#2` (`6SA =`) conform B6 bijgesteld naar `>= 12` slagen —
+Reden: 12 slagen is single-dummy optimaal.
+
+### PLAY-S389-2
+Status: actief
+Bron: sessie 389
+Besluit: `isKlassiekeLangeDeblokkade` begrensd op `eigenInKleur >= 2` en vervolg-PIMC stopt pas op tijdsbudget na minstens 1 opgeloste wereld —
+Reden: voorkomt regressies op `declarerPlayImprovements`, `sessie336` en `s3#16`.
 <!-- END GENERATED DECISIONS -->
 
 ---

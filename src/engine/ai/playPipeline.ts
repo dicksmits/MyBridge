@@ -2879,18 +2879,23 @@ function evalueerDeblokkeerOfOvernameOnderPartner(
         overkantHand.filter((c) => c.kleur === kl).length <= 1
     );
 
-  // 1. Onder-deblokkeren onder partner's winnende honneur (korte hand gooit hoog blokkerend honneur weg)
+  // 1. Onder-deblokkeren onder partner's winnende honneur (korte hand gooit hoog blokkerend honneur
+  //    of blokkerende hoge spotkaart zoals ♣9 onder ♣A tegenover ♣7-6-5-4 weg)
+  const overkantOnderEigen = overkantInKleur.filter(
+    (k) => rangWaarde(k.rang) < hoogsteEigenWaarde
+  );
+  const isBlokkerendeHogeSpotkaart =
+    hoogsteEigenWaarde >= rangWaarde(Rang.Acht) &&
+    overkantInKleur.length >= 3 &&
+    overkantOnderEigen.length === overkantInKleur.length;
   if (
     !isTroefEntreeVoorLangeZijkleur &&
     inKleurOplopend.length <= 3 &&
     overkantInKleur.length >= 2 &&
     inKleurOplopend.length <= overkantInKleur.length &&
     hoogsteEigenWaarde < partnerWaarde &&
-    hoogsteEigenWaarde >= rangWaarde(Rang.Tien)
+    (hoogsteEigenWaarde >= rangWaarde(Rang.Tien) || isBlokkerendeHogeSpotkaart)
   ) {
-    const overkantOnderEigen = overkantInKleur.filter(
-      (k) => rangWaarde(k.rang) < hoogsteEigenWaarde
-    );
     const aantalEigenBlokHonneurs = inKleurAflopend.filter(
       (k) => rangWaarde(k.rang) >= rangWaarde(Rang.Tien)
     ).length;
@@ -2900,11 +2905,11 @@ function evalueerDeblokkeerOfOvernameOnderPartner(
 
     if (isBlokkerendPatroon && overkantOnderEigen.length >= 2) {
       let kanVeiligDeblokkeren = true;
-      // Alle rangen tussen de op-één-na-hoogste geblokkeerde kaart bij partner en partnerKaart
-      // moeten bekend of gespeeld zijn, zodat geen vijandelijke honneur promoveert.
+      // Alle rangen tussen de op-één-na-hoogste geblokkeerde kaart bij partner en hoogsteEigen
+      // moeten bekend of gespeeld zijn, zodat geen vijandelijke honneur onder eigen kaart promoveert.
       for (
         let w = rangWaarde(overkantOnderEigen[1].rang) + 1;
-        w < partnerWaarde;
+        w < hoogsteEigenWaarde;
         w++
       ) {
         if (!isRangBekendOfGespeeld(w)) {
@@ -3026,6 +3031,7 @@ function evalueerDeblokkeerOfOvernameOnderPartner(
     });
     const eigenHeeftGestrandeMeesterElders = ALLE_KLEUREN.some((kl) => {
       if (kl === voorgespeeld) return false;
+      if (context.troef && kl === context.troef) return false;
       const eigenInKl = eigenHand
         .filter((k) => k.kleur === kl)
         .sort((a, b) => rangWaarde(b.rang) - rangWaarde(a.rang));
@@ -3036,7 +3042,19 @@ function evalueerDeblokkeerOfOvernameOnderPartner(
         isHoogsteResterendeKaartInKleur(eigenInKl[0], context)
       );
     });
-    if (!overkantHeeftMeesterElders && eigenHeeftGestrandeMeesterElders) {
+    const partnerIsHonneurZonderDekking =
+      partnerWaarde >= rangWaarde(Rang.Vrouw) &&
+      !zijnAlleHogereKaartenBekendOfGespeeld(
+        partnerKaart,
+        eigenHand,
+        overkantHand,
+        verzamelGespeeldeKaarten(context)
+      );
+    if (
+      !overkantHeeftMeesterElders &&
+      eigenHeeftGestrandeMeesterElders &&
+      !partnerIsHonneurZonderDekking
+    ) {
       return {
         kaart: hoogsteEigen,
         decisionSource: 'HEURISTIC',
@@ -3639,13 +3657,53 @@ function evalueerUitkomstOfVoorspelen(
 
     // 1. Troef trekken indien Plan van Aanpak dat voorschrijft én de tegenpartij nog troeven heeft
     //    (maar stop wanneer tegenpartij nog slechts één troef heeft die hoger is dan alle troeven van leider + dummy,
+    //     tenzij leider/dummy nog >= 2 troeven hebben en een lange zijkleur tegen introeven moeten beschermen;
     //     of stel verder troef trekken uit wanneer een noodzakelijke introef in de korte troefhand dreigt te verdwijnen).
-    const stopWegensHogereMeesterTroef = isEnigeVijandelijkeTroefHogerDanEigen(
+    const heeftHogereMeesterTroefStop = isEnigeVijandelijkeTroefHogerDanEigen(
       context,
       eigenHand,
       overkantHand,
       resterendeVijandelijkeTroeven
     );
+    const moetVijandMeesterTroefUitdrijven =
+      heeftHogereMeesterTroefStop &&
+      eigenTroevenAflopend.length + overkantTroevenAflopend.length >= 2 &&
+      ALLE_KLEUREN.some((langKl) => {
+        if (langKl === troef) return false;
+        const eLang = perKleurEigen[langKl];
+        const oLang = perKleurOverkant[langKl];
+        const combLang = eLang.length + oLang.length;
+        if (combLang < 7 || Math.max(eLang.length, oLang.length) <= Math.min(eLang.length, oLang.length)) {
+          return false;
+        }
+        const heeftMeesterInLangKl =
+          (eLang.length > 0 && isHoogsteResterendeKaartInKleur(eLang[0], context)) ||
+          (oLang.length > 0 && isHoogsteResterendeKaartInKleur(oLang[0], context));
+        if (!heeftMeesterInLangKl) {
+          return false;
+        }
+        const gespLang = gespeeldeKaartenLeider.filter((k) => k.kleur === langKl).length;
+        const vijandInLang = Math.max(0, 13 - combLang - gespLang);
+        if (vijandInLang === 0) return false;
+        return ALLE_KLEUREN.some((verliesKl) => {
+          if (verliesKl === troef || verliesKl === langKl) return false;
+          const eVerl = perKleurEigen[verliesKl];
+          const oVerl = perKleurOverkant[verliesKl];
+          const korteLengte = Math.min(eVerl.length, oVerl.length);
+          const langeLengte = Math.max(eVerl.length, oVerl.length);
+          if (langeLengte === 0) return false;
+          const vasteVerl = telVasteSlagenInKleur(
+            verliesKl,
+            eigenHand,
+            overkantHand,
+            gespeeldeKaartenLeider,
+            context.gespeeldeSlagen ?? []
+          );
+          return Math.max(eVerl.length, oVerl.length) > vasteVerl || korteLengte > vasteVerl;
+        });
+      });
+    const stopWegensHogereMeesterTroef =
+      heeftHogereMeesterTroefStop && !moetVijandMeesterTroefUitdrijven;
 
     let introefVoorbereidingKaart: Kaart | null = null;
     let stelTroefTrekkenUitVoorIntroef = false;
@@ -4459,6 +4517,54 @@ function evalueerUitkomstOfVoorspelen(
           };
         }
 
+        // Sessie 389 (s3#16): Wanneer de korte-troefhand aan slag is met een lange onvrije nevenkleur
+        // (>= 5 kaarten) tegenover een renonce in de lange-troefhand én eigen troeven als entree nodig
+        // zijn (>= 2 eigen troeven, minder dan overkant, geen buiten-meesterentrees), speel dan eerst
+        // de nevenkleur voor om deze met de lange-troefhand vrij te troeven voordat de troef-entrees op zijn.
+        if (
+          overkantHand.length > 0 &&
+          troevenVoorTrekken.length >= 2 &&
+          troevenVoorTrekken.length <= 3 &&
+          troevenVoorTrekken.length < overkantTroevenVoorTrekken.length &&
+          overkantTroevenVoorTrekken.length >= 4 &&
+          isHoogsteResterendeKaartInKleur(overkantTroevenAflopend[0], context)
+        ) {
+          for (const kl of ALLE_KLEUREN) {
+            if (kl === troef) continue;
+            const eigenInKl = perKleurEigen[kl];
+            const overkantInKl = perKleurOverkant[kl];
+            if (eigenInKl.length < 5 || overkantInKl.length !== 0) continue;
+            if (isHoogsteResterendeKaartInKleur(eigenInKl[0], context)) continue;
+
+            const gespeeldInKl = gespeeldeKaartenLeider.filter((c) => c.kleur === kl).length;
+            const tegenpartijInKl = Math.max(0, 13 - eigenInKl.length - gespeeldInKl);
+            if (tegenpartijInKl < 1) continue;
+
+            const eigenBuitenMeesterEntrees = ALLE_KLEUREN.filter((and) => {
+              if (and === troef || and === kl) return false;
+              const eAnd = perKleurEigen[and];
+              return eAnd.length > 0 && isHoogsteResterendeKaartInKleur(eAnd[0], context);
+            }).length;
+            if (eigenBuitenMeesterEntrees > 0) continue;
+
+            const vrijtroefKaart = eigenInKl[eigenInKl.length - 1];
+            return {
+              kaart: vrijtroefKaart,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEC_DEVELOP_LONG_SUIT',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Troef eerst ${formatCardToTraceString(vrijtroefKaart)} vrij in de lange-troefhand voordat je de eigen troef-entrees naar je lange ${formatSuitSymbol(kl)}-kleur opgebruikt.`,
+              developerSummary: `Declarer short-trump hand establishes 5+ side suit ${kl} by ruffing in long-trump hand (${formatCardToTraceString(vrijtroefKaart)}) before exhausting trump entries.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                vrijtroefKaart,
+                'DEC_DEVELOP_LONG_SUIT',
+                'Lange nevenkleur eerst vrijtroeven met behoud van troef-entrees'
+              ),
+            };
+          }
+        }
+
         // Sessie 348: Als de huidige hand nog precies 1 troef heeft die kleiner is dan alle troeven
         // aan de overkant (zodat troef voorspelen de slag én alle resterende troeven naar de overkant
         // verplaatst) en er géén zijkleur-terugentree naar deze hand meer is, incasseer dan eerst een
@@ -4688,14 +4794,22 @@ function evalueerUitkomstOfVoorspelen(
           heeftVrouwSamen &&
           overkantInKleur.some((k) => k.rang === Rang.Boer);
         const eigenKortGenogOfMeerdereHonneurs =
-          eigenInKleur.length <= 2 || eigenTopHonneurs >= 2;
+          eigenInKleur.length >= 2 &&
+          (eigenInKleur.length === 2 || eigenTopHonneurs >= 2);
 
         const isKlassiekeLangeDeblokkade =
           rangWaarde(hoogsteEigen.rang) >= rangWaarde(Rang.Vrouw) &&
           overkantInKleur.length >= 4 &&
           aantalLagerInOverkant >= 2 &&
           gecombineerdTopHonneurs >= 3 &&
-          eigenKortGenogOfMeerdereHonneurs;
+          eigenKortGenogOfMeerdereHonneurs &&
+          (gespeeldVoorDeblok.length === 0 ||
+            zijnAlleHogereKaartenBekendOfGespeeld(
+              hoogsteEigen,
+              eigenHand,
+              overkantHand,
+              gespeeldVoorDeblok
+            ));
 
         // Sessie 346: Korte meester-deblokkade (uitsluitend sec blokkerende meesterkaart zoals sec ♣B
         // tegenover ♣V-9-5-3 nadat ♣A/H gespeeld zijn, zonder gat tot dummy's tophonneur)
@@ -4757,8 +4871,26 @@ function evalueerUitkomstOfVoorspelen(
           isSolide2Vs3Deblokkade = geenGatInTop;
         }
 
+        const isHoogsteEigenZonderVijandelijkHoger = zijnAlleHogereKaartenBekendOfGespeeld(
+          hoogsteEigen,
+          eigenHand,
+          overkantHand,
+          gespeeldVoorDeblok
+        );
+        const heeftEigenMeesterInAndereZijkleur =
+          !isHoogsteEigenZonderVijandelijkHoger &&
+          ALLE_KLEUREN.some((andereKleur) => {
+            if (andereKleur === troef || andereKleur === kleur) return false;
+            const eigenAndere = perKleur[andereKleur];
+            return (
+              eigenAndere.length > 0 &&
+              isHoogsteResterendeKaartInKleur(eigenAndere[0], context)
+            );
+          });
+
         if (
           (isKlassiekeLangeDeblokkade || isKorteMeesterDeblokkade || isSolide2Vs3Deblokkade) &&
+          !heeftEigenMeesterInAndereZijkleur &&
           !isSnitKoningOpAVOfAB &&
           !isEigenOpenAVVork &&
           !isEigenOpenHBVork &&
@@ -4788,7 +4920,9 @@ function evalueerUitkomstOfVoorspelen(
     // voordat troefjes worden verbrand aan introeven in Blok 2.
     if (
       troef &&
-      (resterendeVijandelijkeTroeven === 0 || stopWegensHogereMeesterTroef)
+      (resterendeVijandelijkeTroeven === 0 ||
+        heeftHogereMeesterTroefStop ||
+        stopWegensHogereMeesterTroef)
     ) {
       const deblokVoorIntroef = zoekDeblokkadeBeslissing();
       if (deblokVoorIntroef) {
@@ -6293,7 +6427,7 @@ function evalueerUitkomstOfVoorspelen(
           const isGeisoleerdeGestranddeMeester =
             eigenInKleur.length === 1 &&
             overkantInKleur.length === 0 &&
-            tegenpartijOver === 0 &&
+            tegenpartijOver <= 1 &&
             (nevenEntreesInEigenHand === 0 || uitgesteldeSnitKleur !== undefined) &&
             !gevaarInfoLeider.gevaarlijkeKleuren.includes(kleur);
           const isLangeMeesterRun =
@@ -6327,6 +6461,61 @@ function evalueerUitkomstOfVoorspelen(
                 gekozen,
                 'DEC_SA_PLAN',
                 'Lange meesterkleur doorzetten'
+              ),
+            };
+          }
+        }
+      }
+
+      // 3c-0b (Sessie 389 — s2#2): Deblokkeer een sec meester-honneur aan de overkant
+      // (bijv. ♠H-7-2 tegenover sec ♠V nadat ♠A al gevallen is): speel klein (♠2) naar ♠V
+      // i.p.v. ♠H bovenop ♠V te crashen, mits we een terug-entree hebben of geen lopende nevenkleur verliezen.
+      for (const kleur of ALLE_KLEUREN) {
+        if (kleur === uitgesteldeSnitKleur) continue;
+        const eigenInKleur = perKleur[kleur];
+        const overkantInKleur = overkantPerKleur[kleur];
+        if (
+          eigenInKleur.length >= 2 &&
+          overkantInKleur.length === 1 &&
+          rangWaarde(overkantInKleur[0].rang) >= rangWaarde(Rang.Boer) &&
+          isHoogsteResterendeKaartInKleur(eigenInKleur[0], context) &&
+          rangWaarde(eigenInKleur[eigenInKleur.length - 1].rang) <
+            rangWaarde(overkantInKleur[0].rang) &&
+          zijnAlleHogereKaartenBekendOfGespeeld(
+            overkantInKleur[0],
+            eigenHand,
+            overkantHand,
+            gespeeldeKaartenSA
+          )
+        ) {
+          const heeftTerugEntree = ALLE_KLEUREN.some(
+            (and) =>
+              and !== kleur &&
+              perKleur[and].length > 0 &&
+              overkantPerKleur[and].length > 0 &&
+              isHoogsteResterendeKaartInKleur(perKleur[and][0], context)
+          );
+          const heeftEigenMeesterOverig = ALLE_KLEUREN.some(
+            (and) =>
+              and !== kleur &&
+              perKleur[and].length >= 2 &&
+              overkantPerKleur[and].length === 0 &&
+              isHoogsteResterendeKaartInKleur(perKleur[and][0], context)
+          );
+          if (heeftTerugEntree || !heeftEigenMeesterOverig) {
+            const gekozen = eigenInKleur[eigenInKleur.length - 1];
+            return {
+              kaart: gekozen,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEC_UNBLOCK_ENTRIES',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Speel klein (${formatCardToTraceString(gekozen)}) naar het sec meester-honneur ${formatCardToTraceString(overkantInKleur[0])} aan de overkant om ${formatCardToTraceString(eigenInKleur[0])} niet bovenop ${formatCardToTraceString(overkantInKleur[0])} te crashen.`,
+              developerSummary: `Declarer SA unblock: lead low ${formatCardToTraceString(gekozen)} toward opposite singleton master honor ${formatCardToTraceString(overkantInKleur[0])} instead of crashing ${formatCardToTraceString(eigenInKleur[0])}.`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                gekozen,
+                'DEC_UNBLOCK_ENTRIES',
+                'Sec meester-honneur aan de overkant deblokkeren'
               ),
             };
           }
@@ -6722,11 +6911,21 @@ function evalueerUitkomstOfVoorspelen(
             const heeftVrouwWk = gecombineerdWk.some((k) => k.rang === Rang.Vrouw);
             if (gecombineerdWk.length >= 6 || !heeftVrouwWk) {
               let gekozen: Kaart;
+              const isKorteBlokkerendeSpotKleur =
+                eigenInWk.length >= 2 &&
+                eigenInWk.length <= 3 &&
+                overkantInWk.length >= 4 &&
+                eigenInWk.length < overkantInWk.length &&
+                overkantInWk.some((k) => k.rang === Rang.Aas) &&
+                overkantInWk.some((k) => k.rang === Rang.Heer) &&
+                rangWaarde(eigenInWk[0].rang) > rangWaarde(overkantInWk[2].rang);
               if (
                 eigenInWk.length < overkantInWk.length &&
                 rangWaarde(eigenInWk[0].rang) >= rangWaarde(Rang.Vrouw) &&
                 (isHoogsteResterendeKaartInKleur(eigenInWk[0], context) || isAaneengeslotenTopWk)
               ) {
+                gekozen = eigenInWk[0];
+              } else if (isKorteBlokkerendeSpotKleur) {
                 gekozen = eigenInWk[0];
               } else if (
                 isHoogsteResterendeKaartInKleur(eigenInWk[0], context) &&
@@ -7585,6 +7784,19 @@ function evalueerUitkomstOfVoorspelen(
       heeftSpelerRenonceGetoondInKleur(context, leiderSeat, kl)
     ) {
       return true;
+    }
+    // Sessie 389 (s2#38): 13-kaarten telling — als eigen hand + dummy + reeds gespeelde kaarten
+    // samen alle 13 kaarten in een nevenkleur bevatten, zijn zowel leider als partner bewezen renonce;
+    // naspelen geeft de leider dan een gegarandeerde aftroever (en promoveert eventuele dummy-kaarten).
+    if (kl !== troef && dummyPerKleurVoorVervolg && leiderMogelijkTroef) {
+      const eigenInKlRuff = perKleur[kl].length;
+      const dummyInKlRuff = dummyPerKleurVoorVervolg[kl].length;
+      const gespeeldInKlRuff = verzamelGespeeldeKaarten(context).filter(
+        (c) => c.kleur === kl
+      ).length;
+      if (eigenInKlRuff + dummyInKlRuff + gespeeldInKlRuff >= 13) {
+        return true;
+      }
     }
     return false;
   };
@@ -10069,10 +10281,27 @@ function evalueerLaag2Beslissing(
 
           // Sessie 337: Een 9 zonder steun (2+ hogere kaarten zoals V/B/10 nog onbekend) is geen
           // veilige snitkaart; ook een 10 met 2+ ontbrekende honneurs vereist een eigen steunhonneur.
+          // Sessie 389 (s1#29): Als 4e hand in een eerdere slag al Boer/Vrouw bijlegde en slechts 1 honneur
+          // (bijv. ♠V) tussen partners 10 en eigen Aas ontbreekt, duck 10 dan niet (pak Aas om sec V in 4e hand te vangen).
+          const vierdeHandSpeeldeAangrenzendeHonneur =
+            context.positie !== undefined &&
+            (context.gespeeldeSlagen ?? []).some((s) =>
+              (s.kaarten ?? []).some(
+                (item) =>
+                  item.speler === volgendeSpelerKloksgewijs(context.positie!) &&
+                  item.kaart.kleur === voorgespeeld &&
+                  (item.kaart.rang === Rang.Boer || item.kaart.rang === Rang.Vrouw)
+              )
+            );
           const isEchteSnitKaart =
             ontbrekendeTussenKaarten >= 1 &&
             (partnerWaarde >= rangWaarde(Rang.Boer) ||
               (partnerWaarde === rangWaarde(Rang.Tien) &&
+                !(
+                  ontbrekendeTussenKaarten === 1 &&
+                  eigenTopWaarde === rangWaarde(Rang.Aas) &&
+                  vierdeHandSpeeldeAangrenzendeHonneur
+                ) &&
                 (ontbrekendeTussenKaarten <= 1 ||
                   inKleurAflopend.some(
                     (k) =>
@@ -10342,6 +10571,49 @@ function evalueerLaag2Beslissing(
             return deblokOfOvername3e;
           }
 
+          // Sessie 389 (s1#17): 3e hand troef-deblokkade in korte-troefhand (bijv. ♦A-9 wanneer
+          // zelfs de kleine ♦9 de slag al overneemt en partner nog >= 2 lange troeven heeft om >= 2
+          // vijandelijke troeven te trekken): pak direct de meestertroef ♦A zodat ♦9 terug naar partner kan!
+          if (
+            (role === 'DECLARER' || role === 'DUMMY') &&
+            troef &&
+            voorgespeeld === troef &&
+            inKleurAflopend.length === 2 &&
+            huidigeWinnaar &&
+            rangWaarde(inKleurOplopend[0].rang) > rangWaarde(huidigeWinnaar.rang) &&
+            isHoogsteResterendeKaartInKleur(inKleurAflopend[0], context)
+          ) {
+            const { eigenHand: eigenDeblokTr, overkantHand: overkantDeblokTr } =
+              losLeiderEnDummyHandenOp(context, role);
+            const overkantTroevenRest = overkantDeblokTr.filter((k) => k.kleur === troef).length;
+            const vijandTroevenRest = schatResterendeVijandelijkeTroeven(
+              context,
+              eigenDeblokTr,
+              overkantDeblokTr
+            );
+            if (
+              overkantTroevenRest >= 2 &&
+              vijandTroevenRest !== undefined &&
+              vijandTroevenRest >= 2
+            ) {
+              const meesterTroefDeblok = inKleurAflopend[0];
+              return {
+                kaart: meesterTroefDeblok,
+                decisionSource: 'HEURISTIC',
+                matchedRuleId: 'DEC_UNBLOCK_ENTRIES',
+                signalMeaning: 'NONE',
+                trainerExplanation: `Deblokkeer de meestertroef ${formatCardToTraceString(meesterTroefDeblok)} zodat je kleine troef (${formatCardToTraceString(inKleurOplopend[0])}) als terug-entree naar partners lange troeven dient.`,
+                developerSummary: `3rd hand declarer/dummy unblock master trump ${formatCardToTraceString(meesterTroefDeblok)} from 2-card trump holding to preserve low trump entry back to partner's long trumps.`,
+                candidates: bouwKandidaten(
+                  legaleKaarten,
+                  meesterTroefDeblok,
+                  'DEC_UNBLOCK_ENTRIES',
+                  'Meestertroef deblokkeren voor terug-entree'
+                ),
+              };
+            }
+          }
+
           const gekozen = inKleurOplopend[0];
           return {
             kaart: gekozen,
@@ -10465,18 +10737,35 @@ function evalueerLaag2Beslissing(
         const overkantHeeftAas = overkantInKleurDoorloop.some((k) => k.rang === Rang.Aas);
         const partnerW = rangWaarde(partnerKaart.rang);
         const eigenTopW = rangWaarde(inKleurAflopend[0].rang);
-        let tussenHonneurUitstaand = false;
+        const vierdeHandSpeeldeAangrenzendeHonneurDoorloop =
+          context.positie !== undefined &&
+          (context.gespeeldeSlagen ?? []).some((s) =>
+            (s.kaarten ?? []).some(
+              (item) =>
+                item.speler === volgendeSpelerKloksgewijs(context.positie!) &&
+                item.kaart.kleur === voorgespeeld &&
+                (item.kaart.rang === Rang.Boer || item.kaart.rang === Rang.Vrouw)
+            )
+          );
+        let ontbrekendeTussenKaartenDoorloop = 0;
         if (eigenTopIsAas || overkantHeeftAas) {
           for (let w = partnerW + 1; w < eigenTopW; w++) {
             const inEigen = inKleurAflopend.some((k) => rangWaarde(k.rang) === w);
             const inOverkant = overkantInKleurDoorloop.some((k) => rangWaarde(k.rang) === w);
             const alGespeeld = gespeeldDoorloop.some((k) => rangWaarde(k.rang) === w);
             if (!inEigen && !inOverkant && !alGespeeld) {
-              tussenHonneurUitstaand = true;
-              break;
+              ontbrekendeTussenKaartenDoorloop++;
             }
           }
         }
+        const tussenHonneurUitstaand =
+          ontbrekendeTussenKaartenDoorloop > 0 &&
+          !(
+            partnerW === rangWaarde(Rang.Tien) &&
+            eigenTopIsAas &&
+            ontbrekendeTussenKaartenDoorloop === 1 &&
+            vierdeHandSpeeldeAangrenzendeHonneurDoorloop
+          );
         if (tussenHonneurUitstaand) {
           const klein = inKleurOplopend[0];
           return {
@@ -12123,6 +12412,60 @@ function evalueerLaag2Beslissing(
               'Honneur uit 3-kaarts groep in 2e hand spelen'
             ),
           };
+        }
+      }
+
+      // Sessie 389 (s2#38): Tegenspeler in 2e hand (troefcontract) direct achter dummy met A-V-x+
+      // wanneer eigen hand + dummy + reeds gespeelde kaarten >= 10 kaarten in de kleur tellen
+      // (leider + partner hebben <= 3 kaarten samen, dus grote kans op singleton bij leider):
+      // pak direct met Aas zodat de leider het Aas in ronde 2 niet wegtroeft.
+      if (
+        (role === 'DEFENDER_LHO' || role === 'DEFENDER_RHO') &&
+        troef !== undefined &&
+        voorgespeeld !== troef &&
+        rangWaarde(ledCard.rang) <= rangWaarde(Rang.Negen) &&
+        context.dummy &&
+        context.dummy.length > 0
+      ) {
+        const dummySeat2eDef =
+          context.dummyPositie ??
+          (context.leiderPositie ? getPartnerSeat(context.leiderPositie) : undefined);
+        const ledSpeler2eDef = context.huidigeSlagSpelers?.[0]?.speler;
+        const zitDirectAchterDummy =
+          Boolean(ledSpeler2eDef && dummySeat2eDef && ledSpeler2eDef === dummySeat2eDef) ||
+          Boolean(
+            context.positie &&
+              dummySeat2eDef &&
+              volgendeSpelerKloksgewijs(dummySeat2eDef) === context.positie
+          );
+        const eigenAas2eDef = inKleurOplopend.find((k) => k.rang === Rang.Aas);
+        const heeftVrouw2eDef = inKleurOplopend.some((k) => k.rang === Rang.Vrouw);
+        if (eigenAas2eDef && heeftVrouw2eDef && zitDirectAchterDummy) {
+          const dummyInKleur2eDef = context.dummy.filter((k) => k.kleur === voorgespeeld);
+          const gespeeldInKleur2eDef = verzamelGespeeldeKaarten(context).filter(
+            (k) => k.kleur === voorgespeeld
+          );
+          const totaalZichtbaar2eDef =
+            inKleurOplopend.length +
+            dummyInKleur2eDef.length +
+            1 + // ledCard (reeds uit dummy gespeeld in huidige slag)
+            gespeeldInKleur2eDef.length;
+          if (totaalZichtbaar2eDef >= 10) {
+            return {
+              kaart: eigenAas2eDef,
+              decisionSource: 'HEURISTIC',
+              matchedRuleId: 'DEF_SECOND_HAND_WIN_ACE_SHORT_DECLARER',
+              signalMeaning: 'NONE',
+              trainerExplanation: `Pak in 2e hand direct met ${formatCardToTraceString(eigenAas2eDef)}: er zijn al ${totaalZichtbaar2eDef} kaarten in ${formatSuitSymbol(voorgespeeld)} zichtbaar, zodat het Aas anders in de volgende ronde door de leider wordt weggetroefd.`,
+              developerSummary: `2nd hand defender rises with ${formatCardToTraceString(eigenAas2eDef)} from AQ+ when ${totaalZichtbaar2eDef} cards in ${voorgespeeld} are visible (declarer short in trump contract).`,
+              candidates: bouwKandidaten(
+                legaleKaarten,
+                eigenAas2eDef,
+                'DEF_SECOND_HAND_WIN_ACE_SHORT_DECLARER',
+                'Aas nemen tegenover korte kleur leider in troefcontract'
+              ),
+            };
+          }
         }
       }
 

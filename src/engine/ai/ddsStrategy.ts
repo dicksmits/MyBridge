@@ -1657,6 +1657,7 @@ export function evalueerMetPimc(
           verbruikteVervolgNodes >= totaalVervolgNodePlafond ||
           (Number.isFinite(vervolgTijdPlafondMs) &&
             wi >= 1 &&
+            geëvalueerdeWerelden > 0 &&
             performance.now() - t0 > vervolgTijdPlafondMs)
         ) {
           break;

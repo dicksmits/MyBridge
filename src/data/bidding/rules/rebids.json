@@ -5127,6 +5127,16 @@
     "condities": {
       "anyOf": [
         { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 17, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        {
+          "systeemKenmerk": { "hogeKleurLengte": 5 },
+          "hcp": { "min": 13, "max": 37 },
+          "aantalAzen": { "min": 2 },
+          "kleurLengte": { "schoppen": { "min": 3 } },
+          "anyOf": [
+            { "kleurLengte": { "klaveren": { "min": 6 } } },
+            { "kleurLengte": { "ruiten": { "min": 6 } } }
+          ]
+        },
         { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 18, "max": 37 }, "kleurLengte": { "schoppen": { "min": 4 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2H)(-PAS)?$"
@@ -5207,6 +5217,12 @@
     "condities": {
       "anyOf": [
         { "systeemKenmerk": { "hogeKleurLengte": 5 }, "hcp": { "min": 17, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } },
+        {
+          "systeemKenmerk": { "hogeKleurLengte": 5 },
+          "hcp": { "min": 13, "max": 37 },
+          "aantalAzen": { "min": 2 },
+          "kleurLengte": { "harten": { "min": 3 }, "klaveren": { "min": 6 } }
+        },
         { "systeemKenmerk": { "hogeKleurLengte": 4 }, "hcp": { "min": 18, "max": 37 }, "kleurLengte": { "harten": { "min": 4 } } }
       ],
       "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?(2R|2D)(-PAS)?$"

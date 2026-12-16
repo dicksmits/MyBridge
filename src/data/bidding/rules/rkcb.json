@@ -694,6 +694,93 @@
     "standaardActief": true
   },
   {
+    "id": "rkcb-6sa-zonder-troefvrouw-na-1sa",
+    "naam": {
+      "nl": "RKCB 6SA na 1SA (alle 5 keycards zonder lage troef-Vrouw)",
+      "en": "RKCB 6NT after 1NT (all 5 keycards missing minor trump Queen)",
+      "fr": "RKCB 6SA après 1SA (les 5 clés sans la Dame d'atout mineur)"
+    },
+    "beschrijving": {
+      "nl": "Na een 1SA-opening en lage-kleur RKCB (5♥ = 2 zonder Vrouw, samen 5 keycards) kiest antwoorder met 14+ HCP en slechts een 5-kaart lage kleur veilig voor 6SA",
+      "en": "After a 1NT opening and minor-suit RKCB (5♥ = 2 without Queen, 5 keycards combined), responder with 14+ HCP and only a 5-card minor safely chooses 6NT",
+      "fr": "Après une ouverture d'1SA et RKCB en mineure (5♥ = 2 sans la Dame, 5 clés ensemble), le répondant avec 14+ H et seulement 5 cartes mineures conclut prudemment à 6SA"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1SA-PAS-.*-4SA(-PAS)?-5H(-PAS)?$",
+      "hcp": { "min": 14, "max": 37 },
+      "keycards": { "min": 3 },
+      "heeftTroefVrouw": false,
+      "anyOf": [
+        { "troefKleur": "klaveren", "kleurLengte": { "klaveren": { "max": 5 } } },
+        { "troefKleur": "ruiten", "kleurLengte": { "ruiten": { "max": 5 } } }
+      ]
+    },
+    "bod": "6SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-4sa-na-2o1-3s-slem",
+    "naam": {
+      "nl": "Opener 4SA RKCB na 2-over-1 Slempoging 3♠",
+      "en": "Opener 4NT RKCB after 2-over-1 Slam Try 3♠",
+      "fr": "Ouvreur 4SA RKCB après Essai de Chelem 2-sur-1 à 3♠"
+    },
+    "beschrijving": {
+      "nl": "Na 1♠ – 2♣/2♦ – 2♦/2♥ – 3♠ (slempoging) vraagt openaar met 15+ HCP en sterke verdeling (≤ 5 verliezers of 30+ Zar-punten) direct keycards via 4SA RKCB",
+      "en": "After 1♠ – 2♣/2♦ – 2♦/2♥ – 3♠ (slam try), opener with 15+ HCP and strong distribution (≤ 5 losers or 30+ Zar points) asks keycards via 4NT RKCB",
+      "fr": "Après 1♠ – 2♣/2♦ – 2♦/2♥ – 3♠ (essai de chelem), l'ouvreur avec 15+ H et forte distribution (≤ 5 perdantes ou 30+ Zar) pose le 4SA RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1S-(PAS-)?(2C|2R|2D)-(PAS-)?(2R|2D|2H)-(PAS-)?3S(-PAS)?$",
+      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        { "verliezers": { "max": 5 } },
+        { "zarPunten": { "min": 30 } },
+        { "hcp": { "min": 17, "max": 37 } }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rkcb-4sa-na-2o1-3h-slem",
+    "naam": {
+      "nl": "Opener 4SA RKCB na 2-over-1 Slempoging 3♥",
+      "en": "Opener 4NT RKCB after 2-over-1 Slam Try 3♥",
+      "fr": "Ouvreur 4SA RKCB après Essai de Chelem 2-sur-1 à 3♥"
+    },
+    "beschrijving": {
+      "nl": "Na 1♥ – 2♣ – 2♦ – 3♥ (slempoging) vraagt openaar met 15+ HCP en sterke verdeling (≤ 5 verliezers of 30+ Zar-punten) direct keycards via 4SA RKCB",
+      "en": "After 1♥ – 2♣ – 2♦ – 3♥ (slam try), opener with 15+ HCP and strong distribution (≤ 5 losers or 30+ Zar points) asks keycards via 4NT RKCB",
+      "fr": "Après 1♥ – 2♣ – 2♦ – 3♥ (essai de chelem), l'ouvreur avec 15+ H et forte distribution (≤ 5 perdantes ou 30+ Zar) pose le 4SA RKCB"
+    },
+    "familieId": "rkcb",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?2C-(PAS-)?(2R|2D)-(PAS-)?3H(-PAS)?$",
+      "hcp": { "min": 15, "max": 37 },
+      "anyOf": [
+        { "verliezers": { "max": 5 } },
+        { "zarPunten": { "min": 30 } },
+        { "hcp": { "min": 17, "max": 37 } }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "manche-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rkcb-queen-resp-klaveren-met-5h",
     "naam": "RKCB Queen Ask Antwoord: 5♥ (wel ♣V + ♥H)",
     "beschrijving": "Toont ♣V én de ♥H na Queen Ask 5♦",
@@ -832,7 +919,24 @@
     "prioriteit": 99,
     "condities": {
       "anyOf": [
-        { "hcp": { "min": 19, "max": 37 }, "keycards": { "min": 5 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
+        {
+          "hcp": { "min": 22, "max": 37 },
+          "keycards": { "min": 5 },
+          "heeftTroefVrouw": true,
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$"
+        },
+        {
+          "hcp": { "min": 19, "max": 37 },
+          "keycards": { "min": 5 },
+          "heeftTroefVrouw": true,
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$",
+          "anyOf": [
+            { "kleurLengte": { "schoppen": { "min": 6 } } },
+            { "kleurLengte": { "harten": { "min": 6 } } },
+            { "kleurLengte": { "ruiten": { "min": 6 } } },
+            { "kleurLengte": { "klaveren": { "min": 6 } } }
+          ]
+        },
         { "hcp": { "min": 19, "max": 37 }, "familieOptie": { "variant": "3041" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
         { "hcp": { "min": 19, "max": 37 }, "familieOptie": { "variant": "1430" }, "keycards": { "min": 4 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$" },
         { "hcp": { "min": 17, "max": 37 }, "keycards": { "min": 3 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5H(-PAS)?$" },
@@ -1407,6 +1511,8 @@
         { "keycards": { "min": 3 }, "kleurLengte": { "harten": { "min": 6 } }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
         { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*(.*(-(3H|3S|4C|4R|4D|4S)(-PAS)?)+|1SA(-PAS)?-(2R|2D)(-PAS)?-2H(-PAS)?)-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
         { "familieOptie": { "variant": "3041" }, "hcp": { "min": 13, "max": 37 }, "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(-(3H|3S|4C|4R|4D|4S)(-PAS)?)+-4SA(-PAS)?-5C(-PAS)?$" },
+        { "familieOptie": { "variant": "3041" }, "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*2SA-PAS-.*-4SA(-PAS)?-5C(-PAS)?$" },
+        { "familieOptie": { "variant": "1430" }, "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*2SA-PAS-.*-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
         {
           "keycards": { "min": 2 },
           "anyOf": [
@@ -1447,6 +1553,8 @@
         { "keycards": { "min": 3 }, "kleurLengte": { "schoppen": { "min": 6 } }, "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
         { "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*(.*(-(4C|4R|4D|4H)(-PAS)?)+|1SA(-PAS)?-2H(-PAS)?-2S(-PAS)?)-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
         { "familieOptie": { "variant": "3041" }, "hcp": { "min": 14, "max": 37 }, "keycards": { "min": 2 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(-(4C|4R|4D|4H)(-PAS)?)+-4SA(-PAS)?-5C(-PAS)?$" },
+        { "familieOptie": { "variant": "3041" }, "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*2SA-PAS-.*-4SA(-PAS)?-5C(-PAS)?$" },
+        { "familieOptie": { "variant": "1430" }, "keycards": { "min": 2 }, "biedverloopPatroon": "^(PAS-)*2SA-PAS-.*-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
         {
           "keycards": { "min": 2 },
           "anyOf": [

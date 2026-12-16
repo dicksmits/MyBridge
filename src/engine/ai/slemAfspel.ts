@@ -474,6 +474,37 @@ export function toetsSlemAfspelMetPimc<T extends SlemBeslissingLike>(
     return werkBeslissing;
   }
 
+  // Behoud expliciete entree-deblokkades uit Laag 2 (bijv. ♦A uit ♦A9 bij 4-0 troef in s1#17)
+  // én het vrijtroeven van een 5+/6+ zijkleur in partners renonce (bijv. ♣2 in s3#16),
+  // zodat kleinschalige PIMC-steekproeven deze niet vervangen door speculatieve snits.
+  if (
+    werkBeslissing.matchedRuleId === 'DEC_UNBLOCK_ENTRIES' &&
+    context.troef &&
+    werkBeslissing.kaart.kleur === context.troef
+  ) {
+    return werkBeslissing;
+  }
+  if (
+    werkBeslissing.matchedRuleId === 'DEC_DEVELOP_LONG_SUIT' &&
+    context.huidigeSlag.length === 0 &&
+    context.troef &&
+    werkBeslissing.kaart.kleur !== context.troef
+  ) {
+    const gespeeldKort = verzamelGespeeldeSleutels(context);
+    const { eigenHand: eLong, overkantHand: oLong } = losEigenEnOverkantOp(
+      context,
+      role,
+      gespeeldKort
+    );
+    const doelKl = werkBeslissing.kaart.kleur;
+    const eigenInDoel = eLong.filter((c) => c.kleur === doelKl).length;
+    const overkantInDoel = oLong.filter((c) => c.kleur === doelKl).length;
+    const overkantTroeven = oLong.filter((c) => c.kleur === context.troef).length;
+    if (eigenInDoel >= 4 && overkantInDoel === 0 && overkantTroeven >= 2) {
+      return werkBeslissing;
+    }
+  }
+
   // Directe skip als alle legale kaarten strategisch equivalent zijn (0 ms overhead)
   const groepen = groepeerEquivalenteKaarten(legaleKaarten, context);
   if (groepen.length < 2) {

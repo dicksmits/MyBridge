@@ -179,15 +179,20 @@ describe('Sessie 354 — Overboden contracten terugdringen & resterende slemkans
       expect(veiling.laatsteBod).toBe('4H');
     });
 
-    it('antwoordt op db3 #16b met 5-5 in ♠/♥ eerst 1♠ op 1♣, past met 5 verliezers op 1♠ – 2♣ – 2♥ – 4♠ (contract 4♠), en vraagt met ≤4 verliezers door met 4SA RKCB', () => {
+    it('antwoordt op db3 #16b met 5-5 in ♠/♥ eerst 1♠ op 1♣, past met 5 verliezers op 1♠ – 2♣ – 2♥ – 4♠, bereikt via Oosts 3♠-slempoging 6♠ (S389), en vraagt met ≤4 verliezers door met 4SA RKCB', () => {
       const deal = 'N:843.KT97.T974.K9 JT7.Q.AJ.AJ87432 92.432.K8532.QT5 AKQ65.AJ865.Q6.6';
       const westHand = parseHandNaarKaarten('AKQ65.AJ865.Q6.6');
       const antwOp1C = bepaalBieding(westHand, maakContext(['1C', 'PAS'], 'east'), NBB_HOOG);
       expect(bodCode(antwOp1C.bod)).toBe('1S');
 
-      // Met 16 HCP en 5 verliezers past West op 4♠ om overbieden op een 10-slagenbord te voorkomen:
+      // Met 16 HCP en 5 verliezers past West op 1♠ – 2♣ – 2♥ – 4♠:
+      const ctxNa4S = maakContext(['1S', 'PAS', '2C', 'PAS', '2H', 'PAS', '4S', 'PAS'], 'west');
+      const resPasOp4S = bepaalBieding(westHand, ctxNa4S, NBB_HOOG);
+      expect(bodCode(resPasOp4S.bod)).toBe('PAS');
+
+      // Sinds S389 verkent Oost (13 HCP, 7-kaart ♣, 3-kaart ♠) op dit 12-slagenbord slem via 3♠ -> 6♠:
       const veilingWest = simuleerVeiling(deal, 'west');
-      expect(veilingWest.laatsteBod).toBe('4S');
+      expect(veilingWest.laatsteBod).toBe('6S');
 
       // Met ≤4 verliezers en 3+ keycards vraagt West wél door met 4SA RKCB:
       const westSlemHand = parseHandNaarKaarten('AKQ65.AK865.Q6.6');

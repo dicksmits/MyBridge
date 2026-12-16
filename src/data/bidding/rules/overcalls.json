@@ -512,6 +512,104 @@
     "standaardActief": true
   },
   {
+    "id": "advancer-3c-constructief-na-zwak-2dh-2s",
+    "naam": {
+      "nl": "Advancer 3♣ Constructief na 2♠-Volgbod op Zwakke 2♦/2♥ (10+ HCP, 5+ ♣)",
+      "en": "Advancer 3♣ Constructive after 2♠ Overcall over Weak 2♦/2♥ (10+ HCP, 5+ ♣)",
+      "fr": "Partenaire 3♣ Constructif après Intervention 2♠ sur 2♦/2♥ Faible (10+ H, 5+ ♣)"
+    },
+    "beschrijving": {
+      "nl": "Na (2♦/2♥) – 2♠ – (Pas) biedt advancer zonder 3-kaart ♠ maar met 10+ HCP en een goede 5+ kaart ♣ constructief 3♣ (1-ronde forcing)",
+      "en": "After (2♦/2♥) – 2♠ – (Pass), advancer without 3-card ♠ support but with 10+ HCP and a good 5+ card ♣ suit bids a constructive 3♣ (1-round forcing)",
+      "fr": "Après (2♦/2♥) – 2♠ – (Passe), le partenaire sans soutien 3e à ♠ mais avec 10+ H et 5+ ♣ annonce 3♣ constructif (forcing un tour)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-2S-PAS$",
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 2 }, "klaveren": { "min": 5 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } }
+    },
+    "bod": "3C",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "advancer-3h-constructief-na-zwak-2d-2s",
+    "naam": {
+      "nl": "Advancer 3♥ Constructief na 2♠-Volgbod op Zwakke 2♦ (10+ HCP, 5+ ♥)",
+      "en": "Advancer 3♥ Constructive after 2♠ Overcall over Weak 2♦ (10+ HCP, 5+ ♥)",
+      "fr": "Partenaire 3♥ Constructif après Intervention 2♠ sur 2♦ Faible (10+ H, 5+ ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na (2♦) – 2♠ – (Pas) biedt advancer zonder 3-kaart ♠ maar met 10+ HCP en een goede 5+ kaart ♥ constructief 3♥ (1-ronde forcing)",
+      "en": "After (2♦) – 2♠ – (Pass), advancer without 3-card ♠ support but with 10+ HCP and a good 5+ card ♥ suit bids a constructive 3♥ (1-round forcing)",
+      "fr": "Après (2♦) – 2♠ – (Passe), le partenaire sans soutien 3e à ♠ mais avec 10+ H et 5+ ♥ annonce 3♥ constructif (forcing un tour)"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 87,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)-2S-PAS$",
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+    },
+    "bod": "3H",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-4s-na-zwak-2dh-2s-3ch",
+    "naam": {
+      "nl": "Volgbieder 4♠ na Zwakke 2♦/2♥ – 2♠ – 3♣/3♥ (13+ HCP, solide 6+ ♠)",
+      "en": "Overcaller 4♠ after Weak 2♦/2♥ – 2♠ – 3♣/3♥ (13+ HCP, solid 6+ ♠)",
+      "fr": "Intervenant 4♠ après 2♦/2♥ Faible – 2♠ – 3♣/3♥ (13+ H, 6+ ♠ solides)"
+    },
+    "beschrijving": {
+      "nl": "Na advancers constructieve 3♣/3♥-bod op een 2♠-volgbod plaatst volgbieder met 13+ HCP en een zelfstandige 6+ kaart ♠ (min. 3 honneurs) direct de manche 4♠",
+      "en": "After advancer's constructive 3♣/3♥ over a 2♠ overcall, overcaller with 13+ HCP and a self-sufficient 6+ card ♠ suit (min. 3 honours) bids game 4♠",
+      "fr": "Après le 3♣/3♥ constructif du partenaire sur 2♠, l'intervenant avec 13+ H et 6+ ♠ autonomes (min. 3 honneurs) conclut à 4♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-2S-PAS-(3C|3H)(-PAS)?$",
+      "hcp": { "min": 13, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 3 } }
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-rebid-3s-na-zwak-2dh-2s-3c",
+    "naam": {
+      "nl": "Volgbieder 3♠ Herbieding na Zwakke 2♦/2♥ – 2♠ – 3♣",
+      "en": "Overcaller 3♠ Rebid after Weak 2♦/2♥ – 2♠ – 3♣",
+      "fr": "Intervenant Redemande 3♠ après 2♦/2♥ Faible – 2♠ – 3♣"
+    },
+    "beschrijving": {
+      "nl": "Na advancers constructieve 3♣ herhaalt volgbieder met 6+ ♠ en zonder 4-kaart ♣-steun zijn schoppenkleur op 3-niveau",
+      "en": "After advancer's constructive 3♣, overcaller with 6+ ♠ and without 4-card ♣ support rebids 3♠",
+      "fr": "Après le 3♣ constructif du partenaire, l'intervenant avec 6+ ♠ sans soutien 4e à ♣ répète 3♠"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-2S-PAS-3C(-PAS)?$",
+      "kleurLengte": { "schoppen": { "min": 6 } }
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "info-double-antwoord-3sa",
     "naam": {
       "nl": "Antwoord op Informatiedoublet: 3SA",
