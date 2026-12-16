@@ -9,9 +9,15 @@ import {
 import { checkBiedLegaliteit } from '../../engine/bidding';
 import { getActiefJsonSysteem } from '../../engine/biddingEngine';
 import { genereerBiedAnalyse } from '../../engine/biddingAnalysis';
-import { BiddingHistory, formatteerBod } from './BiddingHistory';
-import { useTranslation } from '../../i18n';
+import {
+  BiddingHistory,
+  bepaalBodRol,
+  formatteerBod,
+  magBodUitlegTonenInBiedscherm,
+} from './BiddingHistory';
+import { STANDAARD_TAAL, t as vertaal, useTranslation, type OndersteundeTaal } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
+import type { BiddingTrace } from '../../engine/bridge/tracing';
 
 import type { Hand, Deal } from '../../types/cards';
 import type { BiedboxPositieOptie, BiedboxWeergaveOptie } from '../../utils/playerPreferences';
@@ -38,12 +44,129 @@ export interface BiddingBoxProps {
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
   isSpelVoltooid?: boolean;
   isAnalyseTafel?: boolean;
+  wedstrijdregels?: boolean;
   tegenstandersSysteemNaam?: string;
   eigenSysteemNaam?: string;
   isCompactLandscape?: boolean;
   isLandscapeLayout?: boolean;
   isFloatingLaken?: boolean;
   initialSelectedOpponentBidIndex?: number | null;
+}
+
+export interface BodUitlegPopoverData {
+  isPartner: boolean;
+  bod: Bid;
+  bodLabel: string;
+  spelerLabel: string;
+  systeemNaam: string;
+  regelNaam: string;
+  publiekeUitleg: string;
+}
+
+export function bouwBodUitlegPopoverData(params: {
+  selectedBidIndex: number | null;
+  biedingen: readonly Bid[];
+  gever?: string;
+  mensPositie?: string;
+  wedstrijdregels?: boolean;
+  isSpelVoltooid?: boolean;
+  isAnalyseTafel?: boolean;
+  eigenSysteemNaam?: string;
+  tegenstandersSysteemNaam?: string;
+  taal?: OndersteundeTaal;
+}): BodUitlegPopoverData | null {
+  const {
+    selectedBidIndex,
+    biedingen,
+    gever = 'Noord',
+    mensPositie = 'Zuid',
+    wedstrijdregels = false,
+    isSpelVoltooid,
+    isAnalyseTafel,
+    eigenSysteemNaam,
+    tegenstandersSysteemNaam,
+    taal = STANDAARD_TAAL,
+  } = params;
+
+  if (
+    selectedBidIndex === null ||
+    selectedBidIndex < 0 ||
+    selectedBidIndex >= biedingen.length
+  ) {
+    return null;
+  }
+
+  const bod = biedingen[selectedBidIndex];
+  const normGever = normaliseerWindNl(gever);
+  const startIdx = WINDRICHTINGEN_NL.indexOf(normGever);
+  const spelerNl = WINDRICHTINGEN_NL[(startIdx + selectedBidIndex) % 4];
+  const bodRol = bepaalBodRol(spelerNl, mensPositie);
+
+  if (
+    !magBodUitlegTonenInBiedscherm({
+      speler: spelerNl,
+      mensPositie,
+      isSpelVoltooid,
+      isAnalyseTafel,
+      wedstrijdregels,
+      isInlineMode: true,
+    })
+  ) {
+    return null;
+  }
+
+  const isPartner = bodRol === 'partner';
+  const spelerEn = spelerNlNaarEn(spelerNl);
+  const spelerSysteem = getActiefJsonSysteem(spelerEn);
+
+  const deelContext: BiedContext = {
+    biedverloop: biedingen.slice(0, selectedBidIndex),
+    isAanBod: true,
+    isGedoubleerd: false,
+    isRegedoubleerd: false,
+    fase: selectedBidIndex === 0 ? 'opening' : 'eerste_antwoord',
+  };
+  const analyse = genereerBiedAnalyse(
+    taal === 'nl' ? bod : { ...bod, analyse: undefined, uitleg: undefined },
+    [],
+    deelContext,
+    spelerNl,
+    undefined,
+    taal
+  );
+  const trace = (bod.trace && typeof bod.trace === 'object'
+    ? bod.trace
+    : undefined) as BiddingTrace | undefined;
+
+  const systeemNaam =
+    (isPartner ? eigenSysteemNaam : tegenstandersSysteemNaam) ??
+    trace?.systeemNaam ??
+    analyse.herkomst.systeemNaam ??
+    spelerSysteem.naam;
+  const regelNaam =
+    trace?.selectedBid?.triggeringRuleName ??
+    analyse.herkomst.regelNaam ??
+    analyse.herkomst.familieNaam ??
+    vertaal('biedAnalyseModal.basisregelFallback', undefined, taal);
+  let publiekeUitleg =
+    trace?.selectedBid?.humanExplanation ??
+    bod.uitleg ??
+    analyse.uitleg ??
+    analyse.herkomst.beschrijving ??
+    vertaal('biedAnalyseModal.geenVoorwaarden', undefined, taal);
+  if (publiekeUitleg.includes(' — ') && publiekeUitleg.includes('HCP')) {
+    publiekeUitleg = publiekeUitleg.split(' — ')[0];
+  }
+
+  return {
+    isPartner,
+    bod,
+    bodLabel: formatteerBod(bod, undefined, taal).tekst,
+    spelerLabel: formatWindrichting(spelerEn, taal, { volledig: true }),
+    systeemNaam,
+    regelNaam,
+    publiekeUitleg,
+  };
 }
 
 const COMPACT_SUIT_TEST_IDS: Record<Kleur, string> = {
@@ -107,6 +230,7 @@ export function BiddingBox({
   mensPositie = 'Zuid',
   isSpelVoltooid,
   isAnalyseTafel,
+  wedstrijdregels,
   tegenstandersSysteemNaam,
   eigenSysteemNaam,
   isCompactLandscape = false,
@@ -127,15 +251,20 @@ export function BiddingBox({
   const [storedBiedboxPositie, setStoredBiedboxPositie] = useState<BiedboxPositieOptie>(
     () => userPreferencesStore.haalVoorkeurenOp().biedboxPositie ?? 'links'
   );
+  const [storedWedstrijdregels, setStoredWedstrijdregels] = useState<boolean>(
+    () => Boolean(userPreferencesStore.haalVoorkeurenOp().wedstrijdregels)
+  );
 
   useEffect(() => {
     const huidig = userPreferencesStore.haalVoorkeurenOp();
     setStoredBiedboxWeergave(huidig.biedboxWeergave ?? 'auto');
     setStoredBiedboxPositie(huidig.biedboxPositie ?? 'links');
+    setStoredWedstrijdregels(Boolean(huidig.wedstrijdregels));
     return userPreferencesStore.abonneer(() => {
       const nieuw = userPreferencesStore.haalVoorkeurenOp();
       setStoredBiedboxWeergave(nieuw.biedboxWeergave ?? 'auto');
       setStoredBiedboxPositie(nieuw.biedboxPositie ?? 'links');
+      setStoredWedstrijdregels(Boolean(nieuw.wedstrijdregels));
     });
   }, []);
 
@@ -143,6 +272,7 @@ export function BiddingBox({
     biedboxWeergave ?? storedBiedboxWeergave ?? 'auto';
   const effectieveBiedboxPositie: BiedboxPositieOptie =
     biedboxPositie ?? storedBiedboxPositie ?? 'links';
+  const effectieveWedstrijdregels = wedstrijdregels ?? storedWedstrijdregels;
   const isBiedboxRechts = effectieveBiedboxPositie === 'rechts';
 
   const bepaalWeergaveModus = (voorkeur: BiedboxWeergaveOptie): 'standaard' | 'compact' => {
@@ -263,7 +393,6 @@ export function BiddingBox({
   const isPasLegaal = !isVergrendeld && checkBiedLegaliteit(pasBod, context) === 'legaal';
   const isDblLegaal = !isVergrendeld && checkBiedLegaliteit(dblBod, context) === 'legaal';
   const isRdblLegaal = !isVergrendeld && checkBiedLegaliteit(rdblBod, context) === 'legaal';
-  const actiefJsonSysteem = getActiefJsonSysteem(spelerEn);
   const aanDeBeurtLabel = formatWindrichting(spelerEn, taal, { volledig: true });
 
   const niveauLegaliteit = useMemo(() => {
@@ -292,87 +421,55 @@ export function BiddingBox({
       ? geselecteerdNiveau
       : laagsteLegaleNiveau;
 
-  // Compacte tegenstander-boduitleg popover (alleen publieke systeemuitleg, geen kaarten van tegenstander)
-  const actieveTegenstanderPopover = useMemo(() => {
-    if (
-      geselecteerdTegenstanderBodIdx === null ||
-      geselecteerdTegenstanderBodIdx < 0 ||
-      geselecteerdTegenstanderBodIdx >= huidigeBiedingHistorie.length
-    ) {
-      return null;
-    }
-    const bod = huidigeBiedingHistorie[geselecteerdTegenstanderBodIdx];
-    const startIdx = WINDRICHTINGEN_NL.indexOf(normGever);
-    const spelerNl = WINDRICHTINGEN_NL[(startIdx + geselecteerdTegenstanderBodIdx) % 4];
-    const mensNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
-    const isMensNz = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensNorm);
-    const isBodNz = spelerNl === 'Noord' || spelerNl === 'Zuid';
-    const isTegenstander = isMensNz ? !isBodNz : isBodNz;
-    if (!isTegenstander) {
-      return null;
-    }
+  // Compacte boduitleg-popover: tegenstanders altijd, partner alleen in oefenmodus (wedstrijdregels === false)
+  const actieveTegenstanderPopover = useMemo(
+    () =>
+      bouwBodUitlegPopoverData({
+        selectedBidIndex: geselecteerdTegenstanderBodIdx,
+        biedingen: huidigeBiedingHistorie,
+        gever: normGever,
+        mensPositie,
+        wedstrijdregels: effectieveWedstrijdregels,
+        isSpelVoltooid,
+        isAnalyseTafel,
+        eigenSysteemNaam,
+        tegenstandersSysteemNaam,
+        taal,
+      }),
+    [
+      geselecteerdTegenstanderBodIdx,
+      huidigeBiedingHistorie,
+      normGever,
+      mensPositie,
+      effectieveWedstrijdregels,
+      isSpelVoltooid,
+      isAnalyseTafel,
+      eigenSysteemNaam,
+      tegenstandersSysteemNaam,
+      taal,
+    ]
+  );
 
-    const deelContext: BiedContext = {
-      biedverloop: huidigeBiedingHistorie.slice(0, geselecteerdTegenstanderBodIdx),
-      isAanBod: true,
-      isGedoubleerd: false,
-      isRegedoubleerd: false,
-      fase: geselecteerdTegenstanderBodIdx === 0 ? 'opening' : 'eerste_antwoord',
-    };
-    const analyse = genereerBiedAnalyse(
-      taal === 'nl' ? bod : { ...bod, analyse: undefined, uitleg: undefined },
-      [],
-      deelContext,
-      spelerNl,
-      undefined,
-      taal
-    );
-    const systeemNaam =
-      tegenstandersSysteemNaam ??
-      analyse.herkomst.systeemNaam ??
-      actiefJsonSysteem.naam;
-    const regelNaam =
-      analyse.herkomst.regelNaam ??
-      analyse.herkomst.familieNaam ??
-      t('biedAnalyseModal.basisregelFallback');
-    let publiekeUitleg =
-      bod.uitleg ??
-      analyse.uitleg ??
-      analyse.herkomst.beschrijving ??
-      t('biedAnalyseModal.geenVoorwaarden');
-    if (publiekeUitleg.includes(' — ') && publiekeUitleg.includes('HCP')) {
-      publiekeUitleg = publiekeUitleg.split(' — ')[0];
+  useEffect(() => {
+    if (geselecteerdTegenstanderBodIdx !== null && actieveTegenstanderPopover === null) {
+      setGeselecteerdTegenstanderBodIdx(null);
     }
-
-    return {
-      bod,
-      bodLabel: formatteerBod(bod, undefined, taal).tekst,
-      spelerLabel: formatWindrichting(spelerNlNaarEn(spelerNl), taal, { volledig: true }),
-      systeemNaam,
-      regelNaam,
-      publiekeUitleg,
-    };
-  }, [
-    geselecteerdTegenstanderBodIdx,
-    huidigeBiedingHistorie,
-    normGever,
-    mensPositie,
-    taal,
-    tegenstandersSysteemNaam,
-    actiefJsonSysteem.naam,
-    t,
-  ]);
+  }, [geselecteerdTegenstanderBodIdx, actieveTegenstanderPopover]);
 
   const handleSelectBodMetPopover = (
     bod: Bid,
     speler: 'Noord' | 'Oost' | 'Zuid' | 'West',
     index: number
   ) => {
-    const mensNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
-    const isMensNz = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensNorm);
-    const isBodNz = speler === 'Noord' || speler === 'Zuid';
-    const isTegenstander = isMensNz ? !isBodNz : isBodNz;
-    if (isTegenstander) {
+    const magTonen = magBodUitlegTonenInBiedscherm({
+      speler,
+      mensPositie,
+      isSpelVoltooid,
+      isAnalyseTafel,
+      wedstrijdregels: effectieveWedstrijdregels,
+      isInlineMode: true,
+    });
+    if (magTonen) {
       setGeselecteerdTegenstanderBodIdx((prev) => (prev === index ? null : index));
     } else {
       setGeselecteerdTegenstanderBodIdx(null);
@@ -633,13 +730,18 @@ export function BiddingBox({
         mensPositie={mensPositie}
         isSpelVoltooid={isSpelVoltooid}
         isAnalyseTafel={isAnalyseTafel}
+        wedstrijdregels={effectieveWedstrijdregels}
         tegenstandersSysteemNaam={tegenstandersSysteemNaam}
         eigenSysteemNaam={eigenSysteemNaam}
       />
 
       {actieveTegenstanderPopover && (
         <div
-          data-testid="opponent-bid-uitleg-popover"
+          data-testid={
+            actieveTegenstanderPopover.isPartner
+              ? 'partner-bid-uitleg-popover'
+              : 'opponent-bid-uitleg-popover'
+          }
           className="p-2.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-2 border-[#1E5631]/40 dark:border-amber-400/70 shadow-lg text-xs space-y-1"
         >
           <div className="flex items-center justify-between gap-2">
@@ -651,7 +753,13 @@ export function BiddingBox({
                 {actieveTegenstanderPopover.spelerLabel}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-slate-300">
-                · {t('speeltafel.publiekeSysteemuitlegTitel', { systeem: actieveTegenstanderPopover.systeemNaam })}
+                ·{' '}
+                {t(
+                  actieveTegenstanderPopover.isPartner
+                    ? 'speeltafel.partnerSysteemuitlegTitel'
+                    : 'speeltafel.publiekeSysteemuitlegTitel',
+                  { systeem: actieveTegenstanderPopover.systeemNaam }
+                )}
               </span>
             </div>
             <button
@@ -699,6 +807,7 @@ export function BiddingBox({
         mensPositie={mensPositie}
         isSpelVoltooid={isSpelVoltooid}
         isAnalyseTafel={isAnalyseTafel}
+        wedstrijdregels={effectieveWedstrijdregels}
         tegenstandersSysteemNaam={tegenstandersSysteemNaam}
         eigenSysteemNaam={eigenSysteemNaam}
       />

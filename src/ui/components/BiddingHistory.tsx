@@ -1,4 +1,4 @@
-import { useState, useMemo, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, type ReactElement } from 'react';
 import {
   BodType,
   Kleur,
@@ -13,6 +13,7 @@ import type { KaartSetOptie } from '../../utils/playerPreferences';
 import { getSuitColorClass } from '../../utils/suitColors';
 import { STANDAARD_TAAL, useTranslation, type OndersteundeTaal } from '../../i18n';
 import { formatWindrichting } from '../../i18n/bridgeFormat';
+import { userPreferencesStore } from '../../stores/userPreferencesStore';
 
 export interface BiddingHistoryProps {
   biedingen: readonly Bid[];
@@ -34,8 +35,63 @@ export interface BiddingHistoryProps {
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
   isSpelVoltooid?: boolean;
   isAnalyseTafel?: boolean;
+  wedstrijdregels?: boolean;
+  initialSelectedBidIndex?: number | null;
   tegenstandersSysteemNaam?: string;
   eigenSysteemNaam?: string;
+}
+
+export type BodRol = 'tegenstander' | 'partner' | 'eigen';
+
+export function bepaalBodRol(speler: string, mensPositie: string = 'Zuid'): BodRol {
+  const normSpeler = normaliseerWindNl(speler);
+  const normMens = normaliseerWindNl(mensPositie);
+  const isMensNz = normMens === 'Noord' || normMens === 'Zuid';
+  const isBodNz = normSpeler === 'Noord' || normSpeler === 'Zuid';
+  if (isMensNz ? !isBodNz : isBodNz) {
+    return 'tegenstander';
+  }
+  return normSpeler === normMens ? 'eigen' : 'partner';
+}
+
+export function magBodUitlegTonenInBiedscherm(params: {
+  speler: string;
+  mensPositie?: string;
+  isSpelVoltooid?: boolean;
+  isAnalyseTafel?: boolean;
+  wedstrijdregels?: boolean;
+  isInlineMode?: boolean;
+}): boolean {
+  const isActiefSpel = params.isSpelVoltooid === false && !params.isAnalyseTafel;
+  if (!isActiefSpel) {
+    return true;
+  }
+  const rol = bepaalBodRol(params.speler, params.mensPositie ?? 'Zuid');
+  if (rol === 'tegenstander') {
+    return true;
+  }
+  if (rol === 'partner') {
+    return !Boolean(params.wedstrijdregels);
+  }
+  return false;
+}
+
+export function magAlertUitlegTonenInBiedscherm(params: {
+  speler: string;
+  mensPositie?: string;
+  isSpelVoltooid?: boolean;
+  isAnalyseTafel?: boolean;
+  wedstrijdregels?: boolean;
+}): boolean {
+  const isActiefSpel = params.isSpelVoltooid === false && !params.isAnalyseTafel;
+  if (!isActiefSpel) {
+    return true;
+  }
+  const rol = bepaalBodRol(params.speler, params.mensPositie ?? 'Zuid');
+  if (rol === 'tegenstander') {
+    return true;
+  }
+  return !Boolean(params.wedstrijdregels);
 }
 
 const DENOMINATIES: { kleur: Kleur; label: string; symbool: string; isRood: boolean }[] = [
@@ -136,17 +192,48 @@ export function BiddingHistory({
   mensPositie = 'Zuid',
   isSpelVoltooid,
   isAnalyseTafel,
+  wedstrijdregels,
+  initialSelectedBidIndex = null,
   tegenstandersSysteemNaam,
   eigenSysteemNaam,
 }: BiddingHistoryProps): ReactElement {
   const { t, taal } = useTranslation();
   const normGever = normaliseerWindNl(gever);
   const normAanDeBeurt = aanDeBeurt ? normaliseerWindNl(aanDeBeurt) : undefined;
+  const [storedWedstrijdregels, setStoredWedstrijdregels] = useState<boolean>(
+    () => Boolean(userPreferencesStore.haalVoorkeurenOp().wedstrijdregels)
+  );
+  useEffect(() => {
+    if (wedstrijdregels !== undefined) return;
+    setStoredWedstrijdregels(Boolean(userPreferencesStore.haalVoorkeurenOp().wedstrijdregels));
+    return userPreferencesStore.abonneer(() => {
+      setStoredWedstrijdregels(Boolean(userPreferencesStore.haalVoorkeurenOp().wedstrijdregels));
+    });
+  }, [wedstrijdregels]);
+  const effectieveWedstrijdregels = wedstrijdregels ?? storedWedstrijdregels;
+
   const [geselecteerdBod, setGeselecteerdBod] = useState<{
     bod: Bid;
     speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
     index: number;
-  } | null>(null);
+  } | null>(() => {
+    if (
+      inlineSelectionMode ||
+      initialSelectedBidIndex === null ||
+      initialSelectedBidIndex === undefined ||
+      initialSelectedBidIndex < 0 ||
+      initialSelectedBidIndex >= biedingen.length
+    ) {
+      return null;
+    }
+    const startIdx = WINDRICHTINGEN.indexOf(normGever);
+    const speler = WINDRICHTINGEN[(startIdx + initialSelectedBidIndex) % 4];
+    return {
+      bod: biedingen[initialSelectedBidIndex],
+      speler,
+      index: initialSelectedBidIndex,
+    };
+  });
 
   const cellPadding = isCompact ? 'py-1 px-1.5' : 'py-2 px-2';
 
@@ -399,6 +486,35 @@ export function BiddingHistory({
                     const info = formatteerBod(slot.bod, kaartSet, taal);
                     const isActiveSlot =
                       inlineSelectionMode && selectedBidIndex === slot.index;
+                    const bodRol = bepaalBodRol(slot.speler, mensPositie);
+                    const isUitlegBeschikbaar = magBodUitlegTonenInBiedscherm({
+                      speler: slot.speler,
+                      mensPositie,
+                      isSpelVoltooid,
+                      isAnalyseTafel,
+                      wedstrijdregels: effectieveWedstrijdregels,
+                      isInlineMode: inlineSelectionMode,
+                    });
+                    const kanToonAlertUitleg = magAlertUitlegTonenInBiedscherm({
+                      speler: slot.speler,
+                      mensPositie,
+                      isSpelVoltooid,
+                      isAnalyseTafel,
+                      wedstrijdregels: effectieveWedstrijdregels,
+                    });
+                    const spelerVolledig = formatWindrichting(
+                      spelerNaarEngels(slot.speler),
+                      taal,
+                      { volledig: true }
+                    );
+                    const bodTooltip = isUitlegBeschikbaar
+                      ? t('biddingHistory.klikVoorBieduitlegTooltip', {
+                          speler: spelerVolledig,
+                          bod: info.tekst,
+                        })
+                      : bodRol === 'partner'
+                        ? t('biddingHistory.partnerGeenUitlegWedstrijdTooltip')
+                        : t('biddingHistory.eigenBodGeenUitlegTooltip');
                     return (
                       <td
                         key={sIdx}
@@ -410,18 +526,35 @@ export function BiddingHistory({
                           <button
                             type="button"
                             data-testid="bod-analyse-trigger"
+                            data-bieder={slot.speler}
+                            data-uitleg-beschikbaar={isUitlegBeschikbaar ? 'true' : 'false'}
+                            title={bodTooltip}
+                            aria-label={bodTooltip}
                             onClick={() => handleBodClick(slot)}
-                            className="w-full min-h-[32px] sm:min-h-[34px] px-1.5 py-0.5 inline-flex items-center justify-center gap-1 group/btn hover:scale-105 transition-transform cursor-pointer rounded"
+                            className={`w-full min-h-[32px] sm:min-h-[34px] px-1.5 py-0.5 inline-flex items-center justify-center gap-1 group/btn transition-all rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631]/50 ${
+                              isUitlegBeschikbaar
+                                ? 'cursor-pointer hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 hover:scale-105'
+                                : inlineSelectionMode
+                                  ? 'cursor-default'
+                                  : 'cursor-pointer'
+                            }`}
                           >
-                            <span className="underline-offset-2 group-hover/btn:underline">
+                            <span
+                              className={
+                                isUitlegBeschikbaar
+                                  ? 'underline decoration-dotted decoration-slate-400/80 dark:decoration-slate-500 underline-offset-4 group-hover/btn:decoration-solid group-hover/btn:decoration-[#1E5631] dark:group-hover/btn:decoration-emerald-400'
+                                  : undefined
+                              }
+                            >
                               {info.tekst}
                             </span>
                             {slot.bod.alert && (
                               <span
                                 className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
                                 title={
-                                  slot.bod.uitleg ??
-                                  t('tafelUi.alertStandaardTitel')
+                                  kanToonAlertUitleg
+                                    ? (slot.bod.uitleg ?? t('tafelUi.alertStandaardTitel'))
+                                    : t('tafelUi.alertStandaardTitel')
                                 }
                               >
                                 !
@@ -439,7 +572,7 @@ export function BiddingHistory({
         </table>
       </div>
 
-      {/* Alerts & Uitleg Tray (WBF Law 40) — uitsluitend voor gealerteerde biedingen */}
+      {/* Alerts & Uitleg Tray (WBF Law 40) — uitsluitend gealerteerde biedingen; privé-uitleg van partner verborgen bij wedstrijdregels */}
       {gealerteerdeBiedingen.length > 0 && (
         <div
           data-testid="bidding-alerts-tray"
@@ -452,27 +585,48 @@ export function BiddingHistory({
             <span>{t('tafelUi.alertsEnConventiesTitel')}</span>
           </div>
           <ul className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-28 overflow-y-auto">
-            {gealerteerdeBiedingen.map((item, idx) => (
-              <li
-                key={idx}
-                className="py-1 flex flex-col gap-0.5 hover:bg-amber-100/50 dark:hover:bg-amber-900/40 rounded-md px-1 cursor-pointer transition-colors"
-                onClick={() => handleBodClick(item)}
-              >
-                <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
-                  <span className="font-mono">
-                    {formatteerBod(item.bod, kaartSet, taal).tekst}
-                  </span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                    {formatWindrichting(spelerNaarEngels(item.speler), taal, { volledig: true })}
-                  </span>
-                </div>
-                {item.bod.uitleg && (
-                  <div className="text-amber-900 dark:text-amber-200 text-[11px] italic">
-                    {item.bod.uitleg}
+            {gealerteerdeBiedingen.map((item, idx) => {
+              const kanToonAlertUitlegItem = magAlertUitlegTonenInBiedscherm({
+                speler: item.speler,
+                mensPositie,
+                isSpelVoltooid,
+                isAnalyseTafel,
+                wedstrijdregels: effectieveWedstrijdregels,
+              });
+              const kanKlikItem = magBodUitlegTonenInBiedscherm({
+                speler: item.speler,
+                mensPositie,
+                isSpelVoltooid,
+                isAnalyseTafel,
+                wedstrijdregels: effectieveWedstrijdregels,
+                isInlineMode: inlineSelectionMode,
+              });
+              return (
+                <li
+                  key={idx}
+                  className={`py-1 flex flex-col gap-0.5 rounded-md px-1 transition-colors ${
+                    kanKlikItem
+                      ? 'hover:bg-amber-100/50 dark:hover:bg-amber-900/40 cursor-pointer'
+                      : 'cursor-default'
+                  }`}
+                  onClick={() => handleBodClick(item)}
+                >
+                  <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
+                    <span className="font-mono">
+                      {formatteerBod(item.bod, kaartSet, taal).tekst}
+                    </span>
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+                      {formatWindrichting(spelerNaarEngels(item.speler), taal, { volledig: true })}
+                    </span>
                   </div>
-                )}
-              </li>
-            ))}
+                  {kanToonAlertUitlegItem && item.bod.uitleg && (
+                    <div className="text-amber-900 dark:text-amber-200 text-[11px] italic">
+                      {item.bod.uitleg}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -485,6 +639,7 @@ export function BiddingHistory({
           onClose={() => setGeselecteerdBod(null)}
           isSpelVoltooid={isSpelVoltooid}
           isAnalyseTafel={isAnalyseTafel}
+          wedstrijdregels={effectieveWedstrijdregels}
           mensPositie={mensPositie}
           tegenstandersSysteemNaam={tegenstandersSysteemNaam}
           eigenSysteemNaam={eigenSysteemNaam}

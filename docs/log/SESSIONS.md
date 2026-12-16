@@ -401,5 +401,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 381 | "Sessie 381 (na Alpha 1.0.0) — Variabele reken-/tijdbudget voor robots (Monte-Carlo / DDS)" | play-ai-dds | 13 | – |
 | 382 | "Sessie 382 (na Alpha 1.0.0) — Bugfix: Opener past op nieuwe kleur van antwoorder na tussenbod" | bidding-ai | 21 | – |
 | 383 | "Sessie 383 (na Alpha 1.0.0) — Development-versieweergave met sessienummer (Alpha 1.0.0-dev.<APP_SESSION>) in Over-scherm" | ui | 1 | – |
+| 384 | "Sessie 384 (na Alpha 1.0.0) — Bieduitleg van robotpartner zichtbaar bij aanklikken in oefenmodus (wedstrijdmodus UIT)" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

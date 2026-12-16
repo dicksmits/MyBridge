@@ -1923,6 +1923,18 @@ Status: actief
 Bron: sessie 383
 Besluit: `getFormattedVersion(lang)` gebruikt `${APP_VERSION}-dev.${APP_SESSION}` terwijl `APP_VERSION` op `'Alpha 1.0.0'` blijft —
 Reden: toont op het Over-scherm direct welke `develop`-sessie actief is zonder opgeslagen voorkeuren, feedback-context of `APP_VERSION`-checks te breken.
+
+### UI-S384-1
+Status: actief
+Bron: sessie 384
+Besluit: In `BiddingHistory` valt `effectieveWedstrijdregels` terug op `userPreferencesStore` (default `false`), terwijl `BiddingAnalysisModal` standalone op `wedstrijdregels = true` blijft defaulten —
+Reden: zo werkt oefenmodus direct in het hele biedscherm zonder de strikte Law 40B2(a)-standaard van eerdere modal-tests te breken.
+
+### UI-S384-2
+Status: actief
+Bron: sessie 384
+Besluit: Bij partner-uitleg in oefenmodus wordt alleen de systeemkaart- en boduitleg getoond (nooit de werkelijke kaarten of exacte hand-HCP tijdens actief spel) —
+Reden: leerzame biedfeedback zonder het afspel of kaartspel te spoilen.
 <!-- END GENERATED DECISIONS -->
 
 

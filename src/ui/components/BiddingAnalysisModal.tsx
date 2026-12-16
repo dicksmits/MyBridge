@@ -17,6 +17,7 @@ export interface BiddingAnalysisModalProps {
   onClose: () => void;
   isSpelVoltooid?: boolean;
   isAnalyseTafel?: boolean;
+  wedstrijdregels?: boolean;
   mensPositie?: 'Noord' | 'Oost' | 'Zuid' | 'West' | 'north' | 'east' | 'south' | 'west' | string;
   tegenstandersSysteemNaam?: string;
   eigenSysteemNaam?: string;
@@ -58,9 +59,10 @@ export function BiddingAnalysisModal({
   onClose,
   isSpelVoltooid,
   isAnalyseTafel,
+  wedstrijdregels = true,
   mensPositie,
   tegenstandersSysteemNaam,
-  eigenSysteemNaam: _eigenSysteemNaam,
+  eigenSysteemNaam,
 }: BiddingAnalysisModalProps): ReactElement {
   const { t, taal } = useTranslation();
   const bodInfo = formatteerBodBadge(bod, taal);
@@ -69,14 +71,24 @@ export function BiddingAnalysisModal({
     ? formatWindrichting(speler, taal, { volledig: true })
     : speler;
 
-  // Law 40B2(a): Tijdens actief spel op de Speeltafel geen geheugensteun voor eigen partij en
-  // strikt verbergen van de werkelijke hand en exacte handwaardering van de tegenstander
+  // Law 40B2(a): Tijdens actief spel op de Speeltafel (of bij wedstrijdmodus AAN) geen geheugensteun
+  // voor eigen partij en strikt verbergen van werkelijke handkaarten; in oefenmodus (wedstrijdregels === false)
+  // mag de systeemkaart-betekenis van partner wél getoond worden (zonder verborgen handkaarten).
   const isActiefSpel = isSpelVoltooid === false && !isAnalyseTafel;
-  const mensPositieNorm = (mensPositie ?? 'Zuid').trim().toLowerCase();
-  const isMensNZ = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(mensPositieNorm);
-  const spelerNorm = speler.trim().toLowerCase();
-  const isSpelerNZ = ['noord', 'zuid', 'north', 'south', 'n', 's'].includes(spelerNorm);
+  const normWindKort = (w: string): 'n' | 'e' | 's' | 'w' => {
+    const s = w.trim().toLowerCase();
+    if (s === 'oost' || s === 'east' || s === 'est' || s === 'e' || s === 'o') return 'e';
+    if (s === 'zuid' || s === 'south' || s === 'sud' || s === 's' || s === 'z') return 's';
+    if (s === 'west' || s === 'ouest' || s === 'w') return 'w';
+    return 'n';
+  };
+  const mensKort = normWindKort(mensPositie ?? 'Zuid');
+  const spelerKort = normWindKort(speler);
+  const isMensNZ = mensKort === 'n' || mensKort === 's';
+  const isSpelerNZ = spelerKort === 'n' || spelerKort === 's';
   const isTegenstander = isMensNZ ? !isSpelerNZ : isSpelerNZ;
+  const isPartner = !isTegenstander && spelerKort !== mensKort;
+  const toonSysteemUitlegTijdensSpel = isTegenstander || (isPartner && !wedstrijdregels);
 
   // Sorteer hand per kleur: ♠, ♥, ♦, ♣ (alleen gebruikt wanneer hand openbaar is)
   const kaartenPerKleur: Record<CardsKleur, Kaart[]> = {
@@ -114,9 +126,9 @@ export function BiddingAnalysisModal({
 
   const trace = (bod.trace && typeof bod.trace === 'object' ? bod.trace : undefined) as BiddingTrace | undefined;
 
-  // Publieke toelichting volgens het biedsysteem van de tegenstanders
+  // Systeemnaam afhankelijk van tegenstander vs. eigen partij
   const actieveSysteemNaam =
-    tegenstandersSysteemNaam ??
+    (isTegenstander ? tegenstandersSysteemNaam : eigenSysteemNaam) ??
     trace?.systeemNaam ??
     herkomst.systeemNaam ??
     'NBB Standaard Hoog';
@@ -155,7 +167,7 @@ export function BiddingAnalysisModal({
           <div className="flex items-center gap-3">
             <span className="p-2 rounded-xl bg-emerald-100 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-[#1E5631] dark:text-emerald-400">
               {isActiefSpel ? (
-                isTegenstander ? (
+                toonSysteemUitlegTijdensSpel ? (
                   <Compass className="w-5 h-5" />
                 ) : (
                   <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" />
@@ -170,7 +182,9 @@ export function BiddingAnalysisModal({
                   {isActiefSpel
                     ? isTegenstander
                       ? t('biedAnalyseModal.tegenstanderTitel')
-                      : t('biedAnalyseModal.eigenPartijTitel')
+                      : isPartner && !wedstrijdregels
+                        ? t('biedAnalyseModal.partnerTitel')
+                        : t('biedAnalyseModal.eigenPartijTitel')
                     : t('biedAnalyseModal.titel')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-[#1E5631] dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">
@@ -195,7 +209,9 @@ export function BiddingAnalysisModal({
                 {isActiefSpel
                   ? isTegenstander
                     ? t('biedAnalyseModal.tegenstanderSubtitel')
-                    : t('biedAnalyseModal.eigenPartijTitel')
+                    : isPartner && !wedstrijdregels
+                      ? t('biedAnalyseModal.partnerSubtitel')
+                      : t('biedAnalyseModal.eigenPartijTitel')
                   : t('biedAnalyseModal.subtitel')}
               </p>
             </div>
@@ -215,8 +231,8 @@ export function BiddingAnalysisModal({
         {/* Inhoud (Scrollbaar) */}
         <div className="p-6 space-y-5 overflow-y-auto font-sans">
           {isActiefSpel ? (
-            !isTegenstander ? (
-              /* Actief spel: Eigen partij (Partner of Speler zelf) — Law 40B2(a) */
+            !toonSysteemUitlegTijdensSpel ? (
+              /* Actief spel: Eigen partij (wedstrijdregels AAN, of eigen bod) — Law 40B2(a) */
               <div className="space-y-4">
                 <div
                   data-testid="partner-geen-uitleg-banner"
@@ -237,10 +253,14 @@ export function BiddingAnalysisModal({
                 </div>
               </div>
             ) : (
-              /* Actief spel: Tegenstander — Publieke uitleg in context van hun biedsysteem */
+              /* Actief spel: Tegenstander (altijd) of Partner (wanneer wedstrijdmodus UIT staat) — systeemuitleg zonder verborgen handkaarten */
               <div className="space-y-4">
                 <div
-                  data-testid="tegenstander-publieke-uitleg-card"
+                  data-testid={
+                    isTegenstander
+                      ? 'tegenstander-publieke-uitleg-card'
+                      : 'partner-publieke-uitleg-card'
+                  }
                   className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 text-xs"
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-700 flex-wrap gap-2">

@@ -3325,6 +3325,7 @@ export function GameTable({
                               mensPositie={mensPositie}
                               isSpelVoltooid={isSpelVoltooid}
                               isAnalyseTafel={false}
+                              wedstrijdregels={isWedstrijdregels}
                               tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                               eigenSysteemNaam={actieveEigenSysteemNaam}
                               boardNumber={boardNumber}
@@ -3346,6 +3347,7 @@ export function GameTable({
                           mensPositie={mensPositie}
                           isSpelVoltooid={isSpelVoltooid}
                           isAnalyseTafel={false}
+                          wedstrijdregels={isWedstrijdregels}
                           tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                           eigenSysteemNaam={actieveEigenSysteemNaam}
                           isCompactLandscape={responsiveLayout.isCompactLandscape}
@@ -3509,6 +3511,7 @@ export function GameTable({
                         mensPositie={mensPositie}
                         isSpelVoltooid={isSpelVoltooid}
                         isAnalyseTafel={false}
+                        wedstrijdregels={isWedstrijdregels}
                         tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                         eigenSysteemNaam={actieveEigenSysteemNaam}
                         boardNumber={boardNumber}
@@ -3530,6 +3533,7 @@ export function GameTable({
                     mensPositie={mensPositie}
                     isSpelVoltooid={isSpelVoltooid}
                     isAnalyseTafel={false}
+                    wedstrijdregels={isWedstrijdregels}
                     tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                     eigenSysteemNaam={actieveEigenSysteemNaam}
                     isCompactLandscape={responsiveLayout.isCompactLandscape}
@@ -4405,6 +4409,7 @@ export function GameTable({
               mensPositie={mensPositie}
               isSpelVoltooid={isSpelVoltooid}
               isAnalyseTafel={false}
+              wedstrijdregels={isWedstrijdregels}
               tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
               eigenSysteemNaam={actieveEigenSysteemNaam}
             />

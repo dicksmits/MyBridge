@@ -26,27 +26,12 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 
 ---
 
-## 4. Bewijzen dat de AI af- en tegenspel pipelines echt Monte Carlo methodes gebruiken gecombineerd met DDS analyses
-
-**Doel** Aantonen dat het gebruikt wordt en werkt.
-**Kern** Laat AISTudio aantonen dat de robots bied info gebruiken om onbekende kaarten bij tegenspelers in een scenario neer te zetten en met partiele DDS analyse een koers kiezen
-
----
-
-## 5. Tijdbudget (voor Monte-Carlo/DDS berekenngen) varaibel maken om de robots sterker te maken voor wedstrijdbridge. Een gebruikerkeuze.
-
-**Doel** MyBride een serieuzere wedstrijdbridger te maken en tegelijk de gebruiker daar dekeuze te geven (hoe snel is i, hoe veel denkt ie).
-
-📄 **Uitwerking / Prompt:** [post-alpha/tijdbudget-voor-monte-carlo-dds-berekenngen-varaibel-maken-o.md](post-alpha/tijdbudget-voor-monte-carlo-dds-berekenngen-varaibel-maken-o.md)
-
----
-
-## 6. Toevoegen Le SEF Système d’Enseignement Français als standaard systeem
+## 4. Toevoegen Le SEF Système d’Enseignement Français als standaard systeem
 
 **Doel** Franse bridgers makkelijker makenomhet systeem te gebruiken
 
 ---
 
-## 7. netwerk play volgens eerder ontwerp
+## 5. netwerk play volgens eerder ontwerp
 
 netwerk play volgens eerder ontwerp

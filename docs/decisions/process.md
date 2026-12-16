@@ -465,5 +465,11 @@ Status: actief
 Bron: sessie 383
 Besluit: `package.json` en `vite.config.ts` ongemoeid gelaten (B17) —
 Reden: het versiemechanisme loopt volledig via `src/config/version.ts`.
+
+### PRC-S384-1
+Status: actief
+Bron: sessie 384
+Besluit: `APP_SESSION` verhoogd naar `384` (`Alpha 1.0.0-dev.384`) en `test/version.test.ts` bijgewerkt zonder `package.json` of `vite.config.ts` te wijzigen (B17) —
+Reden: het versiemechanisme loopt centraal via `src/config/version.ts`.
 <!-- END GENERATED DECISIONS -->
 
