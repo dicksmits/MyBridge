@@ -453,5 +453,17 @@ Status: actief
 Bron: sessie 382
 Besluit: `APP_VERSION` blijft `Alpha 1.0.0` met `APP_SESSION = 382` (B17/B6) —
 Reden: compatibiliteit met release-tests tot `Alpha 1.1.0`.
+
+### PRC-S383-1
+Status: actief
+Bron: sessie 383
+Besluit: Verouderde exacte `getFormattedVersion`-asserties in `test/sessie251VolledigeDrietaligheid.test.ts` en `test/sessie373UiOpschoonronde.test.tsx` (B6) bijgewerkt naar `${APP_VERSION}-dev.${APP_SESSION}` —
+Reden: die twee historische tests controleerden het oude formaat zonder `-dev.<APP_SESSION>` en zijn zonder versoepeling aangepast aan de nieuwe Sessie 383-afspraak.
+
+### PRC-S383-2
+Status: actief
+Bron: sessie 383
+Besluit: `package.json` en `vite.config.ts` ongemoeid gelaten (B17) —
+Reden: het versiemechanisme loopt volledig via `src/config/version.ts`.
 <!-- END GENERATED DECISIONS -->
 

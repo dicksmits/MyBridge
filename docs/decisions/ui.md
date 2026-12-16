@@ -1917,6 +1917,12 @@ Status: actief
 Bron: sessie 381
 Besluit: Nieuw Voorkeuren-tabblad `robots` geplaatst tussen `niveau` en `backup` —
 Reden: biedt een rustige vaste plek voor robotsterkte en toekomstige robotgedrag-opties terwijl bestaande tabvolgorde-tests groen blijven.
+
+### UI-S383-1
+Status: actief
+Bron: sessie 383
+Besluit: `getFormattedVersion(lang)` gebruikt `${APP_VERSION}-dev.${APP_SESSION}` terwijl `APP_VERSION` op `'Alpha 1.0.0'` blijft —
+Reden: toont op het Over-scherm direct welke `develop`-sessie actief is zonder opgeslagen voorkeuren, feedback-context of `APP_VERSION`-checks te breken.
 <!-- END GENERATED DECISIONS -->
 
 

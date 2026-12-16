@@ -287,9 +287,15 @@ describe('Sessie 251 (Alpha 0.251) — Volledige 3-taligheid (NL / EN / FR) voor
       expect(APP_VERSION).toBe('Alpha 1.0.0');
       expect(APP_BUILD_DATE).toBeDefined();
 
-      expect(getFormattedVersion('nl')).toBe(`Versie: Alpha 1.0.0 (${APP_BUILD_DATE})`);
-      expect(getFormattedVersion('en')).toBe(`Version: Alpha 1.0.0 (${APP_BUILD_DATE})`);
-      expect(getFormattedVersion('fr')).toBe(`Version : Alpha 1.0.0 (${APP_BUILD_DATE})`);
+      expect(getFormattedVersion('nl')).toBe(
+        `Versie: Alpha 1.0.0-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+      );
+      expect(getFormattedVersion('en')).toBe(
+        `Version: Alpha 1.0.0-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+      );
+      expect(getFormattedVersion('fr')).toBe(
+        `Version : Alpha 1.0.0-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+      );
     });
   });
 });
