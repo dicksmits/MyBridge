@@ -1947,6 +1947,12 @@ Status: actief
 Bron: sessie 386
 Besluit: `resolveVoorbeeldDefinitieVoorTaal` past gelokaliseerde namen, omschrijvingen en bieduitleg (`2SA` in NL/FR, `2NT` in EN) toe bij preview, kopiëren en laden —
 Reden: alle UI- en speluitleg blijft consistent in NL, EN en FR (B16) met behoud van canonieke `then.bid`-notatie (`2NT`).
+
+### UI-S387-1
+Status: actief
+Bron: sessie 387
+Besluit: Gekozen voor een maatwerk WAI-ARIA `role="slider"` 3-staps component (`ThreeStepSlider.tsx`) met versleepbare track, toetsenbordnavigatie (`Arrow*`/`Home`/`End`) en 3 klikbare stopknoppen in plaats van `<input type="range">` —
+Reden: identieke Classic Light vormgeving zonder browser-verschillen, gegarandeerde Zero Layout Shift en volledig behoud van de S381-testgarantie tegen ruwe continue ms-/node-sliders (B6).
 <!-- END GENERATED DECISIONS -->
 
 

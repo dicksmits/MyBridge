@@ -26,12 +26,6 @@ Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebr
 
 ---
 
-## 4. Toevoegen Le SEF Système d’Enseignement Français als standaard systeem
-
-**Doel** Franse bridgers makkelijker makenomhet systeem te gebruiken
-
----
-
-## 5. netwerk play volgens eerder ontwerp
+## 4. netwerk play volgens eerder ontwerp
 
 netwerk play volgens eerder ontwerp

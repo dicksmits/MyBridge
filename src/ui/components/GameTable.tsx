@@ -911,28 +911,28 @@ export function GameTable({
 
     const botNorth = new RobotSpeler('bot-n', 'Robot Noord', 'north', {
       hand: bronHandenVoorBots.north,
-      thinkingDelayMs: 350,
+      gebruikActieveSpeelPauze: true,
       signalSystem: activeSignalNZ,
       uitkomenEnSignaleren: leadsNZ,
       uitkomsten: uitkomstenNZ,
     });
     const botEast = new RobotSpeler('bot-e', 'Robot Oost', 'east', {
       hand: bronHandenVoorBots.east,
-      thinkingDelayMs: 350,
+      gebruikActieveSpeelPauze: true,
       signalSystem: activeSignalOW,
       uitkomenEnSignaleren: leadsOW,
       uitkomsten: uitkomstenOW,
     });
     const botSouth = new RobotSpeler('bot-s', 'Robot Zuid', 'south', {
       hand: bronHandenVoorBots.south,
-      thinkingDelayMs: 350,
+      gebruikActieveSpeelPauze: true,
       signalSystem: activeSignalNZ,
       uitkomenEnSignaleren: leadsNZ,
       uitkomsten: uitkomstenNZ,
     });
     const botWest = new RobotSpeler('bot-w', 'Robot West', 'west', {
       hand: bronHandenVoorBots.west,
-      thinkingDelayMs: 350,
+      gebruikActieveSpeelPauze: true,
       signalSystem: activeSignalOW,
       uitkomenEnSignaleren: leadsOW,
       uitkomsten: uitkomstenOW,

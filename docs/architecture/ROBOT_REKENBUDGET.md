@@ -28,5 +28,19 @@ Om web/PWA en Electron-desktopclients altijd vlot en responsief te houden, biedt
 
 ## 3. Opslag & corruptieherstel
 
-- Opgeslagen als `robotRekenBudget` in `PlayerPreferences` (`src/utils/playerPreferences.ts`) en `UserPreferencesStore` (`src/stores/userPreferencesStore.ts`), inclusief volledige profiel-JSON-backup/herstel.
-- Ongeldige, handmatig aangepaste of verouderde waarden worden bij het laden direct genormaliseerd naar `'wedstrijd'` (`normaliseerRobotRekenBudgetProfiel`) en automatisch gesynchroniseerd met `setActiefRobotRekenBudgetProfiel`.
+- Opgeslagen als `robotRekenBudget`, `robotBiedAgressiviteit` en `robotSpeelPauze` in `PlayerPreferences` (`src/utils/playerPreferences.ts`) en `UserPreferencesStore` (`src/stores/userPreferencesStore.ts`), inclusief volledige profiel-JSON-backup/herstel en migratie van oudere opgeslagen profielen.
+- Ongeldige, handmatig aangepaste of verouderde waarden worden bij het laden direct genormaliseerd naar `'wedstrijd'` / `'normal'` / `'normal'` en live gesynchroniseerd met de robotmodules.
+
+## 4. 3-staps robot-sliders: Biedagressiviteit & Speelpauze robots (Sessie 387)
+
+Op **Voorkeuren → Robots (gedrag & sterkte)** worden alle drie de robotinstellingen uniform aangeboden via de toegankelijke 3-staps slidercomponent `src/ui/components/ThreeStepSlider.tsx` (`role="slider"`, klikbaar, versleepbaar en toetsenbordbestuurbaar, Zero Layout Shift):
+
+1. **Denkniveau** (`robotRekenBudget`): `vlot` (`0`) / `wedstrijd` (`1`, standaard) / `doordacht` (`2`).
+2. **Biedagressiviteit** (`robotBiedAgressiviteit` in `src/engine/ai/robotGedrag.ts`):
+   - `defensive` (`0`): terughoudender op vrijwillige grensgevallen (vlakke 12 HCP opening, krappe 1-/2-niveau volgbiedingen, 8–9 HCP uitpas-heropening).
+   - `normal` (`1`, standaard): nul aanpassing (`delta = 0`), exact gelijk aan het systeemkaart-biedgedrag.
+   - `aggressive` (`2`): ondernemender op grensgevallen (lichte 11 HCP opening met goede honneurs, krappe volgbiedingen en 7+ HCP uitpas-heropening).
+3. **Speelpauze robots** (`robotSpeelPauze` in `src/engine/ai/robotGedrag.ts` & `src/engine/players/robotPlayer.ts`):
+   - `fast` (`250 ms`) / `normal` (`700 ms`, standaard) / `relaxed` (`1300 ms`), toegepast op zowel bieden als kaartspelen (verminderd met echte rekentijd).
+   - In `animatieSnelheid === 'instant'` en in Vitest/testomgevingen levert `bepaalRobotActieVertragingMs` automatisch `0 ms`.
+

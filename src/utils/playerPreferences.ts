@@ -11,8 +11,19 @@ import {
   setActiefRobotRekenBudgetProfiel,
   type RobotRekenBudgetProfiel,
 } from '../engine/ai/robotRekenBudget';
+import {
+  DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
+  DEFAULT_ROBOT_SPEELPAUZE,
+  normaliseerRobotBiedAgressiviteit,
+  normaliseerRobotSpeelPauze,
+  setActieveRobotAnimatieSnelheid,
+  setActieveRobotBiedAgressiviteit,
+  setActieveRobotSpeelPauze,
+  type RobotBiedAgressiviteit,
+  type RobotSpeelPauze,
+} from '../engine/ai/robotGedrag';
 
-export type { RobotRekenBudgetProfiel };
+export type { RobotRekenBudgetProfiel, RobotBiedAgressiviteit, RobotSpeelPauze };
 
 export type SorteerOptie = 'standaard' | 'kleurlengte' | 'hcp';
 export type KleurVolgordeOptie = 'shrk' | 'shkr' | 'khsr';
@@ -58,6 +69,8 @@ export interface PlayerPreferences {
   speelSingletonAutomatisch?: boolean;
   kaartWeergaveModus?: KaartWeergaveModus;
   robotRekenBudget?: RobotRekenBudgetProfiel;
+  robotBiedAgressiviteit?: RobotBiedAgressiviteit;
+  robotSpeelPauze?: RobotSpeelPauze;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -79,6 +92,8 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   speelSingletonAutomatisch: false,
   kaartWeergaveModus: 'gespreid',
   robotRekenBudget: DEFAULT_ROBOT_REKENBUDGET,
+  robotBiedAgressiviteit: DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
+  robotSpeelPauze: DEFAULT_ROBOT_SPEELPAUZE,
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -290,6 +305,14 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.robotRekenBudget,
         DEFAULT_ROBOT_REKENBUDGET
       ),
+      robotBiedAgressiviteit: normaliseerRobotBiedAgressiviteit(
+        parsed.robotBiedAgressiviteit,
+        DEFAULT_ROBOT_BIED_AGRESSIVITEIT
+      ),
+      robotSpeelPauze: normaliseerRobotSpeelPauze(
+        parsed.robotSpeelPauze,
+        DEFAULT_ROBOT_SPEELPAUZE
+      ),
     };
 
     const isDeveloper =
@@ -299,9 +322,15 @@ export function getStoredPreferences(): PlayerPreferences {
     }
 
     setActiefRobotRekenBudgetProfiel(result.robotRekenBudget);
+    setActieveRobotBiedAgressiviteit(result.robotBiedAgressiviteit);
+    setActieveRobotSpeelPauze(result.robotSpeelPauze);
+    setActieveRobotAnimatieSnelheid(result.animatieSnelheid);
     return result;
   } catch {
     setActiefRobotRekenBudgetProfiel(DEFAULT_ROBOT_REKENBUDGET);
+    setActieveRobotBiedAgressiviteit(DEFAULT_ROBOT_BIED_AGRESSIVITEIT);
+    setActieveRobotSpeelPauze(DEFAULT_ROBOT_SPEELPAUZE);
+    setActieveRobotAnimatieSnelheid(undefined);
     return { ...DEFAULT_PREFERENCES };
   }
 }
@@ -347,11 +376,24 @@ export function savePreferences(preferences: PlayerPreferences): void {
     preferences.robotRekenBudget,
     DEFAULT_ROBOT_REKENBUDGET
   );
+  const genormaliseerdeAgressiviteit = normaliseerRobotBiedAgressiviteit(
+    preferences.robotBiedAgressiviteit,
+    DEFAULT_ROBOT_BIED_AGRESSIVITEIT
+  );
+  const genormaliseerdeSpeelPauze = normaliseerRobotSpeelPauze(
+    preferences.robotSpeelPauze,
+    DEFAULT_ROBOT_SPEELPAUZE
+  );
   const opTeSlaan: PlayerPreferences = {
     ...preferences,
     robotRekenBudget: genormaliseerdBudget,
+    robotBiedAgressiviteit: genormaliseerdeAgressiviteit,
+    robotSpeelPauze: genormaliseerdeSpeelPauze,
   };
   setActiefRobotRekenBudgetProfiel(genormaliseerdBudget);
+  setActieveRobotBiedAgressiviteit(genormaliseerdeAgressiviteit);
+  setActieveRobotSpeelPauze(genormaliseerdeSpeelPauze);
+  setActieveRobotAnimatieSnelheid(opTeSlaan.animatieSnelheid);
   const isDeveloper =
     opTeSlaan.inspectieModus === 'developer' ||
     opTeSlaan.analyseModus === 'developer';

@@ -404,5 +404,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 384 | "Sessie 384 (na Alpha 1.0.0) — Bieduitleg van robotpartner zichtbaar bij aanklikken in oefenmodus (wedstrijdmodus UIT)" | ui | 5 | – |
 | 385 | "Sessie 385 (na Alpha 1.0.0) — Nieuw standaard biedsysteem: Le SEF (Système d’Enseignement Français)" | bidding-ai | 9 | – |
 | 386 | "Sessie 386 (na Alpha 1.0.0) — Laadbare voorbeeldconventie: Control-antwoorden na sterke 2♣ (Aas = 2, Heer = 1)" | bidding-ai | 6 | – |
+| 387 | "Sessie 387 (na Alpha 1.0.0) — Robot-voorkeuren als 3-staps sliders: Denkniveau, Biedagressiviteit en Speelpauze robots" | ui | 13 | – |
 <!-- END GENERATED SESSIONS -->
 

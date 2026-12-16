@@ -925,7 +925,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       devTraceBevestigKnop: 'Oui, activer la trace',
     },
     robots: {
-      sectieLabel: 'Budget de calcul du jeu de la carte (Monte-Carlo & DDS)',
+      sectieLabel: 'Niveau de réflexion (jeu de la carte · Monte-Carlo & DDS)',
       uitlegTooltip:
         'Définit le temps et le nombre de distributions possibles (mondes) que les robots évaluent pendant le jeu du déclarant et la défense. Chaque choix reste plafonné pour garder une table fluide.',
       intro:
@@ -945,11 +945,42 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       doordachtDesc:
         'Analyse plus approfondie sur les fins de coup délicates et les chelems avec un léger temps de réflexion supplémentaire, toujours plafonné.',
       doordachtMeta: 'Jusqu\'à {werelden} simulations · max {ms} ms par coup critique',
+      agressiviteitLabel: 'Agressivité aux enchères',
+      agressiviteitTooltip:
+        'Ajuste finement le comportement des robots sur les mains limites aux enchères (ouvertures légères à 11–12 H, interventions serrées et réveils). Les mains nettes et conventions restent inchangées.',
+      agressiviteitIntro:
+        'Définissez si les robots se montrent plutôt prudents ou entreprenants sur les mains limites.',
+      agressiviteitVerdedigendTitel: 'Prudent',
+      agressiviteitVerdedigendDesc:
+        'Plus réservé sur les cas limites : passe plus volontiers avec 12 H plats, des interventions serrées et des réveils légers.',
+      agressiviteitNormaalTitel: 'Normal',
+      agressiviteitNormaalBadge: 'Par défaut',
+      agressiviteitNormaalDesc:
+        'Enchères standard fidèles à la feuille de conventions choisie et aux conventions actives.',
+      agressiviteitAgressiefTitel: 'Agressif',
+      agressiviteitAgressiefDesc:
+        'Plus entreprenant sur les cas limites : ouvre plus facilement léger avec de bons honneurs et intervient ou réveille plus activement.',
+      speelPauzeLabel: 'Pause de jeu des robots',
+      speelPauzeTooltip:
+        'Règle le délai entre les enchères et les cartes jouées par les robots à la table. Désactivée automatiquement en mode d\'animation instantané.',
+      speelPauzeIntro:
+        'Choisissez la cadence à laquelle les robots enchaînent leurs enchères et leurs cartes.',
+      speelPauzeSnelTitel: 'Rapide',
+      speelPauzeSnelDesc:
+        'Rythme de table vif avec une courte pause pour enchaîner rapidement les donnes.',
+      speelPauzeNormaalTitel: 'Normal',
+      speelPauzeNormaalBadge: 'Par défaut',
+      speelPauzeNormaalDesc:
+        'Cadence naturelle et confortable aussi bien aux enchères qu\'au jeu de la carte.',
+      speelPauzeRustigTitel: 'Calme',
+      speelPauzeRustigDesc:
+        'Pause plus posée entre chaque action du robot pour suivre aisément chaque enchère et chaque carte.',
+      speelPauzeMeta: 'Pause cible : ~{ms} ms par action du robot',
       biedenToelichtingTitel: 'À propos des enchères',
       biedenToelichting:
-        'Les enchères reposent entièrement sur la feuille de conventions choisie et vos règles JSON personnalisées (sans simulations) : elles restent instantanées et identiques quel que soit le réglage.',
+        'Les enchères reposent entièrement sur la feuille de conventions choisie, l\'agressivité aux enchères et vos règles JSON personnalisées (sans simulations) : elles restent instantanées quel que soit le niveau de réflexion.',
       toekomstHint:
-        'Cet onglet regroupe les réglages de force de jeu et de comportement des robots à la table.',
+        'Cet onglet regroupe les réglages de force de jeu, de style d\'enchères et de rythme des robots à la table.',
     },
     backup: {
       herstelModusAriaLabel: 'Mode de restauration de la sauvegarde',

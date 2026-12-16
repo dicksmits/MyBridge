@@ -1167,5 +1167,11 @@ Status: actief
 Bron: sessie 386
 Besluit: `controlsMin` en `controlsMax` (`0..12`) toegevoegd aan `ConventionRuleWhen` in `src/types/customConventions.ts` en geëvalueerd op `beoordeling.controls` —
 Reden: Aas = 2 / Heer = 1 laat zich zonder dubbeltelling en zonder aparte regel per Aas/Heer-combinatie exact uitdrukken en blijft ook bruikbaar voor andere gebruikerconventies.
+
+### BID-S387-1
+Status: actief
+Bron: sessie 387
+Besluit: `Biedagressiviteit` past alleen drempels aan voor vrijwillige 1-niveau kleuropeningen, krappe 1-/2-niveau kleurvolgbiedingen en uitpas-heropeningen, en doet exact niets bij `'normal'` —
+Reden: duidelijke handen, SA-bereiken, conventies en bestaande regressietests blijven 100% ongewijzigd.
 <!-- END GENERATED DECISIONS -->
 

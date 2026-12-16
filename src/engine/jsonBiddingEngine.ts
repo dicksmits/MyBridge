@@ -25,6 +25,12 @@ import {
   berekenVerliezers,
 } from './evaluator';
 import type { HandBeoordeling } from '../types/cards';
+import {
+  berekenBiedAgressiviteitDrempelAanpassing,
+  getActieveRobotBiedAgressiviteit,
+  normaliseerRobotBiedAgressiviteit,
+  type RobotBiedAgressiviteit,
+} from './ai/robotGedrag';
 
 export type BiederRol = 'eigen' | 'partner' | 'lho' | 'rho' | 'onbekend';
 
@@ -480,6 +486,7 @@ export interface ConditieEvaluatieOpties {
   regel?: BiedRegel;
   basisFamilies?: BiedFamilie[];
   systeemKenmerken?: AfgeleideSysteemKenmerken;
+  biedAgressiviteit?: RobotBiedAgressiviteit;
 }
 
 const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli']);
@@ -1169,6 +1176,16 @@ export function evalueerConditieMetReden(
 ): ConditieEvaluatieResultaat {
   const h = hand ?? [];
   const beoord = beoordeling ?? evaluerenHand(h);
+  const drempelAanpassing =
+    opties?.biedAgressiviteit && opties.biedAgressiviteit !== 'normal'
+      ? berekenBiedAgressiviteitDrempelAanpassing(
+          opties.biedAgressiviteit,
+          opties.regel,
+          conditie,
+          context,
+          beoord
+        )
+      : { hcpMinDelta: 0, zarMinDelta: 0 };
 
   // 1. HCP evaluatie (met Zar-weging bij opening >= 11 HCP & Zar >= 28 + fit-kortheid na vastgestelde troef)
   if (conditie.hcp) {
@@ -1198,8 +1215,13 @@ export function evalueerConditieMetReden(
       }
     }
 
+    const effectieveHcpMin =
+      conditie.hcp.min !== undefined
+        ? Math.max(0, conditie.hcp.min + drempelAanpassing.hcpMinDelta)
+        : undefined;
+
     if (
-      (conditie.hcp.min !== undefined && effectieveHcp < conditie.hcp.min) ||
+      (effectieveHcpMin !== undefined && effectieveHcp < effectieveHcpMin) ||
       (conditie.hcp.max !== undefined && ruweHcp > conditie.hcp.max)
     ) {
       return {
@@ -1228,8 +1250,12 @@ export function evalueerConditieMetReden(
   // 2b. ZarPunten
   if (conditie.zarPunten) {
     const zar = beoord.zarPunten;
+    const effectieveZarMin =
+      conditie.zarPunten.min !== undefined
+        ? Math.max(0, conditie.zarPunten.min + drempelAanpassing.zarMinDelta)
+        : undefined;
     if (
-      (conditie.zarPunten.min !== undefined && zar < conditie.zarPunten.min) ||
+      (effectieveZarMin !== undefined && zar < effectieveZarMin) ||
       (conditie.zarPunten.max !== undefined && zar > conditie.zarPunten.max)
     ) {
       return {
@@ -2036,7 +2062,10 @@ export function bepaalBiedingMetJSON(
   _basisFamilies: BiedFamilie[],
   context: BiedContext,
   hand: Hand,
-  traceOpties?: { collectEvaluatedRules?: boolean }
+  traceOpties?: {
+    collectEvaluatedRules?: boolean;
+    biedAgressiviteit?: RobotBiedAgressiviteit;
+  }
 ): BiedBeslissingResultaat {
   const beoordeling = evaluerenHand(hand);
 
@@ -2046,6 +2075,9 @@ export function bepaalBiedingMetJSON(
     _basisFamilies
   );
   const collectRules = Boolean(traceOpties?.collectEvaluatedRules);
+  const actieveAgressiviteit = normaliseerRobotBiedAgressiviteit(
+    traceOpties?.biedAgressiviteit ?? getActieveRobotBiedAgressiviteit()
+  );
   const actueleFase = context.ronde ?? context.fase ?? leidFaseAfUitVerloop(context.biedverloop);
 
   const kandidaatRegels: Array<{ regel: BiedRegel; score: number }> = [];
@@ -2059,6 +2091,7 @@ export function bepaalBiedingMetJSON(
       regel,
       basisFamilies: _basisFamilies,
       systeemKenmerken,
+      biedAgressiviteit: actieveAgressiviteit,
     });
     if (evalRes.matched) {
       kandidaatRegels.push({ regel, score: regel.prioriteit });

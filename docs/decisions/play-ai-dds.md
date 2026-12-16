@@ -925,6 +925,12 @@ Status: actief
 Bron: sessie 381
 Besluit: 3 vaste begrensde profielen (`vlot`, `wedstrijd`, `doordacht`) met hard plafond van `48` werelden en `250 ms` per zet —
 Reden: verhoogt speelsterkte merkbaar in eindspel en slem zonder ooit browser-/WASM-freezes of onresponsieve UI te riskeren.
+
+### PLAY-S387-1
+Status: actief
+Bron: sessie 387
+Besluit: `RobotSpeler.kiesSpeelKaart` trekt de echte DDS/PIMC-rekentijd af van de gekozen speelpauze (`fast: 250 ms`, `normal: 700 ms`, `relaxed: 1300 ms`) —
+Reden: natuurlijk ritme zonder dubbele vertraging bij `Doordacht` + `Rustig`.
 <!-- END GENERATED DECISIONS -->
 
 ---

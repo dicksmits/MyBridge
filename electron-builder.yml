@@ -15,8 +15,8 @@ extraResources:
   filter:
   - "**/*"
   - "!bridgekaarten-generator/**"
-  - "verwijder-vertalingen.mjs"
-  - "controleer-rrs.mjs"
+  - "!verwijder-vertalingen.mjs"
+  - "!controleer-rrs.mjs"
 - from: examples
   to: examples
 forceCodeSigning: false

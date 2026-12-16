@@ -19,6 +19,7 @@ import { haalActieveTaalOp, type OndersteundeTaal } from '../i18n';
 import { checkBiedLegaliteit } from './bidding';
 import type { ConventionDefinition } from '../types/customConventions';
 import { evaluateCustomConventions } from './customConventionsEvaluator';
+import type { RobotBiedAgressiviteit } from './ai/robotGedrag';
 import {
   bepaalBiederRol,
   bepaalBiedingMetJSON,
@@ -122,6 +123,7 @@ export interface NatuurlijkBiedOpties {
   useGerber?: boolean;
   customConventions?: readonly ConventionDefinition[];
   negeerActieveCustomConventions?: boolean;
+  biedAgressiviteit?: RobotBiedAgressiviteit;
 }
 
 /**
@@ -1544,7 +1546,10 @@ export function bepaalBieding(
     ALLE_BASIS_REGELS,
     alleFamilies,
     context,
-    hand
+    hand,
+    opties?.biedAgressiviteit !== undefined
+      ? { biedAgressiviteit: opties.biedAgressiviteit }
+      : undefined
   );
 
   for (const kandidaat of jsonRes.kandidaatRegels) {

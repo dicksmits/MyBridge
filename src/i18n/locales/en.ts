@@ -922,7 +922,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       devTraceBevestigKnop: 'Yes, enable trace',
     },
     robots: {
-      sectieLabel: 'Card-play compute budget (Monte-Carlo & DDS)',
+      sectieLabel: 'Thinking level (card play · Monte-Carlo & DDS)',
       uitlegTooltip:
         'Controls how much time and how many possible card layouts (worlds) robots evaluate during declarer play and defense. All levels are safely capped so the table stays smooth and responsive.',
       intro:
@@ -942,11 +942,42 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       doordachtDesc:
         'Searches deeper on tricky endgames and slams with a brief extra pause, while remaining safely capped.',
       doordachtMeta: 'Up to {werelden} worlds · max {ms} ms per critical play',
+      agressiviteitLabel: 'Bidding aggressiveness',
+      agressiviteitTooltip:
+        'Subtly adjusts how robots treat borderline bidding decisions (light 11–12 HCP openings, tight overcalls and pass-out balancing). Clear hands and conventions stay unchanged.',
+      agressiviteitIntro:
+        'Choose how cautious or enterprising the robots bid on borderline hands.',
+      agressiviteitVerdedigendTitel: 'Defensive',
+      agressiviteitVerdedigendDesc:
+        'More conservative on borderline hands: passes flat 12-counts, tight overcalls and light balancing bids more readily.',
+      agressiviteitNormaalTitel: 'Normal',
+      agressiviteitNormaalBadge: 'Default',
+      agressiviteitNormaalDesc:
+        'Standard bidding behaviour strictly following the selected system card and active conventions.',
+      agressiviteitAgressiefTitel: 'Aggressive',
+      agressiviteitAgressiefDesc:
+        'More enterprising on borderline hands: opens lighter with good honours and competes or balances more actively.',
+      speelPauzeLabel: 'Robot play pause',
+      speelPauzeTooltip:
+        'Controls the pacing delay between robot bids and card plays at the table. Automatically bypassed in instant animation mode.',
+      speelPauzeIntro:
+        'Choose how quickly robots place consecutive bids or play cards.',
+      speelPauzeSnelTitel: 'Fast',
+      speelPauzeSnelDesc:
+        'Brisk table rhythm with a brief pause so deals progress quickly.',
+      speelPauzeNormaalTitel: 'Normal',
+      speelPauzeNormaalBadge: 'Default',
+      speelPauzeNormaalDesc:
+        'Natural, comfortable pacing for both bidding and card play.',
+      speelPauzeRustigTitel: 'Relaxed',
+      speelPauzeRustigDesc:
+        'Unrushed pause per robot action so every bid and card played is easy to follow.',
+      speelPauzeMeta: 'Target pause: ~{ms} ms per robot action',
       biedenToelichtingTitel: 'About bidding',
       biedenToelichting:
-        'Bidding is driven entirely by the selected system card, conventions and custom JSON rules (no simulations) and stays instant and consistent across all presets.',
+        'Bidding is driven entirely by the selected system card, conventions, bidding aggressiveness and custom JSON rules (no simulations) and stays instant and consistent across all thinking levels.',
       toekomstHint:
-        'This tab gathers robot playing strength and table-behaviour preferences in one place.',
+        'This tab gathers robot playing strength, bidding style and table pacing preferences in one place.',
     },
     backup: {
       herstelModusAriaLabel: 'Restore mode when loading backup',

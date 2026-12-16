@@ -915,7 +915,7 @@ export const nlVertalingen = {
       devTraceBevestigKnop: 'Ja, schakel trace in',
     },
     robots: {
-      sectieLabel: 'Rekenbudget kaartspel (Monte-Carlo & DDS)',
+      sectieLabel: 'Denkniveau (kaartspel · Monte-Carlo & DDS)',
       uitlegTooltip:
         'Bepaalt hoeveel tijd en mogelijke kaartverdelingen (werelden) robots tijdens het af- en tegenspelen doorrekenen. Alle keuzes zijn veilig begrensd zodat de tafel altijd soepel blijft reageren.',
       intro:
@@ -935,11 +935,42 @@ export const nlVertalingen = {
       doordachtDesc:
         'Reken dieper door op lastige eindspellen en slems met een kleine extra denktijd, nog steeds veilig begrensd.',
       doordachtMeta: 'Tot {werelden} simulaties · max. {ms} ms per kritieke zet',
+      agressiviteitLabel: 'Biedagressiviteit',
+      agressiviteitTooltip:
+        'Stuurt subtiel hoe robots omgaan met grensgevallen tijdens het bieden (zoals lichte 11–12 HCP openingen, krappe volgbiedingen en heropenen in de uitpaspositie). Duidelijke handen en conventies blijven ongewijzigd.',
+      agressiviteitIntro:
+        'Bepaal hoe terughoudend of ondernemend de robots bieden op krappe grensgevallen.',
+      agressiviteitVerdedigendTitel: 'Verdedigend',
+      agressiviteitVerdedigendDesc:
+        'Terughoudender op grensgevallen: past sneller met vlakke 12 HCP, krappe volgbiedingen en lichte uitpas-heropeningen.',
+      agressiviteitNormaalTitel: 'Normaal',
+      agressiviteitNormaalBadge: 'Standaard',
+      agressiviteitNormaalDesc:
+        'Standaard biedgedrag exact volgens de gekozen systeemkaart en actieve conventies.',
+      agressiviteitAgressiefTitel: 'Agressief',
+      agressiviteitAgressiefDesc:
+        'Ondernemender op grensgevallen: opent sneller licht met goede honneurs en volgt of heropent actiever in competitie.',
+      speelPauzeLabel: 'Speelpauze robots',
+      speelPauzeTooltip:
+        'Regelt het rustige ritme tussen robotbiedingen en robotkaarten aan de speeltafel. In instant-animatiemodus vervalt deze pauze automatisch.',
+      speelPauzeIntro:
+        'Stel in hoe snel robots achter elkaar een bod doen of een kaart bijspelen.',
+      speelPauzeSnelTitel: 'Snel',
+      speelPauzeSnelDesc:
+        'Vlot tafelritme met een korte pauze zodat spellen snel doorlopen.',
+      speelPauzeNormaalTitel: 'Normaal',
+      speelPauzeNormaalBadge: 'Standaard',
+      speelPauzeNormaalDesc:
+        'Natuurlijk en prettig leesbaar speeltempo voor zowel bieden als kaartspelen.',
+      speelPauzeRustigTitel: 'Rustig',
+      speelPauzeRustigDesc:
+        'Extra rustige pauze per robotactie om elk bod en elke gespeelde kaart gemakkelijk te volgen.',
+      speelPauzeMeta: 'Richtpauze: ~{ms} ms per robotactie',
       biedenToelichtingTitel: 'Over het bieden',
       biedenToelichting:
-        'Het bieden werkt volledig volgens de gekozen systeemkaart, conventies en eigen JSON-regels (zonder simulaties) en blijft bij elke keuze direct en consistent.',
+        'Het bieden werkt volledig volgens de gekozen systeemkaart, conventies, biedagressiviteit en eigen JSON-regels (zonder simulaties) en blijft bij elk denkniveau direct en consistent.',
       toekomstHint:
-        'Dit tabblad bundelt de instellingen voor speelsterkte en gedrag van de robots aan tafel.',
+        'Dit tabblad bundelt de instellingen voor speelsterkte, biedstijl en tempo van de robots aan tafel.',
     },
     backup: {
       herstelModusAriaLabel: 'Herstelmodus bij terugzetten van backup',

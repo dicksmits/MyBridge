@@ -37,6 +37,10 @@ import {
 } from '../ai/ddsStrategy';
 import { getActiefRobotRekenBudgetProfiel } from '../ai/robotRekenBudget';
 import {
+  bepaalRobotActieVertragingMs,
+  type RobotSpeelPauze,
+} from '../ai/robotGedrag';
+import {
   genereerPlanVanAanpak,
   type PlanVanAanpak,
 } from '../ai/planVanAanpak';
@@ -56,6 +60,14 @@ export interface RobotOpties {
   hand?: Hand;
   biedSysteem?: BiedSysteemDefinitie;
   thinkingDelayMs?: number;
+  /** Gebruik de actieve gebruikersinstelling `Speelpauze robots` voor zowel bieden als kaartspelen. */
+  gebruikActieveSpeelPauze?: boolean;
+  /** Optionele directe override voor de 3-staps robotpauze (`fast` | `normal` | `relaxed`). */
+  speelPauze?: RobotSpeelPauze;
+  /** Forceer pauze-evaluatie ook in Vitest (uitsluitend bedoeld voor unit-tests met eigen wachtFunctie). */
+  negeerTestEnvPauzeBypass?: boolean;
+  /** Injecteerbare wachtfunctie (standaard setTimeout) voor reproduceerbare tests (B10). */
+  wachtFunctie?: (ms: number) => Promise<void>;
   kiesBod?: RobotBodKiezer;
   kiesKaart?: RobotKaartKiezer;
   analytischeKiezer?: AnalytischeKiezer;
@@ -140,6 +152,29 @@ export class RobotSpeler implements SpelerInterface {
     return Boolean(this.opties?.kiesKaart);
   }
 
+  private async pasSpeelPauzeToe(reedsVerstrekenMs = 0): Promise<void> {
+    const doelVertragingMs =
+      this.opties?.thinkingDelayMs !== undefined
+        ? Math.max(0, Math.round(this.opties.thinkingDelayMs))
+        : this.opties?.gebruikActieveSpeelPauze || this.opties?.speelPauze !== undefined
+          ? bepaalRobotActieVertragingMs({
+              speelPauze: this.opties?.speelPauze,
+              isTestEnv: this.opties?.negeerTestEnvPauzeBypass ? false : undefined,
+            })
+          : 0;
+
+    const resterendMs = Math.max(0, Math.round(doelVertragingMs - reedsVerstrekenMs));
+    if (resterendMs <= 0) {
+      return;
+    }
+
+    if (this.opties?.wachtFunctie) {
+      await this.opties.wachtFunctie(resterendMs);
+    } else {
+      await new Promise((r) => setTimeout(r, resterendMs));
+    }
+  }
+
   /**
    * Kiest geautomatiseerd een bod tijdens de veiling (Law 17: Bidding Procedures).
    * Evalueert de hand conform de 3-laags Bied-AI (biddingEngine).
@@ -153,9 +188,7 @@ export class RobotSpeler implements SpelerInterface {
       return await this.opties.kiesBod(biedHistorie, legaleBiedingen);
     }
 
-    if (this.opties?.thinkingDelayMs && this.opties.thinkingDelayMs > 0) {
-      await new Promise((r) => setTimeout(r, this.opties!.thinkingDelayMs));
-    }
+    await this.pasSpeelPauzeToe(0);
 
     // Gebruik de 3-laags biedmotor indien de hand van deze robot bekend is
     if (this.hand && this.hand.length > 0) {
@@ -280,6 +313,8 @@ export class RobotSpeler implements SpelerInterface {
       }
       return gekozen;
     }
+
+    const startTijdMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
     const effectieveDdsOpties: DdsStrategieOpties = {
       ...this.opties?.ddsOpties,
@@ -451,6 +486,10 @@ export class RobotSpeler implements SpelerInterface {
 
     this.laatsteSpeelTrace = trace;
     this.opties?.onTraceGenerated?.(trace);
+
+    const verstrekenMs =
+      (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startTijdMs;
+    await this.pasSpeelPauzeToe(verstrekenMs);
 
     return kaart;
   }

@@ -45,6 +45,12 @@ import {
   DEFAULT_ROBOT_REKENBUDGET,
   normaliseerRobotRekenBudgetProfiel,
 } from '../engine/ai/robotRekenBudget';
+import {
+  DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
+  DEFAULT_ROBOT_SPEELPAUZE,
+  normaliseerRobotBiedAgressiviteit,
+  normaliseerRobotSpeelPauze,
+} from '../engine/ai/robotGedrag';
 
 export const USER_PREFERENCES_STORAGE_KEY = 'mybridge_user_preferences';
 export const PLAYER_PREFERENCES_STORAGE_KEY = 'mybridge_player_preferences';
@@ -247,6 +253,14 @@ function normaliseerVoorkeuren(
     robotRekenBudget: normaliseerRobotRekenBudgetProfiel(
       bron.robotRekenBudget,
       basis.robotRekenBudget ?? DEFAULT_ROBOT_REKENBUDGET
+    ),
+    robotBiedAgressiviteit: normaliseerRobotBiedAgressiviteit(
+      bron.robotBiedAgressiviteit,
+      basis.robotBiedAgressiviteit ?? DEFAULT_ROBOT_BIED_AGRESSIVITEIT
+    ),
+    robotSpeelPauze: normaliseerRobotSpeelPauze(
+      bron.robotSpeelPauze,
+      basis.robotSpeelPauze ?? DEFAULT_ROBOT_SPEELPAUZE
     ),
   };
 }

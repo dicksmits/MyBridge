@@ -70,10 +70,19 @@ import { userBiddingSystemStore } from '../../storage/userBiddingSystemStore';
 import {
   DEFAULT_ROBOT_REKENBUDGET,
   ROBOT_REKENBUDGET_CONFIGS,
-  ROBOT_REKENBUDGET_VOLGORDE,
   normaliseerRobotRekenBudgetProfiel,
   type RobotRekenBudgetProfiel,
 } from '../../engine/ai/robotRekenBudget';
+import {
+  DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
+  DEFAULT_ROBOT_SPEELPAUZE,
+  ROBOT_SPEELPAUZE_CONFIGS,
+  normaliseerRobotBiedAgressiviteit,
+  normaliseerRobotSpeelPauze,
+  type RobotBiedAgressiviteit,
+  type RobotSpeelPauze,
+} from '../../engine/ai/robotGedrag';
+import { ThreeStepSlider } from './ThreeStepSlider';
 
 export type VoorkeurenTabId =
   | 'presentatie'
@@ -278,6 +287,19 @@ export function PlayerPreferencesModal({
       DEFAULT_ROBOT_REKENBUDGET
     )
   );
+  const [robotBiedAgressiviteit, setRobotBiedAgressiviteit] =
+    useState<RobotBiedAgressiviteit>(
+      normaliseerRobotBiedAgressiviteit(
+        preferences.robotBiedAgressiviteit,
+        DEFAULT_ROBOT_BIED_AGRESSIVITEIT
+      )
+    );
+  const [robotSpeelPauze, setRobotSpeelPauze] = useState<RobotSpeelPauze>(
+    normaliseerRobotSpeelPauze(
+      preferences.robotSpeelPauze,
+      DEFAULT_ROBOT_SPEELPAUZE
+    )
+  );
 
   useEffect(() => {
     setBiedboxWeergave(preferences.biedboxWeergave ?? 'auto');
@@ -290,12 +312,26 @@ export function PlayerPreferencesModal({
         DEFAULT_ROBOT_REKENBUDGET
       )
     );
+    setRobotBiedAgressiviteit(
+      normaliseerRobotBiedAgressiviteit(
+        preferences.robotBiedAgressiviteit,
+        DEFAULT_ROBOT_BIED_AGRESSIVITEIT
+      )
+    );
+    setRobotSpeelPauze(
+      normaliseerRobotSpeelPauze(
+        preferences.robotSpeelPauze,
+        DEFAULT_ROBOT_SPEELPAUZE
+      )
+    );
   }, [
     preferences.biedboxWeergave,
     preferences.biedboxPositie,
     preferences.speelSingletonAutomatisch,
     preferences.kaartWeergaveModus,
     preferences.robotRekenBudget,
+    preferences.robotBiedAgressiviteit,
+    preferences.robotSpeelPauze,
   ]);
   const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() => {
     const isDev = (preferences.inspectieModus ?? 'off') === 'developer';
@@ -383,6 +419,18 @@ export function PlayerPreferencesModal({
               DEFAULT_ROBOT_REKENBUDGET
             )
           );
+          setRobotBiedAgressiviteit(
+            normaliseerRobotBiedAgressiviteit(
+              p.robotBiedAgressiviteit,
+              DEFAULT_ROBOT_BIED_AGRESSIVITEIT
+            )
+          );
+          setRobotSpeelPauze(
+            normaliseerRobotSpeelPauze(
+              p.robotSpeelPauze,
+              DEFAULT_ROBOT_SPEELPAUZE
+            )
+          );
           if (p.taal === 'nl' || p.taal === 'en' || p.taal === 'fr') {
             setActieveAppTaal(p.taal);
           }
@@ -448,6 +496,8 @@ export function PlayerPreferencesModal({
       kaartWeergaveModus,
       playerName: playerName.trim().slice(0, 28),
       robotRekenBudget,
+      robotBiedAgressiviteit,
+      robotSpeelPauze,
     });
     onSaveConfirmed?.();
     onClose();
@@ -1600,118 +1650,142 @@ export function PlayerPreferencesModal({
               data-testid="voorkeuren-paneel-robots"
               className="space-y-4"
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5">
-                  <Cpu className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    {t('voorkeuren.robots.sectieLabel')}
-                  </span>
+              <ThreeStepSlider<RobotRekenBudgetProfiel>
+                id="robot-rekenbudget-slider"
+                testId="slider-robot-rekenbudget"
+                label={t('voorkeuren.robots.sectieLabel')}
+                intro={t('voorkeuren.robots.intro')}
+                icon={<Cpu className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />}
+                tooltip={
                   <VoorkeurInfoTooltip
                     testId="info-tooltip-robots-budget"
                     titel={t('voorkeuren.robots.sectieLabel')}
                     tekst={t('voorkeuren.robots.uitlegTooltip')}
                   />
-                </div>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  {t('voorkeuren.robots.intro')}
-                </p>
-              </div>
+                }
+                value={robotRekenBudget}
+                onChange={setRobotRekenBudget}
+                options={[
+                  {
+                    value: 'vlot',
+                    label: t('voorkeuren.robots.vlotTitel'),
+                    badge: t('voorkeuren.robots.vlotBadge'),
+                    description: t('voorkeuren.robots.vlotDesc'),
+                    meta: t('voorkeuren.robots.vlotMeta', {
+                      werelden: ROBOT_REKENBUDGET_CONFIGS.vlot.hoofdWerelden,
+                      ms: ROBOT_REKENBUDGET_CONFIGS.vlot.hoofdMaxTijdMs,
+                    }),
+                    testId: 'robot-budget-option-vlot',
+                  },
+                  {
+                    value: 'wedstrijd',
+                    label: t('voorkeuren.robots.wedstrijdTitel'),
+                    badge: t('voorkeuren.robots.wedstrijdBadge'),
+                    description: t('voorkeuren.robots.wedstrijdDesc'),
+                    meta: t('voorkeuren.robots.wedstrijdMeta', {
+                      werelden: ROBOT_REKENBUDGET_CONFIGS.wedstrijd.hoofdWerelden,
+                      ms: ROBOT_REKENBUDGET_CONFIGS.wedstrijd.hoofdMaxTijdMs,
+                    }),
+                    testId: 'robot-budget-option-wedstrijd',
+                  },
+                  {
+                    value: 'doordacht',
+                    label: t('voorkeuren.robots.doordachtTitel'),
+                    badge: t('voorkeuren.robots.doordachtBadge'),
+                    description: t('voorkeuren.robots.doordachtDesc'),
+                    meta: t('voorkeuren.robots.doordachtMeta', {
+                      werelden: ROBOT_REKENBUDGET_CONFIGS.doordacht.hoofdWerelden,
+                      ms: ROBOT_REKENBUDGET_CONFIGS.doordacht.hoofdMaxTijdMs,
+                    }),
+                    testId: 'robot-budget-option-doordacht',
+                  },
+                ]}
+              />
 
-              <div
-                role="radiogroup"
-                aria-label={t('voorkeuren.robots.sectieLabel')}
-                className="grid grid-cols-1 gap-2.5"
-              >
-                {ROBOT_REKENBUDGET_VOLGORDE.map((profiel) => {
-                  const cfg = ROBOT_REKENBUDGET_CONFIGS[profiel];
-                  const isActief = robotRekenBudget === profiel;
-                  const titelKey =
-                    profiel === 'vlot'
-                      ? 'voorkeuren.robots.vlotTitel'
-                      : profiel === 'doordacht'
-                        ? 'voorkeuren.robots.doordachtTitel'
-                        : 'voorkeuren.robots.wedstrijdTitel';
-                  const badgeKey =
-                    profiel === 'vlot'
-                      ? 'voorkeuren.robots.vlotBadge'
-                      : profiel === 'doordacht'
-                        ? 'voorkeuren.robots.doordachtBadge'
-                        : 'voorkeuren.robots.wedstrijdBadge';
-                  const descKey =
-                    profiel === 'vlot'
-                      ? 'voorkeuren.robots.vlotDesc'
-                      : profiel === 'doordacht'
-                        ? 'voorkeuren.robots.doordachtDesc'
-                        : 'voorkeuren.robots.wedstrijdDesc';
-                  const metaKey =
-                    profiel === 'vlot'
-                      ? 'voorkeuren.robots.vlotMeta'
-                      : profiel === 'doordacht'
-                        ? 'voorkeuren.robots.doordachtMeta'
-                        : 'voorkeuren.robots.wedstrijdMeta';
+              <ThreeStepSlider<RobotBiedAgressiviteit>
+                id="robot-bied-agressiviteit-slider"
+                testId="slider-robot-bied-agressiviteit"
+                label={t('voorkeuren.robots.agressiviteitLabel')}
+                intro={t('voorkeuren.robots.agressiviteitIntro')}
+                icon={<Sliders className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />}
+                tooltip={
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-robots-agressiviteit"
+                    titel={t('voorkeuren.robots.agressiviteitLabel')}
+                    tekst={t('voorkeuren.robots.agressiviteitTooltip')}
+                  />
+                }
+                value={robotBiedAgressiviteit}
+                onChange={setRobotBiedAgressiviteit}
+                options={[
+                  {
+                    value: 'defensive',
+                    label: t('voorkeuren.robots.agressiviteitVerdedigendTitel'),
+                    description: t('voorkeuren.robots.agressiviteitVerdedigendDesc'),
+                    testId: 'robot-agressiviteit-option-defensive',
+                  },
+                  {
+                    value: 'normal',
+                    label: t('voorkeuren.robots.agressiviteitNormaalTitel'),
+                    badge: t('voorkeuren.robots.agressiviteitNormaalBadge'),
+                    description: t('voorkeuren.robots.agressiviteitNormaalDesc'),
+                    testId: 'robot-agressiviteit-option-normal',
+                  },
+                  {
+                    value: 'aggressive',
+                    label: t('voorkeuren.robots.agressiviteitAgressiefTitel'),
+                    description: t('voorkeuren.robots.agressiviteitAgressiefDesc'),
+                    testId: 'robot-agressiviteit-option-aggressive',
+                  },
+                ]}
+              />
 
-                  return (
-                    <button
-                      key={profiel}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActief}
-                      data-testid={`robot-budget-option-${profiel}`}
-                      onClick={() => setRobotRekenBudget(profiel)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] ${
-                        isActief
-                          ? 'bg-[#1E5631]/[0.06] dark:bg-emerald-950/40 border-[#1E5631] dark:border-emerald-500 ring-1 ring-[#1E5631]/25'
-                          : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={`text-sm font-bold ${
-                                isActief
-                                  ? 'text-[#1E5631] dark:text-emerald-300'
-                                  : 'text-slate-900 dark:text-slate-100'
-                              }`}
-                            >
-                              {t(titelKey)}
-                            </span>
-                            <span
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
-                                isActief
-                                  ? 'bg-[#1E5631] text-white border-[#1E5631]'
-                                  : 'bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600'
-                              }`}
-                            >
-                              {t(badgeKey)}
-                            </span>
-                          </div>
-                          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                            {t(descKey)}
-                          </p>
-                          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                            {t(metaKey, {
-                              werelden: cfg.hoofdWerelden,
-                              ms: cfg.hoofdMaxTijdMs,
-                            })}
-                          </p>
-                        </div>
-
-                        <span
-                          aria-hidden="true"
-                          className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                            isActief
-                              ? 'bg-[#1E5631] border-[#1E5631] text-white'
-                              : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-transparent'
-                          }`}
-                        >
-                          <Check className="w-3 h-3" />
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              <ThreeStepSlider<RobotSpeelPauze>
+                id="robot-speelpauze-slider"
+                testId="slider-robot-speelpauze"
+                label={t('voorkeuren.robots.speelPauzeLabel')}
+                intro={t('voorkeuren.robots.speelPauzeIntro')}
+                icon={<Clock className="w-4 h-4 text-[#1E5631] dark:text-emerald-400 shrink-0" />}
+                tooltip={
+                  <VoorkeurInfoTooltip
+                    testId="info-tooltip-robots-speelpauze"
+                    titel={t('voorkeuren.robots.speelPauzeLabel')}
+                    tekst={t('voorkeuren.robots.speelPauzeTooltip')}
+                  />
+                }
+                value={robotSpeelPauze}
+                onChange={setRobotSpeelPauze}
+                options={[
+                  {
+                    value: 'fast',
+                    label: t('voorkeuren.robots.speelPauzeSnelTitel'),
+                    description: t('voorkeuren.robots.speelPauzeSnelDesc'),
+                    meta: t('voorkeuren.robots.speelPauzeMeta', {
+                      ms: ROBOT_SPEELPAUZE_CONFIGS.fast.actieVertragingMs,
+                    }),
+                    testId: 'robot-speelpauze-option-fast',
+                  },
+                  {
+                    value: 'normal',
+                    label: t('voorkeuren.robots.speelPauzeNormaalTitel'),
+                    badge: t('voorkeuren.robots.speelPauzeNormaalBadge'),
+                    description: t('voorkeuren.robots.speelPauzeNormaalDesc'),
+                    meta: t('voorkeuren.robots.speelPauzeMeta', {
+                      ms: ROBOT_SPEELPAUZE_CONFIGS.normal.actieVertragingMs,
+                    }),
+                    testId: 'robot-speelpauze-option-normal',
+                  },
+                  {
+                    value: 'relaxed',
+                    label: t('voorkeuren.robots.speelPauzeRustigTitel'),
+                    description: t('voorkeuren.robots.speelPauzeRustigDesc'),
+                    meta: t('voorkeuren.robots.speelPauzeMeta', {
+                      ms: ROBOT_SPEELPAUZE_CONFIGS.relaxed.actieVertragingMs,
+                    }),
+                    testId: 'robot-speelpauze-option-relaxed',
+                  },
+                ]}
+              />
 
               <div
                 data-testid="robot-budget-bieden-toelichting"
