@@ -1042,7 +1042,8 @@ function bridgeBiedSysteemDefinitieNaarJson(
       fam.id === 'sef-sterke-opening' ||
       fam.id === 'roudi' ||
       fam.id === 'derde-kleur-forcing' ||
-      fam.id === 'benji-2c-2d'
+      fam.id === 'benji-2c-2d' ||
+      fam.id === 'sterke-2d-relais'
     ) {
       actieveFamilies[fam.id] = fam.ingeschakeld;
     } else if (fam.id in actieveFamilies) {

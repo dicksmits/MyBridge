@@ -1942,6 +1942,11 @@ export const nlVertalingen = {
       uitleg:
         'Muiderberg gebruikt 2♥/2♠ als tweekleurenopening (5-kaart hoog + 4+ lage kleur) en botst met een eigen zwakke 2♥- of 2♠-openingsregel. Schakel een van beide uit.',
     },
+    'conflict-sterke-2d-overlap': {
+      titel: 'Conflict bij 2♦-opening: Sterke 2♦ én andere kunstmatige 2♦-conventie tegelijk actief',
+      uitleg:
+        'Meerdere kunstmatige 2♦-openingen staan tegelijk actief ({namen}). Kies één eenduidige betekenis voor het 2♦-openingsbod.',
+    },
   },
   systeemkaartExtra: {
     saKortLabel: 'SA',

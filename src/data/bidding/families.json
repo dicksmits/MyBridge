@@ -761,6 +761,21 @@
     "categorie": "openings",
     "exclusieveGroep": "sterke-2-openingen",
     "standaardActief": false
+  },
+  {
+    "id": "sterke-2d-relais",
+    "naam": {
+      "nl": "Sterke 2♦ (8/9 slagen, relay 2♥)",
+      "en": "Strong 2♦ (8/9 tricks, 2♥ relay)",
+      "fr": "2♦ Fort (8/9 levées, relais 2♥)"
+    },
+    "beschrijving": {
+      "nl": "Kunstmatige sterke 2♦-opening (alert) voor handen met 8–9 speelslagen ongeacht een laag aantal HCP (bijv. 13 HCP met ♠ AHVT974 / ♣ A). Antwoorder biedt verplicht 2♥-relais (alert), waarna openaar zijn kleur toont (2♠, 3♣, 3♦, 3♥): met een lage kleur op zoek naar 3SA, met een hoge kleur op zoek naar 4♥/4♠.",
+      "en": "Artificial strong 2♦ opening (alert) for hands with 8–9 playing tricks regardless of low HCP (e.g. 13 HCP with ♠ AKQT974 / ♣ A). Responder bids a mandatory 2♥ relay (alert), after which opener shows the suit (2♠, 3♣, 3♦, 3♥): aiming for 3NT with a minor and 4♥/4♠ with a major.",
+      "fr": "Ouverture artificielle forte 2♦ (alerte) pour des mains de 8–9 levées de jeu indépendamment d'un faible total de PH (ex. 13 PH avec ♠ ARD10974 / ♣ A). Le répondant fait le relais obligatoire 2♥ (alerte), puis l'ouvreur nomme sa couleur (2♠, 3♣, 3♦, 3♥) : recherche de 3SA en mineure et de 4♥/4♠ en majeure."
+    },
+    "categorie": "openings",
+    "standaardActief": false
   }
 ]
 

@@ -79,6 +79,7 @@ import sefSterkeOpeningData from './rules/sef-sterke-opening.json';
 import roudiData from './rules/roudi.json';
 import derdeKleurForcingData from './rules/derde-kleur-forcing.json';
 import benji2c2dData from './rules/benji-2c-2d.json';
+import sterke2dRelaisData from './rules/sterke-2d-relais.json';
 
 import groenSysData from './systems/nbb-biedermeijer-groen.json';
 import blauwSysData from './systems/nbb-biedermeijer-blauw.json';
@@ -178,6 +179,7 @@ export const ALLE_BASIS_REGELS: BiedRegel[] = [
   ...(roudiData as BiedRegel[]),
   ...(derdeKleurForcingData as BiedRegel[]),
   ...(benji2c2dData as BiedRegel[]),
+  ...(sterke2dRelaisData as BiedRegel[]),
 ];
 
 export const INGEBOUWDE_JSON_SYSTEMEN: BiedSysteemProfiel[] = [

@@ -412,5 +412,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 392 | "Sessie 392 (na Alpha 1.0.0) — Audit en opschoning van Bridge TV (v1.12) en voorbeeldsystemen-tooltip" | bidding-ai | 14 | – |
 | 393 | "Sessie 393 (na Alpha 1.0.0) — Laatste afstemming Bridge TV (v1.12) tegen brondocument" | bidding-ai | 8 | – |
 | 394 | "Sessie 394 (na Alpha 1.0.0) — CLI-ondersteuning voor --aggressiveness en --thinking in benchmark.ts" | engine | 6 | – |
+| 395 | "Sessie 395 (na Alpha 1.0.0) — Modulaire conventie: Sterke 2♦ (8/9 slagen, relay 2♥)" | bidding-ai | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

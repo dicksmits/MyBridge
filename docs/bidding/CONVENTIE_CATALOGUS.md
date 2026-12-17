@@ -1,7 +1,7 @@
 # MyBridge Conventie-Catalogus
 
 > **Automatisch gesynchroniseerd met `src/data/bidding/families.json`, `src/data/bidding/rules/*.json` en `src/engine/systemCardHelpers.ts`.**
-> Totaal geïnventariseerd: **6 ingebouwde biedsystemen**, **66 modulaire conventiefamilies** en **2070 biedregels** in de `responseTree`-engine.
+> Totaal geïnventariseerd: **6 ingebouwde biedsystemen**, **67 modulaire conventiefamilies** en **2090 biedregels** in de `responseTree`-engine.
 
 ---
 
@@ -431,6 +431,38 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `benji-2c-antw-2d-relais` | **2♦** | Benji 2♦ Relais na 2♣ (0–7 HCP) | 0–7 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
 | `benji-2d-mancheforcing` | **2♦** | Benji 2♦ Mancheforcing (23+ HCP / 9+ speelslagen) | — | — | Ja (`[A]`) | `manche-forcing` | — |
 | `benji-2d-antw-2h-relais` | **2♥** | Benji 2♥ Relais na 2♦ (0–7 HCP) | 0–7 HCP | — | Ja (`[A]`) | `manche-forcing` | — |
+
+#### `sterke-2d-relais` — Sterke 2♦ (8/9 slagen, relay 2♥)
+
+- **NBB-herkomst / Kader:** Modulaire Conventie (Sterke 2♦: 8–9 speelslagen ongeacht HCP, verplicht 2♥-relais, 3SA in laag / 4M in hoog)
+- **Categorie:** Openingen
+- **Standaard actief in basisprofiel:** Nee (optioneel inschakelbaar)
+- **Exclusieve groep:** Geen (vrij combineerbaar)
+- **Wederzijds conflict met:** Geen
+- **Beschrijving:** Kunstmatige sterke 2♦-opening (alert) voor handen met 8–9 speelslagen ongeacht een laag aantal HCP (bijv. 13 HCP met ♠ AHVT974 / ♣ A). Antwoorder biedt verplicht 2♥-relais (alert), waarna openaar zijn kleur toont (2♠, 3♣, 3♦, 3♥): met een lage kleur op zoek naar 3SA, met een hoge kleur op zoek naar 4♥/4♠.
+
+| Regel-ID | Bod | Naam | HCP-range | Kleureisen | Alert | Forcing | Sub-optie filter |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `sterke-2d-opening` | **2♦** | Sterke 2♦ Opening (8–9 speelslagen, relay 2♥) | ≤ 21 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `sterke-2d-antw-2h-relais` | **2♥** | 2♥ Verplicht Relais na Sterke 2♦ | 0–37 HCP | — | Ja (`[A]`) | `forcing-1-ronde` | — |
+| `sterke-2d-rebid-2s` | **2♠** | Openaar 2♠ na 2♦ – 2♥ (8–9 slagen in ♠) | — | 6+ ♠ | Nee | `inviterend` | — |
+| `sterke-2d-rebid-3h` | **3♥** | Openaar 3♥ na 2♦ – 2♥ (8–9 slagen in ♥) | — | 6+ ♥ | Nee | `inviterend` | — |
+| `sterke-2d-rebid-3d` | **3♦** | Openaar 3♦ na 2♦ – 2♥ (8–9 slagen in ♦) | — | 6+ ♦ | Nee | `inviterend` | — |
+| `sterke-2d-rebid-3c` | **3♣** | Openaar 3♣ na 2♦ – 2♥ (8–9 slagen in ♣) | — | 6+ ♣ | Nee | `inviterend` | — |
+| `sterke-2d-vervolg-na-2s-4s` | **4♠** | Antwoorder 4♠ na 2♦ – 2♥ – 2♠ (manche met steun/waarden) | — | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-2s-pas` | **Pas** | Antwoorder Pas na 2♦ – 2♥ – 2♠ (uitstappen met niets) | 0–6 HCP | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3h-4h` | **4♥** | Antwoorder 4♥ na 2♦ – 2♥ – 3♥ (manche met steun/waarden) | — | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3h-pas` | **Pas** | Antwoorder Pas na 2♦ – 2♥ – 3♥ (uitstappen met niets) | 0–6 HCP | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3c-3sa` | **3SA** | Antwoorder 3SA na 2♦ – 2♥ – 3♣ (stoppers in overige kleuren) | — | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3c-3s` | **3♠** | Antwoorder 3♠ voorkeur na 2♦ – 2♥ – 3♣ (eigen 6+-kaart ♠ zonder 3SA) | 7–37 HCP | 6+ ♠ | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3c-3h` | **3♥** | Antwoorder 3♥ voorkeur na 2♦ – 2♥ – 3♣ (eigen 6+-kaart ♥ zonder 3SA) | 7–37 HCP | 6+ ♥ | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3c-5c` | **5♣** | Antwoorder 5♣ na 2♦ – 2♥ – 3♣ (sterke ♣-fit zonder 3SA-stoppers) | 10–37 HCP | 3+ ♣ | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3c-pas` | **Pas** | Antwoorder Pas na 2♦ – 2♥ – 3♣ (uitstappen zonder 3SA-stoppers/waarden) | 0–37 HCP | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3d-3sa` | **3SA** | Antwoorder 3SA na 2♦ – 2♥ – 3♦ (stoppers in overige kleuren) | — | — | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3d-3s` | **3♠** | Antwoorder 3♠ voorkeur na 2♦ – 2♥ – 3♦ (eigen 6+-kaart ♠ zonder 3SA) | 7–37 HCP | 6+ ♠ | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3d-3h` | **3♥** | Antwoorder 3♥ voorkeur na 2♦ – 2♥ – 3♦ (eigen 6+-kaart ♥ zonder 3SA) | 7–37 HCP | 6+ ♥ | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3d-5d` | **5♦** | Antwoorder 5♦ na 2♦ – 2♥ – 3♦ (sterke ♦-fit zonder 3SA-stoppers) | 10–37 HCP | 3+ ♦ | Nee | `non-forcing` | — |
+| `sterke-2d-vervolg-na-3d-pas` | **Pas** | Antwoorder Pas na 2♦ – 2♥ – 3♦ (uitstappen zonder 3SA-stoppers/waarden) | 0–37 HCP | — | Nee | `non-forcing` | — |
 
 #### `zwakke-twee` — Zwakke Twee Openingen
 
@@ -2954,3 +2986,4 @@ Daarnaast controleert `detecteerSysteemConflicten()` op botsende eigen (`customR
 | `lightner-doublet-tegen-6d-7d` | **D** | Lightner Doublet tegen vijandelijk Ruiten-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6c-7c` | **D** | Lightner Doublet tegen vijandelijk Klaveren-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
 | `lightner-doublet-tegen-6sa-7sa` | **D** | Lightner Doublet tegen vijandelijk Sans Atout-slem | — | — | Ja (`[A]`) | `non-forcing` | — |
+

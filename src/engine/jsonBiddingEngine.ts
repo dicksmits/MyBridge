@@ -382,6 +382,16 @@ export function controleerPerspectiefRollen(
     return openerRol === 'eigen';
   }
 
+  // 3c. Sterke 2♦ (8/9 slagen, relay 2♥): openaar herbiedt kleur op 2♥-relais; antwoorder kiest vervolg (4M / 3SA / voorkeur / Pas)
+  if (regel.familieId === 'sterke-2d-relais' && regel.biedFase === 'herbieding') {
+    if (regel.id.startsWith('sterke-2d-rebid-')) {
+      return openerRol === 'eigen';
+    }
+    if (regel.id.startsWith('sterke-2d-vervolg-')) {
+      return openerRol === 'partner';
+    }
+  }
+
   // 4. Negatief Doublet (eigen pair opende; antwoorder doubleert na tussenbod, openaar herbiedt na X)
   if (regel.familieId === 'negatief-doublet') {
     if (

@@ -1221,5 +1221,23 @@ Status: actief
 Bron: sessie 393
 Besluit: Verdedigingsconventies opgesplitst naar `landy`, `michaels-unusual-2sa`, `lebensohl`, `negatief-doublet` en `volgbieden` met behoud van `btv-verdediging-competitief` na eigen opening —
 Reden: herkenbare losse conventies zonder regressie in systeemkaart-compatibiliteit.
+
+### BID-S395-1
+Status: actief
+Bron: sessie 395
+Besluit: `sterke-2d-relais` zonder `exclusieveGroep` geregistreerd (vrij combineerbaar met `sterke-2klaver` en `zwakke-twee` voor `2♥`/`2♠`) met gerichte conflictcheck tegen andere kunstmatige `2♦`-conventies (`multi-2d`, `benji-2c-2d`, `sef-sterke-opening`, `zwakke-twee-5-6-ogust`) —
+Reden: spelers kunnen Sterke 2♦ direct bovenop een standaardsysteem met sterke 2♣ en zwakke 2♥/2♠ aanzetten zonder ongewenst conflict.
+
+### BID-S395-2
+Status: actief
+Bron: sessie 395
+Besluit: Opening op `speelslagen: { min: 8, max: 9.5 }` en `hcp: { max: 21 }` zonder hoge HCP-ondergrens met prioriteit `94` (direct onder sterke `2♣` op `95`) —
+Reden: dekt 13 HCP handen met 8–9 speelslagen (zoals ♠ AHVT974 / ♣ A) terwijl 22+ HCP en GF-2♣ handen ongewijzigd `2♣` openen.
+
+### BID-S395-3
+Status: actief
+Bron: sessie 395
+Besluit: Verplicht `2♥`-relais voor alle krachtniveaus (0–37 HCP) en inviterende herbiedingen (`2♠`/`3♣`/`3♦`/`3♥`) —
+Reden: antwoorder kent openaars kleur nog niet na `2♦` en kan daarna pas gericht uitstappen (`Pas`) of doorgaan naar `4♥`/`4♠` of `3SA`.
 <!-- END GENERATED DECISIONS -->
 

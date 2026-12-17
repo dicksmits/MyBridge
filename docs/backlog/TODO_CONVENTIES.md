@@ -6,12 +6,13 @@ Prio 1 = hoog, prio 5 = laag. Open conventies staan gesorteerd op prioriteit en 
 
 | Datum      | Conventie | Categorie | Specificatie & Bridge-regels | Prio |
 | ---------- | --------- | --------- | ---------------------------- | :--: |
-| 2026-12-13 | Sterke 2♦ (8/9 slagen, relay 2♥) | Opening | 2ruiten geeft 8 a 9 slagen aan en is op zoek naar de manche of 3SA, relay is 2H. | 3 |
+| *(geen openstaande conventies)* | — | — | — | — |
 
 ## Klaar ✅
 
 | Datum      | Conventie | Categorie | Specificatie & Bridge-regels |
 | ---------- | --------- | --------- | ---------------------------- |
+| 2026-12-17 | **Sterke 2♦ (8/9 slagen, relay 2♥)** | Opening | **Doel:** Kunstmatige sterke `2♦`-opening (`sterke-2d-relais`, standaard **uit**, gealerteerd, 1 ronde forcing) voor handen met **8–9 speelslagen** ongeacht een laag aantal HCP (bijv. 13 HCP met ♠ AHVT974 en ♣ A).<br/>**Biedverloop:** Antwoorder biedt verplicht kunstmatig **`2♥`-relais** (alert); openaar toont daarna zijn lange kleur (`2♠` voor ♠, `3♣` voor ♣, `3♦` voor ♦, `3♥` voor ♥).<br/>**Vervolg antwoorder:** Na `2♠`/`3♥` door naar `4♠`/`4♥` met steun/waarden of `Pas` met niets; na `3♣`/`3♦` naar `3SA` met stoppers in de overige kleuren, voorkeur (`3♥`/`3♠`) of `5♣`/`5♦` zonder stoppers, anders `Pas`. Volledig meertalig (NL/EN/FR) incl. Systeemkaart-toggle, conflictcheck, PDF-export en Biedinspector (Sessie 395). |
 | 2026-12-04 | NBB Standaard hoog | Opening | De biedssystemen NBB Standaard Hoog en NBB standaard hoog voor clubspelers zijn monolitisch en opgeslagen in./bidding systems.<br/>Deze moeten worden omgezet naar modulair |
 | 2026-12-04 | **Drury** | Na pas | Na `1♥`/`1♠` in 3e of 4e hand door gepaste partner (nog checken in bibliotheek). |
 | 2026-12-04 | **Landy / Cappelletti / Multi-Landy** | Verdediging 1SA | Multilandy is aanwezig als conventie<br/><br/>Landy niet: nog te doen<br/>Cappelletti niet: nog te doen |

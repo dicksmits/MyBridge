@@ -1948,6 +1948,11 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       uitleg:
         'Muiderberg uses 2♥/2♠ as a two-suited opening (5-card major + 4+ minor) and conflicts with a custom weak 2♥ or 2♠ opening rule. Disable one of the two.',
     },
+    'conflict-sterke-2d-overlap': {
+      titel: 'Conflict on 2♦ opening: Strong 2♦ and another artificial 2♦ convention both active',
+      uitleg:
+        'Multiple artificial 2♦ openings are active simultaneously ({namen}). Choose one unambiguous meaning for the 2♦ opening bid.',
+    },
   },
   systeemkaartExtra: {
     saKortLabel: 'NT',

@@ -1,0 +1,573 @@
+[
+  {
+    "id": "sterke-2d-opening",
+    "naam": {
+      "nl": "Sterke 2♦ Opening (8–9 speelslagen, relay 2♥)",
+      "en": "Strong 2♦ Opening (8–9 playing tricks, 2♥ relay)",
+      "fr": "Ouverture 2♦ Fort (8–9 levées de jeu, relais 2♥)"
+    },
+    "beschrijving": {
+      "nl": "Kunstmatige sterke 2♦-opening (alert, 1 ronde forcing): belooft 8–9 speelslagen ongeacht een laag aantal HCP (bijv. 13 HCP met ♠ AHVT974 en ♣ A). Met een lage kleur op zoek naar 3SA, met een hoge kleur op zoek naar 4♥/4♠.",
+      "en": "Artificial strong 2♦ opening (alert, forcing 1 round): promises 8–9 playing tricks regardless of low HCP (e.g. 13 HCP with ♠ AKQT974 and ♣ A). Looking for 3NT with a minor or 4♥/4♠ with a major.",
+      "fr": "Ouverture artificielle forte 2♦ (alerte, forcing 1 tour) : promet 8–9 levées de jeu indépendamment d'un faible total de PH (ex. 13 PH avec ♠ ARD10974 et ♣ A). Recherche de 3SA avec une mineure ou 4♥/4♠ avec une majeure."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "opening",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "max": 21 },
+      "speelslagen": { "min": 8, "max": 9.5 },
+      "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "min": 6 } },
+          "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+        },
+        {
+          "kleurLengte": { "harten": { "min": 6 } },
+          "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+        },
+        {
+          "kleurLengte": { "ruiten": { "min": 6 } },
+          "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } }
+        },
+        {
+          "kleurLengte": { "klaveren": { "min": 6 } },
+          "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } }
+        }
+      ]
+    },
+    "bod": "2D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-antw-2h-relais",
+    "naam": {
+      "nl": "2♥ Verplicht Relais na Sterke 2♦",
+      "en": "2♥ Mandatory Relay after Strong 2♦",
+      "fr": "Relais obligatoire 2♥ sur 2♦ Fort"
+    },
+    "beschrijving": {
+      "nl": "Verplicht kunstmatig 2♥-relais (alert) van antwoorder (0–37 HCP): vraagt openaar zijn lange kleur (2♠, 3♣, 3♦ of 3♥) te tonen.",
+      "en": "Mandatory artificial 2♥ relay (alert) by responder (0–37 HCP): asks opener to show their primary suit (2♠, 3♣, 3♦, or 3♥).",
+      "fr": "Relais artificiel obligatoire 2♥ (alerte) du répondant (0–37 PH) : demande à l'ouvreur de nommer sa couleur longue (2♠, 3♣, 3♦ ou 3♥)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "antwoord",
+    "prioriteit": 98,
+    "condities": {
+      "hcp": { "min": 0, "max": 37 },
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?$"
+    },
+    "bod": "2H",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-rebid-2s",
+    "naam": {
+      "nl": "Openaar 2♠ na 2♦ – 2♥ (8–9 slagen in ♠)",
+      "en": "Opener 2♠ after 2♦ – 2♥ (8–9 playing tricks in ♠)",
+      "fr": "Ouvreur 2♠ après 2♦ – 2♥ (8–9 levées à ♠)"
+    },
+    "beschrijving": {
+      "nl": "Na het 2♥-relais toont openaar met 2♠ een sterke 6+-kaart schoppen met 8–9 speelslagen, op zoek naar 4♠ (inviterend; pasbaar met niets).",
+      "en": "After the 2♥ relay, opener bids 2♠ showing a strong 6+-card spade suit with 8–9 playing tricks, aiming for 4♠ (invitational; passable with a bust).",
+      "fr": "Après le relais 2♥, l'ouvreur annonce 2♠ montrant une couleur forte 6e+ à pique avec 8–9 levées de jeu, visant 4♠ (propositionnel ; passable sans rien)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 98,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?$",
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "min": 7 } } },
+        {
+          "kleurLengte": {
+            "harten": { "max": 6 },
+            "ruiten": { "max": 6 },
+            "klaveren": { "max": 6 }
+          }
+        }
+      ]
+    },
+    "bod": "2S",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-rebid-3h",
+    "naam": {
+      "nl": "Openaar 3♥ na 2♦ – 2♥ (8–9 slagen in ♥)",
+      "en": "Opener 3♥ after 2♦ – 2♥ (8–9 playing tricks in ♥)",
+      "fr": "Ouvreur 3♥ après 2♦ – 2♥ (8–9 levées à ♥)"
+    },
+    "beschrijving": {
+      "nl": "Na het 2♥-relais toont openaar met 3♥ een sterke 6+-kaart harten met 8–9 speelslagen, op zoek naar 4♥ (inviterend; pasbaar met niets).",
+      "en": "After the 2♥ relay, opener bids 3♥ showing a strong 6+-card heart suit with 8–9 playing tricks, aiming for 4♥ (invitational; passable with a bust).",
+      "fr": "Après le relais 2♥, l'ouvreur annonce 3♥ montrant une couleur forte 6e+ à cœur avec 8–9 levées de jeu, visant 4♥ (propositionnel ; passable sans rien)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?$",
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "min": 7 } } },
+        {
+          "kleurLengte": {
+            "schoppen": { "max": 6 },
+            "ruiten": { "max": 6 },
+            "klaveren": { "max": 6 }
+          }
+        }
+      ]
+    },
+    "bod": "3H",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-rebid-3d",
+    "naam": {
+      "nl": "Openaar 3♦ na 2♦ – 2♥ (8–9 slagen in ♦)",
+      "en": "Opener 3♦ after 2♦ – 2♥ (8–9 playing tricks in ♦)",
+      "fr": "Ouvreur 3♦ après 2♦ – 2♥ (8–9 levées à ♦)"
+    },
+    "beschrijving": {
+      "nl": "Na het 2♥-relais toont openaar met 3♦ een sterke 6+-kaart ruiten met 8–9 speelslagen, op zoek naar 3SA (inviterend; antwoorder biedt 3SA met stoppers).",
+      "en": "After the 2♥ relay, opener bids 3♦ showing a strong 6+-card diamond suit with 8–9 playing tricks, aiming for 3NT (invitational; responder bids 3NT with stoppers).",
+      "fr": "Après le relais 2♥, l'ouvreur annonce 3♦ montrant une couleur forte 6e+ à carreau avec 8–9 levées de jeu, visant 3SA (propositionnel ; le répondant dit 3SA avec arrêts)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?$",
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "kleurLengte": { "ruiten": { "min": 7 } } },
+        {
+          "kleurLengte": {
+            "schoppen": { "max": 6 },
+            "harten": { "max": 6 },
+            "klaveren": { "max": 6 }
+          }
+        }
+      ]
+    },
+    "bod": "3D",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-rebid-3c",
+    "naam": {
+      "nl": "Openaar 3♣ na 2♦ – 2♥ (8–9 slagen in ♣)",
+      "en": "Opener 3♣ after 2♦ – 2♥ (8–9 playing tricks in ♣)",
+      "fr": "Ouvreur 3♣ après 2♦ – 2♥ (8–9 levées à ♣)"
+    },
+    "beschrijving": {
+      "nl": "Na het 2♥-relais toont openaar met 3♣ een sterke 6+-kaart klaveren met 8–9 speelslagen, op zoek naar 3SA (inviterend; antwoorder biedt 3SA met stoppers).",
+      "en": "After the 2♥ relay, opener bids 3♣ showing a strong 6+-card club suit with 8–9 playing tricks, aiming for 3NT (invitational; responder bids 3NT with stoppers).",
+      "fr": "Après le relais 2♥, l'ouvreur annonce 3♣ montrant une couleur forte 6e+ à trèfle avec 8–9 levées de jeu, visant 3SA (propositionnel ; le répondant dit 3SA avec arrêts)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?$",
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } }
+    },
+    "bod": "3C",
+    "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-2s-4s",
+    "naam": {
+      "nl": "Antwoorder 4♠ na 2♦ – 2♥ – 2♠ (manche met steun/waarden)",
+      "en": "Responder 4♠ after 2♦ – 2♥ – 2♠ (game with support/values)",
+      "fr": "Répondant 4♠ après 2♦ – 2♥ – 2♠ (manche avec soutien/valeurs)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ – 2♠ verhoogt antwoorder met bruikbare steun of waarden (3+ ♠ met 4+ HCP, 2+ ♠ met 6+ HCP, een Aas met 5+ HCP, of 7+ HCP) naar de manche in 4♠.",
+      "en": "After 2♦ – 2♥ – 2♠, responder raises to 4♠ game with useful support or values (3+ ♠ with 4+ HCP, 2+ ♠ with 6+ HCP, an Ace with 5+ HCP, or 7+ HCP).",
+      "fr": "Après 2♦ – 2♥ – 2♠, le répondant conclut à la manche 4♠ avec un soutien ou des valeurs utiles (3+ ♠ et 4+ PH, 2+ ♠ et 6+ PH, un As et 5+ PH, ou 7+ PH)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-2S(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 4, "max": 37 }, "kleurLengte": { "schoppen": { "min": 3 } } },
+        { "hcp": { "min": 6, "max": 37 }, "kleurLengte": { "schoppen": { "min": 2 } } },
+        { "hcp": { "min": 5, "max": 37 }, "aantalAzen": { "min": 1 } },
+        { "hcp": { "min": 7, "max": 37 } }
+      ]
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-2s-pas",
+    "naam": {
+      "nl": "Antwoorder Pas na 2♦ – 2♥ – 2♠ (uitstappen met niets)",
+      "en": "Responder Pass after 2♦ – 2♥ – 2♠ (sign-off with nothing)",
+      "fr": "Répondant Passe après 2♦ – 2♥ – 2♠ (arrêt sans valeurs)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ – 2♠ past antwoorder met een zeer zwakke hand zonder steun of dekkende waarden op de deelscore in 2♠.",
+      "en": "After 2♦ – 2♥ – 2♠, responder passes with a bust hand lacking support or cover cards, signing off in 2♠.",
+      "fr": "Après 2♦ – 2♥ – 2♠, le répondant passe avec une main très faible sans soutien ni valeurs utiles, pour jouer 2♠."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-2S(-PAS)?$",
+      "hcp": { "min": 0, "max": 6 }
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3h-4h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na 2♦ – 2♥ – 3♥ (manche met steun/waarden)",
+      "en": "Responder 4♥ after 2♦ – 2♥ – 3♥ (game with support/values)",
+      "fr": "Répondant 4♥ après 2♦ – 2♥ – 3♥ (manche avec soutien/valeurs)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ – 3♥ verhoogt antwoorder met bruikbare steun of waarden (3+ ♥ met 4+ HCP, 2+ ♥ met 6+ HCP, een Aas met 5+ HCP, of 7+ HCP) naar de manche in 4♥.",
+      "en": "After 2♦ – 2♥ – 3♥, responder raises to 4♥ game with useful support or values (3+ ♥ with 4+ HCP, 2+ ♥ with 6+ HCP, an Ace with 5+ HCP, or 7+ HCP).",
+      "fr": "Après 2♦ – 2♥ – 3♥, le répondant conclut à la manche 4♥ avec un soutien ou des valeurs utiles (3+ ♥ et 4+ PH, 2+ ♥ et 6+ PH, un As et 5+ PH, ou 7+ PH)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3H(-PAS)?$",
+      "anyOf": [
+        { "hcp": { "min": 4, "max": 37 }, "kleurLengte": { "harten": { "min": 3 } } },
+        { "hcp": { "min": 6, "max": 37 }, "kleurLengte": { "harten": { "min": 2 } } },
+        { "hcp": { "min": 5, "max": 37 }, "aantalAzen": { "min": 1 } },
+        { "hcp": { "min": 7, "max": 37 } }
+      ]
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3h-pas",
+    "naam": {
+      "nl": "Antwoorder Pas na 2♦ – 2♥ – 3♥ (uitstappen met niets)",
+      "en": "Responder Pass after 2♦ – 2♥ – 3♥ (sign-off with nothing)",
+      "fr": "Répondant Passe après 2♦ – 2♥ – 3♥ (arrêt sans valeurs)"
+    },
+    "beschrijving": {
+      "nl": "Na 2♦ – 2♥ – 3♥ past antwoorder met een zeer zwakke hand zonder steun of dekkende waarden op de deelscore in 3♥.",
+      "en": "After 2♦ – 2♥ – 3♥, responder passes with a bust hand lacking support or cover cards, signing off in 3♥.",
+      "fr": "Après 2♦ – 2♥ – 3♥, le répondant passe avec une main très faible sans soutien ni valeurs utiles, pour jouer 3♥."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3H(-PAS)?$",
+      "hcp": { "min": 0, "max": 6 }
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3c-3sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na 2♦ – 2♥ – 3♣ (stoppers in overige kleuren)",
+      "en": "Responder 3NT after 2♦ – 2♥ – 3♣ (stoppers in side suits)",
+      "fr": "Répondant 3SA après 2♦ – 2♥ – 3♣ (arrêts dans les autres couleurs)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♣ (8–9 slagen in ♣) biedt antwoorder 3SA met dekking in de overige kleuren (stops in ♠, ♥ en ♦ met 6+ HCP, of minstens twee nevenstops met 9+ HCP).",
+      "en": "After opener's 3♣ (8–9 tricks in ♣), responder bids 3NT with side-suit stoppers (stoppers in ♠, ♥ and ♦ with 6+ HCP, or at least two side stoppers with 9+ HCP).",
+      "fr": "Après 3♣ de l'ouvreur (8–9 levées à ♣), le répondant annonce 3SA avec des arrêts extérieurs (arrêts à ♠, ♥ et ♦ avec 6+ PH, ou au moins deux arrêts avec 9+ PH)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3C(-PAS)?$",
+      "anyOf": [
+        {
+          "hcp": { "min": 6, "max": 37 },
+          "stopperInKleur": { "schoppen": true, "harten": true, "ruiten": true }
+        },
+        {
+          "hcp": { "min": 9, "max": 37 },
+          "stopperInKleur": { "schoppen": true, "harten": true }
+        },
+        {
+          "hcp": { "min": 9, "max": 37 },
+          "stopperInKleur": { "schoppen": true, "ruiten": true }
+        },
+        {
+          "hcp": { "min": 9, "max": 37 },
+          "stopperInKleur": { "harten": true, "ruiten": true }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3c-3s",
+    "naam": {
+      "nl": "Antwoorder 3♠ voorkeur na 2♦ – 2♥ – 3♣ (eigen 6+-kaart ♠ zonder 3SA)",
+      "en": "Responder 3♠ preference after 2♦ – 2♥ – 3♣ (own 6+-card ♠ without 3NT)",
+      "fr": "Répondant 3♠ préférence après 2♦ – 2♥ – 3♣ (6+ cartes à ♠ sans 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder stoppers voor 3SA toont antwoorder na 3♣ voorkeur voor zijn eigen goede 6+-kaart schoppen (7+ HCP).",
+      "en": "Without stoppers for 3NT, responder shows preference for an own good 6+-card spade suit (7+ HCP) after 3♣.",
+      "fr": "Sans arrêts pour 3SA, le répondant indique une préférence pour sa propre bonne couleur 6e+ à pique (7+ PH) après 3♣."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3C(-PAS)?$",
+      "hcp": { "min": 7, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3c-3h",
+    "naam": {
+      "nl": "Antwoorder 3♥ voorkeur na 2♦ – 2♥ – 3♣ (eigen 6+-kaart ♥ zonder 3SA)",
+      "en": "Responder 3♥ preference after 2♦ – 2♥ – 3♣ (own 6+-card ♥ without 3NT)",
+      "fr": "Répondant 3♥ préférence après 2♦ – 2♥ – 3♣ (6+ cartes à ♥ sans 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder stoppers voor 3SA toont antwoorder na 3♣ voorkeur voor zijn eigen goede 6+-kaart harten (7+ HCP).",
+      "en": "Without stoppers for 3NT, responder shows preference for an own good 6+-card heart suit (7+ HCP) after 3♣.",
+      "fr": "Sans arrêts pour 3SA, le répondant indique une préférence pour sa propre bonne couleur 6e+ à cœur (7+ PH) après 3♣."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3C(-PAS)?$",
+      "hcp": { "min": 7, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3c-5c",
+    "naam": {
+      "nl": "Antwoorder 5♣ na 2♦ – 2♥ – 3♣ (sterke ♣-fit zonder 3SA-stoppers)",
+      "en": "Responder 5♣ after 2♦ – 2♥ – 3♣ (strong ♣ fit without 3NT stoppers)",
+      "fr": "Répondant 5♣ après 2♦ – 2♥ – 3♣ (fit fort à ♣ sans arrêts pour 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder voldoende stoppers voor 3SA maar met 10+ HCP, minstens één Aas en 3+ ♣-steun sluit antwoorder af in de manche 5♣.",
+      "en": "Without sufficient stoppers for 3NT but holding 10+ HCP, at least one Ace and 3+ ♣ support, responder signs off in 5♣ game.",
+      "fr": "Sans arrêts suffisants pour 3SA mais avec 10+ PH, au moins un As et 3+ cartes à ♣, le répondant conclut à la manche 5♣."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3C(-PAS)?$",
+      "hcp": { "min": 10, "max": 37 },
+      "aantalAzen": { "min": 1 },
+      "kleurLengte": { "klaveren": { "min": 3 } }
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3c-pas",
+    "naam": {
+      "nl": "Antwoorder Pas na 2♦ – 2♥ – 3♣ (uitstappen zonder 3SA-stoppers/waarden)",
+      "en": "Responder Pass after 2♦ – 2♥ – 3♣ (sign-off lacking 3NT stoppers/values)",
+      "fr": "Répondant Passe après 2♦ – 2♥ – 3♣ (arrêt sans arrêts ni valeurs pour 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♣ past antwoorder bij onvoldoende stoppers of waarden voor 3SA om veilig in 3♣ te blijven.",
+      "en": "After opener's 3♣, responder passes when lacking stoppers or values for 3NT to stay safely in 3♣.",
+      "fr": "Après 3♣ de l'ouvreur, le répondant passe sans arrêts ni valeurs suffisantes pour 3SA afin de rester à 3♣."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-3C(-PAS)?$",
+      "hcp": { "min": 0, "max": 37 }
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3d-3sa",
+    "naam": {
+      "nl": "Antwoorder 3SA na 2♦ – 2♥ – 3♦ (stoppers in overige kleuren)",
+      "en": "Responder 3NT after 2♦ – 2♥ – 3♦ (stoppers in side suits)",
+      "fr": "Répondant 3SA après 2♦ – 2♥ – 3♦ (arrêts dans les autres couleurs)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♦ (8–9 slagen in ♦) biedt antwoorder 3SA met dekking in de overige kleuren (stops in ♠, ♥ en ♣ met 6+ HCP, of minstens twee nevenstops met 9+ HCP).",
+      "en": "After opener's 3♦ (8–9 tricks in ♦), responder bids 3NT with side-suit stoppers (stoppers in ♠, ♥ and ♣ with 6+ HCP, or at least two side stoppers with 9+ HCP).",
+      "fr": "Après 3♦ de l'ouvreur (8–9 levées à ♦), le répondant annonce 3SA avec des arrêts extérieurs (arrêts à ♠, ♥ et ♣ avec 6+ PH, ou au moins deux arrêts avec 9+ PH)."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 97,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-(3R|3D)(-PAS)?$",
+      "anyOf": [
+        {
+          "hcp": { "min": 6, "max": 37 },
+          "stopperInKleur": { "schoppen": true, "harten": true, "klaveren": true }
+        },
+        {
+          "hcp": { "min": 9, "max": 37 },
+          "stopperInKleur": { "schoppen": true, "harten": true }
+        },
+        {
+          "hcp": { "min": 9, "max": 37 },
+          "stopperInKleur": { "schoppen": true, "klaveren": true }
+        },
+        {
+          "hcp": { "min": 9, "max": 37 },
+          "stopperInKleur": { "harten": true, "klaveren": true }
+        }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3d-3s",
+    "naam": {
+      "nl": "Antwoorder 3♠ voorkeur na 2♦ – 2♥ – 3♦ (eigen 6+-kaart ♠ zonder 3SA)",
+      "en": "Responder 3♠ preference after 2♦ – 2♥ – 3♦ (own 6+-card ♠ without 3NT)",
+      "fr": "Répondant 3♠ préférence après 2♦ – 2♥ – 3♦ (6+ cartes à ♠ sans 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder stoppers voor 3SA toont antwoorder na 3♦ voorkeur voor zijn eigen goede 6+-kaart schoppen (7+ HCP).",
+      "en": "Without stoppers for 3NT, responder shows preference for an own good 6+-card spade suit (7+ HCP) after 3♦.",
+      "fr": "Sans arrêts pour 3SA, le répondant indique une préférence pour sa propre bonne couleur 6e+ à pique (7+ PH) après 3♦."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-(3R|3D)(-PAS)?$",
+      "hcp": { "min": 7, "max": 37 },
+      "kleurLengte": { "schoppen": { "min": 6 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 2 } }
+    },
+    "bod": "3S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3d-3h",
+    "naam": {
+      "nl": "Antwoorder 3♥ voorkeur na 2♦ – 2♥ – 3♦ (eigen 6+-kaart ♥ zonder 3SA)",
+      "en": "Responder 3♥ preference after 2♦ – 2♥ – 3♦ (own 6+-card ♥ without 3NT)",
+      "fr": "Répondant 3♥ préférence après 2♦ – 2♥ – 3♦ (6+ cartes à ♥ sans 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder stoppers voor 3SA toont antwoorder na 3♦ voorkeur voor zijn eigen goede 6+-kaart harten (7+ HCP).",
+      "en": "Without stoppers for 3NT, responder shows preference for an own good 6+-card heart suit (7+ HCP) after 3♦.",
+      "fr": "Sans arrêts pour 3SA, le répondant indique une préférence pour sa propre bonne couleur 6e+ à cœur (7+ PH) après 3♦."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 96,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-(3R|3D)(-PAS)?$",
+      "hcp": { "min": 7, "max": 37 },
+      "kleurLengte": { "harten": { "min": 6 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } }
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3d-5d",
+    "naam": {
+      "nl": "Antwoorder 5♦ na 2♦ – 2♥ – 3♦ (sterke ♦-fit zonder 3SA-stoppers)",
+      "en": "Responder 5♦ after 2♦ – 2♥ – 3♦ (strong ♦ fit without 3NT stoppers)",
+      "fr": "Répondant 5♦ après 2♦ – 2♥ – 3♦ (fit fort à ♦ sans arrêts pour 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Zonder voldoende stoppers voor 3SA maar met 10+ HCP, minstens één Aas en 3+ ♦-steun sluit antwoorder af in de manche 5♦.",
+      "en": "Without sufficient stoppers for 3NT but holding 10+ HCP, at least one Ace and 3+ ♦ support, responder signs off in 5♦ game.",
+      "fr": "Sans arrêts suffisants pour 3SA mais avec 10+ PH, au moins un As et 3+ cartes à ♦, le répondant conclut à la manche 5♦."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 95,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-(3R|3D)(-PAS)?$",
+      "hcp": { "min": 10, "max": 37 },
+      "aantalAzen": { "min": 1 },
+      "kleurLengte": { "ruiten": { "min": 3 } }
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "sterke-2d-vervolg-na-3d-pas",
+    "naam": {
+      "nl": "Antwoorder Pas na 2♦ – 2♥ – 3♦ (uitstappen zonder 3SA-stoppers/waarden)",
+      "en": "Responder Pass after 2♦ – 2♥ – 3♦ (sign-off lacking 3NT stoppers/values)",
+      "fr": "Répondant Passe après 2♦ – 2♥ – 3♦ (arrêt sans arrêts ni valeurs pour 3SA)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars 3♦ past antwoorder bij onvoldoende stoppers of waarden voor 3SA om veilig in 3♦ te blijven.",
+      "en": "After opener's 3♦, responder passes when lacking stoppers or values for 3NT to stay safely in 3♦.",
+      "fr": "Après 3♦ de l'ouvreur, le répondant passe sans arrêts ni valeurs suffisantes pour 3SA afin de rester à 3♦."
+    },
+    "familieId": "sterke-2d-relais",
+    "biedFase": "herbieding",
+    "prioriteit": 94,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(2R|2D)(-PAS)?-2H(-PAS)?-(3R|3D)(-PAS)?$",
+      "hcp": { "min": 0, "max": 37 }
+    },
+    "bod": "PAS",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  }
+]

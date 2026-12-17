@@ -1953,6 +1953,11 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       uitleg:
         'Muiderberg utilise 2♥/2♠ comme bicolore (5 cartes majeures + 4+ mineures) et entre en conflit avec une règle faible 2♥ ou 2♠ personnalisée. Désactivez l’une des deux.',
     },
+    'conflict-sterke-2d-overlap': {
+      titel: 'Conflit sur l’ouverture de 2♦ : 2♦ Fort et une autre convention 2♦ artificielle actives ensemble',
+      uitleg:
+        'Plusieurs ouvertures artificielles de 2♦ sont actives en même temps ({namen}). Choisissez une signification unique pour l’ouverture de 2♦.',
+    },
   },
   systeemkaartExtra: {
     saKortLabel: 'SA',

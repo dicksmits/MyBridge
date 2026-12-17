@@ -97,6 +97,7 @@ export const SYSTEEMKAART_HOOFDSTUKKEN: readonly SysteemkaartHoofdstukDefinitie[
       'sterke-2klaver',
       'sef-sterke-opening',
       'benji-2c-2d',
+      'sterke-2d-relais',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'muiderberg',
@@ -493,11 +494,22 @@ export function berekenSysteemKarakteristiek(
         `Benji ${formatBod('2C', taal)}/${formatBod('2D', taal)} (${t('biedsysteem.sterkKort', undefined, taal)})`
       );
     }
+    if (isActief('sterke-2d-relais')) {
+      tweeDelen.push(
+        taal === 'en'
+          ? `Strong ${formatBod('2D', taal)} (8/9 tricks, 2♥ relay)`
+          : taal === 'fr'
+            ? `${formatBod('2D', taal)} Fort (8/9 levées, relais 2♥)`
+            : `Sterke ${formatBod('2D', taal)} (8/9 slagen, relay 2♥)`
+      );
+    }
     if (isActief('muiderberg')) {
       tweeDelen.push(`Muiderberg ${formatBod('2H', taal)}/${formatBod('2S', taal)}`);
     }
     if (isActief('zwakke-twee')) {
-      const heeftZwakke2D = !(profiel.disabledRuleIds ?? []).includes('opening-zwakke-2d');
+      const heeftZwakke2D =
+        !(profiel.disabledRuleIds ?? []).includes('opening-zwakke-2d') &&
+        !isActief('sterke-2d-relais');
       const zwakkeKleuren = heeftZwakke2D
         ? `${formatBod('2D', taal)}/${formatBod('2H', taal)}/${formatBod('2S', taal)}`
         : `${formatBod('2H', taal)}/${formatBod('2S', taal)}`;
@@ -627,6 +639,15 @@ export function berekenSysteemKarakteristiek(
   if (isActief('gambling-3sa')) {
     conventies.push(
       taal === 'en' ? 'Gambling 3NT' : taal === 'fr' ? '3SA Gambling' : 'Gambling 3SA'
+    );
+  }
+  if (isActief('sterke-2d-relais')) {
+    conventies.push(
+      taal === 'en'
+        ? 'Strong 2♦ (8/9 tricks, 2♥ relay)'
+        : taal === 'fr'
+          ? '2♦ Fort (8/9 levées, relais 2♥)'
+          : 'Sterke 2♦ (8/9 slagen, relay 2♥)'
     );
   }
 
@@ -1198,6 +1219,7 @@ export const CONVENTIE_CATALOGUS_CATEGORIEEN: readonly ConventieCatalogusCategor
       'sterke-2klaver',
       'sef-sterke-opening',
       'benji-2c-2d',
+      'sterke-2d-relais',
       'zwakke-twee',
       'zwakke-twee-5-6-ogust',
       'muiderberg',
@@ -1545,6 +1567,27 @@ export function detecteerSysteemConflicten(
     }
   }
 
+  if (isActief('sterke-2d-relais')) {
+    const andere2dConventies = ['multi-2d', 'benji-2c-2d', 'sef-sterke-opening', 'zwakke-twee-5-6-ogust'].filter(
+      (fid) => isActief(fid)
+    );
+    if (andere2dConventies.length > 0) {
+      const betrokken = ['sterke-2d-relais', ...andere2dConventies];
+      const namen = betrokken
+        .map((fid) => {
+          const fam = alleFamilies.find((f) => f.id === fid);
+          return fam ? resolveBiedTekst(fam.naam, taal) : fid;
+        })
+        .join(', ');
+      conflicten.push({
+        id: 'conflict-sterke-2d-overlap',
+        titel: t('systeemConflicten.conflict-sterke-2d-overlap.titel', undefined, taal),
+        uitleg: t('systeemConflicten.conflict-sterke-2d-overlap.uitleg', { namen }, taal),
+        betrokkenFamilies: betrokken,
+      });
+    }
+  }
+
   return conflicten;
 }
 
@@ -1562,6 +1605,8 @@ const NBB_HERKOMST_PER_FAMILIE: Readonly<Record<string, string>> = {
     'Frans SEF (2♣ Fort Indéterminé 22–23 bal / 8–8,5 slagen & 2♦ Forcing de Manche 24+)',
   'benji-2c-2d':
     'Engels Benjaminised Acol (2♣ sterk 19–22 bal / 8–8,5 slagen & 2♦ mancheforcing 23+ / 9+ slagen)',
+  'sterke-2d-relais':
+    'Modulaire Conventie (Sterke 2♦: 8–9 speelslagen ongeacht HCP, verplicht 2♥-relais, 3SA in laag / 4M in hoog)',
   'zwakke-twee': 'NBB Biedermeijer Blauw (Zwakke Twee 2♦/2♥/2♠, 6-kaart 6–10 HCP + 2SA feature)',
   'zwakke-twee-5-6-ogust': 'NBB / Acol Variant (Semiforcing 2♦ + Zwakke 5/6-kaart 2♥/2♠ met 2SA Ogust)',
   muiderberg: 'NBB Biedermeijer Rood 2 (Muiderberg 2♥/2♠: 5-kaart hoog + 4+ lage kleur, 6–10 HCP)',

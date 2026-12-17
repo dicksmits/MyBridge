@@ -248,6 +248,7 @@ export const SYSTEEMKAART_FASEN: readonly SysteemkaartFaseDefinitie[] = [
       'sterke-2klaver',
       'sef-sterke-opening',
       'benji-2c-2d',
+      'sterke-2d-relais',
     ],
   },
   {

@@ -43,6 +43,7 @@
     "biedFase": "opening",
     "prioriteit": 83,
     "condities": {
+      "systeemKenmerk": { "inactieveFamilie": "sterke-2d-relais" },
       "hcp": { "min": 6, "max": 10 },
       "zarPunten": { "max": 25 },
       "kleurLengte": { "ruiten": { "min": 6, "max": 6 } },
