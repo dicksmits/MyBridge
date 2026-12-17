@@ -489,5 +489,11 @@ Status: actief
 Bron: sessie 386
 Besluit: Verouderde harde `APP_SESSION === 385`-check in `test/sessie385LeSefSysteem.test.tsx` bewust bijgewerkt naar `>= 385` en dynamische versiecontrole (B6) —
 Reden: `test/version.test.ts` bewaakt het exacte sessienummer (`386`), terwijl oudere sessietests toekomstige sessies niet mogen blokkeren.
+
+### PRC-S391-1
+Status: actief
+Bron: sessie 391
+Besluit: `docs/bidding/CONVENTIE_CATALOGUS.md` is synchroon gehouden met de gegenereerde catalogusuitvoer —
+Reden: conform de contracttest in `test/nbbRoodMultiMuiderbergSpellen.test.ts`.
 <!-- END GENERATED DECISIONS -->
 

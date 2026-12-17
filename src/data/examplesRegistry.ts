@@ -61,10 +61,8 @@ export const VOORBEELD_BIEDSYSTEMEN: readonly ExampleBiedSysteemInfo[] = [
   },
   {
     id: 'bridge-tv-v1-12',
-    naam:
-      resolveBiedTekst(bridgeTvSysteem.naam, 'nl') ||
-      'BridgeTV Standaard Hoog',
-    titel: 'BridgeTV Standaard Hoog (v1.12)',
+    naam: 'Bridge TV (v1.12)',
+    titel: 'Bridge TV (v1.12)',
     korteBeschrijving:
       '5-kaart hoog, 1SA (15–17), 2♣ sterk, Muiderberg 2♥/2♠ en 1e/3e/5e + laag-aan tegenspelafspraken.',
     versie: bridgeTvSysteem.versie ?? '1.12',

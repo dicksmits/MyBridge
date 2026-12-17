@@ -1971,6 +1971,12 @@ Status: actief
 Bron: sessie 390
 Besluit: In `test/sessie277OverEnCreditsOpschonen.test.tsx` test 1 wordt `AppShell` gecontroleerd op `actieveTab="spelen"` i.p.v. `"voorkeuren"` conform B6 —
 Reden: op `"voorkeuren"` is de Over-knop nu conform Sessie 390 bewust verborgen, terwijl `"spelen"` de tab is waar de actiebalk van `AppShell` de Over-knop en diens vertaling toont.
+
+### UI-S391-1
+Status: actief
+Bron: sessie 391
+Besluit: De naam van het voorbeeldsysteem is uniform vastgesteld op `Bridge TV (v1.12)` in `examplesRegistry.ts` en `systemCardHelpers.ts` —
+Reden: direct herkenbare en canonieke benaming conform de wens van de architect en consistent met de i18n-tooltips.
 <!-- END GENERATED DECISIONS -->
 
 

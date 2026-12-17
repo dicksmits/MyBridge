@@ -4,15 +4,7 @@ Overzicht van geparkeerde functies voor **na de alpha-release**. Elk item bevat 
 
 ---
 
-## 1. Instelbare Biedagressiviteit (`Verdedigend` / `Normaal` / `Agressief`)
-
-De biedstijl van het systeem en/of de AI-robots instelbaar maken op 3 niveaus
-
-📄 **Uitwerking / Prompt:** [post-alpha/instelbare-biedagressiviteit-verdedigend-normaal-agressief.md](post-alpha/instelbare-biedagressiviteit-verdedigend-normaal-agressief.md)
-
----
-
-## 2. Toekomstbestendige Alert-zichtbaarheid & Handmatige Alerts (Robotpartner + Menselijke Spelers)
+## 1. Toekomstbestendige Alert-zichtbaarheid & Handmatige Alerts (Robotpartner + Menselijke Spelers)
 
 Toekomstbestendige Alert-zichtbaarheid & Handmatige Alerts (Robotpartner + Menselijke Spelers)
 
@@ -20,12 +12,12 @@ Toekomstbestendige Alert-zichtbaarheid & Handmatige Alerts (Robotpartner + Mense
 
 ---
 
-## 3. Bereikbaar maken van de tools directory voor desktop clients
+## 2. Bereikbaar maken van de tools directory voor desktop clients
 
 Deze tools zijn gebundeld maarin een appimage of exe en niet duidelijk voor gebruikers hoe ze te gebruiken
 
 ---
 
-## 4. netwerk play volgens eerder ontwerp
+## 3. netwerk play volgens eerder ontwerp
 
 netwerk play volgens eerder ontwerp
