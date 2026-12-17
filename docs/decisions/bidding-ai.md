@@ -1239,5 +1239,17 @@ Status: actief
 Bron: sessie 395
 Besluit: Verplicht `2♥`-relais voor alle krachtniveaus (0–37 HCP) en inviterende herbiedingen (`2♠`/`3♣`/`3♦`/`3♥`) —
 Reden: antwoorder kent openaars kleur nog niet na `2♦` en kan daarna pas gericht uitstappen (`Pas`) of doorgaan naar `4♥`/`4♠` of `3SA`.
+
+### BID-S396-1
+Status: actief
+Bron: sessie 396
+Besluit: Misfit-drempel verhoogd naar `13+ HCP` voor `heropenings-doublet-x-1c/1d/1h/1s` na `1x – Pas – 1y/1SA – Pas – Pas`, terwijl `1x – Pas – Pas` vanaf `8 HCP` behouden blijft —
+Reden: voorkomt licht heropenen in misfit-veilingen ("zij geen fit, wij ook geen fit") zonder bestaande 4e-hand-heropeningen te verstoren.
+
+### BID-S396-2
+Status: actief
+Bron: sessie 396
+Besluit: Uitneemregels (`4♠`, `5♣`, `5♦` en Unusual `4SA`) beperkt tot gunstige kwetsbaarheid (`kwetsbaarheid: ["zij"]`), kortheid in de vijandelijke hoge kleur (`≤ 1`) en maximaal `1` defensief Aas —
+Reden: sluit strak aan bij NBB Blauw 6 en voorkomt dure redbiedingen bij ongunstige kwetsbaarheid of defensieve handen.
 <!-- END GENERATED DECISIONS -->
 

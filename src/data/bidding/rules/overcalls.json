@@ -8414,6 +8414,308 @@
     "bod": "2D",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-1sa",
+    "naam": {
+      "nl": "Uitbalanceer-1SA (11–14 HCP, evenwichtig met stopper)",
+      "en": "Balancing 1NT (11–14 HCP, balanced with stopper)",
+      "fr": "Réveil 1SA (11–14 H, régulier avec arrêt)"
+    },
+    "beschrijving": {
+      "nl": "In uitpaspositie na 1-in-kleur – Pas – Pas toont 1SA een evenwichtige hand van 11–14 HCP met dekking in de geopende kleur",
+      "en": "In passout seat after 1-of-a-suit – Pass – Pass, 1NT shows a balanced 11–14 HCP hand with a stopper in the opened suit",
+      "fr": "En position de réveil après 1 en couleur – Passe – Passe, 1SA montre une main régulière de 11–14 H avec arrêt dans la couleur ouverte"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 11, "max": 14 },
+      "verdeling": ["4333", "4432", "5332"],
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)-PAS-PAS$"
+    },
+    "bod": "1SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-2s-na-2h-fit",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 2♠ na 1♥ – Pas – 2♥ – Pas – Pas",
+      "en": "Balancing Overcall 2♠ after 1♥ – Pass – 2♥ – Pass – Pass",
+      "fr": "Réveil 2♠ après 1♥ – Passe – 2♥ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Actief balancen met 2♠ in uitpaspositie (9–15 HCP met 5+ ♠ en honneur, of 8–15 HCP met 6+ ♠; kort ♥) nadat tegenstanders in 2♥-fit stoppen",
+      "en": "Active balancing 2♠ in passout seat (9–15 HCP with 5+ ♠ and an honour, or 8–15 HCP with 6+ ♠; short ♥) after opponents stop in a 2♥ fit",
+      "fr": "Réveil actif à 2♠ (9–15 H avec 5+ ♠ et un honneur, ou 8–15 H avec 6+ ♠ ; courte ♥) après l'arrêt adverse à 2♥ fitté"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 87,
+    "condities": {
+      "kleurLengte": { "harten": { "max": 2 } },
+      "anyOf": [
+        {
+          "hcp": { "min": 9, "max": 15 },
+          "kleurLengte": { "schoppen": { "min": 5 } },
+          "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } }
+        },
+        {
+          "hcp": { "min": 8, "max": 15 },
+          "kleurLengte": { "schoppen": { "min": 6 } },
+          "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-PAS-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-3h-na-2s-fit",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 3♥ na 1♠ – Pas – 2♠ – Pas – Pas",
+      "en": "Balancing Overcall 3♥ after 1♠ – Pass – 2♠ – Pass – Pass",
+      "fr": "Réveil 3♥ après 1♠ – Passe – 2♠ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Balancen op 3-niveau met 3♥ in uitpaspositie (10–15 HCP, goede 6+ ♥ met min. 2 honneurs, kort ♠) nadat tegenstanders in 2♠-fit stoppen",
+      "en": "Balancing 3♥ at the 3-level in passout seat (10–15 HCP, good 6+ ♥ with min. 2 honours, short ♠) after opponents stop in a 2♠ fit",
+      "fr": "Réveil à 3♥ au palier de 3 (10–15 H, bon 6+ ♥ avec min. 2 honneurs, courte ♠) après l'arrêt adverse à 2♠ fitté"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "harten": { "min": 6 }, "schoppen": { "max": 2 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 2 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-3d-na-2hs-fit",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 3♦ na 2♥/2♠-fit",
+      "en": "Balancing Overcall 3♦ after 2♥/2♠ Fit",
+      "fr": "Réveil 3♦ après 2♥/2♠ fitté"
+    },
+    "beschrijving": {
+      "nl": "Balancen met 3♦ in uitpaspositie (10–15 HCP, goede 6+ ♦ met min. 2 honneurs, kort in vijandelijke hoge kleur) na 1♥/1♠ – Pas – 2♥/2♠ – Pas – Pas",
+      "en": "Balancing 3♦ in passout seat (10–15 HCP, good 6+ ♦ with min. 2 honours, short in opponents' major) after 1♥/1♠ – Pass – 2♥/2♠ – Pass – Pass",
+      "fr": "Réveil à 3♦ (10–15 H, bon 6+ ♦ avec min. 2 honneurs, courte dans la majeure adverse) après 1♥/1♠ – Passe – 2♥/2♠ – Passe – Passe"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "ruiten": { "min": 6 } },
+      "honourKwaliteit": { "ruiten": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-PAS-PAS$" },
+        { "kleurLengte": { "schoppen": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS$" }
+      ]
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-3c-na-2hs-fit",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 3♣ na 2♥/2♠-fit",
+      "en": "Balancing Overcall 3♣ after 2♥/2♠ Fit",
+      "fr": "Réveil 3♣ après 2♥/2♠ fitté"
+    },
+    "beschrijving": {
+      "nl": "Balancen met 3♣ in uitpaspositie (10–15 HCP, goede 6+ ♣ met min. 2 honneurs, kort in vijandelijke hoge kleur) na 1♥/1♠ – Pas – 2♥/2♠ – Pas – Pas",
+      "en": "Balancing 3♣ in passout seat (10–15 HCP, good 6+ ♣ with min. 2 honours, short in opponents' major) after 1♥/1♠ – Pass – 2♥/2♠ – Pass – Pass",
+      "fr": "Réveil à 3♣ (10–15 H, bon 6+ ♣ avec min. 2 honneurs, courte dans la majeure adverse) après 1♥/1♠ – Passe – 2♥/2♠ – Passe – Passe"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 10, "max": 15 },
+      "kleurLengte": { "klaveren": { "min": 6 } },
+      "honourKwaliteit": { "klaveren": { "minHonneurs": 2 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-PAS-PAS$" },
+        { "kleurLengte": { "schoppen": { "max": 2 } }, "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS$" }
+      ]
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-2s-na-2m-fit",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 2♠ na 2♣/2♦-fit",
+      "en": "Balancing Overcall 2♠ after 2♣/2♦ Fit",
+      "fr": "Réveil 2♠ après 2♣/2♦ fitté"
+    },
+    "beschrijving": {
+      "nl": "Actief balancen met 2♠ in uitpaspositie (9–15 HCP, 5+ ♠ met honneur) nadat tegenstanders in 2♣/2♦ stoppen",
+      "en": "Active balancing 2♠ in passout seat (9–15 HCP, 5+ ♠ with an honour) after opponents stop in 2♣/2♦",
+      "fr": "Réveil actif à 2♠ (9–15 H, 5+ ♠ avec honneur) après l'arrêt adverse à 2♣/2♦"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 9, "max": 15 },
+      "kleurLengte": { "schoppen": { "min": 5 } },
+      "honourKwaliteit": { "schoppen": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-PAS-2C|(1R|1D)-PAS-(2R|2D))-PAS-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "overcall-uitbal-2h-na-2m-fit",
+    "naam": {
+      "nl": "Uitbalanceer-volgbod 2♥ na 2♣/2♦-fit",
+      "en": "Balancing Overcall 2♥ after 2♣/2♦ Fit",
+      "fr": "Réveil 2♥ après 2♣/2♦ fitté"
+    },
+    "beschrijving": {
+      "nl": "Actief balancen met 2♥ in uitpaspositie (9–15 HCP, 5+ ♥ met honneur) nadat tegenstanders in 2♣/2♦ stoppen",
+      "en": "Active balancing 2♥ in passout seat (9–15 HCP, 5+ ♥ with an honour) after opponents stop in 2♣/2♦",
+      "fr": "Réveil actif à 2♥ (9–15 H, 5+ ♥ avec honneur) après l'arrêt adverse à 2♣/2♦"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 86,
+    "condities": {
+      "hcp": { "min": 9, "max": 15 },
+      "kleurLengte": { "harten": { "min": 5 } },
+      "honourKwaliteit": { "harten": { "minHonneurs": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-PAS-2C|(1R|1D)-PAS-(2R|2D))-PAS-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "uitnemen-4s-na-1h-1s-4h",
+    "naam": {
+      "nl": "Uitnemen 4♠ Redbod na (1♥) – 1♠ – (4♥)",
+      "en": "Sacrifice 4♠ after (1♥) – 1♠ – (4♥)",
+      "fr": "Défense 4♠ après (1♥) – 1♠ – (4♥)"
+    },
+    "beschrijving": {
+      "nl": "Verantwoord redbod 4♠ bij gunstige kwetsbaarheid (wij niet-kwetsbaar, zij kwetsbaar) met 4+ ♠-steun (9+ fit), ♥-kortheid (≤1 ♥), 3–10 HCP en maximaal 1 defensief Aas",
+      "en": "Sound 4♠ sacrifice at favorable vulnerability (we non-vulnerable, opponents vulnerable) with 4+ ♠ support (9+ fit), ♥ shortness (≤1 ♥), 3–10 HCP and at most 1 defensive Ace",
+      "fr": "Défense saine à 4♠ en vulnérabilité favorable avec 4+ ♠ (fit 9+), courte à ♥ (≤1 ♥), 3–10 H et au plus 1 As défensif"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "kwetsbaarheid": ["zij"],
+      "hcp": { "min": 3, "max": 10 },
+      "aantalAzen": { "max": 1 },
+      "kleurLengte": { "schoppen": { "min": 4 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*1H-1S-4H$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "uitnemen-4s-zelfstandig-na-4h",
+    "naam": {
+      "nl": "Uitnemen 4♠ Redbod (7+ ♠) over 4♥",
+      "en": "Sacrifice 4♠ (7+ ♠) over 4♥",
+      "fr": "Défense 4♠ (7+ ♠) sur 4♥"
+    },
+    "beschrijving": {
+      "nl": "Zelfstandig 4♠ redbod bij gunstige kwetsbaarheid over vijandelijke 4♥ met 7+ ♠, ♥-kortheid (≤1 ♥), 5–11 HCP, ≤6 verliezers en maximaal 1 defensief Aas",
+      "en": "Independent 4♠ sacrifice at favorable vulnerability over opponents' 4♥ with 7+ ♠, ♥ shortness (≤1 ♥), 5–11 HCP, ≤6 losers and at most 1 defensive Ace",
+      "fr": "Défense autonome à 4♠ en vulnérabilité favorable sur 4♥ avec 7+ ♠, courte à ♥ (≤1 ♥), 5–11 H, ≤6 perdantes et au plus 1 As défensif"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "kwetsbaarheid": ["zij"],
+      "hcp": { "min": 5, "max": 11 },
+      "aantalAzen": { "max": 1 },
+      "verliezers": { "max": 6 },
+      "kleurLengte": { "schoppen": { "min": 7 }, "harten": { "max": 1 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-4H|1H-PAS-(2H|3H)-PAS-4H|4H)(-PAS-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "uitnemen-5c-na-2c-4hs",
+    "naam": {
+      "nl": "Uitnemen 5♣ Redbod na (1♥/1♠) – 2♣ – (4♥/4♠)",
+      "en": "Sacrifice 5♣ after (1♥/1♠) – 2♣ – (4♥/4♠)",
+      "fr": "Défense 5♣ après (1♥/1♠) – 2♣ – (4♥/4♠)"
+    },
+    "beschrijving": {
+      "nl": "Verantwoord 5♣ redbod bij gunstige kwetsbaarheid (wij niet-kwetsbaar, zij kwetsbaar) met 4+ ♣-steun (9+ fit), kortheid in hun hoge kleur (≤1), 4–10 HCP en maximaal 1 defensief Aas",
+      "en": "Sound 5♣ sacrifice at favorable vulnerability (we non-vulnerable, opponents vulnerable) with 4+ ♣ support (9+ fit), shortness in their major (≤1), 4–10 HCP and at most 1 defensive Ace",
+      "fr": "Défense saine à 5♣ en vulnérabilité favorable avec 4+ ♣ (fit 9+), courte dans leur majeure (≤1), 4–10 H et au plus 1 As défensif"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "kwetsbaarheid": ["zij"],
+      "hcp": { "min": 4, "max": 10 },
+      "aantalAzen": { "max": 1 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 1 } }, "biedverloopPatroon": "^(PAS-)*1H-2C-4H$" },
+        { "kleurLengte": { "schoppen": { "max": 1 } }, "biedverloopPatroon": "^(PAS-)*1S-2C-4S$" }
+      ]
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "uitnemen-5d-na-2d-4hs",
+    "naam": {
+      "nl": "Uitnemen 5♦ Redbod na (1♥/1♠) – 2♦ – (4♥/4♠)",
+      "en": "Sacrifice 5♦ after (1♥/1♠) – 2♦ – (4♥/4♠)",
+      "fr": "Défense 5♦ après (1♥/1♠) – 2♦ – (4♥/4♠)"
+    },
+    "beschrijving": {
+      "nl": "Verantwoord 5♦ redbod bij gunstige kwetsbaarheid (wij niet-kwetsbaar, zij kwetsbaar) met 4+ ♦-steun (9+ fit), kortheid in hun hoge kleur (≤1), 4–10 HCP en maximaal 1 defensief Aas",
+      "en": "Sound 5♦ sacrifice at favorable vulnerability (we non-vulnerable, opponents vulnerable) with 4+ ♦ support (9+ fit), shortness in their major (≤1), 4–10 HCP and at most 1 defensive Ace",
+      "fr": "Défense saine à 5♦ en vulnérabilité favorable avec 4+ ♦ (fit 9+), courte dans leur majeure (≤1), 4–10 H et au plus 1 As défensif"
+    },
+    "familieId": "volgbieden",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "kwetsbaarheid": ["zij"],
+      "hcp": { "min": 4, "max": 10 },
+      "aantalAzen": { "max": 1 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "harten": { "max": 1 } }, "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)-4H$" },
+        { "kleurLengte": { "schoppen": { "max": 1 } }, "biedverloopPatroon": "^(PAS-)*1S-(2R|2D)-4S$" }
+      ]
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]
 

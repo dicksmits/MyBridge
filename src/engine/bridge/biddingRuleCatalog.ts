@@ -208,6 +208,28 @@ export const BIDDING_RULE_CATALOG: readonly BiddingRuleCatalogItem[] = [
     ruleCode: 'NBB_BLAUW_1_ANTWOORDER_REVERSE',
     implementedSession: 110,
   },
+  {
+    id: 'NBB_BLAUW_5_BALANCEN',
+    name: 'NBB Biedermeijer Blauw 5 — Balancen & de Strijd om de Deelscore',
+    category: 'NBB_LESSONS',
+    categoryLabel: 'NBB Lesbrieven',
+    status: 'implemented',
+    description: 'Competitief balancen in de uitpaspositie (heropeningsdoublet, kleurvolgbod, 1SA 11–14 HCP en Unusual 2SA voor beide lage kleuren), terughoudendheid in sandwichpositie, misfit-vuistregel ("zij geen fit, wij ook geen fit") en het liftprincipe.',
+    source: 'NBB Biedermeijer Blauw lesbrief 5',
+    ruleCode: 'NBB_BLAUW_5_BALANCEN',
+    implementedSession: 396,
+  },
+  {
+    id: 'NBB_BLAUW_6_UITNEMEN',
+    name: 'NBB Biedermeijer Blauw 6 — Uitnemen (Redbod & Unusual 4SA)',
+    category: 'NBB_LESSONS',
+    categoryLabel: 'NBB Lesbrieven',
+    status: 'implemented',
+    description: 'Verantwoord redbieden (4♠, 5♣/5♦ en Unusual 4SA voor beide lage kleuren) tegen een vijandelijke manche bij gunstige kwetsbaarheid, 9+ troeffit, introefpotentieel en beperkt tegenspel.',
+    source: 'NBB Biedermeijer Blauw lesbrief 6',
+    ruleCode: 'NBB_BLAUW_6_UITNEMEN',
+    implementedSession: 396,
+  },
 
   // 2. Waardering & Handevaluatie
   {
@@ -614,6 +636,18 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
       description: 'Responder’s reverse shows 12+ HCP and 5-4 two-suited shape (game forcing). With < 12 HCP apply the prevention rule: bid a 4-card major directly at the 1-level.',
       source: 'NBB Biedermeijer Blue Lesson 1',
     },
+    NBB_BLAUW_5_BALANCEN: {
+      name: 'NBB Biedermeijer Blue 5 — Balancing & Partscore Competition',
+      categoryLabel: 'NBB Lessons',
+      description: 'Active balancing in passout seat (reopening double, suit balance, 1NT 11–14 HCP and Unusual 2NT for both minors), discipline in sandwich position, misfit caution after 1NT, and the push principle.',
+      source: 'NBB Biedermeijer Blue Lesson 5',
+    },
+    NBB_BLAUW_6_UITNEMEN: {
+      name: 'NBB Biedermeijer Blue 6 — Sacrificing (Advance Save & Unusual 4NT)',
+      categoryLabel: 'NBB Lessons',
+      description: 'Sound sacrificing (4♠, 5♣/5♦ and Unusual 4NT for both minors) against an opposing game at favorable vulnerability with a 9+ trump fit, ruffing potential and limited defensive tricks.',
+      source: 'NBB Biedermeijer Blue Lesson 6',
+    },
     EVAL_HCP: {
       name: 'Milton Work HCP Evaluation',
       categoryLabel: 'Evaluation Methods',
@@ -855,6 +889,18 @@ const BIDDING_RULE_TRANSLATIONS: Readonly<
       categoryLabel: 'Leçons NBB',
       description: 'Le bicolore cher du répondant montre 12+ H et un bicolore 5-4 (forcing de manche). Avec < 12 H s’applique la règle préventive : nommer directement la majeure 4e au palier de 1.',
       source: 'NBB Biedermeijer Bleu leçon 1',
+    },
+    NBB_BLAUW_5_BALANCEN: {
+      name: 'NBB Biedermeijer Bleu 5 — Réveil & Bataille des Partielles',
+      categoryLabel: 'Leçons NBB',
+      description: 'Réveil actif en 4e position (contre de réveil, intervention de réveil, 1SA 11–14 H et 2SA bicolore mineur), prudence en position de sandwich, règle du misfit après 1SA et principe du palier supérieur.',
+      source: 'NBB Biedermeijer Bleu leçon 5',
+    },
+    NBB_BLAUW_6_UITNEMEN: {
+      name: 'NBB Biedermeijer Bleu 6 — Défense (Sacrifice & 4SA Bicolore)',
+      categoryLabel: 'Leçons NBB',
+      description: 'Défense saine (4♠, 5♣/5♦ et 4SA bicolore mineur) contre une manche adverse en vulnérabilité favorable avec fit de 9+ atouts, potentiel de coupes et peu de levées défensives.',
+      source: 'NBB Biedermeijer Bleu leçon 6',
     },
     EVAL_HCP: {
       name: 'Évaluation Milton Work (PH)',

@@ -376,5 +376,176 @@
     "bod": "3H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
+  },
+  {
+    "id": "unusual-2sa-uitbal-na-2hs-fit",
+    "naam": {
+      "nl": "Unusual 2SA in Uitpaspositie na 2♥/2♠-fit (♣+♦)",
+      "en": "Balancing Unusual 2NT after 2♥/2♠ Fit (♣+♦)",
+      "fr": "2SA Bicolore de Réveil après 2♥/2♠ fitté (♣+♦)"
+    },
+    "beschrijving": {
+      "nl": "In uitpaspositie na 1♥ – Pas – 2♥ – Pas – Pas of 1♠ – Pas – 2♠ – Pas – Pas toont Unusual 2SA (alert) beide lage kleuren (5-5 of 5-4 met kortheid in vijandelijke hoge kleur) voor de deelscorestrijd",
+      "en": "In passout seat after 1♥ – Pass – 2♥ – Pass – Pass or 1♠ – Pass – 2♠ – Pass – Pass, Unusual 2NT (alert) shows both minors (5-5 or 5-4 with shortness in opponents' major) to compete for the partscore",
+      "fr": "En position de réveil après 1♥ – Passe – 2♥ – Passe – Passe ou 1♠ – Passe – 2♠ – Passe – Passe, 2SA bicolore (alerte) montre les deux mineures (5-5 ou 5-4 avec courte dans la majeure adverse)"
+    },
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 8, "max": 16 },
+      "anyOf": [
+        {
+          "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+          "biedverloopPatroon": "^(PAS-)*(1H-PAS-2H|1S-PAS-2S)-PAS-PAS$"
+        },
+        {
+          "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 4 }, "harten": { "max": 2 }, "schoppen": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-PAS-PAS$"
+        },
+        {
+          "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "min": 4 }, "harten": { "max": 2 }, "schoppen": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-PAS-PAS$"
+        },
+        {
+          "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 4 }, "schoppen": { "max": 2 }, "harten": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS$"
+        },
+        {
+          "kleurLengte": { "ruiten": { "min": 5 }, "klaveren": { "min": 4 }, "schoppen": { "max": 2 }, "harten": { "max": 3 } },
+          "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS$"
+        }
+      ]
+    },
+    "bod": "2SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-uitbal-3d",
+    "naam": {
+      "nl": "Voorkeur 3♦ op Unusual 2SA in Uitpaspositie",
+      "en": "Preference 3♦ over Balancing Unusual 2NT",
+      "fr": "Préférence 3♦ sur 2SA Bicolore de Réveil"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 3♦ als beste lage kleur na Unusual 2SA in uitpaspositie op 2♥/2♠-fit",
+      "en": "Partner chooses 3♦ as better minor after balancing Unusual 2NT over a 2♥/2♠ fit",
+      "fr": "Le partenaire choisit 3♦ comme meilleure mineure après 2SA bicolore de réveil sur 2♥/2♠"
+    },
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-2H|1S-PAS-2S)-PAS-PAS-2SA-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-uitbal-3c",
+    "naam": {
+      "nl": "Voorkeur 3♣ op Unusual 2SA in Uitpaspositie",
+      "en": "Preference 3♣ over Balancing Unusual 2NT",
+      "fr": "Préférence 3♣ sur 2SA Bicolore de Réveil"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 3♣ als beste lage kleur na Unusual 2SA in uitpaspositie op 2♥/2♠-fit",
+      "en": "Partner chooses 3♣ as better minor after balancing Unusual 2NT over a 2♥/2♠ fit",
+      "fr": "Le partenaire choisit 3♣ comme meilleure mineure après 2SA bicolore de réveil sur 2♥/2♠"
+    },
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-2H|1S-PAS-2S)-PAS-PAS-2SA-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "unusual-4sa-uitnemen-na-4hs",
+    "naam": {
+      "nl": "Unusual 4SA Redbod (Uitnemen, ♣+♦) over 4♥/4♠",
+      "en": "Unusual 4NT Sacrifice (♣+♦) over 4♥/4♠",
+      "fr": "4SA Bicolore de Défense (♣+♦) sur 4♥/4♠"
+    },
+    "beschrijving": {
+      "nl": "Bij gunstige kwetsbaarheid (wij niet-kwetsbaar, zij kwetsbaar) toont Unusual 4SA (alert) over vijandelijke 4♥/4♠ een 5-5+ in de lage kleuren met kortheid in hun hoge kleur en weinig defensieve Azen als redbod",
+      "en": "At favorable vulnerability (we non-vulnerable, opponents vulnerable), Unusual 4NT (alert) over opponents' 4♥/4♠ shows 5-5+ in both minors with shortness in their major and limited defensive Aces as a sacrifice",
+      "fr": "En vulnérabilité favorable (nous non vulnérables, adversaires vulnérables), 4SA bicolore (alerte) sur 4♥/4♠ montre 5-5+ mineur avec courte dans leur majeure et peu d'As défensifs en défense"
+    },
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "volgbod",
+    "prioriteit": 90,
+    "condities": {
+      "kwetsbaarheid": ["zij"],
+      "hcp": { "min": 6, "max": 13 },
+      "aantalAzen": { "max": 1 },
+      "kleurLengte": { "klaveren": { "min": 5 }, "ruiten": { "min": 5 } },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "max": 1 } },
+          "biedverloopPatroon": "^(PAS-)*(1H-PAS-4H|1H-PAS-(2H|3H)-PAS-4H|4H)(-PAS-PAS)?$"
+        },
+        {
+          "kleurLengte": { "schoppen": { "max": 1 } },
+          "biedverloopPatroon": "^(PAS-)*(1S-PAS-4S|1S-PAS-(2S|3S)-PAS-4S|4S)(-PAS-PAS)?$"
+        }
+      ]
+    },
+    "bod": "4SA",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-4sa-5d",
+    "naam": {
+      "nl": "Redbod-keuze 5♦ na Unusual 4SA",
+      "en": "Sacrifice Preference 5♦ after Unusual 4NT",
+      "fr": "Préférence de Défense 5♦ après 4SA Bicolore"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 5♦ als langste lage kleur na partners Unusual 4SA redbod over 4♥/4♠",
+      "en": "Partner chooses 5♦ as better minor after partner's Unusual 4NT sacrifice over 4♥/4♠",
+      "fr": "Le partenaire choisit 5♦ comme meilleure mineure après le 4SA bicolore de défense sur 4♥/4♠"
+    },
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-4H|1H-PAS-(2H|3H)-PAS-4H|4H|1S-PAS-4S|1S-PAS-(2S|3S)-PAS-4S|4S)(-PAS-PAS)?-4SA-PAS$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "michaels-antw-unusual-4sa-5c",
+    "naam": {
+      "nl": "Redbod-keuze 5♣ na Unusual 4SA",
+      "en": "Sacrifice Preference 5♣ after Unusual 4NT",
+      "fr": "Préférence de Défense 5♣ après 4SA Bicolore"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 5♣ als langste lage kleur na partners Unusual 4SA redbod over 4♥/4♠",
+      "en": "Partner chooses 5♣ as better minor after partner's Unusual 4NT sacrifice over 4♥/4♠",
+      "fr": "Le partenaire choisit 5♣ comme meilleure mineure après le 4SA bicolore de défense sur 4♥/4♠"
+    },
+    "familieId": "michaels-unusual-2sa",
+    "biedFase": "competitief",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-4H|1H-PAS-(2H|3H)-PAS-4H|4H|1S-PAS-4S|1S-PAS-(2S|3S)-PAS-4S|4S)(-PAS-PAS)?-4SA-PAS$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
   }
 ]

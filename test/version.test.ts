@@ -11,17 +11,17 @@ import {
   getFormattedVersion,
 } from '../src/config/version';
 
-describe('Sessie 395 — Centrale versieconfiguratie & dev-versieweergave (B17, NL/EN/FR)', () => {
+describe('Sessie 396 — Centrale versieconfiguratie & dev-versieweergave (B17, NL/EN/FR)', () => {
   it('definieert geldige sessie en versienummers zonder APP_VERSION te wijzigen', () => {
-    expect(APP_SESSION).toBe(395);
+    expect(APP_SESSION).toBe(396);
     expect(APP_VERSION).toBe('Alpha 1.0.0');
     expect(APP_BUILD_DATE).toBe('2026-12-17');
   });
 
   it('formatteert het dev-versielabel met -dev.${APP_SESSION} in alle drie de talen (NL, EN, FR)', () => {
-    expect(getFormattedVersion('nl')).toBe('Versie: Alpha 1.0.0-dev.395 (2026-12-17)');
-    expect(getFormattedVersion('en')).toBe('Version: Alpha 1.0.0-dev.395 (2026-12-17)');
-    expect(getFormattedVersion('fr')).toBe('Version : Alpha 1.0.0-dev.395 (2026-12-17)');
+    expect(getFormattedVersion('nl')).toBe('Versie: Alpha 1.0.0-dev.396 (2026-12-17)');
+    expect(getFormattedVersion('en')).toBe('Version: Alpha 1.0.0-dev.396 (2026-12-17)');
+    expect(getFormattedVersion('fr')).toBe('Version : Alpha 1.0.0-dev.396 (2026-12-17)');
     expect(getFormattedVersion('nl')).toBe(
       `Versie: ${APP_VERSION}-dev.${APP_SESSION} (${APP_BUILD_DATE})`
     );
@@ -32,15 +32,15 @@ describe('Sessie 395 — Centrale versieconfiguratie & dev-versieweergave (B17, 
       stelActieveTaalIn('nl');
       const nlHtml = renderToStaticMarkup(createElement<AppProps>(App, { initieleTab: 'over' }));
       expect(nlHtml).toContain('data-testid="app-version-badge"');
-      expect(nlHtml).toContain('Versie: Alpha 1.0.0-dev.395 (2026-12-17)');
+      expect(nlHtml).toContain('Versie: Alpha 1.0.0-dev.396 (2026-12-17)');
 
       stelActieveTaalIn('en');
       const enHtml = renderToStaticMarkup(createElement<AppProps>(App, { initieleTab: 'over' }));
-      expect(enHtml).toContain('Version: Alpha 1.0.0-dev.395 (2026-12-17)');
+      expect(enHtml).toContain('Version: Alpha 1.0.0-dev.396 (2026-12-17)');
 
       stelActieveTaalIn('fr');
       const frHtml = renderToStaticMarkup(createElement<AppProps>(App, { initieleTab: 'over' }));
-      expect(frHtml).toContain('Version : Alpha 1.0.0-dev.395 (2026-12-17)');
+      expect(frHtml).toContain('Version : Alpha 1.0.0-dev.396 (2026-12-17)');
 
       expect(verzamelAlphaFeedbackContext().versie).toBe('Alpha 1.0.0');
     } finally {

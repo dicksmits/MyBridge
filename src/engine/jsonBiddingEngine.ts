@@ -192,11 +192,34 @@ export function controleerPerspectiefRollen(
       if (doubleRol !== 'eigen') return false;
     }
 
-    // Antwoord op partners volgbod (advancer, Michaels, Ghestem, DONT, Verdediging Multi/Muiderberg 2SA/cue): het volgbod moet van partner zijn
+    // Antwoord op Unusual 2SA in uitpaspositie of Unusual 4SA redbod: het laatste 2SA/4SA-bod moet van partner zijn
+    if (
+      regel.id.startsWith('michaels-antw-unusual-uitbal-') ||
+      regel.id.startsWith('michaels-antw-unusual-4sa-')
+    ) {
+      let unusualIndex = -1;
+      for (let i = verloop.length - 1; i > openIndex; i--) {
+        const b = verloop[i];
+        if (b.type === 'bod' && (b.isSansAtout || b.kleur === 'sans_atout') && (b.niveau === 2 || b.niveau === 4)) {
+          unusualIndex = i;
+          break;
+        }
+      }
+      if (unusualIndex === -1) return false;
+      const unusualRol = bepaalBiederRol(verloop, unusualIndex, context.speler);
+      if (unusualRol !== 'partner') return false;
+    }
+
+    // Antwoord op partners volgbod (advancer, Michaels, Ghestem, DONT, Verdediging Multi/Muiderberg 2SA/cue, uitnemen na partners volgbod): het volgbod moet van partner zijn
     if (
       (regel.id.startsWith('advancer-') && !regel.id.startsWith('advancer-vrij-')) ||
+      regel.id.startsWith('uitnemen-4s-na-1h-1s-') ||
+      regel.id.startsWith('uitnemen-5c-na-2c-') ||
+      regel.id.startsWith('uitnemen-5d-na-2d-') ||
       regel.id.startsWith('intermediate-sprong-antw-') ||
-      regel.id.startsWith('michaels-antw-') ||
+      (regel.id.startsWith('michaels-antw-') &&
+        !regel.id.startsWith('michaels-antw-unusual-uitbal-') &&
+        !regel.id.startsWith('michaels-antw-unusual-4sa-')) ||
       regel.id.startsWith('ghestem-antw-') ||
       regel.id.startsWith('vmm-2sa-antw-') ||
       regel.id.startsWith('vmm-muid-antw-cue-') ||

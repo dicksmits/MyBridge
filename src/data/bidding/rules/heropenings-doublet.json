@@ -1,20 +1,36 @@
 [
   {
     "id": "heropenings-doublet-x-1c",
-    "naam": "Heropeningsdoublet (X) na 1♣ – Pas – Pas",
-    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♣, 3+ overige kleuren)",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♣ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♣ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♣ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "4e hand informatiedoublet vanaf 8 HCP in uitpaspositie na 1♣ – Pas – Pas, of vanaf 13 HCP na misfit 1♣ – Pas – 1y/1SA – Pas – Pas (kort ♣, 3+ overige kleuren)",
+      "en": "4th-seat takeout double from 8 HCP after 1♣ – Pass – Pass, or from 13 HCP after misfit 1♣ – Pass – 1y/1NT – Pass – Pass (short ♣, 3+ other suits)",
+      "fr": "Contre d'appel de réveil dès 8 H après 1♣ – Passe – Passe, ou dès 13 H après misfit 1♣ – Passe – 1y/1SA – Passe – Passe (courte ♣, 3+ autres couleurs)"
+    },
     "familieId": "heropenings-doublet",
     "biedFase": "competitief",
     "prioriteit": 83,
     "condities": {
-      "hcp": { "min": 8, "max": 22 },
       "kleurLengte": {
         "klaveren": { "max": 2 },
         "ruiten": { "min": 3 },
         "harten": { "min": 3 },
         "schoppen": { "min": 3 }
       },
-      "biedverloopPatroon": "^(PAS-)*1C(-PAS-1(R|D|H|S|SA))?-PAS-PAS$"
+      "anyOf": [
+        {
+          "hcp": { "min": 8, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-PAS$"
+        },
+        {
+          "hcp": { "min": 13, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*1C-PAS-1(R|D|H|S|SA)-PAS-PAS$"
+        }
+      ]
     },
     "bod": "X",
     "forcingStatus": "forcing-1-ronde",
@@ -22,20 +38,36 @@
   },
   {
     "id": "heropenings-doublet-x-1d",
-    "naam": "Heropeningsdoublet (X) na 1♦ – Pas – Pas",
-    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♦, 3+ overige kleuren)",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♦ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♦ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♦ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "4e hand informatiedoublet vanaf 8 HCP in uitpaspositie na 1♦ – Pas – Pas, of vanaf 13 HCP na misfit 1♦ – Pas – 1y/1SA – Pas – Pas (kort ♦, 3+ overige kleuren)",
+      "en": "4th-seat takeout double from 8 HCP after 1♦ – Pass – Pass, or from 13 HCP after misfit 1♦ – Pass – 1y/1NT – Pass – Pass (short ♦, 3+ other suits)",
+      "fr": "Contre d'appel de réveil dès 8 H après 1♦ – Passe – Passe, ou dès 13 H après misfit 1♦ – Passe – 1y/1SA – Passe – Passe (courte ♦, 3+ autres couleurs)"
+    },
     "familieId": "heropenings-doublet",
     "biedFase": "competitief",
     "prioriteit": 83,
     "condities": {
-      "hcp": { "min": 8, "max": 22 },
       "kleurLengte": {
         "ruiten": { "max": 2 },
         "klaveren": { "min": 3 },
         "harten": { "min": 3 },
         "schoppen": { "min": 3 }
       },
-      "biedverloopPatroon": "^(PAS-)*(1R|1D)(-PAS-(1H|1S|1SA))?-PAS-PAS$"
+      "anyOf": [
+        {
+          "hcp": { "min": 8, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-PAS$"
+        },
+        {
+          "hcp": { "min": 13, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-(1H|1S|1SA)-PAS-PAS$"
+        }
+      ]
     },
     "bod": "X",
     "forcingStatus": "forcing-1-ronde",
@@ -43,20 +75,36 @@
   },
   {
     "id": "heropenings-doublet-x-1h",
-    "naam": "Heropeningsdoublet (X) na 1♥ – Pas – Pas",
-    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♥, 3+ overige kleuren)",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♥ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♥ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♥ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "4e hand informatiedoublet vanaf 8 HCP in uitpaspositie na 1♥ – Pas – Pas, of vanaf 13 HCP na misfit 1♥ – Pas – 1♠/1SA – Pas – Pas (kort ♥, 3+ overige kleuren)",
+      "en": "4th-seat takeout double from 8 HCP after 1♥ – Pass – Pass, or from 13 HCP after misfit 1♥ – Pass – 1♠/1NT – Pass – Pass (short ♥, 3+ other suits)",
+      "fr": "Contre d'appel de réveil dès 8 H après 1♥ – Passe – Passe, ou dès 13 H après misfit 1♥ – Passe – 1♠/1SA – Passe – Passe (courte ♥, 3+ autres couleurs)"
+    },
     "familieId": "heropenings-doublet",
     "biedFase": "competitief",
     "prioriteit": 83,
     "condities": {
-      "hcp": { "min": 8, "max": 22 },
       "kleurLengte": {
         "harten": { "max": 2 },
         "schoppen": { "min": 3 },
         "ruiten": { "min": 3 },
         "klaveren": { "min": 3 }
       },
-      "biedverloopPatroon": "^(PAS-)*1H(-PAS-(1S|1SA))?-PAS-PAS$"
+      "anyOf": [
+        {
+          "hcp": { "min": 8, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*1H-PAS-PAS$"
+        },
+        {
+          "hcp": { "min": 13, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*1H-PAS-(1S|1SA)-PAS-PAS$"
+        }
+      ]
     },
     "bod": "X",
     "forcingStatus": "forcing-1-ronde",
@@ -64,20 +112,36 @@
   },
   {
     "id": "heropenings-doublet-x-1s",
-    "naam": "Heropeningsdoublet (X) na 1♠ – Pas – Pas",
-    "beschrijving": "4e hand informatiedoublet vanaf 8-11 HCP in uitpaspositie (kort ♠, 3+ overige kleuren)",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♠ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♠ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♠ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "4e hand informatiedoublet vanaf 8 HCP in uitpaspositie na 1♠ – Pas – Pas, of vanaf 13 HCP na misfit 1♠ – Pas – 1SA – Pas – Pas (kort ♠, 3+ overige kleuren)",
+      "en": "4th-seat takeout double from 8 HCP after 1♠ – Pass – Pass, or from 13 HCP after misfit 1♠ – Pass – 1NT – Pass – Pass (short ♠, 3+ other suits)",
+      "fr": "Contre d'appel de réveil dès 8 H après 1♠ – Passe – Passe, ou dès 13 H après misfit 1♠ – Passe – 1SA – Passe – Passe (courte ♠, 3+ autres couleurs)"
+    },
     "familieId": "heropenings-doublet",
     "biedFase": "competitief",
     "prioriteit": 83,
     "condities": {
-      "hcp": { "min": 8, "max": 22 },
       "kleurLengte": {
         "schoppen": { "max": 2 },
         "harten": { "min": 3 },
         "ruiten": { "min": 3 },
         "klaveren": { "min": 3 }
       },
-      "biedverloopPatroon": "^(PAS-)*1S(-PAS-1SA)?-PAS-PAS$"
+      "anyOf": [
+        {
+          "hcp": { "min": 8, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*1S-PAS-PAS$"
+        },
+        {
+          "hcp": { "min": 13, "max": 22 },
+          "biedverloopPatroon": "^(PAS-)*1S-PAS-1SA-PAS-PAS$"
+        }
+      ]
     },
     "bod": "X",
     "forcingStatus": "forcing-1-ronde",
@@ -710,6 +774,240 @@
     },
     "bod": "2S",
     "forcingStatus": "inviterend",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-2h-fit",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♥ – Pas – 2♥ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♥ – Pass – 2♥ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♥ – Passe – 2♥ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Balancen in uitpaspositie met informatiedoublet (9–22 HCP, kort ♥ en 3+ in overige kleuren) nadat tegenstanders in 2♥-fit stoppen",
+      "en": "Balancing takeout double in passout seat (9–22 HCP, short ♥ and 3+ in unbid suits) after opponents stop in a 2♥ fit",
+      "fr": "Contre d'appel de réveil (9–22 H, courte ♥ et 3+ dans les autres couleurs) après l'arrêt adverse à 2♥ fitté"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 22 },
+      "kleurLengte": { "harten": { "max": 2 } },
+      "anyOf": [
+        {
+          "kleurLengte": { "schoppen": { "min": 3 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } }
+        },
+        {
+          "kleurLengte": { "harten": { "max": 1 }, "schoppen": { "min": 4 }, "ruiten": { "min": 3 } }
+        },
+        {
+          "kleurLengte": { "harten": { "max": 1 }, "schoppen": { "min": 4 }, "klaveren": { "min": 3 } }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1H-PAS-2H-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-2s-fit",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♠ – Pas – 2♠ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♠ – Pass – 2♠ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♠ – Passe – 2♠ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Balancen in uitpaspositie met informatiedoublet (9–22 HCP, kort ♠ en 3+ in overige kleuren) nadat tegenstanders in 2♠-fit stoppen",
+      "en": "Balancing takeout double in passout seat (9–22 HCP, short ♠ and 3+ in unbid suits) after opponents stop in a 2♠ fit",
+      "fr": "Contre d'appel de réveil (9–22 H, courte ♠ et 3+ dans les autres couleurs) après l'arrêt adverse à 2♠ fitté"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 22 },
+      "kleurLengte": { "schoppen": { "max": 2 } },
+      "anyOf": [
+        {
+          "kleurLengte": { "harten": { "min": 3 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } }
+        },
+        {
+          "kleurLengte": { "schoppen": { "max": 1 }, "harten": { "min": 4 }, "ruiten": { "min": 3 } }
+        },
+        {
+          "kleurLengte": { "schoppen": { "max": 1 }, "harten": { "min": 4 }, "klaveren": { "min": 3 } }
+        }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-2c-fit",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♣ – Pas – 2♣ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♣ – Pass – 2♣ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♣ – Passe – 2♣ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Balancen in uitpaspositie met informatiedoublet (9–22 HCP, kort ♣ en 3+ in overige kleuren) nadat tegenstanders in 2♣-fit stoppen",
+      "en": "Balancing takeout double in passout seat (9–22 HCP, short ♣ and 3+ in unbid suits) after opponents stop in a 2♣ fit",
+      "fr": "Contre d'appel de réveil (9–22 H, courte ♣ et 3+ dans les autres couleurs) après l'arrêt adverse à 2♣ fitté"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 22 },
+      "kleurLengte": { "klaveren": { "max": 2 }, "schoppen": { "min": 3 }, "harten": { "min": 3 }, "ruiten": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*1C-PAS-2C-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-x-2d-fit",
+    "naam": {
+      "nl": "Heropeningsdoublet (X) na 1♦ – Pas – 2♦ – Pas – Pas",
+      "en": "Reopening Double (X) after 1♦ – Pass – 2♦ – Pass – Pass",
+      "fr": "Contre de réveil (X) après 1♦ – Passe – 2♦ – Passe – Passe"
+    },
+    "beschrijving": {
+      "nl": "Balancen in uitpaspositie met informatiedoublet (9–22 HCP, kort ♦ en 3+ in overige kleuren) nadat tegenstanders in 2♦-fit stoppen",
+      "en": "Balancing takeout double in passout seat (9–22 HCP, short ♦ and 3+ in unbid suits) after opponents stop in a 2♦ fit",
+      "fr": "Contre d'appel de réveil (9–22 H, courte ♦ et 3+ dans les autres couleurs) après l'arrêt adverse à 2♦ fitté"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 85,
+    "condities": {
+      "hcp": { "min": 9, "max": 22 },
+      "kleurLengte": { "ruiten": { "max": 2 }, "schoppen": { "min": 3 }, "harten": { "min": 3 }, "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-PAS-(2R|2D)-PAS-PAS$"
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-na-2h-fit-2s",
+    "naam": {
+      "nl": "Antwoord 2♠ na Heropeningsdoublet op 2♥-fit",
+      "en": "Response 2♠ after Reopening Double of 2♥ Fit",
+      "fr": "Réponse 2♠ après Contre de réveil sur 2♥ fitté"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 2♠ (4+ ♠) na heropeningsdoublet op 1♥ – Pas – 2♥ – Pas – Pas – X – Pas",
+      "en": "Partner bids 2♠ (4+ ♠) after reopening double of 1♥ – Pass – 2♥ – Pass – Pass – X – Pass",
+      "fr": "Le partenaire choisit 2♠ (4+ ♠) après le contre de réveil sur 1♥ – Passe – 2♥ – Passe – Passe – X – Passe"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-2H|1C-PAS-2C|(1R|1D)-PAS-(2R|2D))-PAS-PAS-X-PAS$"
+    },
+    "bod": "2S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-na-2m-fit-2h",
+    "naam": {
+      "nl": "Antwoord 2♥ na Heropeningsdoublet op 2♣/2♦-fit",
+      "en": "Response 2♥ after Reopening Double of 2♣/2♦ Fit",
+      "fr": "Réponse 2♥ après Contre de réveil sur 2♣/2♦ fitté"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 2♥ (4+ ♥) na heropeningsdoublet op 1♣/1♦ – Pas – 2♣/2♦ – Pas – Pas – X – Pas",
+      "en": "Partner bids 2♥ (4+ ♥) after reopening double of 1♣/1♦ – Pass – 2♣/2♦ – Pass – Pass – X – Pass",
+      "fr": "Le partenaire choisit 2♥ (4+ ♥) après le contre de réveil sur 1♣/1♦ – Passe – 2♣/2♦ – Passe – Passe – X – Passe"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(1C-PAS-2C|(1R|1D)-PAS-(2R|2D))-PAS-PAS-X-PAS$"
+    },
+    "bod": "2H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-na-2s-fit-3h",
+    "naam": {
+      "nl": "Antwoord 3♥ na Heropeningsdoublet op 2♠-fit",
+      "en": "Response 3♥ after Reopening Double of 2♠ Fit",
+      "fr": "Réponse 3♥ après Contre de réveil sur 2♠ fitté"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 3♥ (4+ ♥) na heropeningsdoublet op 1♠ – Pas – 2♠ – Pas – Pas – X – Pas",
+      "en": "Partner bids 3♥ (4+ ♥) after reopening double of 1♠ – Pass – 2♠ – Pass – Pass – X – Pass",
+      "fr": "Le partenaire choisit 3♥ (4+ ♥) après le contre de réveil sur 1♠ – Passe – 2♠ – Passe – Passe – X – Passe"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 86,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*1S-PAS-2S-PAS-PAS-X-PAS$"
+    },
+    "bod": "3H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-na-2fit-3d",
+    "naam": {
+      "nl": "Antwoord 3♦ na Heropeningsdoublet op 2♥/2♠-fit",
+      "en": "Response 3♦ after Reopening Double of 2♥/2♠ Fit",
+      "fr": "Réponse 3♦ après Contre de réveil sur 2♥/2♠ fitté"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 3♦ als langste lage kleur (4+ ♦) na heropeningsdoublet op 2♥/2♠-fit",
+      "en": "Partner bids 3♦ as longest minor (4+ ♦) after reopening double of a 2♥/2♠ fit",
+      "fr": "Le partenaire choisit 3♦ comme mineure la plus longue (4+ ♦) après le contre de réveil sur 2♥/2♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "sterksteLageKleur": "ruiten",
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-2H|1S-PAS-2S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "3D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "heropenings-doublet-antw-na-2fit-3c",
+    "naam": {
+      "nl": "Antwoord 3♣ na Heropeningsdoublet op 2♥/2♠-fit",
+      "en": "Response 3♣ after Reopening Double of 2♥/2♠ Fit",
+      "fr": "Réponse 3♣ après Contre de réveil sur 2♥/2♠ fitté"
+    },
+    "beschrijving": {
+      "nl": "Partner kiest 3♣ (4+ ♣ of beste lage kleur) na heropeningsdoublet op 2♥/2♠-fit",
+      "en": "Partner bids 3♣ (4+ ♣ or best minor) after reopening double of a 2♥/2♠ fit",
+      "fr": "Le partenaire choisit 3♣ (4+ ♣ ou meilleure mineure) après le contre de réveil sur 2♥/2♠"
+    },
+    "familieId": "heropenings-doublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 3 } },
+      "biedverloopPatroon": "^(PAS-)*(1H-PAS-2H|1S-PAS-2S)-PAS-PAS-X-PAS$"
+    },
+    "bod": "3C",
+    "forcingStatus": "non-forcing",
     "standaardActief": true
   }
 ]
