@@ -1251,5 +1251,17 @@ Status: actief
 Bron: sessie 396
 Besluit: Uitneemregels (`4♠`, `5♣`, `5♦` en Unusual `4SA`) beperkt tot gunstige kwetsbaarheid (`kwetsbaarheid: ["zij"]`), kortheid in de vijandelijke hoge kleur (`≤ 1`) en maximaal `1` defensief Aas —
 Reden: sluit strak aan bij NBB Blauw 6 en voorkomt dure redbiedingen bij ongunstige kwetsbaarheid of defensieve handen.
+
+### BID-S397-1
+Status: actief
+Bron: sessie 397
+Besluit: `optimistischZar` begrensd op ca. 45% boven `middenZar` richting `maxZar` in plaats van het absolute maximum —
+Reden: voorkomt overbieden zoals waargenomen bij `aggressive` in de S394-benchmarks en houdt grensgeval-promoties disciplinair op de Zar-schaal.
+
+### BID-S397-2
+Status: actief
+Bron: sessie 397
+Besluit: Zar-tie-breaker in `jsonBiddingEngine.ts` uitsluitend actief gemaakt als naloop op niet-forcerende, niet-gealerteerde grensgevallen (`hcpMinDelta ±1 / zarMinDelta ±2`) terwijl `normal` 100% ongewijzigd blijft —
+Reden: garandeert nul regressies op bestaande systeemregels, harde conventies en het S396-liftprincipe.
 <!-- END GENERATED DECISIONS -->
 

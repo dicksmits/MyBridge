@@ -260,7 +260,7 @@ export function berekenBiedAgressiviteitDrempelAanpassing(
         hcpMinDelta = 1;
       } else if (
         agressiviteit === 'aggressive' &&
-        ((beoordeling.controls ?? 0) >= 2 || beoordeling.zarPunten >= 22)
+        beoordeling.zarPunten >= 24
       ) {
         hcpMinDelta = -1;
       }
@@ -281,6 +281,7 @@ export function berekenBiedAgressiviteitDrempelAanpassing(
   }
 
   // 2. Heropenen / balanceren in de uitpaspositie (bijv. 1♣ - Pas - Pas - ?)
+  // Beschermt de S396 misfit-drempel (13+ HCP na 1x – Pas – 1y/1SA – Pas – Pas).
   if (
     isUitpasPositie(context) &&
     (regel.biedFase === 'competitief' ||
@@ -288,7 +289,7 @@ export function berekenBiedAgressiviteitDrempelAanpassing(
       regel.familieId === 'heropenings-doublet')
   ) {
     const hcpMin = conditie.hcp?.min;
-    if (hcpMin !== undefined && hcpMin >= 7 && hcpMin <= 13) {
+    if (hcpMin !== undefined && hcpMin >= 7 && hcpMin <= 12) {
       return {
         hcpMinDelta: agressiviteit === 'defensive' ? 2 : -1,
         zarMinDelta: 0,
@@ -307,10 +308,12 @@ export function berekenBiedAgressiviteitDrempelAanpassing(
           zarMinDelta: 0,
         };
       }
-      return {
-        hcpMinDelta: -1,
-        zarMinDelta: 0,
-      };
+      if (beoordeling.zarPunten >= 22) {
+        return {
+          hcpMinDelta: -1,
+          zarMinDelta: 0,
+        };
+      }
     }
   }
 

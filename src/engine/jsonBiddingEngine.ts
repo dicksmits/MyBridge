@@ -29,8 +29,15 @@ import {
   berekenBiedAgressiviteitDrempelAanpassing,
   getActieveRobotBiedAgressiviteit,
   normaliseerRobotBiedAgressiviteit,
+  type BiedAgressiviteitDrempelAanpassing,
   type RobotBiedAgressiviteit,
 } from './ai/robotGedrag';
+import {
+  bepaalZarDoelNiveauVoorGrensgeval,
+  evalueerZarGrensgevalTieBreaker,
+  isHardeConventieOfLiftprincipe,
+  schatPartnerZarUitBiedverloop,
+} from './ai/zarSchatting';
 
 export type BiederRol = 'eigen' | 'partner' | 'lho' | 'rho' | 'onbekend';
 
@@ -535,6 +542,7 @@ export interface ConditieEvaluatieOpties {
   basisFamilies?: BiedFamilie[];
   systeemKenmerken?: AfgeleideSysteemKenmerken;
   biedAgressiviteit?: RobotBiedAgressiviteit;
+  explicieteDrempelAanpassing?: BiedAgressiviteitDrempelAanpassing;
 }
 
 const AZEN_VRAGEN_FAMILIE_IDS = new Set(['rkcb', 'klassiek-blackwood', 'avarelli']);
@@ -1242,7 +1250,8 @@ export function evalueerConditieMetReden(
   const h = hand ?? [];
   const beoord = beoordeling ?? evaluerenHand(h);
   const drempelAanpassing =
-    opties?.biedAgressiviteit && opties.biedAgressiviteit !== 'normal'
+    opties?.explicieteDrempelAanpassing ??
+    (opties?.biedAgressiviteit && opties.biedAgressiviteit !== 'normal'
       ? berekenBiedAgressiviteitDrempelAanpassing(
           opties.biedAgressiviteit,
           opties.regel,
@@ -1250,7 +1259,7 @@ export function evalueerConditieMetReden(
           context,
           beoord
         )
-      : { hcpMinDelta: 0, zarMinDelta: 0 };
+      : { hcpMinDelta: 0, zarMinDelta: 0 });
 
   // 1. HCP evaluatie (met Zar-weging bij opening >= 11 HCP & Zar >= 28 + fit-kortheid na vastgestelde troef)
   if (conditie.hcp) {
@@ -2194,6 +2203,134 @@ export function bepaalBiedingMetJSON(
       if (a.matched !== b.matched) return a.matched ? -1 : 1;
       return b.score - a.score;
     });
+  }
+
+  // Sessie 397: Zar-schaal als tie-breaker uitsluitend op grensgevallen (doorbieden vs. passen)
+  // voor `defensive` / `aggressive`, zonder harde conventies of het liftprincipe te overschrijven.
+  if (actieveAgressiviteit !== 'normal') {
+    const partnerSchatting = schatPartnerZarUitBiedverloop(context);
+    if (partnerSchatting) {
+      const beste = kandidaatRegels[0];
+      const huidigeBod = beste?.regel.bod.toUpperCase() ?? 'PAS';
+      const verloopStr = formatBiedverloop(context.biedverloop);
+
+      if (actieveAgressiviteit === 'defensive' && beste && huidigeBod !== 'PAS') {
+        const regel = beste.regel;
+        const doelNiveau = bepaalZarDoelNiveauVoorGrensgeval(regel);
+        if (doelNiveau && !isHardeConventieOfLiftprincipe(regel, context)) {
+          const bijpassendePasRegel = actieveRegels.find((r) => {
+            if (r.bod.toUpperCase() !== 'PAS') return false;
+            if (!r.condities.biedverloopPatroon) return false;
+            return new RegExp(r.condities.biedverloopPatroon, 'i').test(verloopStr);
+          });
+          const pasIsGeldigeOptie =
+            Boolean(bijpassendePasRegel) || regel.forcingStatus === 'inviterend';
+
+          if (pasIsGeldigeOptie) {
+            const aangescherpt = evalueerConditieMetReden(
+              regel.condities,
+              context,
+              hand,
+              beoordeling,
+              {
+                systeem,
+                regel,
+                basisFamilies: _basisFamilies,
+                systeemKenmerken,
+                biedAgressiviteit: 'normal',
+                explicieteDrempelAanpassing: { hcpMinDelta: 1, zarMinDelta: 2 },
+              }
+            );
+
+            if (!aangescherpt.matched) {
+              const zarBeslissing = evalueerZarGrensgevalTieBreaker(
+                beoordeling.zarPunten,
+                partnerSchatting,
+                doelNiveau,
+                'defensive'
+              );
+              if (zarBeslissing.beslissing === 'passen') {
+                return {
+                  bod: 'PAS',
+                  ...(bijpassendePasRegel ? { gekozenRegel: bijpassendePasRegel } : {}),
+                  kandidaatRegels: bijpassendePasRegel
+                    ? [{ regel: bijpassendePasRegel, score: bijpassendePasRegel.prioriteit }]
+                    : [],
+                  ...(collectRules ? { gecontroleerdeRegels: gecontroleerdeRegels.slice(0, 35) } : {}),
+                  reden: `Zar-grensgeval (defensive): eigen ${zarBeslissing.eigenZar} + partner ${zarBeslissing.partnerZar} = ${zarBeslissing.gecombineerdeZar} < ${zarBeslissing.vereisteZar} voor ${doelNiveau}-niveau; kiest PAS.`,
+                };
+              }
+            }
+          }
+        }
+      } else if (actieveAgressiviteit === 'aggressive' && huidigeBod === 'PAS') {
+        const gepromoveerde: Array<{
+          regel: BiedRegel;
+          score: number;
+          eigenZar: number;
+          partnerZar: number;
+          gecombineerdeZar: number;
+          vereisteZar: number;
+          doelNiveau: 4 | 5 | 6 | 7;
+        }> = [];
+
+        for (const regel of actieveRegels) {
+          if (regel.bod.toUpperCase() === 'PAS') continue;
+          if (!controleerPerspectiefRollen(regel, context)) continue;
+          if (isHardeConventieOfLiftprincipe(regel, context)) continue;
+
+          const doelNiveau = bepaalZarDoelNiveauVoorGrensgeval(regel);
+          if (!doelNiveau) continue;
+
+          const zarBeslissing = evalueerZarGrensgevalTieBreaker(
+            beoordeling.zarPunten,
+            partnerSchatting,
+            doelNiveau,
+            'aggressive'
+          );
+          if (zarBeslissing.beslissing !== 'doorbieden') continue;
+
+          const verruimd = evalueerConditieMetReden(
+            regel.condities,
+            context,
+            hand,
+            beoordeling,
+            {
+              systeem,
+              regel,
+              basisFamilies: _basisFamilies,
+              systeemKenmerken,
+              biedAgressiviteit: 'normal',
+              explicieteDrempelAanpassing: { hcpMinDelta: -1, zarMinDelta: -2 },
+            }
+          );
+          if (verruimd.matched) {
+            gepromoveerde.push({
+              regel,
+              score: regel.prioriteit,
+              eigenZar: zarBeslissing.eigenZar,
+              partnerZar: zarBeslissing.partnerZar,
+              gecombineerdeZar: zarBeslissing.gecombineerdeZar,
+              vereisteZar: zarBeslissing.vereisteZar,
+              doelNiveau,
+            });
+          }
+        }
+
+        if (gepromoveerde.length > 0) {
+          gepromoveerde.sort((a, b) => b.score - a.score);
+          const gekozen = gepromoveerde[0];
+          const regelNaam = resolveBiedTekst(gekozen.regel.naam);
+          return {
+            bod: gekozen.regel.bod,
+            gekozenRegel: gekozen.regel,
+            kandidaatRegels: [{ regel: gekozen.regel, score: gekozen.score }, ...kandidaatRegels],
+            ...(collectRules ? { gecontroleerdeRegels: gecontroleerdeRegels.slice(0, 35) } : {}),
+            reden: `Zar-grensgeval (aggressive): eigen ${gekozen.eigenZar} + partner ${gekozen.partnerZar} = ${gekozen.gecombineerdeZar} >= ${gekozen.vereisteZar} voor ${gekozen.doelNiveau}-niveau; kiest "${regelNaam}" (${gekozen.regel.bod}).`,
+          };
+        }
+      }
+    }
   }
 
   if (kandidaatRegels.length > 0) {
