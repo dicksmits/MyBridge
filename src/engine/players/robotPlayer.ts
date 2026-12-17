@@ -38,6 +38,7 @@ import {
 import { getActiefRobotRekenBudgetProfiel } from '../ai/robotRekenBudget';
 import {
   bepaalRobotActieVertragingMs,
+  type RobotBiedAgressiviteit,
   type RobotSpeelPauze,
 } from '../ai/robotGedrag';
 import {
@@ -64,6 +65,8 @@ export interface RobotOpties {
   gebruikActieveSpeelPauze?: boolean;
   /** Optionele directe override voor de 3-staps robotpauze (`fast` | `normal` | `relaxed`). */
   speelPauze?: RobotSpeelPauze;
+  /** Optionele directe override voor biedagressiviteit (`defensive` | `normal` | `aggressive`). */
+  biedAgressiviteit?: RobotBiedAgressiviteit;
   /** Forceer pauze-evaluatie ook in Vitest (uitsluitend bedoeld voor unit-tests met eigen wachtFunctie). */
   negeerTestEnvPauzeBypass?: boolean;
   /** Injecteerbare wachtfunctie (standaard setTimeout) voor reproduceerbare tests (B10). */
@@ -199,18 +202,23 @@ export class RobotSpeler implements SpelerInterface {
         });
 
       let bodMetUitleg: Bid;
+      const biedOpties =
+        this.opties?.biedAgressiviteit !== undefined
+          ? { biedAgressiviteit: this.opties.biedAgressiviteit }
+          : undefined;
       if (this.opties?.slaBiedTraceOver) {
         const { bod: aiBod, analyse } = bepaalBieding(
           this.hand,
           actueleContext,
-          this.opties?.biedSysteem
+          this.opties?.biedSysteem,
+          biedOpties
         );
         bodMetUitleg = { ...aiBod, analyse: aiBod.analyse ?? analyse };
       } else {
         const { bid: aiBod, trace } = kiesBiedingMetTrace(
           this.hand,
           actueleContext,
-          undefined,
+          biedOpties,
           this.opties?.biedSysteem
         );
 

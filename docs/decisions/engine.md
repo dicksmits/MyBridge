@@ -552,5 +552,23 @@ Status: actief
 Bron: sessie 382
 Besluit: `bepaalPartnerForcingStatus` (regel 3d) controleert expliciet of partner ongepast is —
 Reden: nieuwe kleur na tussenbod is bij een ongepaste antwoorder 1-ronde forcing, niet bij een eerder gepaste hand.
+
+### ENG-S394-1
+Status: actief
+Bron: sessie 394
+Besluit: CLI-waarden `--thinking <basis|standaard|diep>` 1-op-1 gekoppeld aan de bestaande 3-staps sliderprofielen `vlot` / `wedstrijd` / `doordacht` (met `vlot`/`wedstrijd`/`doordacht` ook als geaccepteerde aliassen) —
+Reden: directe overeenkomst tussen gebruikers-CLI en de centrale budgettabel in `robotRekenBudget.ts`.
+
+### ENG-S394-2
+Status: actief
+Bron: sessie 394
+Besluit: `--pimc-budget <ms>` toegevoegd als optionele tijdsbudget-override die via `losEffectiefPimcBudgetOp` veilig begrensd blijft (15–250 ms) en zonder vlag `undefined` blijft —
+Reden: past naadloos op `DdsStrategieOpties.maxTijdMs` en behoudt ongewijzigd standaard- en Vitest-gedrag.
+
+### ENG-S394-3
+Status: actief
+Bron: sessie 394
+Besluit: Zowel per-robot `biedAgressiviteit`/`ddsOpties` op `RobotSpeler` als tijdelijk gezet/hersteld actief profiel in `try...finally` gebruikt —
+Reden: garandeert consistente doorvoer in zowel bied- als kaartspel-submodules zonder lekkende globale state.
 <!-- END GENERATED DECISIONS -->
 

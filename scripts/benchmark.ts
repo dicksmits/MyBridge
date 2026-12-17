@@ -5,6 +5,7 @@
  *   npm run benchmark -- --file benchmarks/referentieset.pbn
  *   npm run benchmark -- --file exports/toernooi.pbn --limit 50 --json-out tmp/run.json --md-out tmp/run.md
  *   npm run benchmark -- --file exports/toernooi.pbn --system nbb-biedermeijer-groen --compare tmp/run.json
+ *   npm run benchmark -- --file exports/toernooi.pbn --aggressiveness aggressive --thinking diep --pimc-budget 200
  */
 
 import * as fs from 'node:fs';
@@ -33,6 +34,11 @@ Opties:
                          (standaard: NBB Standaard Hoog voor clubspelers)
   --limit <N>            Maximaal aantal spellen om te verwerken
   --board <nr>           Verwerk uitsluitend het bord met dit bordnummer
+  --aggressiveness <lvl> Biedagressiviteit: defensive | normal | aggressive
+                         (standaard: normal)
+  --thinking <niveau>    Denkniveau (3-staps slider): basis | standaard | diep
+                         (koppelt aan vlot | wedstrijd | doordacht; standaard: standaard)
+  --pimc-budget <ms>     Overschrijf het PIMC-tijdbudget in ms (veilig begrensd op 15–250 ms)
   --json-out <pad.json>  Schrijf het volledige benchmarkrapport als JSON
   --md-out <pad.md>      Schrijf het benchmarkrapport als Markdown
   --compare <vorig.json> Vergelijk met een eerder gegenereerd JSON-rapport
@@ -84,6 +90,9 @@ export async function runFullGameBenchmarkCli(
     systeem: systeemOptie,
     bronBestand: opties.file,
     gebruikWasmDds: opties.gebruikWasmDds,
+    aggressiveness: opties.aggressiveness,
+    thinking: opties.thinking,
+    pimcBudgetMs: opties.pimcBudgetMs,
   });
 
   let vergelijking: FullGameBenchmarkVergelijking | undefined;

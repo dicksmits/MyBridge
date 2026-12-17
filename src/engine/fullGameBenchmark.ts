@@ -41,6 +41,23 @@ import {
 } from './pbn';
 import { GameTable, type SlagVoltooid } from './table/gameTable';
 import { RobotSpeler } from './players/robotPlayer';
+import type { DdsStrategieOpties } from './ai/ddsStrategy';
+import {
+  DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
+  getActieveRobotBiedAgressiviteit,
+  isGeldigeRobotBiedAgressiviteit,
+  setActieveRobotBiedAgressiviteit,
+  type RobotBiedAgressiviteit,
+} from './ai/robotGedrag';
+import {
+  DEFAULT_ROBOT_REKENBUDGET,
+  ROBOT_REKENBUDGET_CONFIGS,
+  getActiefRobotRekenBudgetProfiel,
+  isGeldigRobotRekenBudgetProfiel,
+  losEffectiefPimcBudgetOp,
+  setActiefRobotRekenBudgetProfiel,
+  type RobotRekenBudgetProfiel,
+} from './ai/robotRekenBudget';
 import {
   berekenDoubleDummySlagen,
   converteerDealNaarPbn,
@@ -56,11 +73,45 @@ import { berekenExactePartieleDds } from './exactPartialDds';
 import { calculateScore } from './scoring';
 import { impVerschil } from './tournament';
 
+export type BenchmarkThinkingNiveau = 'basis' | 'standaard' | 'diep';
+
+export const DEFAULT_BENCHMARK_THINKING: BenchmarkThinkingNiveau = 'standaard';
+
+export const BENCHMARK_THINKING_NAAR_REKENBUDGET: Readonly<
+  Record<BenchmarkThinkingNiveau, RobotRekenBudgetProfiel>
+> = {
+  basis: 'vlot',
+  standaard: 'wedstrijd',
+  diep: 'doordacht',
+};
+
+export const REKENBUDGET_NAAR_BENCHMARK_THINKING: Readonly<
+  Record<RobotRekenBudgetProfiel, BenchmarkThinkingNiveau>
+> = {
+  vlot: 'basis',
+  wedstrijd: 'standaard',
+  doordacht: 'diep',
+};
+
+export interface FullBenchmarkRobotInstellingen {
+  aggressiveness: RobotBiedAgressiviteit;
+  thinking: BenchmarkThinkingNiveau;
+  rekenBudgetProfiel: RobotRekenBudgetProfiel;
+  pimcHoofdWerelden: number;
+  pimcHoofdMaxTijdMs: number;
+  pimcTactischWerelden: number;
+  pimcTactischMaxTijdMs: number;
+  pimcBudgetOverrideMs: number | null;
+}
+
 export interface BenchmarkCliOpties {
   file: string;
   system?: string;
   limit?: number;
   board?: number;
+  aggressiveness: RobotBiedAgressiviteit;
+  thinking: BenchmarkThinkingNiveau;
+  pimcBudgetMs?: number;
   jsonOut?: string;
   mdOut?: string;
   compare?: string;
@@ -209,6 +260,7 @@ export interface FullGameBenchmarkRapport {
   doorlooptijdMs: number;
   totaalSpellen: number;
   systeem: FullBenchmarkSysteemSamenvatting;
+  robotInstellingen: FullBenchmarkRobotInstellingen;
   biedStatistieken: BiedBenchmarkStatistieken;
   kaartspelStatistieken: KaartspelBenchmarkStatistieken;
   topUitschieters: TopUitschieterItem[];
@@ -229,6 +281,8 @@ export interface FullGameBenchmarkVergelijking {
   huidigSysteemId: string;
   vorigGegenereerdOp: string;
   huidigGegenereerdOp: string;
+  vorigRobotInstellingen?: FullBenchmarkRobotInstellingen;
+  huidigRobotInstellingen?: FullBenchmarkRobotInstellingen;
   vergelekenBorden: number;
   deltaGemiddeldAbsImpTovPar: number;
   deltaGemiddeldAbsBiedImpTovPar: number;
@@ -247,6 +301,9 @@ export interface FullBenchmarkOpties {
   systeem?: string | BiedSysteem;
   bronBestand?: string;
   gebruikWasmDds?: boolean;
+  aggressiveness?: RobotBiedAgressiviteit;
+  thinking?: BenchmarkThinkingNiveau | RobotRekenBudgetProfiel;
+  pimcBudgetMs?: number;
   onVoortgang?: (
     index: number,
     totaal: number,
@@ -419,6 +476,112 @@ export function resolveFullBenchmarkSysteem(
   );
 }
 
+export function parseBenchmarkAggressiveness(raw: string): RobotBiedAgressiviteit {
+  const norm = raw.trim().toLowerCase();
+  if (isGeldigeRobotBiedAgressiviteit(norm)) {
+    return norm;
+  }
+  throw new Error(
+    `Ongeldige waarde voor --aggressiveness: "${raw}" (verwacht: defensive | normal | aggressive).`
+  );
+}
+
+export function parseBenchmarkThinking(raw: string): BenchmarkThinkingNiveau {
+  const norm = raw.trim().toLowerCase();
+  if (norm === 'basis' || norm === 'standaard' || norm === 'diep') {
+    return norm;
+  }
+  if (isGeldigRobotRekenBudgetProfiel(norm)) {
+    return REKENBUDGET_NAAR_BENCHMARK_THINKING[norm];
+  }
+  throw new Error(
+    `Ongeldige waarde voor --thinking: "${raw}" (verwacht: basis | standaard | diep).`
+  );
+}
+
+export function parseBenchmarkPimcBudgetMs(raw: string): number {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error(
+      `Ongeldige waarde voor --pimc-budget: "${raw}" (verwacht positief aantal milliseconden, bijv. 120).`
+    );
+  }
+  const num = parseInt(trimmed, 10);
+  if (Number.isNaN(num) || num <= 0) {
+    throw new Error(
+      `Ongeldige waarde voor --pimc-budget: "${raw}" (verwacht positief aantal milliseconden, bijv. 120).`
+    );
+  }
+  return num;
+}
+
+/**
+ * Koppelt CLI- en API-opties (`aggressiveness`, `thinking`, `pimcBudgetMs`) exact aan de
+ * 3-staps robot-sliderdefinitie (`robotGedrag.ts` & `robotRekenBudget.ts`).
+ */
+export function resolveBenchmarkRobotInstellingen(opties?: {
+  aggressiveness?: RobotBiedAgressiviteit;
+  thinking?: BenchmarkThinkingNiveau | RobotRekenBudgetProfiel;
+  pimcBudgetMs?: number;
+}): FullBenchmarkRobotInstellingen {
+  const aggressiveness: RobotBiedAgressiviteit =
+    opties?.aggressiveness !== undefined
+      ? parseBenchmarkAggressiveness(opties.aggressiveness)
+      : DEFAULT_ROBOT_BIED_AGRESSIVITEIT;
+
+  const thinking: BenchmarkThinkingNiveau =
+    opties?.thinking !== undefined
+      ? parseBenchmarkThinking(opties.thinking)
+      : REKENBUDGET_NAAR_BENCHMARK_THINKING[DEFAULT_ROBOT_REKENBUDGET];
+
+  const rekenBudgetProfiel: RobotRekenBudgetProfiel =
+    BENCHMARK_THINKING_NAAR_REKENBUDGET[thinking];
+  const profielCfg = ROBOT_REKENBUDGET_CONFIGS[rekenBudgetProfiel];
+
+  if (opties?.pimcBudgetMs !== undefined) {
+    if (
+      typeof opties.pimcBudgetMs !== 'number' ||
+      !Number.isFinite(opties.pimcBudgetMs) ||
+      opties.pimcBudgetMs <= 0
+    ) {
+      throw new Error(
+        `Ongeldige waarde voor --pimc-budget: "${String(opties.pimcBudgetMs)}" (verwacht positief aantal milliseconden, bijv. 120).`
+      );
+    }
+    const effHoofd = losEffectiefPimcBudgetOp(
+      'hoofd',
+      { profiel: rekenBudgetProfiel, maxTijdMs: opties.pimcBudgetMs },
+      { isTestEnv: false }
+    );
+    const effTactisch = losEffectiefPimcBudgetOp(
+      'tactisch',
+      { profiel: rekenBudgetProfiel, maxTijdMs: opties.pimcBudgetMs },
+      { isTestEnv: false }
+    );
+    return {
+      aggressiveness,
+      thinking,
+      rekenBudgetProfiel,
+      pimcHoofdWerelden: effHoofd.aantalWerelden,
+      pimcHoofdMaxTijdMs: effHoofd.maxTijdMs,
+      pimcTactischWerelden: effTactisch.aantalWerelden,
+      pimcTactischMaxTijdMs: effTactisch.maxTijdMs,
+      pimcBudgetOverrideMs: effHoofd.maxTijdMs,
+    };
+  }
+
+  return {
+    aggressiveness,
+    thinking,
+    rekenBudgetProfiel,
+    pimcHoofdWerelden: profielCfg.hoofdWerelden,
+    pimcHoofdMaxTijdMs: profielCfg.hoofdMaxTijdMs,
+    pimcTactischWerelden: profielCfg.tactischWerelden,
+    pimcTactischMaxTijdMs: profielCfg.tactischMaxTijdMs,
+    pimcBudgetOverrideMs: null,
+  };
+}
+
 /**
  * Parset CLI-argumenten voor `npm run benchmark -- ...`.
  */
@@ -427,6 +590,8 @@ export function parseBenchmarkCliArgs(
 ): BenchmarkCliOpties {
   const opties: BenchmarkCliOpties = {
     file: 'benchmarks/referentieset.pbn',
+    aggressiveness: DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
+    thinking: DEFAULT_BENCHMARK_THINKING,
     gebruikWasmDds: true,
     help: false,
   };
@@ -480,6 +645,18 @@ export function parseBenchmarkCliArgs(
         throw new Error(`Ongeldige waarde voor --board: "${val}" (verwacht positief bordnummer).`);
       }
       opties.board = num;
+      i = nextIdx;
+    } else if (flag === '--aggressiveness') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.aggressiveness = parseBenchmarkAggressiveness(val);
+      i = nextIdx;
+    } else if (flag === '--thinking') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.thinking = parseBenchmarkThinking(val);
+      i = nextIdx;
+    } else if (flag === '--pimc-budget') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.pimcBudgetMs = parseBenchmarkPimcBudgetMs(val);
       i = nextIdx;
     } else if (flag === '--json-out') {
       const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
@@ -963,16 +1140,32 @@ export async function draaiFullGameBenchmark(
 ): Promise<FullGameBenchmarkRapport> {
   const startTijd = Date.now();
   const resolved = resolveFullBenchmarkSysteem(opties?.systeem);
+  const robotInstellingen = resolveBenchmarkRobotInstellingen({
+    aggressiveness: opties?.aggressiveness,
+    thinking: opties?.thinking,
+    pimcBudgetMs: opties?.pimcBudgetMs,
+  });
   const gebruikWasmDds = opties?.gebruikWasmDds !== false;
   const leads = bepaalStandaardUitkomenEnSignaleren(resolved.systeem);
   const uitkomsten = bepaalStandaardUitkomsten(resolved.systeem);
 
   const vorigeIdNZ = getActiefSysteemIdNZ();
   const vorigeIdOW = getActiefSysteemIdOW();
+  const vorigeAgressiviteit = getActieveRobotBiedAgressiviteit();
+  const vorigRekenBudget = getActiefRobotRekenBudgetProfiel();
 
   if (!resolved.isIngebouwd) {
     setActiefJsonSysteem(resolved.systeem);
   }
+  setActieveRobotBiedAgressiviteit(robotInstellingen.aggressiveness);
+  setActiefRobotRekenBudgetProfiel(robotInstellingen.rekenBudgetProfiel);
+
+  const robotDdsOpties: DdsStrategieOpties = {
+    rekenBudgetProfiel: robotInstellingen.rekenBudgetProfiel,
+    ...(robotInstellingen.pimcBudgetOverrideMs !== null
+      ? { maxTijdMs: robotInstellingen.pimcBudgetOverrideMs }
+      : {}),
+  };
 
   const resultaten: FullBenchmarkBordResultaat[] = [];
   const gebruikteDdsBronnen = new Set<string>();
@@ -984,6 +1177,8 @@ export async function draaiFullGameBenchmark(
         north: new RobotSpeler('bench-n', 'Bot Noord', 'north', {
           hand: [...spel.deal.north],
           thinkingDelayMs: 0,
+          biedAgressiviteit: robotInstellingen.aggressiveness,
+          ddsOpties: robotDdsOpties,
           uitkomenEnSignaleren: leads,
           uitkomsten,
           slaBiedTraceOver: true,
@@ -992,6 +1187,8 @@ export async function draaiFullGameBenchmark(
         east: new RobotSpeler('bench-e', 'Bot Oost', 'east', {
           hand: [...spel.deal.east],
           thinkingDelayMs: 0,
+          biedAgressiviteit: robotInstellingen.aggressiveness,
+          ddsOpties: robotDdsOpties,
           uitkomenEnSignaleren: leads,
           uitkomsten,
           slaBiedTraceOver: true,
@@ -1000,6 +1197,8 @@ export async function draaiFullGameBenchmark(
         south: new RobotSpeler('bench-s', 'Bot Zuid', 'south', {
           hand: [...spel.deal.south],
           thinkingDelayMs: 0,
+          biedAgressiviteit: robotInstellingen.aggressiveness,
+          ddsOpties: robotDdsOpties,
           uitkomenEnSignaleren: leads,
           uitkomsten,
           slaBiedTraceOver: true,
@@ -1008,6 +1207,8 @@ export async function draaiFullGameBenchmark(
         west: new RobotSpeler('bench-w', 'Bot West', 'west', {
           hand: [...spel.deal.west],
           thinkingDelayMs: 0,
+          biedAgressiviteit: robotInstellingen.aggressiveness,
+          ddsOpties: robotDdsOpties,
           uitkomenEnSignaleren: leads,
           uitkomsten,
           slaBiedTraceOver: true,
@@ -1215,6 +1416,8 @@ export async function draaiFullGameBenchmark(
       opties?.onVoortgang?.(i + 1, spellen.length, bordResultaat);
     }
   } finally {
+    setActieveRobotBiedAgressiviteit(vorigeAgressiviteit);
+    setActiefRobotRekenBudgetProfiel(vorigRekenBudget);
     if (!resolved.isIngebouwd) {
       setPaarBiedSystemen({
         systeemIdNZ: vorigeIdNZ,
@@ -1350,6 +1553,7 @@ export async function draaiFullGameBenchmark(
       actieveConventies: resolved.actieveConventies,
       uitkomenSamenvatting: resolved.uitkomenSamenvatting,
     },
+    robotInstellingen,
     biedStatistieken,
     kaartspelStatistieken,
     topUitschieters,
@@ -1408,6 +1612,8 @@ export function vergelijkBenchmarkRapporten(
     huidigSysteemId: huidig.systeem.systeemId,
     vorigGegenereerdOp: vorig.gegenereerdOp,
     huidigGegenereerdOp: huidig.gegenereerdOp,
+    ...(vorig.robotInstellingen ? { vorigRobotInstellingen: vorig.robotInstellingen } : {}),
+    ...(huidig.robotInstellingen ? { huidigRobotInstellingen: huidig.robotInstellingen } : {}),
     vergelekenBorden,
     deltaGemiddeldAbsImpTovPar: rondAf(
       huidig.biedStatistieken.gemiddeldAbsTotaalImpTovPar -
@@ -1478,8 +1684,17 @@ export function formatteerFullBenchmarkTerminalRapport(
   lijnen.push('================================================================================');
   lijnen.push(' MYBRIDGE 4-BOTS + DDS BENCHMARKRAPPORT');
   lijnen.push('================================================================================');
+  const robot = rapport.robotInstellingen ?? resolveBenchmarkRobotInstellingen();
+  const budgetExtra =
+    robot.pimcBudgetOverrideMs !== null
+      ? ` (override: ${robot.pimcBudgetOverrideMs} ms)`
+      : '';
   lijnen.push(`Bronbestand       : ${rapport.bronBestand}`);
   lijnen.push(`Systeemkaart      : ${rapport.systeem.systeemNaam} (${rapport.systeem.systeemId})`);
+  lijnen.push(`Biedagressiviteit : ${robot.aggressiveness}`);
+  lijnen.push(
+    `Denkniveau        : ${robot.thinking} (profiel ${robot.rekenBudgetProfiel} · ${robot.pimcHoofdWerelden} werelden · ${robot.pimcHoofdMaxTijdMs} ms hoofd / ${robot.pimcTactischMaxTijdMs} ms tactisch${budgetExtra})`
+  );
   lijnen.push(`Uitkomst/Signalen : ${rapport.systeem.uitkomenSamenvatting}`);
   lijnen.push(
     `Actieve conventies: ${rapport.systeem.actieveConventies.length} (${rapport.systeem.actieveConventies.slice(0, 10).join(', ')}${rapport.systeem.actieveConventies.length > 10 ? ', ...' : ''})`
@@ -1560,6 +1775,17 @@ export function formatteerFullBenchmarkTerminalRapport(
     lijnen.push(
       `Vorig systeem -> huidig       : ${vergelijking.vorigSysteemId} -> ${vergelijking.huidigSysteemId} (${vergelijking.vergelekenBorden} gedeelde borden)`
     );
+    if (vergelijking.vorigRobotInstellingen || vergelijking.huidigRobotInstellingen) {
+      const vr = vergelijking.vorigRobotInstellingen;
+      const hr = vergelijking.huidigRobotInstellingen;
+      const formatRobot = (r?: FullBenchmarkRobotInstellingen): string =>
+        r
+          ? `${r.aggressiveness} / ${r.thinking} (${r.pimcHoofdMaxTijdMs} ms)`
+          : 'standaard';
+      lijnen.push(
+        `Robot-instellingen            : ${formatRobot(vr)} -> ${formatRobot(hr)}`
+      );
+    }
     lijnen.push(
       `Delta gem. |IMP| totaal/Par   : ${formatteerSigned(vergelijking.deltaGemiddeldAbsImpTovPar)} (negatief = beter)`
     );
@@ -1595,6 +1821,12 @@ export function formatteerFullBenchmarkMarkdownRapport(
   const k = rapport.kaartspelStatistieken;
   const md: string[] = [];
 
+  const robot = rapport.robotInstellingen ?? resolveBenchmarkRobotInstellingen();
+  const budgetToelichting =
+    robot.pimcBudgetOverrideMs !== null
+      ? ` (override: ${robot.pimcBudgetOverrideMs} ms)`
+      : ' (profielstandaard)';
+
   md.push('# MyBridge 4-Bots + DDS Benchmarkrapport');
   md.push('');
   md.push('## Context & Systeemkaart');
@@ -1602,6 +1834,13 @@ export function formatteerFullBenchmarkMarkdownRapport(
   md.push(`- **Bronbestand:** \`${rapport.bronBestand}\``);
   md.push(
     `- **Actieve systeemkaart:** ${rapport.systeem.systeemNaam} (\`${rapport.systeem.systeemId}\`)`
+  );
+  md.push(`- **Biedagressiviteit:** \`${robot.aggressiveness}\``);
+  md.push(
+    `- **Denkniveau:** \`${robot.thinking}\` (profiel \`${robot.rekenBudgetProfiel}\`, ${robot.pimcHoofdWerelden} werelden hoofd / ${robot.pimcTactischWerelden} werelden tactisch)`
+  );
+  md.push(
+    `- **PIMC-tijdbudget:** ${robot.pimcHoofdMaxTijdMs} ms hoofd / ${robot.pimcTactischMaxTijdMs} ms tactisch${budgetToelichting}`
   );
   md.push(`- **Uitkomsten & signaleren:** ${rapport.systeem.uitkomenSamenvatting}`);
   md.push(
@@ -1690,6 +1929,15 @@ export function formatteerFullBenchmarkMarkdownRapport(
     md.push(
       `- **Huidig systeem:** \`${vergelijking.huidigSysteemId}\` (${vergelijking.huidigGegenereerdOp})`
     );
+    if (vergelijking.vorigRobotInstellingen || vergelijking.huidigRobotInstellingen) {
+      const formatMdRobot = (r?: FullBenchmarkRobotInstellingen): string =>
+        r
+          ? `\`${r.aggressiveness}\` / \`${r.thinking}\` (\`${r.rekenBudgetProfiel}\`, ${r.pimcHoofdMaxTijdMs} ms)`
+          : 'standaard';
+      md.push(
+        `- **Robot-instellingen:** ${formatMdRobot(vergelijking.vorigRobotInstellingen)} → ${formatMdRobot(vergelijking.huidigRobotInstellingen)}`
+      );
+    }
     md.push(`- **Gedeelde borden:** ${vergelijking.vergelekenBorden}`);
     md.push('');
     md.push('| Metriek | Delta (huidig - vorig) |');

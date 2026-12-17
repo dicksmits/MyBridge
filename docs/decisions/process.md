@@ -507,5 +507,11 @@ Status: actief
 Bron: sessie 393
 Besluit: `customRules` op 118 (< 120) gehouden via `ruleOverrides` —
 Reden: voldoet aan het modulaire budget in `sessie249ModulaireSystemenAudit.test.ts`.
+
+### PRC-S394-1
+Status: actief
+Bron: sessie 394
+Besluit: `FullGameBenchmarkRapport.versie` op `1` gelaten met optionele fallback bij oudere `--compare`-JSON-bestanden —
+Reden: volledige backwards-compatibiliteit met bestaande benchmark-rapporten.
 <!-- END GENERATED DECISIONS -->
 
