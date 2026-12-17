@@ -345,7 +345,7 @@ export type DrieKaartKleinUitkomst = 'laagste' | 'tweede-mud';
 
 export type UitkomstAanAfSignaal = 'hoog-aan' | 'laag-aan';
 
-export type UitkomstDistributieSignaal = 'hoog-laag-even' | 'laag-hoog-even';
+export type UitkomstDistributieSignaal = 'hoog-laag-even' | 'laag-hoog-even' | 'laag-even';
 
 export interface UitkomstCombinatieRegel {
   id: string;
@@ -555,6 +555,7 @@ export function normaliseerSysteemUitkomsten(
       : defaultAanAf;
 
   const distributie: UitkomstDistributieSignaal =
+    config?.signaleren?.distributie === 'laag-even' ||
     config?.signaleren?.distributie === 'laag-hoog-even' ||
     config?.signaleren?.distributie === 'hoog-laag-even'
       ? config.signaleren.distributie

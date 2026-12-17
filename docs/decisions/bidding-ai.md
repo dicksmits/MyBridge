@@ -1203,5 +1203,23 @@ Status: actief
 Bron: sessie 392
 Besluit: Landy `(1SA)-X` op `min: 16` HCP gehouden (conform BM-075 in `sessie224OneNtUpgrade.test.ts`) en Gambling 3SA op `aantalAzen: 1, aantalHeren: 1` (totaal in hand = AK in dichte lage kleur, 0 zij-A/H) —
 Reden: conform engine-semantiek en B6.
+
+### BID-S393-1
+Status: actief
+Bron: sessie 393
+Besluit: `GAMBLING_3NT_OPEN_C` op expliciete zij-A/H uitsluiting (`not.anyOf`) gezet i.p.v. `aantalAzen: 1`/`aantalHeren: 1` —
+Reden: directe weergave van "geen zij-Aas of -Heer".
+
+### BID-S393-2
+Status: actief
+Bron: sessie 393
+Besluit: `'laag-even'` ondersteund in `UitkomstDistributieSignaal` en `test/sessie392BridgeTvAudit.test.ts` (B6) bewust bijgewerkt van `'laag-hoog-even'` naar `'laag-even'` —
+Reden: expliciete afstemming op Bridge TV v1.12 ("laag is even").
+
+### BID-S393-3
+Status: actief
+Bron: sessie 393
+Besluit: Verdedigingsconventies opgesplitst naar `landy`, `michaels-unusual-2sa`, `lebensohl`, `negatief-doublet` en `volgbieden` met behoud van `btv-verdediging-competitief` na eigen opening —
+Reden: herkenbare losse conventies zonder regressie in systeemkaart-compatibiliteit.
 <!-- END GENERATED DECISIONS -->
 

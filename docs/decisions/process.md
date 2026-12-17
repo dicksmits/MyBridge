@@ -501,5 +501,11 @@ Status: actief
 Bron: sessie 392
 Besluit: `customRules` op 116 (< 120) gehouden via `ruleOverrides` —
 Reden: voldoet aan het modulaire budget in `sessie249ModulaireSystemenAudit.test.ts`.
+
+### PRC-S393-1
+Status: actief
+Bron: sessie 393
+Besluit: `customRules` op 118 (< 120) gehouden via `ruleOverrides` —
+Reden: voldoet aan het modulaire budget in `sessie249ModulaireSystemenAudit.test.ts`.
 <!-- END GENERATED DECISIONS -->
 

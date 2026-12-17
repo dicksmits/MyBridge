@@ -91,9 +91,8 @@ describe('Sessie 392 — Volledige audit en opschoning van Bridge TV (v1.12) & v
       expect(leads.uitkomstSAStijl).toBe('kleintje-plaatje-2e-slecht');
 
       const uitkomsten = bepaalStandaardUitkomsten(BRIDGE_TV_PROFIEL);
-      // In de engine is 'laag-hoog-even' de canonieke mapping voor tellenStijl 'laag-even' (laag = even, hoog = oneven)
       expect(uitkomsten.signaleren.aanAf).toBe('laag-aan');
-      expect(uitkomsten.signaleren.distributie).toBe('laag-hoog-even');
+      expect(uitkomsten.signaleren.distributie).toBe('laag-even');
 
       // SA-combinatieregels mogen niet meer ten onrechte "4e van boven" / "4th best" / "4e meilleure" vermelden
       const regels = uitkomsten.combinatieRegels ?? [];

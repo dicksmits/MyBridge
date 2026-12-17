@@ -371,7 +371,8 @@ function losEffectieveLeadsConfigOp(
         'hoog-aan',
       tellenStijl:
         context.uitkomenEnSignaleren.tellenStijl ??
-        (normUitkomsten?.signaleren.distributie === 'laag-hoog-even'
+        (normUitkomsten?.signaleren.distributie === 'laag-hoog-even' ||
+        normUitkomsten?.signaleren.distributie === 'laag-even'
           ? 'laag-even'
           : (n.tellenStijl ?? 'hoog-even')),
       lavinthalBijAftroever: n.lavinthalBijAftroever ?? false,
@@ -390,7 +391,8 @@ function losEffectieveLeadsConfigOp(
       aanloopStijl: normUitkomsten.signaleren.aanAf,
       afwerpStijl: normUitkomsten.signaleren.aanAf,
       tellenStijl:
-        normUitkomsten.signaleren.distributie === 'laag-hoog-even'
+        normUitkomsten.signaleren.distributie === 'laag-hoog-even' ||
+        normUitkomsten.signaleren.distributie === 'laag-even'
           ? 'laag-even'
           : 'hoog-even',
       lavinthalBijAftroever: true,

@@ -375,7 +375,7 @@ export function bepaalStandaardUitkomsten(
         drieKaartKleinUitkomst: 'tweede-mud',
         signaleren: {
           aanAf: 'laag-aan',
-          distributie: 'laag-hoog-even',
+          distributie: 'laag-even',
         },
         ...(bronUitkomsten ?? {}),
       },

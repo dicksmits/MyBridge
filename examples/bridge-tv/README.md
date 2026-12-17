@@ -14,8 +14,8 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
   - `1♦` belooft een echte 4+ kaart ♦, **behalve** bij exact `4♠-4♥-3♦-2♣` (waarmee `1♣` wordt geopend).
   - `1♣` is een voorbereidende klaveren (een 2-kaart komt uitsluitend voor bij exact `4♠-4♥-3♦-2♣`; bij `4♠-4♥-2♦-3♣` heeft men al een 3-kaart ♣).
 - **Amersfoort-transfers op `1♦`/`1♥` na `1♣`** (openaar neemt de transfer alleen aan met 3-kaart steun, behalve bij 18–19 SA):
-  - `1♣ – 1♦` (alert): **4+ ♥** vanaf 6 HCP.
-  - `1♣ – 1♥` (alert): **4+ ♠** vanaf 6 HCP.
+  - `1♣ – 1♦` (alert): **4+ ♥** vanaf 6 HCP (vergelijkbaar met een transfer over `1SA`).
+  - `1♣ – 1♥` (alert): **4+ ♠** vanaf 6 HCP (vergelijkbaar met een transfer over `1SA`).
   - `1♣ – 1♠` (alert): **ontkent een 4-kaart hoog** (vaak 4+ ♦, of een sterke/onevenwichtige hand).
   - `1♣ – 1SA`: 6–10 HCP, evenwichtig zonder 4-kaart hoog en zonder 4-kaart ♦.
   - `1♣ – 2SA`: 10–11 HCP, evenwichtig zonder 4-kaart hoog.
@@ -75,8 +75,9 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
   - `2SA – 4♣` / `4♦` (alert): **slem-inviterende transfers** naar `4♥` resp. `4♠` (6+ kaart).
   - `2SA – 4♥` / `4♠` (alert): **slem-inviterende transfers** naar ♣ resp. ♦ (`4♠`/`5♣` positief met controlebod, `4SA` negatief).
 
-### 5. Zwakke 2, Preëmpts & Gambling `3SA` (`btv-preempts-gambling`)
+### 5. Sterke `2♣`, Zwakke 2, Preëmpts & Gambling `3SA` (`sterke-2klaver`, `zwakke-twee`, `preempts-normaal`, `gambling-3sa`)
 
+- **Sterke `2♣`** (alert): `20+` HCP onevenwichtig, `23+` HCP evenwichtig of `9+` speelslagen. Na `2♣ – 2♦ – 2SA` (`23–24` evenwichtig) gelden **Niemeijer `3♣`** en Jacoby-transfers system-on.
 - **Zwakke 2 (`2♦`, `2♥`, `2♠`)**: 5–10 HCP met 6-kaart (niet-kwetsbaar in 1e/3e hand ook op een goede 5-kaart zonder 4-kaart in de andere hoge kleur).
   - **`2SA`-kortheidsvraag** (alert): met **minimum (5–7 HCP)** biedt openaar zijn eigen kleur op 3-niveau; met **maximum (8–10 HCP)** toont openaar zijn **singleton of renonce** (of `3SA` zonder kortheid / kortheid in de andere hoge kleur na `2♦ – 2SA`).
   - Nieuwe kleur op 2- of 3-niveau na een zwakke 2 is **niet-forcing**.
@@ -94,7 +95,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
   - Na `5♣` of `5♦` vraagt het eerstvolgende bod (niet de troefkleur) naar de **troefvrouw**: zonder troefvrouw biedt men de troefkleur; mét troefvrouw biedt men van onderaf de **laagste kleur waarin men een Heer heeft** (of `5SA` zonder buitenheer).
   - **`5SA` Herenvragen**: men biedt beurtelings van onderaf de **specifieke buitentroef-Heren** (`6♣`, `6♦`, `6♥`), of keert terug naar de troefkleur zonder verdere Heren.
 
-### 7. Tegenpartij biedt tussen & Verdedigend bieden (`btv-verdediging-competitief`)
+### 7. Competitief na Eigen Opening & Verdedigend Bieden (`btv-verdediging-competitief`, `negatief-doublet`, `volgbieden`, `michaels-unusual-2sa`, `landy`, `lebensohl`)
 
 - **Tegenpartij biedt tussen op onze opening**:
   - Na een **doublet** gelden alle eigen afspraken ongewijzigd (**system-on**), behalve **`XX` (redoublet)**: 10+ HCP, meestal zonder fit, gericht op straf.
