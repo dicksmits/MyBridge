@@ -244,6 +244,7 @@ export function BiddingBox({
   const normMensPositie = normaliseerWindNl(mensPositie);
   const isMensAanDeBeurtInBox = !isVergrendeld && normAanDeBeurt === normMensPositie;
   const isLandscapeFloating = isFloatingLaken && (isLandscapeLayout ?? isCompactLandscape);
+  const compactKnopHoogteClass = isCompactLandscape ? 'h-8' : 'h-10 sm:h-11';
 
   const [storedBiedboxWeergave, setStoredBiedboxWeergave] = useState<BiedboxWeergaveOptie>(
     () => userPreferencesStore.haalVoorkeurenOp().biedboxWeergave ?? 'auto'
@@ -529,7 +530,7 @@ export function BiddingBox({
           }}
           title={t('biddingBox.wisselPositieTooltip')}
           aria-label={t('biddingBox.wisselPositieTooltip')}
-          className="inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-500 hover:text-[#1E5631] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-300 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-[#1E5631] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-300 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-pointer shrink-0"
         >
           <ArrowLeftRight className="w-3.5 h-3.5" />
         </button>
@@ -550,7 +551,7 @@ export function BiddingBox({
                     aria-pressed={isGeselecteerd}
                     disabled={!isLegaal}
                     onClick={() => setGeselecteerdNiveau(niveau)}
-                    className={`h-8 rounded-md font-bold text-xs sm:text-sm border transition-all min-w-0 ${
+                    className={`${compactKnopHoogteClass} rounded-md font-bold text-xs sm:text-sm border transition-all min-w-0 ${
                       isGeselecteerd
                         ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-300/60 cursor-pointer'
                         : isLegaal
@@ -582,7 +583,7 @@ export function BiddingBox({
                     disabled={!isLegaal}
                     onClick={() => onDoeBod(kandidaatBod)}
                     title={`${actiefCompactNiveau} ${denom.label}`}
-                    className={`h-8 px-1 text-center font-bold text-sm rounded-md border transition-all min-w-0 ${
+                    className={`${compactKnopHoogteClass} px-1 text-center font-bold text-sm sm:text-base rounded-md border transition-all min-w-0 ${
                       denom.isRood
                         ? 'text-red-600 dark:text-red-400'
                         : 'text-slate-900 dark:text-slate-100'
@@ -604,7 +605,7 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(pasBod)}
                 disabled={!isPasLegaal}
-                className="h-8 px-2 sm:px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
               >
                 {t('biddingBox.pas')}
               </button>
@@ -614,7 +615,7 @@ export function BiddingBox({
                 disabled={!isDblLegaal}
                 title={t('biddingBox.doubletTooltip')}
                 aria-label={t('biddingBox.doubletTooltip')}
-                className="h-8 px-2 sm:px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
               >
                 X
               </button>
@@ -624,7 +625,7 @@ export function BiddingBox({
                 disabled={!isRdblLegaal}
                 title={t('biddingBox.redoubletTooltip')}
                 aria-label={t('biddingBox.redoubletTooltip')}
-                className="h-8 px-2 sm:px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
               >
                 XX
               </button>
@@ -638,7 +639,7 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(pasBod)}
                 disabled={!isPasLegaal}
-                className="h-8 px-2 sm:px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-8 xl:h-9 2xl:h-10 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 {t('biddingBox.pas')}
               </button>
@@ -648,7 +649,7 @@ export function BiddingBox({
                 disabled={!isDblLegaal}
                 title={t('biddingBox.doubletTooltip')}
                 aria-label={t('biddingBox.doubletTooltip')}
-                className="h-8 px-2 sm:px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-8 xl:h-9 2xl:h-10 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 X
               </button>
@@ -658,7 +659,7 @@ export function BiddingBox({
                 disabled={!isRdblLegaal}
                 title={t('biddingBox.redoubletTooltip')}
                 aria-label={t('biddingBox.redoubletTooltip')}
-                className="h-8 px-2 sm:px-3 rounded-lg font-bold text-xs uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-8 xl:h-9 2xl:h-10 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 XX
               </button>
@@ -687,7 +688,7 @@ export function BiddingBox({
                         onClick={() => onDoeBod(kandidaatBod)}
                         disabled={!isLegaal}
                         title={`${niveau} ${denom.label}`}
-                        className={`h-7 px-1 text-center font-bold text-xs sm:text-sm rounded-md border transition-all min-w-0 ${
+                        className={`h-7 xl:h-8 2xl:h-9 px-1 text-center font-bold text-xs sm:text-sm 2xl:text-base rounded-md border transition-all min-w-0 ${
                           denom.isRood
                             ? 'text-red-600 dark:text-red-400'
                             : 'text-slate-900 dark:text-slate-100'
@@ -820,10 +821,10 @@ export function BiddingBox({
       data-floating-landscape={isLandscapeFloating ? 'true' : undefined}
       className={
         isLandscapeFloating
-          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-3xl min-w-0 box-border mx-auto'
+          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-3xl lg:max-w-4xl min-w-0 box-border mx-auto'
           : isFloatingLaken
-            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-lg min-w-0 box-border mx-auto'
-            : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-full min-w-0 box-border'
+            ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-xl min-w-0 box-border mx-auto'
+            : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 2xl:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-full min-w-0 box-border'
       }
     >
       {isBiedboxRechts ? [historyColumn, controlsColumn] : [controlsColumn, historyColumn]}

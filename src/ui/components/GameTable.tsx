@@ -117,7 +117,7 @@ import {
   berekenDesktopSpeeltafelMaten,
   useResponsiveSpeeltafelLayout,
   berekenGegroepeerdeHandWaaier,
-  berekenIdealeKaartBreedte,
+  berekenMobielTabletBiedKaartBreedte,
   berekenIntraSuitKaartOverlapPx,
 } from '../responsiveLayout';
 import { ResponsiveDrawer } from './ResponsiveDrawer';
@@ -2686,7 +2686,7 @@ export function GameTable({
             type="button"
             data-testid="speeltafel-terug-btn"
             onClick={handleCompactTerug}
-            className="inline-flex items-center justify-center gap-1 h-7 w-7 sm:w-auto px-0 sm:px-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 text-[11px] font-bold cursor-pointer transition-colors shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-8 w-8 sm:w-auto px-0 sm:px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 text-[11px] font-bold cursor-pointer transition-colors shrink-0"
             title={compactTerugLabel}
             aria-label={compactTerugLabel}
           >
@@ -2702,7 +2702,7 @@ export function GameTable({
               data-testid="topbar-robot-claim-indicator"
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 min-w-0 max-w-full h-7 px-2 sm:px-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/90 dark:border-emerald-500/75 dark:text-emerald-100 text-[11px] font-bold tabular-nums shadow-xs"
+              className="inline-flex items-center gap-1.5 min-w-0 max-w-full h-8 px-2 sm:px-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/90 dark:border-emerald-500/75 dark:text-emerald-100 text-[11px] font-bold tabular-nums shadow-xs"
             >
               <Flag className="w-3 h-3 text-[#1E5631] dark:text-emerald-400 shrink-0" aria-hidden="true" />
               <span className="truncate">
@@ -2727,7 +2727,7 @@ export function GameTable({
                   setIsClaimModalOpen(true);
                 }
               }}
-              className={`inline-flex items-center gap-1 h-7 px-1.5 sm:px-2.5 rounded-lg border font-semibold text-[11px] transition-colors shrink-0 whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 h-8 px-2 sm:px-2.5 rounded-lg border font-semibold text-[11px] transition-colors shrink-0 whitespace-nowrap ${
                 !isClaimKnopActief
                   ? 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/50 dark:text-slate-500 dark:border-slate-800 cursor-not-allowed'
                   : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 cursor-pointer'
@@ -2748,7 +2748,7 @@ export function GameTable({
               type="button"
               data-testid="bekijk-resultaat-btn"
               onClick={() => setIsResultaatGeopend(true)}
-              className="inline-flex items-center gap-1 h-7 px-2 sm:px-2.5 rounded-lg font-bold text-[11px] bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors shadow-xs shrink-0 whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 h-8 px-2 sm:px-2.5 rounded-lg font-bold text-[11px] bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors shadow-xs shrink-0 whitespace-nowrap cursor-pointer"
               title={t('speeltafel.bekijkResultaat')}
             >
               <Trophy className="w-3 h-3 shrink-0" />
@@ -2763,7 +2763,7 @@ export function GameTable({
               data-undo-enabled={kanUndo ? 'true' : 'false'}
               disabled={!kanUndo}
               onClick={handleUndo}
-              className={`inline-flex items-center justify-center gap-1 h-7 w-7 lg:w-auto px-0 lg:px-2 rounded-lg text-[11px] font-bold transition-colors border whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center gap-1 h-8 w-8 lg:w-auto px-0 lg:px-2.5 rounded-lg text-[11px] font-bold transition-colors border whitespace-nowrap shrink-0 ${
                 kanUndo
                   ? 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-200 dark:border-indigo-700 dark:hover:bg-indigo-900 cursor-pointer'
                   : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/60 dark:text-slate-500 dark:border-slate-800 cursor-not-allowed opacity-60'
@@ -2781,7 +2781,7 @@ export function GameTable({
               type="button"
               data-testid="learning-hint-btn"
               onClick={() => setIsHintOpen((prev) => !prev)}
-              className={`inline-flex items-center justify-center gap-1 h-7 w-7 sm:w-auto px-0 sm:px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center gap-1 h-8 w-8 sm:w-auto px-0 sm:px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
                 isHintOpen
                   ? 'bg-amber-400 text-slate-950 border-amber-500'
                   : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/40 dark:hover:bg-amber-500/30'
@@ -2812,7 +2812,7 @@ export function GameTable({
                   return next;
                 });
               }}
-              className={`hidden sm:inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
+              className={`hidden sm:inline-flex items-center gap-1 h-8 px-2.5 text-[11px] font-bold rounded-lg transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
                 isTracePanelOpen
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700 dark:hover:bg-amber-900/60'
@@ -2828,7 +2828,7 @@ export function GameTable({
             data-testid="speeltafel-tandwiel-btn"
             aria-expanded={isTandwielMenuOpen}
             onClick={() => setIsTandwielMenuOpen((prev) => !prev)}
-            className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+            className={`inline-flex items-center justify-center h-8 w-8 rounded-lg border transition-colors cursor-pointer shrink-0 ${
               isTandwielMenuOpen
                 ? 'bg-[#1E5631] text-white border-[#1E5631]'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700'
@@ -3125,7 +3125,7 @@ export function GameTable({
       </div>
 
       {/* Vaste speeltafel-inhoud (Rij 2 van het 100dvh grid op mobiel/tablet zodat er nul verticale verschuiving is) */}
-      <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full w-full min-w-0 overflow-hidden flex flex-col' : 'space-y-4 w-full min-w-0'}>
+      <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full w-full min-w-0 overflow-hidden flex flex-col' : 'space-y-2.5 2xl:space-y-4 w-full min-w-0'}>
         {/* Trainermodus: Korte bied- of afspeelbeslissing (in normale flow om overlap te voorkomen) */}
         {isTrainerModus && korteTrainerSamenvatting && (
           <div
@@ -3145,7 +3145,7 @@ export function GameTable({
 
         {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
         {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 w-full min-w-0 flex flex-col' : 'relative space-y-4 w-full min-w-0'}>
+          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 w-full min-w-0 flex flex-col' : 'relative space-y-2.5 2xl:space-y-4 w-full min-w-0'}>
             {actieveBiedHint && (
               <div
                 data-testid="learning-bidding-hint-card"
@@ -3230,18 +3230,15 @@ export function GameTable({
                 const mensNaam = formatWindrichting(SPELER_NL_TO_EN[mensPositie], taal, { volledig: true });
                 const gesorteerdeBiedHand = sorteerHand(handen[mensPositie] ?? [], preferences);
                 const kleurGroepen = groepeerKaartenPerKleur(gesorteerdeBiedHand);
-                const basisKaartBreedte = berekenIdealeKaartBreedte(
+                const biedKaartBreedte = berekenMobielTabletBiedKaartBreedte(
                   responsiveLayout.width,
-                  responsiveLayout.isCompactLandscape,
-                  responsiveLayout.height
+                  responsiveLayout.height,
+                  responsiveLayout.isCompactLandscape
                 );
-                const biedKaartBreedte = responsiveLayout.isCompactLandscape
-                  ? Math.min(36, basisKaartBreedte)
-                  : basisKaartBreedte;
                 const suitGapPx = responsiveLayout.width < 640 ? 6 : 10;
                 const beschikbareHandBreedte = Math.max(
                   200,
-                  responsiveLayout.width - (responsiveLayout.width < 640 ? 44 : 56)
+                  responsiveLayout.width - (responsiveLayout.width < 640 ? 40 : 56)
                 );
                 const biedWaaier = berekenGegroepeerdeHandWaaier(
                   beschikbareHandBreedte,
@@ -3272,7 +3269,7 @@ export function GameTable({
                     {/* Zwevende Biedbox of Eindcontract-bevestiging + 4-koloms Veilinghistorie midden op het laken */}
                     <div
                       data-testid="floating-laken-bidding-box"
-                      className="relative z-10 flex-1 min-h-0 w-full max-w-full min-w-0 flex items-center justify-center py-0.5 overflow-hidden"
+                      className="relative z-10 flex-1 min-h-0 w-full max-w-full min-w-0 flex items-center justify-center py-0.5 overflow-y-auto"
                     >
                       {isWachtenOpStartSpelen && veilingStatus.bevestigingContractTekst ? (
                         <div
@@ -3579,9 +3576,7 @@ export function GameTable({
                         heightPx: desktopBiedMaten.biddingCompactCardHeightPx,
                       };
                   const biedSuitGapPx = isVergroteBiedHand
-                    ? desktopBiedMaten.isCompactDesktop
-                      ? 12
-                      : 16
+                    ? desktopBiedMaten.suitGapPx
                     : 10;
                   const biedWaaier = berekenGegroepeerdeHandWaaier(
                     desktopBiedMaten.beschikbareHandBreedtePx,
@@ -3661,13 +3656,14 @@ export function GameTable({
                       <div
                         style={{
                           minHeight: `${biedKaartDims.heightPx + (desktopBiedMaten.isCompactDesktop ? 10 : 14)}px`,
+                          gap: `${biedSuitGapPx}px`,
                         }}
                         className={`flex items-center justify-center flex-nowrap transition-all duration-200 ${
                           isVergroteBiedHand
                             ? desktopBiedMaten.isCompactDesktop
-                              ? 'gap-3 p-1.5'
-                              : 'gap-3.5 sm:gap-4 p-3'
-                            : 'gap-2.5 p-2'
+                              ? 'p-1.5'
+                              : 'p-2.5 2xl:p-3.5'
+                            : 'p-2'
                         }`}
                       >
                         {kleurGroepen.map((groep) => (

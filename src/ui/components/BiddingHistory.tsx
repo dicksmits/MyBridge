@@ -438,8 +438,8 @@ export function BiddingHistory({
           isCompactLandscape
             ? 'h-32 sm:h-52 max-h-64'
             : isCompact
-              ? 'h-44 sm:h-60 max-h-72'
-              : 'h-64 sm:h-72 max-h-80'
+              ? 'h-44 sm:h-60 max-h-72 [@media(max-height:700px)]:h-36'
+              : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:920px)]:h-56 2xl:h-80 2xl:max-h-96'
         } overflow-y-auto`}
       >
         <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">

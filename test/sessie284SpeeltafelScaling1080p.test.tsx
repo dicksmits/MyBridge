@@ -101,17 +101,23 @@ describe('Sessie 284 — Herstel speeltafel-scaling op 1920x1080, tweede monitor
   });
 
   describe('1. Pure desktop speeltafel-schaling (berekenDesktopSpeeltafelMaten)', () => {
-    it('behoudt ruime 90x128px speelkaarten en 80x114px biedkaarten op ruime desktop-viewports (1440x900 en 1920x1040)', () => {
+    it('behoudt de 90x128px / 80x114px baseline op 1440x900 en schaalt ruimer mee op 1920x1040 en 2560x1400', () => {
+      const maten1440 = berekenDesktopSpeeltafelMaten(1440, 900);
+      expect(maten1440.cardWidthPx).toBe(90);
+      expect(maten1440.cardHeightPx).toBe(128);
+      expect(maten1440.biddingCardWidthPx).toBe(80);
+      expect(maten1440.biddingCardHeightPx).toBe(114);
+      expect(maten1440.geschatteTotaleHoogtePx).toBeLessThanOrEqual(900);
+
       for (const vp of [
-        { width: 1440, height: 900 },
         { width: 1920, height: 1040 },
         { width: 2560, height: 1400 },
       ]) {
         const maten = berekenDesktopSpeeltafelMaten(vp.width, vp.height);
-        expect(maten.cardWidthPx).toBe(90);
-        expect(maten.cardHeightPx).toBe(128);
-        expect(maten.biddingCardWidthPx).toBe(80);
-        expect(maten.biddingCardHeightPx).toBe(114);
+        expect(maten.cardWidthPx).toBeGreaterThan(90);
+        expect(maten.cardHeightPx).toBeGreaterThan(128);
+        expect(maten.biddingCardWidthPx).toBeGreaterThan(80);
+        expect(maten.biddingCardHeightPx).toBeGreaterThan(114);
         expect(maten.geschatteTotaleHoogtePx).toBeLessThanOrEqual(vp.height);
       }
     });

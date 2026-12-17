@@ -2532,7 +2532,7 @@ export function BoardTable({
       {/* Desktop-prioriteit: gebalanceerd speelvlak naast ruime analysekolom (420-450px voor DDS-tabel zonder horizontale scrollbalk) op Desktop (xl+), nette verticale stapeling op Tablet en Mobile (< xl) */}
       <div
         data-testid="analyse-layout-grid"
-        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)] gap-4 xl:gap-5 items-start"
+        className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)] 2xl:grid-cols-[minmax(0,1.75fr)_minmax(460px,510px)] gap-4 xl:gap-5 2xl:gap-6 items-start"
       >
         {/* LINKERKOLOM: Rustige Groene Vilt-tafel & Strakke Slag-navigatie */}
         <div className="min-w-0 space-y-3 sm:space-y-3.5">
@@ -2588,7 +2588,7 @@ export function BoardTable({
               {/* Noord (bovenaan, kaarten op 1 rij) */}
               <div
                 data-testid="kaartentafel-hand-north"
-                className="max-w-3xl mx-auto"
+                className="max-w-3xl mx-auto 2xl:max-w-4xl"
               >
                 <HandView
                   hand={displayDeal.north}
@@ -2617,7 +2617,7 @@ export function BoardTable({
 
               {/* Middenrij: West - Ruime Centrale Slagzone & Kompas - Oost */}
               <div
-                className={`grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] ${
+                className={`grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_248px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_300px_minmax(0,1fr)] ${
                   isKaartWeergaveOverlappend ? 'gap-2 sm:gap-3.5' : 'gap-3 sm:gap-3.5'
                 } items-center`}
               >
@@ -2654,7 +2654,7 @@ export function BoardTable({
                 <div className="col-span-2 md:col-span-1 order-1 md:order-2 flex flex-col items-center justify-center">
                   <div
                     data-testid="actieve-slag-arena"
-                    className="w-full max-w-[248px] lg:max-w-[264px] h-[236px] md:h-[264px] p-2.5 sm:p-3 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
+                    className="w-full max-w-[248px] lg:max-w-[264px] 2xl:max-w-[300px] h-[236px] md:h-[264px] 2xl:h-[296px] p-2.5 sm:p-3 rounded-2xl bg-[#0b3d26]/95 border-2 border-emerald-700/60 shadow-lg text-center text-white flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-emerald-200 border-b border-emerald-800/80 pb-1">
                       <span className="font-bold text-white truncate">
@@ -2817,7 +2817,7 @@ export function BoardTable({
               {/* Zuid (onderaan, kaarten op 1 rij) */}
               <div
                 data-testid="kaartentafel-hand-south"
-                className="max-w-3xl mx-auto"
+                className="max-w-3xl mx-auto 2xl:max-w-4xl"
               >
                 <HandView
                   hand={displayDeal.south}

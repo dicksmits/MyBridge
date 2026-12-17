@@ -205,11 +205,11 @@ export function HandView({
 
     const kaartMaatClass = isCompact
       ? isOverlappend
-        ? 'w-10 h-[58px] sm:w-12 sm:h-[68px] lg:w-10 lg:h-[58px]'
-        : 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]'
+        ? 'w-10 h-[58px] sm:w-12 sm:h-[68px] lg:w-10 lg:h-[58px] 2xl:w-12 2xl:h-[68px]'
+        : 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px] 2xl:w-12 2xl:h-[68px]'
       : isOverlappend
-        ? 'w-10 h-[58px] sm:w-[60px] sm:h-[86px] md:w-[72px] md:h-[102px] lg:w-12 lg:h-[68px]'
-        : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px]';
+        ? 'w-10 h-[58px] sm:w-[60px] sm:h-[86px] md:w-[72px] md:h-[102px] lg:w-12 lg:h-[68px] 2xl:w-16 2xl:h-[90px]'
+        : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px] 2xl:w-14 2xl:h-20';
     const isAfbeeldingFout = Boolean(mislukteAssets[assetPath]);
     const isInteractief = Boolean(onKaartKlik || onKaartHover);
     const randClass = isAfbeeldingFout
@@ -396,12 +396,12 @@ export function HandView({
             } py-0.5 ${
               isCompact
                 ? isOverlappend
-                  ? 'h-[62px] sm:h-[72px] lg:h-[62px]'
-                  : 'h-[50px] sm:h-[56px] lg:h-[62px]'
+                  ? 'h-[62px] sm:h-[72px] lg:h-[62px] 2xl:h-[72px]'
+                  : 'h-[50px] sm:h-[56px] lg:h-[62px] 2xl:h-[72px]'
                 : isOverlappend
-                  ? 'h-[62px] sm:h-[90px] md:h-[106px] lg:h-[72px]'
-                  : 'h-[56px] sm:h-[68px] md:h-[72px]'
-            } max-w-2xl mx-auto overflow-hidden`}
+                  ? 'h-[62px] sm:h-[90px] md:h-[106px] lg:h-[72px] 2xl:h-[96px]'
+                  : 'h-[56px] sm:h-[68px] md:h-[72px] 2xl:h-[86px]'
+            } max-w-2xl mx-auto 2xl:max-w-4xl overflow-hidden`}
           >
             {kleurGroepenOpRij.length === 0 ? (
               <span className="text-slate-400 font-mono text-xs">-</span>
@@ -442,18 +442,18 @@ export function HandView({
               const overlapClass = bepaalKleurRijOverlapClass(kaarten.length);
               const kleurRijHoogteClass = isCompact
                 ? isOverlappend
-                  ? 'h-[58px] sm:h-[68px] lg:h-[58px]'
-                  : 'h-[46px] sm:h-[52px] lg:h-[58px]'
+                  ? 'h-[58px] sm:h-[68px] lg:h-[58px] 2xl:h-[68px]'
+                  : 'h-[46px] sm:h-[52px] lg:h-[58px] 2xl:h-[68px]'
                 : isOverlappend
-                  ? 'h-[58px] sm:h-[86px] md:h-[102px] lg:h-[68px]'
-                  : 'h-[52px] sm:h-16 md:h-[68px]';
+                  ? 'h-[58px] sm:h-[86px] md:h-[102px] lg:h-[68px] 2xl:h-[90px]'
+                  : 'h-[52px] sm:h-16 md:h-[68px] 2xl:h-20';
               const buitenRijMinHoogteClass = isCompact
                 ? isOverlappend
-                  ? 'min-h-[58px] sm:min-h-[70px] lg:min-h-[62px]'
-                  : 'min-h-[46px] sm:min-h-[54px] lg:min-h-[62px]'
+                  ? 'min-h-[58px] sm:min-h-[70px] lg:min-h-[62px] 2xl:min-h-[72px]'
+                  : 'min-h-[46px] sm:min-h-[54px] lg:min-h-[62px] 2xl:min-h-[72px]'
                 : isOverlappend
-                  ? 'min-h-[62px] sm:min-h-[90px] md:min-h-[106px] lg:min-h-[72px]'
-                  : 'min-h-[56px] sm:min-h-[68px] md:min-h-[72px]';
+                  ? 'min-h-[62px] sm:min-h-[90px] md:min-h-[106px] lg:min-h-[72px] 2xl:min-h-[96px]'
+                  : 'min-h-[56px] sm:min-h-[68px] md:min-h-[72px] 2xl:min-h-[86px]';
 
               return (
                 <div

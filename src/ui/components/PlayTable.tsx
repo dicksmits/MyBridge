@@ -1129,7 +1129,11 @@ export function PlayTable({
         ? 'gap-2'
         : suitGapPx === 10
           ? 'gap-2.5'
-          : 'gap-3';
+          : suitGapPx === 14
+            ? 'gap-3.5'
+            : suitGapPx >= 16
+              ? 'gap-4'
+              : 'gap-3';
 
   const beschikbareHandBreedtePx = !isMobielOfTablet
     ? desktopMaten.beschikbareHandBreedtePx
@@ -1177,7 +1181,11 @@ export function PlayTable({
       Math.floor((effectieveContainerHoogtePx - vasteMobielChromePx) / aantalMobielRijen)
     );
     const maxBreedteOpHoogte = Math.max(34, Math.floor(maxHoogtePerKaart / 1.42));
-    const begrensdeBasisBreedte = Math.min(basisBreedte, maxBreedteOpHoogte);
+    const maxBreedteOpZijDummy =
+      effectieveContainerBreedtePx < 640 && isSideOpponentsContract
+        ? Math.max(44, Math.floor((effectieveContainerBreedtePx - 180) / 3))
+        : basisBreedte;
+    const begrensdeBasisBreedte = Math.min(basisBreedte, maxBreedteOpHoogte, maxBreedteOpZijDummy);
     const basisWaaier = berekenGegroepeerdeHandWaaier(
       beschikbareHandBreedtePx,
       13,
@@ -1278,7 +1286,7 @@ export function PlayTable({
               240,
               Math.max(140, Math.floor((effectieveContainerBreedtePx - windroosBreedtePx - 56) / 2))
             )
-          : Math.max(120, effectieveContainerBreedtePx - 230);
+          : Math.max(92, Math.min(160, effectieveContainerBreedtePx - windroosBreedtePx - 76));
 
   const owDummyKaartDims = isCompactLandscapeMode
     ? (() => {
@@ -1676,7 +1684,7 @@ export function PlayTable({
             ? 'p-1.5 sm:p-2.5 flex-1 min-h-0 h-full flex flex-col border-2 sm:border-4'
             : desktopMaten.isCompactDesktop
               ? 'p-3 border-4'
-              : 'p-4 sm:p-5 min-h-[540px] border-4'
+              : 'p-3.5 2xl:p-5 min-h-[540px] border-4'
         } rounded-2xl bg-[#246637] border-[#184524] shadow-2xl overflow-hidden ${
           isLaatsteSlag && onBekijkResultaat ? 'cursor-pointer ring-2 ring-amber-400/70' : ''
         }`}
@@ -1741,7 +1749,7 @@ export function PlayTable({
           className={
             isMobielOfTablet
               ? `relative z-10 w-full min-w-0 flex-1 min-h-0 mx-auto flex flex-col justify-between items-center ${isCompactLandscapeMode ? 'gap-0.5' : 'gap-1'}`
-              : `relative z-10 max-w-5xl w-full min-w-0 mx-auto flex flex-col justify-between items-center ${desktopMaten.isCompactDesktop ? 'gap-1.5' : 'gap-3'}`
+              : `relative z-10 max-w-5xl 2xl:max-w-[1440px] min-[2048px]:max-w-[1560px] w-full min-w-0 mx-auto flex flex-col justify-between items-center ${desktopMaten.isCompactDesktop ? 'gap-1.5' : 'gap-2.5 2xl:gap-3'}`
           }
         >
           {/* Bovenste Seat (Partner van de menselijke speler / Dummy) */}
@@ -1769,7 +1777,7 @@ export function PlayTable({
             {gefilterdeAlleHanden?.[boven] && (
               <div
                 data-testid={`${boven.toLowerCase()}-seat-hand`}
-                className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0'}
+                className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0 2xl:max-w-[1440px] min-[2048px]:max-w-[1560px]'}
               >
                 {isHandOpenOpTafel({
                   speler: boven,
@@ -2418,7 +2426,7 @@ export function PlayTable({
 
             {/* Speelbare hand van onderste speler (Zuid of West) — direct op het groene laken zonder omkaderd binnenvak */}
             <div
-              className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0'}
+              className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0 2xl:max-w-[1440px] min-[2048px]:max-w-[1560px]'}
               data-testid={`${onder.toLowerCase()}-seat-hand`}
             >
               <div

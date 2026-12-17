@@ -1983,6 +1983,18 @@ Status: actief
 Bron: sessie 392
 Besluit: `test/biddingInspectorTrace.test.ts` (B6) bijgewerkt naar `1-Openingen & Amersfoort (1♣ 4♠-4♥-3♦-2♣, 1♦/1♥-transfers)` —
 Reden: oude familienaam met `1♣ 2+ met Transfer Walsh` was verouderd na de v1.12-audit.
+
+### UI-S398-1
+Status: actief
+Bron: sessie 398
+Besluit: Bewuste testupdate (Grondregel B6) in `test/sessie284SpeeltafelScaling1080p.test.tsx`: de oude plafond-assertie dat ook `1920×1040` en `2560×1400` exact op `90×128 px` / `80×114 px` blijven is bijgewerkt naar opwaartse schaling (`> 90` / `> 128` / `> 80` / `> 114` binnen `vp.height`), terwijl `1440×900` exact op `90×128 px` / `80×114 px` blijft —
+Reden: Sessie 398 heft het vaste kaartplafond op Full-HD en 2K op.
+
+### UI-S398-2
+Status: actief
+Bron: sessie 398
+Besluit: Bestaande Tailwind-klassevolgorde (`max-w-3xl mx-auto`, `max-w-2xl mx-auto`, `max-w-5xl mx-auto w-full`, `xl:grid-cols-[minmax(0,1.65fr)_minmax(420px,450px)]`, `h-64 sm:h-72 max-h-80`) intact gelaten met aanvullende `2xl:`-modifiers erachter —
+Reden: behoudt regressiechecks en voorspelbaarheid onder `1536 px`.
 <!-- END GENERATED DECISIONS -->
 
 
