@@ -1977,6 +1977,12 @@ Status: actief
 Bron: sessie 391
 Besluit: De naam van het voorbeeldsysteem is uniform vastgesteld op `Bridge TV (v1.12)` in `examplesRegistry.ts` en `systemCardHelpers.ts` —
 Reden: direct herkenbare en canonieke benaming conform de wens van de architect en consistent met de i18n-tooltips.
+
+### UI-S392-1
+Status: actief
+Bron: sessie 392
+Besluit: `test/biddingInspectorTrace.test.ts` (B6) bijgewerkt naar `1-Openingen & Amersfoort (1♣ 4♠-4♥-3♦-2♣, 1♦/1♥-transfers)` —
+Reden: oude familienaam met `1♣ 2+ met Transfer Walsh` was verouderd na de v1.12-audit.
 <!-- END GENERATED DECISIONS -->
 
 

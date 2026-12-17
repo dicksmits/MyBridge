@@ -495,5 +495,11 @@ Status: actief
 Bron: sessie 391
 Besluit: `docs/bidding/CONVENTIE_CATALOGUS.md` is synchroon gehouden met de gegenereerde catalogusuitvoer —
 Reden: conform de contracttest in `test/nbbRoodMultiMuiderbergSpellen.test.ts`.
+
+### PRC-S392-1
+Status: actief
+Bron: sessie 392
+Besluit: `customRules` op 116 (< 120) gehouden via `ruleOverrides` —
+Reden: voldoet aan het modulaire budget in `sessie249ModulaireSystemenAudit.test.ts`.
 <!-- END GENERATED DECISIONS -->
 

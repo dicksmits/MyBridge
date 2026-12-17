@@ -64,7 +64,7 @@ export const VOORBEELD_BIEDSYSTEMEN: readonly ExampleBiedSysteemInfo[] = [
     naam: 'Bridge TV (v1.12)',
     titel: 'Bridge TV (v1.12)',
     korteBeschrijving:
-      '5-kaart hoog, 1SA (15–17), 2♣ sterk, Muiderberg 2♥/2♠ en 1e/3e/5e + laag-aan tegenspelafspraken.',
+      '5-kaart hoog, 1♣ (alleen 2-kaart met 4♠-4♥-3♦-2♣) met Amersfoort 1♦/1♥-transfers, inverted minors, 2/1 mancheforcing, 1SA (15–17), zwakke 2 en 1e/3e/5e + laag-aan/laag-even.',
     versie: bridgeTvSysteem.versie ?? '1.12',
     attributie: bridgeTvSysteem.attributie ?? bridgeTvSysteem.metadata?.attributie,
     data: bridgeTvSysteem,

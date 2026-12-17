@@ -409,5 +409,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 389 | "Sessie 389 (na Alpha 1.0.0) — Tweede ronde randgevallen uit s1/s2/s3 analyseren en verbeteren" | play-ai-dds | 13 | – |
 | 390 | "Sessie 390 (na Alpha 1.0.0) — Header op Voorkeuren-scherm opschonen gelijk aan Biedsysteem" | ui | 3 | – |
 | 391 | "Sessie 391 (na Alpha 1.0.0) — Bridge TV (v1.12) naamgeving op biedsysteemschermen corrigeren" | ui | 3 | – |
+| 392 | "Sessie 392 (na Alpha 1.0.0) — Audit en opschoning van Bridge TV (v1.12) en voorbeeldsystemen-tooltip" | bidding-ai | 14 | – |
 <!-- END GENERATED SESSIONS -->
 

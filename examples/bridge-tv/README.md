@@ -12,8 +12,8 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
 - **5-kaart hoog**: `1♥` en `1♠` beloven altijd een 5+ kaart.
 - **Lage kleuren**:
   - `1♦` belooft een echte 4+ kaart ♦, **behalve** bij exact `4♠-4♥-3♦-2♣` (waarmee `1♣` wordt geopend).
-  - `1♣` is een 2+ voorbereidende klaveren (een 2-kaart komt alleen voor bij exact `4♠-4♥-3♦-2♣` of `4♠-4♥-2♦-3♣` wordt als 3+ ♣ geopend).
-- **Amersfoort (Transfer Walsh na `1♣`)**:
+  - `1♣` is een voorbereidende klaveren (een 2-kaart komt uitsluitend voor bij exact `4♠-4♥-3♦-2♣`; bij `4♠-4♥-2♦-3♣` heeft men al een 3-kaart ♣).
+- **Amersfoort-transfers op `1♦`/`1♥` na `1♣`** (openaar neemt de transfer alleen aan met 3-kaart steun, behalve bij 18–19 SA):
   - `1♣ – 1♦` (alert): **4+ ♥** vanaf 6 HCP.
   - `1♣ – 1♥` (alert): **4+ ♠** vanaf 6 HCP.
   - `1♣ – 1♠` (alert): **ontkent een 4-kaart hoog** (vaak 4+ ♦, of een sterke/onevenwichtige hand).
@@ -109,7 +109,7 @@ Dit profiel (`examples/bridge-tv/bridge-tv.json`) implementeert het volledige we
     - **`(1♦) – 3♦`** (alert): 5–5 in de uiterste kleuren **`♣` en `♠`**.
     - `(1♥) – 2♥` en `(1♠) – 2♠` (alert): 5+ in de andere hoge kleur + 5+ in een lage kleur (`2SA` vraagt de lage kleur).
   - **Landy tegen `1SA`**:
-    - `X` (alert): **eigen `1SA`-hand (15+ HCP)**, hierna **system-on** (Stayman & Jacoby transfers).
+    - `X` (alert): **eigen `1SA`-hand (16+ HCP)**, hierna **system-on** (Stayman & Jacoby transfers).
     - `2♣` (alert): **beide hoge kleuren** (vanaf 5–4 in `♥` en `♠`).
     - `2♦`, `2♥`, `2♠`: **echte éénkleurenspellen** (6+ kaart, niet gealerteerd).
     - `2SA` (alert): **beide lage kleuren** (5–5 `♣` en `♦`).

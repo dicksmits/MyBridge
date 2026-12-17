@@ -175,7 +175,7 @@ describe('Opdracht 158 — Bidding Inspector (Traceability) met Actief Extern/Cu
     expect(trainerHtml).toContain('data-testid="inspector-active-system-badge"');
     expect(trainerHtml).toContain('Actief systeem: Bridge TV Systeem (v1.12)');
     expect(trainerHtml).toContain('Amersfoort 1♦');
-    expect(trainerHtml).toContain('Amersfoort (1♣ 2+ met Transfer Walsh)');
+    expect(trainerHtml).toContain('1-Openingen &amp; Amersfoort (1♣ 4♠-4♥-3♦-2♣, 1♦/1♥-transfers)');
 
     // 2b. Developer-weergave (Overwogen Regels)
     const devHtml = renderToStaticMarkup(
@@ -194,7 +194,7 @@ describe('Opdracht 158 — Bidding Inspector (Traceability) met Actief Extern/Cu
     expect(devHtml).toContain('btv-antw-1c-1d');
     expect(devHtml).toContain('Amersfoort 1♦');
     expect(devHtml).toContain('data-testid="custom-rule-family-badge"');
-    expect(devHtml).toContain('Amersfoort (1♣ 2+ met Transfer Walsh)');
+    expect(devHtml).toContain('1-Openingen &amp; Amersfoort (1♣ 4♠-4♥-3♦-2♣, 1♦/1♥-transfers)');
 
     // 2c. Regelcatalogus-tab gebruikt eveneens de samengestelde regelset inclusief Bridge TV customRules & customFamilies
     const catalogHtml = renderToStaticMarkup(

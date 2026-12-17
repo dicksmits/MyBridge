@@ -350,9 +350,24 @@ export function controleerPerspectiefRollen(
     }
   }
 
-  // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening)
+  // 3. Lebensohl-regels (na tussenbod van tegenstander op onze 1SA-opening, of na informatiedoublet tegen vijandelijke Zwakke 2)
   if (regel.familieId === 'lebensohl') {
-    if (regel.id.startsWith('lebensohl-opener-')) {
+    if (isTegenstanderOpening) {
+      let eersteDoubleIdx = -1;
+      for (let i = openIndex + 1; i < verloop.length; i++) {
+        if (verloop[i].type === 'double') {
+          eersteDoubleIdx = i;
+          break;
+        }
+      }
+      if (eersteDoubleIdx === -1) return false;
+      const doubleRol = bepaalBiederRol(verloop, eersteDoubleIdx, context.speler);
+      if (regel.id.startsWith('lebensohl-opener-')) {
+        if (doubleRol !== 'eigen') return false;
+      } else if (doubleRol !== 'partner') {
+        return false;
+      }
+    } else if (regel.id.startsWith('lebensohl-opener-')) {
       if (openerRol !== 'eigen') return false;
     } else if (openerRol !== 'partner') {
       return false;

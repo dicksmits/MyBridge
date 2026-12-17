@@ -283,7 +283,7 @@ export function bepaalStandaardUitkomenEnSignaleren(
       afwerpStijl: 'laag-aan',
       tellenStijl: 'laag-even',
       lavinthalBijAftroever: true,
-      smithEcho: true,
+      smithEcho: false,
       ...(profiel.uitkomenEnSignaleren ?? {}),
     });
   }

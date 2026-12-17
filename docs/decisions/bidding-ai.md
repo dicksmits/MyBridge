@@ -1185,5 +1185,23 @@ Status: actief
 Bron: sessie 389
 Besluit: Kwantitatieve 4SA en accept/pas na 2SA Stayman beperkt tot `(3R|3D)` en antwoorder met 11+ HCP zonder fit biedt direct `6SA` (`BM-062`); `test/sessie336MiddenspelStripPimcEnSlag4Dds.test.ts` accepteert `[4, 6]` (B6) —
 Reden: herstelt BM-062 en behoudt 4SA RKCB na 3♥/3♠ (`db1 #18`).
+
+### BID-S392-1
+Status: actief
+Bron: sessie 392
+Besluit: `distributie: "laag-hoog-even"` behouden naast `tellenStijl: "laag-even"` —
+Reden: canonieke engine-enum in `biddingSchema.ts`/`playPipeline.ts` voor laag = even.
+
+### BID-S392-2
+Status: actief
+Bron: sessie 392
+Besluit: `test/bridgeTvSystem.test.ts` (B6) bijgewerkt van `smithEcho: true` naar `false` —
+Reden: Smith Echo staat niet in Bridge TV v1.12.
+
+### BID-S392-3
+Status: actief
+Bron: sessie 392
+Besluit: Landy `(1SA)-X` op `min: 16` HCP gehouden (conform BM-075 in `sessie224OneNtUpgrade.test.ts`) en Gambling 3SA op `aantalAzen: 1, aantalHeren: 1` (totaal in hand = AK in dichte lage kleur, 0 zij-A/H) —
+Reden: conform engine-semantiek en B6.
 <!-- END GENERATED DECISIONS -->
 

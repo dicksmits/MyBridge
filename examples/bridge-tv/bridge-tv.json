@@ -7,9 +7,9 @@
     "fr": "Système Bridge TV (v1.12)"
   },
   "beschrijving": {
-    "nl": "Wedstrijdsysteem van Simon de Wijs & Tim Verbeek: 5-kaart hoog, 1♣ (2+) met Amersfoort (Transfer Walsh), 2/1 mancheforcing, Two-Way Checkback Stayman, Niemeijer 2SA, Gambling 3SA, RKCB 1430 en Landy.",
-    "en": "Competitive tournament system by Simon de Wijs & Tim Verbeek: 5-card majors, 1♣ (2+) with Amersfoort (Transfer Walsh), 2/1 game forcing, Two-Way Checkback Stayman, Niemeijer 2NT, Gambling 3NT, RKCB 1430 and Landy.",
-    "fr": "Système de compétition par Simon de Wijs & Tim Verbeek : majeures 5èmes, 1♣ (2+) avec Amersfoort (Transfer Walsh), 2/1 forcing de manche, Two-Way Checkback Stayman, Niemeijer 2SA, Gambling 3SA, RKCB 1430 et Landy."
+    "nl": "Wedstrijdsysteem van Simon de Wijs & Tim Verbeek: 5-kaart hoog, 1♣ (alleen 2-kaart met 4♠-4♥-3♦-2♣) met Amersfoort-transfers op 1♦/1♥ (alleen aannemen met 3-kaart, behalve 18–19 SA), inverted minors op 1♣/1♦, 2/1 mancheforcing, Two-Way Checkback Stayman, Niemeijer 2SA, Gambling 3SA, RKCB 1430 en Landy.",
+    "en": "Competitive tournament system by Simon de Wijs & Tim Verbeek: 5-card majors, 1♣ (2-card only with 4♠-4♥-3♦-2♣) with Amersfoort transfers on 1♦/1♥ (accepted only with 3-card support, except 18–19 NT), inverted minors on 1♣/1♦, 2/1 game forcing, Two-Way Checkback Stayman, Niemeijer 2NT, Gambling 3NT, RKCB 1430 and Landy.",
+    "fr": "Système de compétition par Simon de Wijs & Tim Verbeek : majeures 5èmes, 1♣ (2 cartes uniquement avec 4♠-4♥-3♦-2♣) avec transferts Amersfoort sur 1♦/1♥ (acceptés seulement avec 3 cartes, sauf 18–19 SA), mineures inversées sur 1♣/1♦, 2/1 forcing de manche, Two-Way Checkback Stayman, Niemeijer 2SA, Gambling 3SA, RKCB 1430 et Landy."
   },
   "versie": "1.12",
   "auteur": "Simon de Wijs & Tim Verbeek",
@@ -28,7 +28,7 @@
     "afwerpStijl": "laag-aan",
     "tellenStijl": "laag-even",
     "lavinthalBijAftroever": true,
-    "smithEcho": true
+    "smithEcho": false
   },
   "uitkomsten": {
     "saUitkomst": "vierde-van-boven",
@@ -49,9 +49,9 @@
           "fr": "A (AR sec = R ; sinon A)"
         },
         "saUitkomst": {
-          "nl": "H of 4e van boven",
-          "en": "K or 4th best",
-          "fr": "R ou 4e meilleure"
+          "nl": "H (van AHx/AHxx) of kleintje plaatje",
+          "en": "K (from AKx/AKxx) or attitude low from honor",
+          "fr": "R (de ARx/ARxx) ou petite sous honneur"
         }
       },
       {
@@ -63,9 +63,9 @@
           "fr": "Jamais sous l'As (choisir une autre couleur ou A)"
         },
         "saUitkomst": {
-          "nl": "4e van boven (alleen in langste ongeboden kleur of partners kleur)",
-          "en": "4th best (only in longest unbid suit or partner suit)",
-          "fr": "4e meilleure (seulement dans la longue non nommée ou couleur du partenaire)"
+          "nl": "Kleintje plaatje (laag van honneur; 2e van slechte kleuren)",
+          "en": "Attitude low from honor (2nd from weak suits)",
+          "fr": "Petite sous honneur (2e des mauvaises couleurs)"
         }
       },
       {
@@ -247,8 +247,6 @@
     "inv-minor-rebid-2h-stopper",
     "inv-minor-rebid-2s-stopper",
     "inv-minor-rebid-3c-min",
-    "rebid-stayman-na-2d-3sa",
-    "rebid-stayman-na-2d-2sa",
     "rebid-opener-jacoby-superaccept-3s",
     "minor-2s3c-opener-3d",
     "minor-2s3c-antw-na-3c-pas",
@@ -266,7 +264,6 @@
     "2o1-jacoby-rebid-3s-extra",
     "2o1-jacoby-rebid-4h-min",
     "2o1-jacoby-rebid-4s-min",
-    "2o1-1hs-1sa-semi",
     "2o1-1hs-1sa",
     "GAMBLING_3NT_OPEN_D",
     "GAMBLING_3NT_OPEN_34_C",
@@ -276,14 +273,14 @@
     {
       "id": "btv-opening-1-amersfoort",
       "naam": {
-        "nl": "1-Openingen & Amersfoort (1♣ 2+ met Transfer Walsh)",
-        "en": "1-Openings & Amersfoort (1♣ 2+ with Transfer Walsh)",
-        "fr": "Ouvertures de 1 & Amersfoort (1♣ 2+ avec Transfer Walsh)"
+        "nl": "1-Openingen & Amersfoort (1♣ 4♠-4♥-3♦-2♣, 1♦/1♥-transfers)",
+        "en": "1-Openings & Amersfoort (1♣ 4♠-4♥-3♦-2♣, 1♦/1♥ transfers)",
+        "fr": "Ouvertures de 1 & Amersfoort (1♣ 4♠-4♥-3♦-2♣, transferts 1♦/1♥)"
       },
       "beschrijving": {
-        "nl": "Regel van 20 openingen (5-kaart hoog, 1♦ = 4+ ♦, 1♣ = 2+ ♣ uitsluitend met 4♠-4♥-3♦-2♣), Amersfoort-transfers na 1♣ (1♦=4+♥, 1♥=4+♠, 1♠=geen 4M) en volledige vervolgen.",
-        "en": "Rule of 20 openings (5-card majors, 1♦ = 4+ ♦, 1♣ = 2+ ♣ only with 4♠-4♥-3♦-2♣), Amersfoort transfers over 1♣ (1♦=4+♥, 1♥=4+♠, 1♠=no 4M) and full continuations.",
-        "fr": "Ouvertures selon la Règle de 20 (majeures 5èmes, 1♦ = 4+ ♦, 1♣ = 2+ ♣ uniquement avec 4♠-4♥-3♦-2♣), transferts Amersfoort sur 1♣ (1♦=4+♥, 1♥=4+♠, 1♠=sans majeure 4ème) et développements complets."
+        "nl": "Regel van 20 openingen (10–11 HCP; 5-kaart hoog, 1♦ = 4+ ♦, 1♣ alleen 2-kaart met 4♠-4♥-3♦-2♣), Amersfoort-transfers op 1♦/1♥ (alleen aannemen met 3-kaart, behalve 18–19 SA) en inverted minors op 1♣/1♦.",
+        "en": "Rule of 20 openings (10–11 HCP; 5-card majors, 1♦ = 4+ ♦, 1♣ 2-card only with 4♠-4♥-3♦-2♣), Amersfoort transfers on 1♦/1♥ (accepted only with 3-card support, except 18–19 NT) and inverted minors on 1♣/1♦.",
+        "fr": "Ouvertures Règle de 20 (10–11 H ; majeures 5èmes, 1♦ = 4+ ♦, 1♣ 2 cartes uniquement avec 4♠-4♥-3♦-2♣), transferts Amersfoort sur 1♦/1♥ (acceptés seulement avec 3 cartes, sauf 18–19 SA) et mineures inversées sur 1♣/1♦."
       },
       "categorie": "1-niveau",
       "standaardActief": true
@@ -501,111 +498,6 @@
                 }
               }
             ]
-          },
-          {
-            "hcp": {
-              "min": 9,
-              "max": 9
-            },
-            "anyOf": [
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 6
-                  },
-                  "schoppen": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 6
-                  },
-                  "ruiten": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 6
-                  },
-                  "klaveren": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 7
-                  },
-                  "schoppen": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 7
-                  },
-                  "ruiten": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 7
-                  },
-                  "klaveren": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 8
-                  },
-                  "ruiten": {
-                    "min": 3
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 8
-                  },
-                  "klaveren": {
-                    "min": 3
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 8
-                  },
-                  "schoppen": {
-                    "min": 3
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 9
-                  }
-                }
-              }
-            ]
           }
         ]
       },
@@ -803,81 +695,6 @@
                 }
               }
             ]
-          },
-          {
-            "hcp": {
-              "min": 9,
-              "max": 9
-            },
-            "anyOf": [
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 6
-                  },
-                  "harten": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 6
-                  },
-                  "ruiten": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 6
-                  },
-                  "klaveren": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 7
-                  },
-                  "harten": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 7
-                  },
-                  "ruiten": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 7
-                  },
-                  "klaveren": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "schoppen": {
-                    "min": 8
-                  }
-                }
-              }
-            ]
           }
         ]
       },
@@ -1044,61 +861,6 @@
                   },
                   "klaveren": {
                     "min": 3
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 8
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "hcp": {
-              "min": 9,
-              "max": 9
-            },
-            "anyOf": [
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 6
-                  },
-                  "ruiten": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 6
-                  },
-                  "klaveren": {
-                    "min": 5
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 7
-                  },
-                  "ruiten": {
-                    "min": 4
-                  }
-                }
-              },
-              {
-                "kleurLengte": {
-                  "harten": {
-                    "min": 7
-                  },
-                  "klaveren": {
-                    "min": 4
                   }
                 }
               },
@@ -1282,41 +1044,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "hcp": {
-                  "min": 9,
-                  "max": 9
-                },
-                "anyOf": [
-                  {
-                    "kleurLengte": {
-                      "ruiten": {
-                        "min": 6
-                      },
-                      "klaveren": {
-                        "min": 5
-                      }
-                    }
-                  },
-                  {
-                    "kleurLengte": {
-                      "ruiten": {
-                        "min": 7
-                      },
-                      "klaveren": {
-                        "min": 4
-                      }
-                    }
-                  },
-                  {
-                    "kleurLengte": {
-                      "ruiten": {
-                        "min": 8
-                      }
-                    }
-                  }
-                ]
               }
             ]
           },
@@ -1370,14 +1097,14 @@
     {
       "id": "btv-opening-1c",
       "naam": {
-        "nl": "Bridge TV 1♣ Opening (2+ ♣, Amersfoort / Transfer Walsh)",
-        "en": "Bridge TV 1♣ Opening (2+ ♣, Amersfoort / Transfer Walsh)",
-        "fr": "Ouverture Bridge TV 1♣ (2+ ♣, Amersfoort / Transfer Walsh)"
+        "nl": "Bridge TV 1♣ Opening (2-kaart alleen bij 4♠-4♥-3♦-2♣, Amersfoort)",
+        "en": "Bridge TV 1♣ Opening (2-card only on 4♠-4♥-3♦-2♣, Amersfoort)",
+        "fr": "Ouverture Bridge TV 1♣ (2 cartes seulement avec 4♠-4♥-3♦-2♣, Amersfoort)"
       },
       "beschrijving": {
-        "nl": "Opening 1♣ (2+ ♣): kan 2-kaart zijn uitsluitend met 4♠-4♥-3♦-2♣; anders 3+ ♣; Amersfoort transfers van toepassing",
-        "en": "1♣ Opening (2+ ♣): may be 2-card only with 4♠-4♥-3♦-2♣; otherwise 3+ ♣; Amersfoort transfers apply",
-        "fr": "Ouverture 1♣ (2+ ♣) : peut être 2ème uniquement avec 4♠-4♥-3♦-2♣ ; sinon 3+ ♣ ; transferts Amersfoort applicables"
+        "nl": "Opening 1♣ (3+ ♣, of exact 4♠-4♥-3♦-2♣) met Amersfoort-transfers op 1♦/1♥ en inverted minors (10–11 HCP Regel van 20 of 12–21 HCP)",
+        "en": "1♣ Opening (3+ ♣, or exact 4♠-4♥-3♦-2♣) with Amersfoort transfers on 1♦/1♥ and inverted minors (10–11 HCP Rule of 20 or 12–21 HCP)",
+        "fr": "Ouverture 1♣ (3+ ♣, ou exact 4♠-4♥-3♦-2♣) avec transferts Amersfoort sur 1♦/1♥ et mineures inversées (10–11 H Règle de 20 ou 12–21 H)"
       },
       "familieId": "btv-opening-1-amersfoort",
       "biedFase": "opening",
@@ -1563,41 +1290,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "hcp": {
-                  "min": 9,
-                  "max": 9
-                },
-                "anyOf": [
-                  {
-                    "kleurLengte": {
-                      "klaveren": {
-                        "min": 6
-                      },
-                      "ruiten": {
-                        "min": 5
-                      }
-                    }
-                  },
-                  {
-                    "kleurLengte": {
-                      "klaveren": {
-                        "min": 7
-                      },
-                      "ruiten": {
-                        "min": 4
-                      }
-                    }
-                  },
-                  {
-                    "kleurLengte": {
-                      "klaveren": {
-                        "min": 8
-                      }
-                    }
-                  }
-                ]
               }
             ]
           }
@@ -1717,7 +1409,7 @@
       "prioriteit": 92,
       "condities": {
         "hcp": {
-          "min": 9,
+          "min": 10,
           "max": 17
         },
         "kleurLengte": {
@@ -1839,14 +1531,14 @@
     {
       "id": "btv-antw-1d-2c-mf",
       "naam": {
-        "nl": "Bridge TV 2♣ na 1♦ (2/1 Mancheforcing, 4+ ♣, 10+ HCP)",
-        "en": "Bridge TV 2♣ over 1♦ (2/1 Game Forcing, 4+ ♣, 10+ HCP)",
-        "fr": "Bridge TV 2♣ après 1♦ (2/1 Forcing de Manche, 4+ ♣, 10+ H)"
+        "nl": "Bridge TV 2♣ na 1♦ (2/1 Mancheforcing, 4+ ♣, 12+ HCP)",
+        "en": "Bridge TV 2♣ over 1♦ (2/1 Game Forcing, 4+ ♣, 12+ HCP)",
+        "fr": "Bridge TV 2♣ après 1♦ (2/1 Forcing de Manche, 4+ ♣, 12+ H)"
       },
       "beschrijving": {
-        "nl": "2♣ (alert): 2/1 mancheforcing met 4+ ♣ en 10+ HCP (ontkent 4M tenzij MF)",
-        "en": "2♣ (alert): 2/1 game forcing with 4+ ♣ and 10+ HCP (denies 4M unless GF)",
-        "fr": "2♣ (alerté) : 2/1 forcing de manche avec 4+ ♣ et 10+ H (dénie 4M sauf FM)"
+        "nl": "2♣: 2/1 mancheforcing met 4+ ♣ en 12+ HCP (ontkent 4M tenzij MF)",
+        "en": "2♣: 2/1 game forcing with 4+ ♣ and 12+ HCP (denies 4M unless GF)",
+        "fr": "2♣ : 2/1 forcing de manche avec 4+ ♣ et 12+ H (dénie 4M sauf FM)"
       },
       "familieId": "btv-opening-1-amersfoort",
       "biedFase": "antwoord",
@@ -1939,14 +1631,14 @@
     {
       "id": "btv-inv-rebid-1c-splinter-3s",
       "naam": {
-        "nl": "Bridge TV 3♠ Splinter na 1♣ – 1♥ (Amersfoort ♠-transfer)",
-        "en": "Bridge TV 3♠ Splinter over 1♣ – 1♥ (Amersfoort ♠-transfer)",
-        "fr": "Bridge TV 3♠ Splinter après 1♣ – 1♥ (Amersfoort ♠-transfert)"
+        "nl": "Bridge TV Inverted Minor Splinter 3♠ na 1♣ – 2♣ (14+ HCP, singleton/renonce ♠)",
+        "en": "Bridge TV Inverted Minor Splinter 3♠ over 1♣ – 2♣ (14+ HCP, singleton/void ♠)",
+        "fr": "Bridge TV Splinter Mineure Inversée 3♠ après 1♣ – 2♣ (14+ H, singleton/chicane ♠)"
       },
       "beschrijving": {
-        "nl": "3♠ (alert): splinter met 4+ ♠ fit en singleton/renonce (17–19 HCP)",
-        "en": "3♠ (alert): splinter with 4+ ♠ fit and singleton/void (17–19 HCP)",
-        "fr": "3♠ (alerté) : splinter avec fit 4+ ♠ et singleton/chicane (17–19 H)"
+        "nl": "3♠ (alert): splinter na inverted minor 1♣ – 2♣ met 14+ HCP en singleton of renonce ♠",
+        "en": "3♠ (alert): splinter after inverted minor 1♣ – 2♣ with 14+ HCP and singleton or void in ♠",
+        "fr": "3♠ (alerté) : splinter après mineure inversée 1♣ – 2♣ avec 14+ H et singleton ou chicane à ♠"
       },
       "familieId": "inverted-minors",
       "biedFase": "herbieding",
@@ -1971,14 +1663,14 @@
     {
       "id": "btv-inv-rebid-1d-splinter-3c",
       "naam": {
-        "nl": "Bridge TV 3♣ Splinter na 1♦ – 1♥/1♠ (17–19 HCP)",
-        "en": "Bridge TV 3♣ Splinter over 1♦ – 1♥/1♠ (17–19 HCP)",
-        "fr": "Bridge TV 3♣ Splinter après 1♦ – 1♥/1♠ (17–19 H)"
+        "nl": "Bridge TV Inverted Minor Splinter 3♣ na 1♦ – 2♦ (14+ HCP, singleton/renonce ♣)",
+        "en": "Bridge TV Inverted Minor Splinter 3♣ over 1♦ – 2♦ (14+ HCP, singleton/void ♣)",
+        "fr": "Bridge TV Splinter Mineure Inversée 3♣ après 1♦ – 2♦ (14+ H, singleton/chicane ♣)"
       },
       "beschrijving": {
-        "nl": "3♣ (alert): splinter met 4+ fit in partners hoge kleur en singleton/renonce ♣ (17–19 HCP)",
-        "en": "3♣ (alert): splinter with 4+ fit in partner's major and singleton/void ♣ (17–19 HCP)",
-        "fr": "3♣ (alerté) : splinter avec fit 4+ dans la majeure du partenaire et singleton/chicane ♣ (17–19 H)"
+        "nl": "3♣ (alert): splinter na inverted minor 1♦ – 2♦ met 14+ HCP en singleton of renonce ♣",
+        "en": "3♣ (alert): splinter after inverted minor 1♦ – 2♦ with 14+ HCP and singleton or void in ♣",
+        "fr": "3♣ (alerté) : splinter après mineure inversée 1♦ – 2♦ avec 14+ H et singleton ou chicane à ♣"
       },
       "familieId": "inverted-minors",
       "biedFase": "herbieding",
@@ -2069,14 +1761,14 @@
     {
       "id": "btv-antw-1h-2c-fit",
       "naam": {
-        "nl": "Bridge TV 2♣ Fit-bod na 1♥ (3+ ♥ fit, 10+ HCP)",
-        "en": "Bridge TV 2♣ Fit bid over 1♥ (3+ ♥ fit, 10+ HCP)",
-        "fr": "Bridge TV 2♣ Enchère avec fit après 1♥ (fit 3+ ♥, 10+ H)"
+        "nl": "Bridge TV 2♣ Fit-bod na 1♥ (3+ ♥ fit, 12+ HCP)",
+        "en": "Bridge TV 2♣ Fit bid over 1♥ (3+ ♥ fit, 12+ HCP)",
+        "fr": "Bridge TV 2♣ Enchère avec fit après 1♥ (fit 3+ ♥, 12+ H)"
       },
       "beschrijving": {
-        "nl": "2♣ (alert): 2/1 mancheforcing met fit (10+ HCP en 3+ ♥)",
-        "en": "2♣ (alert): 2/1 game forcing with fit (10+ HCP and 3+ ♥)",
-        "fr": "2♣ (alerté) : 2/1 forcing de manche avec fit (10+ H et 3+ ♥)"
+        "nl": "2♣ (alert): 2/1 mancheforcing met fit (12+ HCP, 3+ ♥ en 2+ ♣)",
+        "en": "2♣ (alert): 2/1 game forcing with fit (12+ HCP, 3+ ♥ and 2+ ♣)",
+        "fr": "2♣ (alerté) : 2/1 forcing de manche avec fit (12+ H, 3+ ♥ et 2+ ♣)"
       },
       "familieId": "twee-over-een-gf",
       "biedFase": "antwoord",
@@ -2107,14 +1799,14 @@
     {
       "id": "btv-antw-1h-2sa",
       "naam": {
-        "nl": "Bridge TV Jacoby 2SA na 1♥ (4+ ♥ fit, 12+ HCP)",
-        "en": "Bridge TV Jacoby 2NT over 1♥ (4+ ♥ fit, 12+ HCP)",
-        "fr": "Bridge TV Jacoby 2SA après 1♥ (fit 4+ ♥, 12+ H)"
+        "nl": "Bridge TV Fit-Invite 2SA na 1♥ (10–11 HCP 3+ ♥ of 8–9 HCP 4+ ♥)",
+        "en": "Bridge TV Fit-Invite 2NT over 1♥ (10–11 HCP 3+ ♥ or 8–9 HCP 4+ ♥)",
+        "fr": "Bridge TV 2SA Propositionnel avec Fit après 1♥ (10–11 H 3+ ♥ ou 8–9 H 4+ ♥)"
       },
       "beschrijving": {
-        "nl": "2SA (alert): Jacoby 2SA mancheforcing fitbod (4+ ♥ fit, 12+ HCP)",
-        "en": "2NT (alert): Jacoby 2NT game forcing raise (4+ ♥ fit, 12+ HCP)",
-        "fr": "2SA (alerté) : soutien Jacoby 2SA forcing de manche (fit 4+ ♥, 12+ H)"
+        "nl": "2SA (alert): fit-invite na 1♥ met 10–11 HCP en 3+ ♥ of 8–9 HCP en 4+ ♥ (zonder 4-kaart ♠)",
+        "en": "2NT (alert): fit-invite over 1♥ with 10–11 HCP and 3+ ♥ or 8–9 HCP and 4+ ♥ (without 4-card ♠)",
+        "fr": "2SA (alerté) : proposition avec fit après 1♥ avec 10–11 H et 3+ ♥ ou 8–9 H et 4+ ♥ (sans 4 cartes à ♠)"
       },
       "familieId": "twee-over-een-gf",
       "biedFase": "antwoord",
@@ -2157,50 +1849,16 @@
       "standaardActief": true
     },
     {
-      "id": "btv-antw-1h-1sa",
-      "naam": {
-        "nl": "Bridge TV 1SA na 1♥ (6–10 HCP, semi-forcing)",
-        "en": "Bridge TV 1NT over 1♥ (6–10 HCP, semi-forcing)",
-        "fr": "Bridge TV 1SA après 1♥ (6–10 H, semi-forcing)"
-      },
-      "beschrijving": {
-        "nl": "1SA: 6–10 HCP, ontkent 4♠ en ontkent 3+ ♥",
-        "en": "1NT: 6–10 HCP, denies 4♠ and denies 3+ ♥",
-        "fr": "1SA : 6–10 H, dénie 4♠ et dénie 3+ ♥"
-      },
-      "familieId": "twee-over-een-gf",
-      "biedFase": "antwoord",
-      "prioriteit": 78,
-      "condities": {
-        "hcp": {
-          "min": 6,
-          "max": 11
-        },
-        "kleurLengte": {
-          "schoppen": {
-            "max": 3
-          },
-          "harten": {
-            "max": 2
-          }
-        },
-        "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$"
-      },
-      "bod": "1SA",
-      "forcingStatus": "forcing-1-ronde",
-      "standaardActief": true
-    },
-    {
       "id": "btv-antw-1s-splinter-3sa",
       "naam": {
-        "nl": "Bridge TV 3SA Splinter na 1♠ (10–12 HCP, 4+ ♠, singleton/renonce onbekend)",
-        "en": "Bridge TV 3NT Splinter over 1♠ (10–12 HCP, 4+ ♠, unknown shortness)",
-        "fr": "Bridge TV 3SA Splinter après 1♠ (10–12 H, 4+ ♠, brièveté inconnue)"
+        "nl": "Bridge TV 3SA Splinter na 1♠ (10+ HCP, 4+ ♠, singleton/renonce ♥)",
+        "en": "Bridge TV 3NT Splinter over 1♠ (10+ HCP, 4+ ♠, singleton/void ♥)",
+        "fr": "Bridge TV 3SA Splinter après 1♠ (10+ H, 4+ ♠, singleton/chicane ♥)"
       },
       "beschrijving": {
-        "nl": "3SA (alert): niet-standaard splinter met 4+ ♠ fit en kortheid (10–12 HCP)",
-        "en": "3NT (alert): non-standard splinter with 4+ ♠ fit and shortness (10–12 HCP)",
-        "fr": "3SA (alerté) : splinter non standard avec fit 4+ ♠ et brièveté (10–12 H)"
+        "nl": "3SA (alert): splinter met 4+ ♠ fit en singleton of renonce ♥ (10+ HCP; 3♥ blijft 6+ ♥ inviterend)",
+        "en": "3NT (alert): splinter with 4+ ♠ fit and singleton or void in ♥ (10+ HCP; 3♥ stays 6+ ♥ invitational)",
+        "fr": "3SA (alerté) : splinter avec fit 4+ ♠ et singleton ou chicane à ♥ (10+ H ; 3♥ reste 6+ ♥ propositionnel)"
       },
       "familieId": "twee-over-een-gf",
       "biedFase": "antwoord",
@@ -2263,14 +1921,14 @@
     {
       "id": "btv-antw-1s-2c-fit",
       "naam": {
-        "nl": "Bridge TV 2♣ Fit-bod na 1♠ (3+ ♠ fit, 10+ HCP)",
-        "en": "Bridge TV 2♣ Fit bid over 1♠ (3+ ♠ fit, 10+ HCP)",
-        "fr": "Bridge TV 2♣ Enchère avec fit après 1♠ (fit 3+ ♠, 10+ H)"
+        "nl": "Bridge TV 2♣ Fit-bod na 1♠ (3+ ♠ fit, 12+ HCP)",
+        "en": "Bridge TV 2♣ Fit bid over 1♠ (3+ ♠ fit, 12+ HCP)",
+        "fr": "Bridge TV 2♣ Enchère avec fit après 1♠ (fit 3+ ♠, 12+ H)"
       },
       "beschrijving": {
-        "nl": "2♣ (alert): 2/1 mancheforcing met fit (10+ HCP en 3+ ♠)",
-        "en": "2♣ (alert): 2/1 game forcing with fit (10+ HCP and 3+ ♠)",
-        "fr": "2♣ (alerté) : 2/1 forcing de manche avec fit (10+ H et 3+ ♠)"
+        "nl": "2♣ (alert): 2/1 mancheforcing met fit (12+ HCP, 3+ ♠ en 2+ ♣)",
+        "en": "2♣ (alert): 2/1 game forcing with fit (12+ HCP, 3+ ♠ and 2+ ♣)",
+        "fr": "2♣ (alerté) : 2/1 forcing de manche avec fit (12+ H, 3+ ♠ et 2+ ♣)"
       },
       "familieId": "twee-over-een-gf",
       "biedFase": "antwoord",
@@ -2298,14 +1956,14 @@
     {
       "id": "btv-antw-1s-2sa",
       "naam": {
-        "nl": "Bridge TV Jacoby 2SA na 1♠ (4+ ♠ fit, 12+ HCP)",
-        "en": "Bridge TV Jacoby 2NT over 1♠ (4+ ♠ fit, 12+ HCP)",
-        "fr": "Bridge TV Jacoby 2SA après 1♠ (fit 4+ ♠, 12+ H)"
+        "nl": "Bridge TV Fit-Invite 2SA na 1♠ (10–11 HCP 3+ ♠ of 8–9 HCP 4+ ♠)",
+        "en": "Bridge TV Fit-Invite 2NT over 1♠ (10–11 HCP 3+ ♠ or 8–9 HCP 4+ ♠)",
+        "fr": "Bridge TV 2SA Propositionnel avec Fit après 1♠ (10–11 H 3+ ♠ ou 8–9 H 4+ ♠)"
       },
       "beschrijving": {
-        "nl": "2SA (alert): Jacoby 2SA mancheforcing fitbod (4+ ♠ fit, 12+ HCP)",
-        "en": "2NT (alert): Jacoby 2NT game forcing raise (4+ ♠ fit, 12+ HCP)",
-        "fr": "2SA (alerté) : soutien Jacoby 2SA forcing de manche (fit 4+ ♠, 12+ H)"
+        "nl": "2SA (alert): fit-invite na 1♠ met 10–11 HCP en 3+ ♠ of 8–9 HCP en 4+ ♠",
+        "en": "2NT (alert): fit-invite over 1♠ with 10–11 HCP and 3+ ♠ or 8–9 HCP and 4+ ♠",
+        "fr": "2SA (alerté) : proposition avec fit après 1♠ avec 10–11 H et 3+ ♠ ou 8–9 H et 4+ ♠"
       },
       "familieId": "twee-over-een-gf",
       "biedFase": "antwoord",
@@ -2371,37 +2029,6 @@
       },
       "bod": "2S",
       "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-antw-1s-1sa",
-      "naam": {
-        "nl": "Bridge TV 1SA na 1♠ (6–10 HCP, semi-forcing)",
-        "en": "Bridge TV 1NT over 1♠ (6–10 HCP, semi-forcing)",
-        "fr": "Bridge TV 1SA après 1♠ (6–10 H, semi-forcing)"
-      },
-      "beschrijving": {
-        "nl": "1SA: 6–10 HCP, ontkent 3+ ♠ fit",
-        "en": "1NT: 6–10 HCP, denies 3+ ♠ fit",
-        "fr": "1SA : 6–10 H, dénie un fit 3+ ♠"
-      },
-      "familieId": "twee-over-een-gf",
-      "biedFase": "antwoord",
-      "prioriteit": 78,
-      "condities": {
-        "hcp": {
-          "min": 6,
-          "max": 11
-        },
-        "kleurLengte": {
-          "schoppen": {
-            "max": 2
-          }
-        },
-        "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$"
-      },
-      "bod": "1SA",
-      "forcingStatus": "forcing-1-ronde",
       "standaardActief": true
     },
     {
@@ -3263,92 +2890,6 @@
       "standaardActief": true
     },
     {
-      "id": "btv-1sa-x-xx-straf",
-      "naam": {
-        "nl": "Bridge TV 1SA–(X)–XX (8+ HCP zonder 5M / na conventioneel X)",
-        "en": "Bridge TV 1NT–(X)–XX (8+ HCP without 5M / over conventional X)",
-        "fr": "Bridge TV 1SA–(X)–XX (8+ H sans 5M / sur X conventionnel)"
-      },
-      "beschrijving": {
-        "nl": "XX (alert): 8+ HCP zonder 5-kaart hoog (straf/belangstelling) na doublet op 1SA",
-        "en": "XX (alert): 8+ HCP without 5-card major (penalty/interest) after double over 1NT",
-        "fr": "XX (alerté) : 8+ H sans majeure 5ème (punitif/intérêt) après contre sur 1SA"
-      },
-      "familieId": "minor-transfers-2s-3c",
-      "biedFase": "competitief",
-      "prioriteit": 95,
-      "condities": {
-        "hcp": {
-          "min": 8,
-          "max": 37
-        },
-        "kleurLengte": {
-          "harten": {
-            "max": 4
-          },
-          "schoppen": {
-            "max": 4
-          }
-        },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X$"
-      },
-      "bod": "XX",
-      "alert": true,
-      "forcingStatus": "forcing-1-ronde",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-1sa-x-xx-vlucht-2c",
-      "naam": {
-        "nl": "Bridge TV 1SA–(X)–XX (0–7 HCP, vlucht naar 2♣/2♦ na strafdoublet)",
-        "en": "Bridge TV 1NT–(X)–XX (0–7 HCP, escape to 2♣/2♦ after penalty double)",
-        "fr": "Bridge TV 1SA–(X)–XX (0–7 H, fuite vers 2♣/2♦ après contre punitif)"
-      },
-      "beschrijving": {
-        "nl": "XX (alert): transfer naar 2♣ met zwakke hand (0–7 HCP) en 5+ ♣ of 5+ ♦",
-        "en": "XX (alert): transfer to 2♣ with weak hand (0–7 HCP) and 5+ ♣ or 5+ ♦",
-        "fr": "XX (alerté) : transfert vers 2♣ avec main faible (0–7 H) et 5+ ♣ ou 5+ ♦"
-      },
-      "familieId": "minor-transfers-2s-3c",
-      "biedFase": "competitief",
-      "prioriteit": 94,
-      "condities": {
-        "hcp": {
-          "min": 0,
-          "max": 7
-        },
-        "kleurLengte": {
-          "harten": {
-            "max": 4
-          },
-          "schoppen": {
-            "max": 4
-          }
-        },
-        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X$",
-        "anyOf": [
-          {
-            "kleurLengte": {
-              "klaveren": {
-                "min": 5
-              }
-            }
-          },
-          {
-            "kleurLengte": {
-              "ruiten": {
-                "min": 5
-              }
-            }
-          }
-        ]
-      },
-      "bod": "XX",
-      "alert": true,
-      "forcingStatus": "forcing-1-ronde",
-      "standaardActief": true
-    },
-    {
       "id": "btv-1sa-x-xx-opener-2c",
       "naam": {
         "nl": "Bridge TV Openaar 2♣ na 1SA–(X)–XX",
@@ -3399,69 +2940,6 @@
       },
       "bod": "2D",
       "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-2sa-3s-beide-laag",
-      "naam": {
-        "nl": "Bridge TV 3♠ na 2SA (beide lage kleuren)",
-        "en": "Bridge TV 3♠ over 2NT (both minors)",
-        "fr": "Bridge TV 3♠ après 2SA (les deux mineures)"
-      },
-      "beschrijving": {
-        "nl": "3♠ (alert): belooft beide lage kleuren (minimaal 5-5, of 5-4 met sleminteresse 10+ HCP)",
-        "en": "3♠ (alert): promises both minors (at least 5-5, or 5-4 with slam interest 10+ HCP)",
-        "fr": "3♠ (alerté) : promet les deux mineures (au moins 5-5, ou 5-4 avec intérêt de chelem 10+ H)"
-      },
-      "familieId": "niemeijer-2sa",
-      "biedFase": "antwoord",
-      "prioriteit": 93,
-      "condities": {
-        "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$",
-        "anyOf": [
-          {
-            "kleurLengte": {
-              "klaveren": {
-                "min": 5
-              },
-              "ruiten": {
-                "min": 5
-              }
-            }
-          },
-          {
-            "hcp": {
-              "min": 10,
-              "max": 37
-            },
-            "kleurLengte": {
-              "klaveren": {
-                "min": 5
-              },
-              "ruiten": {
-                "min": 4
-              }
-            }
-          },
-          {
-            "hcp": {
-              "min": 10,
-              "max": 37
-            },
-            "kleurLengte": {
-              "ruiten": {
-                "min": 5
-              },
-              "klaveren": {
-                "min": 4
-              }
-            }
-          }
-        ]
-      },
-      "bod": "3S",
-      "alert": true,
-      "forcingStatus": "manche-forcing",
       "standaardActief": true
     },
     {
@@ -3546,28 +3024,6 @@
       "standaardActief": true
     },
     {
-      "id": "btv-2sa-na-4h-4sa",
-      "naam": {
-        "nl": "Bridge TV Openaar 4SA na 2SA–4♥ (afwijzend voor ♣-slem)",
-        "en": "Bridge TV Opener 4NT over 2NT–4♥ (declines ♣-slam)",
-        "fr": "Bridge TV Ouvreur 4SA après 2SA–4♥ (refuse le chelem à ♣)"
-      },
-      "beschrijving": {
-        "nl": "4SA: afwijzend voor slem na 2SA–4♥ (nooit 5♣ zodat 4SA niet gepasseerd wordt)",
-        "en": "4NT: declines slam after 2NT–4♥ (never 5♣ so 4NT is not bypassed)",
-        "fr": "4SA : refuse le chelem après 2SA–4♥ (jamais 5♣ pour ne pas dépasser 4SA)"
-      },
-      "familieId": "niemeijer-2sa",
-      "biedFase": "herbieding",
-      "prioriteit": 91,
-      "condities": {
-        "biedverloopPatroon": "^(PAS-)*2SA-PAS-4H(-PAS)?$"
-      },
-      "bod": "4SA",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
       "id": "btv-2sa-4s-slem-d",
       "naam": {
         "nl": "Bridge TV 4♠ Sleminvite naar ♦ na 2SA (6+ ♦)",
@@ -3606,28 +3062,6 @@
       "standaardActief": true
     },
     {
-      "id": "btv-2sa-na-4s-4sa",
-      "naam": {
-        "nl": "Bridge TV Openaar 4SA na 2SA–4♠ (afwijzend voor ♦-slem)",
-        "en": "Bridge TV Opener 4NT over 2NT–4♠ (declines ♦-slam)",
-        "fr": "Bridge TV Ouvreur 4SA après 2SA–4♠ (refuse le chelem à ♦)"
-      },
-      "beschrijving": {
-        "nl": "4SA: afwijzend voor slem na 2SA–4♠ (onder 5♦ blijven)",
-        "en": "4NT: declines slam after 2NT–4♠ (staying under 5♦)",
-        "fr": "4SA : refuse le chelem après 2SA–4♠ (rester sous 5♦)"
-      },
-      "familieId": "niemeijer-2sa",
-      "biedFase": "herbieding",
-      "prioriteit": 91,
-      "condities": {
-        "biedverloopPatroon": "^(PAS-)*2SA-PAS-4S(-PAS)?$"
-      },
-      "bod": "4SA",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
       "id": "btv-gambling-na-4d-4sa",
       "naam": {
         "nl": "Bridge TV Gambling Openaar 4SA na 4♦ (7222)",
@@ -3649,200 +3083,6 @@
         "biedverloopPatroon": "^(PAS-)*3SA-PAS-(4R|4D)(-PAS)?$"
       },
       "bod": "4SA",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-preempt-3s-nv",
-      "naam": {
-        "nl": "Bridge TV 3♠ Preëmpt NV (6-kaart goede kwaliteit of 7-kaart)",
-        "en": "Bridge TV 3♠ Preempt NV (good quality 6-card or 7-card)",
-        "fr": "Bridge TV 3♠ Barrage NV (bonne couleur 6ème ou 7 cartes)"
-      },
-      "beschrijving": {
-        "nl": "Niet-kwetsbaar kan 3♠ ook op een goede 6-kaart (5–10 HCP) of 7-kaart",
-        "en": "Non-vulnerable 3♠ can also be on a good 6-card (5–10 HCP) or 7-card",
-        "fr": "Non vulnérable 3♠ peut aussi se faire sur une bonne 6ème (5–10 H) ou 7 cartes"
-      },
-      "familieId": "gambling-3sa",
-      "biedFase": "opening",
-      "prioriteit": 89,
-      "condities": {
-        "kwetsbaarheid": [
-          "geen",
-          "zij"
-        ],
-        "hcp": {
-          "min": 5,
-          "max": 10
-        },
-        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
-        "anyOf": [
-          {
-            "kleurLengte": {
-              "schoppen": {
-                "min": 7,
-                "max": 7
-              }
-            },
-            "honourKwaliteit": {
-              "schoppen": {
-                "minHonneurs": 1
-              }
-            }
-          },
-          {
-            "kleurLengte": {
-              "schoppen": {
-                "min": 6,
-                "max": 6
-              },
-              "harten": {
-                "max": 4
-              }
-            },
-            "honourKwaliteit": {
-              "schoppen": {
-                "minHonneurs": 2
-              }
-            }
-          }
-        ]
-      },
-      "bod": "3S",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-preempt-3d-nv",
-      "naam": {
-        "nl": "Bridge TV 3♦ Preëmpt NV (6-kaart goede kwaliteit of 7-kaart)",
-        "en": "Bridge TV 3♦ Preempt NV (good quality 6-card or 7-card)",
-        "fr": "Bridge TV 3♦ Barrage NV (bonne couleur 6ème ou 7 cartes)"
-      },
-      "beschrijving": {
-        "nl": "Niet-kwetsbaar kan 3♦ ook op een goede 6-kaart (ook naast 4M, 5–10 HCP) of 7-kaart",
-        "en": "Non-vulnerable 3♦ can also be on a good 6-card (also alongside 4M, 5–10 HCP) or 7-card",
-        "fr": "Non vulnérable 3♦ peut aussi se faire sur une bonne 6ème (aussi avec 4M, 5–10 H) ou 7 cartes"
-      },
-      "familieId": "gambling-3sa",
-      "biedFase": "opening",
-      "prioriteit": 87,
-      "condities": {
-        "kwetsbaarheid": [
-          "geen",
-          "zij"
-        ],
-        "hcp": {
-          "min": 5,
-          "max": 10
-        },
-        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
-        "anyOf": [
-          {
-            "kleurLengte": {
-              "ruiten": {
-                "min": 7,
-                "max": 7
-              }
-            },
-            "honourKwaliteit": {
-              "ruiten": {
-                "minHonneurs": 1
-              }
-            }
-          },
-          {
-            "kleurLengte": {
-              "ruiten": {
-                "min": 6,
-                "max": 6
-              },
-              "harten": {
-                "max": 4
-              },
-              "schoppen": {
-                "max": 4
-              }
-            },
-            "honourKwaliteit": {
-              "ruiten": {
-                "minHonneurs": 2
-              }
-            }
-          }
-        ]
-      },
-      "bod": "3D",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-preempt-3d-wel",
-      "naam": {
-        "nl": "Bridge TV 3♦ Preëmpt Kwetsbaar (7-kaart, 6–10 HCP)",
-        "en": "Bridge TV 3♦ Preempt Vulnerable (7-card, 6–10 HCP)",
-        "fr": "Bridge TV Barrage 3♦ Vulnérable (7 cartes, 6–10 H)"
-      },
-      "beschrijving": {
-        "nl": "Kwetsbaar belooft 3♦ een goede 7-kaart (6–10 HCP)",
-        "en": "Vulnerable 3♦ promises a good 7-card suit (6–10 HCP)",
-        "fr": "Vulnérable 3♦ promet une bonne couleur 7e (6–10 H)"
-      },
-      "familieId": "gambling-3sa",
-      "biedFase": "opening",
-      "prioriteit": 87,
-      "condities": {
-        "kwetsbaarheid": [
-          "wij",
-          "allen"
-        ],
-        "hcp": {
-          "min": 6,
-          "max": 10
-        },
-        "kleurLengte": {
-          "ruiten": {
-            "min": 7,
-            "max": 7
-          }
-        },
-        "honourKwaliteit": {
-          "ruiten": {
-            "minHonneurs": 1
-          }
-        },
-        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
-        "anyOf": [
-          {
-            "zarPunten": {
-              "max": 25
-            }
-          },
-          {
-            "kleurLengte": {
-              "klaveren": {
-                "max": 1
-              }
-            }
-          },
-          {
-            "kleurLengte": {
-              "harten": {
-                "max": 1
-              }
-            }
-          },
-          {
-            "kleurLengte": {
-              "schoppen": {
-                "max": 1
-              }
-            }
-          }
-        ]
-      },
-      "bod": "3D",
       "forcingStatus": "non-forcing",
       "standaardActief": true
     },
@@ -4286,29 +3526,41 @@
     {
       "id": "btv-comp-cuebid-3c-na-1h-2c",
       "naam": {
-        "nl": "Bridge TV Cuebid 3♣ na 1♥ – (2♣)",
-        "en": "Bridge TV Cuebid 3♣ over 1♥ – (2♣)",
-        "fr": "Bridge TV Cue-bid 3♣ après 1♥ – (2♣)"
+        "nl": "Bridge TV Cuebid 3♣ na 1♥/1♠ – (2♣) (10+ HCP, 3+ fit)",
+        "en": "Bridge TV Cuebid 3♣ over 1♥/1♠ – (2♣) (10+ HCP, 3+ fit)",
+        "fr": "Bridge TV Cue-bid 3♣ après 1♥/1♠ – (2♣) (10+ H, fit 3+)"
       },
       "beschrijving": {
-        "nl": "Kleur van de tegenpartij (3♣) na 1♥ – (2♣): inviterende of sterkere hand (10+ HCP) met 3+ ♥ fit",
-        "en": "Opponent's suit (3♣) over 1♥ – (2♣): invitational or stronger hand (10+ HCP) with 3+ ♥ fit",
-        "fr": "Couleur adverse (3♣) sur 1♥ – (2♣) : main propositionnelle ou plus forte (10+ H) avec fit 3+ ♥"
+        "nl": "Cuebid 3♣ (alert) na 1♥/1♠ – (2♣): inviterende of sterkere hand (10+ HCP) met 3+ troefsteun",
+        "en": "Cuebid 3♣ (alert) over 1♥/1♠ – (2♣): invitational or stronger hand (10+ HCP) with 3+ trump support",
+        "fr": "Cue-bid 3♣ (alerté) sur 1♥/1♠ – (2♣) : main propositionnelle ou plus forte (10+ H) avec soutien 3+ atouts"
       },
       "familieId": "btv-verdediging-competitief",
       "biedFase": "competitief",
-      "prioriteit": 94,
+      "prioriteit": 95,
       "condities": {
         "hcp": {
           "min": 10,
           "max": 37
         },
-        "kleurLengte": {
-          "harten": {
-            "min": 3
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 3
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1H-2C$"
+          },
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 3
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1S-2C$"
           }
-        },
-        "biedverloopPatroon": "^(PAS-)*1H-2C$"
+        ]
       },
       "bod": "3C",
       "alert": true,
@@ -4486,40 +3738,6 @@
       "standaardActief": true
     },
     {
-      "id": "btv-volg-1sa-15-18",
-      "naam": {
-        "nl": "Bridge TV 1SA Volgbod (15–18 HCP met stopper)",
-        "en": "Bridge TV 1NT Overcall (15–18 HCP with stopper)",
-        "fr": "Bridge TV Intervention 1SA (15–18 H avec arrêt)"
-      },
-      "beschrijving": {
-        "nl": "Direct 1SA volgbod (15–18 HCP, evenwichtig met stopper); hierna system-on",
-        "en": "Direct 1NT overcall (15–18 HCP, balanced with stopper); system-on applies",
-        "fr": "Intervention directe à 1SA (15–18 H, régulier avec arrêt) ; système maintenu ensuite"
-      },
-      "familieId": "btv-verdediging-competitief",
-      "biedFase": "volgbod",
-      "prioriteit": 92,
-      "condities": {
-        "hcp": {
-          "min": 15,
-          "max": 18
-        },
-        "verdeling": [
-          "4333",
-          "4432",
-          "5332"
-        ],
-        "stopperInKleur": {
-          "laatsteTegenstanderKleur": true
-        },
-        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-PAS)?$"
-      },
-      "bod": "1SA",
-      "forcingStatus": "non-forcing",
-      "standaardActief": true
-    },
-    {
       "id": "btv-volg-2sa-niemeijer-3c",
       "naam": {
         "nl": "Bridge TV System-on Niemeijer 3♣ na 2SA over Zwakke 2",
@@ -4600,9 +3818,9 @@
     {
       "id": "btv-landy-x-eigen-1sa",
       "naam": {
-        "nl": "Bridge TV Landy Doublet (X) na 1SA (16+ HCP)",
-        "en": "Bridge TV Landy Double (X) over 1NT (16+ HCP)",
-        "fr": "Bridge TV Contre Landy (X) sur 1SA (16+ H)"
+        "nl": "Bridge TV Landy Doublet (X) na 1SA (16+ HCP, eigen 1SA)",
+        "en": "Bridge TV Landy Double (X) over 1NT (16+ HCP, own 1NT)",
+        "fr": "Bridge TV Contre Landy (X) sur 1SA (16+ H, propre 1SA)"
       },
       "beschrijving": {
         "nl": "Landy X tegen vijandelijke 1SA: toont sterke eigen 1SA-hand (16+ HCP); hierna system-on (Stayman & Jacoby)",
@@ -4841,38 +4059,6 @@
       "bod": "2SA",
       "alert": true,
       "forcingStatus": "forcing-1-ronde",
-      "standaardActief": true
-    },
-    {
-      "id": "btv-zw2-lebensohl-direct-3h",
-      "naam": {
-        "nl": "Bridge TV Constructief 3♥ na (Zwakke 2) – X (8–11 HCP)",
-        "en": "Bridge TV Constructive 3♥ over (Weak 2) – X (8–11 HCP)",
-        "fr": "Bridge TV 3♥ Constructif après (2 Faible) – X (8–11 H)"
-      },
-      "beschrijving": {
-        "nl": "Direct 3♥ na (2♦/2♠) – X belooft 8–11 HCP en een echte ♥-kleur",
-        "en": "Direct 3♥ over (2♦/2♠) – X promises 8–11 HCP and a natural ♥ suit",
-        "fr": "Direct 3♥ sur (2♦/2♠) – X promet 8–11 H et une couleur ♥ naturelle"
-      },
-      "familieId": "btv-verdediging-competitief",
-      "biedFase": "volgbod",
-      "prioriteit": 92,
-      "condities": {
-        "hcp": {
-          "min": 8,
-          "max": 11
-        },
-        "kleurLengte": {
-          "harten": {
-            "min": 4
-          }
-        },
-        "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-X-PAS$"
-      },
-      "bod": "3H",
-      "alert": false,
-      "forcingStatus": "non-forcing",
       "standaardActief": true
     },
     {
@@ -5131,14 +4317,14 @@
     {
       "id": "btv-rev-1c-1h-2d-3d-3s",
       "naam": {
-        "nl": "Bridge TV Opener 3♥ (probeert 3SA) na 1♣ – 1♥ (♠) – 2♦ – 3♦",
-        "en": "Bridge TV Opener 3♥ (probing 3NT) after 1♣ – 1♥ (♠) – 2♦ – 3♦",
-        "fr": "Bridge TV Ouvreur 3♥ (sondant 3SA) après 1♣ – 1♥ (♠) – 2♦ – 3♦"
+        "nl": "Bridge TV Opener 3♠ (probeert 3SA / toont ♠-waarde) na 1♣ – 1♥ (♠) – 2♦ – 3♦",
+        "en": "Bridge TV Opener 3♠ (probing 3NT / showing ♠ value) after 1♣ – 1♥ (♠) – 2♦ – 3♦",
+        "fr": "Bridge TV Ouvreur 3♠ (sondant 3SA / montrant valeur ♠) après 1♣ – 1♥ (♠) – 2♦ – 3♦"
       },
       "beschrijving": {
-        "nl": "Zonder hartendekking zoekt openaar met 3♥ naar een ♥-stopper bij partner voor 3SA of 5♦",
-        "en": "Without a heart stopper opener probes with 3♥ looking for a ♥ stopper toward 3NT or 5♦",
-        "fr": "Sans arrêt cœur l'ouvreur sonde par 3♥ vers 3SA ou 5♦"
+        "nl": "Zonder hartendekking biedt openaar 3♠ (♠-waarde, op zoek naar ♥-stopper voor 3SA of anders 5♦)",
+        "en": "Without a heart stopper opener bids 3♠ (spade value, probing for a ♥ stopper toward 3NT or 5♦)",
+        "fr": "Sans arrêt cœur l'ouvreur dit 3♠ (valeur ♠, sondant un arrêt ♥ vers 3SA ou 5♦)"
       },
       "familieId": "btv-opening-1-amersfoort",
       "biedFase": "herbieding",
@@ -5627,6 +4813,573 @@
       "bod": "2H",
       "forcingStatus": "non-forcing",
       "standaardActief": true
+    },
+    {
+      "id": "btv-1sa-x-xx",
+      "naam": {
+        "nl": "Bridge TV 1SA–(X)–XX (8+ HCP zonder 5M óf 0–7 HCP met 5+ ♣/♦ vlucht)",
+        "en": "Bridge TV 1NT–(X)–XX (8+ HCP without 5M or 0–7 HCP with 5+ ♣/♦ escape)",
+        "fr": "Bridge TV 1SA–(X)–XX (8+ H sans 5M ou 0–7 H fuite 5+ ♣/♦)"
+      },
+      "beschrijving": {
+        "nl": "XX (alert): tweeledig na doublet op 1SA — 8+ HCP zonder 5-kaart hoog óf 0–7 HCP met 5+ ♣/♦ (openaar biedt verplicht 2♣)",
+        "en": "XX (alert): dual meaning after double of 1NT — 8+ HCP without 5-card major or 0–7 HCP with 5+ ♣/♦ (opener bids mandatory 2♣)",
+        "fr": "XX (alerté) : double sens après contre sur 1SA — 8+ H sans majeure 5ème ou 0–7 H avec 5+ ♣/♦ (l'ouvreur dit obligatoirement 2♣)"
+      },
+      "familieId": "minor-transfers-2s-3c",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "kleurLengte": {
+          "harten": {
+            "max": 4
+          },
+          "schoppen": {
+            "max": 4
+          }
+        },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X$",
+        "anyOf": [
+          {
+            "hcp": {
+              "min": 8,
+              "max": 37
+            }
+          },
+          {
+            "hcp": {
+              "min": 0,
+              "max": 7
+            },
+            "kleurLengte": {
+              "klaveren": {
+                "min": 5
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 0,
+              "max": 7
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 5
+              }
+            }
+          }
+        ]
+      },
+      "bod": "XX",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-1sa-x-xx-2c-pas",
+      "naam": {
+        "nl": "Bridge TV Antwoorder Pas op 2♣ na 1SA–(X)–XX (0–7 HCP, 5+ ♣)",
+        "en": "Bridge TV Responder Pass over 2♣ after 1NT–(X)–XX (0–7 HCP, 5+ ♣)",
+        "fr": "Bridge TV Répondant Passe sur 2♣ après 1SA–(X)–XX (0–7 H, 5+ ♣)"
+      },
+      "beschrijving": {
+        "nl": "Met een zwakke vluchthand (0–7 HCP) en 5+ ♣ past antwoorder op openaars verplichte 2♣",
+        "en": "With a weak escape hand (0–7 HCP) and 5+ ♣ responder passes opener's mandatory 2♣",
+        "fr": "Avec une main faible de fuite (0–7 H) et 5+ ♣ le répondant passe sur le 2♣ obligatoire"
+      },
+      "familieId": "minor-transfers-2s-3c",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": {
+          "min": 0,
+          "max": 7
+        },
+        "kleurLengte": {
+          "klaveren": {
+            "min": 5
+          },
+          "ruiten": {
+            "max": 4
+          }
+        },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-XX-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "PAS",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-1sa-x-xx-2c-2sa",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 2SA na 1SA–(X)–XX–2♣ (8–9 HCP inviterend)",
+        "en": "Bridge TV Responder 2NT after 1NT–(X)–XX–2♣ (8–9 HCP invitational)",
+        "fr": "Bridge TV Répondant 2SA après 1SA–(X)–XX–2♣ (8–9 H propositionnel)"
+      },
+      "beschrijving": {
+        "nl": "Na 1SA–(X)–XX–2♣ toont 2SA de sterke variant met 8–9 HCP inviterend",
+        "en": "After 1NT–(X)–XX–2♣, 2NT shows the strong variant with 8–9 HCP invitational",
+        "fr": "Après 1SA–(X)–XX–2♣, 2SA montre la variante forte avec 8–9 H propositionnel"
+      },
+      "familieId": "minor-transfers-2s-3c",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "hcp": {
+          "min": 8,
+          "max": 9
+        },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-XX-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "2SA",
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-1sa-x-xx-2c-3sa",
+      "naam": {
+        "nl": "Bridge TV Antwoorder 3SA na 1SA–(X)–XX–2♣ (10+ HCP manche)",
+        "en": "Bridge TV Responder 3NT after 1NT–(X)–XX–2♣ (10+ HCP game)",
+        "fr": "Bridge TV Répondant 3SA après 1SA–(X)–XX–2♣ (10+ H manche)"
+      },
+      "beschrijving": {
+        "nl": "Na 1SA–(X)–XX–2♣ biedt antwoorder met 10+ HCP direct de 3SA-manche",
+        "en": "After 1NT–(X)–XX–2♣ responder bids 3NT game directly with 10+ HCP",
+        "fr": "Après 1SA–(X)–XX–2♣ le répondant conclut directement à 3SA avec 10+ H"
+      },
+      "familieId": "minor-transfers-2s-3c",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": {
+          "min": 10,
+          "max": 37
+        },
+        "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?X-XX-(PAS-)?2C(-PAS)?$"
+      },
+      "bod": "3SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2sa-na-3s-4c",
+      "naam": {
+        "nl": "Bridge TV Openaar 4♣ na 2SA–3♠ (legt ♣-fit vast)",
+        "en": "Bridge TV Opener 4♣ over 2NT–3♠ (sets ♣ fit)",
+        "fr": "Bridge TV Ouvreur 4♣ après 2SA–3♠ (fixe le fit ♣)"
+      },
+      "beschrijving": {
+        "nl": "Na 2SA–3♠ (beide lage kleuren): 4♣ legt klaveren vast als troefkleur met sleminteresse",
+        "en": "After 2NT–3♠ (both minors): 4♣ sets clubs as trump with slam interest",
+        "fr": "Après 2SA–3♠ (les deux mineures) : 4♣ fixe les trèfles comme atout avec intérêt de chelem"
+      },
+      "familieId": "niemeijer-2sa",
+      "biedFase": "herbieding",
+      "prioriteit": 95,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*2SA-PAS-3S(-PAS)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "klaveren": {
+                "min": 4
+              },
+              "ruiten": {
+                "max": 4
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 21,
+              "max": 22
+            },
+            "kleurLengte": {
+              "klaveren": {
+                "min": 3
+              },
+              "ruiten": {
+                "max": 3
+              }
+            }
+          }
+        ]
+      },
+      "bod": "4C",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2sa-na-3s-4d",
+      "naam": {
+        "nl": "Bridge TV Openaar 4♦ na 2SA–3♠ (legt ♦-fit vast)",
+        "en": "Bridge TV Opener 4♦ over 2NT–3♠ (sets ♦ fit)",
+        "fr": "Bridge TV Ouvreur 4♦ après 2SA–3♠ (fixe le fit ♦)"
+      },
+      "beschrijving": {
+        "nl": "Na 2SA–3♠ (beide lage kleuren): 4♦ legt ruiten vast als troefkleur met sleminteresse",
+        "en": "After 2NT–3♠ (both minors): 4♦ sets diamonds as trump with slam interest",
+        "fr": "Après 2SA–3♠ (les deux mineures) : 4♦ fixe les carreaux comme atout avec intérêt de chelem"
+      },
+      "familieId": "niemeijer-2sa",
+      "biedFase": "herbieding",
+      "prioriteit": 96,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*2SA-PAS-3S(-PAS)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 4
+              },
+              "klaveren": {
+                "max": 3
+              }
+            }
+          },
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 5
+              },
+              "klaveren": {
+                "max": 4
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 21,
+              "max": 22
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 3
+              },
+              "klaveren": {
+                "max": 2
+              }
+            }
+          }
+        ]
+      },
+      "bod": "4D",
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2sa-na-4s-5c",
+      "naam": {
+        "nl": "Bridge TV Openaar 5♣ na 2SA–4♠ (slempositief voor ♦)",
+        "en": "Bridge TV Opener 5♣ over 2NT–4♠ (slam positive for ♦)",
+        "fr": "Bridge TV Ouvreur 5♣ après 2SA–4♠ (positif chelem pour ♦)"
+      },
+      "beschrijving": {
+        "nl": "5♣ (alert): positief voor ♦-slem na 2SA–4♠ (4+ ♦, of 3+ ♦ met 21–22 HCP)",
+        "en": "5♣ (alert): positive for ♦-slam after 2NT–4♠ (4+ ♦, or 3+ ♦ with 21–22 HCP)",
+        "fr": "5♣ (alerté) : positif pour le chelem à ♦ après 2SA–4♠ (4+ ♦, ou 3+ ♦ avec 21–22 H)"
+      },
+      "familieId": "niemeijer-2sa",
+      "biedFase": "herbieding",
+      "prioriteit": 94,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*2SA-PAS-4S(-PAS)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 4
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 21,
+              "max": 22
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 3
+              }
+            }
+          }
+        ]
+      },
+      "bod": "5C",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-2sa-na-slem-4sa",
+      "naam": {
+        "nl": "Bridge TV Openaar 4SA na 2SA–3♠/4♥/4♠ (afwijzend voor lage-kleur slem)",
+        "en": "Bridge TV Opener 4NT over 2NT–3♠/4♥/4♠ (declines minor slam)",
+        "fr": "Bridge TV Ouvreur 4SA après 2SA–3♠/4♥/4♠ (refuse le chelem mineur)"
+      },
+      "beschrijving": {
+        "nl": "4SA: afwijzend voor slem na 2SA–3♠ (beide laag) of 2SA–4♥/4♠ (sleminvite ♣/♦)",
+        "en": "4NT: declines slam after 2NT–3♠ (both minors) or 2NT–4♥/4♠ (♣/♦ slam invite)",
+        "fr": "4SA : refuse le chelem après 2SA–3♠ (les deux mineures) ou 2SA–4♥/4♠ (proposition chelem ♣/♦)"
+      },
+      "familieId": "niemeijer-2sa",
+      "biedFase": "herbieding",
+      "prioriteit": 91,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*2SA-PAS-(3S|4H|4S)(-PAS)?$"
+      },
+      "bod": "4SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1d-3d-4s",
+      "naam": {
+        "nl": "Bridge TV Michaels Antwoord 4♠ na (1♦)–3♦ (manche met ♠-fit)",
+        "en": "Bridge TV Michaels Response 4♠ over (1♦)–3♦ (game with ♠ fit)",
+        "fr": "Bridge TV Réponse Michaels 4♠ après (1♦)–3♦ (manche avec fit ♠)"
+      },
+      "beschrijving": {
+        "nl": "Na (1♦)–3♦ (5–5 ♣+♠) biedt partner direct 4♠ met 3+ ♠ en 10+ HCP (of 4+ ♠ en 8+ HCP)",
+        "en": "After (1♦)–3♦ (5–5 ♣+♠) partner bids 4♠ directly with 3+ ♠ and 10+ HCP (or 4+ ♠ and 8+ HCP)",
+        "fr": "Après (1♦)–3♦ (5–5 ♣+♠) le partenaire dit directement 4♠ avec 3+ ♠ et 10+ H (ou 4+ ♠ et 8+ H)"
+      },
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 96,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-PAS-)?(3R|3D)-PAS$",
+        "anyOf": [
+          {
+            "hcp": {
+              "min": 10,
+              "max": 37
+            },
+            "kleurLengte": {
+              "schoppen": {
+                "min": 3
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 8,
+              "max": 37
+            },
+            "kleurLengte": {
+              "schoppen": {
+                "min": 4
+              }
+            }
+          }
+        ]
+      },
+      "bod": "4S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1d-3d-3s",
+      "naam": {
+        "nl": "Bridge TV Michaels Antwoord 3♠ na (1♦)–3♦ (voorkeur ♠)",
+        "en": "Bridge TV Michaels Response 3♠ over (1♦)–3♦ (preference for ♠)",
+        "fr": "Bridge TV Réponse Michaels 3♠ après (1♦)–3♦ (préférence ♠)"
+      },
+      "beschrijving": {
+        "nl": "Na (1♦)–3♦ (5–5 ♣+♠) kiest partner 3♠ als voorkeur voor schoppen",
+        "en": "After (1♦)–3♦ (5–5 ♣+♠) partner chooses 3♠ as preference for spades",
+        "fr": "Après (1♦)–3♦ (5–5 ♣+♠) le partenaire choisit 3♠ comme préférence à pique"
+      },
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 94,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-PAS-)?(3R|3D)-PAS$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 3
+              }
+            }
+          },
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 2
+              },
+              "klaveren": {
+                "max": 3
+              }
+            }
+          },
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "max": 1
+              },
+              "klaveren": {
+                "max": 2
+              }
+            }
+          }
+        ]
+      },
+      "bod": "3S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-michaels-1d-3d-4c",
+      "naam": {
+        "nl": "Bridge TV Michaels Antwoord 4♣ na (1♦)–3♦ (voorkeur ♣)",
+        "en": "Bridge TV Michaels Response 4♣ over (1♦)–3♦ (preference for ♣)",
+        "fr": "Bridge TV Réponse Michaels 4♣ après (1♦)–3♦ (préférence ♣)"
+      },
+      "beschrijving": {
+        "nl": "Na (1♦)–3♦ (5–5 ♣+♠) kiest partner 4♣ met duidelijke voorkeur voor klaveren",
+        "en": "After (1♦)–3♦ (5–5 ♣+♠) partner chooses 4♣ with clear preference for clubs",
+        "fr": "Après (1♦)–3♦ (5–5 ♣+♠) le partenaire choisit 4♣ avec nette préférence à trèfle"
+      },
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 93,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-PAS-)?(3R|3D)-PAS$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "klaveren": {
+                "min": 4
+              },
+              "schoppen": {
+                "max": 2
+              }
+            }
+          },
+          {
+            "kleurLengte": {
+              "klaveren": {
+                "min": 3
+              },
+              "schoppen": {
+                "max": 1
+              }
+            }
+          }
+        ]
+      },
+      "bod": "4C",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-3d-na-1m-2d",
+      "naam": {
+        "nl": "Bridge TV Cuebid 3♦ na 1♥/1♠ – (2♦) (10+ HCP, 3+ fit)",
+        "en": "Bridge TV Cuebid 3♦ over 1♥/1♠ – (2♦) (10+ HCP, 3+ fit)",
+        "fr": "Bridge TV Cue-bid 3♦ après 1♥/1♠ – (2♦) (10+ H, fit 3+)"
+      },
+      "beschrijving": {
+        "nl": "Cuebid 3♦ (alert) na 1♥/1♠ – (2♦): inviterende of sterkere hand (10+ HCP) met 3+ troefsteun",
+        "en": "Cuebid 3♦ (alert) over 1♥/1♠ – (2♦): invitational or stronger hand (10+ HCP) with 3+ trump support",
+        "fr": "Cue-bid 3♦ (alerté) sur 1♥/1♠ – (2♦) : main propositionnelle ou plus forte (10+ H) avec soutien 3+ atouts"
+      },
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": {
+          "min": 10,
+          "max": 37
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 3
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1H-(2R|2D)$"
+          },
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 3
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1S-(2R|2D)$"
+          }
+        ]
+      },
+      "bod": "3D",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-comp-cuebid-3h-na-1s-2h",
+      "naam": {
+        "nl": "Bridge TV Cuebid 3♥ na 1♠ – (2♥) (10+ HCP, 3+ ♠ fit)",
+        "en": "Bridge TV Cuebid 3♥ over 1♠ – (2♥) (10+ HCP, 3+ ♠ fit)",
+        "fr": "Bridge TV Cue-bid 3♥ après 1♠ – (2♥) (10+ H, fit 3+ ♠)"
+      },
+      "beschrijving": {
+        "nl": "Cuebid 3♥ (alert) na 1♠ – (2♥): inviterende of sterkere hand (10+ HCP) met 3+ ♠ troefsteun",
+        "en": "Cuebid 3♥ (alert) over 1♠ – (2♥): invitational or stronger hand (10+ HCP) with 3+ ♠ trump support",
+        "fr": "Cue-bid 3♥ (alerté) sur 1♠ – (2♥) : main propositionnelle ou plus forte (10+ H) avec soutien 3+ ♠"
+      },
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "competitief",
+      "prioriteit": 95,
+      "condities": {
+        "hcp": {
+          "min": 10,
+          "max": 37
+        },
+        "kleurLengte": {
+          "schoppen": {
+            "min": 3
+          }
+        },
+        "biedverloopPatroon": "^(PAS-)*1S-2H$"
+      },
+      "bod": "3H",
+      "alert": true,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    {
+      "id": "btv-zw2-lebensohl-direct-3c",
+      "naam": {
+        "nl": "Bridge TV Constructief 3♣ na (Zwakke 2) – X (8–11 HCP)",
+        "en": "Bridge TV Constructive 3♣ over (Weak 2) – X (8–11 HCP)",
+        "fr": "Bridge TV 3♣ Constructif après (2 Faible) – X (8–11 H)"
+      },
+      "beschrijving": {
+        "nl": "Direct 3♣ na (2♦/2♥/2♠) – X toont een constructieve hand (8–11 HCP) met 4+ ♣",
+        "en": "Direct 3♣ over (2♦/2♥/2♠) – X shows a constructive hand (8–11 HCP) with 4+ ♣",
+        "fr": "Direct 3♣ sur (2♦/2♥/2♠) – X montre une main constructive (8–11 H) avec 4+ ♣"
+      },
+      "familieId": "btv-verdediging-competitief",
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": {
+          "min": 8,
+          "max": 11
+        },
+        "kleurLengte": {
+          "klaveren": {
+            "min": 4
+          }
+        },
+        "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS$"
+      },
+      "bod": "3C",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
     }
   ],
   "ruleOverrides": {
@@ -5761,7 +5514,7 @@
       "prioriteit": 93,
       "condities": {
         "hcp": {
-          "min": 9,
+          "min": 10,
           "max": 17
         },
         "kleurLengte": {
@@ -5825,7 +5578,7 @@
       "prioriteit": 93,
       "condities": {
         "hcp": {
-          "min": 9,
+          "min": 10,
           "max": 17
         },
         "kleurLengte": {
@@ -6322,8 +6075,16 @@
       "standaardActief": true
     },
     "GAMBLING_3NT_OPEN_C": {
-      "naam": "Bridge TV Gambling 3SA (dichte 7+ m zonder zij-A/H)",
-      "beschrijving": "3SA (alert): Gambling 3SA met een dichte 7+ kaart ♣ of ♦ (AKQ...) en zonder Aas of Heer ernaast",
+      "naam": {
+        "nl": "Bridge TV Gambling 3SA (dichte 7+ m zonder zij-A/H)",
+        "en": "Bridge TV Gambling 3NT (solid 7+ minor without outside A/K)",
+        "fr": "Bridge TV 3SA Gambling (mineure 7+ solide sans A/R extérieur)"
+      },
+      "beschrijving": {
+        "nl": "3SA (alert): dichte 7+ kaart ♣ of ♦ (AKQ...) zonder Aas of Heer erbuiten (totaal exact 1 Aas en 1 Heer in de dichte kleur)",
+        "en": "3NT (alert): solid 7+ card ♣ or ♦ (AKQ...) without an outside Ace or King (total exactly 1 Ace and 1 King in the solid minor)",
+        "fr": "3SA (alerté) : 7+ cartes solides à ♣ ou ♦ (ARD...) sans As ni Roi extérieur (exactement 1 As et 1 Roi au total dans la mineure)"
+      },
       "biedFase": "opening",
       "prioriteit": 97,
       "condities": {
@@ -6347,8 +6108,8 @@
               "klaveren": {
                 "vereistePlaatjes": [
                   "A",
-                  "H",
-                  "V"
+                  "K",
+                  "Q"
                 ]
               }
             }
@@ -6363,8 +6124,8 @@
               "ruiten": {
                 "vereistePlaatjes": [
                   "A",
-                  "H",
-                  "V"
+                  "K",
+                  "Q"
                 ]
               }
             }
@@ -6411,15 +6172,19 @@
       "standaardActief": true
     },
     "preempt-3c-klaveren": {
-      "naam": "Bridge TV 3♣ Preëmpt NV (6-kaart goede kwaliteit of 7-kaart)",
-      "beschrijving": "Niet-kwetsbaar kan 3♣ ook op een goede 6-kaart (ook naast 4-kaart hoog, 5–10 HCP) of 7-kaart",
+      "naam": {
+        "nl": "Bridge TV 3♣ Preëmpt (7-kaart; NV ook goede 6-kaart)",
+        "en": "Bridge TV 3♣ Preempt (7-card; NV also good 6-card)",
+        "fr": "Bridge TV Barrage 3♣ (7 cartes ; NV aussi bonne 6ème)"
+      },
+      "beschrijving": {
+        "nl": "3♣ preëmpt: 7-kaart ♣ (5–10 HCP) in elke kwetsbaarheid; niet-kwetsbaar ook goede 6-kaart ♣ (ook naast 4M)",
+        "en": "3♣ preempt: 7-card ♣ (5–10 HCP) at any vulnerability; non-vulnerable also good 6-card ♣ (even alongside 4M)",
+        "fr": "Barrage 3♣ : 7 cartes à ♣ (5–10 H) à toute vulnérabilité ; non vulnérable aussi bonne 6ème à ♣ (même avec 4M)"
+      },
       "biedFase": "opening",
       "prioriteit": 87,
       "condities": {
-        "kwetsbaarheid": [
-          "geen",
-          "zij"
-        ],
         "hcp": {
           "min": 5,
           "max": 10
@@ -6440,6 +6205,10 @@
             }
           },
           {
+            "kwetsbaarheid": [
+              "geen",
+              "zij"
+            ],
             "kleurLengte": {
               "klaveren": {
                 "min": 6,
@@ -6465,18 +6234,19 @@
       "standaardActief": true
     },
     "opening-zwakke-2h": {
-      "naam": "Bridge TV Zwakke 2♥ NV tegen Wel 1e/3e hand (5–6 kaart)",
-      "beschrijving": "Alleen NV tegen Wel in 1e of 3e hand is een 5-kaart zwakke 2♥ toegestaan (5–10 HCP)",
+      "naam": {
+        "nl": "Bridge TV Zwakke 2♥ (6-kaart 5–10 HCP; 5-kaart alleen 1e/3e NV tegen Wel)",
+        "en": "Bridge TV Weak 2♥ (6-card 5–10 HCP; 5-card only 1st/3rd NV vs Vul)",
+        "fr": "Bridge TV 2♥ Faible (6 cartes 5–10 H ; 5 cartes seulement 1er/3e NV contre V)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke 2♥: 5–10 HCP met goede 6-kaart ♥ in elke positie/kwetsbaarheid; in 1e/3e hand NV tegen Wel ook 5-kaart ♥ zonder 4-kaart ♠",
+        "en": "Weak 2♥: 5–10 HCP with good 6-card ♥ in any seat/vulnerability; in 1st/3rd seat NV vs Vul also 5-card ♥ without 4-card ♠",
+        "fr": "2♥ faible : 5–10 H avec 6 cartes à ♥ en toute position/vulnérabilité ; en 1er/3e NV contre V aussi 5 cartes à ♥ sans 4 cartes à ♠"
+      },
       "biedFase": "opening",
-      "prioriteit": 81,
+      "prioriteit": 84,
       "condities": {
-        "kwetsbaarheid": [
-          "zij"
-        ],
-        "positie": [
-          "1e",
-          "3e"
-        ],
         "hcp": {
           "min": 5,
           "max": 10
@@ -6484,16 +6254,48 @@
         "zarPunten": {
           "max": 25
         },
-        "kleurLengte": {
-          "harten": {
-            "min": 5,
-            "max": 6
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 6,
+                "max": 6
+              },
+              "schoppen": {
+                "max": 4
+              }
+            },
+            "honourKwaliteit": {
+              "harten": {
+                "minHonneurs": 1
+              }
+            }
           },
-          "schoppen": {
-            "max": 4
+          {
+            "kwetsbaarheid": [
+              "zij"
+            ],
+            "positie": [
+              "1e",
+              "3e"
+            ],
+            "kleurLengte": {
+              "harten": {
+                "min": 5,
+                "max": 5
+              },
+              "schoppen": {
+                "max": 3
+              }
+            },
+            "honourKwaliteit": {
+              "harten": {
+                "minHonneurs": 1
+              }
+            }
           }
-        },
-        "biedverloopPatroon": "^(PAS(-PAS)*)?$"
+        ]
       },
       "bod": "2H",
       "forcingStatus": "non-forcing",
@@ -6764,6 +6566,753 @@
         },
         "biedverloopPatroon": "^(PAS-)*1H-(PAS-)?(1SA|2C)-(PAS-)?2H(-PAS)?$"
       }
+    },
+    "opening-zwakke-2s": {
+      "naam": {
+        "nl": "Bridge TV Zwakke 2♠ (6-kaart 5–10 HCP; 5-kaart alleen 1e/3e NV tegen Wel)",
+        "en": "Bridge TV Weak 2♠ (6-card 5–10 HCP; 5-card only 1st/3rd NV vs Vul)",
+        "fr": "Bridge TV 2♠ Faible (6 cartes 5–10 H ; 5 cartes seulement 1er/3e NV contre V)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke 2♠: 5–10 HCP met goede 6-kaart ♠ in elke positie/kwetsbaarheid; in 1e/3e hand NV tegen Wel ook 5-kaart ♠ zonder 4-kaart ♥",
+        "en": "Weak 2♠: 5–10 HCP with good 6-card ♠ in any seat/vulnerability; in 1st/3rd seat NV vs Vul also 5-card ♠ without 4-card ♥",
+        "fr": "2♠ faible : 5–10 H avec 6 cartes à ♠ en toute position/vulnérabilité ; en 1er/3e NV contre V aussi 5 cartes à ♠ sans 4 cartes à ♥"
+      },
+      "biedFase": "opening",
+      "prioriteit": 85,
+      "condities": {
+        "hcp": {
+          "min": 5,
+          "max": 10
+        },
+        "zarPunten": {
+          "max": 25
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 6,
+                "max": 6
+              },
+              "harten": {
+                "max": 4
+              }
+            },
+            "honourKwaliteit": {
+              "schoppen": {
+                "minHonneurs": 1
+              }
+            }
+          },
+          {
+            "kwetsbaarheid": [
+              "zij"
+            ],
+            "positie": [
+              "1e",
+              "3e"
+            ],
+            "kleurLengte": {
+              "schoppen": {
+                "min": 5,
+                "max": 5
+              },
+              "harten": {
+                "max": 3
+              }
+            },
+            "honourKwaliteit": {
+              "schoppen": {
+                "minHonneurs": 1
+              }
+            }
+          }
+        ]
+      },
+      "bod": "2S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "opening-zwakke-2d": {
+      "naam": {
+        "nl": "Bridge TV Zwakke 2♦ (6-kaart 5–10 HCP; 5-kaart alleen 1e/3e NV tegen Wel)",
+        "en": "Bridge TV Weak 2♦ (6-card 5–10 HCP; 5-card only 1st/3rd NV vs Vul)",
+        "fr": "Bridge TV 2♦ Faible (6 cartes 5–10 H ; 5 cartes seulement 1er/3e NV contre V)"
+      },
+      "beschrijving": {
+        "nl": "Zwakke 2♦: 5–10 HCP met goede 6-kaart ♦ in elke positie/kwetsbaarheid; in 1e/3e hand NV tegen Wel ook 5-kaart ♦ zonder 4-kaart hoog",
+        "en": "Weak 2♦: 5–10 HCP with good 6-card ♦ in any seat/vulnerability; in 1st/3rd seat NV vs Vul also 5-card ♦ without 4-card major",
+        "fr": "2♦ faible : 5–10 H avec 6 cartes à ♦ en toute position/vulnérabilité ; en 1er/3e NV contre V aussi 5 cartes à ♦ sans majeure 4ème"
+      },
+      "biedFase": "opening",
+      "prioriteit": 83,
+      "condities": {
+        "hcp": {
+          "min": 5,
+          "max": 10
+        },
+        "zarPunten": {
+          "max": 25
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 6,
+                "max": 6
+              }
+            },
+            "honourKwaliteit": {
+              "ruiten": {
+                "minHonneurs": 1
+              }
+            }
+          },
+          {
+            "kwetsbaarheid": [
+              "zij"
+            ],
+            "positie": [
+              "1e",
+              "3e"
+            ],
+            "kleurLengte": {
+              "ruiten": {
+                "min": 5,
+                "max": 5
+              },
+              "harten": {
+                "max": 3
+              },
+              "schoppen": {
+                "max": 3
+              }
+            },
+            "honourKwaliteit": {
+              "ruiten": {
+                "minHonneurs": 1
+              }
+            }
+          }
+        ]
+      },
+      "bod": "2D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "preempt-3d-ruiten": {
+      "naam": {
+        "nl": "Bridge TV 3♦ Preëmpt (7-kaart; NV ook goede 6-kaart)",
+        "en": "Bridge TV 3♦ Preempt (7-card; NV also good 6-card)",
+        "fr": "Bridge TV Barrage 3♦ (7 cartes ; NV aussi bonne 6ème)"
+      },
+      "beschrijving": {
+        "nl": "3♦ preëmpt: 7-kaart ♦ (5–10 HCP NV, 6–10 HCP kwetsbaar); niet-kwetsbaar ook goede 6-kaart ♦ (ook naast 4M)",
+        "en": "3♦ preempt: 7-card ♦ (5–10 HCP NV, 6–10 HCP vulnerable); non-vulnerable also good 6-card ♦ (even alongside 4M)",
+        "fr": "Barrage 3♦ : 7 cartes à ♦ (5–10 H NV, 6–10 H vulnérable) ; non vulnérable aussi bonne 6ème à ♦ (même avec 4M)"
+      },
+      "biedFase": "opening",
+      "prioriteit": 87,
+      "condities": {
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          {
+            "kwetsbaarheid": [
+              "geen",
+              "zij"
+            ],
+            "hcp": {
+              "min": 5,
+              "max": 10
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 7,
+                "max": 7
+              }
+            },
+            "honourKwaliteit": {
+              "ruiten": {
+                "minHonneurs": 1
+              }
+            }
+          },
+          {
+            "kwetsbaarheid": [
+              "wij",
+              "allen"
+            ],
+            "hcp": {
+              "min": 6,
+              "max": 10
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 7,
+                "max": 7
+              }
+            },
+            "honourKwaliteit": {
+              "ruiten": {
+                "minHonneurs": 1
+              }
+            }
+          },
+          {
+            "kwetsbaarheid": [
+              "geen",
+              "zij"
+            ],
+            "hcp": {
+              "min": 5,
+              "max": 10
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 6,
+                "max": 6
+              },
+              "harten": {
+                "max": 4
+              },
+              "schoppen": {
+                "max": 4
+              }
+            },
+            "honourKwaliteit": {
+              "ruiten": {
+                "minHonneurs": 2
+              }
+            }
+          }
+        ]
+      },
+      "bod": "3D",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "preempt-3s-schoppen": {
+      "naam": {
+        "nl": "Bridge TV 3♠ Preëmpt (7-kaart; NV ook goede 6-kaart)",
+        "en": "Bridge TV 3♠ Preempt (7-card; NV also good 6-card)",
+        "fr": "Bridge TV Barrage 3♠ (7 cartes ; NV aussi bonne 6ème)"
+      },
+      "beschrijving": {
+        "nl": "3♠ preëmpt: 7-kaart ♠ (5–10 HCP); niet-kwetsbaar ook goede 6-kaart ♠",
+        "en": "3♠ preempt: 7-card ♠ (5–10 HCP); non-vulnerable also good 6-card ♠",
+        "fr": "Barrage 3♠ : 7 cartes à ♠ (5–10 H) ; non vulnérable aussi bonne 6ème à ♠"
+      },
+      "biedFase": "opening",
+      "prioriteit": 89,
+      "condities": {
+        "hcp": {
+          "min": 5,
+          "max": 10
+        },
+        "biedverloopPatroon": "^(PAS(-PAS)*)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 7,
+                "max": 7
+              }
+            },
+            "honourKwaliteit": {
+              "schoppen": {
+                "minHonneurs": 1
+              }
+            }
+          },
+          {
+            "kwetsbaarheid": [
+              "geen",
+              "zij"
+            ],
+            "kleurLengte": {
+              "schoppen": {
+                "min": 6,
+                "max": 6
+              },
+              "harten": {
+                "max": 4
+              }
+            },
+            "honourKwaliteit": {
+              "schoppen": {
+                "minHonneurs": 2
+              }
+            }
+          }
+        ]
+      },
+      "bod": "3S",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "niemeijer-3s-beide-laag": {
+      "naam": {
+        "nl": "Bridge TV 3♠ na 2SA (beide lage kleuren)",
+        "en": "Bridge TV 3♠ over 2NT (both minors)",
+        "fr": "Bridge TV 3♠ après 2SA (les deux mineures)"
+      },
+      "beschrijving": {
+        "nl": "3♠ (alert): belooft beide lage kleuren (minimaal 5-5, of 5-4 met sleminteresse 10+ HCP)",
+        "en": "3♠ (alert): promises both minors (at least 5-5, or 5-4 with slam interest 10+ HCP)",
+        "fr": "3♠ (alerté) : promet les deux mineures (au moins 5-5, ou 5-4 avec intérêt de chelem 10+ H)"
+      },
+      "biedFase": "antwoord",
+      "prioriteit": 94,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*2SA(-PAS)?$",
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "klaveren": {
+                "min": 5
+              },
+              "ruiten": {
+                "min": 5
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 10,
+              "max": 37
+            },
+            "kleurLengte": {
+              "klaveren": {
+                "min": 5
+              },
+              "ruiten": {
+                "min": 4
+              }
+            }
+          },
+          {
+            "hcp": {
+              "min": 10,
+              "max": 37
+            },
+            "kleurLengte": {
+              "ruiten": {
+                "min": 5
+              },
+              "klaveren": {
+                "min": 4
+              }
+            }
+          }
+        ]
+      },
+      "bod": "3S",
+      "alert": true,
+      "forcingStatus": "manche-forcing",
+      "standaardActief": true
+    },
+    "2o1-1hs-1sa-semi": {
+      "naam": {
+        "nl": "Bridge TV Semi-forcing 1SA na 1♥/1♠ (6–11 HCP)",
+        "en": "Bridge TV Semi-Forcing 1NT over 1♥/1♠ (6–11 HCP)",
+        "fr": "Bridge TV 1SA Semi-forcing après 1♥/1♠ (6–11 H)"
+      },
+      "beschrijving": {
+        "nl": "1SA: semi-forcing (6–11 HCP), ontkent 3+ troefsteun (en 4♠ na 1♥); openaar past met 12–14 HCP 5332",
+        "en": "1NT: semi-forcing (6–11 HCP), denies 3+ trump support (and 4♠ over 1♥); opener passes with 12–14 HCP 5332",
+        "fr": "1SA : semi-forcing (6–11 H), dénie soutien 3+ (et 4♠ sur 1♥) ; l'ouvreur passe avec 12–14 H 5332"
+      },
+      "biedFase": "antwoord",
+      "prioriteit": 78,
+      "condities": {
+        "hcp": {
+          "min": 6,
+          "max": 11
+        },
+        "anyOf": [
+          {
+            "biedverloopPatroon": "^(PAS-)*1H(-(PAS|X))?$",
+            "kleurLengte": {
+              "harten": {
+                "max": 2
+              },
+              "schoppen": {
+                "max": 3
+              }
+            }
+          },
+          {
+            "biedverloopPatroon": "^(PAS-)*1S(-(PAS|X))?$",
+            "kleurLengte": {
+              "schoppen": {
+                "max": 2
+              }
+            }
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1H|1S)(-(PAS|X))?$"
+      },
+      "bod": "1SA",
+      "alert": false,
+      "forcingStatus": "forcing-1-ronde",
+      "standaardActief": true
+    },
+    "overcall-1sa": {
+      "naam": {
+        "nl": "Bridge TV 1SA Volgbod (15–18 HCP met stopper)",
+        "en": "Bridge TV 1NT Overcall (15–18 HCP with stopper)",
+        "fr": "Bridge TV Intervention 1SA (15–18 H avec arrêt)"
+      },
+      "beschrijving": {
+        "nl": "Direct 1SA volgbod (15–18 HCP, evenwichtig met stopper); hierna system-on",
+        "en": "Direct 1NT overcall (15–18 HCP, balanced with stopper); system-on applies",
+        "fr": "Intervention directe à 1SA (15–18 H, régulier avec arrêt) ; système maintenu ensuite"
+      },
+      "biedFase": "volgbod",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": {
+          "min": 15,
+          "max": 18
+        },
+        "verdeling": [
+          "4333",
+          "4432",
+          "5332"
+        ],
+        "stopperInKleur": {
+          "laatsteTegenstanderKleur": true
+        },
+        "biedverloopPatroon": "^(PAS-)*(1C|1R|1D|1H|1S)(-PAS-PAS)?$"
+      },
+      "bod": "1SA",
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "lebensohl-opener-3c-verplicht": {
+      "naam": {
+        "nl": "Lebensohl Verplicht 3♣ Relais (na 1SA-(2x)-2SA én (Zwakke 2)-X-2SA)",
+        "en": "Lebensohl Mandatory 3♣ Relay (after 1NT-(2x)-2NT and (Weak 2)-X-2NT)",
+        "fr": "Lebensohl Relais Obligatoire 3♣ (après 1SA-(2x)-2SA et (2 Faible)-X-2SA)"
+      },
+      "beschrijving": {
+        "nl": "Verplicht 3♣-relaisantwoord (alert) na partners kunstmatige 2SA Lebensohl-bod",
+        "en": "Mandatory 3♣ relay response (alert) after partner's artificial 2NT Lebensohl bid",
+        "fr": "Réponse relais obligatoire 3♣ (alertée) après le 2SA Lebensohl artificiel du partenaire"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 96,
+      "condities": {
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA|(2R|2D|2H|2S)-X-PAS-2SA)(-PAS)?$"
+      },
+      "bod": "3C",
+      "alert": true,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "lebensohl-rebid-zwak-pas-3c": {
+      "naam": {
+        "nl": "Lebensohl Zwak Pas op 3♣ (na 1SA-(2x) of (Zwakke 2)-X)",
+        "en": "Lebensohl Weak Pass over 3♣ (after 1NT-(2x) or (Weak 2)-X)",
+        "fr": "Lebensohl Passe Faible sur 3♣ (après 1SA-(2x) ou (2 Faible)-X)"
+      },
+      "beschrijving": {
+        "nl": "Zwak afzwaaien (0–7 HCP): past op partners verplichte 3♣-relais met klaveren",
+        "en": "Weak sign-off (0–7 HCP): passes partner's mandatory 3♣ relay with clubs",
+        "fr": "Arrêt faible (0–7 H) : passe sur le relais obligatoire 3♣ du partenaire avec des trèfles"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": {
+          "min": 0,
+          "max": 7
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "klaveren": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+          },
+          {
+            "kleurLengte": {
+              "klaveren": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2R|2D|2H|2S)-X-PAS-2SA-PAS-3C(-PAS)?$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2R|2D|2H|2S)-2SA(-PAS)?-3C|(2R|2D|2H|2S)-X-PAS-2SA-PAS-3C)(-PAS)?$"
+      },
+      "bod": "PAS",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "lebensohl-rebid-zwak-3d": {
+      "naam": {
+        "nl": "Lebensohl Zwak Afzwaaien 3♦ (0–7 HCP)",
+        "en": "Lebensohl Weak Sign-off 3♦ (0–7 HCP)",
+        "fr": "Lebensohl Arrêt Faible 3♦ (0–7 H)"
+      },
+      "beschrijving": {
+        "nl": "Zwak afzwaaien naar 3♦ (0–7 HCP) na 2SA → 3♣ Lebensohl-relais",
+        "en": "Weak sign-off in 3♦ (0–7 HCP) after 2NT → 3♣ Lebensohl relay",
+        "fr": "Arrêt faible à 3♦ (0–7 H) après le relais Lebensohl 2SA → 3♣"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": {
+          "min": 0,
+          "max": 7
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2H|2S)-2SA(-PAS)?-3C(-PAS)?$"
+          },
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2H|2S)-X-PAS-2SA-PAS-3C(-PAS)?$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2H|2S)-2SA(-PAS)?-3C|(2H|2S)-X-PAS-2SA-PAS-3C)(-PAS)?$"
+      },
+      "bod": "3D",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "lebensohl-rebid-zwak-3h": {
+      "naam": {
+        "nl": "Lebensohl Zwak Afzwaaien 3♥ (0–7 HCP)",
+        "en": "Lebensohl Weak Sign-off 3♥ (0–7 HCP)",
+        "fr": "Lebensohl Arrêt Faible 3♥ (0–7 H)"
+      },
+      "beschrijving": {
+        "nl": "Zwak afzwaaien naar 3♥ (0–7 HCP) na 2SA → 3♣ Lebensohl-relais",
+        "en": "Weak sign-off in 3♥ (0–7 HCP) after 2NT → 3♣ Lebensohl relay",
+        "fr": "Arrêt faible à 3♥ (0–7 H) après le relais Lebensohl 2SA → 3♣"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": {
+          "min": 0,
+          "max": 7
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2S)-2SA(-PAS)?-3C(-PAS)?$"
+          },
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-X-PAS-2SA-PAS-3C(-PAS)?$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2R|2D|2S)-2SA(-PAS)?-3C|(2R|2D|2S)-X-PAS-2SA-PAS-3C)(-PAS)?$"
+      },
+      "bod": "3H",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "lebensohl-rebid-zwak-3s": {
+      "naam": {
+        "nl": "Lebensohl Zwak Afzwaaien 3♠ (0–7 HCP)",
+        "en": "Lebensohl Weak Sign-off 3♠ (0–7 HCP)",
+        "fr": "Lebensohl Arrêt Faible 3♠ (0–7 H)"
+      },
+      "beschrijving": {
+        "nl": "Zwak afzwaaien naar 3♠ (0–7 HCP) na 2SA → 3♣ Lebensohl-relais",
+        "en": "Weak sign-off in 3♠ (0–7 HCP) after 2NT → 3♣ Lebensohl relay",
+        "fr": "Arrêt faible à 3♠ (0–7 H) après le relais Lebensohl 2SA → 3♣"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 90,
+      "condities": {
+        "hcp": {
+          "min": 0,
+          "max": 7
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H)-2SA(-PAS)?-3C(-PAS)?$"
+          },
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-X-PAS-2SA-PAS-3C(-PAS)?$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2R|2D|2H)-2SA(-PAS)?-3C|(2R|2D|2H)-X-PAS-2SA-PAS-3C)(-PAS)?$"
+      },
+      "bod": "3S",
+      "alert": false,
+      "forcingStatus": "non-forcing",
+      "standaardActief": true
+    },
+    "lebensohl-direct-3d": {
+      "naam": {
+        "nl": "Lebensohl Direct Constructief 3♦ (8–11 HCP)",
+        "en": "Lebensohl Direct Constructive 3♦ (8–11 HCP)",
+        "fr": "Lebensohl Direct Constructif 3♦ (8–11 H)"
+      },
+      "beschrijving": {
+        "nl": "Direct 3♦ (8–11 HCP): inviterend na 1SA-(2♣) (5+ ♦) of constructief na (2♥/2♠)-X-PAS (4+ ♦)",
+        "en": "Direct 3♦ (8–11 HCP): invitational after 1NT-(2♣) (5+ ♦) or constructive after (2♥/2♠)-X-PASS (4+ ♦)",
+        "fr": "Direct 3♦ (8–11 H) : propositionnel après 1SA-(2♣) (5+ ♦) ou constructif après (2♥/2♠)-X-PASSE (4+ ♦)"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": {
+          "min": 8,
+          "max": 11
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?2C$"
+          },
+          {
+            "kleurLengte": {
+              "ruiten": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2H|2S)-X-PAS$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?2C|(2H|2S)-X-PAS)$"
+      },
+      "bod": "3D",
+      "alert": false,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    "lebensohl-direct-3h": {
+      "naam": {
+        "nl": "Lebensohl Direct Constructief 3♥ (8–11 HCP)",
+        "en": "Lebensohl Direct Constructive 3♥ (8–11 HCP)",
+        "fr": "Lebensohl Direct Constructif 3♥ (8–11 H)"
+      },
+      "beschrijving": {
+        "nl": "Direct 3♥ (8–11 HCP): inviterend na 1SA-(2♣/2♦) (5+ ♥) of constructief na (2♦/2♠)-X-PAS (4+ ♥)",
+        "en": "Direct 3♥ (8–11 HCP): invitational after 1NT-(2♣/2♦) (5+ ♥) or constructive after (2♦/2♠)-X-PASS (4+ ♥)",
+        "fr": "Direct 3♥ (8–11 H) : propositionnel après 1SA-(2♣/2♦) (5+ ♥) ou constructif après (2♦/2♠)-X-PASSE (4+ ♥)"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 92,
+      "condities": {
+        "hcp": {
+          "min": 8,
+          "max": 11
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D)$"
+          },
+          {
+            "kleurLengte": {
+              "harten": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2R|2D|2S)-X-PAS$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2R|2D)|(2R|2D|2S)-X-PAS)$"
+      },
+      "bod": "3H",
+      "alert": false,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
+    },
+    "lebensohl-direct-3s": {
+      "naam": {
+        "nl": "Lebensohl Direct Constructief 3♠ (8–11 HCP)",
+        "en": "Lebensohl Direct Constructive 3♠ (8–11 HCP)",
+        "fr": "Lebensohl Direct Constructif 3♠ (8–11 H)"
+      },
+      "beschrijving": {
+        "nl": "Direct 3♠ (8–11 HCP): inviterend na 1SA-(2♣/2♦/2♥) (5+ ♠) of constructief na (2♦/2♥)-X-PAS (4+ ♠)",
+        "en": "Direct 3♠ (8–11 HCP): invitational after 1NT-(2♣/2♦/2♥) (5+ ♠) or constructive after (2♦/2♥)-X-PASS (4+ ♠)",
+        "fr": "Direct 3♠ (8–11 H) : propositionnel après 1SA-(2♣/2♦/2♥) (5+ ♠) ou constructif après (2♦/2♥)-X-PASSE (4+ ♠)"
+      },
+      "biedFase": "competitief",
+      "prioriteit": 93,
+      "condities": {
+        "hcp": {
+          "min": 8,
+          "max": 11
+        },
+        "anyOf": [
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 5
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*1SA-(PAS-PAS-)?(2C|2R|2D|2H)$"
+          },
+          {
+            "kleurLengte": {
+              "schoppen": {
+                "min": 4
+              }
+            },
+            "biedverloopPatroon": "^(PAS-)*(2R|2D|2H)-X-PAS$"
+          }
+        ],
+        "biedverloopPatroon": "^(PAS-)*(1SA-(PAS-PAS-)?(2C|2R|2D|2H)|(2R|2D|2H)-X-PAS)$"
+      },
+      "bod": "3S",
+      "alert": false,
+      "forcingStatus": "inviterend",
+      "standaardActief": true
     }
   }
 }
