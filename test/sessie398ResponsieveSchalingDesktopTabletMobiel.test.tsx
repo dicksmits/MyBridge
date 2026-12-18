@@ -6,6 +6,8 @@ import { I18nProvider, stelActieveTaalIn } from '../src/i18n';
 import { GameTable } from '../src/ui/components/GameTable';
 import { PlayTable } from '../src/ui/components/PlayTable';
 import { BiddingBox } from '../src/ui/components/BiddingBox';
+import { Header } from '../src/ui/Header';
+import App from '../src/App';
 import {
   berekenDesktopSpeeltafelMaten,
   berekenGegroepeerdeHandWaaier,
@@ -369,6 +371,153 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
           expect(validatie.geenOverlap).toBe(true);
         }
       }
+    });
+  });
+
+  describe('4. Verfijnde 1920x1080 biedscherm-verhoudingen (compacte chrome, gebalanceerde BiddingBox en ruimere SOUTH-hand)', () => {
+    it('verkleint verticale overhead in Header, compacte topbar en footer op de actieve speeltafel zonder overige schermen aan te tasten', () => {
+      const speeltafelHeaderHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <Header
+            actieveTab="speeltafel"
+            onTabWissel={() => {}}
+            isSpeeltafelActief={true}
+            onNieuwSpel={() => {}}
+          />
+        </I18nProvider>
+      );
+      expect(speeltafelHeaderHtml).toContain('py-1');
+      expect(speeltafelHeaderHtml).toContain('min-h-[34px]');
+
+      const hubHeaderHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <Header
+            actieveTab="spelen"
+            onTabWissel={() => {}}
+            isStartscherm={true}
+          />
+        </I18nProvider>
+      );
+      expect(hubHeaderHtml).toContain('min-h-[40px]');
+
+      const appSpeeltafelHtml = renderToStaticMarkup(
+        <App initieleTab="speeltafel" initieleSpeelModus="tafel" />
+      );
+      expect(appSpeeltafelHtml).toContain('xl:py-1 2xl:py-1.5');
+      const footerTag =
+        appSpeeltafelHtml.match(/<footer[^>]*data-testid="app-footer"[^>]*>/)?.[0] ?? '';
+      expect(footerTag).toContain('py-1 ');
+
+      const handen = maakTestHanden();
+      const desktopTafelHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <GameTable
+            initialHanden={handen}
+            initialBiedingen={[]}
+            gever="Zuid"
+            autoStartVeiling={false}
+            viewportOverride={{ width: 1920, height: 960 }}
+          />
+        </I18nProvider>
+      );
+      const topbarTag =
+        desktopTafelHtml.match(/<div[^>]*data-testid="speeltafel-compact-topbar"[^>]*>/)?.[0] ?? '';
+      expect(topbarTag).toContain('xl:h-9');
+    });
+
+    it('geeft desktop BiddingBox (kleine & standaard variant) en Auction History compacte, gecentreerde proporties zonder loze ruimte', () => {
+      const compactDesktopHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <BiddingBox
+            huidigeBiedingHistorie={[]}
+            aanDeBeurt="Zuid"
+            gever="Zuid"
+            onDoeBod={() => {}}
+            isFloatingLaken={false}
+            biedboxWeergave="compact"
+          />
+        </I18nProvider>
+      );
+      const compactBoxTag =
+        compactDesktopHtml.match(/<div[^>]*data-testid="bidding-box-compact"[^>]*>/)?.[0] ?? '';
+      expect(compactBoxTag).toContain('max-w-3xl');
+      expect(compactBoxTag).toContain('xl:max-w-4xl');
+      expect(compactBoxTag).toContain('mx-auto');
+      // Desktop compacte knoppen gebruiken compacte muishoogte (geen 44px touch-knop)
+      expect(compactDesktopHtml).toContain('h-8 xl:h-9');
+      expect(compactDesktopHtml).not.toContain('sm:h-11');
+
+      const compactScrollTag =
+        compactDesktopHtml.match(
+          /<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/
+        )?.[0] ?? '';
+      expect(compactScrollTag).toContain('h-36');
+      expect(compactScrollTag).toContain('sm:h-40');
+      expect(compactScrollTag).toContain('max-h-44');
+
+      const standaardDesktopHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <BiddingBox
+            huidigeBiedingHistorie={[]}
+            aanDeBeurt="Zuid"
+            gever="Zuid"
+            onDoeBod={() => {}}
+            isFloatingLaken={false}
+            biedboxWeergave="uitgeklapt"
+          />
+        </I18nProvider>
+      );
+      const standaardBoxTag =
+        standaardDesktopHtml.match(/<div[^>]*data-testid="bidding-box-compact"[^>]*>/)?.[0] ?? '';
+      expect(standaardBoxTag).toContain('max-w-4xl');
+      expect(standaardBoxTag).toContain('xl:max-w-5xl');
+      expect(standaardBoxTag).toContain('mx-auto');
+
+      const standaardScrollTag =
+        standaardDesktopHtml.match(
+          /<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/
+        )?.[0] ?? '';
+      expect(standaardScrollTag).toContain('max-height:1060px');
+    });
+
+    it('schaalt SOUTH-biedkaarten op 1920x960..1040 en 2560x1320..1400 merkbaar groter met zowel breedte als hoogte, en verwijdert loze groene marge rond het handvak', () => {
+      const m1920_920 = berekenDesktopSpeeltafelMaten(1920, 920);
+      const m1920_960 = berekenDesktopSpeeltafelMaten(1920, 960);
+      const m1920_1040 = berekenDesktopSpeeltafelMaten(1920, 1040);
+      const m2560_1320 = berekenDesktopSpeeltafelMaten(2560, 1320);
+      const m2560_1400 = berekenDesktopSpeeltafelMaten(2560, 1400);
+
+      // 1920x960 (1080p browser zonder taskbar + met bookmarkbalk) schaalt duidelijk ruimer dan 97px
+      expect(m1920_960.biddingCardWidthPx).toBeGreaterThanOrEqual(104);
+      expect(m1920_960.biddingCardHeightPx).toBeGreaterThanOrEqual(148);
+      expect(m1920_1040.biddingCardWidthPx).toBeGreaterThanOrEqual(m1920_960.biddingCardWidthPx);
+      expect(m1920_960.biddingCardWidthPx).toBeGreaterThanOrEqual(m1920_920.biddingCardWidthPx);
+      expect(m2560_1320.biddingCardWidthPx).toBeGreaterThanOrEqual(122);
+      expect(m2560_1320.biddingCardHeightPx).toBeGreaterThanOrEqual(174);
+      expect(m2560_1400.biddingCardWidthPx).toBeGreaterThanOrEqual(m2560_1320.biddingCardWidthPx);
+
+      const handen = maakTestHanden();
+      const biedHtml1080 = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <GameTable
+            initialHanden={handen}
+            initialBiedingen={[]}
+            gever="Zuid"
+            autoStartVeiling={false}
+            viewportOverride={{ width: 1920, height: 960 }}
+          />
+        </I18nProvider>
+      );
+      const zuidTag =
+        biedHtml1080.match(/<div[^>]*data-testid="zuid-biedhand-vergroot"[^>]*>/)?.[0] ?? '';
+      expect(zuidTag).toContain('w-fit');
+      expect(zuidTag).toContain('mx-auto');
+      expect(zuidTag).not.toContain('p-4 space-y-2.5');
+      const biedBlok = biedHtml1080.split('data-testid="zuid-biedhand-vergroot"')[1] ?? '';
+      expect(biedBlok).not.toContain('2xl:p-3.5');
+      expect(biedBlok).toContain(
+        `width:${m1920_960.biddingCardWidthPx}px;height:${m1920_960.biddingCardHeightPx}px`
+      );
     });
   });
 });

@@ -105,7 +105,7 @@ export function Header({
       <div
         className={`mx-auto px-3 sm:px-6 flex items-center justify-between gap-3 ${
           isSpeeltafelModus
-            ? 'max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] py-1.5'
+            ? 'max-w-7xl xl:max-w-[1540px] 2xl:max-w-[1720px] py-1'
             : isAnalysetafelModus
               ? 'max-w-[1440px] 2xl:max-w-[1720px] py-2.5'
               : 'max-w-7xl 2xl:max-w-[1440px] py-2.5'
@@ -116,7 +116,9 @@ export function Header({
           <button
             type="button"
             onClick={() => handleNavClick('spelen')}
-            className="flex items-center gap-1.5 min-h-[40px] hover:opacity-90 transition-opacity cursor-pointer text-left"
+            className={`flex items-center gap-1.5 ${
+              isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
+            } hover:opacity-90 transition-opacity cursor-pointer text-left`}
           >
             <MyBridgeLogo size="md" />
           </button>
@@ -134,7 +136,9 @@ export function Header({
               if (isSpeeltafelModus || isToernooiModus) return;
               handleNavClick('spelen');
             }}
-            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+            className={`${
+              isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 border-b-2 ${
               isSpeeltafelModus || isToernooiModus ? 'cursor-default' : 'cursor-pointer'
             } ${
               isPijlerSpelen
@@ -149,7 +153,9 @@ export function Header({
             type="button"
             data-testid="nav-analyse-btn"
             onClick={() => handleNavClick('analyse')}
-            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`${
+              isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerAnalyse
                 ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
@@ -162,7 +168,9 @@ export function Header({
             type="button"
             data-testid="nav-biedsystemen-btn"
             onClick={() => handleNavClick('biedsystemen')}
-            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`${
+              isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerBiedsystemen
                 ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
@@ -175,7 +183,9 @@ export function Header({
             type="button"
             data-testid="nav-voorkeuren-btn"
             onClick={() => handleNavClick('voorkeuren')}
-            className={`min-h-[40px] px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            className={`${
+              isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
               isPijlerVoorkeuren
                 ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
@@ -258,7 +268,9 @@ export function Header({
               <button
                 type="button"
                 onClick={onNieuwSpel}
-                className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+                className={`${
+                  isSpeeltafelModus ? 'min-h-[32px] px-3 py-1' : 'min-h-[40px] px-3.5 py-1.5'
+                } text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer`}
               >
                 {t('header.nieuweDeal')}
               </button>

@@ -244,7 +244,11 @@ export function BiddingBox({
   const normMensPositie = normaliseerWindNl(mensPositie);
   const isMensAanDeBeurtInBox = !isVergrendeld && normAanDeBeurt === normMensPositie;
   const isLandscapeFloating = isFloatingLaken && (isLandscapeLayout ?? isCompactLandscape);
-  const compactKnopHoogteClass = isCompactLandscape ? 'h-8' : 'h-10 sm:h-11';
+  const compactKnopHoogteClass = isCompactLandscape
+    ? 'h-8'
+    : isFloatingLaken
+      ? 'h-10 sm:h-11'
+      : 'h-8 xl:h-9';
 
   const [storedBiedboxWeergave, setStoredBiedboxWeergave] = useState<BiedboxWeergaveOptie>(
     () => userPreferencesStore.haalVoorkeurenOp().biedboxWeergave ?? 'auto'
@@ -487,7 +491,9 @@ export function BiddingBox({
           ? 'space-y-1.5 min-w-0'
           : isFloatingLaken
             ? 'order-2 space-y-1.5 min-w-0'
-            : 'lg:col-span-6 space-y-2.5 min-w-0'
+            : weergaveModus === 'compact'
+              ? 'lg:col-span-6 space-y-1.5 min-w-0'
+              : 'lg:col-span-6 space-y-2 min-w-0'
       }
     >
       <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-nowrap min-h-[26px]">
@@ -639,7 +645,7 @@ export function BiddingBox({
                 type="button"
                 onClick={() => onDoeBod(pasBod)}
                 disabled={!isPasLegaal}
-                className="h-8 xl:h-9 2xl:h-10 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-8 xl:h-9 2xl:h-9 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 {t('biddingBox.pas')}
               </button>
@@ -649,7 +655,7 @@ export function BiddingBox({
                 disabled={!isDblLegaal}
                 title={t('biddingBox.doubletTooltip')}
                 aria-label={t('biddingBox.doubletTooltip')}
-                className="h-8 xl:h-9 2xl:h-10 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-8 xl:h-9 2xl:h-9 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 X
               </button>
@@ -659,7 +665,7 @@ export function BiddingBox({
                 disabled={!isRdblLegaal}
                 title={t('biddingBox.redoubletTooltip')}
                 aria-label={t('biddingBox.redoubletTooltip')}
-                className="h-8 xl:h-9 2xl:h-10 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-8 xl:h-9 2xl:h-9 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 XX
               </button>
@@ -688,7 +694,7 @@ export function BiddingBox({
                         onClick={() => onDoeBod(kandidaatBod)}
                         disabled={!isLegaal}
                         title={`${niveau} ${denom.label}`}
-                        className={`h-7 xl:h-8 2xl:h-9 px-1 text-center font-bold text-xs sm:text-sm 2xl:text-base rounded-md border transition-all min-w-0 ${
+                        className={`h-7 xl:h-8 [@media(min-width:1536px)_and_(min-height:1150px)]:h-9 px-1 text-center font-bold text-xs sm:text-sm 2xl:text-base rounded-md border transition-all min-w-0 ${
                           denom.isRood
                             ? 'text-red-600 dark:text-red-400'
                             : 'text-slate-900 dark:text-slate-100'
@@ -788,8 +794,8 @@ export function BiddingBox({
       data-testid="bidding-box-history-column"
       className={`lg:col-span-6 min-w-0 ${
         isBiedboxRechts
-          ? 'border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 pb-3 lg:pb-0 lg:pr-4'
-          : 'border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4'
+          ? 'border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 pb-3 lg:pb-0 lg:pr-3'
+          : 'border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-3'
       }`}
     >
       <BiddingHistory
@@ -797,6 +803,7 @@ export function BiddingBox({
         gever={normGever}
         aanDeBeurt={normAanDeBeurt}
         isCompact={false}
+        desktopCompactHoogte={weergaveModus === 'compact'}
         boardNumber={boardNumber}
         vulnerability={vulnerability}
         onResetSpelNummer={onResetSpelNummer}
@@ -824,7 +831,9 @@ export function BiddingBox({
           ? 'grid grid-cols-1 sm:grid-cols-2 gap-2 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-3xl lg:max-w-4xl min-w-0 box-border mx-auto'
           : isFloatingLaken
             ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-xl min-w-0 box-border mx-auto'
-            : 'grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-3 sm:p-4 2xl:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-full min-w-0 box-border'
+            : weergaveModus === 'compact'
+              ? 'grid grid-cols-1 lg:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-3xl xl:max-w-4xl mx-auto min-w-0 box-border'
+              : 'grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-4xl xl:max-w-5xl mx-auto min-w-0 box-border'
       }
     >
       {isBiedboxRechts ? [historyColumn, controlsColumn] : [controlsColumn, historyColumn]}

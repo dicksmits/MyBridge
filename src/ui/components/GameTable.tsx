@@ -2672,13 +2672,13 @@ export function GameTable({
       className={
         responsiveLayout.isMobielOfTablet
           ? 'mybridge-speeltafel-viewport h-full flex-1 min-h-0 w-full max-w-full min-w-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[42px_minmax(0,1fr)] gap-1 overflow-hidden relative'
-          : 'mybridge-speeltafel-viewport space-y-2.5 w-full max-w-full min-w-0'
+          : 'mybridge-speeltafel-viewport space-y-1.5 w-full max-w-full min-w-0'
       }
     >
       {/* Eén enkele slanke werkbalk direct boven het groene laken (Desktop + Tablet + Smartphone) */}
       <div
         data-testid="speeltafel-compact-topbar"
-        className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border h-[42px] min-h-[42px] max-h-[42px] px-2 sm:px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-sm shrink-0"
+        className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border h-[42px] min-h-[42px] max-h-[42px] xl:h-9 xl:min-h-[36px] xl:max-h-[36px] px-2 sm:px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-sm shrink-0"
       >
         {/* Links: Alleen contextgevoelige terugknop (spel/kwetsbaarheid/contract staat eenmalig linksboven op het groene laken) */}
         <div className="flex items-center gap-1.5 min-w-0 shrink-0">
@@ -3125,7 +3125,7 @@ export function GameTable({
       </div>
 
       {/* Vaste speeltafel-inhoud (Rij 2 van het 100dvh grid op mobiel/tablet zodat er nul verticale verschuiving is) */}
-      <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full w-full min-w-0 overflow-hidden flex flex-col' : 'space-y-2.5 2xl:space-y-4 w-full min-w-0'}>
+      <div className={responsiveLayout.isMobielOfTablet ? 'relative min-h-0 h-full w-full min-w-0 overflow-hidden flex flex-col' : 'space-y-1.5 xl:space-y-2 w-full min-w-0'}>
         {/* Trainermodus: Korte bied- of afspeelbeslissing (in normale flow om overlap te voorkomen) */}
         {isTrainerModus && korteTrainerSamenvatting && (
           <div
@@ -3145,7 +3145,7 @@ export function GameTable({
 
         {/* Fase 1: Veiling (BiddingBox) en Hand van actieve bieder */}
         {!isSpelVoltooid && veilingStatus.status.fase === 'bidding' && (
-          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 w-full min-w-0 flex flex-col' : 'relative space-y-2.5 2xl:space-y-4 w-full min-w-0'}>
+          <div className={responsiveLayout.isMobielOfTablet ? 'relative h-full min-h-0 w-full min-w-0 flex flex-col' : 'relative space-y-1.5 xl:space-y-2 w-full min-w-0'}>
             {actieveBiedHint && (
               <div
                 data-testid="learning-bidding-hint-card"
@@ -3602,8 +3602,8 @@ export function GameTable({
                       data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
                       data-kaart-weergave={huidigeKaartWeergaveModus}
                       className={`${
-                        desktopBiedMaten.isCompactDesktop ? 'p-3 space-y-1.5' : 'p-4 space-y-2.5'
-                      } bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
+                        desktopBiedMaten.isCompactDesktop ? 'px-2.5 py-1.5 space-y-1' : 'px-3.5 py-2 space-y-1'
+                      } w-fit max-w-full mx-auto bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
                         isZuidAanZet ? 'ring-amber-400/50' : 'ring-transparent'
                       }`}
                     >
@@ -3655,16 +3655,10 @@ export function GameTable({
                       </div>
                       <div
                         style={{
-                          minHeight: `${biedKaartDims.heightPx + (desktopBiedMaten.isCompactDesktop ? 10 : 14)}px`,
+                          minHeight: `${biedKaartDims.heightPx + (desktopBiedMaten.isCompactDesktop ? 4 : 6)}px`,
                           gap: `${biedSuitGapPx}px`,
                         }}
-                        className={`flex items-center justify-center flex-nowrap transition-all duration-200 ${
-                          isVergroteBiedHand
-                            ? desktopBiedMaten.isCompactDesktop
-                              ? 'p-1.5'
-                              : 'p-2.5 2xl:p-3.5'
-                            : 'p-2'
-                        }`}
+                        className="flex items-center justify-center flex-nowrap transition-all duration-200 py-0.5 px-1"
                       >
                         {kleurGroepen.map((groep) => (
                           <div

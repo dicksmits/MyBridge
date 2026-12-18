@@ -402,17 +402,17 @@ export function berekenDesktopSpeeltafelMaten(
   const renderedInsideGameTable = options?.renderedInsideGameTable ?? true;
   const extraOnderRuimtePx = Math.max(0, Math.round(options?.extraOnderRuimtePx ?? 0));
 
-  // Binnen <main xl:max-w-[1440px] 2xl:max-w-[1680px]>, laken p-3.5/5 border-4 (~48px), binnen-container
-  const maxMainBreedtePx = breedte >= 1536 ? 1680 : 1440;
-  const maxInnerBreedtePx = breedte >= 2048 ? 1560 : breedte >= 1536 ? 1360 : 1024;
+  // Binnen <main xl:max-w-[1540px] 2xl:max-w-[1720px]>, laken padding/border, binnen-container
+  const maxMainBreedtePx = breedte >= 1536 ? 1720 : 1540;
+  const maxInnerBreedtePx = breedte >= 2048 ? 1680 : breedte >= 1536 ? 1580 : 1024;
   const lakenBinnenBreedtePx = Math.max(
     320,
     Math.min(maxInnerBreedtePx, Math.min(maxMainBreedtePx, breedte) - 96)
   );
   const beschikbareHandBreedtePx = Math.max(300, lakenBinnenBreedtePx - 16);
 
-  // Vaste chrome boven het laken (Header ~52px + main padding ~16-24px + compacte werkbalk 42px + gap 8px)
-  const normaalBuitenLakenPx = renderedInsideGameTable ? 124 : 92;
+  // Vaste chrome boven/onder het laken (Header ~43px + main py ~8-12px + compacte topbar 36px + gap 6px + footer ~34px)
+  const normaalBuitenLakenPx = renderedInsideGameTable ? 112 : 84;
   const normaalLakenVastPx = hasOpenOwDummy ? 248 : 220;
   const aantalKaartRijen = hasOpenOwDummy ? 6 : 4;
   const ruimeTotaleHoogteMetVolleKaarten =
@@ -423,15 +423,15 @@ export function berekenDesktopSpeeltafelMaten(
 
   const buitenLakenHoogtePx = renderedInsideGameTable
     ? isCompactDesktop
-      ? 118
-      : 124
+      ? 112
+      : 112
     : isCompactDesktop
-      ? 82
-      : 92;
+      ? 78
+      : 84;
   const lakenVastHoogtePx = isCompactDesktop
     ? hasOpenOwDummy
-      ? 198
-      : 204
+      ? 202
+      : 210
     : normaalLakenVastPx;
 
   // Op ruime Full-HD (1920x1080) en WQHD/2K (2560x1440) desktops schaalt de kaartmaat boven 90x128px mee
@@ -519,7 +519,7 @@ export function berekenDesktopSpeeltafelMaten(
     ? clampGetal(hoogte - buitenLakenHoogtePx - extraOnderRuimtePx - 12, 320, 520)
     : 540;
 
-  // Biedfase desktop kaartmaat: 80x114 op 1440x900, ruimer op 1920x1080/2560x1440, proportioneel kleiner < 840px
+  // Biedfase desktop kaartmaat: 80x114 op 1440x900, ruimer op 1920x1080/2560x1440 met zowel breedte als hoogte, kleiner < 840px
   let biddingCardWidthPx: number;
   let biddingCardHeightPx: number;
   let biddingCompactCardWidthPx: number;
@@ -534,20 +534,20 @@ export function berekenDesktopSpeeltafelMaten(
       72,
       94
     );
-  } else if (breedte >= 1600 && hoogte > 910) {
+  } else if (breedte >= 1600 && hoogte >= 900) {
     const breedteFactor = clampGetal((breedte - 1600) / 960, 0, 1);
-    const hoogteFactor = clampGetal((hoogte - 910) / 490, 0, 1);
+    const hoogteFactor = clampGetal((hoogte - 900) / 500, 0, 1);
     biddingCardWidthPx = clampGetal(
-      Math.round(90 + (breedteFactor * 0.4 + hoogteFactor * 0.6) * 34),
-      90,
-      124
+      Math.round(98 + breedteFactor * 18 + hoogteFactor * 16),
+      98,
+      132
     );
-    biddingCardHeightPx = clampGetal(Math.round(biddingCardWidthPx * 1.425), 128, 177);
-    biddingCompactCardWidthPx = clampGetal(Math.round(biddingCardWidthPx * 0.85), 76, 105);
+    biddingCardHeightPx = clampGetal(Math.round(biddingCardWidthPx * 1.425), 140, 188);
+    biddingCompactCardWidthPx = clampGetal(Math.round(biddingCardWidthPx * 0.85), 83, 112);
     biddingCompactCardHeightPx = clampGetal(
       Math.round(biddingCompactCardWidthPx * 1.426),
-      108,
-      150
+      118,
+      160
     );
   } else {
     biddingCardWidthPx = 80;

@@ -415,6 +415,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 395 | "Sessie 395 (na Alpha 1.0.0) — Modulaire conventie: Sterke 2♦ (8/9 slagen, relay 2♥)" | bidding-ai | 6 | – |
 | 396 | "Sessie 396 (na Alpha 1.0.0) — Biedtheorie (lesbrief) & competitieve versterkingsronde: Balancen en Uitnemen" | bidding-ai | 12 | – |
 | 397 | "Sessie 397 (na Alpha 1.0.0) — Zar-schatting als grensgeval-criterium (doorbieden vs. passen) voor biedAgressiviteit" | bidding-ai | 7 | – |
-| 398 | "Sessie 398 (na Alpha 1.0.0) — UI-responsiviteit en schaalverdeling op desktop (1920x1080 / 2560x1440), tablet en smartphone" | ui | 8 | – |
+| 398 | "Sessie 398 (na Alpha 1.0.0) — UI-responsiviteit en schaalverdeling op desktop (1920x1080 / 2560x1440), tablet en smartphone" | ui | 11 | – |
 <!-- END GENERATED SESSIONS -->
 

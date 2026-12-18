@@ -21,6 +21,7 @@ export interface BiddingHistoryProps {
   aanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West' | string;
   isCompact?: boolean;
   isCompactLandscape?: boolean;
+  desktopCompactHoogte?: boolean;
   boardNumber?: number;
   vulnerability?: 'None' | 'NS' | 'EW' | 'All';
   onResetSpelNummer?: () => void;
@@ -178,6 +179,7 @@ export function BiddingHistory({
   aanDeBeurt,
   isCompact = true,
   isCompactLandscape = false,
+  desktopCompactHoogte = false,
   boardNumber,
   vulnerability,
   onResetSpelNummer,
@@ -235,7 +237,7 @@ export function BiddingHistory({
     };
   });
 
-  const cellPadding = isCompact ? 'py-1 px-1.5' : 'py-2 px-2';
+  const cellPadding = isCompact || desktopCompactHoogte ? 'py-1 px-1.5' : 'py-1.5 px-2';
 
   const kwetsbaarheidTekst =
     vulnerability === 'NS'
@@ -365,9 +367,9 @@ export function BiddingHistory({
   return (
     <div
       data-testid="bidding-history-table"
-      className="flex flex-col gap-2 w-full max-w-full min-w-0 relative"
+      className={`flex flex-col ${desktopCompactHoogte ? 'gap-1.5' : 'gap-2'} w-full max-w-full min-w-0 relative`}
     >
-      <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-slate-100 dark:border-slate-800">
+      <div className={`flex items-center justify-between gap-2 flex-wrap ${desktopCompactHoogte ? 'pb-1' : 'pb-1.5'} border-b border-slate-100 dark:border-slate-800`}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t('biddingHistory.titel')}
@@ -439,7 +441,9 @@ export function BiddingHistory({
             ? 'h-32 sm:h-52 max-h-64'
             : isCompact
               ? 'h-44 sm:h-60 max-h-72 [@media(max-height:700px)]:h-36'
-              : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:920px)]:h-56 2xl:h-80 2xl:max-h-96'
+              : desktopCompactHoogte
+                ? 'h-36 sm:h-40 max-h-44'
+                : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1060px)]:!h-52 2xl:h-80 2xl:max-h-96'
         } overflow-y-auto`}
       >
         <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">
