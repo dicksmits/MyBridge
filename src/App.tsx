@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Wifi,
 } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import { BRIDGEWIJS_URL, GITHUB_RELEASES_URL } from './config/support';
@@ -32,6 +33,7 @@ import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
 import { PWAInstallButton } from './ui/components/PWAInstallButton';
 import { WebUserNoticeModal } from './ui/components/WebUserNoticeModal';
 import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
+import { NetworkPanel } from './network/NetworkPanel';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -562,10 +564,14 @@ function OverMyBridgeView({
 function AppFooterContent({
   onOpenOver,
   onOpenFeedback,
+  onToggleNetworkPanel,
+  isNetworkPanelOpen = false,
   compact = false,
 }: {
   onOpenOver: () => void;
   onOpenFeedback: () => void;
+  onToggleNetworkPanel: () => void;
+  isNetworkPanelOpen?: boolean;
   compact?: boolean;
 }): ReactElement {
   const { t } = useTranslation();
@@ -602,6 +608,23 @@ function AppFooterContent({
           >
             <Info className="w-3.5 h-3.5 shrink-0" />
             <span>{t('header.overEnSpelregels')}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="network-test-toggle-btn"
+            aria-pressed={isNetworkPanelOpen}
+            onClick={onToggleNetworkPanel}
+            className={`inline-flex items-center gap-1 px-2.5 ${
+              compact ? 'py-1' : 'py-1.5'
+            } rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              isNetworkPanelOpen
+                ? 'text-emerald-900 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/70'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Wifi className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('networkPanel.toggleKnop')}</span>
           </button>
 
           <button
@@ -703,12 +726,14 @@ export interface AppProps {
   initieleTab?: ActieveTab;
   initieleSpeelModus?: 'hub' | 'tafel' | 'toernooi';
   initieleOverSubTab?: OverSubTab;
+  initieleNetworkPanelOpen?: boolean;
 }
 
 export function App({
   initieleTab,
   initieleSpeelModus,
   initieleOverSubTab,
+  initieleNetworkPanelOpen = false,
 }: AppProps = {}): ReactElement {
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
@@ -731,6 +756,9 @@ export function App({
   );
   const [overSubTab, setOverSubTab] = useState<OverSubTab>(
     initieleOverSubTab ?? 'overzicht'
+  );
+  const [isNetworkPanelOpen, setIsNetworkPanelOpen] = useState<boolean>(
+    initieleNetworkPanelOpen
   );
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
@@ -1664,6 +1692,22 @@ export function App({
             }}
           />
 
+          {isNetworkPanelOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('networkPanel.titel')}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-3 sm:p-4"
+            >
+              <NetworkPanel
+                defaultClientName={
+                  userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || 'Dick'
+                }
+                onClose={() => setIsNetworkPanelOpen(false)}
+              />
+            </div>
+          )}
+
           <main
             className={
               isSpeeltafelActief
@@ -1976,6 +2020,8 @@ export function App({
               compact={isSpeeltafelActief}
               onOpenOver={() => handleTabWissel('over')}
               onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+              isNetworkPanelOpen={isNetworkPanelOpen}
+              onToggleNetworkPanel={() => setIsNetworkPanelOpen((prev) => !prev)}
             />
           </div>
         </AppShell>

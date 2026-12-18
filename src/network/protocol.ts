@@ -1,0 +1,89 @@
+export type Seat = "N" | "O" | "Z" | "W";
+export type Role = Seat | "spec";
+
+export type TablePhase =
+  | "WAITING_FOR_PLAYERS"
+  | "READY_FOR_BOARD"
+  | "BIDDING"
+  | "OPENING_LEAD"
+  | "PLAYING"
+  | "BOARD_FINISHED"
+  | "PAUSED";
+
+export interface SeatInfo {
+  seat: Seat;
+  connected: boolean;
+  name?: string;
+  isRobot: boolean;
+}
+
+export interface TrickCard {
+  seat: Seat;
+  card: string;
+}
+
+export interface StoredEvent {
+  seq: number;
+  eventType:
+    | "seat_changed"
+    | "board_started"
+    | "bid_made"
+    | "dummy_shown"
+    | "card_played"
+    | "trick_won"
+    | "board_finished";
+  payload: Record<string, unknown>;
+}
+
+// --- Client -> Server (commando's) ---
+export type ClientMessage =
+  | { v: 1; type: "hello"; token: string; lastSeq?: number; clientName?: string; reqId?: string }
+  | { v: 1; type: "seat_claim"; seat: Role; reqId?: string }
+  | { v: 1; type: "start_mock_board"; reqId?: string }
+  | { v: 1; type: "bid"; call: string; alert?: boolean; reqId?: string }
+  | { v: 1; type: "play"; card: string; reqId?: string }
+  | { v: 1; type: "ping"; reqId?: string };
+
+// --- Server -> Client (events & sync) ---
+export type ServerMessage =
+  | {
+      v: 1;
+      seq: number;
+      type: "welcome";
+      tableId: string;
+      role: Role | null;
+      phase: TablePhase;
+      seats: SeatInfo[];
+    }
+  | {
+      v: 1;
+      seq: number;
+      type: "snapshot";
+      boardNo: number;
+      phase: TablePhase;
+      dealer: Seat;
+      declarer: Seat | null;
+      dummySeat: Seat | null;
+      turn: Seat | null;
+      auction: Array<{ seat: Seat; call: string; alert?: boolean }>;
+      trick: TrickCard[];
+      tricksWon: { NS: number; EW: number };
+      hand: string[]; // alleen eigen kaarten
+      dummy?: string[]; // pas zichtbaar zodra dummy open ligt
+    }
+  | {
+      v: 1;
+      seq: number;
+      type: "event";
+      eventType: StoredEvent["eventType"];
+      payload: Record<string, unknown>;
+    }
+  | {
+      v: 1;
+      seq: number;
+      type: "error";
+      code: string;
+      message: string;
+      reqId?: string;
+    }
+  | { v: 1; seq: number; type: "pong"; reqId?: string };

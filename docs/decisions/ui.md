@@ -2067,6 +2067,18 @@ Status: actief
 Bron: sessie 405
 Besluit: Update-melding alleen bij bestaande gebruikers met een oudere opgeslagen versie in `localStorage` (`mybridge_last_seen_version`) —
 Reden: nieuwe gebruikers direct laten starten zonder extra popup, terwijl bestaande gebruikers eenmalig gewezen worden op de vernieuwingen in 1.1.0.
+
+### UI-S406-1
+Status: actief
+Bron: sessie 406
+Besluit: Plaatsing van de **Netwerk-test**-knop in de voettekst met modal-overlay in `App.tsx` in plaats van in `Header.tsx` —
+Reden: houdt de 4 vaste navigatiepijlers en contextuele bovenbalk uit `docs/ui-standaard.md` ongewijzigd en laat het testpaneel direct aan/uit te zetten op elk scherm zonder bestaande flows te verstoren.
+
+### UI-S406-2
+Status: actief
+Bron: sessie 406
+Besluit: `RemoteTableTransport` voegt `tableId` toe als queryparameter (`?tableId=...`) via `bouwWebSocketUrl` —
+Reden: het `hello`-bericht in `protocol.ts` bevat geen `tableId`-veld, zodat de Cloudflare Durable Object-worker de gevraagde tafel direct uit de WebSocket-URL kan routeren.
 <!-- END GENERATED DECISIONS -->
 
 
