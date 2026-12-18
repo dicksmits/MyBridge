@@ -33,6 +33,7 @@ import {
   type TactischeHeuristiekOpties,
   type TactischeRegelId,
 } from './tactischeTieBreaker';
+import { isRood0910HeuristiekenActief } from './rood0910Heuristieken';
 import { Kleur, Rang, type Deal, type Kaart, type Speler } from '../../types/cards';
 import type { Denominatie } from '../../types/double-dummy';
 import type { OndersteundeTaal } from '../../i18n';
@@ -84,6 +85,11 @@ export interface DdsStrategieOpties {
    * Optioneel expliciet rekenbudgetprofiel ('vlot' | 'wedstrijd' | 'doordacht').
    */
   rekenBudgetProfiel?: RobotRekenBudgetProfiel;
+
+  /**
+   * Optionele tactische tie-breaker- en Rood 09/10-opties voor PIMC-evaluatie.
+   */
+  tactischeOpties?: TactischeHeuristiekOpties;
 }
 
 export interface DdsKandidaatEvaluatie {
@@ -1318,8 +1324,9 @@ function kloonPimcResultaat(res: PimcEvaluatieResultaat): PimcEvaluatieResultaat
 
 function bouwTactischeCacheTag(opties?: TactischeHeuristiekOpties): string {
   const eff = { ...STANDAARD_TACTISCHE_OPTIES, ...(opties ?? {}) };
-  if (!eff.actief) return 'tac:off';
-  return `tac:${eff.kaartBijspelen ? 1 : 0}${eff.uittellen ? 1 : 0}${eff.falseCards ? 1 : 0}:${eff.maxSlagMarge}:${eff.maxKansMarge}`;
+  const roodFlag = isRood0910HeuristiekenActief(opties) ? 1 : 0;
+  if (!eff.actief) return `tac:off:r${roodFlag}`;
+  return `tac:${eff.kaartBijspelen ? 1 : 0}${eff.uittellen ? 1 : 0}${eff.falseCards ? 1 : 0}:r${roodFlag}:${eff.maxSlagMarge}:${eff.maxKansMarge}`;
 }
 
 function bouwPimcCacheSleutel(
@@ -2029,6 +2036,7 @@ export async function ddsAnalytischeKiezer(
       aantalWerelden: budget.aantalWerelden,
       maxTijdMs: budget.maxTijdMs,
       rekenBudgetProfiel: budget.profiel,
+      tactischeOpties: opties?.tactischeOpties ?? context.tactischeOpties,
     });
     return pimcRes.aanbevolenKaart;
   } catch {

@@ -39,6 +39,9 @@ Opties:
   --thinking <niveau>    Denkniveau (3-staps slider): basis | standaard | diep
                          (koppelt aan vlot | wedstrijd | doordacht; standaard: standaard)
   --pimc-budget <ms>     Overschrijf het PIMC-tijdbudget in ms (veilig begrensd op 15–250 ms)
+  --rood-heuristics <on|off>
+                         Schakel Biedermeijer Rood 09/10 spelheuristieken aan of uit (standaard: on)
+  --no-rood-heuristics   Korte vorm voor --rood-heuristics off (handig voor A/B met --compare)
   --json-out <pad.json>  Schrijf het volledige benchmarkrapport als JSON
   --md-out <pad.md>      Schrijf het benchmarkrapport als Markdown
   --compare <vorig.json> Vergelijk met een eerder gegenereerd JSON-rapport
@@ -93,6 +96,7 @@ export async function runFullGameBenchmarkCli(
     aggressiveness: opties.aggressiveness,
     thinking: opties.thinking,
     pimcBudgetMs: opties.pimcBudgetMs,
+    ...(opties.roodHeuristics === false ? { rood0910Heuristieken: false } : {}),
   });
 
   let vergelijking: FullGameBenchmarkVergelijking | undefined;

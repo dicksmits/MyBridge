@@ -949,6 +949,24 @@ Status: actief
 Bron: sessie 389
 Besluit: `isKlassiekeLangeDeblokkade` begrensd op `eigenInKleur >= 2` en vervolg-PIMC stopt pas op tijdsbudget na minstens 1 opgeloste wereld —
 Reden: voorkomt regressies op `declarerPlayImprovements`, `sessie336` en `s3#16`.
+
+### PLAY-S401-1
+Status: actief
+Bron: sessie 401
+Besluit: Alle Rood 09/10-verbeteringen als pure O(1)-module achter één schakelbare flag (`rood0910Heuristieken` / `--rood-heuristics on|off`) —
+Reden: directe A/B-vergelijking op `s1/s2/s3` met `--compare` zonder extra rekentijd of harde DDS-overrides.
+
+### PLAY-S401-2
+Status: actief
+Bron: sessie 401
+Besluit: `rood0910Heuristieken` optioneel gehouden op `FullBenchmarkRobotInstellingen` (alleen geserialiseerd bij expliciete optie) —
+Reden: behoudt volledige compatibiliteit met bestaande S394-tests.
+
+### PLAY-S401-3
+Status: actief
+Bron: sessie 401
+Besluit: Bestaande gecatalogiseerde `TactischeRegelId`-waarden hergebruikt met specifieke NL/EN/FR Rood 09/10-uitleg —
+Reden: waarborgt `verifyCardPlayTraceCatalogIntegrity`.
 <!-- END GENERATED DECISIONS -->
 
 ---

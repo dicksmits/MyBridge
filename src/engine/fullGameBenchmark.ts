@@ -59,6 +59,11 @@ import {
   type RobotRekenBudgetProfiel,
 } from './ai/robotRekenBudget';
 import {
+  DEFAULT_ROOD_0910_HEURISTIEKEN,
+  getActieveRood0910Heuristieken,
+  setActieveRood0910Heuristieken,
+} from './ai/rood0910Heuristieken';
+import {
   berekenDoubleDummySlagen,
   converteerDealNaarPbn,
 } from './double-dummy';
@@ -102,6 +107,7 @@ export interface FullBenchmarkRobotInstellingen {
   pimcTactischWerelden: number;
   pimcTactischMaxTijdMs: number;
   pimcBudgetOverrideMs: number | null;
+  rood0910Heuristieken?: boolean;
 }
 
 export interface BenchmarkCliOpties {
@@ -112,6 +118,7 @@ export interface BenchmarkCliOpties {
   aggressiveness: RobotBiedAgressiviteit;
   thinking: BenchmarkThinkingNiveau;
   pimcBudgetMs?: number;
+  roodHeuristics: boolean;
   jsonOut?: string;
   mdOut?: string;
   compare?: string;
@@ -304,6 +311,7 @@ export interface FullBenchmarkOpties {
   aggressiveness?: RobotBiedAgressiviteit;
   thinking?: BenchmarkThinkingNiveau | RobotRekenBudgetProfiel;
   pimcBudgetMs?: number;
+  rood0910Heuristieken?: boolean;
   onVoortgang?: (
     index: number,
     totaal: number,
@@ -515,14 +523,28 @@ export function parseBenchmarkPimcBudgetMs(raw: string): number {
   return num;
 }
 
+function parseBenchmarkRoodHeuristics(raw: string): boolean {
+  const norm = raw.trim().toLowerCase();
+  if (norm === 'on' || norm === 'true' || norm === 'aan' || norm === '1') {
+    return true;
+  }
+  if (norm === 'off' || norm === 'false' || norm === 'uit' || norm === '0') {
+    return false;
+  }
+  throw new Error(
+    `Ongeldige waarde voor --rood-heuristics: "${raw}" (verwacht: on | off).`
+  );
+}
+
 /**
- * Koppelt CLI- en API-opties (`aggressiveness`, `thinking`, `pimcBudgetMs`) exact aan de
+ * Koppelt CLI- en API-opties (`aggressiveness`, `thinking`, `pimcBudgetMs`, `rood0910Heuristieken`) exact aan de
  * 3-staps robot-sliderdefinitie (`robotGedrag.ts` & `robotRekenBudget.ts`).
  */
 export function resolveBenchmarkRobotInstellingen(opties?: {
   aggressiveness?: RobotBiedAgressiviteit;
   thinking?: BenchmarkThinkingNiveau | RobotRekenBudgetProfiel;
   pimcBudgetMs?: number;
+  rood0910Heuristieken?: boolean;
 }): FullBenchmarkRobotInstellingen {
   const aggressiveness: RobotBiedAgressiviteit =
     opties?.aggressiveness !== undefined
@@ -537,6 +559,10 @@ export function resolveBenchmarkRobotInstellingen(opties?: {
   const rekenBudgetProfiel: RobotRekenBudgetProfiel =
     BENCHMARK_THINKING_NAAR_REKENBUDGET[thinking];
   const profielCfg = ROBOT_REKENBUDGET_CONFIGS[rekenBudgetProfiel];
+  const roodOptie =
+    opties?.rood0910Heuristieken !== undefined
+      ? { rood0910Heuristieken: opties.rood0910Heuristieken }
+      : {};
 
   if (opties?.pimcBudgetMs !== undefined) {
     if (
@@ -567,6 +593,7 @@ export function resolveBenchmarkRobotInstellingen(opties?: {
       pimcTactischWerelden: effTactisch.aantalWerelden,
       pimcTactischMaxTijdMs: effTactisch.maxTijdMs,
       pimcBudgetOverrideMs: effHoofd.maxTijdMs,
+      ...roodOptie,
     };
   }
 
@@ -579,6 +606,7 @@ export function resolveBenchmarkRobotInstellingen(opties?: {
     pimcTactischWerelden: profielCfg.tactischWerelden,
     pimcTactischMaxTijdMs: profielCfg.tactischMaxTijdMs,
     pimcBudgetOverrideMs: null,
+    ...roodOptie,
   };
 }
 
@@ -592,6 +620,7 @@ export function parseBenchmarkCliArgs(
     file: 'benchmarks/referentieset.pbn',
     aggressiveness: DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
     thinking: DEFAULT_BENCHMARK_THINKING,
+    roodHeuristics: DEFAULT_ROOD_0910_HEURISTIEKEN,
     gebruikWasmDds: true,
     help: false,
   };
@@ -615,6 +644,10 @@ export function parseBenchmarkCliArgs(
     }
     if (token === '--no-wasm') {
       opties.gebruikWasmDds = false;
+      continue;
+    }
+    if (token === '--no-rood-heuristics') {
+      opties.roodHeuristics = false;
       continue;
     }
 
@@ -657,6 +690,10 @@ export function parseBenchmarkCliArgs(
     } else if (flag === '--pimc-budget') {
       const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
       opties.pimcBudgetMs = parseBenchmarkPimcBudgetMs(val);
+      i = nextIdx;
+    } else if (flag === '--rood-heuristics') {
+      const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
+      opties.roodHeuristics = parseBenchmarkRoodHeuristics(val);
       i = nextIdx;
     } else if (flag === '--json-out') {
       const { val, nextIdx } = leesWaarde(flag, i, inlineVal);
@@ -1144,6 +1181,7 @@ export async function draaiFullGameBenchmark(
     aggressiveness: opties?.aggressiveness,
     thinking: opties?.thinking,
     pimcBudgetMs: opties?.pimcBudgetMs,
+    rood0910Heuristieken: opties?.rood0910Heuristieken,
   });
   const gebruikWasmDds = opties?.gebruikWasmDds !== false;
   const leads = bepaalStandaardUitkomenEnSignaleren(resolved.systeem);
@@ -1153,15 +1191,22 @@ export async function draaiFullGameBenchmark(
   const vorigeIdOW = getActiefSysteemIdOW();
   const vorigeAgressiviteit = getActieveRobotBiedAgressiviteit();
   const vorigRekenBudget = getActiefRobotRekenBudgetProfiel();
+  const vorigeRood0910 = getActieveRood0910Heuristieken();
 
   if (!resolved.isIngebouwd) {
     setActiefJsonSysteem(resolved.systeem);
   }
+  const effectieveRood0910 =
+    robotInstellingen.rood0910Heuristieken ?? DEFAULT_ROOD_0910_HEURISTIEKEN;
   setActieveRobotBiedAgressiviteit(robotInstellingen.aggressiveness);
   setActiefRobotRekenBudgetProfiel(robotInstellingen.rekenBudgetProfiel);
+  setActieveRood0910Heuristieken(effectieveRood0910);
 
   const robotDdsOpties: DdsStrategieOpties = {
     rekenBudgetProfiel: robotInstellingen.rekenBudgetProfiel,
+    tactischeOpties: {
+      rood0910Heuristieken: effectieveRood0910,
+    },
     ...(robotInstellingen.pimcBudgetOverrideMs !== null
       ? { maxTijdMs: robotInstellingen.pimcBudgetOverrideMs }
       : {}),
@@ -1418,6 +1463,7 @@ export async function draaiFullGameBenchmark(
   } finally {
     setActieveRobotBiedAgressiviteit(vorigeAgressiviteit);
     setActiefRobotRekenBudgetProfiel(vorigRekenBudget);
+    setActieveRood0910Heuristieken(vorigeRood0910);
     if (!resolved.isIngebouwd) {
       setPaarBiedSystemen({
         systeemIdNZ: vorigeIdNZ,
@@ -1695,6 +1741,9 @@ export function formatteerFullBenchmarkTerminalRapport(
   lijnen.push(
     `Denkniveau        : ${robot.thinking} (profiel ${robot.rekenBudgetProfiel} · ${robot.pimcHoofdWerelden} werelden · ${robot.pimcHoofdMaxTijdMs} ms hoofd / ${robot.pimcTactischMaxTijdMs} ms tactisch${budgetExtra})`
   );
+  lijnen.push(
+    `Rood 09/10        : ${robot.rood0910Heuristieken === false ? 'uit' : 'aan'}`
+  );
   lijnen.push(`Uitkomst/Signalen : ${rapport.systeem.uitkomenSamenvatting}`);
   lijnen.push(
     `Actieve conventies: ${rapport.systeem.actieveConventies.length} (${rapport.systeem.actieveConventies.slice(0, 10).join(', ')}${rapport.systeem.actieveConventies.length > 10 ? ', ...' : ''})`
@@ -1780,7 +1829,7 @@ export function formatteerFullBenchmarkTerminalRapport(
       const hr = vergelijking.huidigRobotInstellingen;
       const formatRobot = (r?: FullBenchmarkRobotInstellingen): string =>
         r
-          ? `${r.aggressiveness} / ${r.thinking} (${r.pimcHoofdMaxTijdMs} ms)`
+          ? `${r.aggressiveness} / ${r.thinking} (${r.pimcHoofdMaxTijdMs} ms, Rood 09/10: ${r.rood0910Heuristieken === false ? 'uit' : 'aan'})`
           : 'standaard';
       lijnen.push(
         `Robot-instellingen            : ${formatRobot(vr)} -> ${formatRobot(hr)}`
@@ -1841,6 +1890,9 @@ export function formatteerFullBenchmarkMarkdownRapport(
   );
   md.push(
     `- **PIMC-tijdbudget:** ${robot.pimcHoofdMaxTijdMs} ms hoofd / ${robot.pimcTactischMaxTijdMs} ms tactisch${budgetToelichting}`
+  );
+  md.push(
+    `- **Rood 09/10 heuristieken:** \`${robot.rood0910Heuristieken === false ? 'uit' : 'aan'}\``
   );
   md.push(`- **Uitkomsten & signaleren:** ${rapport.systeem.uitkomenSamenvatting}`);
   md.push(
@@ -1932,7 +1984,7 @@ export function formatteerFullBenchmarkMarkdownRapport(
     if (vergelijking.vorigRobotInstellingen || vergelijking.huidigRobotInstellingen) {
       const formatMdRobot = (r?: FullBenchmarkRobotInstellingen): string =>
         r
-          ? `\`${r.aggressiveness}\` / \`${r.thinking}\` (\`${r.rekenBudgetProfiel}\`, ${r.pimcHoofdMaxTijdMs} ms)`
+          ? `\`${r.aggressiveness}\` / \`${r.thinking}\` (\`${r.rekenBudgetProfiel}\`, ${r.pimcHoofdMaxTijdMs} ms, Rood 09/10: \`${r.rood0910Heuristieken === false ? 'uit' : 'aan'}\`)`
           : 'standaard';
       md.push(
         `- **Robot-instellingen:** ${formatMdRobot(vergelijking.vorigRobotInstellingen)} → ${formatMdRobot(vergelijking.huidigRobotInstellingen)}`

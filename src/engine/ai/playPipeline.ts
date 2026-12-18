@@ -42,6 +42,13 @@ import {
   leidProfielenAfUitBiedverloop,
 } from './handCounting';
 import {
+  evalueer3SATempoSwitch,
+  isRood0910HeuristiekenActief,
+  kiesOndubbelzinnigeLavinthalIntroefKaart,
+  moetHoldUpTegen3SAOnderbrekenVoorTempoSwitch,
+  moetSingletonStartTegenMancheVermijden,
+} from './rood0910Heuristieken';
+import {
   bouwHuidigeSlagVoorDds,
   evalueerKandidatenMetDds,
   evalueerMetPimc,
@@ -7512,9 +7519,17 @@ function evalueerUitkomstOfVoorspelen(
     const aftroever = vindPartnerRenonceAftroever(context, perKleur);
     if (aftroever && !dubbelrenonceKleuren.has(aftroever.ruffSuit)) {
       const lijst = perKleur[aftroever.ruffSuit];
-      const gekozen = aftroever.useHighCard
-        ? lijst[0]
-        : lijst[lijst.length - 1];
+      const rood0910Actief = isRood0910HeuristiekenActief(context.tactischeOpties);
+      const gekozen = rood0910Actief
+        ? kiesOndubbelzinnigeLavinthalIntroefKaart(
+            lijst,
+            perKleur,
+            troef,
+            aftroever.ruffSuit
+          ).kaart
+        : aftroever.useHighCard
+          ? lijst[0]
+          : lijst[lijst.length - 1];
       return {
         kaart: gekozen,
         decisionSource: 'RULE_BASED',
@@ -8420,7 +8435,9 @@ function evalueerUitkomstOfVoorspelen(
       const lijst = perKleur[slag1Suit];
       const gekozen = isHoogsteResterendeKaartInKleur(lijst[0], context)
         ? lijst[0]
-        : lijst[lijst.length - 1];
+        : isRood0910HeuristiekenActief(context.tactischeOpties) && lijst.length >= 2
+          ? kiesOndubbelzinnigeLavinthalIntroefKaart(lijst, perKleur, troef, slag1Suit).kaart
+          : lijst[lijst.length - 1];
       return {
         kaart: gekozen,
         decisionSource: 'RULE_BASED',
@@ -8735,6 +8752,34 @@ function evalueerUitkomstOfVoorspelen(
       );
     });
   })();
+
+  // 0c1c (Sessie 401 — Rood 09): Tegenspel-tempo tegen 3SA na passieve/dode uitkomst van partner
+  if (partnerUitkomstKleurSA && dummyPerKleurVoorVervolg) {
+    const tempoSwitch3SA = evalueer3SATempoSwitch({
+      context,
+      perKleur,
+      dummyPerKleur: dummyPerKleurVoorVervolg,
+      partnerUitkomstKleur: partnerUitkomstKleurSA,
+      discouragedSuits,
+      doorLeiderAangevallenKleuren: doorLeiderOfDummyAangevallenKleuren,
+    });
+    if (tempoSwitch3SA) {
+      return {
+        kaart: tempoSwitch3SA.kaart,
+        decisionSource: 'HEURISTIC',
+        matchedRuleId: 'DEF_LEAD_TO_WEAKNESS',
+        signalMeaning: 'NONE',
+        trainerExplanation: tempoSwitch3SA.redenNl,
+        developerSummary: `3NT tempo-switch (Rood 09) ${formatCardToTraceString(tempoSwitch3SA.kaart)} after passive partner opening lead.`,
+        candidates: bouwKandidaten(
+          legaleKaarten,
+          tempoSwitch3SA.kaart,
+          'DEF_LEAD_TO_WEAKNESS',
+          'Tempo-switch tegen 3SA'
+        ),
+      };
+    }
+  }
 
   const voortzetUitkomstKleurSA = partnerUitkomstKleurSA ?? eigenUitkomstKleurSA;
 
@@ -9132,11 +9177,20 @@ function evalueerUitkomstOfVoorspelen(
   const heeftAlternatiefBuitenTegenstanderKleur = kandidaatKleuren.some(
     (kl) => !tegenstanderKleurenVoorUitkomst.has(kl) && perKleur[kl].length >= 2
   );
+  const vermijdSingletonTegenMancheRood10 =
+    Boolean(troef) &&
+    moetSingletonStartTegenMancheVermijden({
+      context,
+      hand: context.hand && context.hand.length > 0 ? context.hand : legaleKaarten,
+      troef: troef!,
+      kandidaatKleuren,
+    });
   if (
     troef &&
     isMeerkleurigeHand &&
     (isEersteSlag || heeftEigenTroef) &&
-    !heeftVierTroevenMetForcingKleur
+    !heeftVierTroevenMetForcingKleur &&
+    !vermijdSingletonTegenMancheRood10
   ) {
     for (const kleur of kandidaatKleuren) {
       if (
@@ -9649,6 +9703,18 @@ function evalueerVerdedigendOphouden(
   const inKleurOplopend = gesorteerdOplopend.filter((k) => k.kleur === voorgespeeld);
   const heeftAas = inKleurOplopend.some((k) => k.rang === Rang.Aas);
   if (!heeftAas || inKleurOplopend.length < 2) {
+    return undefined;
+  }
+
+  // Sessie 401 (Rood 09): Houd tegen 3SA niet onnodig op wanneer dummy duidelijke zij-entrees heeft
+  // én de verdediger direct een sterke tempo-switch kan inzetten.
+  if (
+    moetHoldUpTegen3SAOnderbrekenVoorTempoSwitch({
+      context,
+      eigenHand: context.hand && context.hand.length > 0 ? context.hand : context.legaleKaarten,
+      voorgespeeldeKleur: voorgespeeld,
+    })
+  ) {
     return undefined;
   }
 

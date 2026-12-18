@@ -22,6 +22,11 @@ import {
 import type { PimcKandidaatScore } from './ddsStrategy';
 import type { SpeelContext } from './playPipeline';
 import type { UitgeteldeVerdeling } from './tactischeVerdeling';
+import {
+  evalueerRood0910TieBreakerVoorKandidaat,
+  isRood0910HeuristiekenActief,
+  type Rood0910RegelId,
+} from './rood0910Heuristieken';
 
 export type TactischeRegelId =
   | 'TAC_BIJSPEL_HONNEUR_REDDEN'
@@ -39,6 +44,8 @@ export interface TactischeHeuristiekOpties {
   uittellen?: boolean;
   /** Pijler 3: Gecontroleerde false cards (F1–F3 onder strikte vangrails). */
   falseCards?: boolean;
+  /** Sessie 401: Biedermeijer Rood 09 & 10 uitkomst-, naspel-, 3SA-tempo- en open-plekken-heuristieken (standaard: actieve globale schakelaar). */
+  rood0910Heuristieken?: boolean;
   /** Maximale PIMC-slagmarge waarbinnen de tie-breaker mag ingrijpen (standaard: 0.03). */
   maxSlagMarge?: number;
   /** Maximale IMP-contractkansmarge waarbinnen de tie-breaker mag ingrijpen (standaard: 0.015). */
@@ -50,6 +57,7 @@ export const STANDAARD_TACTISCHE_OPTIES: Required<TactischeHeuristiekOpties> = {
   kaartBijspelen: true,
   uittellen: true,
   falseCards: true,
+  rood0910Heuristieken: true,
   maxSlagMarge: 0.03,
   maxKansMarge: 0.015,
 };
@@ -58,6 +66,8 @@ export interface TactischeScoreBreakdown {
   kaartBijspelen: number;
   uittellen: number;
   falseCard: number;
+  rood0910?: number;
+  rood0910RegelId?: Rood0910RegelId;
   totaal: number;
   dominanteRegelId?: TactischeRegelId;
   reden?: Required<MeertaligeBiedTekst>;
@@ -279,6 +289,7 @@ function losOptiesOp(
       opties?.kaartBijspelen ?? STANDAARD_TACTISCHE_OPTIES.kaartBijspelen,
     uittellen: opties?.uittellen ?? STANDAARD_TACTISCHE_OPTIES.uittellen,
     falseCards: opties?.falseCards ?? STANDAARD_TACTISCHE_OPTIES.falseCards,
+    rood0910Heuristieken: isRood0910HeuristiekenActief(opties),
     maxSlagMarge:
       opties?.maxSlagMarge ?? STANDAARD_TACTISCHE_OPTIES.maxSlagMarge,
     maxKansMarge:
@@ -603,19 +614,47 @@ function evalueerKandidaatTactisch(
     }
   }
 
+  // =========================================================================
+  // PIJLER 4 — Sessie 401: Biedermeijer Rood 09 & 10 lichte tie-breakers
+  // (uitkomstplan troef/bijkleur, Lavinthal-spotkaart bij introever,
+  // 3SA tempo-switch/hold-up, open plekken & gevaarlijke hand)
+  // =========================================================================
+  const rood0910Eval = opties.rood0910Heuristieken
+    ? evalueerRood0910TieBreakerVoorKandidaat({
+        kaart,
+        inMarge,
+        context,
+        isVerdediger,
+        verdeling,
+        gespeeldeSleutels,
+        eigenHand,
+        wintSlagNu,
+      })
+    : { score: 0 };
+
   const gewogenBijspel = bijspelScore * 1.0;
   const gewogenUittel = uittelScore * 0.85;
   const gewogenFalseCard = falseCardScore * 0.45;
-  const totaal = gewogenBijspel + gewogenUittel + gewogenFalseCard;
+  const gewogenRood0910 = rood0910Eval.score * 0.9;
+  const totaal = gewogenBijspel + gewogenUittel + gewogenFalseCard + gewogenRood0910;
 
   let dominanteRegelId: TactischeRegelId | undefined;
+  let dominanteReden: Required<MeertaligeBiedTekst> | undefined;
   const absBijspel = Math.abs(gewogenBijspel);
   const absUittel = Math.abs(gewogenUittel);
   const absFalse = Math.abs(gewogenFalseCard);
-  const maxAbs = Math.max(absBijspel, absUittel, absFalse);
+  const absRood = Math.abs(gewogenRood0910);
+  const maxAbs = Math.max(absBijspel, absUittel, absFalse, absRood);
 
   if (maxAbs > 0.01) {
-    if (absBijspel >= absUittel && absBijspel >= absFalse) {
+    if (absRood >= absBijspel && absRood >= absUittel && absRood >= absFalse && rood0910Eval.regelId) {
+      dominanteRegelId =
+        rood0910Eval.regelId === 'ROOD09_OPEN_PLEKKEN_SNIT' ||
+        rood0910Eval.regelId === 'ROOD09_GEVAARLIJKE_HAND'
+          ? 'TAC_UITTELLEN_VERDELING'
+          : 'TAC_BIJSPEL_TEMPO_ENTREE';
+      dominanteReden = rood0910Eval.reden;
+    } else if (absBijspel >= absUittel && absBijspel >= absFalse) {
       dominanteRegelId = bijspelSubRegel;
     } else if (absUittel >= absFalse) {
       dominanteRegelId = 'TAC_UITTELLEN_VERDELING';
@@ -628,11 +667,13 @@ function evalueerKandidaatTactisch(
     kaartBijspelen: gewogenBijspel,
     uittellen: gewogenUittel,
     falseCard: gewogenFalseCard,
+    ...(gewogenRood0910 !== 0 ? { rood0910: gewogenRood0910 } : {}),
+    ...(rood0910Eval.regelId ? { rood0910RegelId: rood0910Eval.regelId } : {}),
     totaal,
     dominanteRegelId,
-    reden: dominanteRegelId
-      ? maakMeertaligeReden(dominanteRegelId, kaart)
-      : undefined,
+    reden:
+      dominanteReden ??
+      (dominanteRegelId ? maakMeertaligeReden(dominanteRegelId, kaart) : undefined),
   };
 }
 

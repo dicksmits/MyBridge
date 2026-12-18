@@ -266,8 +266,27 @@ export function leidProfielenAfUitBiedverloop(
             profiel.minKleurlengtes[k] = Math.max(profiel.minKleurlengtes[k], 2);
             profiel.maxKleurlengtes[k] = Math.min(profiel.maxKleurlengtes[k], 5);
           }
+        } else if (
+          isTegenstander &&
+          isSA &&
+          niveau === 2 &&
+          laatsteKleurBod &&
+          laatsteKleurBod.niveau === 1 &&
+          !isZelfdeZijde(laatsteKleurBod.speler, speler)
+        ) {
+          // Unusual 2SA over 1-in-een-kleur opening (Rood 09): 5+5+ in de twee laagste ongeboden kleuren
+          const laagsteTwee = [Kleur.Klaveren, Kleur.Ruiten, Kleur.Harten, Kleur.Schoppen]
+            .filter((kl) => kl !== laatsteKleurBod!.kleur)
+            .slice(0, 2);
+          profiel.isGebalanceerd = false;
+          for (const kl of laagsteTwee) {
+            profiel.minKleurlengtes[kl] = Math.max(profiel.minKleurlengtes[kl], 5);
+            if (!profiel.genoemdeKleuren.includes(kl)) {
+              profiel.genoemdeKleuren.push(kl);
+            }
+          }
         } else if (isTegenstander && kleur) {
-          // Tussenbod door tegenstander (of steun van diens partner)
+          // Tussenbod door tegenstander (of steun van diens partner, Michaels cuebid of Ghestem)
           const partnerVanSpeler: Speler =
             speler === 'north'
               ? 'south'
@@ -278,28 +297,92 @@ export function leidProfielenAfUitBiedverloop(
                   : 'east';
           const isSteunOpPartnerKleur =
             profielen[partnerVanSpeler].genoemdeKleuren.includes(kleur);
+          const bodMetaTekst = `${bid.uitleg ?? ''} ${bid.analyse?.herkomst ?? ''}`.toLowerCase();
+          const isGhestemTag = /\bghestem\b/.test(bodMetaTekst);
+          const isMichaelsCuebid =
+            !isSteunOpPartnerKleur &&
+            niveau === 2 &&
+            laatsteKleurBod !== undefined &&
+            laatsteKleurBod.niveau === 1 &&
+            laatsteKleurBod.kleur === kleur &&
+            !isZelfdeZijde(laatsteKleurBod.speler, speler);
 
-          if (!profiel.genoemdeKleuren.includes(kleur)) {
-            profiel.genoemdeKleuren.push(kleur);
-          }
-          laatsteKleurBod = { speler, kleur, niveau };
-
-          if (isSteunOpPartnerKleur && niveau <= 3) {
-            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 3);
-            profiel.minHcp = Math.max(profiel.minHcp, 6);
-          } else if (niveau >= 4) {
-            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 8);
-            profiel.minHcp = Math.max(profiel.minHcp, 5);
-            profiel.maxHcp = Math.min(profiel.maxHcp, 10);
-          } else if (niveau === 3) {
-            // Preëmptief sprongtussenbod: minstens 7-kaart, 5-10 HCP
-            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 7);
-            profiel.minHcp = Math.max(profiel.minHcp, 5);
-            profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+          if (isGhestemTag && laatsteKleurBod && !isZelfdeZijde(laatsteKleurBod.speler, speler)) {
+            // Ghestem tweekleurenspel (Rood 09): twee 5+ kleuren op basis van opening en Ghestem-bod
+            profiel.isGebalanceerd = false;
+            const ongebodenHoogNaarLaag = ALLE_KLEUREN.filter(
+              (kl) => kl !== laatsteKleurBod!.kleur
+            );
+            const ghestemKleuren: Kleur[] =
+              niveau === 3 && kleur === Kleur.Klaveren
+                ? ongebodenHoogNaarLaag.slice(0, 2) // 3♣ Ghestem = twee hoogste ongeboden kleuren
+                : ongebodenHoogNaarLaag.length >= 3
+                  ? [ongebodenHoogNaarLaag[0], ongebodenHoogNaarLaag[2]]
+                  : ongebodenHoogNaarLaag.slice(0, 2);
+            for (const gKl of ghestemKleuren) {
+              profiel.minKleurlengtes[gKl] = Math.max(profiel.minKleurlengtes[gKl], 5);
+              if (!profiel.genoemdeKleuren.includes(gKl)) {
+                profiel.genoemdeKleuren.push(gKl);
+              }
+            }
+          } else if (isMichaelsCuebid) {
+            // Michaels cuebid (Rood 09): over 1♣/1♦ -> 5+♠ & 5+♥; over 1♥ -> 5+♠ (+ lage kleur); over 1♠ -> 5+♥ (+ lage kleur)
+            profiel.isGebalanceerd = false;
+            if (kleur === Kleur.Klaveren || kleur === Kleur.Ruiten) {
+              profiel.minKleurlengtes[Kleur.Schoppen] = Math.max(
+                profiel.minKleurlengtes[Kleur.Schoppen],
+                5
+              );
+              profiel.minKleurlengtes[Kleur.Harten] = Math.max(
+                profiel.minKleurlengtes[Kleur.Harten],
+                5
+              );
+              if (!profiel.genoemdeKleuren.includes(Kleur.Schoppen)) {
+                profiel.genoemdeKleuren.push(Kleur.Schoppen);
+              }
+              if (!profiel.genoemdeKleuren.includes(Kleur.Harten)) {
+                profiel.genoemdeKleuren.push(Kleur.Harten);
+              }
+            } else if (kleur === Kleur.Harten) {
+              profiel.minKleurlengtes[Kleur.Schoppen] = Math.max(
+                profiel.minKleurlengtes[Kleur.Schoppen],
+                5
+              );
+              if (!profiel.genoemdeKleuren.includes(Kleur.Schoppen)) {
+                profiel.genoemdeKleuren.push(Kleur.Schoppen);
+              }
+            } else if (kleur === Kleur.Schoppen) {
+              profiel.minKleurlengtes[Kleur.Harten] = Math.max(
+                profiel.minKleurlengtes[Kleur.Harten],
+                5
+              );
+              if (!profiel.genoemdeKleuren.includes(Kleur.Harten)) {
+                profiel.genoemdeKleuren.push(Kleur.Harten);
+              }
+            }
           } else {
-            // Standaard volgbod (niveau 1 of 2): minstens 5-kaart, 10+ HCP
-            profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 5);
-            profiel.minHcp = Math.max(profiel.minHcp, 10);
+            if (!profiel.genoemdeKleuren.includes(kleur)) {
+              profiel.genoemdeKleuren.push(kleur);
+            }
+            laatsteKleurBod = { speler, kleur, niveau };
+
+            if (isSteunOpPartnerKleur && niveau <= 3) {
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 3);
+              profiel.minHcp = Math.max(profiel.minHcp, 6);
+            } else if (niveau >= 4) {
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 8);
+              profiel.minHcp = Math.max(profiel.minHcp, 5);
+              profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+            } else if (niveau === 3) {
+              // Preëmptief sprongtussenbod: minstens 7-kaart, 5-10 HCP
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 7);
+              profiel.minHcp = Math.max(profiel.minHcp, 5);
+              profiel.maxHcp = Math.min(profiel.maxHcp, 10);
+            } else {
+              // Standaard volgbod (niveau 1 of 2): minstens 5-kaart, 10+ HCP
+              profiel.minKleurlengtes[kleur] = Math.max(profiel.minKleurlengtes[kleur], 5);
+              profiel.minHcp = Math.max(profiel.minHcp, 10);
+            }
           }
         } else if (kleur) {
           // Bod door medespeler of partner van openaar

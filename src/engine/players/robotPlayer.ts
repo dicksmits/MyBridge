@@ -477,6 +477,7 @@ export class RobotSpeler implements SpelerInterface {
       leiderPositie: context?.leiderPositie,
       analytischeKiezer,
       ddsOpties: effectieveDdsOpties,
+      tactischeOpties: context?.tactischeOpties ?? effectieveDdsOpties.tactischeOpties,
       biedverloop: context?.biedverloop,
       planVanAanpak: context?.planVanAanpak ?? this.planVanAanpak,
       signalSystem: resolvedSignalSystem,
