@@ -1487,6 +1487,51 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       'Système d\'enchères néerlandais moderne de Tim Verbeek et Simon de Wijs.',
     bridgeTvLinkLabel: 'bridgewijs.nl',
     footerSubtitel: 'Table personnelle d\'entraînement, d\'analyse et de tournoi',
+    tabsAriaLabel: 'Sections dans À propos de MyBridge & Crédits',
+    tabOverzicht: 'À propos & Crédits',
+    tabVernieuwingen: 'Nouveautés {versie}',
+    tabInstallatie: 'Installation & Téléchargements',
+    vernieuwingenTitel: 'Nouveautés d’Alpha {versie}',
+    vernieuwingenIntro:
+      'Aperçu des principales améliorations, nouveaux systèmes d’enchères, conventions d’exemple et ajustements d’interface de cette version.',
+    vernieuwingenHighlightsTitel: 'Points forts',
+    vernieuwingenChangelogTitel: 'Journal complet des modifications',
+    installatieTitel: 'Installation & Téléchargements',
+    installatieIntro:
+      'Utilisez MyBridge comme application web installable (PWA) dans votre navigateur ou téléchargez une version bureau autonome via GitHub Releases.',
+    pwaSectieTitel: 'Installation de l’application web (PWA) & mises à jour',
+    pwaDesktopTitel: 'Ordinateur (Chrome / Edge)',
+    pwaDesktopTekst:
+      'Cliquez sur l’icône d’installation dans la barre d’adresse (ou utilisez le bouton Installer l’app lorsque le navigateur le propose) pour lancer MyBridge dans sa propre fenêtre.',
+    pwaAndroidTitel: 'Android (Chrome)',
+    pwaAndroidTekst:
+      'Ouvrez le menu du navigateur (⋮) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil » pour un accès direct et hors ligne.',
+    pwaIosTitel: 'iPhone & iPad (Safari)',
+    pwaIosTekst:
+      'Touchez l’icône Partager dans Safari puis choisissez « Sur l’écran d’accueil » pour ajouter MyBridge comme application web.',
+    pwaAutoUpdateTitel: 'Mises à jour automatiques',
+    pwaAutoUpdateTekst:
+      'L’application web et la PWA installée sont mises à jour automatiquement dès qu’une nouvelle version est publiée, à l’ouverture ou lors de l’actualisation de MyBridge.',
+    desktopSectieTitel: 'Clients de bureau & outils autonomes',
+    desktopSectieIntro:
+      'Des versions de bureau prêtes à l’emploi et des outils autonomes pour Windows, macOS et Linux sont disponibles sur GitHub Releases.',
+    desktopWindowsLabel: 'Windows',
+    desktopWindowsFormat: 'Portable .exe (exécutable directement sans installation)',
+    desktopMacLabel: 'macOS',
+    desktopMacFormat: 'Archive .zip universelle pour Apple Silicon et Intel',
+    desktopLinuxLabel: 'Linux',
+    desktopLinuxFormat: 'Paquet autonome .AppImage',
+    desktopToolsTitel: 'Outils autonomes (optionnel)',
+    desktopToolsTekst:
+      'L’archive d’outils séparée ({bestandsnaam}) sur la page des versions est destinée uniquement à un usage avancé ou en ligne de commande.',
+    releasesLinkLabel: 'Ouvrir GitHub Releases',
+  },
+  updateMelding: {
+    badge: 'Nouveautés {versie}',
+    titel: 'MyBridge a été mis à jour vers Alpha {versie}',
+    subtitel: 'Les principales nouveautés de cette version :',
+    sluitenKnop: 'Fermer',
+    bekijkOverKnop: 'Voir dans À propos & Crédits',
   },
   kaartNotatie: {
     rangNamen: {

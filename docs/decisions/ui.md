@@ -2055,6 +2055,18 @@ Status: actief
 Bron: sessie 403
 Besluit: Dichte zijhanden (`CompacteGeslotenHand`) op ruime high-res desktop (`cardHeightPx >= 134`) vergroot van `42×60 px` naar `54×77 px` i.c.m. `md:items-end` / `md:items-start` —
 Reden: brengt `WEST` en `OOST` visueel in balans rond het slagenkruis.
+
+### UI-S405-1
+Status: actief
+Bron: sessie 405
+Besluit: Schone release-notatie `Alpha 1.1.0 (YYYY-MM-DD)` in `getFormattedVersion` en bewuste B6-aanpassing van `test/version.test.ts`, `test/sessie251VolledigeDrietaligheid.test.ts`, `test/sessie373UiOpschoonronde.test.tsx` en `test/sessie385LeSefSysteem.test.tsx` —
+Reden: release-kwaliteit weergave op het Over-scherm voor Alpha 1.1.0 zonder `-dev.<sessie>`.
+
+### UI-S405-2
+Status: actief
+Bron: sessie 405
+Besluit: Update-melding alleen bij bestaande gebruikers met een oudere opgeslagen versie in `localStorage` (`mybridge_last_seen_version`) —
+Reden: nieuwe gebruikers direct laten starten zonder extra popup, terwijl bestaande gebruikers eenmalig gewezen worden op de vernieuwingen in 1.1.0.
 <!-- END GENERATED DECISIONS -->
 
 

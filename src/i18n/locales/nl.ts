@@ -1477,6 +1477,51 @@ export const nlVertalingen = {
       'Modern Nederlands biedsysteem van Tim Verbeek en Simon de Wijs.',
     bridgeTvLinkLabel: 'bridgewijs.nl',
     footerSubtitel: 'Persoonlijke oefen-, analyse- en toernooitafel',
+    tabsAriaLabel: 'Secties binnen Over MyBridge & Credits',
+    tabOverzicht: 'Over & Credits',
+    tabVernieuwingen: 'Nieuw in {versie}',
+    tabInstallatie: 'Installatie & Downloads',
+    vernieuwingenTitel: 'Nieuw in Alpha {versie}',
+    vernieuwingenIntro:
+      'Overzicht van de belangrijkste verbeteringen, nieuwe biedsystemen, voorbeeldconventies en UI-aanscherpingen in deze release.',
+    vernieuwingenHighlightsTitel: 'Belangrijkste hoogtepunten',
+    vernieuwingenChangelogTitel: 'Volledige changelog',
+    installatieTitel: 'Installatie & Downloads',
+    installatieIntro:
+      'Gebruik MyBridge als installeerbare web-app (PWA) in je browser of download een zelfstandige desktopversie via GitHub Releases.',
+    pwaSectieTitel: 'Web-app (PWA) installeren en updates',
+    pwaDesktopTitel: 'Desktop (Chrome / Edge)',
+    pwaDesktopTekst:
+      'Klik in de adresbalk op het installatie-icoon (of gebruik de knop App installeren wanneer je browser dit aanbiedt) om MyBridge als zelfstandig venster vast te zetten.',
+    pwaAndroidTitel: 'Android (Chrome)',
+    pwaAndroidTekst:
+      'Open het browsermenu (⋮) en kies “App installeren” of “Toevoegen aan startscherm” voor direct starten en offline gebruik.',
+    pwaIosTitel: 'iPhone & iPad (Safari)',
+    pwaIosTekst:
+      'Tik in Safari op het Deel-icoon en kies “Zet op beginscherm” om MyBridge als web-app toe te voegen.',
+    pwaAutoUpdateTitel: 'Automatische updates',
+    pwaAutoUpdateTekst:
+      'De web-app en geïnstalleerde PWA worden bij een nieuwe versie automatisch bijgewerkt zodra je MyBridge opent of vernieuwt.',
+    desktopSectieTitel: 'Desktop-clients & losse tools',
+    desktopSectieIntro:
+      'Voor Windows, macOS en Linux zijn kant-en-klare desktopbuilds en losse hulpmiddelen beschikbaar op GitHub Releases.',
+    desktopWindowsLabel: 'Windows',
+    desktopWindowsFormat: 'Portable .exe (direct uitvoerbaar zonder installer)',
+    desktopMacLabel: 'macOS',
+    desktopMacFormat: 'Universeel .zip-archief voor Apple Silicon en Intel',
+    desktopLinuxLabel: 'Linux',
+    desktopLinuxFormat: 'Zelfstandig .AppImage-pakket',
+    desktopToolsTitel: 'Losse tools (optioneel)',
+    desktopToolsTekst:
+      'Het losse gereedschapspakket ({bestandsnaam}) op de releasepagina is alleen bedoeld voor geavanceerd of command-line gebruik naast de app.',
+    releasesLinkLabel: 'Open GitHub Releases',
+  },
+  updateMelding: {
+    badge: 'Nieuw in {versie}',
+    titel: 'MyBridge is bijgewerkt naar Alpha {versie}',
+    subtitel: 'De belangrijkste vernieuwingen van deze versie op een rij:',
+    sluitenKnop: 'Sluiten',
+    bekijkOverKnop: 'Bekijk in Over & Credits',
   },
   kaartNotatie: {
     rangNamen: {

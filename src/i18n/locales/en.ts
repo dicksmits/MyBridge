@@ -1483,6 +1483,51 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       'Modern Dutch bidding system by Tim Verbeek and Simon de Wijs.',
     bridgeTvLinkLabel: 'bridgewijs.nl',
     footerSubtitel: 'Personal practice, analysis, and tournament table',
+    tabsAriaLabel: 'Sections in About MyBridge & Credits',
+    tabOverzicht: 'About & Credits',
+    tabVernieuwingen: 'What’s New in {versie}',
+    tabInstallatie: 'Installation & Downloads',
+    vernieuwingenTitel: 'What’s New in Alpha {versie}',
+    vernieuwingenIntro:
+      'Summary of key improvements, new bidding systems, sample conventions, and interface refinements in this release.',
+    vernieuwingenHighlightsTitel: 'Key Highlights',
+    vernieuwingenChangelogTitel: 'Full Changelog',
+    installatieTitel: 'Installation & Downloads',
+    installatieIntro:
+      'Use MyBridge as an installable web app (PWA) in your browser or download a standalone desktop client from GitHub Releases.',
+    pwaSectieTitel: 'Web App (PWA) Installation & Updates',
+    pwaDesktopTitel: 'Desktop (Chrome / Edge)',
+    pwaDesktopTekst:
+      'Click the install icon in the address bar (or use the Install App button when offered by your browser) to launch MyBridge in its own window.',
+    pwaAndroidTitel: 'Android (Chrome)',
+    pwaAndroidTekst:
+      'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen” for quick launch and offline play.',
+    pwaIosTitel: 'iPhone & iPad (Safari)',
+    pwaIosTekst:
+      'Tap the Share icon in Safari and choose “Add to Home Screen” to add MyBridge as a web app.',
+    pwaAutoUpdateTitel: 'Automatic Updates',
+    pwaAutoUpdateTekst:
+      'The web app and installed PWA are updated automatically whenever a new version is published as soon as you open or refresh MyBridge.',
+    desktopSectieTitel: 'Desktop Clients & Standalone Tools',
+    desktopSectieIntro:
+      'Ready-to-run desktop builds and standalone tools for Windows, macOS, and Linux are available on GitHub Releases.',
+    desktopWindowsLabel: 'Windows',
+    desktopWindowsFormat: 'Portable .exe (runs directly without installer)',
+    desktopMacLabel: 'macOS',
+    desktopMacFormat: 'Universal .zip archive for Apple Silicon and Intel',
+    desktopLinuxLabel: 'Linux',
+    desktopLinuxFormat: 'Standalone .AppImage package',
+    desktopToolsTitel: 'Standalone Tools (optional)',
+    desktopToolsTekst:
+      'The separate tools archive ({bestandsnaam}) on the release page is intended solely for advanced or command-line use alongside the app.',
+    releasesLinkLabel: 'Open GitHub Releases',
+  },
+  updateMelding: {
+    badge: 'What’s New in {versie}',
+    titel: 'MyBridge has been updated to Alpha {versie}',
+    subtitel: 'Key highlights in this release:',
+    sluitenKnop: 'Close',
+    bekijkOverKnop: 'View in About & Credits',
   },
   kaartNotatie: {
     rangNamen: {

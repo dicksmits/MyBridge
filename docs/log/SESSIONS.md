@@ -422,5 +422,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 402 | "Sessie 402 (na Alpha 1.0.0) — Gerichte diagnose & bijschaafactie op grootste bied- en spelfouten (s1/s2/s3 s401-on)" | bidding-ai | 8 | – |
 | 403 | "Sessie 403 (na Alpha 1.0.0) — Desktop-UI verhoudingen en overflow op 1920x1080 (biedscherm & speeltafel)" | ui | 6 | – |
 | 404 | "Sessie 404 (na Alpha 1.0.0) — Versie-aanduiding bijwerken voor Alpha 1.1.0" | process | 0 | – |
+| 405 | "Sessie 405 (na Alpha 1.0.0) — Alpha 1.1.0 Release-voorbereiding: versie, changelog, update-notice & Over-tabs" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

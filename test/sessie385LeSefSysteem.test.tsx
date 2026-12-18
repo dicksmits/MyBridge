@@ -630,7 +630,7 @@ describe('Sessie 385 — Nieuw standaard biedsysteem: Le SEF (Système d’Ensei
       expect(APP_VERSION).toBe('Alpha 1.1.0');
       expect(APP_BUILD_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(getFormattedVersion('nl')).toBe(
-        `Versie: ${APP_VERSION}-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+        `Versie: ${APP_VERSION} (${APP_BUILD_DATE})`
       );
     });
   });

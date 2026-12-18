@@ -361,13 +361,13 @@ describe('Sessie 373 — UI-Opschoonronde (MyBridge Classic Light) & Alpha 1.0.0
     expect(APP_SESSION).toBeGreaterThanOrEqual(373);
     expect(APP_VERSION).toBe('Alpha 1.1.0');
     expect(getFormattedVersion('nl')).toBe(
-      `Versie: Alpha 1.1.0-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+      `Versie: Alpha 1.1.0 (${APP_BUILD_DATE})`
     );
     expect(getFormattedVersion('en')).toBe(
-      `Version: Alpha 1.1.0-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+      `Version: Alpha 1.1.0 (${APP_BUILD_DATE})`
     );
     expect(getFormattedVersion('fr')).toBe(
-      `Version : Alpha 1.1.0-dev.${APP_SESSION} (${APP_BUILD_DATE})`
+      `Version : Alpha 1.1.0 (${APP_BUILD_DATE})`
     );
   });
 });

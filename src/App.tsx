@@ -13,12 +13,25 @@ import {
 } from './ui/components/PlayerPreferencesModal';
 import { type ComposerSessionPayload } from './ui/components/HandComposer';
 import { MyBridgeIcon } from './ui/components/MyBridgeLogo';
-import { CheckCircle, ChevronLeft, ExternalLink, Info, Layers, MessageSquare, ShieldCheck } from 'lucide-react';
+import {
+  CheckCircle,
+  ChevronLeft,
+  Download,
+  ExternalLink,
+  Info,
+  Layers,
+  MessageSquare,
+  Monitor,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
-import { BRIDGEWIJS_URL } from './config/support';
+import { BRIDGEWIJS_URL, GITHUB_RELEASES_URL } from './config/support';
 import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
 import { PWAInstallButton } from './ui/components/PWAInstallButton';
 import { WebUserNoticeModal } from './ui/components/WebUserNoticeModal';
+import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -67,7 +80,8 @@ import {
   usePersistentHandHistory,
   type HandHistoryRecord,
 } from './utils/handHistory';
-import { getFormattedVersion } from './config/version';
+import { APP_RELEASE_NUMBER, getFormattedVersion } from './config/version';
+import { getReleaseNotes } from './data/releaseNotes';
 import {
   isViertallenTournament,
   haalKamersUitBord,
@@ -141,8 +155,18 @@ function I18nPreferencesSync(): null {
   return null;
 }
 
-function OverMyBridgeView(): ReactElement {
+export type OverSubTab = 'overzicht' | 'vernieuwingen' | 'installatie';
+
+function OverMyBridgeView({
+  activeSubTab,
+  onSubTabChange,
+}: {
+  activeSubTab: OverSubTab;
+  onSubTabChange: (tab: OverSubTab) => void;
+}): ReactElement {
   const { t, taal } = useTranslation();
+  const releaseNotes = getReleaseNotes(taal);
+  const toolsBestandsnaam = `MyBridge-tools-${APP_RELEASE_NUMBER}.zip`;
 
   const sterkePunten = [
     {
@@ -163,126 +187,374 @@ function OverMyBridgeView(): ReactElement {
     },
   ];
 
+  const overTabs: Array<{ id: OverSubTab; label: string }> = [
+    { id: 'overzicht', label: t('overScherm.tabOverzicht') },
+    {
+      id: 'vernieuwingen',
+      label: t('overScherm.tabVernieuwingen', { versie: releaseNotes.version }),
+    },
+    { id: 'installatie', label: t('overScherm.tabInstallatie') },
+  ];
+
   return (
     <div
       data-testid="over-mybridge-container"
       className="max-w-3xl mx-auto space-y-4"
     >
-      <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <MyBridgeIcon size={28} variant="badge" />
-            <h1 className="font-display text-lg font-bold tracking-tight text-[#163E23] dark:text-slate-100">
-              {t('overScherm.titel')}
-            </h1>
-          </div>
-          <span
-            data-testid="app-version-badge"
-            className="text-xs font-mono tabular-nums px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0"
-          >
-            {getFormattedVersion(taal)}
-          </span>
-        </div>
-
-        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-          {t('overScherm.introductie')}
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          {sterkePunten.map((punt, idx) => (
-            <div
-              key={idx}
-              className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
+      <div
+        role="tablist"
+        aria-label={t('overScherm.tabsAriaLabel')}
+        className="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs"
+      >
+        {overTabs.map((tab) => {
+          const isActief = activeSubTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActief}
+              data-testid={`over-tab-${tab.id}`}
+              onClick={() => onSubTabChange(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                isActief
+                  ? 'bg-emerald-700 text-white shadow-2xs'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
             >
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
-                <CheckCircle className="w-3.5 h-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                <span>{punt.titel}</span>
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {activeSubTab === 'overzicht' && (
+        <>
+          <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <MyBridgeIcon size={28} variant="badge" />
+                <h1 className="font-display text-lg font-bold tracking-tight text-[#163E23] dark:text-slate-100">
+                  {t('overScherm.titel')}
+                </h1>
               </div>
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                {punt.tekst}
+              <span
+                data-testid="app-version-badge"
+                className="text-xs font-mono tabular-nums px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0"
+              >
+                {getFormattedVersion(taal)}
+              </span>
+            </div>
+
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {t('overScherm.introductie')}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              {sterkePunten.map((punt, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                    <span>{punt.titel}</span>
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {punt.tekst}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section
+            data-testid="over-voorbeeldsystemen-sectie"
+            className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
+          >
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                {t('overScherm.voorbeeldsystemenTitel')}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.precisionNaam')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.precisionKorteInfo')}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {t('overScherm.bridgeTvNaam')}
+                  </span>
+                  <a
+                    data-testid="link-bridgewijs"
+                    href={BRIDGEWIJS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline whitespace-nowrap"
+                  >
+                    <span>{t('overScherm.bridgeTvLinkLabel')}</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.bridgeTvKorteInfo')}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section
+            data-testid="over-alpha-privacy-sectie"
+            className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
+          >
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                {t('overScherm.alphaPrivacyTitel')}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.alphaPrivacyLokaalTitel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.alphaPrivacyLokaalTekst')}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.alphaPrivacyFeedbackTitel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.alphaPrivacyFeedbackTekst')}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <CreditsSection />
+        </>
+      )}
+
+      {activeSubTab === 'vernieuwingen' && (
+        <div data-testid="over-vernieuwingen-sectie" className="space-y-4">
+          <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h1 className="font-display text-lg font-bold tracking-tight text-[#163E23] dark:text-slate-100">
+                  {t('overScherm.vernieuwingenTitel', { versie: releaseNotes.version })}
+                </h1>
+              </div>
+              <span
+                data-testid="app-version-badge"
+                className="text-xs font-mono tabular-nums px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0"
+              >
+                {getFormattedVersion(taal)}
+              </span>
+            </div>
+
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {t('overScherm.vernieuwingenIntro')}
+            </p>
+
+            <div className="space-y-2 pt-1">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t('overScherm.vernieuwingenHighlightsTitel')}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {releaseNotes.highlights.map((hl) => (
+                  <div
+                    key={hl.id}
+                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1"
+                  >
+                    <div className="flex items-start gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                      <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-400" />
+                      <span>{hl.title}</span>
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      {hl.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                {t('overScherm.vernieuwingenChangelogTitel')}
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {releaseNotes.changelog.map((categorie) => (
+                <div
+                  key={categorie.id}
+                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 space-y-2"
+                >
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {categorie.title}
+                  </h3>
+                  <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
+                    {categorie.items.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {activeSubTab === 'installatie' && (
+        <div data-testid="over-installatie-sectie" className="space-y-4">
+          <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <Download className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h1 className="font-display text-lg font-bold tracking-tight text-[#163E23] dark:text-slate-100">
+                  {t('overScherm.installatieTitel')}
+                </h1>
+              </div>
+              <span
+                data-testid="app-version-badge"
+                className="text-xs font-mono tabular-nums px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0"
+              >
+                {getFormattedVersion(taal)}
+              </span>
+            </div>
+
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {t('overScherm.installatieIntro')}
+            </p>
+          </section>
+
+          <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <Smartphone className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  {t('overScherm.pwaSectieTitel')}
+                </h2>
+              </div>
+              <PWAInstallButton />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.pwaDesktopTitel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.pwaDesktopTekst')}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.pwaAndroidTitel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.pwaAndroidTekst')}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.pwaIosTitel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.pwaIosTekst')}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/30 space-y-1">
+              <div className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                {t('overScherm.pwaAutoUpdateTitel')}
+              </div>
+              <p className="text-xs text-emerald-950/85 dark:text-emerald-100/90 leading-relaxed">
+                {t('overScherm.pwaAutoUpdateTekst')}
               </p>
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <section
-        data-testid="over-voorbeeldsystemen-sectie"
-        className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
-      >
-        <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-          <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {t('overScherm.voorbeeldsystemenTitel')}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-            <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              {t('overScherm.precisionNaam')}
-            </div>
-            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              {t('overScherm.precisionKorteInfo')}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {t('overScherm.bridgeTvNaam')}
-              </span>
+          <section className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <Monitor className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  {t('overScherm.desktopSectieTitel')}
+                </h2>
+              </div>
               <a
-                data-testid="link-bridgewijs"
-                href={BRIDGEWIJS_URL}
+                data-testid="over-github-releases-link"
+                href={GITHUB_RELEASES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap shrink-0"
               >
-                <span>{t('overScherm.bridgeTvLinkLabel')}</span>
-                <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{t('overScherm.releasesLinkLabel')}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
             </div>
+
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              {t('overScherm.bridgeTvKorteInfo')}
+              {t('overScherm.desktopSectieIntro')}
             </p>
-          </div>
-        </div>
-      </section>
 
-      <section
-        data-testid="over-alpha-privacy-sectie"
-        className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
-      >
-        <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-          <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {t('overScherm.alphaPrivacyTitel')}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-            <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              {t('overScherm.alphaPrivacyLokaalTitel')}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.desktopWindowsLabel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.desktopWindowsFormat')}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.desktopMacLabel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.desktopMacFormat')}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {t('overScherm.desktopLinuxLabel')}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {t('overScherm.desktopLinuxFormat')}
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              {t('overScherm.alphaPrivacyLokaalTekst')}
-            </p>
-          </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
-            <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              {t('overScherm.alphaPrivacyFeedbackTitel')}
+            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 space-y-1">
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                {t('overScherm.desktopToolsTitel')}
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                {t('overScherm.desktopToolsTekst', { bestandsnaam: toolsBestandsnaam })}
+              </p>
             </div>
-            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              {t('overScherm.alphaPrivacyFeedbackTekst')}
-            </p>
-          </div>
+          </section>
         </div>
-      </section>
-
-      <CreditsSection />
+      )}
     </div>
   );
 }
@@ -430,11 +702,13 @@ export function TopTerugBalk({
 export interface AppProps {
   initieleTab?: ActieveTab;
   initieleSpeelModus?: 'hub' | 'tafel' | 'toernooi';
+  initieleOverSubTab?: OverSubTab;
 }
 
 export function App({
   initieleTab,
   initieleSpeelModus,
+  initieleOverSubTab,
 }: AppProps = {}): ReactElement {
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
@@ -454,6 +728,9 @@ export function App({
   );
   const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>(
     hashInit?.analyseSubTab ?? 'kaartentafel'
+  );
+  const [overSubTab, setOverSubTab] = useState<OverSubTab>(
+    initieleOverSubTab ?? 'overzicht'
   );
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
@@ -1270,6 +1547,9 @@ export function App({
     ) {
       setAnalyseToernooiBronContext(null);
     }
+    if (tab === 'over') {
+      setOverSubTab('overzicht');
+    }
     setActieveTab(doel.actieveTab);
     if (doel.speelModus) {
       setSpeelModus(doel.speelModus);
@@ -1376,6 +1656,13 @@ export function App({
           />
 
           <WebUserNoticeModal />
+
+          <UpdateNoticeModal
+            onBekijkOver={() => {
+              handleTabWissel('over');
+              setOverSubTab('vernieuwingen');
+            }}
+          />
 
           <main
             className={
@@ -1676,7 +1963,10 @@ export function App({
                   onTerug={handleGaTerug}
                   vorigeSnapshot={vorigeNavigatieSnapshot}
                 />
-                <OverMyBridgeView />
+                <OverMyBridgeView
+                  activeSubTab={overSubTab}
+                  onSubTabChange={setOverSubTab}
+                />
               </div>
             )}
           </main>
