@@ -594,6 +594,260 @@ export function gebruikCompactBiedboxStandaard(width: number, height: number): b
   return width < STANDAARD_BIEDBOX_MIN_BREEDTE_PX || height < STANDAARD_BIEDBOX_MIN_HOOGTE_PX;
 }
 
+export function isSmartphoneViewport(width: number, height: number): boolean {
+  const veiligeBreedte = Math.max(320, Math.round(width));
+  const veiligeHoogte = Math.max(240, Math.round(height));
+  return veiligeBreedte < 640 || (veiligeHoogte <= 540 && veiligeBreedte > veiligeHoogte);
+}
+
+export interface SmartphoneSpeeltafelMatenParams {
+  width: number;
+  height: number;
+  heeftOpenZijHand: boolean;
+  beideZijHandenOpen?: boolean;
+  extraOnderRuimtePx?: number;
+  suitGapPx?: number;
+}
+
+export interface SmartphoneSpeeltafelMaten {
+  isSmartphone: boolean;
+  isCompactLandscape: boolean;
+  isSmartphonePortrait: boolean;
+  verbergFooterOpSpeeltafel: boolean;
+  topbarHoogtePx: number;
+  cardWidthPx: number;
+  cardHeightPx: number;
+  owDummyCardWidthPx: number;
+  owDummyCardHeightPx: number;
+  owDummyMaxRijBreedtePx: number;
+  windroosGapX: number;
+  windroosGapY: number;
+  windroosBreedtePx: number;
+  windroosHoogtePx: number;
+  middenGridGapPx: number;
+  sideSeatBottomPadPx: number;
+  geschatteTotaleHoogtePx: number;
+  geschatteMiddenBreedtePx: number;
+}
+
+/**
+ * Algemene smartphone-regel voor het gedeelde speeltafelpad (portrait én landscape).
+ * Houdt rekening met zowel viewport-breedte als -hoogte (incl. dvh / Firefox-adresbalk)
+ * zodat Noord, centrale slag, open zijhand/dummy en Zuid zonder overlap of randafsnijding passen.
+ */
+export function berekenSmartphoneSpeeltafelMaten(
+  params: SmartphoneSpeeltafelMatenParams
+): SmartphoneSpeeltafelMaten {
+  const veiligeBreedte = Math.max(320, Math.round(params.width));
+  const veiligeHoogte = Math.max(240, Math.round(params.height));
+  const isCompactLandscape = veiligeHoogte <= 540 && veiligeBreedte > veiligeHoogte;
+  const isSmartphonePortrait = veiligeBreedte < 640 && !isCompactLandscape;
+  const isSmartphone = isSmartphonePortrait || isCompactLandscape;
+  const verbergFooterOpSpeeltafel = isSmartphone;
+  const extraOnderRuimtePx = Math.max(0, Math.round(params.extraOnderRuimtePx ?? 0));
+  const beideZijHandenOpen = Boolean(params.beideZijHandenOpen);
+  const suitGapPx =
+    params.suitGapPx ?? (isCompactLandscape ? 8 : isSmartphonePortrait ? 4 : 10);
+
+  const beschikbareHandBreedtePx = Math.max(
+    220,
+    veiligeBreedte - (veiligeBreedte < 640 ? 18 : 48)
+  );
+
+  if (isCompactLandscape) {
+    const topbarHoogtePx = 34;
+    const windroosGapX = 6;
+    const windroosGapY = 4;
+    const middenGridGapPx = 4;
+    const sideSeatBottomPadPx = 0;
+
+    // Exact verticaal budget in compact landscape (footer verborgen, topbar 34px, laken + HUD + N/Z labels = 108px)
+    const vasteLandscapeChromePx = 108 + extraOnderRuimtePx;
+    const maxLandscapeKaartHoogte = clampGetal(
+      Math.floor((veiligeHoogte - vasteLandscapeChromePx - windroosGapY) / 4),
+      28,
+      58
+    );
+    const maxLandscapeBreedte = params.heeftOpenZijHand ? 36 : 40;
+    const basisLandscapeBreedte = clampGetal(
+      Math.floor(maxLandscapeKaartHoogte / 1.42),
+      20,
+      maxLandscapeBreedte
+    );
+    const landscapeWaaier = berekenGegroepeerdeHandWaaier(
+      beschikbareHandBreedtePx,
+      13,
+      4,
+      basisLandscapeBreedte,
+      suitGapPx
+    );
+    const cardWidthPx = landscapeWaaier.cardWidthPx;
+    const cardHeightPx = Math.min(landscapeWaaier.cardHeightPx, maxLandscapeKaartHoogte);
+    const windroosBreedtePx = cardWidthPx * 3 + windroosGapX;
+    const windroosHoogtePx = cardHeightPx * 2 + windroosGapY;
+
+    // Open zijhand/dummy in compact landscape: 4 rijen passen strikt binnen de overgebleven middenruimte
+    const beschikbareMiddenHoogte =
+      veiligeHoogte - (topbarHoogtePx + 14 + 20 + 4 + extraOnderRuimtePx) - 2 * (cardHeightPx + 18);
+    const owDummyCardHeightPx = clampGetal(
+      Math.floor((beschikbareMiddenHoogte - 26) / 4),
+      16,
+      Math.min(32, cardHeightPx)
+    );
+    const owDummyCardWidthPx = Math.max(12, Math.round(owDummyCardHeightPx / 1.42));
+
+    const binnenLakenBreedte = veiligeBreedte - 20;
+    const beschikbareZijKolom = Math.floor(
+      (binnenLakenBreedte - windroosBreedtePx - middenGridGapPx * 2) / 2
+    );
+    const owDummyMaxRijBreedtePx = clampGetal(beschikbareZijKolom - 8, 88, 280);
+
+    const middenHoogtePx = params.heeftOpenZijHand
+      ? Math.max(windroosHoogtePx, owDummyCardHeightPx * 4 + 26)
+      : windroosHoogtePx;
+    const geschatteTotaleHoogtePx =
+      topbarHoogtePx + 14 + 20 + 4 + extraOnderRuimtePx + 2 * (cardHeightPx + 18) + middenHoogtePx;
+    const geschatteMiddenBreedtePx =
+      windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8);
+
+    return {
+      isSmartphone,
+      isCompactLandscape,
+      isSmartphonePortrait,
+      verbergFooterOpSpeeltafel,
+      topbarHoogtePx,
+      cardWidthPx,
+      cardHeightPx,
+      owDummyCardWidthPx,
+      owDummyCardHeightPx,
+      owDummyMaxRijBreedtePx,
+      windroosGapX,
+      windroosGapY,
+      windroosBreedtePx,
+      windroosHoogtePx,
+      middenGridGapPx,
+      sideSeatBottomPadPx,
+      geschatteTotaleHoogtePx,
+      geschatteMiddenBreedtePx,
+    };
+  }
+
+  // Portrait (smartphone < 640px) én tablet/smal venster (< 1280px)
+  const topbarHoogtePx = 42;
+  const windroosGapX = isSmartphonePortrait ? 6 : 10;
+  const windroosGapY = isSmartphonePortrait ? 6 : 8;
+  const middenGridGapPx = isSmartphonePortrait ? 6 : 8;
+  const sideSeatBottomPadPx = isSmartphonePortrait && params.heeftOpenZijHand ? 0 : 32;
+
+  const basisBreedte = berekenIdealeKaartBreedte(veiligeBreedte, false, veiligeHoogte);
+  const aantalRijen = params.heeftOpenZijHand ? 6 : 4;
+  // Op smartphone portrait is de footer op de speeltafel verborgen en vervalt pb-8 bij open zijhand
+  const vasteChromePx = isSmartphonePortrait
+    ? (params.heeftOpenZijHand ? 190 : 166) + extraOnderRuimtePx
+    : (params.heeftOpenZijHand ? 296 : 280) + extraOnderRuimtePx;
+  const maxHoogtePerKaart = clampGetal(
+    Math.floor((veiligeHoogte - vasteChromePx) / aantalRijen),
+    isSmartphonePortrait ? 36 : 48,
+    92
+  );
+  const maxBreedteOpHoogte = Math.max(26, Math.floor(maxHoogtePerKaart / 1.42));
+
+  const binnenLakenBreedte = veiligeBreedte - (isSmartphonePortrait ? 24 : 40);
+  const geslotenZijKolomBreedte = 54;
+  const maxBreedteOpZijDummy = (() => {
+    if (!isSmartphonePortrait || !params.heeftOpenZijHand) {
+      return basisBreedte;
+    }
+    if (beideZijHandenOpen) {
+      // Beide zijhanden open: 2 × (cardW + 36) + (3 × cardW + windroosGapX) + 2 × gap <= binnenLakenBreedte
+      return clampGetal(
+        Math.floor((binnenLakenBreedte - middenGridGapPx * 2 - windroosGapX - 72) / 5),
+        32,
+        52
+      );
+    }
+    // Eén open zijhand (bijv. OOST DUMMY): garandeer ademruimte voor windroos én ~41% dummy-kolom zonder randbotsing
+    const gewensteDummyKolom = Math.max(136, Math.round(binnenLakenBreedte * 0.41));
+    return clampGetal(
+      Math.floor(
+        (binnenLakenBreedte -
+          middenGridGapPx * 2 -
+          geslotenZijKolomBreedte -
+          windroosGapX -
+          gewensteDummyKolom) /
+          3
+      ),
+      34,
+      54
+    );
+  })();
+
+  const begrensdeBasisBreedte = Math.min(basisBreedte, maxBreedteOpHoogte, maxBreedteOpZijDummy);
+  const basisWaaier = berekenGegroepeerdeHandWaaier(
+    beschikbareHandBreedtePx,
+    13,
+    4,
+    begrensdeBasisBreedte,
+    suitGapPx
+  );
+  const cardWidthPx = basisWaaier.cardWidthPx;
+  const cardHeightPx = Math.min(basisWaaier.cardHeightPx, maxHoogtePerKaart);
+  const windroosBreedtePx = cardWidthPx * 3 + windroosGapX;
+  const windroosHoogtePx = cardHeightPx * 2 + windroosGapY;
+
+  // Bereken dummy-rijbreedte direct uit de feitelijke kolombreedte (nul kans op rechterrand-overflow)
+  const owDummyMaxRijBreedtePx = isSmartphonePortrait
+    ? (() => {
+        const beschikbareDummyKolom = beideZijHandenOpen
+          ? Math.floor((binnenLakenBreedte - middenGridGapPx * 2 - windroosBreedtePx) / 2)
+          : binnenLakenBreedte -
+            middenGridGapPx * 2 -
+            geslotenZijKolomBreedte -
+            windroosBreedtePx;
+        return clampGetal(beschikbareDummyKolom - 12, 72, 160);
+      })()
+    : veiligeBreedte >= 950
+      ? Math.min(
+          280,
+          Math.max(180, Math.floor((veiligeBreedte - windroosBreedtePx - 72) / 2))
+        )
+      : Math.min(
+          240,
+          Math.max(140, Math.floor((veiligeBreedte - windroosBreedtePx - 56) / 2))
+        );
+
+  const geschatteTotaleHoogtePx = aantalRijen * cardHeightPx + vasteChromePx;
+  const geschatteMiddenBreedtePx = !isSmartphonePortrait
+    ? windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8)
+    : beideZijHandenOpen
+      ? windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8)
+      : geslotenZijKolomBreedte +
+        middenGridGapPx * 2 +
+        windroosBreedtePx +
+        (owDummyMaxRijBreedtePx + 8);
+
+  return {
+    isSmartphone,
+    isCompactLandscape,
+    isSmartphonePortrait,
+    verbergFooterOpSpeeltafel,
+    topbarHoogtePx,
+    cardWidthPx,
+    cardHeightPx,
+    owDummyCardWidthPx: cardWidthPx,
+    owDummyCardHeightPx: cardHeightPx,
+    owDummyMaxRijBreedtePx,
+    windroosGapX,
+    windroosGapY,
+    windroosBreedtePx,
+    windroosHoogtePx,
+    middenGridGapPx,
+    sideSeatBottomPadPx,
+    geschatteTotaleHoogtePx,
+    geschatteMiddenBreedtePx,
+  };
+}
+
 /**
  * Berekent deterministisch de responsieve schaling en geometrie van de Speeltafel
  * voor elke viewport (smartphone portrait/landscape, tablet landscape/portrait, desktop).
@@ -605,7 +859,7 @@ export function berekenResponsiveSpeeltafelLayout(
   fase: SpeeltafelLayoutFase = 'playing'
 ): ResponsiveSpeeltafelLayout {
   const veiligeBreedte = Math.max(320, Math.round(width));
-  const veiligeHoogte = Math.max(320, Math.round(height));
+  const veiligeHoogte = Math.max(240, Math.round(height));
   const profiel = bepaalViewportProfiel(veiligeBreedte, veiligeHoogte);
   const isCompactLandscape = veiligeHoogte <= 540 && veiligeBreedte > veiligeHoogte;
   const isMobielOfTablet = veiligeBreedte < 1280 || isCompactLandscape;
@@ -627,7 +881,7 @@ export function berekenResponsiveSpeeltafelLayout(
     isMobielOfTablet || gebruikCompactBiedboxStandaard(veiligeBreedte, veiligeHoogte);
 
   const headerHeightPx = isCompactLandscape
-    ? 38
+    ? 34
     : isMobielOfTablet
       ? 42
       : clampGetal(Math.round(veiligeHoogte * 0.065), 40, 56);
@@ -883,7 +1137,7 @@ export function useResponsiveSpeeltafelLayout(
         : Math.round(vv?.height ?? window.innerHeight);
       return {
         width: Math.max(320, width || window.innerWidth),
-        height: Math.max(320, height || window.innerHeight),
+        height: Math.max(240, height || window.innerHeight),
       };
     };
 

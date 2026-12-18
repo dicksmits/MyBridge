@@ -2013,6 +2013,24 @@ Status: actief
 Bron: sessie 399
 Besluit: Standalone `<BiddingBox biedboxWeergave="auto" />` zonder viewport-props/`window` (SSR) blijft `'standaard'`, terwijl `GameTable` altijd de viewport doorgeeft —
 Reden: behoudt bestaande unit-tests terwijl elke live weergave `< 2560×1440` standaard compact opent.
+
+### UI-S400-1
+Status: actief
+Bron: sessie 400
+Besluit: Eén gedeelde maatregel (`berekenSmartphoneSpeeltafelMaten`) in `src/ui/responsiveLayout.ts` op basis van zowel breedte als hoogte (`dvh`/`visualViewport` vanaf `240 px`) in plaats van een aparte smartphone-componentenboom —
+Reden: voorkomt onderhoudsdrift tussen desktop, tablet en smartphone en lost zowel Firefox portrait- als landscape-problemen generiek op.
+
+### UI-S400-2
+Status: actief
+Bron: sessie 400
+Besluit: Speeltafel-footer op smartphones en lage viewports verbergen via responsieve CSS-klassen (`max-md:hidden [@media(max-height:560px)]:hidden`) en sub-balk in compact landscape verkleinen naar `34 px` —
+Reden: wint direct ~70–95 px verticale ruimte terug zonder DOM-regressie op desktop- of startscherm-tests.
+
+### UI-S400-3
+Status: actief
+Bron: sessie 400
+Besluit: `pb-8` op zijstoelen alleen behouden bij dichte zijhanden buiten compact landscape —
+Reden: voorkomt verticale overflow van 4-rijen dummy over Zuid op smartphones terwijl de symmetrische uitlijning van gesloten zijhanden (S265) behouden blijft.
 <!-- END GENERATED DECISIONS -->
 
 

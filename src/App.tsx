@@ -303,7 +303,7 @@ function AppFooterContent({
       data-testid="app-footer"
       className={`mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${
         compact
-          ? 'py-1 px-4 sm:py-1.5 sm:px-6'
+          ? 'max-md:hidden [@media(max-height:560px)]:hidden py-1 px-4 sm:py-1.5 sm:px-6'
           : 'py-2.5 px-4 sm:py-3 sm:px-6'
       } [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs text-slate-500 dark:text-slate-400 transition-colors`}
     >
@@ -1380,7 +1380,7 @@ export function App({
           <main
             className={
               isSpeeltafelActief
-                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 xl:max-w-[1540px] 2xl:max-w-[1720px] xl:px-4 2xl:px-6 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-visible'
+                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 [@media(max-height:540px)_and_(orientation:landscape)]:p-0.5 xl:max-w-[1540px] 2xl:max-w-[1720px] xl:px-4 2xl:px-6 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-visible'
                 : isStartschermActief
                   ? 'flex-1 min-w-0 flex flex-col max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
                   : isAnalysetafelActief

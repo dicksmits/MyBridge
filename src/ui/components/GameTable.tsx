@@ -2696,14 +2696,22 @@ export function GameTable({
       data-fixed-100dvh={responsiveLayout.isMobielOfTablet ? 'true' : undefined}
       className={
         responsiveLayout.isMobielOfTablet
-          ? 'mybridge-speeltafel-viewport h-full flex-1 min-h-0 w-full max-w-full min-w-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[42px_minmax(0,1fr)] gap-1 overflow-hidden relative'
+          ? `mybridge-speeltafel-viewport h-full flex-1 min-h-0 w-full max-w-full min-w-0 grid grid-cols-[minmax(0,1fr)] ${
+              responsiveLayout.isCompactLandscape
+                ? 'grid-rows-[34px_minmax(0,1fr)] gap-0.5'
+                : 'grid-rows-[42px_minmax(0,1fr)] gap-1'
+            } overflow-hidden relative`
           : 'mybridge-speeltafel-viewport space-y-1.5 w-full max-w-full min-w-0'
       }
     >
       {/* Eén enkele slanke werkbalk direct boven het groene laken (Desktop + Tablet + Smartphone) */}
       <div
         data-testid="speeltafel-compact-topbar"
-        className="mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border h-[42px] min-h-[42px] max-h-[42px] xl:h-9 xl:min-h-[36px] xl:max-h-[36px] px-2 sm:px-3 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-sm shrink-0"
+        className={`mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border ${
+          responsiveLayout.isCompactLandscape
+            ? 'h-[34px] min-h-[34px] max-h-[34px] px-1.5'
+            : 'h-[42px] min-h-[42px] max-h-[42px] xl:h-9 xl:min-h-[36px] xl:max-h-[36px] px-2 sm:px-3'
+        } rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-sm shrink-0`}
       >
         {/* Links: Alleen contextgevoelige terugknop (spel/kwetsbaarheid/contract staat eenmalig linksboven op het groene laken) */}
         <div className="flex items-center gap-1.5 min-w-0 shrink-0">
@@ -2711,7 +2719,9 @@ export function GameTable({
             type="button"
             data-testid="speeltafel-terug-btn"
             onClick={handleCompactTerug}
-            className="inline-flex items-center justify-center gap-1 h-8 w-8 sm:w-auto px-0 sm:px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 text-[11px] font-bold cursor-pointer transition-colors shrink-0"
+            className={`inline-flex items-center justify-center gap-1 ${
+              responsiveLayout.isCompactLandscape ? 'h-7 w-7 sm:w-auto' : 'h-8 w-8 sm:w-auto'
+            } px-0 sm:px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 text-[11px] font-bold cursor-pointer transition-colors shrink-0`}
             title={compactTerugLabel}
             aria-label={compactTerugLabel}
           >
@@ -2720,14 +2730,16 @@ export function GameTable({
           </button>
         </div>
 
-        {/* Midden: Zichtbare status-indicator tijdens een actieve robotclaim (0px layout-shift in vaste 42px bovenbalk) */}
+        {/* Midden: Zichtbare status-indicator tijdens een actieve robotclaim (0px layout-shift in vaste bovenbalk) */}
         {actieveRobotClaim && (
           <div className="flex-1 min-w-0 flex items-center justify-center overflow-hidden px-1">
             <div
               data-testid="topbar-robot-claim-indicator"
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 min-w-0 max-w-full h-8 px-2 sm:px-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/90 dark:border-emerald-500/75 dark:text-emerald-100 text-[11px] font-bold tabular-nums shadow-xs"
+              className={`inline-flex items-center gap-1.5 min-w-0 max-w-full ${
+                responsiveLayout.isCompactLandscape ? 'h-7' : 'h-8'
+              } px-2 sm:px-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/90 dark:border-emerald-500/75 dark:text-emerald-100 text-[11px] font-bold tabular-nums shadow-xs`}
             >
               <Flag className="w-3 h-3 text-[#1E5631] dark:text-emerald-400 shrink-0" aria-hidden="true" />
               <span className="truncate">
@@ -3293,12 +3305,16 @@ export function GameTable({
                   <div
                     data-testid="speeltafel-laken"
                     data-kaart-weergave={huidigeKaartWeergaveModus}
-                    className="relative flex-1 min-h-0 w-full max-w-full min-w-0 box-border flex flex-col justify-between gap-1.5 p-2 sm:p-2.5 bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl overflow-hidden transition-all duration-200"
+                    className={`relative flex-1 min-h-0 w-full max-w-full min-w-0 box-border flex flex-col justify-between ${
+                      responsiveLayout.isCompactLandscape
+                        ? 'gap-0.5 p-1 border-2'
+                        : 'gap-1.5 p-2 sm:p-2.5 border-4'
+                    } bg-[#246637] border-[#184524] rounded-2xl shadow-2xl overflow-hidden transition-all duration-200`}
                   >
                     {/* Zwevende Biedbox of Eindcontract-bevestiging + 4-koloms Veilinghistorie midden op het laken */}
                     <div
                       data-testid="floating-laken-bidding-box"
-                      className="relative z-10 flex-1 min-h-0 w-full max-w-full min-w-0 flex items-center justify-center py-0.5 overflow-y-auto"
+                      className="relative z-10 flex-1 min-h-0 w-full max-w-full min-w-0 flex items-start sm:items-center justify-center py-0.5 overflow-y-auto"
                     >
                       {isWachtenOpStartSpelen && veilingStatus.bevestigingContractTekst ? (
                         <div
