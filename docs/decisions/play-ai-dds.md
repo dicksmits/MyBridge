@@ -967,6 +967,12 @@ Status: actief
 Bron: sessie 401
 Besluit: Bestaande gecatalogiseerde `TactischeRegelId`-waarden hergebruikt met specifieke NL/EN/FR Rood 09/10-uitleg —
 Reden: waarborgt `verifyCardPlayTraceCatalogIntegrity`.
+
+### PLAY-S402-1
+Status: actief
+Bron: sessie 402
+Besluit: Alle spelbijschavingen beperkt tot twee lokale Laag-2-condities zonder PIMC/DDS-overrides en met volledig behoud van `--rood-heuristics` —
+Reden: elimineert aantoonbare fouten (`s1#29a`, `s1#29b`) zonder regressierisico op bredere sets.
 <!-- END GENERATED DECISIONS -->
 
 ---

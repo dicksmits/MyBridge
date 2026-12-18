@@ -1263,5 +1263,17 @@ Status: actief
 Bron: sessie 397
 Besluit: Zar-tie-breaker in `jsonBiddingEngine.ts` uitsluitend actief gemaakt als naloop op niet-forcerende, niet-gealerteerde grensgevallen (`hcpMinDelta ±1 / zarMinDelta ±2`) terwijl `normal` 100% ongewijzigd blijft —
 Reden: garandeert nul regressies op bestaande systeemregels, harde conventies en het S396-liftprincipe.
+
+### BID-S402-1
+Status: actief
+Bron: sessie 402
+Besluit: RKCB-regels op `5♣`-antwoorden en `5SA–6♦`-herenvraag strikt op `troefKleur`, RKCB-variant (`3041`/`1430`) en eigen buitenheren begrensd —
+Reden: voorkomt verkeerde troefkleur (`7♦` in ♥-fit), gemiste Troefvrouw-vragen (`5♥` met 5 keycards) en kansloze groot slems met 2 ontbrekende buitenheren.
+
+### BID-S402-2
+Status: actief
+Bron: sessie 402
+Besluit: Directe fit na sterke `2♣`-opening niet overschrijven met `3SA` en 4e-hand informatiedoublet toestaan over zwakke `2M–Pas–3M` —
+Reden: behoudt slemverkenning na vastgestelde hoge fit en voorkomt weggegeven 3-niveau spercontracten.
 <!-- END GENERATED DECISIONS -->
 

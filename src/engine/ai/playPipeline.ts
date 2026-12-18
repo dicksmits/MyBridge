@@ -6736,10 +6736,28 @@ function evalueerUitkomstOfVoorspelen(
           return hogereBijTegenpartij >= maxLen;
         };
 
+        // Sessie 402 (s1#29a): Vermijd het aanspelen van een korte door de tegenpartij
+        // aangevallen kleur waarin de tegenpartij nog een hogere kaart (zoals het Aas) bezit
+        // en nog minstens 2 kaarten over heeft — anders opent de leider direct de vijandelijke kleur.
+        const isAangevallenKorteKleurZonderMeester = (kl: Kleur): boolean => {
+          if (!aangevallenKleurenSA.has(kl)) return false;
+          const eigenKl = perKleur[kl];
+          const overkantKl = overkantPerKleur[kl];
+          if (eigenKl.length === 0 || eigenKl.length >= 4) return false;
+          if (isHoogsteResterendeKaartInKleur(eigenKl[0], context)) return false;
+          if (overkantKl.length > 0 && isHoogsteResterendeKaartInKleur(overkantKl[0], context)) {
+            return false;
+          }
+          const gespeeldKl = gespeeldeKaartenSA.filter((c) => c.kleur === kl).length;
+          const tegenpartijKl = Math.max(0, 13 - eigenKl.length - overkantKl.length - gespeeldKl);
+          return tegenpartijKl >= 2;
+        };
+
         if (
           wk &&
           (afgewezenSnitKleuren.has(wk) ||
             isLaatsteStopperInAangevallen(wk) ||
+            isAangevallenKorteKleurZonderMeester(wk) ||
             isEenzameSingletonNaarNietVrijeOverkant(wk) ||
             isKanslozeWerkkleur(wk))
         ) {
@@ -12534,6 +12552,48 @@ function evalueerLaag2Beslissing(
               ),
             };
           }
+        }
+      }
+
+      // Sessie 402 (s1#29b): In een slem-troefcontract in slag 1 op een kleine kaart (≤ 9,
+      // mogelijk singleton-start) pakt 2e hand (dummy/leider) met Aas (zonder Heer) tegenover
+      // V+B aan de overkant direct het Aas i.p.v. laag te duiken en een onmiddellijke introever toe te staan.
+      if (
+        (role === 'DUMMY' || role === 'DECLARER') &&
+        (context.gespeeldeSlagen?.length ?? 0) === 0 &&
+        troef !== undefined &&
+        voorgespeeld !== troef &&
+        extraheerContractNiveau(context) >= 6 &&
+        rangWaarde(ledCard.rang) <= rangWaarde(Rang.Negen)
+      ) {
+        const eigenAasSlem = inKleurOplopend.find((k) => k.rang === Rang.Aas);
+        const eigenHeeftHeerSlem = inKleurOplopend.some((k) => k.rang === Rang.Heer);
+        const { overkantHand: overkantHandSlem } = losLeiderEnDummyHandenOp(context, role);
+        const overkantInKleurSlem = overkantHandSlem.filter((k) => k.kleur === voorgespeeld);
+        const overkantHeeftVrouw = overkantInKleurSlem.some((k) => k.rang === Rang.Vrouw);
+        const overkantHeeftBoer = overkantInKleurSlem.some((k) => k.rang === Rang.Boer);
+        const overkantHeeftHeer = overkantInKleurSlem.some((k) => k.rang === Rang.Heer);
+        if (
+          eigenAasSlem &&
+          !eigenHeeftHeerSlem &&
+          !overkantHeeftHeer &&
+          overkantHeeftVrouw &&
+          overkantHeeftBoer
+        ) {
+          return {
+            kaart: eigenAasSlem,
+            decisionSource: 'HEURISTIC',
+            matchedRuleId: 'DEC_CASH_WINNING_HONORS',
+            signalMeaning: 'NONE',
+            trainerExplanation: `Pak in slag 1 van het slem direct ${formatCardToTraceString(eigenAasSlem)} tegenover V-B aan de overkant om een mogelijke singleton-start en onmiddellijke introever te neutraliseren.`,
+            developerSummary: `Trick-1 slam 2nd-hand declarer/dummy rises with ${formatCardToTraceString(eigenAasSlem)} opposite QJ+ against low spot lead (${formatCardToTraceString(ledCard)}) to prevent immediate ruff.`,
+            candidates: bouwKandidaten(
+              legaleKaarten,
+              eigenAasSlem,
+              'DEC_CASH_WINNING_HONORS',
+              'Slag 1 slem: Aas nemen tegen mogelijke singleton-start'
+            ),
+          };
         }
       }
 

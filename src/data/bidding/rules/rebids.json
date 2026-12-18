@@ -3049,6 +3049,90 @@
     "standaardActief": true
   },
   {
+    "id": "rebid-responder-5c-na-sprong-3c",
+    "naam": {
+      "nl": "Antwoorder 5♣ na 1♣ – 1x – 3♣ (10+ HCP, 4+ ♣ en kortheid)",
+      "en": "Responder 5♣ after 1♣ – 1x – 3♣ (10+ HCP, 4+ ♣ and shortness)",
+      "fr": "Répondant 5♣ après 1♣ – 1x – 3♣ (10+ H, 4+ ♣ et courte)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars inviterende 3♣-sprongherbieding (16–18 HCP, 6+ ♣) biedt antwoorder 5♣ met 10+ HCP, 4+ ♣-fit en een singleton of renonce",
+      "en": "After opener's invitational 3♣ jump rebid (16–18 HCP, 6+ ♣), responder bids 5♣ with 10+ HCP, 4+ ♣ fit and shortness",
+      "fr": "Après le saut invitant à 3♣ (16–18 H, 6+ ♣), le répondant conclut à 5♣ avec 10+ H, 4+ ♣ et une courte"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "ruiten": { "max": 1 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D|1H|1S)-(PAS-)?3C(-PAS)?$"
+    },
+    "bod": "5C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-5d-na-sprong-3d",
+    "naam": {
+      "nl": "Antwoorder 5♦ na 1♦ – 1♥/1♠ – 3♦ (10+ HCP, 4+ ♦ en kortheid)",
+      "en": "Responder 5♦ after 1♦ – 1♥/1♠ – 3♦ (10+ HCP, 4+ ♦ and shortness)",
+      "fr": "Répondant 5♦ après 1♦ – 1♥/1♠ – 3♦ (10+ H, 4+ ♦ et courte)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars inviterende 3♦-sprongherbieding (16–18 HCP, 6+ ♦) biedt antwoorder 5♦ met 10+ HCP, 4+ ♦-fit en een singleton of renonce",
+      "en": "After opener's invitational 3♦ jump rebid (16–18 HCP, 6+ ♦), responder bids 5♦ with 10+ HCP, 4+ ♦ fit and shortness",
+      "fr": "Après le saut invitant à 3♦ (16–18 H, 6+ ♦), le répondant conclut à 5♦ avec 10+ H, 4+ ♦ et une courte"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 88,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "anyOf": [
+        { "kleurLengte": { "schoppen": { "max": 1 } } },
+        { "kleurLengte": { "harten": { "max": 1 } } },
+        { "kleurLengte": { "klaveren": { "max": 1 } } }
+      ],
+      "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)-(PAS-)?(3R|3D)(-PAS)?$"
+    },
+    "bod": "5D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-responder-3sa-na-sprong-3m",
+    "naam": {
+      "nl": "Antwoorder 3SA na openaars sprongherbieding 3♣/3♦ (9+ HCP)",
+      "en": "Responder 3NT after opener's 3♣/3♦ jump rebid (9+ HCP)",
+      "fr": "Répondant 3SA après saut de l'ouvreur à 3♣/3♦ (9+ H)"
+    },
+    "beschrijving": {
+      "nl": "Na openaars inviterende 3♣/3♦-sprongherbieding (16–18 HCP, 6+ lage kleur) accepteert antwoorder met 9+ HCP naar 3SA manche",
+      "en": "After opener's invitational 3♣/3♦ jump rebid (16–18 HCP, 6+ minor), responder accepts to 3NT game with 9+ HCP",
+      "fr": "Après le saut invitant à 3♣/3♦ (16–18 H, 6+ mineure), le répondant accepte à 3SA avec 9+ H"
+    },
+    "familieId": "herbiedingen",
+    "biedFase": "herbieding",
+    "prioriteit": 87,
+    "condities": {
+      "hcp": { "min": 9, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*1C-(PAS-)?(1R|1D|1H|1S)-(PAS-)?3C(-PAS)?$" },
+        { "biedverloopPatroon": "^(PAS-)*(1R|1D)-(PAS-)?(1H|1S)-(PAS-)?(3R|3D)(-PAS)?$" }
+      ]
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "rebid-responder-3sa-na-1x-1sa-2sa",
     "naam": {
       "nl": "Antwoorder 3SA na 1x – 1SA – 2SA (8-11 HCP of 6-7 HCP met sterke 6+ kleur)",
@@ -4563,9 +4647,133 @@
     "biedFase": "herbieding",
     "prioriteit": 89,
     "condities": {
-      "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2H|2S|3C|3R|3D)-(PAS-)?(2S|3C|3R|3D|3H|3S|4C|4R|4D|2SA)(-PAS)?$"
+      "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(2H|2S|3C|3R|3D)-(PAS-)?(2S|3C|3R|3D|3H|3S|4C|4R|4D|2SA)(-PAS)?$",
+      "not": {
+        "anyOf": [
+          { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2H-(PAS-)?3H(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2S-(PAS-)?3S(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?3C-(PAS-)?4C(-PAS)?$" },
+          { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?(3R|3D)-(PAS-)?(4R|4D)(-PAS)?$" }
+        ]
+      }
     },
     "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-2c-pos-resp-cue-4c-na-fit-3m",
+    "naam": {
+      "nl": "Antwoorder 4♣ controlebod na 2♣ – 2♥/2♠ – 3♥/3♠",
+      "en": "Responder 4♣ cuebid after 2♣ – 2♥/2♠ – 3♥/3♠",
+      "fr": "Répondant 4♣ contrôle après 2♣ – 2♥/2♠ – 3♥/3♠"
+    },
+    "beschrijving": {
+      "nl": "Na openaars fitbevestiging 3♥/3♠ op een positief antwoord toont antwoorder met ♣-controle (♣A/♣H/kortheid) sleminteresse via 4♣",
+      "en": "After opener raises a positive 2♥/2♠ response to 3♥/3♠, responder shows a ♣ control (♣A/♣K/shortness) via 4♣",
+      "fr": "Après le soutien 3♥/3♠ de l'ouvreur sur une réponse positive, le répondant montre un contrôle à ♣ par 4♣"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "slem",
+    "prioriteit": 94,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2H-(PAS-)?3H(-PAS)?$" },
+        { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2S-(PAS-)?3S(-PAS)?$" }
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "klaveren": { "vereistePlaatjes": ["K"] } } },
+            { "kleurLengte": { "klaveren": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4C",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-2c-pos-resp-cue-4d-na-fit-3m",
+    "naam": {
+      "nl": "Antwoorder 4♦ controlebod na 2♣ – 2♥/2♠ – 3♥/3♠",
+      "en": "Responder 4♦ cuebid after 2♣ – 2♥/2♠ – 3♥/3♠",
+      "fr": "Répondant 4♦ contrôle après 2♣ – 2♥/2♠ – 3♥/3♠"
+    },
+    "beschrijving": {
+      "nl": "Na openaars fitbevestiging 3♥/3♠ op een positief antwoord toont antwoorder met ♦-controle (♦A/♦H/kortheid) sleminteresse via 4♦",
+      "en": "After opener raises a positive 2♥/2♠ response to 3♥/3♠, responder shows a ♦ control (♦A/♦K/shortness) via 4♦",
+      "fr": "Après le soutien 3♥/3♠ de l'ouvreur sur une réponse positive, le répondant montre un contrôle à ♦ par 4♦"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "slem",
+    "prioriteit": 93,
+    "condities": {
+      "hcp": { "min": 8, "max": 37 },
+      "anyOf": [
+        { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2H-(PAS-)?3H(-PAS)?$" },
+        { "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2S-(PAS-)?3S(-PAS)?$" }
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["A"] } } },
+            { "honourKwaliteit": { "ruiten": { "vereistePlaatjes": ["K"] } } },
+            { "kleurLengte": { "ruiten": { "max": 1 } } }
+          ]
+        }
+      ]
+    },
+    "bod": "4D",
+    "alert": true,
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-2c-pos-resp-4s-na-fit-3s",
+    "naam": {
+      "nl": "Antwoorder 4♠ na 2♣ – 2♠ – 3♠",
+      "en": "Responder 4♠ after 2♣ – 2♠ – 3♠",
+      "fr": "Répondant 4♠ après 2♣ – 2♠ – 3♠"
+    },
+    "beschrijving": {
+      "nl": "Zonder controlebod in ♣/♦ bevestigt antwoorder de vastgestelde ♠-troefkleur met 4♠",
+      "en": "Without a ♣/♦ cuebid, responder confirms the agreed ♠ trump suit with 4♠",
+      "fr": "Sans contrôle à ♣/♦, le répondant confirme l'atout ♠ par 4♠"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2S-(PAS-)?3S(-PAS)?$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "rebid-2c-pos-resp-4h-na-fit-3h",
+    "naam": {
+      "nl": "Antwoorder 4♥ na 2♣ – 2♥ – 3♥",
+      "en": "Responder 4♥ after 2♣ – 2♥ – 3♥",
+      "fr": "Répondant 4♥ après 2♣ – 2♥ – 3♥"
+    },
+    "beschrijving": {
+      "nl": "Zonder controlebod in ♣/♦ bevestigt antwoorder de vastgestelde ♥-troefkleur met 4♥",
+      "en": "Without a ♣/♦ cuebid, responder confirms the agreed ♥ trump suit with 4♥",
+      "fr": "Sans contrôle à ♣/♦, le répondant confirme l'atout ♥ par 4♥"
+    },
+    "familieId": "sterke-2klaver",
+    "biedFase": "herbieding",
+    "prioriteit": 90,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2C-(PAS-)?2H-(PAS-)?3H(-PAS)?$"
+    },
+    "bod": "4H",
     "forcingStatus": "non-forcing",
     "standaardActief": true
   },

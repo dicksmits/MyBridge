@@ -1117,6 +1117,8 @@
     "biedFase": "slem",
     "prioriteit": 101,
     "condities": {
+      "troefKleur": "ruiten",
+      "familieOptie": { "variant": "1430" },
       "hcp": { "min": 24, "max": 37 },
       "keycards": { "min": 4 },
       "heeftTroefVrouw": true,
@@ -1480,7 +1482,14 @@
         { "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-6S(-(PAS|X))?$" },
         {
           "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6R|6D)(-(PAS|X))?$",
-          "hcp": { "min": 19, "max": 37 }
+          "hcp": { "min": 19, "max": 37 },
+          "aantalHeren": { "min": 2 }
+        },
+        {
+          "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5C|5R|5D|5H|5S)(-PAS)?-5SA(-PAS)?-(6R|6D)(-(PAS|X))?$",
+          "hcp": { "min": 19, "max": 37 },
+          "aantalHeren": { "min": 1 },
+          "heeftTroefHeer": false
         }
       ]
     },
@@ -1616,8 +1625,9 @@
     "biedFase": "slem",
     "prioriteit": 98,
     "condities": {
+      "troefKleur": "ruiten",
       "hcp": { "min": 12, "max": 37 },
-      "not": { "biedverloopPatroon": "-(1H|1S|2S|3S)(-PAS)?(-4C(-PAS)?)?-(4R|4D)(-PAS)?-4SA" },
+      "not": { "biedverloopPatroon": "-(1H|1S|2H|2S|3H|3S)(-PAS)?(-4C(-PAS)?)?-(4R|4D)(-PAS)?-4SA" },
       "anyOf": [
         { "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?-4SA(-PAS)?-(5R|5D)(-PAS)?$" },
         { "troefKleur": "ruiten", "keycards": { "min": 1 }, "heeftTroefVrouw": true, "biedverloopPatroon": "^(PAS-)*.*(1R|1D|2R|2D|3R|3D|4R|4D)(-PAS)?(-(4H|4S)(-PAS)?)*-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" },
@@ -1769,6 +1779,22 @@
       "hcp": { "max": 18 },
       "keycards": { "max": 2 },
       "heeftTroefVrouw": false,
+      "not": {
+        "anyOf": [
+          {
+            "familieOptie": { "variant": "3041" },
+            "hcp": { "min": 15 },
+            "keycards": { "min": 2, "max": 2 },
+            "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-5C(-PAS)?$"
+          },
+          {
+            "familieOptie": { "variant": "1430" },
+            "hcp": { "min": 15 },
+            "keycards": { "min": 2, "max": 2 },
+            "biedverloopPatroon": "^(PAS-)*.*-4SA(-PAS)?-(5R|5D)(-PAS)?$"
+          }
+        ]
+      },
       "anyOf": [
         { "biedverloopPatroon": "^(PAS-)*.*(1H|2H|3H|4H)(-PAS)?-4SA(-PAS)?-(5C|5R|5D)(-PAS)?$" }
       ]

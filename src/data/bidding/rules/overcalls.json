@@ -3858,6 +3858,176 @@
     "standaardActief": true
   },
   {
+    "id": "takeout-double-na-2s-3s",
+    "naam": {
+      "nl": "Informatiedoublet (X) na 2♠ – Pas – 3♠ (15+ HCP, kort ♠)",
+      "en": "Takeout Double (X) after 2♠ – Pass – 3♠ (15+ HCP, short ♠)",
+      "fr": "Contre d'appel (X) après 2♠ – Passe – 3♠ (15+ H, court à ♠)"
+    },
+    "beschrijving": {
+      "nl": "4e hand informatiedoublet tegen een zwakke 2♠ met preëmptieve verhoging naar 3♠ (15+ HCP, ≤2 ♠ en 4+ ♥ of steun in alle ongeboden kleuren, of 18+ HCP sterk)",
+      "en": "4th-seat takeout double over a weak 2♠ raised to 3♠ (15+ HCP, ≤2 ♠ with 4+ ♥ or support for all unbid suits, or 18+ HCP strong)",
+      "fr": "Contre d'appel en 4e position après 2♠ – Passe – 3♠ (15+ H, ≤2 ♠ avec 4+ ♥ ou soutien dans les autres couleurs, ou 18+ H fort)"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-3S$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 4 } } },
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "schoppen": { "max": 2 }, "harten": { "min": 3 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } } },
+        { "hcp": { "min": 18, "max": 37 } }
+      ]
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "takeout-double-na-2h-3h",
+    "naam": {
+      "nl": "Informatiedoublet (X) na 2♥ – Pas – 3♥ (15+ HCP, kort ♥)",
+      "en": "Takeout Double (X) after 2♥ – Pass – 3♥ (15+ HCP, short ♥)",
+      "fr": "Contre d'appel (X) après 2♥ – Passe – 3♥ (15+ H, court à ♥)"
+    },
+    "beschrijving": {
+      "nl": "4e hand informatiedoublet tegen een zwakke 2♥ met preëmptieve verhoging naar 3♥ (15+ HCP, ≤2 ♥ en 4+ ♠ of steun in alle ongeboden kleuren, of 18+ HCP sterk)",
+      "en": "4th-seat takeout double over a weak 2♥ raised to 3♥ (15+ HCP, ≤2 ♥ with 4+ ♠ or support for all unbid suits, or 18+ HCP strong)",
+      "fr": "Contre d'appel en 4e position après 2♥ – Passe – 3♥ (15+ H, ≤2 ♥ avec 4+ ♠ ou soutien dans les autres couleurs, ou 18+ H fort)"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "volgbod",
+    "prioriteit": 88,
+    "condities": {
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-3H$",
+      "anyOf": [
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 4 } } },
+        { "hcp": { "min": 15, "max": 37 }, "kleurLengte": { "harten": { "max": 2 }, "schoppen": { "min": 3 }, "ruiten": { "min": 3 }, "klaveren": { "min": 3 } } },
+        { "hcp": { "min": 18, "max": 37 } }
+      ]
+    },
+    "bod": "X",
+    "forcingStatus": "forcing-1-ronde",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-na-2s-3s-x-4h",
+    "naam": {
+      "nl": "Antwoord 4♥ op Informatiedoublet na 2♠ – Pas – 3♠ – X",
+      "en": "4♥ Response to Takeout Double after 2♠ – Pass – 3♠ – X",
+      "fr": "Réponse 4♥ au Contre d'appel après 2♠ – Passe – 3♠ – X"
+    },
+    "beschrijving": {
+      "nl": "Biedt 4♥ met 4+ ♥ na partners informatiedoublet tegen 2♠ – Pas – 3♠",
+      "en": "Bids 4♥ with 4+ ♥ after partner's takeout double of 2♠ – Pass – 3♠",
+      "fr": "Nomme 4♥ avec 4+ ♥ après le contre d'appel sur 2♠ – Passe – 3♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "harten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2S-PAS-3S-X-PAS$"
+    },
+    "bod": "4H",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-na-2h-3h-x-4s",
+    "naam": {
+      "nl": "Antwoord 4♠ op Informatiedoublet na 2♥ – Pas – 3♥ – X",
+      "en": "4♠ Response to Takeout Double after 2♥ – Pass – 3♥ – X",
+      "fr": "Réponse 4♠ au Contre d'appel après 2♥ – Passe – 3♥ – X"
+    },
+    "beschrijving": {
+      "nl": "Biedt 4♠ met 4+ ♠ na partners informatiedoublet tegen 2♥ – Pas – 3♥",
+      "en": "Bids 4♠ with 4+ ♠ after partner's takeout double of 2♥ – Pass – 3♥",
+      "fr": "Nomme 4♠ avec 4+ ♠ après le contre d'appel sur 2♥ – Passe – 3♥"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 90,
+    "condities": {
+      "kleurLengte": { "schoppen": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*2H-PAS-3H-X-PAS$"
+    },
+    "bod": "4S",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-na-2m-3m-x-3sa",
+    "naam": {
+      "nl": "Antwoord 3SA op Informatiedoublet na 2♥/2♠ – Pas – 3♥/3♠ – X",
+      "en": "3NT Response to Takeout Double after 2♥/2♠ – Pass – 3♥/3♠ – X",
+      "fr": "Réponse 3SA au Contre d'appel après 2♥/2♠ – Passe – 3♥/3♠ – X"
+    },
+    "beschrijving": {
+      "nl": "Biedt 3SA met 10+ HCP en dekking in de vijandelijke kleur na partners informatiedoublet op 3-niveau",
+      "en": "Bids 3NT with 10+ HCP and a stopper in opponent's suit after partner's 3-level takeout double",
+      "fr": "Nomme 3SA avec 10+ H et un arrêt dans la couleur adverse après le contre d'appel au palier de 3"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 89,
+    "condities": {
+      "hcp": { "min": 10, "max": 37 },
+      "stopperInKleur": { "laatsteTegenstanderKleur": true },
+      "biedverloopPatroon": "^(PAS-)*(2H-PAS-3H|2S-PAS-3S)-X-PAS$"
+    },
+    "bod": "3SA",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-na-2m-3m-x-4c",
+    "naam": {
+      "nl": "Antwoord 4♣ op Informatiedoublet na 2♥/2♠ – Pas – 3♥/3♠ – X",
+      "en": "4♣ Response to Takeout Double after 2♥/2♠ – Pass – 3♥/3♠ – X",
+      "fr": "Réponse 4♣ au Contre d'appel après 2♥/2♠ – Passe – 3♥/3♠ – X"
+    },
+    "beschrijving": {
+      "nl": "Biedt 4♣ (langste lage kleur) na partners informatiedoublet tegen 2♥/2♠ – Pas – 3♥/3♠",
+      "en": "Bids 4♣ (longest minor) after partner's takeout double of 2♥/2♠ – Pass – 3♥/3♠",
+      "fr": "Nomme 4♣ (mineure la plus longue) après le contre d'appel sur 2♥/2♠ – Passe – 3♥/3♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 84,
+    "condities": {
+      "kleurLengte": { "klaveren": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2H-PAS-3H|2S-PAS-3S)-X-PAS$"
+    },
+    "bod": "4C",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
+    "id": "info-double-antwoord-na-2m-3m-x-4d",
+    "naam": {
+      "nl": "Antwoord 4♦ op Informatiedoublet na 2♥/2♠ – Pas – 3♥/3♠ – X",
+      "en": "4♦ Response to Takeout Double after 2♥/2♠ – Pass – 3♥/3♠ – X",
+      "fr": "Réponse 4♦ au Contre d'appel après 2♥/2♠ – Passe – 3♥/3♠ – X"
+    },
+    "beschrijving": {
+      "nl": "Biedt 4♦ (langste lage kleur) na partners informatiedoublet tegen 2♥/2♠ – Pas – 3♥/3♠",
+      "en": "Bids 4♦ (longest minor) after partner's takeout double of 2♥/2♠ – Pass – 3♥/3♠",
+      "fr": "Nomme 4♦ (mineure la plus longue) après le contre d'appel sur 2♥/2♠ – Passe – 3♥/3♠"
+    },
+    "familieId": "informatiedoublet",
+    "biedFase": "competitief",
+    "prioriteit": 83,
+    "condities": {
+      "kleurLengte": { "ruiten": { "min": 4 } },
+      "biedverloopPatroon": "^(PAS-)*(2H-PAS-3H|2S-PAS-3S)-X-PAS$"
+    },
+    "bod": "4D",
+    "forcingStatus": "non-forcing",
+    "standaardActief": true
+  },
+  {
     "id": "info-double-antwoord-na-2x-4h",
     "naam": {
       "nl": "Antwoord 4♥ op Informatiedoublet tegen Zwakke 2♦/2♠",

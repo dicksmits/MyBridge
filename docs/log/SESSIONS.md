@@ -419,5 +419,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 399 | "Sessie 399 (na Alpha 1.0.0) — Verhoudingen biedscherm, topbalk, dummy-layout en claimtekst" | ui | 8 | – |
 | 400 | "Sessie 400 (na Alpha 1.0.0) — Algemene smartphone-regel (portrait & landscape) zonder apart pad" | ui | 7 | – |
 | 401 | "Sessie 401 (na Alpha 1.0.0) — Spelverbeteringen uit Biedermeijer Rood 09 & 10 (uitkomst, naspel & verdelings-tie-breakers)" | play-ai-dds | 10 | – |
+| 402 | "Sessie 402 (na Alpha 1.0.0) — Gerichte diagnose & bijschaafactie op grootste bied- en spelfouten (s1/s2/s3 s401-on)" | bidding-ai | 8 | – |
 <!-- END GENERATED SESSIONS -->
 
