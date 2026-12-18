@@ -101,9 +101,9 @@ export function Header({
     isSpeeltafelModus || isAnalysetafelModus || isToernooiModus;
 
   return (
-    <header className="mybridge-header-bar bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
+    <header className="mybridge-header-bar w-full max-w-full box-border bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
       <div
-        className={`mx-auto px-3 sm:px-6 flex items-center justify-between gap-3 ${
+        className={`w-full min-w-0 box-border mx-auto px-3 sm:px-4 xl:px-6 flex items-center justify-between gap-2 xl:gap-3 ${
           isSpeeltafelModus
             ? 'max-w-7xl xl:max-w-[1540px] 2xl:max-w-[1720px] py-1'
             : isAnalysetafelModus
@@ -127,7 +127,7 @@ export function Header({
         {/* Zone 2: Vaste Hoofdnavigatie (4 Pijlers — zichtbaar op lg+, compacte strook op < lg) */}
         <nav
           aria-label={t('header.spelen')}
-          className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300"
+          className="hidden lg:flex items-center gap-3 xl:gap-5 2xl:gap-6 min-w-0 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           <button
             type="button"
@@ -197,16 +197,16 @@ export function Header({
 
         {/* Zone 3: Desktop Acties & Mobile Menu Trigger (verborgen op het rustige Startscherm en Over MyBridge) */}
         {!verbergZone3Volledig && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
             {/* Desktop secundaire acties + status (verborgen op Speeltafel en Analysetafel voor een rustige header) */}
             {!verbergSecundaireHeaderActies && (
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 min-w-0">
               <button
                 type="button"
                 data-testid="nav-active-system-pill"
                 onClick={() => handleNavClick('biedsystemen')}
                 title={t('header.systeemPilTooltip')}
-                className="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer whitespace-nowrap max-w-[220px] truncate"
+                className="inline-flex items-center px-2.5 xl:px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer whitespace-nowrap max-w-[140px] xl:max-w-[180px] 2xl:max-w-[220px] truncate"
               >
                 <span className="truncate">{t('header.systeemPrefix')} {effectieveSysteemNaam}</span>
               </button>
@@ -267,10 +267,11 @@ export function Header({
             {onNieuwSpel && (
               <button
                 type="button"
+                data-testid="header-nieuwe-deal-btn"
                 onClick={onNieuwSpel}
                 className={`${
                   isSpeeltafelModus ? 'min-h-[32px] px-3 py-1' : 'min-h-[40px] px-3.5 py-1.5'
-                } text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer`}
+                } text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-xs cursor-pointer`}
               >
                 {t('header.nieuweDeal')}
               </button>

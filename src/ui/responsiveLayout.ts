@@ -510,8 +510,8 @@ export function berekenDesktopSpeeltafelMaten(
   );
 
   const zijdeKaartDims = {
-    widthPx: clampGetal(Math.round(cardWidthPx * 0.49), 34, 58),
-    heightPx: clampGetal(Math.round(cardHeightPx * 0.49), 48, 82),
+    widthPx: cardWidthPx,
+    heightPx: cardHeightPx,
   };
 
   const handContainerExtraHoogtePx = isCompactDesktop ? 8 : 12;
@@ -582,6 +582,18 @@ export function berekenDesktopSpeeltafelMaten(
   };
 }
 
+export const STANDAARD_BIEDBOX_MIN_BREEDTE_PX = 2560;
+export const STANDAARD_BIEDBOX_MIN_HOOGTE_PX = 1200;
+
+/**
+ * Bepaalt of de compacte biedbox standaard actief moet zijn.
+ * Op schermen kleiner dan 2560×1440 (rekening houdend met browser-chrome/taakbalk vanaf 1200px werkhoogte)
+ * blijft de compacte biedbox de standaardkeuze zodat veiling en SOUTH-hand in balans blijven.
+ */
+export function gebruikCompactBiedboxStandaard(width: number, height: number): boolean {
+  return width < STANDAARD_BIEDBOX_MIN_BREEDTE_PX || height < STANDAARD_BIEDBOX_MIN_HOOGTE_PX;
+}
+
 /**
  * Berekent deterministisch de responsieve schaling en geometrie van de Speeltafel
  * voor elke viewport (smartphone portrait/landscape, tablet landscape/portrait, desktop).
@@ -612,7 +624,7 @@ export function berekenResponsiveSpeeltafelLayout(
     ? 'side-by-side'
     : 'stacked';
   const autoCompactBiddingBox =
-    isMobielOfTablet || veiligeBreedte < 900 || veiligeHoogte <= 820;
+    isMobielOfTablet || gebruikCompactBiedboxStandaard(veiligeBreedte, veiligeHoogte);
 
   const headerHeightPx = isCompactLandscape
     ? 38

@@ -1995,6 +1995,24 @@ Status: actief
 Bron: sessie 398
 Besluit: Bestaande Tailwind-klassevolgorde en mobiele `h-10 sm:h-11` touch-doelen behouden naast gerichte desktop-`max-w-*` en compact-modifiers —
 Reden: behoudt regressiechecks en aanraakcomfort op tablet/mobiel.
+
+### UI-S399-1
+Status: actief
+Bron: sessie 399
+Besluit: Bewuste testupdate (B6) in `test/sessie398ResponsieveSchalingDesktopTabletMobiel.test.tsx`: `BiddingHistory`-hoogtegrens verhoogd van `max-height:1060px` naar `max-height:1199px` —
+Reden: `1060px` miste `1920×1080` zonder taakbalk.
+
+### UI-S399-2
+Status: actief
+Bron: sessie 399
+Besluit: Bewuste testupdate (B6) in `test/bidding-ui-koppeling.test.tsx`: actieve biedknopcheck op `1440×900` controleert niveauknop `"1"` i.p.v. `"1♣"` —
+Reden: schermen `< 2560×1440` openen nu standaard met de compacte biedbox.
+
+### UI-S399-3
+Status: actief
+Bron: sessie 399
+Besluit: Standalone `<BiddingBox biedboxWeergave="auto" />` zonder viewport-props/`window` (SSR) blijft `'standaard'`, terwijl `GameTable` altijd de viewport doorgeeft —
+Reden: behoudt bestaande unit-tests terwijl elke live weergave `< 2560×1440` standaard compact opent.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -570,5 +570,11 @@ Status: actief
 Bron: sessie 394
 Besluit: Zowel per-robot `biedAgressiviteit`/`ddsOpties` op `RobotSpeler` als tijdelijk gezet/hersteld actief profiel in `try...finally` gebruikt —
 Reden: garandeert consistente doorvoer in zowel bied- als kaartspel-submodules zonder lekkende globale state.
+
+### ENG-S399-1
+Status: actief
+Bron: sessie 399
+Besluit: Leider-toewijzing bij claims in zowel `detecteerRobotClaim` als `bepaalRobotClaimWeergaveSpeler` (WBF Law 68A / Law 42 & 43) —
+Reden: garandeert dat claimteksten nooit de dummy noemen.
 <!-- END GENERATED DECISIONS -->
 

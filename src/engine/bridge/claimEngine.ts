@@ -1305,8 +1305,14 @@ export function detecteerRobotClaim(opties: {
     return null;
   }
 
+  // Law 68A (Claim of Tricks) & Law 42/43 (Dummy's Rights and Limitations):
+  // Een claim van de leider-partij wordt altijd namens de leider gedaan, nooit namens de dummy
+  // (ook wanneer de dummy op dat moment aan slag is).
+  const effectieveClaimendeSpeler: Speler =
+    leider !== undefined && isNsSpeler(leider) === isNs ? leider : robotSpeler;
+
   return {
-    claimendeSpeler: robotSpeler,
+    claimendeSpeler: effectieveClaimendeSpeler,
     geclaimdeSlagen: R,
     reedsBehaaldeSlagen,
     troef,

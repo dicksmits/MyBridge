@@ -1318,8 +1318,8 @@ export function App({
       <div
         className={
           isSpeeltafelActief
-            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full min-w-0 font-sans transition-colors'
-            : 'min-h-[100dvh] w-full bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
+            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible xl:overflow-x-clip bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full max-w-full min-w-0 font-sans transition-colors'
+            : 'min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
         }
       >
         <AppShell
@@ -1340,7 +1340,7 @@ export function App({
               : () => setIsPbnModalOpen(true)
           }
         >
-          <div className="hidden xl:block">
+          <div className="hidden xl:block w-full max-w-full min-w-0">
             <Header
               actieveTab={actieveTab}
               onTabWissel={handleTabWissel}
@@ -1380,12 +1380,12 @@ export function App({
           <main
             className={
               isSpeeltafelActief
-                ? 'flex-1 min-h-0 w-full mx-auto p-1 sm:p-1.5 xl:max-w-[1540px] 2xl:max-w-[1720px] xl:px-4 2xl:px-6 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-visible'
+                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 xl:max-w-[1540px] 2xl:max-w-[1720px] xl:px-4 2xl:px-6 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-visible'
                 : isStartschermActief
-                  ? 'flex-1 flex flex-col max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
+                  ? 'flex-1 min-w-0 flex flex-col max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
                   : isAnalysetafelActief
-                    ? 'flex-1 max-w-[1440px] 2xl:max-w-[1720px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3.5'
-                    : 'flex-1 max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-3 sm:p-5 lg:p-8'
+                    ? 'flex-1 min-w-0 max-w-[1440px] 2xl:max-w-[1720px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3.5'
+                    : 'flex-1 min-w-0 max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-3 sm:p-5 lg:p-8'
             }
           >
             {/* Pijler 1: Spelen (Start-Hub, Speeltafel of Toernooien) */}

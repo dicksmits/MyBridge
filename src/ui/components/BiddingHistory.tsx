@@ -443,7 +443,7 @@ export function BiddingHistory({
               ? 'h-44 sm:h-60 max-h-72 [@media(max-height:700px)]:h-36'
               : desktopCompactHoogte
                 ? 'h-36 sm:h-40 max-h-44'
-                : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1060px)]:!h-52 2xl:h-80 2xl:max-h-96'
+                : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1199px)]:!h-44 [@media(min-width:1280px)_and_(max-height:1199px)]:!max-h-48 2xl:h-80 2xl:max-h-96'
         } overflow-y-auto`}
       >
         <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">

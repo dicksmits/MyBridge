@@ -416,5 +416,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 396 | "Sessie 396 (na Alpha 1.0.0) — Biedtheorie (lesbrief) & competitieve versterkingsronde: Balancen en Uitnemen" | bidding-ai | 12 | – |
 | 397 | "Sessie 397 (na Alpha 1.0.0) — Zar-schatting als grensgeval-criterium (doorbieden vs. passen) voor biedAgressiviteit" | bidding-ai | 7 | – |
 | 398 | "Sessie 398 (na Alpha 1.0.0) — UI-responsiviteit en schaalverdeling op desktop (1920x1080 / 2560x1440), tablet en smartphone" | ui | 11 | – |
+| 399 | "Sessie 399 (na Alpha 1.0.0) — Verhoudingen biedscherm, topbalk, dummy-layout en claimtekst" | ui | 8 | – |
 <!-- END GENERATED SESSIONS -->
 

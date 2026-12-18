@@ -95,12 +95,12 @@ export function AppShell({
       {!isSpeeltafelActief && (
         <div
           data-testid="appshell-topbar"
-          className="xl:hidden sticky top-0 z-40 h-[44px] max-h-[44px] px-3 flex items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 shrink-0"
+          className="xl:hidden sticky top-0 z-40 w-full max-w-full min-w-0 box-border h-[44px] max-h-[44px] px-3 flex items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 shrink-0"
         >
           <button
             type="button"
             onClick={() => onTabWissel('spelen')}
-            className="flex items-center gap-1.5 text-left cursor-pointer"
+            className="flex items-center gap-1.5 text-left cursor-pointer min-w-0 shrink-0"
           >
             <MyBridgeLogo size="sm" />
           </button>
@@ -109,7 +109,7 @@ export function AppShell({
             actieveTab !== 'over' &&
             !isPijlerBiedsystemen &&
             !isPijlerVoorkeuren && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               {!isAnalysetafelActief && !isPijlerAnalyse && !isToernooiActief && actieveTab !== 'toernooien' && (
                 <>
                   <button
@@ -136,10 +136,11 @@ export function AppShell({
               {onNieuwSpel && (
                 <button
                   type="button"
+                  data-testid="appshell-nieuwe-deal-btn"
                   onClick={onNieuwSpel}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-[11px] font-bold bg-[#1E5631] hover:bg-[#163E23] text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-[11px] font-bold bg-[#1E5631] hover:bg-[#163E23] text-white cursor-pointer shrink-0 whitespace-nowrap"
                 >
-                  <RotateCcw className="w-3 h-3" />
+                  <RotateCcw className="w-3 h-3 shrink-0" />
                   <span>{t('header.nieuweDeal')}</span>
                 </button>
               )}

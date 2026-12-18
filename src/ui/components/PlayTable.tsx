@@ -245,6 +245,8 @@ function OwDummyHand({
   isCompactLandscape = false,
   maxRijBreedtePx,
   kaartDimsOverride,
+  testId,
+  rijTestIdPrefix,
 }: {
   kaarten: readonly Card[];
   isMensAanZet?: boolean;
@@ -257,6 +259,8 @@ function OwDummyHand({
   isCompactLandscape?: boolean;
   maxRijBreedtePx?: number;
   kaartDimsOverride?: { widthPx: number; heightPx: number };
+  testId?: string;
+  rijTestIdPrefix?: string;
 }): ReactElement {
   // Law 41D (Dummy's Hand)
   const suits = bepaalDummyKleurVolgorde(speler, troef);
@@ -280,7 +284,7 @@ function OwDummyHand({
 
   return (
     <div
-      data-testid="ow-dummy-4-rijen"
+      data-testid={testId ?? 'ow-dummy-4-rijen'}
       className={
         isCompactMobiel
           ? 'space-y-0.5 w-fit max-w-full min-w-0 px-0.5 py-0.5'
@@ -300,7 +304,7 @@ function OwDummyHand({
         return (
           <div
             key={kleur}
-            data-testid={`ow-dummy-rij-${suitNames[kleur]}`}
+            data-testid={`${rijTestIdPrefix ?? 'ow-dummy-rij'}-${suitNames[kleur]}`}
             style={{
               height: `${cardDims.heightPx}px`,
               minHeight: `${cardDims.heightPx}px`,
@@ -332,46 +336,6 @@ function OwDummyHand({
                     );
                   })}
             </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function CompactOpenZijHand({
-  kaarten,
-  taal,
-}: {
-  kaarten: readonly Card[];
-  taal: 'nl' | 'en' | 'fr';
-}): ReactElement {
-  const suits = [Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren] as const;
-  const rangMap = (r: Card['rang']): string => {
-    if (r === '10') return '10';
-    if (taal === 'nl') {
-      if (r === 'K') return 'H';
-      if (r === 'Q') return 'V';
-      if (r === 'J') return 'B';
-    } else if (taal === 'fr') {
-      if (r === 'K') return 'R';
-      if (r === 'Q') return 'D';
-      if (r === 'J') return 'V';
-    }
-    return r;
-  };
-  return (
-    <div className="w-full text-left font-mono text-[10px] leading-tight space-y-0.5 px-1">
-      {suits.map((kleur) => {
-        const inKleur = kaarten.filter((k) => k.kleur === kleur);
-        return (
-          <div key={kleur} className="flex items-center gap-1 truncate">
-            <span className={isRodeKleur(kleur) ? 'text-red-400 font-bold' : 'text-emerald-200 font-bold'}>
-              {KLEUR_SYMBOLEN[kleur]}
-            </span>
-            <span className="text-emerald-50 font-semibold truncate">
-              {inKleur.length === 0 ? '—' : inKleur.map((k) => rangMap(k.rang)).join('')}
-            </span>
           </div>
         );
       })}
@@ -1095,13 +1059,15 @@ export function PlayTable({
     effectieveContainerHoogtePx <= 540 &&
     effectieveContainerBreedtePx > effectieveContainerHoogtePx;
 
+  const heeftOpenZijHand = isSideOpponentsContract || alleHandenOpen;
+
   const desktopMaten = useMemo(
     () =>
       berekenDesktopSpeeltafelMaten(
         effectieveContainerBreedtePx,
         effectieveContainerHoogtePx,
         {
-          hasOpenOwDummy: isSideOpponentsContract,
+          hasOpenOwDummy: heeftOpenZijHand,
           renderedInsideGameTable,
           extraOnderRuimtePx,
         }
@@ -1109,7 +1075,7 @@ export function PlayTable({
     [
       effectieveContainerBreedtePx,
       effectieveContainerHoogtePx,
-      isSideOpponentsContract,
+      heeftOpenZijHand,
       renderedInsideGameTable,
       extraOnderRuimtePx,
     ]
@@ -1151,7 +1117,7 @@ export function PlayTable({
       };
     }
     if (isCompactLandscapeMode) {
-      const maxLandscapeBreedte = isSideOpponentsContract ? 36 : 40;
+      const maxLandscapeBreedte = heeftOpenZijHand ? 36 : 40;
       const basisLandscapeBreedte = Math.min(
         maxLandscapeBreedte,
         Math.max(32, Math.floor(((effectieveContainerHoogtePx - 150) / 4) / 1.42))
@@ -1173,16 +1139,16 @@ export function PlayTable({
       false,
       effectieveContainerHoogtePx
     );
-    // Zorg dat 4 (of 6 bij OW-dummy) kaartrijen ook op versmalde/lage desktopvensters (< 1280px) binnen 100dvh passen
-    const aantalMobielRijen = isSideOpponentsContract ? 6 : 4;
-    const vasteMobielChromePx = isSideOpponentsContract ? 296 : 280;
+    // Zorg dat 4 (of 6 bij open OW-dummy/open zijhanden) kaartrijen ook op versmalde/lage desktopvensters (< 1280px) binnen 100dvh passen
+    const aantalMobielRijen = heeftOpenZijHand ? 6 : 4;
+    const vasteMobielChromePx = heeftOpenZijHand ? 296 : 280;
     const maxHoogtePerKaart = Math.max(
       48,
       Math.floor((effectieveContainerHoogtePx - vasteMobielChromePx) / aantalMobielRijen)
     );
     const maxBreedteOpHoogte = Math.max(34, Math.floor(maxHoogtePerKaart / 1.42));
     const maxBreedteOpZijDummy =
-      effectieveContainerBreedtePx < 640 && isSideOpponentsContract
+      effectieveContainerBreedtePx < 640 && heeftOpenZijHand
         ? Math.max(44, Math.floor((effectieveContainerBreedtePx - 180) / 3))
         : basisBreedte;
     const begrensdeBasisBreedte = Math.min(basisBreedte, maxBreedteOpHoogte, maxBreedteOpZijDummy);
@@ -1200,7 +1166,7 @@ export function PlayTable({
   }, [
     isMobielOfTablet,
     isCompactLandscapeMode,
-    isSideOpponentsContract,
+    heeftOpenZijHand,
     desktopMaten.cardWidthPx,
     desktopMaten.cardHeightPx,
     effectieveContainerBreedtePx,
@@ -1262,7 +1228,6 @@ export function PlayTable({
       : desktopMaten.windroosGapY;
   const windroosBreedtePx = slagKaartDims.widthPx * 3 + windroosGapX;
   const windroosHoogtePx = slagKaartDims.heightPx * 2 + windroosGapY;
-  const zijdeKaartDims = isMobielOfTablet ? undefined : desktopMaten.zijdeKaartDims;
   const handContainerExtraHoogtePx = isCompactLandscapeMode
     ? 4
     : isMobielOfTablet
@@ -1969,9 +1934,17 @@ export function PlayTable({
                 }
 
                 return (
-                  <>
+                  <div
+                    data-testid={
+                      isLinksOpenOwDummy ? 'ow-dummy-aligned-block' : 'ow-open-hand-aligned-block'
+                    }
+                    data-dummy-aligned={isLinksOpenOwDummy ? 'true' : undefined}
+                    className="inline-flex flex-col items-start w-fit max-w-full min-w-0 space-y-1"
+                  >
                     <div
-                      className="relative group inline-flex flex-col items-center"
+                      className={`relative group inline-flex flex-col items-start ${
+                        isMobielOfTablet ? 'px-0.5' : 'px-1'
+                      }`}
                       onMouseLeave={() => {
                         if (isLinksSysteemkaartOpen) {
                           setOpenSysteemkaartSpeler(null);
@@ -1988,7 +1961,7 @@ export function PlayTable({
                           e.stopPropagation();
                           toggleLinksSysteemkaart();
                         }}
-                        className="inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="inline-flex items-center justify-start bg-transparent border-0 p-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
                         <SeatLabel
                           speler={links}
@@ -2007,45 +1980,24 @@ export function PlayTable({
                         onSluit={() => setOpenSysteemkaartSpeler(null)}
                       />
                     </div>
-                    {linksKaarten &&
-                      (isLinksOpenOwDummy ? (
-                        <OwDummyHand
-                          kaarten={linksKaarten}
-                          isMensAanZet={isMensAanDeBeurt}
-                          isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, links)}
-                          onKaartKlik={(k) => handleKaartKlik(k, links)}
-                          speler={links}
-                          aanDeBeurt={aanDeBeurt}
-                          troef={troef}
-                          isCompactMobiel={isMobielOfTablet}
-                          isCompactLandscape={isCompactLandscapeMode}
-                          maxRijBreedtePx={owDummyMaxRijBreedtePx}
-                          kaartDimsOverride={owDummyKaartDims}
-                        />
-                      ) : isMobielOfTablet ? (
-                        <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
-                          <CompactOpenZijHand kaarten={linksKaarten} taal={taal} />
-                        </div>
-                      ) : (
-                        <div className="flex items-start justify-center content-start gap-1 flex-wrap max-w-sm w-full min-h-[116px]">
-                          {linksKaarten.map((k) => {
-                            const isActieveHand = aanDeBeurt === links;
-                            const legaal = isKaartLegaalVoorSpeler(k, links);
-                            const isDimmed = isActieveHand && !legaal;
-                            return (
-                              <CardComponent
-                                key={`${k.kleur}-${k.rang}`}
-                                kaart={k}
-                                size="md"
-                                customDimensions={zijdeKaartDims}
-                                disabled={!legaal}
-                                dimmed={isDimmed}
-                              />
-                            );
-                          })}
-                        </div>
-                      ))}
-                  </>
+                    {linksKaarten && (
+                      <OwDummyHand
+                        kaarten={linksKaarten}
+                        isMensAanZet={isLinksOpenOwDummy ? isMensAanDeBeurt : false}
+                        isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, links)}
+                        onKaartKlik={(k) => handleKaartKlik(k, links)}
+                        speler={links}
+                        aanDeBeurt={aanDeBeurt}
+                        troef={troef}
+                        isCompactMobiel={isMobielOfTablet}
+                        isCompactLandscape={isCompactLandscapeMode}
+                        maxRijBreedtePx={owDummyMaxRijBreedtePx}
+                        kaartDimsOverride={owDummyKaartDims}
+                        testId={isLinksOpenOwDummy ? 'ow-dummy-4-rijen' : 'ow-open-hand-4-rijen'}
+                        rijTestIdPrefix={isLinksOpenOwDummy ? 'ow-dummy-rij' : 'ow-open-hand-rij'}
+                      />
+                    )}
+                  </div>
                 );
               })()}
             </div>
@@ -2319,9 +2271,17 @@ export function PlayTable({
                 }
 
                 return (
-                  <>
+                  <div
+                    data-testid={
+                      isRechtsOpenOwDummy ? 'ow-dummy-aligned-block' : 'ow-open-hand-aligned-block'
+                    }
+                    data-dummy-aligned={isRechtsOpenOwDummy ? 'true' : undefined}
+                    className="inline-flex flex-col items-start w-fit max-w-full min-w-0 space-y-1"
+                  >
                     <div
-                      className="relative group inline-flex flex-col items-center"
+                      className={`relative group inline-flex flex-col items-start ${
+                        isMobielOfTablet ? 'px-0.5' : 'px-1'
+                      }`}
                       onMouseLeave={() => {
                         if (isRechtsSysteemkaartOpen) {
                           setOpenSysteemkaartSpeler(null);
@@ -2338,7 +2298,7 @@ export function PlayTable({
                           e.stopPropagation();
                           toggleRechtsSysteemkaart();
                         }}
-                        className="inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="inline-flex items-center justify-start bg-transparent border-0 p-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
                         <SeatLabel
                           speler={rechts}
@@ -2357,45 +2317,24 @@ export function PlayTable({
                         onSluit={() => setOpenSysteemkaartSpeler(null)}
                       />
                     </div>
-                    {rechtsKaarten &&
-                      (isRechtsOpenOwDummy ? (
-                        <OwDummyHand
-                          kaarten={rechtsKaarten}
-                          isMensAanZet={isMensAanDeBeurt}
-                          isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, rechts)}
-                          onKaartKlik={(k) => handleKaartKlik(k, rechts)}
-                          speler={rechts}
-                          aanDeBeurt={aanDeBeurt}
-                          troef={troef}
-                          isCompactMobiel={isMobielOfTablet}
-                          isCompactLandscape={isCompactLandscapeMode}
-                          maxRijBreedtePx={owDummyMaxRijBreedtePx}
-                          kaartDimsOverride={owDummyKaartDims}
-                        />
-                      ) : isMobielOfTablet ? (
-                        <div className="min-h-[60px] flex items-center w-full max-w-[110px]">
-                          <CompactOpenZijHand kaarten={rechtsKaarten} taal={taal} />
-                        </div>
-                      ) : (
-                        <div className="flex items-start justify-center content-start gap-1 flex-wrap max-w-sm w-full min-h-[116px]">
-                          {rechtsKaarten.map((k) => {
-                            const isActieveHand = aanDeBeurt === rechts;
-                            const legaal = isKaartLegaalVoorSpeler(k, rechts);
-                            const isDimmed = isActieveHand && !legaal;
-                            return (
-                              <CardComponent
-                                key={`${k.kleur}-${k.rang}`}
-                                kaart={k}
-                                size="md"
-                                customDimensions={zijdeKaartDims}
-                                disabled={!legaal}
-                                dimmed={isDimmed}
-                              />
-                            );
-                          })}
-                        </div>
-                      ))}
-                  </>
+                    {rechtsKaarten && (
+                      <OwDummyHand
+                        kaarten={rechtsKaarten}
+                        isMensAanZet={isRechtsOpenOwDummy ? isMensAanDeBeurt : false}
+                        isKaartLegaal={(k) => isKaartLegaalVoorSpeler(k, rechts)}
+                        onKaartKlik={(k) => handleKaartKlik(k, rechts)}
+                        speler={rechts}
+                        aanDeBeurt={aanDeBeurt}
+                        troef={troef}
+                        isCompactMobiel={isMobielOfTablet}
+                        isCompactLandscape={isCompactLandscapeMode}
+                        maxRijBreedtePx={owDummyMaxRijBreedtePx}
+                        kaartDimsOverride={owDummyKaartDims}
+                        testId={isRechtsOpenOwDummy ? 'ow-dummy-4-rijen' : 'ow-open-hand-4-rijen'}
+                        rijTestIdPrefix={isRechtsOpenOwDummy ? 'ow-dummy-rij' : 'ow-open-hand-rij'}
+                      />
+                    )}
+                  </div>
                 );
               })()}
             </div>

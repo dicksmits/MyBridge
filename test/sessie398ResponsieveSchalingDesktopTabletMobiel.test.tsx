@@ -477,7 +477,7 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
         standaardDesktopHtml.match(
           /<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/
         )?.[0] ?? '';
-      expect(standaardScrollTag).toContain('max-height:1060px');
+      expect(standaardScrollTag).toContain('max-height:1199px');
     });
 
     it('schaalt SOUTH-biedkaarten op 1920x960..1040 en 2560x1320..1400 merkbaar groter met zowel breedte als hoogte, en verwijdert loze groene marge rond het handvak', () => {

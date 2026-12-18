@@ -230,7 +230,7 @@ describe('Sessie 43 — Koppeling van de Bied-fase aan de UI', () => {
       );
       expect(htmlMensBeurt).not.toContain('Biedbox vergrendeld');
       expect(isKnopDisabled(htmlMensBeurt, 'Pas')).toBe(false);
-      expect(isKnopDisabled(htmlMensBeurt, '1♣')).toBe(false);
+      expect(isKnopDisabled(htmlMensBeurt, '1')).toBe(false);
     });
   });
 });

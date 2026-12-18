@@ -22,6 +22,7 @@ import type { BiddingTrace } from '../../engine/bridge/tracing';
 import type { Hand, Deal } from '../../types/cards';
 import type { BiedboxPositieOptie, BiedboxWeergaveOptie } from '../../utils/playerPreferences';
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
+import { gebruikCompactBiedboxStandaard } from '../responsiveLayout';
 
 export interface BiddingBoxProps {
   huidigeBiedingHistorie: readonly Bid[];
@@ -50,6 +51,8 @@ export interface BiddingBoxProps {
   isCompactLandscape?: boolean;
   isLandscapeLayout?: boolean;
   isFloatingLaken?: boolean;
+  viewportBreedte?: number;
+  viewportHoogte?: number;
   initialSelectedOpponentBidIndex?: number | null;
 }
 
@@ -236,6 +239,8 @@ export function BiddingBox({
   isCompactLandscape = false,
   isLandscapeLayout,
   isFloatingLaken = false,
+  viewportBreedte,
+  viewportHoogte,
   initialSelectedOpponentBidIndex = null,
 }: BiddingBoxProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -293,6 +298,16 @@ export function BiddingBox({
     if (isCompactLandscape || isFloatingLaken) {
       return 'compact';
     }
+    if (viewportBreedte !== undefined && viewportHoogte !== undefined) {
+      return gebruikCompactBiedboxStandaard(viewportBreedte, viewportHoogte)
+        ? 'compact'
+        : 'standaard';
+    }
+    if (typeof window !== 'undefined') {
+      return gebruikCompactBiedboxStandaard(window.innerWidth, window.innerHeight)
+        ? 'compact'
+        : 'standaard';
+    }
     return 'standaard';
   };
 
@@ -321,9 +336,15 @@ export function BiddingBox({
       setWeergaveModus('compact');
       return;
     }
+    if (viewportBreedte !== undefined && viewportHoogte !== undefined) {
+      setWeergaveModus(
+        gebruikCompactBiedboxStandaard(viewportBreedte, viewportHoogte) ? 'compact' : 'standaard'
+      );
+      return;
+    }
     if (typeof window !== 'undefined') {
       const updateModus = () => {
-        if (window.innerWidth < 1280 || window.innerHeight <= 540) {
+        if (gebruikCompactBiedboxStandaard(window.innerWidth, window.innerHeight)) {
           setWeergaveModus('compact');
         } else {
           setWeergaveModus('standaard');
@@ -334,7 +355,14 @@ export function BiddingBox({
       return () => window.removeEventListener('resize', updateModus);
     }
     setWeergaveModus('standaard');
-  }, [initialWeergave, effectieveBiedboxWeergave, isCompactLandscape, isFloatingLaken]);
+  }, [
+    initialWeergave,
+    effectieveBiedboxWeergave,
+    isCompactLandscape,
+    isFloatingLaken,
+    viewportBreedte,
+    viewportHoogte,
+  ]);
 
   const denominaties = useMemo(
     () => [
@@ -492,8 +520,8 @@ export function BiddingBox({
           : isFloatingLaken
             ? 'order-2 space-y-1.5 min-w-0'
             : weergaveModus === 'compact'
-              ? 'lg:col-span-6 space-y-1.5 min-w-0'
-              : 'lg:col-span-6 space-y-2 min-w-0'
+              ? 'lg:col-span-6 space-y-1.5 min-w-0 self-start'
+              : 'lg:col-span-6 space-y-2 min-w-0 self-start'
       }
     >
       <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-nowrap min-h-[26px]">
@@ -792,7 +820,7 @@ export function BiddingBox({
     <div
       key="history"
       data-testid="bidding-box-history-column"
-      className={`lg:col-span-6 min-w-0 ${
+      className={`lg:col-span-6 min-w-0 self-start ${
         isBiedboxRechts
           ? 'border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 pb-3 lg:pb-0 lg:pr-3'
           : 'border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-3'
@@ -832,8 +860,8 @@ export function BiddingBox({
           : isFloatingLaken
             ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-xl min-w-0 box-border mx-auto'
             : weergaveModus === 'compact'
-              ? 'grid grid-cols-1 lg:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-3xl xl:max-w-4xl mx-auto min-w-0 box-border'
-              : 'grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-4xl xl:max-w-5xl mx-auto min-w-0 box-border'
+              ? 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-3xl xl:max-w-4xl mx-auto min-w-0 box-border'
+              : 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-4xl xl:max-w-5xl mx-auto min-w-0 box-border'
       }
     >
       {isBiedboxRechts ? [historyColumn, controlsColumn] : [controlsColumn, historyColumn]}

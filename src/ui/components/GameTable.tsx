@@ -181,6 +181,7 @@ export interface GameTableProps {
   initialCompletedSlagen?: readonly CompletedTrick[];
   initialClaimMelding?: ClaimEvaluatieResultaat | null;
   initialBiedingBevestigd?: boolean;
+  initialAanDeBeurt?: 'Noord' | 'Oost' | 'Zuid' | 'West';
   onBoardNumberChange?: (
     boardNumber: number,
     dealer: Dealer,
@@ -191,6 +192,20 @@ export interface GameTableProps {
     height: number;
   };
   clubavondContext?: ClubavondSpeelContext | null;
+}
+
+/**
+ * Bepaalt de weergave-speler voor een robotclaim (WBF Law 68A / Law 42 & 43):
+ * wanneer de leider-partij claimt (ook vanaf de dummy), verwijst de claimtekst altijd naar de leider.
+ */
+export function bepaalRobotClaimWeergaveSpeler(
+  claimendeSpeler: Speler,
+  leider?: Speler
+): Speler {
+  if (!leider) return claimendeSpeler;
+  const claimIsNs = claimendeSpeler === 'north' || claimendeSpeler === 'south';
+  const leiderIsNs = leider === 'north' || leider === 'south';
+  return claimIsNs === leiderIsNs ? leider : claimendeSpeler;
 }
 
 export const AUTO_SINGLETON_DELAY_MS = 400;
@@ -571,6 +586,7 @@ export function GameTable({
   initialCompletedSlagen,
   initialClaimMelding = null,
   initialBiedingBevestigd = false,
+  initialAanDeBeurt,
   onBoardNumberChange,
   viewportOverride,
   clubavondContext = null,
@@ -645,7 +661,7 @@ export function GameTable({
   const [slagenStand, setSlagenStand] = useState(() => initialSlagenStand ?? { nz: 0, ow: 0 });
   const [overrideAanDeBeurt, setOverrideAanDeBeurt] = useState<
     'Noord' | 'Oost' | 'Zuid' | 'West' | null
-  >(null);
+  >(() => initialAanDeBeurt ?? null);
   const [actueleTrickDelay, setActueleTrickDelay] = useState<number>(trickDelayMs);
   const actueleTrickDelayRef = useRef<number>(trickDelayMs);
   actueleTrickDelayRef.current = actueleTrickDelay;
@@ -2118,6 +2134,15 @@ export function GameTable({
     handen,
   ]);
 
+  const robotClaimWeergaveSpeler: Speler | null = actieveRobotClaim
+    ? bepaalRobotClaimWeergaveSpeler(
+        actieveRobotClaim.claimendeSpeler,
+        veilingStatus.status.contract?.leider
+          ? SPELER_NL_TO_EN[veilingStatus.status.contract.leider]
+          : undefined
+      )
+    : null;
+
   const handleAccepteerRobotClaim = () => {
     if (!actieveRobotClaim) return;
     const res = evalueerClaim({ ...actieveRobotClaim, taal });
@@ -2707,7 +2732,11 @@ export function GameTable({
               <Flag className="w-3 h-3 text-[#1E5631] dark:text-emerald-400 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {t('claim.topbarStatusKort', {
-                  speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                  speler: formatWindrichting(
+                    robotClaimWeergaveSpeler ?? actieveRobotClaim.claimendeSpeler,
+                    taal,
+                    { volledig: true }
+                  ),
                   aantal: actieveRobotClaim.geclaimdeSlagen,
                 })}
               </span>
@@ -3350,6 +3379,8 @@ export function GameTable({
                           isCompactLandscape={responsiveLayout.isCompactLandscape}
                           isFloatingLaken={true}
                           isLandscapeLayout={isLandscapeViewport}
+                          viewportBreedte={responsiveLayout.width}
+                          viewportHoogte={responsiveLayout.height}
                           biedboxWeergave={preferences.biedboxWeergave}
                           biedboxPositie={preferences.biedboxPositie ?? 'links'}
                           onWisselBiedboxPositie={() =>
@@ -3534,6 +3565,8 @@ export function GameTable({
                     tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
                     eigenSysteemNaam={actieveEigenSysteemNaam}
                     isCompactLandscape={responsiveLayout.isCompactLandscape}
+                    viewportBreedte={responsiveLayout.width}
+                    viewportHoogte={responsiveLayout.height}
                     biedboxWeergave={preferences.biedboxWeergave}
                     biedboxPositie={preferences.biedboxPositie ?? 'links'}
                     onWisselBiedboxPositie={() =>
@@ -3602,8 +3635,10 @@ export function GameTable({
                       data-testid={isVergroteBiedHand ? 'zuid-biedhand-vergroot' : undefined}
                       data-kaart-weergave={huidigeKaartWeergaveModus}
                       className={`${
-                        desktopBiedMaten.isCompactDesktop ? 'px-2.5 py-1.5 space-y-1' : 'px-3.5 py-2 space-y-1'
-                      } w-fit max-w-full mx-auto bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
+                        desktopBiedMaten.isCompactDesktop
+                          ? 'px-3 py-2 space-y-1'
+                          : 'px-4 py-2.5 sm:px-5 sm:py-3 space-y-1.5'
+                      } w-fit min-w-[min(100%,56rem)] max-w-full mx-auto bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
                         isZuidAanZet ? 'ring-amber-400/50' : 'ring-transparent'
                       }`}
                     >
@@ -4157,7 +4192,11 @@ export function GameTable({
                 data-viewport-pinned={responsiveLayout.isMobielOfTablet ? 'flex' : 'sticky'}
                 role="region"
                 aria-label={t('claim.robotClaimTitel', {
-                  speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                  speler: formatWindrichting(
+                    robotClaimWeergaveSpeler ?? actieveRobotClaim.claimendeSpeler,
+                    taal,
+                    { volledig: true }
+                  ),
                   aantal: actieveRobotClaim.geclaimdeSlagen,
                 })}
                 className={`shrink-0 w-full rounded-2xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-slate-100 border-2 border-emerald-500/75 dark:border-emerald-400/75 flex flex-col lg:flex-row lg:items-center lg:justify-between ${
@@ -4174,7 +4213,11 @@ export function GameTable({
                       <Flag className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <h4 className="font-bold text-xs sm:text-sm tracking-tight text-slate-900 dark:text-white">
                         {t('claim.robotClaimTitel', {
-                          speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                          speler: formatWindrichting(
+                            robotClaimWeergaveSpeler ?? actieveRobotClaim.claimendeSpeler,
+                            taal,
+                            { volledig: true }
+                          ),
                           aantal: actieveRobotClaim.geclaimdeSlagen,
                         })}
                       </h4>
@@ -4201,7 +4244,11 @@ export function GameTable({
                         ? 'claim.uitlegMetTroef'
                         : 'claim.uitlegZonderTroef',
                       {
-                        speler: formatWindrichting(actieveRobotClaim.claimendeSpeler, taal, { volledig: true }),
+                        speler: formatWindrichting(
+                          robotClaimWeergaveSpeler ?? actieveRobotClaim.claimendeSpeler,
+                          taal,
+                          { volledig: true }
+                        ),
                         aantal: actieveRobotClaim.geclaimdeSlagen,
                         kaarten: (actieveRobotClaim.topKaarten ?? [])
                           .map((kaart) => formatKaart(kaart, taal))
