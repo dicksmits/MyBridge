@@ -170,7 +170,7 @@ export function SpelKwetsbaarheidBadge({
   return (
     <div
       data-testid="speeltafel-spel-kwetsbaarheid"
-      className={`inline-flex items-center gap-1.5 rounded-lg bg-[#143820]/95 border border-[#388e53]/70 shadow-xs text-emerald-50 select-none shrink-0 tabular-nums ${
+      className={`inline-flex items-center gap-1.5 rounded-lg bg-[#143820]/95 border border-[#388e53]/70 shadow-xs text-emerald-50 select-none min-w-0 max-w-full shrink overflow-hidden tabular-nums ${
         compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
       }`}
     >
@@ -359,6 +359,7 @@ function CompacteGeslotenHand({
   kaartRug,
   compact = false,
   compactLandscape = false,
+  desktopRuim = false,
   ariaAantalTekst,
 }: {
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
@@ -366,13 +367,16 @@ function CompacteGeslotenHand({
   kaartRug?: KaartRugOptie;
   compact?: boolean;
   compactLandscape?: boolean;
+  desktopRuim?: boolean;
   ariaAantalTekst: string;
 }): ReactElement {
   const kaartDims = compactLandscape
     ? { widthPx: 26, heightPx: 36 }
     : compact
       ? { widthPx: 32, heightPx: 46 }
-      : { widthPx: 42, heightPx: 60 };
+      : desktopRuim
+        ? { widthPx: 54, heightPx: 77 }
+        : { widthPx: 42, heightPx: 60 };
   const zichtbareLagen = Math.min(3, Math.max(0, aantalKaarten));
   const stapelBreedte = kaartDims.widthPx + 14;
   const stapelHoogte = kaartDims.heightPx + 4;
@@ -474,12 +478,14 @@ function TegenstanderSysteemkaartPopover({
   taal,
   isOpen,
   onSluit,
+  isMobielOfTablet = false,
 }: {
   speler: 'Noord' | 'Oost' | 'Zuid' | 'West';
   zijde: 'links' | 'rechts';
   taal: 'nl' | 'en' | 'fr';
   isOpen: boolean;
   onSluit: () => void;
+  isMobielOfTablet?: boolean;
 }): ReactElement {
   const tekst = BOT_SYSTEEMKAART_TEKSTEN[taal] ?? BOT_SYSTEEMKAART_TEKSTEN.nl;
   return (
@@ -493,7 +499,13 @@ function TegenstanderSysteemkaartPopover({
         }
       }}
       className={`absolute top-full mt-1.5 z-40 w-64 sm:w-72 p-3 rounded-xl bg-white/95 dark:bg-slate-950/95 border border-emerald-600/35 dark:border-emerald-500/40 shadow-2xl text-left text-[11px] text-slate-800 dark:text-emerald-50 space-y-1.5 transition-opacity duration-150 ${
-        zijde === 'links' ? 'left-0' : 'right-0'
+        isMobielOfTablet
+          ? zijde === 'links'
+            ? 'left-0'
+            : 'right-0'
+          : zijde === 'links'
+            ? 'left-0 md:left-auto md:right-0'
+            : 'right-0 md:right-auto md:left-0'
       } ${
         isOpen
           ? 'opacity-100 pointer-events-auto'
@@ -1609,7 +1621,7 @@ export function PlayTable({
             ? 'p-1.5 sm:p-2.5 flex-1 min-h-0 h-full flex flex-col border-2 sm:border-4'
             : desktopMaten.isCompactDesktop
               ? 'p-3 border-4'
-              : 'p-3.5 2xl:p-5 min-h-[540px] border-4'
+              : 'p-3 min-[1800px]:p-3.5 min-h-[540px] border-4'
         } rounded-2xl bg-[#246637] border-[#184524] shadow-2xl overflow-hidden ${
           isLaatsteSlag && onBekijkResultaat ? 'cursor-pointer ring-2 ring-amber-400/70' : ''
         }`}
@@ -1674,7 +1686,7 @@ export function PlayTable({
           className={
             isMobielOfTablet
               ? `relative z-10 w-full min-w-0 flex-1 min-h-0 mx-auto flex flex-col justify-between items-center ${isCompactLandscapeMode ? 'gap-0.5' : 'gap-1'}`
-              : `relative z-10 max-w-5xl 2xl:max-w-[1440px] min-[2048px]:max-w-[1560px] w-full min-w-0 mx-auto flex flex-col justify-between items-center ${desktopMaten.isCompactDesktop ? 'gap-1.5' : 'gap-2.5 2xl:gap-3'}`
+              : `relative z-10 max-w-5xl 2xl:max-w-[1440px] min-[1800px]:max-w-[1680px] w-full min-w-0 mx-auto flex flex-col justify-between items-center ${desktopMaten.isCompactDesktop ? 'gap-1.5' : 'gap-2 min-[1800px]:gap-3'}`
           }
         >
           {/* Bovenste Seat (Partner van de menselijke speler / Dummy) */}
@@ -1702,7 +1714,7 @@ export function PlayTable({
             {gefilterdeAlleHanden?.[boven] && (
               <div
                 data-testid={`${boven.toLowerCase()}-seat-hand`}
-                className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0 2xl:max-w-[1440px] min-[2048px]:max-w-[1560px]'}
+                className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0 2xl:max-w-[1440px] min-[1800px]:max-w-[1680px]'}
               >
                 {isHandOpenOpTafel({
                   speler: boven,
@@ -1790,6 +1802,7 @@ export function PlayTable({
                       aantalKaarten={bovenKaarten.length}
                       compact={isMobielOfTablet}
                       compactLandscape={isCompactLandscapeMode}
+                      desktopRuim={!isMobielOfTablet && desktopMaten.cardHeightPx >= 134}
                       ariaAantalTekst={t('speeltafel.aantalKaarten', { aantal: bovenKaarten.length })}
                     />
                   </div>
@@ -1825,7 +1838,11 @@ export function PlayTable({
               data-windrichting={links}
               data-winnaar-seat={slagResultaat?.winnaar === links ? 'true' : undefined}
               data-compact-side-seat={isMobielOfTablet ? 'links' : undefined}
-              className={`flex flex-col justify-center items-center min-w-0 w-full space-y-1 ${sideSeatBottomPadClass}`}
+              className={`flex flex-col justify-center ${
+                isMobielOfTablet
+                  ? 'items-center'
+                  : 'items-center md:items-end md:pr-6 lg:pr-10 xl:pr-12'
+              } min-w-0 w-full space-y-1 ${sideSeatBottomPadClass}`}
             >
               {(() => {
                 const linksKaarten = gefilterdeAlleHanden?.[links];
@@ -1879,6 +1896,7 @@ export function PlayTable({
                           aantalKaarten={linksKaarten.length}
                           compact={isMobielOfTablet}
                           compactLandscape={isCompactLandscapeMode}
+                          desktopRuim={!isMobielOfTablet && desktopMaten.cardHeightPx >= 134}
                           ariaAantalTekst={t('speeltafel.aantalKaarten', {
                             aantal: linksKaarten.length,
                           })}
@@ -1890,6 +1908,7 @@ export function PlayTable({
                         taal={taal}
                         isOpen={isLinksSysteemkaartOpen}
                         onSluit={() => setOpenSysteemkaartSpeler(null)}
+                        isMobielOfTablet={isMobielOfTablet}
                       />
                     </div>
                   );
@@ -1940,6 +1959,7 @@ export function PlayTable({
                         taal={taal}
                         isOpen={isLinksSysteemkaartOpen}
                         onSluit={() => setOpenSysteemkaartSpeler(null)}
+                        isMobielOfTablet={isMobielOfTablet}
                       />
                     </div>
                     {linksKaarten && (
@@ -2160,7 +2180,11 @@ export function PlayTable({
               data-windrichting={rechts}
               data-winnaar-seat={slagResultaat?.winnaar === rechts ? 'true' : undefined}
               data-compact-side-seat={isMobielOfTablet ? 'rechts' : undefined}
-              className={`flex flex-col justify-center items-center min-w-0 w-full space-y-1 ${sideSeatBottomPadClass}`}
+              className={`flex flex-col justify-center ${
+                isMobielOfTablet
+                  ? 'items-center'
+                  : 'items-center md:items-start md:pl-6 lg:pl-10 xl:pl-12'
+              } min-w-0 w-full space-y-1 ${sideSeatBottomPadClass}`}
             >
               {(() => {
                 const rechtsKaarten = gefilterdeAlleHanden?.[rechts];
@@ -2214,6 +2238,7 @@ export function PlayTable({
                           aantalKaarten={rechtsKaarten.length}
                           compact={isMobielOfTablet}
                           compactLandscape={isCompactLandscapeMode}
+                          desktopRuim={!isMobielOfTablet && desktopMaten.cardHeightPx >= 134}
                           ariaAantalTekst={t('speeltafel.aantalKaarten', {
                             aantal: rechtsKaarten.length,
                           })}
@@ -2225,6 +2250,7 @@ export function PlayTable({
                         taal={taal}
                         isOpen={isRechtsSysteemkaartOpen}
                         onSluit={() => setOpenSysteemkaartSpeler(null)}
+                        isMobielOfTablet={isMobielOfTablet}
                       />
                     </div>
                   );
@@ -2275,6 +2301,7 @@ export function PlayTable({
                         taal={taal}
                         isOpen={isRechtsSysteemkaartOpen}
                         onSluit={() => setOpenSysteemkaartSpeler(null)}
+                        isMobielOfTablet={isMobielOfTablet}
                       />
                     </div>
                     {rechtsKaarten && (
@@ -2325,7 +2352,7 @@ export function PlayTable({
 
             {/* Speelbare hand van onderste speler (Zuid of West) — direct op het groene laken zonder omkaderd binnenvak */}
             <div
-              className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0 2xl:max-w-[1440px] min-[2048px]:max-w-[1560px]'}
+              className={isMobielOfTablet ? 'w-full min-w-0 mx-auto' : 'max-w-5xl mx-auto w-full min-w-0 2xl:max-w-[1440px] min-[1800px]:max-w-[1680px]'}
               data-testid={`${onder.toLowerCase()}-seat-hand`}
             >
               <div

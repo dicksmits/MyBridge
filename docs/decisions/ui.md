@@ -2031,6 +2031,30 @@ Status: actief
 Bron: sessie 400
 Besluit: `pb-8` op zijstoelen alleen behouden bij dichte zijhanden buiten compact landscape —
 Reden: voorkomt verticale overflow van 4-rijen dummy over Zuid op smartphones terwijl de symmetrische uitlijning van gesloten zijhanden (S265) behouden blijft.
+
+### UI-S403-1
+Status: actief
+Bron: sessie 403
+Besluit: Eén gedeeld desktop-/tablet-/smartphone-pad behouden binnen `GameTable`, `PlayTable` en `berekenDesktopSpeeltafelMaten` zonder aparte desktop-route —
+Reden: voorkomt duplicatie en behoudt de bestaande S398/S399/S400-regels.
+
+### UI-S403-2
+Status: actief
+Bron: sessie 403
+Besluit: Gedeelde containerklasse (`getDesktopBiedPaneelContainerClass`) en begrensde gecombineerde hoogte (`xl:max-h-[220px]`) voor `BiddingBox`, `bieding-eindcontract-bevestiging` en `BiddingHistory`+`Alerts` —
+Reden: houdt de breedte en hoogte identiek bij de overgang Bieden → Eindcontract zonder verspringen.
+
+### UI-S403-3
+Status: actief
+Bron: sessie 403
+Besluit: Horizontale overflow-bescherming via `min-w-0 shrink overflow-hidden` op linker labels/badges en `xl:overflow-x-clip` i.p.v. tekstafkapping op primaire rechts-uitgelijnde tellers en actieknoppen —
+Reden: `Nieuwe deal`, `Hint` en `NZ: 0 | OW: 0` zijn essentiële spelinformatie in NL, EN en FR.
+
+### UI-S403-4
+Status: actief
+Bron: sessie 403
+Besluit: Dichte zijhanden (`CompacteGeslotenHand`) op ruime high-res desktop (`cardHeightPx >= 134`) vergroot van `42×60 px` naar `54×77 px` i.c.m. `md:items-end` / `md:items-start` —
+Reden: brengt `WEST` en `OOST` visueel in balans rond het slagenkruis.
 <!-- END GENERATED DECISIONS -->
 
 

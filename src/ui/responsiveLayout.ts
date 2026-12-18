@@ -402,9 +402,10 @@ export function berekenDesktopSpeeltafelMaten(
   const renderedInsideGameTable = options?.renderedInsideGameTable ?? true;
   const extraOnderRuimtePx = Math.max(0, Math.round(options?.extraOnderRuimtePx ?? 0));
 
-  // Binnen <main xl:max-w-[1540px] 2xl:max-w-[1720px]>, laken padding/border, binnen-container
-  const maxMainBreedtePx = breedte >= 1536 ? 1720 : 1540;
-  const maxInnerBreedtePx = breedte >= 2048 ? 1680 : breedte >= 1536 ? 1580 : 1024;
+  // Binnen <main xl:max-w-[1540px] 2xl:max-w-[1720px] min-[1800px]:max-w-[1820px]>, laken padding/border, binnen-container
+  const maxMainBreedtePx = breedte >= 1800 ? 1820 : breedte >= 1536 ? 1720 : 1540;
+  const maxInnerBreedtePx =
+    breedte >= 2048 ? 1760 : breedte >= 1800 ? 1700 : breedte >= 1536 ? 1580 : 1024;
   const lakenBinnenBreedtePx = Math.max(
     320,
     Math.min(maxInnerBreedtePx, Math.min(maxMainBreedtePx, breedte) - 96)
@@ -438,12 +439,12 @@ export function berekenDesktopSpeeltafelMaten(
   const isRuimeHighResDesktop =
     breedte >= 1600 && hoogte > 910 && extraOnderRuimtePx === 0;
   const maxKaartHoogteCeiling = isRuimeHighResDesktop
-    ? clampGetal(Math.round(128 + ((hoogte - 910) / 490) * 52), 128, 180)
+    ? clampGetal(Math.round(134 + ((hoogte - 910) / 290) * 46), 134, 184)
     : 128;
   const maxKaartBreedteCeiling =
     maxKaartHoogteCeiling <= 128
       ? 90
-      : clampGetal(Math.round(maxKaartHoogteCeiling / 1.4222), 90, 126);
+      : clampGetal(Math.round(maxKaartHoogteCeiling / 1.4222), 90, 129);
 
   const minKaartHoogte = hasOpenOwDummy ? 64 : 78;
   const minKaartBreedte = hasOpenOwDummy ? 46 : 54;
@@ -492,9 +493,10 @@ export function berekenDesktopSpeeltafelMaten(
           maxKaartHoogteCeiling
         );
 
+  const overlapFactor = beschikbareHandBreedtePx >= 1500 ? 0.17 : 0.266;
   const basisOverlap =
     cardWidthPx >= 86
-      ? -Math.max(24, Math.round(cardWidthPx * 0.266))
+      ? -Math.max(18, Math.round(cardWidthPx * overlapFactor))
       : -Math.max(14, Math.round(cardWidthPx * 0.27));
   const intraSuitOverlapPx = Math.min(basisOverlap, waaier13.overlapMarginLeftPx);
 
@@ -535,11 +537,11 @@ export function berekenDesktopSpeeltafelMaten(
       94
     );
   } else if (breedte >= 1600 && hoogte >= 900) {
-    const breedteFactor = clampGetal((breedte - 1600) / 960, 0, 1);
-    const hoogteFactor = clampGetal((hoogte - 900) / 500, 0, 1);
+    const breedteFactor = clampGetal((breedte - 1600) / 640, 0, 1);
+    const hoogteFactor = clampGetal((hoogte - 900) / 420, 0, 1);
     biddingCardWidthPx = clampGetal(
-      Math.round(98 + breedteFactor * 18 + hoogteFactor * 16),
-      98,
+      Math.round(102 + breedteFactor * 16 + hoogteFactor * 14),
+      102,
       132
     );
     biddingCardHeightPx = clampGetal(Math.round(biddingCardWidthPx * 1.425), 140, 188);

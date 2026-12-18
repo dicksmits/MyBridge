@@ -101,11 +101,11 @@ export function Header({
     isSpeeltafelModus || isAnalysetafelModus || isToernooiModus;
 
   return (
-    <header className="mybridge-header-bar w-full max-w-full box-border bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
+    <header className="mybridge-header-bar w-full max-w-full box-border overflow-x-clip bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors">
       <div
-        className={`w-full min-w-0 box-border mx-auto px-3 sm:px-4 xl:px-6 flex items-center justify-between gap-2 xl:gap-3 ${
+        className={`w-full min-w-0 box-border mx-auto px-3 sm:px-4 xl:px-4 2xl:px-5 flex items-center justify-between gap-2 xl:gap-3 ${
           isSpeeltafelModus
-            ? 'max-w-7xl xl:max-w-[1540px] 2xl:max-w-[1720px] py-1'
+            ? 'max-w-7xl xl:max-w-[1540px] 2xl:max-w-[1720px] min-[1800px]:max-w-[1820px] py-1'
             : isAnalysetafelModus
               ? 'max-w-[1440px] 2xl:max-w-[1720px] py-2.5'
               : 'max-w-7xl 2xl:max-w-[1440px] py-2.5'
@@ -127,7 +127,7 @@ export function Header({
         {/* Zone 2: Vaste Hoofdnavigatie (4 Pijlers — zichtbaar op lg+, compacte strook op < lg) */}
         <nav
           aria-label={t('header.spelen')}
-          className="hidden lg:flex items-center gap-3 xl:gap-5 2xl:gap-6 min-w-0 text-sm font-medium text-slate-600 dark:text-slate-300"
+          className="hidden lg:flex items-center gap-3 xl:gap-4 2xl:gap-6 min-w-0 flex-initial overflow-hidden text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           <button
             type="button"
@@ -138,7 +138,7 @@ export function Header({
             }}
             className={`${
               isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
-            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap min-w-0 truncate border-b-2 ${
               isSpeeltafelModus || isToernooiModus ? 'cursor-default' : 'cursor-pointer'
             } ${
               isPijlerSpelen
@@ -155,7 +155,7 @@ export function Header({
             onClick={() => handleNavClick('analyse')}
             className={`${
               isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
-            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap min-w-0 truncate cursor-pointer border-b-2 ${
               isPijlerAnalyse
                 ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
@@ -170,7 +170,7 @@ export function Header({
             onClick={() => handleNavClick('biedsystemen')}
             className={`${
               isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
-            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap min-w-0 truncate cursor-pointer border-b-2 ${
               isPijlerBiedsystemen
                 ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'
@@ -185,7 +185,7 @@ export function Header({
             onClick={() => handleNavClick('voorkeuren')}
             className={`${
               isSpeeltafelModus ? 'min-h-[34px]' : 'min-h-[40px]'
-            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+            } px-1 hover:text-[#163E23] dark:hover:text-white transition-colors whitespace-nowrap min-w-0 truncate cursor-pointer border-b-2 ${
               isPijlerVoorkeuren
                 ? 'text-[#163E23] dark:text-white font-semibold border-[#1E5631] dark:border-emerald-400'
                 : 'border-transparent hover:border-slate-300 dark:hover:border-slate-700'

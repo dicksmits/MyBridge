@@ -1318,7 +1318,7 @@ export function App({
       <div
         className={
           isSpeeltafelActief
-            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-visible xl:overflow-x-clip bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full max-w-full min-w-0 font-sans transition-colors'
+            ? 'h-[100dvh] max-h-[100dvh] overflow-hidden xl:h-auto xl:max-h-none xl:min-h-[100dvh] xl:overflow-y-visible xl:overflow-x-clip bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col w-full max-w-full min-w-0 font-sans transition-colors'
             : 'min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors'
         }
       >
@@ -1380,7 +1380,7 @@ export function App({
           <main
             className={
               isSpeeltafelActief
-                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 [@media(max-height:540px)_and_(orientation:landscape)]:p-0.5 xl:max-w-[1540px] 2xl:max-w-[1720px] xl:px-4 2xl:px-6 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-visible'
+                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 [@media(max-height:540px)_and_(orientation:landscape)]:p-0.5 xl:max-w-[1540px] 2xl:max-w-[1720px] min-[1800px]:max-w-[1820px] xl:px-4 2xl:px-5 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-y-visible xl:overflow-x-clip'
                 : isStartschermActief
                   ? 'flex-1 min-w-0 flex flex-col max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
                   : isAnalysetafelActief

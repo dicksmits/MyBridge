@@ -24,6 +24,28 @@ import type { BiedboxPositieOptie, BiedboxWeergaveOptie } from '../../utils/play
 import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import { gebruikCompactBiedboxStandaard } from '../responsiveLayout';
 
+export function bepaalIsDesktopBiedPaneelCompact(
+  voorkeur: BiedboxWeergaveOptie = 'auto',
+  viewportBreedte?: number,
+  viewportHoogte?: number
+): boolean {
+  if (voorkeur === 'uitgeklapt') return false;
+  if (voorkeur === 'compact') return true;
+  if (viewportBreedte !== undefined && viewportHoogte !== undefined) {
+    return gebruikCompactBiedboxStandaard(viewportBreedte, viewportHoogte);
+  }
+  if (typeof window !== 'undefined') {
+    return gebruikCompactBiedboxStandaard(window.innerWidth, window.innerHeight);
+  }
+  return false;
+}
+
+export function getDesktopBiedPaneelContainerClass(isCompact: boolean): string {
+  return isCompact
+    ? 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 w-full max-w-3xl xl:max-w-4xl mx-auto min-w-0 box-border'
+    : 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 sm:gap-4 w-full max-w-4xl xl:max-w-5xl mx-auto min-w-0 box-border';
+}
+
 export interface BiddingBoxProps {
   huidigeBiedingHistorie: readonly Bid[];
   aanDeBeurt: 'Noord' | 'Oost' | 'Zuid' | 'West' | string;
@@ -860,8 +882,8 @@ export function BiddingBox({
           : isFloatingLaken
             ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-xl min-w-0 box-border mx-auto'
             : weergaveModus === 'compact'
-              ? 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-3xl xl:max-w-4xl mx-auto min-w-0 box-border'
-              : 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs w-full max-w-4xl xl:max-w-5xl mx-auto min-w-0 box-border'
+              ? `${getDesktopBiedPaneelContainerClass(true)} bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs`
+              : `${getDesktopBiedPaneelContainerClass(false)} bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs`
       }
     >
       {isBiedboxRechts ? [historyColumn, controlsColumn] : [controlsColumn, historyColumn]}

@@ -367,7 +367,13 @@ export function BiddingHistory({
   return (
     <div
       data-testid="bidding-history-table"
-      className={`flex flex-col ${desktopCompactHoogte ? 'gap-1.5' : 'gap-2'} w-full max-w-full min-w-0 relative`}
+      className={`flex flex-col ${desktopCompactHoogte ? 'gap-1.5' : 'gap-2'} ${
+        !isCompact
+          ? desktopCompactHoogte
+            ? 'xl:max-h-[220px] overflow-y-auto'
+            : '[@media(min-width:1280px)_and_(max-height:1199px)]:max-h-[280px] 2xl:max-h-[460px] overflow-y-auto'
+          : ''
+      } w-full max-w-full min-w-0 relative`}
     >
       <div className={`flex items-center justify-between gap-2 flex-wrap ${desktopCompactHoogte ? 'pb-1' : 'pb-1.5'} border-b border-slate-100 dark:border-slate-800`}>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -436,14 +442,14 @@ export function BiddingHistory({
       {/* Vaste scrollbare overzichtscontainer zodat extra biedrondes de layout nooit verschuiven (Zero Layout Shift) */}
       <div
         data-testid="bidding-history-scroll-container"
-        className={`border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
+        className={`shrink-0 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
           isCompactLandscape
             ? 'h-32 sm:h-52 max-h-64'
             : isCompact
               ? 'h-44 sm:h-60 max-h-72 [@media(max-height:700px)]:h-36'
               : desktopCompactHoogte
-                ? 'h-36 sm:h-40 max-h-44'
-                : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1199px)]:!h-44 [@media(min-width:1280px)_and_(max-height:1199px)]:!max-h-48 2xl:h-80 2xl:max-h-96'
+                ? 'h-36 sm:h-40 max-h-44 xl:h-[116px] xl:max-h-[120px]'
+                : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1199px)]:!h-36 [@media(min-width:1280px)_and_(max-height:1199px)]:!max-h-40 2xl:h-80 2xl:max-h-96'
         } overflow-y-auto`}
       >
         <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">
@@ -580,7 +586,7 @@ export function BiddingHistory({
       {gealerteerdeBiedingen.length > 0 && (
         <div
           data-testid="bidding-alerts-tray"
-          className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5 text-xs"
+          className="p-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1 text-xs shrink-0"
         >
           <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
             <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
@@ -588,7 +594,7 @@ export function BiddingHistory({
             </span>
             <span>{t('tafelUi.alertsEnConventiesTitel')}</span>
           </div>
-          <ul className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-28 overflow-y-auto">
+          <ul className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-24 xl:max-h-[58px] overflow-y-auto">
             {gealerteerdeBiedingen.map((item, idx) => {
               const kanToonAlertUitlegItem = magAlertUitlegTonenInBiedscherm({
                 speler: item.speler,

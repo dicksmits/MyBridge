@@ -24,7 +24,11 @@ import { RobotSpeler } from '../../engine/players/robotPlayer';
 import type { SpelerInterface } from '../../engine/players/player';
 import { sorteerKaarten, KLEUR_SYMBOLEN } from '../bridgeConstants';
 import { Card as CardComponent } from '../Card';
-import { BiddingBox } from './BiddingBox';
+import {
+  BiddingBox,
+  bepaalIsDesktopBiedPaneelCompact,
+  getDesktopBiedPaneelContainerClass,
+} from './BiddingBox';
 import { BiddingHistory } from './BiddingHistory';
 import { PlayTable } from './PlayTable';
 import { groepeerKaartenPerKleur } from '../HandView';
@@ -2707,21 +2711,21 @@ export function GameTable({
       {/* Eén enkele slanke werkbalk direct boven het groene laken (Desktop + Tablet + Smartphone) */}
       <div
         data-testid="speeltafel-compact-topbar"
-        className={`mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 box-border ${
+        className={`mybridge-topbar-compact relative flex items-center justify-between gap-1.5 w-full max-w-full min-w-0 overflow-x-clip box-border ${
           responsiveLayout.isCompactLandscape
             ? 'h-[34px] min-h-[34px] max-h-[34px] px-1.5'
             : 'h-[42px] min-h-[42px] max-h-[42px] xl:h-9 xl:min-h-[36px] xl:max-h-[36px] px-2 sm:px-3'
         } rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-sm shrink-0`}
       >
         {/* Links: Alleen contextgevoelige terugknop (spel/kwetsbaarheid/contract staat eenmalig linksboven op het groene laken) */}
-        <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+        <div className="flex items-center gap-1.5 min-w-0 shrink overflow-hidden">
           <button
             type="button"
             data-testid="speeltafel-terug-btn"
             onClick={handleCompactTerug}
             className={`inline-flex items-center justify-center gap-1 ${
               responsiveLayout.isCompactLandscape ? 'h-7 w-7 sm:w-auto' : 'h-8 w-8 sm:w-auto'
-            } px-0 sm:px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 text-[11px] font-bold cursor-pointer transition-colors shrink-0`}
+            } px-0 sm:px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 text-[11px] font-bold cursor-pointer transition-colors min-w-0 max-w-full shrink`}
             title={compactTerugLabel}
             aria-label={compactTerugLabel}
           >
@@ -2757,7 +2761,7 @@ export function GameTable({
         )}
 
         {/* Rechts: Claim, Undo, Hint, Laatste slag, Biedverloop, Systeemkaart & Tandwiel-instellingen */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 shrink-0">
           {kanClaimInTopbar ? (
             <button
               type="button"
@@ -2858,9 +2862,11 @@ export function GameTable({
                   ? 'bg-amber-500 text-slate-950 border-amber-600'
                   : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700 dark:hover:bg-amber-900/60'
               }`}
+              title={t('biddingTrace.biedEnSpeelplanKnop')}
+              aria-label={t('biddingTrace.biedEnSpeelplanKnop')}
             >
               <Terminal className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">{t('biddingTrace.biedEnSpeelplanKnop')}</span>
+              <span className="hidden 2xl:inline">{t('biddingTrace.biedEnSpeelplanKnop')}</span>
             </button>
           )}
 
@@ -3321,8 +3327,8 @@ export function GameTable({
                           data-testid="bieding-eindcontract-bevestiging"
                           className={
                             isLandscapeViewport
-                              ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-2xl w-full max-w-full sm:max-w-2xl min-w-0 box-border mx-auto'
-                              : 'flex flex-col gap-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-3 rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-2xl w-full max-w-full sm:max-w-md min-w-0 box-border mx-auto'
+                              ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-2xl w-full max-w-full sm:max-w-3xl lg:max-w-4xl min-w-0 box-border mx-auto'
+                              : 'flex flex-col gap-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-3 rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-2xl w-full max-w-full sm:max-w-xl min-w-0 box-border mx-auto'
                           }
                         >
                           <div
@@ -3517,54 +3523,66 @@ export function GameTable({
               <>
                 {/* Desktop Weergave: 50/50 Eindcontract-bevestiging of BiddingBox */}
                 {isWachtenOpStartSpelen && veilingStatus.bevestigingContractTekst ? (
-                  <div
-                    data-testid="bieding-eindcontract-bevestiging"
-                    className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-md items-center"
-                  >
-                    <div className="lg:col-span-6 flex flex-col items-center justify-center text-center gap-3 p-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                        {t('speeltafel.eindcontractTitel')}
-                      </span>
-                      <div className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                        {veilingStatus.bevestigingContractTekst}
-                      </div>
-                      <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
-                        {bevestigingLeiderUitkomerTekst}
-                      </div>
-                      <button
-                        type="button"
-                        data-testid="bevestig-start-afspelen-btn"
-                        onClick={handleBevestigStartSpelen}
-                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md cursor-pointer transition-colors"
+                  (() => {
+                    const isDesktopCompactBiedPaneel = bepaalIsDesktopBiedPaneelCompact(
+                      preferences.biedboxWeergave,
+                      responsiveLayout.width,
+                      responsiveLayout.height
+                    );
+                    return (
+                      <div
+                        data-testid="bieding-eindcontract-bevestiging"
+                        className={`${getDesktopBiedPaneelContainerClass(isDesktopCompactBiedPaneel)} bg-white dark:bg-slate-900 ${
+                          isDesktopCompactBiedPaneel ? 'p-2.5 sm:p-3' : 'p-3 sm:p-3.5'
+                        } rounded-2xl border-2 border-emerald-500/80 dark:border-emerald-600 shadow-md`}
                       >
-                        <Check className="w-4 h-4 shrink-0" />
-                        <span>{t('speeltafel.bevestigStartSpelen')}</span>
-                      </button>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {t('speeltafel.bevestigStartSpelenHint')}
-                      </span>
-                    </div>
-                    <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-4">
-                      <BiddingHistory
-                        biedingen={biedingen}
-                        gever={gever}
-                        aanDeBeurt={actieveSpeler}
-                        isCompact={false}
-                        handen={handen}
-                        deal={deal}
-                        mensPositie={mensPositie}
-                        isSpelVoltooid={isSpelVoltooid}
-                        isAnalyseTafel={false}
-                        wedstrijdregels={isWedstrijdregels}
-                        tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
-                        eigenSysteemNaam={actieveEigenSysteemNaam}
-                        boardNumber={boardNumber}
-                        vulnerability={vulnerability}
-                        onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
-                        spelerLijnBadge={spelerLijnBadge}
-                      />
-                    </div>
-                  </div>
+                        <div className="lg:col-span-6 flex flex-col items-center justify-center text-center gap-2 p-3 sm:p-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 min-w-0">
+                          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                            {t('speeltafel.eindcontractTitel')}
+                          </span>
+                          <div className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                            {veilingStatus.bevestigingContractTekst}
+                          </div>
+                          <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                            {bevestigingLeiderUitkomerTekst}
+                          </div>
+                          <button
+                            type="button"
+                            data-testid="bevestig-start-afspelen-btn"
+                            onClick={handleBevestigStartSpelen}
+                            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md cursor-pointer transition-colors"
+                          >
+                            <Check className="w-4 h-4 shrink-0" />
+                            <span>{t('speeltafel.bevestigStartSpelen')}</span>
+                          </button>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {t('speeltafel.bevestigStartSpelenHint')}
+                          </span>
+                        </div>
+                        <div className="lg:col-span-6 min-w-0 self-start border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 pt-2.5 lg:pt-0 lg:pl-3">
+                          <BiddingHistory
+                            biedingen={biedingen}
+                            gever={gever}
+                            aanDeBeurt={actieveSpeler}
+                            isCompact={false}
+                            desktopCompactHoogte={isDesktopCompactBiedPaneel}
+                            handen={handen}
+                            deal={deal}
+                            mensPositie={mensPositie}
+                            isSpelVoltooid={isSpelVoltooid}
+                            isAnalyseTafel={false}
+                            wedstrijdregels={isWedstrijdregels}
+                            tegenstandersSysteemNaam={actieveTegenstandersSysteemNaam}
+                            eigenSysteemNaam={actieveEigenSysteemNaam}
+                            boardNumber={boardNumber}
+                            vulnerability={vulnerability}
+                            onResetSpelNummer={!isToernooiModus ? handleResetSpelNummer : undefined}
+                            spelerLijnBadge={spelerLijnBadge}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()
                 ) : (
                   <BiddingBox
                     huidigeBiedingHistorie={biedingen}
@@ -3640,7 +3658,7 @@ export function GameTable({
                     kaartWeergaveModus: huidigeKaartWeergaveModus,
                     cardWidthPx: biedKaartDims.widthPx,
                     waaierOverlapPx: biedWaaier.overlapMarginLeftPx,
-                    standaardDesktopOverlapPx: -4,
+                    standaardDesktopOverlapPx: desktopBiedMaten.beschikbareHandBreedtePx >= 1580 ? -2 : -4,
                     isMobielOfTablet: false,
                   });
                   const biedToggleLabel = isKaartWeergaveOverlappend
@@ -3654,7 +3672,7 @@ export function GameTable({
                         desktopBiedMaten.isCompactDesktop
                           ? 'px-3 py-2 space-y-1'
                           : 'px-4 py-2.5 sm:px-5 sm:py-3 space-y-1.5'
-                      } w-fit min-w-[min(100%,56rem)] max-w-full mx-auto bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
+                      } w-fit min-w-[min(100%,56rem)] xl:min-w-[min(100%,86%)] max-w-full mx-auto bg-[#246637] border-4 border-[#184524] rounded-2xl shadow-2xl transition-all duration-200 ring-1 overflow-hidden ${
                         isZuidAanZet ? 'ring-amber-400/50' : 'ring-transparent'
                       }`}
                     >
