@@ -513,5 +513,11 @@ Status: actief
 Bron: sessie 394
 Besluit: `FullGameBenchmarkRapport.versie` op `1` gelaten met optionele fallback bij oudere `--compare`-JSON-bestanden —
 Reden: volledige backwards-compatibiliteit met bestaande benchmark-rapporten.
+
+### PRC-S404-1
+Status: actief
+Bron: sessie 404
+Besluit: Verouderde release-versiechecks in `test/version.test.ts` en de 33 gekoppelde sessietests (`sessie245`, `250`, `251`, `253`–`255`, `260`, `261`, `263`, `265`–`277`, `373`–`375`, `377`, `381`, `384`–`389`) bewust bijgewerkt conform Grondregel B6 van `'Alpha 1.0.0'` naar `'Alpha 1.1.0'` —
+Reden: voorbereiding op `Alpha 1.1.0` op `develop` via het centrale versiepunt `src/config/version.ts` zonder wijziging aan `package.json` of release-scripts.
 <!-- END GENERATED DECISIONS -->
 

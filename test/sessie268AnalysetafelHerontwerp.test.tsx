@@ -408,7 +408,7 @@ describe('Sessie 268 — Herontwerp Analysetafel (Rustig Speelvlak, Rolbewuste A
       expect(uiStandaard).toContain('Exporteer PBN');
       expect(uiStandaard).toContain('Fisher-Yates');
       expect(APP_SESSION).toBeGreaterThanOrEqual(268);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
     });
   });
 });

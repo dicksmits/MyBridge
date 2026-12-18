@@ -409,7 +409,7 @@ describe('Sessie 389 — Tweede ronde randgevallen (db-500-s1/s2/s3)', () => {
 
   describe('4. Versiecontrole Sessie 389', () => {
     it('stelt APP_SESSION in op 389 met APP_VERSION Alpha 1.0.0', () => {
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
       expect(APP_SESSION).toBeGreaterThanOrEqual(389);
     });
   });

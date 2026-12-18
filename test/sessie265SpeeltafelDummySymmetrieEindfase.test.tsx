@@ -421,7 +421,7 @@ describe('Sessie 265 — Speeltafel: Dummy zonder Kleursymbolen, Symmetrie & Ein
       expect(uiStandaard).toContain('popover');
       expect(uiStandaard).toContain('Geen kaarten meer in hand');
       expect(APP_SESSION).toBeGreaterThanOrEqual(265);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
     });
   });
 });

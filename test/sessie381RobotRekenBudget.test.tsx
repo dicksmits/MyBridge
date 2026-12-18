@@ -427,7 +427,7 @@ describe('Sessie 381 — Variabele reken-/tijdbudget voor robots (Monte-Carlo / 
   describe('5. Versie-integriteit (B17)', () => {
     it('staat op Sessie 381 met behoud van Alpha 1.0.0', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(381);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
     });
   });
 });

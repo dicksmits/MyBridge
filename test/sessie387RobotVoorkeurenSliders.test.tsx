@@ -652,7 +652,7 @@ describe('Sessie 387 — Robot-voorkeuren als 3-staps sliders (Denkniveau, Bieda
 
   describe('5. Versienummer (B17)', () => {
     it('houdt APP_VERSION op Alpha 1.0.0 en APP_SESSION op minstens 387', () => {
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
       expect(APP_SESSION).toBeGreaterThanOrEqual(387);
     });
   });

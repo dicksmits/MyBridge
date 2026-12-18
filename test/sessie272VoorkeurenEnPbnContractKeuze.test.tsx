@@ -296,7 +296,7 @@ describe('Sessie 272 — Voorkeuren (Singleton & Biedbox) & PBN-Contractkeuze op
   describe('3. Versienummer & UI-standaard documentatie (Grondregel B8 & B17)', () => {
     it('zet versienummer op >= Alpha 0.272 en documenteert Sessie 272 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(272);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(__dirname, '../docs/ui-standaard.md'),

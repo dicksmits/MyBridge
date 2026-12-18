@@ -452,7 +452,7 @@ describe('Sessie 263 — Speeltafel afronden (Rustige Balken, Speler-profiel, Ve
       expect(uiStandaard).toContain('2♠ Z');
       expect(uiStandaard).toContain('Laatste slag');
       expect(APP_SESSION).toBeGreaterThanOrEqual(263);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
     });
   });
 });

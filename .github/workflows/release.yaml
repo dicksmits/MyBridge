@@ -172,12 +172,45 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  build-tools:
+    needs: verify-and-build-web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pack tools archive
+        shell: bash
+        run: |
+          mkdir -p release-tools
+          RAW_TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}"
+          CLEAN_VER="${RAW_TAG#v}"
+          if [[ "${{ github.ref }}" == refs/tags/v* || ( "${{ github.event_name }}" == "workflow_dispatch" && -n "${{ inputs.tag_name }}" ) ]]; then
+            ZIP_NAME="MyBridge-tools-${CLEAN_VER}.zip"
+          else
+            ZIP_NAME="MyBridge-tools-dev.zip"
+          fi
+          zip -r "release-tools/${ZIP_NAME}" tools \
+            -x "tools/node_modules/*" \
+            -x "*/__pycache__/*" \
+            -x "*.pyc" \
+            -x "*/.venv/*" \
+            -x "*/.DS_Store"
+
+      - name: Upload tools release file
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-tools
+          path: release-tools/*.zip
+          if-no-files-found: error
+          retention-days: 1
+
   publish-github-release:
-    needs: [build-linux, build-windows, build-macos]
+    needs: [build-linux, build-windows, build-macos, build-tools]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag_name != '')
     runs-on: ubuntu-latest
     steps:
-      - name: Download all desktop artifacts
+      - name: Download all desktop and tools artifacts
         uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -191,6 +224,7 @@ jobs:
             artifacts/release-linux/*
             artifacts/release-windows/*
             artifacts/release-macos/*
+            artifacts/release-tools/*
           draft: false
           prerelease: false
           generate_release_notes: true

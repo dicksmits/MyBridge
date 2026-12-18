@@ -361,7 +361,7 @@ describe('Sessie 266 — Herontwerp Resultaatscherm (Licht Thema, Rolbewust Slag
       expect(uiStandaard).toContain('Resultaatscherm');
       expect(uiStandaard).toContain('Slagenoverzicht');
       expect(APP_SESSION).toBeGreaterThanOrEqual(266);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
     });
   });
 });

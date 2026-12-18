@@ -184,7 +184,7 @@ describe('Sessie 277 — Opschonen Over- & Credits-scherm: Minder Dubbel, Nieuwe
 
   it('5. werkt versienummer bij naar minimaal Alpha 0.277 (B17) en documenteert Sessie 277 in docs/ui-standaard.md', () => {
     expect(APP_SESSION).toBeGreaterThanOrEqual(277);
-    expect(APP_VERSION).toBe('Alpha 1.0.0');
+    expect(APP_VERSION).toBe('Alpha 1.1.0');
 
     const uiStandaard = fs.readFileSync(
       path.resolve(process.cwd(), 'docs/ui-standaard.md'),

@@ -420,7 +420,7 @@ describe('Sessie 386 — Laadbare voorbeeldconventie: Control-antwoorden na ster
 
     it('heeft APP_SESSION 386+ en behoudt APP_VERSION Alpha 1.0.0', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(386);
-      expect(APP_VERSION).toBe('Alpha 1.0.0');
+      expect(APP_VERSION).toBe('Alpha 1.1.0');
     });
   });
 });
