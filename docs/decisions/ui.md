@@ -2067,6 +2067,13 @@ Status: actief
 Bron: sessie 405
 Besluit: Update-melding alleen bij bestaande gebruikers met een oudere opgeslagen versie in `localStorage` (`mybridge_last_seen_version`) —
 Reden: nieuwe gebruikers direct laten starten zonder extra popup, terwijl bestaande gebruikers eenmalig gewezen worden op de vernieuwingen in 1.1.0.
+
+### UI-S407-1
+Status: actief
+Bron: sessie 407
+Besluit: Gecentreerde zwevende `laken-eindscore-overlay` boven een 2-koloms `midden-symmetrie-grid` (`zonderWindroosMidden`) bij het mobiel/tablet resultaatscherm —
+Reden: voorkomt dat de resultaatkaart in de middelste gridkolom West/Oost/Noord/Zuid langs de randen samendrukt, terwijl alle 4 handen met 13 kaarten desgewenst volledig zichtbaar blijven.
+
 <!-- END GENERATED DECISIONS -->
 
 

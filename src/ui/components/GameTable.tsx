@@ -3792,7 +3792,7 @@ export function GameTable({
                   return (
                     <>
                       <PlayTable
-                        huidigeSlag={getoondeSlag}
+                        huidigeSlag={[]}
                         handSpeler={deal.south}
                         aanDeBeurt={actieveSpeler}
                         onSpeelKaart={() => {}}
@@ -3813,6 +3813,7 @@ export function GameTable({
                             ? PARTNER_NL[veilingStatus.status.contract.leider]
                             : undefined)
                         }
+                        isDummyOpen={true}
                         isMensAanDeBeurt={false}
                         mensPositie={mensPositie}
                         toonDds={false}

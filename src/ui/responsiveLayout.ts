@@ -607,6 +607,7 @@ export interface SmartphoneSpeeltafelMatenParams {
   height: number;
   heeftOpenZijHand: boolean;
   beideZijHandenOpen?: boolean;
+  zonderWindroosMidden?: boolean;
   extraOnderRuimtePx?: number;
   suitGapPx?: number;
 }
@@ -648,6 +649,7 @@ export function berekenSmartphoneSpeeltafelMaten(
   const verbergFooterOpSpeeltafel = isSmartphone;
   const extraOnderRuimtePx = Math.max(0, Math.round(params.extraOnderRuimtePx ?? 0));
   const beideZijHandenOpen = Boolean(params.beideZijHandenOpen);
+  const zonderWindroosMidden = Boolean(params.zonderWindroosMidden);
   const suitGapPx =
     params.suitGapPx ?? (isCompactLandscape ? 8 : isSmartphonePortrait ? 4 : 10);
 
@@ -670,7 +672,7 @@ export function berekenSmartphoneSpeeltafelMaten(
       28,
       58
     );
-    const maxLandscapeBreedte = params.heeftOpenZijHand ? 36 : 40;
+    const maxLandscapeBreedte = params.heeftOpenZijHand && !zonderWindroosMidden ? 36 : 40;
     const basisLandscapeBreedte = clampGetal(
       Math.floor(maxLandscapeKaartHoogte / 1.42),
       20,
@@ -699,9 +701,9 @@ export function berekenSmartphoneSpeeltafelMaten(
     const owDummyCardWidthPx = Math.max(12, Math.round(owDummyCardHeightPx / 1.42));
 
     const binnenLakenBreedte = veiligeBreedte - 20;
-    const beschikbareZijKolom = Math.floor(
-      (binnenLakenBreedte - windroosBreedtePx - middenGridGapPx * 2) / 2
-    );
+    const beschikbareZijKolom = zonderWindroosMidden
+      ? Math.floor((binnenLakenBreedte - middenGridGapPx) / 2)
+      : Math.floor((binnenLakenBreedte - windroosBreedtePx - middenGridGapPx * 2) / 2);
     const owDummyMaxRijBreedtePx = clampGetal(beschikbareZijKolom - 8, 88, 280);
 
     const middenHoogtePx = params.heeftOpenZijHand
@@ -761,6 +763,14 @@ export function berekenSmartphoneSpeeltafelMaten(
       return basisBreedte;
     }
     if (beideZijHandenOpen) {
+      if (zonderWindroosMidden) {
+        // Resultaatweergave zonder middenslag: 2 open zijhanden verdelen de volledige lakenbreedte
+        return clampGetal(
+          Math.floor((binnenLakenBreedte - middenGridGapPx - 72) / 2),
+          40,
+          56
+        );
+      }
       // Beide zijhanden open: 2 × (cardW + 36) + (3 × cardW + windroosGapX) + 2 × gap <= binnenLakenBreedte
       return clampGetal(
         Math.floor((binnenLakenBreedte - middenGridGapPx * 2 - windroosGapX - 72) / 5),
@@ -801,32 +811,43 @@ export function berekenSmartphoneSpeeltafelMaten(
   const owDummyMaxRijBreedtePx = isSmartphonePortrait
     ? (() => {
         const beschikbareDummyKolom = beideZijHandenOpen
-          ? Math.floor((binnenLakenBreedte - middenGridGapPx * 2 - windroosBreedtePx) / 2)
+          ? zonderWindroosMidden
+            ? Math.floor((binnenLakenBreedte - middenGridGapPx) / 2)
+            : Math.floor((binnenLakenBreedte - middenGridGapPx * 2 - windroosBreedtePx) / 2)
           : binnenLakenBreedte -
             middenGridGapPx * 2 -
             geslotenZijKolomBreedte -
             windroosBreedtePx;
-        return clampGetal(beschikbareDummyKolom - 12, 72, 160);
-      })()
-    : veiligeBreedte >= 950
-      ? Math.min(
-          280,
-          Math.max(180, Math.floor((veiligeBreedte - windroosBreedtePx - 72) / 2))
-        )
-      : Math.min(
-          240,
-          Math.max(140, Math.floor((veiligeBreedte - windroosBreedtePx - 56) / 2))
+        return clampGetal(
+          beschikbareDummyKolom - (zonderWindroosMidden ? 8 : 12),
+          zonderWindroosMidden ? 120 : 72,
+          zonderWindroosMidden ? 220 : 160
         );
+      })()
+    : zonderWindroosMidden
+      ? Math.min(340, Math.max(180, Math.floor((binnenLakenBreedte - middenGridGapPx - 16) / 2)))
+      : veiligeBreedte >= 950
+        ? Math.min(
+            280,
+            Math.max(180, Math.floor((veiligeBreedte - windroosBreedtePx - 72) / 2))
+          )
+        : Math.min(
+            240,
+            Math.max(140, Math.floor((veiligeBreedte - windroosBreedtePx - 56) / 2))
+          );
 
   const geschatteTotaleHoogtePx = aantalRijen * cardHeightPx + vasteChromePx;
-  const geschatteMiddenBreedtePx = !isSmartphonePortrait
-    ? windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8)
-    : beideZijHandenOpen
-      ? windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8)
-      : geslotenZijKolomBreedte +
-        middenGridGapPx * 2 +
-        windroosBreedtePx +
-        (owDummyMaxRijBreedtePx + 8);
+  const geschatteMiddenBreedtePx =
+    zonderWindroosMidden && beideZijHandenOpen
+      ? middenGridGapPx + 2 * (owDummyMaxRijBreedtePx + 8)
+      : !isSmartphonePortrait
+        ? windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8)
+        : beideZijHandenOpen
+          ? windroosBreedtePx + middenGridGapPx * 2 + 2 * (owDummyMaxRijBreedtePx + 8)
+          : geslotenZijKolomBreedte +
+            middenGridGapPx * 2 +
+            windroosBreedtePx +
+            (owDummyMaxRijBreedtePx + 8);
 
   return {
     isSmartphone,

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, useRef, type ReactElement } from 'react';
 import {
   BodType,
   Kleur,
@@ -286,6 +286,21 @@ export function BiddingHistory({
       .filter((item) => Boolean(item.bod.alert));
   }, [biedingen, normGever]);
 
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const alertsListRef = useRef<HTMLUListElement | null>(null);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight;
+  }, [biedingen.length, veilingRijen.length]);
+
+  useEffect(() => {
+    const list = alertsListRef.current;
+    if (!list) return;
+    list.scrollTop = list.scrollHeight;
+  }, [gealerteerdeBiedingen.length]);
+
   const handleBodClick = (
     item: BodSlotItem
   ) => {
@@ -441,6 +456,7 @@ export function BiddingHistory({
 
       {/* Vaste scrollbare overzichtscontainer zodat extra biedrondes de layout nooit verschuiven (Zero Layout Shift) */}
       <div
+        ref={scrollContainerRef}
         data-testid="bidding-history-scroll-container"
         className={`shrink-0 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
           isCompactLandscape
@@ -594,7 +610,10 @@ export function BiddingHistory({
             </span>
             <span>{t('tafelUi.alertsEnConventiesTitel')}</span>
           </div>
-          <ul className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-24 xl:max-h-[58px] overflow-y-auto">
+          <ul
+            ref={alertsListRef}
+            className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-24 xl:max-h-[58px] overflow-y-auto"
+          >
             {gealerteerdeBiedingen.map((item, idx) => {
               const kanToonAlertUitlegItem = magAlertUitlegTonenInBiedscherm({
                 speler: item.speler,
