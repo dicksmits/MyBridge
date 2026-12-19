@@ -425,5 +425,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 405 | "Sessie 405 (na Alpha 1.0.0) — Alpha 1.1.0 Release-voorbereiding: versie, changelog, update-notice & Over-tabs" | ui | 5 | – |
 | 406 | "Sessie 406 (na Alpha 1.1.0) — Minimaal NetworkPanel voor MyBridge (Fase 2b, eerste browserverbinding)" | ui | 5 | – |
 | 407 | "Sessie 407 (na Alpha 1.1.0) — Alpha 1.1.0 UI-fixes: autoscroll veilingbox en ontbrekende 13e kaart op resultaatscherm (mobiel/tablet)" | ui | 5 | – |
+| 408 | "Sessie 408 (na Alpha 1.1.0) — Per-tafel token-authenticatie in MyBridge" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

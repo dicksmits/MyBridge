@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import {
   AlertTriangle,
+  Eye,
+  EyeOff,
+  Lock,
   Play,
   Plug,
   Radio,
@@ -19,11 +22,19 @@ export const DEFAULT_TABLE_ID = 'demo-table';
 const ROLE_OPTIONS: readonly Role[] = ['N', 'O', 'Z', 'W', 'spec'] as const;
 const QUICK_CALLS: readonly string[] = ['Pas', '1SA', '2♣', '2♥', '3SA'] as const;
 
-export function maakDevTokenVoorRol(rol: Role): string {
-  return rol === 'spec' ? 'spec' : `seat:${rol}`;
+export function leesVerbindingsParamsUitUrl(search: string): { tableId?: string; token?: string } {
+  const raw = search.startsWith('?') ? search.slice(1) : search;
+  if (!raw) return {};
+  const params = new URLSearchParams(raw);
+  const tableId = (params.get('table') ?? params.get('tableId') ?? '').trim();
+  const token = (params.get('token') ?? '').trim();
+  return {
+    ...(tableId ? { tableId } : {}),
+    ...(token ? { token } : {}),
+  };
 }
 
-export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected';
+export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'auth_failed';
 type WelcomeMsg = Extract<ServerMessage, { type: 'welcome' }>;
 type SnapshotMsg = Extract<ServerMessage, { type: 'snapshot' }>;
 type EventMsg = Extract<ServerMessage, { type: 'event' }>;
@@ -32,6 +43,8 @@ type ErrorMsg = Extract<ServerMessage, { type: 'error' }>;
 export interface NetworkPanelProps {
   onClose?: () => void;
   defaultClientName?: string;
+  initialTableId?: string;
+  initialToken?: string;
   initialStatus?: ConnectionStatus;
   initialWelcome?: WelcomeMsg | null;
   initialSnapshot?: SnapshotMsg | null;
@@ -42,6 +55,8 @@ export interface NetworkPanelProps {
 export function NetworkPanel({
   onClose,
   defaultClientName = 'Dick',
+  initialTableId,
+  initialToken,
   initialStatus = 'disconnected',
   initialWelcome = null,
   initialSnapshot = null,
@@ -50,9 +65,17 @@ export function NetworkPanel({
 }: NetworkPanelProps): ReactElement {
   const { t } = useTranslation();
 
+  const [urlParams] = useState<{ tableId?: string; token?: string }>(() =>
+    typeof window !== 'undefined' ? leesVerbindingsParamsUitUrl(window.location.search) : {}
+  );
+
   const [clientName, setClientName] = useState<string>(defaultClientName);
-  const [tableId, setTableId] = useState<string>(DEFAULT_TABLE_ID);
+  const [tableId, setTableId] = useState<string>(
+    initialTableId ?? urlParams.tableId ?? DEFAULT_TABLE_ID
+  );
   const [wsUrl, setWsUrl] = useState<string>(DEFAULT_WS_URL);
+  const [token, setToken] = useState<string>(initialToken ?? urlParams.token ?? '');
+  const [showToken, setShowToken] = useState<boolean>(false);
   const [selectedRole, setSelectedRole] = useState<Role>('Z');
 
   const [status, setStatus] = useState<ConnectionStatus>(initialStatus);
@@ -95,6 +118,9 @@ export function NetworkPanel({
   }, [onClose]);
 
   const handleConnect = () => {
+    const trimmedToken = token.trim();
+    if (!trimmedToken) return;
+
     transportRef.current?.disconnect();
     setLastError(null);
 
@@ -104,6 +130,9 @@ export function NetworkPanel({
       },
       onWelcome: (msg) => {
         setLastWelcome(msg);
+        if (msg.role) {
+          setSelectedRole(msg.role);
+        }
       },
       onSnapshot: (msg) => {
         setLastSnapshot(msg);
@@ -113,13 +142,16 @@ export function NetworkPanel({
       },
       onError: (msg) => {
         setLastError(msg);
+        if (msg.code === 'INVALID_TOKEN') {
+          setStatus('auth_failed');
+        }
       },
     });
 
     transportRef.current = transport;
     transport.connect({
       url: wsUrl.trim() || DEFAULT_WS_URL,
-      token: maakDevTokenVoorRol(selectedRole),
+      token: trimmedToken,
       clientName: clientName.trim() || 'Speler',
       tableId: tableId.trim() || DEFAULT_TABLE_ID,
     });
@@ -153,21 +185,30 @@ export function NetworkPanel({
     transportRef.current?.sendPlay(card, nextReqId());
   };
 
-  const tokenPreview = maakDevTokenVoorRol(selectedRole);
+  const hasToken = token.trim().length > 0;
   const isConnected = status === 'connected';
+  const isAuthFailed = status === 'auth_failed' || lastError?.code === 'INVALID_TOKEN';
+  const isForbidden = lastError?.code === 'FORBIDDEN';
+  const isSeatLocked =
+    isForbidden || (isConnected && hasToken && Boolean(lastWelcome?.role));
+
   const statusBadgeClass =
     status === 'connected'
       ? 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-700'
       : status === 'connecting'
         ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-700'
-        : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+        : status === 'auth_failed'
+          ? 'bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-700'
+          : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
 
   const statusText =
     status === 'connected'
       ? t('networkPanel.statusConnected')
       : status === 'connecting'
         ? t('networkPanel.statusConnecting')
-        : t('networkPanel.statusDisconnected');
+        : status === 'auth_failed'
+          ? t('networkPanel.statusAuthFailed')
+          : t('networkPanel.statusDisconnected');
 
   const formatSeat = (seat: Seat | Role | null | undefined): string =>
     seat ? seat : t('networkPanel.leegWaarde');
@@ -249,8 +290,9 @@ export function NetworkPanel({
               <select
                 data-testid="network-seat-select"
                 value={selectedRole}
+                disabled={isSeatLocked}
                 onChange={(e) => setSelectedRole(e.target.value as Role)}
-                className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 disabled:opacity-60"
               >
                 {ROLE_OPTIONS.map((rol) => (
                   <option key={rol} value={rol}>
@@ -260,11 +302,39 @@ export function NetworkPanel({
               </select>
             </label>
 
-            <div className="flex flex-col justify-end">
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 truncate">
-                {t('networkPanel.tokenVoorbeeld', { token: tokenPreview })}
+            <label className="block space-y-1 sm:col-span-2 lg:col-span-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                {t('networkPanel.tokenLabel')}
               </span>
-            </div>
+              <div className="flex items-center gap-1">
+                <input
+                  type={showToken ? 'text' : 'password'}
+                  data-testid="network-token-input"
+                  value={token}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder={t('networkPanel.tokenPlaceholder')}
+                  className="w-full min-w-0 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                />
+                <button
+                  type="button"
+                  aria-label={
+                    showToken
+                      ? t('networkPanel.verbergTokenLabel')
+                      : t('networkPanel.toonTokenLabel')
+                  }
+                  onClick={() => setShowToken((prev) => !prev)}
+                  className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+                >
+                  {showToken ? (
+                    <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </label>
           </div>
 
           <label className="block space-y-1">
@@ -285,7 +355,8 @@ export function NetworkPanel({
               type="button"
               data-testid="network-connect-btn"
               onClick={handleConnect}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors cursor-pointer"
+              disabled={!hasToken}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Plug className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('networkPanel.verbindenKnop')}</span>
@@ -295,7 +366,7 @@ export function NetworkPanel({
               type="button"
               data-testid="network-disconnect-btn"
               onClick={handleDisconnect}
-              disabled={status === 'disconnected'}
+              disabled={status === 'disconnected' || status === 'auth_failed'}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Unplug className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -306,7 +377,7 @@ export function NetworkPanel({
               type="button"
               data-testid="network-claim-seat-btn"
               onClick={handleClaimSeat}
-              disabled={!isConnected}
+              disabled={!isConnected || isSeatLocked}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -324,32 +395,72 @@ export function NetworkPanel({
               <span>{t('networkPanel.startMockBordKnop')}</span>
             </button>
           </div>
+
+          <div className="min-h-[20px] flex flex-wrap items-center gap-3 text-[11px]">
+            {!hasToken && (
+              <span
+                data-testid="network-token-missing-hint"
+                className="text-amber-800 dark:text-amber-300"
+              >
+                {t('networkPanel.tokenOntbreektMelding')}
+              </span>
+            )}
+            {isSeatLocked && (
+              <span
+                data-testid="network-seat-locked-note"
+                className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300"
+              >
+                <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{t('networkPanel.stoelVastMetToken')}</span>
+              </span>
+            )}
+          </div>
         </section>
 
         {/* Foutmelding (vaste containerhoogte voor Zero Layout Shift) */}
         <section
           data-testid="network-error-box"
-          className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 text-xs ${
-            lastError
+          className={`min-h-[56px] px-3.5 py-2.5 rounded-xl border flex items-start gap-2.5 text-xs ${
+            lastError || isAuthFailed
               ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200'
               : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
           }`}
         >
           <AlertTriangle
-            className={`w-4 h-4 shrink-0 ${
-              lastError ? 'text-red-600 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'
+            className={`w-4 h-4 shrink-0 mt-0.5 ${
+              lastError || isAuthFailed
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-slate-400 dark:text-slate-500'
             }`}
             aria-hidden="true"
           />
-          <div className="min-w-0 flex-1">
-            <span className="font-semibold">{t('networkPanel.foutTitel')}: </span>
-            {lastError ? (
-              <>
-                <span className="font-mono font-bold">{lastError.code}</span>
-                <span> — {lastError.message}</span>
-              </>
-            ) : (
-              <span>{t('networkPanel.geenFout')}</span>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div>
+              <span className="font-semibold">{t('networkPanel.foutTitel')}: </span>
+              {lastError ? (
+                <>
+                  <span className="font-mono font-bold">{lastError.code}</span>
+                  <span> — {lastError.message}</span>
+                </>
+              ) : (
+                <span>{t('networkPanel.geenFout')}</span>
+              )}
+            </div>
+            {isAuthFailed && (
+              <p
+                data-testid="network-auth-error"
+                className="font-medium text-red-800 dark:text-red-200"
+              >
+                {t('networkPanel.authFailedMelding')}
+              </p>
+            )}
+            {isForbidden && (
+              <p
+                data-testid="network-forbidden-notice"
+                className="font-medium text-amber-900 dark:text-amber-200"
+              >
+                {t('networkPanel.forbiddenMelding')}
+              </p>
             )}
           </div>
         </section>

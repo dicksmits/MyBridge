@@ -20,21 +20,27 @@ function writeStoredLastSeq(tableId: string, seq: number): void {
 }
 
 /**
- * Voegt `?tableId=<id>` toe aan de WebSocket-URL wanneer die queryparameter nog niet aanwezig is.
+ * Bouwt de WebSocket-URL op voor `/tables/<tableId>/ws`.
  */
 export function bouwWebSocketUrl(baseUrl: string, tableId: string): string {
-  const trimmedUrl = baseUrl.trim();
+  const trimmedUrl = baseUrl.trim().replace(/\/+$/, "");
   const trimmedTableId = tableId.trim();
   if (!trimmedUrl || !trimmedTableId) return trimmedUrl;
+
+  const encodedId = encodeURIComponent(trimmedTableId);
   try {
     const parsed = new URL(trimmedUrl);
-    if (!parsed.searchParams.has("tableId")) {
-      parsed.searchParams.set("tableId", trimmedTableId);
+    if (parsed.pathname.endsWith("/ws")) {
+      parsed.pathname = parsed.pathname.replace(/\/ws$/, `/tables/${encodedId}/ws`);
+    } else if (!parsed.pathname.includes("/tables/")) {
+      parsed.pathname = `${parsed.pathname}/tables/${encodedId}/ws`.replace(/\/{2,}/g, "/");
     }
-    return parsed.toString().replace(/\+/g, "%20");
+    return parsed.toString();
   } catch {
-    const sep = trimmedUrl.includes("?") ? "&" : "?";
-    return `${trimmedUrl}${sep}tableId=${encodeURIComponent(trimmedTableId)}`;
+    if (trimmedUrl.endsWith("/ws")) {
+      return `${trimmedUrl.slice(0, -3)}/tables/${encodedId}/ws`;
+    }
+    return `${trimmedUrl}/tables/${encodedId}/ws`;
   }
 }
 
@@ -44,6 +50,7 @@ export class RemoteTableTransport implements TableTransport {
   private phase: TablePhase | null = null;
   private lastSeq = 0;
   private manualClose = false;
+  private authBlocked = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private currentOpts: { url: string; token: string; clientName: string; tableId: string } | null =
     null;
@@ -68,6 +75,7 @@ export class RemoteTableTransport implements TableTransport {
 
     this.currentOpts = opts;
     this.manualClose = false;
+    this.authBlocked = false;
     this.lastSeq = readStoredLastSeq(opts.tableId);
     this.openSocket();
   }
@@ -117,16 +125,22 @@ export class RemoteTableTransport implements TableTransport {
       } else if (msg.type === "event") {
         this.events.onEvent(msg);
       } else if (msg.type === "error") {
+        if (msg.code === "INVALID_TOKEN") {
+          this.authBlocked = true;
+        }
         this.events.onError(msg);
       }
     };
 
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       if (this.ws === ws) {
         this.ws = null;
       }
-      this.events.onConnectionChange("disconnected");
-      if (!this.manualClose && this.currentOpts) {
+      if (ev?.code === 4008) {
+        this.authBlocked = true;
+      }
+      this.events.onConnectionChange(this.authBlocked ? "auth_failed" : "disconnected");
+      if (!this.manualClose && !this.authBlocked && this.currentOpts) {
         this.reconnectTimer = setTimeout(() => this.openSocket(), 1000);
       }
     };

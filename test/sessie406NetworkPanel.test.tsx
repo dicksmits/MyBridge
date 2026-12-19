@@ -13,7 +13,7 @@ import {
   NetworkPanel,
   DEFAULT_TABLE_ID,
   DEFAULT_WS_URL,
-  maakDevTokenVoorRol,
+  leesVerbindingsParamsUitUrl,
 } from '../src/network/NetworkPanel';
 import type { ServerMessage } from '../src/network/protocol';
 
@@ -25,7 +25,7 @@ class FakeWebSocket {
   sent: string[] = [];
   onopen: (() => void) | null = null;
   onmessage: ((ev: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((ev?: { code: number }) => void) | null = null;
   closed = false;
 
   constructor(url: string) {
@@ -40,7 +40,7 @@ class FakeWebSocket {
   close() {
     this.closed = true;
     this.readyState = FakeWebSocket.CLOSED;
-    this.onclose?.();
+    this.onclose?.({ code: 1000 });
   }
 
   static instances: FakeWebSocket[] = [];
@@ -52,25 +52,24 @@ describe('Sessie 406 — Minimaal NetworkPanel & RemoteTableTransport (Fase 2b)'
     FakeWebSocket.instances = [];
   });
 
-  it('1. bouwt correcte WebSocket-URL met tableId en mapt dev-tokens voor N/O/Z/W en spec', () => {
+  it('1. bouwt correcte WebSocket-URL met tableId en leest table/token uit queryparameters', () => {
     expect(DEFAULT_WS_URL).toBe('wss://tables.my-bridge.workers.dev/ws');
     expect(DEFAULT_TABLE_ID).toBe('demo-table');
 
     expect(bouwWebSocketUrl('wss://tables.my-bridge.workers.dev/ws', 'demo-table')).toBe(
-      'wss://tables.my-bridge.workers.dev/ws?tableId=demo-table'
+      'wss://tables.my-bridge.workers.dev/tables/demo-table/ws'
     );
     expect(bouwWebSocketUrl('wss://tables.my-bridge.workers.dev/ws', 'tafel 2')).toBe(
-      'wss://tables.my-bridge.workers.dev/ws?tableId=tafel%202'
+      'wss://tables.my-bridge.workers.dev/tables/tafel%202/ws'
     );
-    expect(
-      bouwWebSocketUrl('wss://tables.my-bridge.workers.dev/ws?tableId=custom', 'demo-table')
-    ).toBe('wss://tables.my-bridge.workers.dev/ws?tableId=custom');
+    expect(bouwWebSocketUrl('wss://tables.my-bridge.workers.dev', 'demo-table')).toBe(
+      'wss://tables.my-bridge.workers.dev/tables/demo-table/ws'
+    );
 
-    expect(maakDevTokenVoorRol('N')).toBe('seat:N');
-    expect(maakDevTokenVoorRol('O')).toBe('seat:O');
-    expect(maakDevTokenVoorRol('Z')).toBe('seat:Z');
-    expect(maakDevTokenVoorRol('W')).toBe('seat:W');
-    expect(maakDevTokenVoorRol('spec')).toBe('spec');
+    expect(leesVerbindingsParamsUitUrl('?table=demo-table&token=tok_demo')).toEqual({
+      tableId: 'demo-table',
+      token: 'tok_demo',
+    });
   });
 
   it('2. RemoteTableTransport verzendt hello, commando’s en verwerkt welcome/snapshot/event/error en disconnect', () => {
@@ -101,7 +100,7 @@ describe('Sessie 406 — Minimaal NetworkPanel & RemoteTableTransport (Fase 2b)'
 
       expect(FakeWebSocket.instances).toHaveLength(1);
       const ws = FakeWebSocket.instances[0];
-      expect(ws.url).toBe('wss://tables.my-bridge.workers.dev/ws?tableId=demo-table');
+      expect(ws.url).toBe('wss://tables.my-bridge.workers.dev/tables/demo-table/ws');
 
       ws.onopen?.();
       expect(statussen).toEqual(['connecting', 'connected']);

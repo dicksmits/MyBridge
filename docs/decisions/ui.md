@@ -2085,6 +2085,18 @@ Status: actief
 Bron: sessie 407
 Besluit: Gecentreerde zwevende `laken-eindscore-overlay` boven een 2-koloms `midden-symmetrie-grid` (`zonderWindroosMidden`) bij het mobiel/tablet resultaatscherm —
 Reden: voorkomt dat de resultaatkaart in de middelste gridkolom West/Oost/Noord/Zuid langs de randen samendrukt, terwijl alle 4 handen met 13 kaarten desgewenst volledig zichtbaar blijven.
+
+### UI-S408-1
+Status: actief
+Bron: sessie 408
+Besluit: Dev-token helper `maakDevTokenVoorRol` en bijbehorende assertion in `test/sessie406NetworkPanel.test.tsx` bewust vervangen door `leesVerbindingsParamsUitUrl` (B6) —
+Reden: per-tafel token-authenticatie verbiedt het gebruik van hardcoded `seat:*` dev-tokens in de frontend.
+
+### UI-S408-2
+Status: actief
+Bron: sessie 408
+Besluit: Tafeltoken uitsluitend in React-geheugen bewaren zonder `localStorage`/`sessionStorage` —
+Reden: voorkomt dat uitnodigingstokens onnodig op het apparaat achterblijven.
 <!-- END GENERATED DECISIONS -->
 
 

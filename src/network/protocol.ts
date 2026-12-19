@@ -1,6 +1,15 @@
 export type Seat = "N" | "O" | "Z" | "W";
 export type Role = Seat | "spec";
 
+export type ErrorCode =
+  | "BAD_JSON"
+  | "UNKNOWN_TYPE"
+  | "WRONG_PHASE"
+  | "NOT_YOUR_TURN"
+  | "ILLEGAL_CARD"
+  | "INVALID_TOKEN"
+  | "FORBIDDEN";
+
 export type TablePhase =
   | "WAITING_FOR_PLAYERS"
   | "READY_FOR_BOARD"
@@ -82,7 +91,7 @@ export type ServerMessage =
       v: 1;
       seq: number;
       type: "error";
-      code: string;
+      code: ErrorCode;
       message: string;
       reqId?: string;
     }

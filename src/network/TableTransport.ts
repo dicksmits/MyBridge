@@ -5,7 +5,7 @@ export interface TableTransportEvents {
   onSnapshot(msg: Extract<ServerMessage, { type: "snapshot" }>): void;
   onEvent(msg: Extract<ServerMessage, { type: "event" }>): void;
   onError(msg: Extract<ServerMessage, { type: "error" }>): void;
-  onConnectionChange(status: "connecting" | "connected" | "disconnected"): void;
+  onConnectionChange(status: "connecting" | "connected" | "disconnected" | "auth_failed"): void;
 }
 
 export interface TableTransport {
