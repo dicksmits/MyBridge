@@ -674,6 +674,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     claimGeaccepteerdBadge: 'Tablée acceptée',
     slagenAantalKort: '{count} levées',
     honneurLegenda: 'A = As · R = Roi · D = Dame · V = Valet',
+    bekijkHandenKnop: 'Voir les mains',
+    toonUitslagKnop: 'Afficher le résultat',
   },
   steunEnCredits: {
     kofiKnopTekst: 'Soutenir ce projet passion (Ko-fi)',

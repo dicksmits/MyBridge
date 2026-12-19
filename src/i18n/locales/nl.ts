@@ -668,6 +668,8 @@ export const nlVertalingen = {
     claimGeaccepteerdBadge: 'Claim geaccepteerd',
     slagenAantalKort: '{count} slagen',
     honneurLegenda: 'A = Aas · H = Heer · V = Vrouw · B = Boer',
+    bekijkHandenKnop: 'Bekijk kaarten',
+    toonUitslagKnop: 'Toon uitslag',
   },
   steunEnCredits: {
     kofiKnopTekst: 'Steun dit hobbyproject (Ko-fi)',

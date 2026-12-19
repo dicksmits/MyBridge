@@ -2079,6 +2079,12 @@ Status: actief
 Bron: sessie 406
 Besluit: `RemoteTableTransport` voegt `tableId` toe als queryparameter (`?tableId=...`) via `bouwWebSocketUrl` —
 Reden: het `hello`-bericht in `protocol.ts` bevat geen `tableId`-veld, zodat de Cloudflare Durable Object-worker de gevraagde tafel direct uit de WebSocket-URL kan routeren.
+
+### UI-S407-1
+Status: actief
+Bron: sessie 407
+Besluit: Gecentreerde zwevende `laken-eindscore-overlay` boven een 2-koloms `midden-symmetrie-grid` (`zonderWindroosMidden`) bij het mobiel/tablet resultaatscherm —
+Reden: voorkomt dat de resultaatkaart in de middelste gridkolom West/Oost/Noord/Zuid langs de randen samendrukt, terwijl alle 4 handen met 13 kaarten desgewenst volledig zichtbaar blijven.
 <!-- END GENERATED DECISIONS -->
 
 

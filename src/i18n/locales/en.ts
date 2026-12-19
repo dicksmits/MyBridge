@@ -674,6 +674,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     claimGeaccepteerdBadge: 'Claim accepted',
     slagenAantalKort: '{count} tricks',
     honneurLegenda: 'A = Ace · K = King · Q = Queen · J = Jack',
+    bekijkHandenKnop: 'View hands',
+    toonUitslagKnop: 'Show result',
   },
   steunEnCredits: {
     kofiKnopTekst: 'Support this hobby project (Ko-fi)',

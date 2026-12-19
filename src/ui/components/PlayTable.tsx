@@ -23,6 +23,7 @@ import { userPreferencesStore } from '../../stores/userPreferencesStore';
 import {
   ChevronsLeftRight,
   ChevronsRightLeft,
+  Eye,
   Flag,
   RotateCcw,
   Search,
@@ -737,10 +738,15 @@ export function PlayTable({
     slagDelayModus ?? getStoredPreferences().slagDelayModus ?? 'automatisch'
   );
   const [isLaatsteSlagOpen, setIsLaatsteSlagOpen] = useState<boolean>(false);
+  const [isEindscoreOverlayMinimized, setIsEindscoreOverlayMinimized] = useState<boolean>(false);
   const [openSysteemkaartSpeler, setOpenSysteemkaartSpeler] = useState<
     'Noord' | 'Oost' | 'Zuid' | 'West' | null
   >(null);
   const [selectedKaart, setSelectedKaart] = useState<Card | null>(initialSelectedKaart);
+  const heeftEindscoreOverlay = Boolean(eindscoreOverlayContent);
+  useEffect(() => {
+    setIsEindscoreOverlayMinimized(false);
+  }, [heeftEindscoreOverlay, boardNumber, contract]);
 
   const handleKiesTrickDelay = (ms: number) => {
     setActueleTrickDelayMs(ms);
@@ -853,10 +859,13 @@ export function PlayTable({
     });
   }, [huidigeSlag]);
 
-  // Verzamel unieke sleutels van kaarten die in huidigeSlag liggen
+  // Verzamel unieke sleutels van kaarten die in huidigeSlag liggen (op eindresultaat met open handen alle 13 kaarten tonen)
   const gespeeldeSlagKeys = useMemo(() => {
+    if (eindscoreOverlayContent) {
+      return new Set<string>();
+    }
     return new Set(uniekeHuidigeSlag.map((b) => `${b.kaart.kleur}-${b.kaart.rang}`));
-  }, [uniekeHuidigeSlag]);
+  }, [eindscoreOverlayContent, uniekeHuidigeSlag]);
 
   // Deduceer leider en dummy als ze niet expliciet zijn meegegeven
   const gedetecteerdeLeider = useMemo(() => {
@@ -1137,6 +1146,7 @@ export function PlayTable({
         height: effectieveContainerHoogtePx,
         heeftOpenZijHand,
         beideZijHandenOpen: alleHandenOpen,
+        zonderWindroosMidden: Boolean(eindscoreOverlayContent),
         extraOnderRuimtePx,
         suitGapPx,
       }),
@@ -1145,6 +1155,7 @@ export function PlayTable({
       effectieveContainerHoogtePx,
       heeftOpenZijHand,
       alleHandenOpen,
+      eindscoreOverlayContent,
       extraOnderRuimtePx,
       suitGapPx,
     ]
@@ -1811,25 +1822,29 @@ export function PlayTable({
             )}
           </div>
 
-          {/* Midden: Links Seat + Centrale Slag (of Eindscore-overlay) + Rechts Seat */}
+          {/* Midden: Links Seat + Centrale Slag + Rechts Seat (of 2 gebalanceerde kolommen bij Eindscore-overlay) */}
           <div
             data-testid="midden-symmetrie-grid"
             className={
               isMobielOfTablet
                 ? `w-full min-w-0 flex-1 min-h-0 overflow-hidden grid items-center ${
-                    isCompactLandscapeMode ? 'gap-1' : 'gap-1.5 sm:gap-2'
-                  } ${
-                    gebruikSymmetrischMiddenGrid
-                      ? 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
-                      : alleHandenOpen
-                        ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
-                        : isLinksOpenOwDummy
-                          ? 'grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
-                          : isRechtsOpenOwDummy
-                            ? 'grid-cols-[auto_auto_minmax(0,1fr)] sm:grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
-                            : 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                    eindscoreOverlayContent
+                      ? 'grid-cols-2 gap-2 sm:gap-6'
+                      : `${isCompactLandscapeMode ? 'gap-1' : 'gap-1.5 sm:gap-2'} ${
+                          gebruikSymmetrischMiddenGrid
+                            ? 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                            : alleHandenOpen
+                              ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+                              : isLinksOpenOwDummy
+                                ? 'grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                                : isRechtsOpenOwDummy
+                                  ? 'grid-cols-[auto_auto_minmax(0,1fr)] sm:grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                                  : 'grid-cols-[minmax(60px,1fr)_auto_minmax(60px,1fr)]'
+                        }`
                   }`
-                : 'w-full min-w-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-3'
+                : eindscoreOverlayContent
+                  ? 'w-full min-w-0 grid grid-cols-2 items-center gap-4 lg:gap-8'
+                  : 'w-full min-w-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-3'
             }
           >
             {/* Linker Seat (tegenstander: interactieve systeemkaart-tooltip/popover op hover & tap) */}
@@ -1984,15 +1999,8 @@ export function PlayTable({
               })()}
             </div>
 
-            {/* Centrale Slag (Trick Area) of Eindscore-overlay midden op het laken */}
-            {eindscoreOverlayContent ? (
-              <div
-                data-testid="laken-eindscore-overlay"
-                className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-2xl text-slate-900 dark:text-slate-100 w-full max-w-sm mx-auto max-h-[340px] overflow-y-auto"
-              >
-                {eindscoreOverlayContent}
-              </div>
-            ) : (
+            {/* Centrale Slag (Trick Area) — verborgen wanneer zwevende eindscore-overlay actief is */}
+            {!eindscoreOverlayContent && (
               <div
                 data-testid="centrale-slag-box"
                 style={{ width: `${windroosBreedtePx}px` }}
@@ -2423,6 +2431,47 @@ export function PlayTable({
             </div>
           </div>
         </div>
+
+        {/* Zwevende Eindscore-overlay boven het groene laken op mobiel/tablet (perst nooit West/Oost/Noord/Zuid langs randen) */}
+        {eindscoreOverlayContent && (
+          <div
+            data-testid="laken-eindscore-overlay-backdrop"
+            onClick={(e) => e.stopPropagation()}
+            className={`absolute inset-0 z-30 flex items-center justify-center p-2.5 sm:p-5 ${
+              isEindscoreOverlayMinimized
+                ? 'pointer-events-none'
+                : 'bg-black/35 backdrop-blur-[1px] pointer-events-auto'
+            }`}
+          >
+            {isEindscoreOverlayMinimized ? (
+              <button
+                type="button"
+                data-testid="laken-eindscore-overlay"
+                onClick={() => setIsEindscoreOverlayMinimized(false)}
+                className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-xl text-xs font-bold text-slate-900 dark:text-slate-100 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <span>{t('scoreScreen.toonUitslagKnop')}</span>
+              </button>
+            ) : (
+              <div
+                data-testid="laken-eindscore-overlay"
+                className="relative flex flex-col items-center justify-center p-3.5 sm:p-5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-2xl text-slate-900 dark:text-slate-100 w-full max-w-sm sm:max-w-md max-h-[calc(100%-8px)] overflow-y-auto space-y-2"
+              >
+                {eindscoreOverlayContent}
+                <button
+                  type="button"
+                  data-testid="toggle-eindscore-overlay-btn"
+                  onClick={() => setIsEindscoreOverlayMinimized(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>{t('scoreScreen.bekijkHandenKnop')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
