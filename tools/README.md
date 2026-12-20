@@ -6,7 +6,7 @@
 
 ## Nederlands
 
-Command-line hulpmiddelen voor het converteren, vertalen, voorbereiden voor dupliceermachines en afdrukken van bridge-toernooibestanden (`.rrs`, `.pbn`, `.dlm`).
+Command-line hulpmiddelen voor het converteren, ophalen, voorbereiden voor dupliceermachines en afdrukken van bridge-toernooibestanden (`.rrs`, `.pbn`, `.dlm`).
 
 ### Node.js installeren (eenmalig, versie 18 of hoger)
 
@@ -39,19 +39,16 @@ De meeste tools draaien direct onder **Node.js** zonder extra npm-packages (alle
 | Script | Beschrijving | Handleiding |
 | :--- | :--- | :--- |
 | `maak-spellenboekje.mjs` | Genereert een drukklaar A4 spellenboekje (HTML & PDF) uit `.rrs` of `.pbn` | [maak-spellenboekje.md](maak-spellenboekje.md) |
-| `vertaal-rrs.mjs` | Vertaalt Franse `.rrs`-analyses naar Nederlands (Ko Vijn-jargon) en Engels | [vertaal-rrs.md](vertaal-rrs.md) |
 | `rrs-naar-pbn.mjs` | Converteert `.rrs`-toernooibestanden naar standaard `.pbn` | [rrs-naar-pbn.md](rrs-naar-pbn.md) |
 | `pbn-naar-dlm.mjs` | Converteert `.pbn` naar Jannersten Duplimate `.dlm`-formaat | [pbn-naar-dlm.md](pbn-naar-dlm.md) |
 | `pbn-naar-kaal.mjs` | Stript commentaar en extra tags uit een `.pbn` tot een schoon basisbestand | [pbn-naar-kaal.md](pbn-naar-kaal.md) |
-| `bridgeplus-naar-rrs.mjs` | Haalt één Bridge+ Roy René-toernooi op en zet het om naar `.rrs` | [bridgeplus-naar-rrs.md](bridgeplus-naar-rrs.md) |
-| `sync-bridgeplus.mjs` | Synchroniseert meerdere Bridge+ Roy René-toernooien in bulk | [sync-bridgeplus.md](sync-bridgeplus.md) |
 | `nbb-zitting-importer.mjs` | Haalt één gespeelde clubzitting van `uitslagen.bridge.nl` geanonimiseerd op naar PBN 2.1 | [nbb-zitting-importer.md](nbb-zitting-importer.md) |
 
 ---
 
 ## English
 
-Command-line utilities for converting, translating, preparing for dealing machines, and printing bridge tournament files (`.rrs`, `.pbn`, `.dlm`).
+Command-line utilities for converting, fetching, preparing for dealing machines, and printing bridge tournament files (`.rrs`, `.pbn`, `.dlm`).
 
 ### Installing Node.js (one-time setup, version 18 or higher)
 
@@ -84,19 +81,16 @@ Most tools run directly on **Node.js** with zero external npm dependencies (only
 | Script | Description | Guide |
 | :--- | :--- | :--- |
 | `maak-spellenboekje.mjs` | Generates a print-ready A4 game booklet (HTML & PDF) from `.rrs` or `.pbn` | [maak-spellenboekje.md](maak-spellenboekje.md) |
-| `vertaal-rrs.mjs` | Translates French `.rrs` analyses into Dutch and English bridge terminology | [vertaal-rrs.md](vertaal-rrs.md) |
 | `rrs-naar-pbn.mjs` | Converts `.rrs` tournament files into standard `.pbn` | [rrs-naar-pbn.md](rrs-naar-pbn.md) |
 | `pbn-naar-dlm.mjs` | Converts `.pbn` files into Jannersten Duplimate `.dlm` format | [pbn-naar-dlm.md](pbn-naar-dlm.md) |
 | `pbn-naar-kaal.mjs` | Strips commentary and extra tags from a `.pbn` file down to bare essentials | [pbn-naar-kaal.md](pbn-naar-kaal.md) |
-| `bridgeplus-naar-rrs.mjs` | Fetches a single Bridge+ Roy René tournament and converts it to `.rrs` | [bridgeplus-naar-rrs.md](bridgeplus-naar-rrs.md) |
-| `sync-bridgeplus.mjs` | Batch-synchronizes multiple Bridge+ Roy René tournaments | [sync-bridgeplus.md](sync-bridgeplus.md) |
 | `nbb-zitting-importer.mjs` | Fetches a single club session from `uitslagen.bridge.nl` (anonymized) into PBN 2.1 | [nbb-zitting-importer.md](nbb-zitting-importer.md) |
 
 ---
 
 ## Français
 
-Utilitaires en ligne de commande pour convertir, traduire, préparer pour les dupliqueuses et imprimer des fichiers de tournois de bridge (`.rrs`, `.pbn`, `.dlm`).
+Utilitaires en ligne de commande pour convertir, récupérer, préparer pour les dupliqueuses et imprimer des fichiers de tournois de bridge (`.rrs`, `.pbn`, `.dlm`).
 
 ### Installer Node.js (une seule fois, version 18 ou supérieure)
 
@@ -129,10 +123,7 @@ La plupart des outils fonctionnent directement avec **Node.js**, sans paquets np
 | Script | Description | Manuel |
 | :--- | :--- | :--- |
 | `maak-spellenboekje.mjs` | Génère un livret de donnes A4 prêt à imprimer (HTML & PDF) depuis `.rrs` ou `.pbn` | [maak-spellenboekje.md](maak-spellenboekje.md) |
-| `vertaal-rrs.mjs` | Traduit les commentaires français `.rrs` en néerlandais et en anglais | [vertaal-rrs.md](vertaal-rrs.md) |
 | `rrs-naar-pbn.mjs` | Convertit des fichiers de tournoi `.rrs` au format standard `.pbn` | [rrs-naar-pbn.md](rrs-naar-pbn.md) |
 | `pbn-naar-dlm.mjs` | Convertit un fichier `.pbn` au format Jannersten Duplimate `.dlm` | [pbn-naar-dlm.md](pbn-naar-dlm.md) |
 | `pbn-naar-kaal.mjs` | Supprime les commentaires et balises superflues d’un fichier `.pbn` | [pbn-naar-kaal.md](pbn-naar-kaal.md) |
-| `bridgeplus-naar-rrs.mjs` | Télécharge un tournoi Bridge+ Roy René et le convertit en `.rrs` | [bridgeplus-naar-rrs.md](bridgeplus-naar-rrs.md) |
-| `sync-bridgeplus.mjs` | Synchronise en lot plusieurs tournois Bridge+ Roy René | [sync-bridgeplus.md](sync-bridgeplus.md) |
 | `nbb-zitting-importer.mjs` | Télécharge une séance de club depuis `uitslagen.bridge.nl` (anonymisée) vers PBN 2.1 | [nbb-zitting-importer.md](nbb-zitting-importer.md) |
