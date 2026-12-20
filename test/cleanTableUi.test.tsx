@@ -432,7 +432,10 @@ describe('Opdracht 188 — UI Opschonen: Geen Trace-Panels/Knoppen/Modals, Korte
       />
     );
 
-    // Alleen de gealerteerde 2♣ toont zijn uitlegtekst; de niet-gealerteerde 1SA toont zijn uitlegtekst NIET
+    // Alleen de gealerteerde 2♣ toont de alert-markering (!) met on-demand tooltip; geen blijvende tray of zichtbare tekst
+    expect(metAlertHtml).toContain('data-testid="bidding-history-alert-badge"');
+    expect(metAlertHtml).not.toContain('data-testid="bidding-alerts-tray"');
+    expect(metAlertHtml).not.toContain('>Stayman 2♣: vraagt naar een 4-kaart hoog<');
     expect(metAlertHtml).toContain('Stayman 2♣: vraagt naar een 4-kaart hoog');
     expect(metAlertHtml).not.toContain('15-17 HCP evenwichtig');
   });

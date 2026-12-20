@@ -145,7 +145,7 @@ describe('Sessie 399 — Verhoudingen biedscherm, topbalk, dummy-layout en claim
         { naam: '1920x1080', width: 1920, height: 1080 },
       ]) {
         const layout = berekenResponsiveSpeeltafelLayout(vp.width, vp.height, 'bidding');
-        expect(layout.autoCompactBiddingBox, vp.naam).toBe(true);
+        expect(layout.autoCompactBiddingBox, vp.naam).toBe(false);
 
         const html = renderToStaticMarkup(
           <I18nProvider initieleTaal="nl">
@@ -158,7 +158,7 @@ describe('Sessie 399 — Verhoudingen biedscherm, topbalk, dummy-layout en claim
             />
           </I18nProvider>
         );
-        expect(html, `${vp.naam} moet compacte biedbox standaard tonen`).toContain(
+        expect(html, `${vp.naam} moet uitgebreide biedbox standaard tonen`).not.toContain(
           'data-testid="bidding-box-compact-rows"'
         );
       }
@@ -204,11 +204,15 @@ describe('Sessie 399 — Verhoudingen biedscherm, topbalk, dummy-layout en claim
         const scrollTag =
           html.match(/<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/)?.[0] ?? '';
 
-        expect(gridTag, weergave).toContain('items-start');
-        expect(historyColTag, weergave).toContain('self-start');
-        expect(scrollTag, weergave).toContain('overflow-y-auto');
         if (weergave === 'uitgeklapt') {
-          expect(scrollTag).toContain('max-height:1199px');
+          expect(gridTag, weergave).toContain('items-stretch');
+          expect(historyColTag, weergave).toContain('self-stretch');
+          expect(scrollTag, weergave).toContain('flex-1');
+          expect(scrollTag, weergave).toContain('overflow-y-auto');
+        } else {
+          expect(gridTag, weergave).toContain('items-start');
+          expect(historyColTag, weergave).toContain('self-start');
+          expect(scrollTag, weergave).toContain('overflow-y-auto');
         }
       }
     });
@@ -229,11 +233,11 @@ describe('Sessie 399 — Verhoudingen biedscherm, topbalk, dummy-layout en claim
 
       const zuidTag =
         html.match(/<div[^>]*data-testid="zuid-biedhand-vergroot"[^>]*>/)?.[0] ?? '';
-      expect(zuidTag).toContain('w-fit');
+      expect(zuidTag).toContain('w-full');
       expect(zuidTag).toContain('mx-auto');
-      expect(zuidTag).toContain('min-w-[min(100%,56rem)]');
+      expect(zuidTag).toContain('max-w-[1700px]');
       expect(zuidTag).toContain('px-4');
-      expect(zuidTag).toContain('py-2.5');
+      expect(zuidTag).toContain('py-3');
     });
   });
 

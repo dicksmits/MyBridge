@@ -241,7 +241,7 @@ describe('Sessie 374 — Toernooischermen Opschonen & Overzichtelijker Maken (Al
   });
 
   it('5. Versie blijft behouden op Alpha 1.0.0', () => {
-    expect(APP_VERSION).toBe('Alpha 1.1.0');
+    expect(APP_VERSION).toBe('Alpha 1.2.0');
   });
 
   it('6. ClubCompetitieView toont directe en zichtbare systeemkaart-tooltips bij alle paarnamen op bord, frequentiestaat en standen (NL/EN/FR)', () => {

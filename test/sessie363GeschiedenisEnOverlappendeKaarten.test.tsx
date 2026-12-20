@@ -234,7 +234,7 @@ describe('Sessie 363 — Compacter Geschiedenis-scherm & Overlappende kaarten op
 
   describe('2. Overlappende kaarten — Voorkeur, berekening en volledige synchronisatie', () => {
     it('bewaart en synchroniseert kaartWeergaveModus (gespreid / overlappend) via playerPreferences en userPreferencesStore', () => {
-      expect(DEFAULT_PREFERENCES.kaartWeergaveModus).toBe('gespreid');
+      expect(DEFAULT_PREFERENCES.kaartWeergaveModus).toBe('overlappend');
 
       const naarOverlappend: KaartWeergaveModus = 'overlappend';
       savePreferences({ ...DEFAULT_PREFERENCES, kaartWeergaveModus: naarOverlappend });

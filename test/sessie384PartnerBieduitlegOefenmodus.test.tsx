@@ -419,8 +419,9 @@ describe('Sessie 384 — Bieduitleg van robotpartner zichtbaar in oefenmodus (we
     const noordKnopWedstrijd =
       historyWedstrijdHtml.match(/<button[^>]*data-bieder="Noord"[^>]*>/)?.[0] ?? '';
     expect(noordKnopWedstrijd).toContain('data-uitleg-beschikbaar="false"');
-    // Alertering (!) zelf is nog zichtbaar, maar privé-uitleg van partner ontbreekt volledig in tray, modal én tooltips
-    expect(historyWedstrijdHtml).toContain('data-testid="bidding-alerts-tray"');
+    // Alertering (!) zelf is nog zichtbaar zonder blijvende alert-tray; privé-uitleg van partner ontbreekt volledig in modal én tooltips
+    expect(historyWedstrijdHtml).toContain('data-testid="bidding-history-alert-badge"');
+    expect(historyWedstrijdHtml).not.toContain('data-testid="bidding-alerts-tray"');
     expect(historyWedstrijdHtml).not.toContain('2♦ antwoord op Stayman');
     expect(historyWedstrijdHtml).not.toContain('Stayman 2♣: vraagt naar 4-kaart hoog');
     expect(historyWedstrijdHtml).toContain('data-testid="partner-geen-uitleg-banner"');
@@ -534,6 +535,6 @@ describe('Sessie 384 — Bieduitleg van robotpartner zichtbaar in oefenmodus (we
     expect(noordKnopGameWedstrijd).toContain('data-uitleg-beschikbaar="false"');
 
     expect(APP_SESSION).toBeGreaterThanOrEqual(384);
-    expect(APP_VERSION).toBe('Alpha 1.1.0');
+    expect(APP_VERSION).toBe('Alpha 1.2.0');
   });
 });

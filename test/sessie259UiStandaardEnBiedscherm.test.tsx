@@ -349,8 +349,8 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
 
         const posBiedControls = html.indexOf('data-testid="bidding-box-controls-column"');
         const posHistory = html.indexOf('data-testid="bidding-history-table"');
-        expect(posBiedControls).toBeGreaterThan(-1);
-        expect(posHistory).toBeGreaterThan(posBiedControls);
+        expect(posHistory).toBeGreaterThan(-1);
+        expect(posHistory).toBeLessThan(posBiedControls);
       }
 
       const mobileHistoryHtml = renderToStaticMarkup(
@@ -411,7 +411,7 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
       expect(htmlNoordAanBeurt).toContain('ring-transparent');
     });
 
-    it('9. Desktop toont grotere kaarten (80x114px) gegroepeerd per kleur; Tablet Portrait & Mobile Portrait berekenen kaartbreedte en overlap proportioneel zodat alle 13 kaarten + 4 kleurgroepen binnen het scherm passen', () => {
+    it('9. Desktop toont grotere kaarten (73x114px) gegroepeerd per kleur; Tablet Portrait & Mobile Portrait berekenen kaartbreedte en overlap proportioneel zodat alle 13 kaarten + 4 kleurgroepen binnen het scherm passen', () => {
       const htmlDesktop = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <GameTable
@@ -424,7 +424,7 @@ describe('Sessie 259 — UI-ontwerpstandaard vastleggen & Herontwerp Biedscherm 
         </I18nProvider>
       );
       expect(htmlDesktop).toContain('data-suit-group="schoppen"');
-      expect(htmlDesktop).toContain('width:80px;height:114px');
+      expect(htmlDesktop).toContain('width:73px;height:114px');
 
       const berekenGegroepeerdeHandWaaier = (
         responsiveLayoutMod as unknown as {

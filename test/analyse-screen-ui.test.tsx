@@ -344,8 +344,8 @@ describe('Sessie 114 — Visuele Overhaul van scherm "Analyse" & Gekleurde N–O
     expect(html2Color).toContain('>W<');
     expect(html2Color).toContain('data-uitkomst="true"');
     expect(html2Color).toContain('data-winnaar="true"');
-    // 2-kleuren: Ruiten is rood (text-red-600), Klaveren is donker (text-slate-900)
-    expect(html2Color).toContain('text-red-600');
+    // 2-kleuren: Ruiten is karmijnrood (text-[#C81E1E]), Klaveren is donker (text-slate-900)
+    expect(html2Color).toContain('text-[#C81E1E]');
     expect(html2Color).toContain('text-slate-900');
     expect(html2Color).not.toContain('text-amber-600');
 

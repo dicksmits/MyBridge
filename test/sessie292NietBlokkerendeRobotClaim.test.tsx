@@ -195,8 +195,10 @@ describe('Sessie 292 — Niet-blokkerende robot-claimweergave (viewport-zichtbar
 
     // Zonder claim blijft de volle 128px-kaarthoogte op 1440x900 behouden
     expect(zonderClaim1440.cardHeightPx).toBe(128);
-    // Met actieve claim schaalt het laken licht mee zodat tafel + 96px dock binnen 900px passen
-    expect(metClaim1440.cardHeightPx).toBeLessThan(zonderClaim1440.cardHeightPx);
+    // Sessie 410: door verborgen footer en xl:h-8 subbalk schakelt 1440x900+96px dock naar compact laken-chroom,
+    // waardoor volle 128px-kaarten samen met de 96px dock nog steeds binnen 900px passen (<= 900)
+    expect(metClaim1440.isCompactDesktop).toBe(true);
+    expect(metClaim1440.cardHeightPx).toBeLessThanOrEqual(zonderClaim1440.cardHeightPx);
     expect(metClaim1440.cardHeightPx).toBeGreaterThanOrEqual(96);
     expect(metClaim1440.geschatteTotaleHoogtePx).toBeLessThanOrEqual(900);
 

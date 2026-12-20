@@ -109,17 +109,17 @@ html.dark {
   }
 
   .mybridge-card-fluid-sm {
-    width: clamp(1.45rem, calc(1.75rem * var(--ui-scale, 1)), 1.75rem);
+    width: clamp(1.32rem, calc(1.61rem * var(--ui-scale, 1)), 1.61rem);
     height: clamp(2.05rem, calc(2.5rem * var(--ui-scale, 1)), 2.5rem);
   }
 
   .mybridge-card-fluid-md {
-    width: clamp(1.95rem, calc(2.5rem * var(--ui-scale, 1)), 2.5rem);
+    width: clamp(1.77rem, calc(2.25rem * var(--ui-scale, 1)), 2.25rem);
     height: clamp(2.75rem, calc(3.5rem * var(--ui-scale, 1)), 3.5rem);
   }
 
   .mybridge-card-fluid-lg {
-    width: clamp(2.35rem, calc(3.5rem * var(--ui-scale, 1)), 3.5rem);
+    width: clamp(2.12rem, calc(3.22rem * var(--ui-scale, 1)), 3.22rem);
     height: clamp(3.3rem, calc(5rem * var(--ui-scale, 1)), 5rem);
   }
 

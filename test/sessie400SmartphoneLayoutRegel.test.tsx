@@ -272,8 +272,7 @@ describe('Sessie 400 — Algemene smartphone-regel (portrait & landscape) zonder
       );
       const speeltafelFooterTag =
         speeltafelHtml.match(/<footer[^>]*data-testid="app-footer"[^>]*>/)?.[0] ?? '';
-      expect(speeltafelFooterTag).toContain('max-md:hidden');
-      expect(speeltafelFooterTag).toContain('[@media(max-height:560px)]:hidden');
+      expect(speeltafelFooterTag).toContain('hidden');
 
       const startHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -282,8 +281,7 @@ describe('Sessie 400 — Algemene smartphone-regel (portrait & landscape) zonder
       );
       const startFooterTag =
         startHtml.match(/<footer[^>]*data-testid="app-footer"[^>]*>/)?.[0] ?? '';
-      expect(startFooterTag).not.toContain('max-md:hidden');
-      expect(startFooterTag).not.toContain('[@media(max-height:560px)]:hidden');
+      expect(startFooterTag).not.toMatch(/(?:^|\s)hidden(?:\s|"|$)/);
     });
 
     it('gebruikt een compacte 34px sub-balk en houdt alle 4 windrichtingen en slag binnen 300–340px Firefox landscape-hoogte', () => {

@@ -101,11 +101,11 @@ describe('Sessie 284 — Herstel speeltafel-scaling op 1920x1080, tweede monitor
   });
 
   describe('1. Pure desktop speeltafel-schaling (berekenDesktopSpeeltafelMaten)', () => {
-    it('behoudt de 90x128px / 80x114px baseline op 1440x900 en schaalt ruimer mee op 1920x1040 en 2560x1400', () => {
+    it('behoudt de 82x128px / 73x114px baseline op 1440x900 en schaalt ruimer mee op 1920x1040 en 2560x1400', () => {
       const maten1440 = berekenDesktopSpeeltafelMaten(1440, 900);
-      expect(maten1440.cardWidthPx).toBe(90);
+      expect(maten1440.cardWidthPx).toBe(82);
       expect(maten1440.cardHeightPx).toBe(128);
-      expect(maten1440.biddingCardWidthPx).toBe(80);
+      expect(maten1440.biddingCardWidthPx).toBe(73);
       expect(maten1440.biddingCardHeightPx).toBe(114);
       expect(maten1440.geschatteTotaleHoogtePx).toBeLessThanOrEqual(900);
 
@@ -114,9 +114,9 @@ describe('Sessie 284 — Herstel speeltafel-scaling op 1920x1080, tweede monitor
         { width: 2560, height: 1400 },
       ]) {
         const maten = berekenDesktopSpeeltafelMaten(vp.width, vp.height);
-        expect(maten.cardWidthPx).toBeGreaterThan(90);
+        expect(maten.cardWidthPx).toBeGreaterThan(82);
         expect(maten.cardHeightPx).toBeGreaterThan(128);
-        expect(maten.biddingCardWidthPx).toBeGreaterThan(80);
+        expect(maten.biddingCardWidthPx).toBeGreaterThan(73);
         expect(maten.biddingCardHeightPx).toBeGreaterThan(114);
         expect(maten.geschatteTotaleHoogtePx).toBeLessThanOrEqual(vp.height);
       }
@@ -124,19 +124,24 @@ describe('Sessie 284 — Herstel speeltafel-scaling op 1920x1080, tweede monitor
 
     it('schaalt speelkaarten, windroos en handbreedte proportioneel mee op krappe 1080p/geschaalde/geresizede desktopvensters', () => {
       const scenarios = [
-        { naam: '1920x1080 bij 125% Linux-scaling (1536x832)', width: 1536, height: 832 },
-        { naam: '1920x1080 geresized venster (1440x800)', width: 1440, height: 800 },
-        { naam: 'Laptop 1366x768 met taakbalk (1366x728)', width: 1366, height: 728 },
-        { naam: '1920x1080 bij 150% scaling (1280x720)', width: 1280, height: 720 },
-        { naam: 'Electron minimumhoogte desktop (1280x680)', width: 1280, height: 680 },
+        { naam: '1920x1080 bij 125% Linux-scaling (1536x832)', width: 1536, height: 832, verwachtCompact: false },
+        { naam: '1920x1080 geresized venster (1440x800)', width: 1440, height: 800, verwachtCompact: true },
+        { naam: 'Laptop 1366x768 met taakbalk (1366x728)', width: 1366, height: 728, verwachtCompact: true },
+        { naam: '1920x1080 bij 150% scaling (1280x720)', width: 1280, height: 720, verwachtCompact: true },
+        { naam: 'Electron minimumhoogte desktop (1280x680)', width: 1280, height: 680, verwachtCompact: true },
       ];
 
       for (const s of scenarios) {
         const maten = berekenDesktopSpeeltafelMaten(s.width, s.height);
-        expect(maten.isCompactDesktop, s.naam).toBe(true);
-        expect(maten.cardHeightPx, s.naam).toBeLessThan(128);
-        expect(maten.cardWidthPx, s.naam).toBeLessThan(90);
-        expect(maten.cardWidthPx, s.naam).toBeGreaterThanOrEqual(54);
+        // Sessie 410: door verborgen footer en xl:h-8 subbalk passen volle 82x128-kaarten op 1536x832
+        expect(maten.isCompactDesktop, s.naam).toBe(s.verwachtCompact);
+        if (s.verwachtCompact) {
+          expect(maten.cardHeightPx, s.naam).toBeLessThan(128);
+        } else {
+          expect(maten.cardHeightPx, s.naam).toBeLessThanOrEqual(128);
+        }
+        expect(maten.cardWidthPx, s.naam).toBeLessThanOrEqual(82);
+        expect(maten.cardWidthPx, s.naam).toBeGreaterThanOrEqual(50);
         expect(maten.geschatteTotaleHoogtePx, s.naam).toBeLessThanOrEqual(s.height);
 
         // 13 kaarten in 4 kleurgroepen passen volledig binnen de beschikbare lakenbreedte
@@ -165,7 +170,7 @@ describe('Sessie 284 — Herstel speeltafel-scaling op 1920x1080, tweede monitor
         });
         expect(maten.geschatteTotaleHoogtePx, vp.naam).toBeLessThanOrEqual(vp.height);
         expect(maten.cardHeightPx, vp.naam).toBeLessThan(128);
-        expect(maten.cardWidthPx, vp.naam).toBeGreaterThanOrEqual(46);
+        expect(maten.cardWidthPx, vp.naam).toBeGreaterThanOrEqual(41);
       }
     });
   });

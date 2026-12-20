@@ -510,7 +510,7 @@ describe('Sessie 388 — Randgevallen uit de nulmeting (db-500-s1/s2/s3)', () =>
 
   describe('4. Versiecontrole Sessie 388', () => {
     it('behoudt APP_VERSION Alpha 1.0.0 met APP_SESSION >= 388', () => {
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
       expect(APP_SESSION).toBeGreaterThanOrEqual(388);
     });
   });

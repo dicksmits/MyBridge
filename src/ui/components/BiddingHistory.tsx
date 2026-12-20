@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef, type ReactElement } from 'react';
+import { useState, useMemo, useEffect, useRef, type ReactElement, type PointerEvent } from 'react';
 import {
   BodType,
   Kleur,
@@ -22,6 +22,7 @@ export interface BiddingHistoryProps {
   isCompact?: boolean;
   isCompactLandscape?: boolean;
   desktopCompactHoogte?: boolean;
+  fillHeight?: boolean;
   boardNumber?: number;
   vulnerability?: 'None' | 'NS' | 'EW' | 'All';
   onResetSpelNummer?: () => void;
@@ -145,7 +146,7 @@ export function formatteerBod(
     return { tekst: pasTekst, isRood: false, kleurCode: 'text-emerald-700 dark:text-emerald-400' };
   }
   if (bod.type === BodType.Double) {
-    return { tekst: 'X', isRood: true, kleurCode: 'text-red-600 dark:text-red-400 font-bold' };
+    return { tekst: 'X', isRood: true, kleurCode: 'text-[#C81E1E] dark:text-red-400 font-extrabold' };
   }
   if (bod.type === BodType.Redouble) {
     return { tekst: 'XX', isRood: false, kleurCode: 'text-blue-600 dark:text-blue-400 font-bold' };
@@ -180,6 +181,7 @@ export function BiddingHistory({
   isCompact = true,
   isCompactLandscape = false,
   desktopCompactHoogte = false,
+  fillHeight = false,
   boardNumber,
   vulnerability,
   onResetSpelNummer,
@@ -237,7 +239,7 @@ export function BiddingHistory({
     };
   });
 
-  const cellPadding = isCompact || desktopCompactHoogte ? 'py-1 px-1.5' : 'py-1.5 px-2';
+  const cellPadding = isCompact || desktopCompactHoogte ? 'py-1 px-1' : 'py-1 px-1.5';
 
   const kwetsbaarheidTekst =
     vulnerability === 'NS'
@@ -275,19 +277,18 @@ export function BiddingHistory({
     return rijen;
   }, [biedingen, normGever]);
 
-  // Law 40 (Partnership Understandings): toon alleen uitleg bij daadwerkelijk gealerteerde biedingen (alert === true)
-  const gealerteerdeBiedingen = useMemo(() => {
-    const startIdx = WINDRICHTINGEN.indexOf(normGever);
-    return biedingen
-      .map((bod, idx) => {
-        const speler = WINDRICHTINGEN[(startIdx + idx) % 4];
-        return { bod, speler, index: idx };
-      })
-      .filter((item) => Boolean(item.bod.alert));
-  }, [biedingen, normGever]);
-
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const alertsListRef = useRef<HTMLUListElement | null>(null);
+
+  const [actieveAlertTooltip, setActieveAlertTooltip] = useState<{
+    index: number;
+    bodTekst: string;
+    spelerNaam: string;
+    tekst: string;
+    leftPx: number;
+    topPx: number;
+    pinnedByTouch: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -296,10 +297,55 @@ export function BiddingHistory({
   }, [biedingen.length, veilingRijen.length]);
 
   useEffect(() => {
-    const list = alertsListRef.current;
-    if (!list) return;
-    list.scrollTop = list.scrollHeight;
-  }, [gealerteerdeBiedingen.length]);
+    if (!actieveAlertTooltip) return;
+    const sluitBijBuitenKlik = (event: Event) => {
+      const target = event.target as Node | null;
+      if (target && rootRef.current?.contains(target)) {
+        const knop = (target as HTMLElement).closest?.('[data-alert="true"]');
+        if (knop) return;
+      }
+      setActieveAlertTooltip(null);
+    };
+    const sluitBijEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActieveAlertTooltip(null);
+      }
+    };
+    document.addEventListener('pointerdown', sluitBijBuitenKlik);
+    document.addEventListener('keydown', sluitBijEscape);
+    return () => {
+      document.removeEventListener('pointerdown', sluitBijBuitenKlik);
+      document.removeEventListener('keydown', sluitBijEscape);
+    };
+  }, [actieveAlertTooltip]);
+
+  const openAlertTooltip = (
+    target: HTMLElement,
+    params: {
+      index: number;
+      bodTekst: string;
+      spelerNaam: string;
+      tekst: string;
+      pinnedByTouch: boolean;
+    }
+  ) => {
+    const rootEl = rootRef.current;
+    if (!rootEl) {
+      setActieveAlertTooltip({ ...params, leftPx: 8, topPx: 8 });
+      return;
+    }
+    const rootRect = rootEl.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const rawLeft = targetRect.left - rootRect.left + targetRect.width / 2;
+    const clampedLeft = Math.max(88, Math.min(Math.max(88, rootRect.width - 88), rawLeft));
+    const rawTop = targetRect.top - rootRect.top - 8;
+    const clampedTop = Math.max(36, rawTop);
+    setActieveAlertTooltip({
+      ...params,
+      leftPx: clampedLeft,
+      topPx: clampedTop,
+    });
+  };
 
   const handleBodClick = (
     item: BodSlotItem
@@ -381,18 +427,21 @@ export function BiddingHistory({
 
   return (
     <div
+      ref={rootRef}
       data-testid="bidding-history-table"
       className={`flex flex-col ${desktopCompactHoogte ? 'gap-1.5' : 'gap-2'} ${
-        !isCompact
-          ? desktopCompactHoogte
-            ? 'xl:max-h-[220px] overflow-y-auto'
-            : '[@media(min-width:1280px)_and_(max-height:1199px)]:max-h-[280px] 2xl:max-h-[460px] overflow-y-auto'
-          : ''
+        fillHeight
+          ? 'h-full min-h-0'
+          : !isCompact
+            ? desktopCompactHoogte
+              ? 'xl:max-h-[220px] overflow-y-auto'
+              : '[@media(min-width:1280px)_and_(max-height:1199px)]:max-h-[280px] 2xl:max-h-[460px] overflow-y-auto'
+            : ''
       } w-full max-w-full min-w-0 relative`}
     >
       <div className={`flex items-center justify-between gap-2 flex-wrap ${desktopCompactHoogte ? 'pb-1' : 'pb-1.5'} border-b border-slate-100 dark:border-slate-800`}>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t('biddingHistory.titel')}
           </span>
           {spelerLijnBadge && (
@@ -406,7 +455,7 @@ export function BiddingHistory({
         </div>
         <div
           data-testid="bidding-history-meta"
-          className="inline-flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums"
+          className="inline-flex items-center gap-1.5 flex-wrap text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums"
         >
           {boardNumber !== undefined && (
             <>
@@ -433,10 +482,10 @@ export function BiddingHistory({
           {vulnerability !== undefined && (
             <>
               <span
-                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-sans font-semibold ${
+                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-sans font-bold ${
                   vulnerability === 'None'
                     ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200'
-                    : 'bg-red-600 text-white'
+                    : 'bg-[#C81E1E] text-white'
                 }`}
               >
                 {kwetsbaarheidTekst}
@@ -457,15 +506,20 @@ export function BiddingHistory({
       {/* Vaste scrollbare overzichtscontainer zodat extra biedrondes de layout nooit verschuiven (Zero Layout Shift) */}
       <div
         ref={scrollContainerRef}
+        onScroll={() => {
+          if (actieveAlertTooltip) setActieveAlertTooltip(null);
+        }}
         data-testid="bidding-history-scroll-container"
-        className={`shrink-0 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
-          isCompactLandscape
-            ? 'h-32 sm:h-52 max-h-64'
-            : isCompact
-              ? 'h-44 sm:h-60 max-h-72 [@media(max-height:700px)]:h-36'
-              : desktopCompactHoogte
-                ? 'h-36 sm:h-40 max-h-44 xl:h-[116px] xl:max-h-[120px]'
-                : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1199px)]:!h-36 [@media(min-width:1280px)_and_(max-height:1199px)]:!max-h-40 2xl:h-80 2xl:max-h-96'
+        className={`${fillHeight ? 'flex-1 min-h-[200px] lg:min-h-0' : 'shrink-0'} border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/40 ${
+          fillHeight
+            ? 'max-h-80 lg:max-h-none'
+            : isCompactLandscape
+              ? 'h-32 sm:h-52 max-h-64'
+              : isCompact
+                ? 'h-44 sm:h-60 max-h-72 [@media(max-height:700px)]:h-36'
+                : desktopCompactHoogte
+                  ? 'h-36 sm:h-40 max-h-44 xl:h-[116px] xl:max-h-[120px]'
+                  : 'h-64 sm:h-72 max-h-80 [@media(min-width:1280px)_and_(max-height:1199px)]:!h-36 [@media(min-width:1280px)_and_(max-height:1199px)]:!max-h-40 2xl:h-80 2xl:max-h-96'
         } overflow-y-auto`}
       >
         <table className="w-full table-fixed text-center text-xs sm:text-sm border-collapse tabular-nums">
@@ -474,10 +528,10 @@ export function BiddingHistory({
               {WINDRICHTINGEN.map((w) => (
                 <th
                   key={w}
-                  className={`py-1.5 px-1 font-sans text-[11px] sm:text-xs ${
+                  className={`w-1/4 py-1 px-1 font-sans text-xs sm:text-sm tracking-wide ${
                     normAanDeBeurt === w
-                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 font-bold'
-                      : ''
+                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-[#163E23] dark:text-emerald-300 font-extrabold ring-1 ring-inset ring-emerald-500/40'
+                      : 'text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   {formatWindrichting(spelerNaarEngels(w), taal, { volledig: true })}
@@ -490,7 +544,7 @@ export function BiddingHistory({
               <tr>
                 <td
                   colSpan={4}
-                  className="py-5 text-slate-400 italic text-xs font-sans"
+                  className="py-5 text-slate-400 italic text-sm font-sans"
                 >
                   {t('biddingHistory.geenBiedingen')}
                 </td>
@@ -503,7 +557,7 @@ export function BiddingHistory({
                       return (
                         <td
                           key={sIdx}
-                          className={`${cellPadding} text-slate-300 dark:text-slate-600 select-none text-xs sm:text-sm`}
+                          className={`${cellPadding} text-slate-300 dark:text-slate-600 select-none text-sm sm:text-base`}
                         >
                           —
                         </td>
@@ -533,7 +587,12 @@ export function BiddingHistory({
                       taal,
                       { volledig: true }
                     );
-                    const bodTooltip = isUitlegBeschikbaar
+                    const alertTooltipTekst = slot.bod.alert
+                      ? kanToonAlertUitleg
+                        ? (slot.bod.uitleg ?? t('tafelUi.alertStandaardTitel'))
+                        : t('tafelUi.alertStandaardTitel')
+                      : null;
+                    const basisBodTooltip = isUitlegBeschikbaar
                       ? t('biddingHistory.klikVoorBieduitlegTooltip', {
                           speler: spelerVolledig,
                           bod: info.tekst,
@@ -541,10 +600,13 @@ export function BiddingHistory({
                       : bodRol === 'partner'
                         ? t('biddingHistory.partnerGeenUitlegWedstrijdTooltip')
                         : t('biddingHistory.eigenBodGeenUitlegTooltip');
+                    const bodTooltip = alertTooltipTekst
+                      ? `${alertTooltipTekst} — ${basisBodTooltip}`
+                      : basisBodTooltip;
                     return (
                       <td
                         key={sIdx}
-                        className={`${cellPadding} font-bold text-sm sm:text-base ${info.kleurCode ?? ''} ${
+                        className={`${cellPadding} font-extrabold text-[clamp(0.875rem,1vw,1.0625rem)] ${info.kleurCode ?? ''} ${
                           isActiveSlot ? 'bg-emerald-50 dark:bg-emerald-950/60 ring-1 ring-inset ring-emerald-400 dark:ring-emerald-600' : ''
                         }`}
                       >
@@ -553,9 +615,56 @@ export function BiddingHistory({
                             type="button"
                             data-testid="bod-analyse-trigger"
                             data-bieder={slot.speler}
+                            data-alert={slot.bod.alert ? 'true' : undefined}
                             data-uitleg-beschikbaar={isUitlegBeschikbaar ? 'true' : 'false'}
                             title={bodTooltip}
                             aria-label={bodTooltip}
+                            onMouseEnter={(e) => {
+                              if (!alertTooltipTekst) return;
+                              openAlertTooltip(e.currentTarget, {
+                                index: slot.index,
+                                bodTekst: info.tekst,
+                                spelerNaam: spelerVolledig,
+                                tekst: alertTooltipTekst,
+                                pinnedByTouch: false,
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setActieveAlertTooltip((prev) =>
+                                prev && prev.index === slot.index && !prev.pinnedByTouch
+                                  ? null
+                                  : prev
+                              );
+                            }}
+                            onFocus={(e) => {
+                              if (!alertTooltipTekst) return;
+                              openAlertTooltip(e.currentTarget, {
+                                index: slot.index,
+                                bodTekst: info.tekst,
+                                spelerNaam: spelerVolledig,
+                                tekst: alertTooltipTekst,
+                                pinnedByTouch: false,
+                              });
+                            }}
+                            onBlur={() => {
+                              setActieveAlertTooltip((prev) =>
+                                prev && prev.index === slot.index ? null : prev
+                              );
+                            }}
+                            onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
+                              if (!alertTooltipTekst || e.pointerType !== 'touch') return;
+                              if (actieveAlertTooltip?.index === slot.index) {
+                                setActieveAlertTooltip(null);
+                              } else {
+                                openAlertTooltip(e.currentTarget, {
+                                  index: slot.index,
+                                  bodTekst: info.tekst,
+                                  spelerNaam: spelerVolledig,
+                                  tekst: alertTooltipTekst,
+                                  pinnedByTouch: true,
+                                });
+                              }
+                            }}
                             onClick={() => handleBodClick(slot)}
                             className={`w-full min-h-[32px] sm:min-h-[34px] px-1.5 py-0.5 inline-flex items-center justify-center gap-1 group/btn transition-all rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631]/50 ${
                               isUitlegBeschikbaar
@@ -576,12 +685,9 @@ export function BiddingHistory({
                             </span>
                             {slot.bod.alert && (
                               <span
-                                className="inline-flex items-center justify-center w-3.5 h-3.5 text-[10px] font-bold bg-amber-500 text-white rounded-full shadow-xs"
-                                title={
-                                  kanToonAlertUitleg
-                                    ? (slot.bod.uitleg ?? t('tafelUi.alertStandaardTitel'))
-                                    : t('tafelUi.alertStandaardTitel')
-                                }
+                                data-testid="bidding-history-alert-badge"
+                                className="inline-flex items-center justify-center w-[18px] h-[18px] font-sans text-[13px] font-black leading-none bg-amber-500 text-white rounded-full shadow-xs shrink-0"
+                                aria-hidden="true"
                               >
                                 !
                               </span>
@@ -598,65 +704,30 @@ export function BiddingHistory({
         </table>
       </div>
 
-      {/* Alerts & Uitleg Tray (WBF Law 40) — uitsluitend gealerteerde biedingen; privé-uitleg van partner verborgen bij wedstrijdregels */}
-      {gealerteerdeBiedingen.length > 0 && (
+      {/* On-demand zwevende tooltip voor gealerteerde biedingen (hover, focus of touch; nul layout shift) */}
+      {actieveAlertTooltip && (
         <div
-          data-testid="bidding-alerts-tray"
-          className="p-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1 text-xs shrink-0"
+          role="tooltip"
+          data-testid="bidding-alert-tooltip"
+          style={{
+            left: `${actieveAlertTooltip.leftPx}px`,
+            top: `${actieveAlertTooltip.topPx}px`,
+            transform: 'translate(-50%, -100%)',
+          }}
+          className="pointer-events-none absolute z-40 max-w-[240px] rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/95 dark:bg-slate-900/95 px-2.5 py-1.5 text-left shadow-lg backdrop-blur-xs"
         >
-          <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
-            <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-900 dark:text-amber-300">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-500 text-white font-sans text-[12px] font-black leading-none shrink-0">
               !
             </span>
-            <span>{t('tafelUi.alertsEnConventiesTitel')}</span>
+            <span className="font-mono">{actieveAlertTooltip.bodTekst}</span>
+            <span className="font-sans font-semibold text-slate-500 dark:text-slate-400">
+              · {actieveAlertTooltip.spelerNaam}
+            </span>
           </div>
-          <ul
-            ref={alertsListRef}
-            className="divide-y divide-amber-200/50 dark:divide-amber-800/50 max-h-24 xl:max-h-[58px] overflow-y-auto"
-          >
-            {gealerteerdeBiedingen.map((item, idx) => {
-              const kanToonAlertUitlegItem = magAlertUitlegTonenInBiedscherm({
-                speler: item.speler,
-                mensPositie,
-                isSpelVoltooid,
-                isAnalyseTafel,
-                wedstrijdregels: effectieveWedstrijdregels,
-              });
-              const kanKlikItem = magBodUitlegTonenInBiedscherm({
-                speler: item.speler,
-                mensPositie,
-                isSpelVoltooid,
-                isAnalyseTafel,
-                wedstrijdregels: effectieveWedstrijdregels,
-                isInlineMode: inlineSelectionMode,
-              });
-              return (
-                <li
-                  key={idx}
-                  className={`py-1 flex flex-col gap-0.5 rounded-md px-1 transition-colors ${
-                    kanKlikItem
-                      ? 'hover:bg-amber-100/50 dark:hover:bg-amber-900/40 cursor-pointer'
-                      : 'cursor-default'
-                  }`}
-                  onClick={() => handleBodClick(item)}
-                >
-                  <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
-                    <span className="font-mono">
-                      {formatteerBod(item.bod, kaartSet, taal).tekst}
-                    </span>
-                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                      {formatWindrichting(spelerNaarEngels(item.speler), taal, { volledig: true })}
-                    </span>
-                  </div>
-                  {kanToonAlertUitlegItem && item.bod.uitleg && (
-                    <div className="text-amber-900 dark:text-amber-200 text-[11px] italic">
-                      {item.bod.uitleg}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-0.5 text-[11px] leading-snug text-slate-800 dark:text-slate-100">
+            {actieveAlertTooltip.tekst}
+          </p>
         </div>
       )}
 

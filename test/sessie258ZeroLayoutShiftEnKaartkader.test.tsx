@@ -210,8 +210,10 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
           <DichteKaart size="sm" />
         </I18nProvider>
       );
+      // Sessie 410: DichteKaart gebruikt rustige bg-white/90 + ring-1 i.p.v. bg-transparent voor beter contrast tegen het groene vilt
       expect(dichtHtml).toContain('border-0');
-      expect(dichtHtml).toContain('bg-transparent');
+      expect(dichtHtml).toContain('bg-white/90');
+      expect(dichtHtml).toContain('ring-1');
       expect(dichtHtml).not.toContain('border-slate-700');
 
       const prefsHtml = renderToStaticMarkup(
@@ -334,7 +336,7 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
         .split('data-testid="windroos-slag"')[1]
         .split('data-testid="centrale-slag-melding"')[0];
       expect(windroosBlok).not.toContain('p-0.5');
-      expect(windroosBlok).toContain('width:90px;height:128px');
+      expect(windroosBlok).toContain('width:82px;height:128px');
       expect(gewonnenSlagHtml).toContain('tabular-nums');
     });
 
@@ -408,7 +410,7 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
       // Compact 4-rijen zonder kaarten in harten/ruiten/klaveren
       const compactHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={[k(Kleur.Schoppen, Rang.Aas)]} windrichting="West" compact={true} />
+          <HandView hand={[k(Kleur.Schoppen, Rang.Aas)]} windrichting="West" compact={true} kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
       for (const kleur of [Kleur.Schoppen, Kleur.Harten, Kleur.Ruiten, Kleur.Klaveren]) {
@@ -419,7 +421,7 @@ describe('Sessie 258 — Geen dubbel kaartkader, Zero Layout Shift & UI-richtlij
       // 1-rij modus met 0 kaarten behoudt volledige kaarthoogte (h-[56px] sm:h-[68px] md:h-[72px])
       const eenRijLeegHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={[]} windrichting="Zuid" opEenRij={true} />
+          <HandView hand={[]} windrichting="Zuid" opEenRij={true} kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
       const eenRijTag =

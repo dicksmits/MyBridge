@@ -5,6 +5,7 @@ import { I18nProvider, stelActieveTaalIn } from '../src/i18n';
 import { nlVertalingen } from '../src/i18n/locales/nl';
 import { enVertalingen } from '../src/i18n/locales/en';
 import { frVertalingen } from '../src/i18n/locales/fr';
+import { setDevBiddingTraceEnabled } from '../src/utils/devMode';
 import {
   RemoteTableTransport,
   bouwWebSocketUrl,
@@ -281,16 +282,26 @@ describe('Sessie 406 — Minimaal NetworkPanel & RemoteTableTransport (Fase 2b)'
     expect(html.toLowerCase()).not.toContain('reset-table');
   });
 
-  it('4. hangt subtiele Netwerk-test toggle in de app zonder de Header te verstoren en opent NetworkPanel', () => {
-    const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
-    expect(geslotenHtml).toContain('data-testid="network-test-toggle-btn"');
-    expect(geslotenHtml).toContain('Netwerk-test');
-    expect(geslotenHtml).not.toContain('data-testid="network-panel"');
+  it('4. hangt subtiele Netwerk-test toggle uitsluitend in developer-modus zonder de Header te verstoren en opent NetworkPanel', () => {
+    setDevBiddingTraceEnabled(false);
+    const zonderDevHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
+    expect(zonderDevHtml).not.toContain('data-testid="network-test-toggle-btn"');
+    expect(zonderDevHtml).not.toContain('data-testid="network-panel"');
 
-    const openHtml = renderToStaticMarkup(
-      <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
-    );
-    expect(openHtml).toContain('data-testid="network-panel"');
+    setDevBiddingTraceEnabled(true);
+    try {
+      const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
+      expect(geslotenHtml).toContain('data-testid="network-test-toggle-btn"');
+      expect(geslotenHtml).toContain('Netwerk-test');
+      expect(geslotenHtml).not.toContain('data-testid="network-panel"');
+
+      const openHtml = renderToStaticMarkup(
+        <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
+      );
+      expect(openHtml).toContain('data-testid="network-panel"');
+    } finally {
+      setDevBiddingTraceEnabled(false);
+    }
   });
 
   it('5. heeft 100% meertalige sleutelpariteit (NL / EN / FR) voor networkPanel', () => {

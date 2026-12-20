@@ -62,7 +62,7 @@ function dealNaarPbnString(deal: Deal): string {
 describe('Sessie 245 (Alpha 0.245) — Documentatie & Voorbeeldspellen voor Zar-punten weging', () => {
   it('1. Versie volgt sessienummer (minimaal Alpha 0.245) conform Grondregel B17', () => {
     expect(APP_SESSION).toBeGreaterThanOrEqual(245);
-    expect(APP_VERSION).toBe('Alpha 1.1.0');
+    expect(APP_VERSION).toBe('Alpha 1.2.0');
   });
 
   describe('2. Systeemoverzichten & helpteksten nuanceren 1-openingen en cuebids drietalig (NL / EN / FR)', () => {

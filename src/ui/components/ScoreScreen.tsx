@@ -34,6 +34,9 @@ export interface ScoreScreenProps {
   isClubzitting?: boolean;
   spelerLijn?: 'NS' | 'EW';
   onBekijkLaatsteSlag?: () => void;
+  volgendSpelLabel?: string;
+  onNieuweDeal?: () => void;
+  nieuweDealLabel?: string;
 }
 
 export interface ResultaatSlagenOverzichtProps {
@@ -218,6 +221,9 @@ export function ScoreScreen({
   isToernooiModus,
   spelerLijn = 'NS',
   onBekijkLaatsteSlag,
+  volgendSpelLabel,
+  onNieuweDeal,
+  nieuweDealLabel,
 }: ScoreScreenProps): ReactElement {
   const { t, taal } = useTranslation();
   const voorkeuren = getStoredPreferences();
@@ -499,9 +505,21 @@ export function ScoreScreen({
         >
           <RotateCcw className="w-4 h-4" />
           <span>
-            {isSpelerProfiel ? t('scoreScreen.nieuwSpelKort') : t('scoreScreen.nieuwSpelKnop')}
+            {volgendSpelLabel ??
+              (isSpelerProfiel ? t('scoreScreen.nieuwSpelKort') : t('scoreScreen.nieuwSpelKnop'))}
           </span>
         </button>
+
+        {onNieuweDeal && (
+          <button
+            type="button"
+            data-testid="eindscore-nieuwe-deal-btn"
+            onClick={onNieuweDeal}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold text-sm rounded-xl transition-colors cursor-pointer"
+          >
+            <span>{nieuweDealLabel ?? t('speeltafel.pbnReeksNieuweDealKnop')}</span>
+          </button>
+        )}
 
         {onTerugNaarToernooi && isToernooiModus !== false && (
           <button

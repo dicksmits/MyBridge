@@ -1,6 +1,7 @@
 /**
- * Centrale, meertalige release-bron voor MyBridge (Sessie 405 — Alpha 1.1.0).
- * Bevat de Highlights (voor o.a. de eenmalige update-melding) en de volledige Changelog (voor Over & Credits).
+ * Centrale, meertalige release-bron voor MyBridge (Sessie 415 — Alpha 1.2.0).
+ * Bevat de Highlights (voor o.a. de eenmalige update-melding), de compacte Changelog
+ * en de korte historie van eerdere versies (voor Over & Credits).
  */
 
 import { APP_RELEASE_NUMBER, APP_VERSION } from '../config/version';
@@ -23,96 +24,79 @@ export interface LocalizedReleaseNotes {
   displayVersion: string;
   highlights: readonly ReleaseHighlight[];
   changelog: readonly ReleaseChangelogCategory[];
+  previousVersions: readonly string[];
 }
 
 export interface ReleaseNotesBundle {
   version: string;
   displayVersion: string;
-  locales: Record<OndersteundeTaal, Omit<LocalizedReleaseNotes, 'version' | 'displayVersion'>>;
+  previousVersions: readonly string[];
+  locales: Record<
+    OndersteundeTaal,
+    Omit<LocalizedReleaseNotes, 'version' | 'displayVersion' | 'previousVersions'>
+  >;
 }
 
 export const RELEASE_NOTES: ReleaseNotesBundle = {
   version: APP_RELEASE_NUMBER,
   displayVersion: APP_VERSION,
+  previousVersions: ['Alpha 1.1.0'],
   locales: {
     nl: {
       highlights: [
         {
-          id: 'custom-json-conventions',
-          title: 'Eigen conventies via JSON',
-          description: 'Modulaire ondersteuning voor eigen conventies in drie stappen opgebouwd.',
+          id: 'bidding-screen-balance',
+          title: 'Biedscherm',
+          description:
+            'Veiling links / biedbox rechts in betere balans, compactere 7×5-biedbox, sterker contrast voor ♥ en ♦, en alert-uitleg alleen on-demand via tooltip (hover/tap).',
         },
         {
-          id: 'le-sef-system',
-          title: 'Le SEF (Système d’Enseignement Français)',
+          id: 'table-and-cards',
+          title: 'Speeltafel & kaarten',
           description:
-            'Nieuw standaard Frans biedsysteem en Franse bridgetermen toegevoegd naast de bestaande systemen.',
+            'Grotere schaling via clamp(), schone hoekindices (H, V, B en ♠, ♥, ♦, ♣), rustiger slagvak en compacter chroom op #spelen/tafel.',
         },
         {
-          id: 'robot-sliders-budget',
-          title: 'Robot-sliders & variabel denkniveau',
+          id: 'controls-and-fullscreen',
+          title: 'Bediening',
           description:
-            'Drie overzichtelijke 3-staps sliders voor Denkniveau, Biedagressiviteit en Speelpauze met variabel Monte-Carlo/DDS-tijdbudget.',
+            'Fullscreen-knop in de actiebalk, eenmalige fullscreen-tip op desktop ≤ 1920×1080 en speelkaart-hint als overlay zonder layout-shift.',
         },
         {
-          id: 'example-conventions-bidding',
-          title: 'Nieuwe voorbeeldconventies & biedtheorie',
-          description:
-            'Control-antwoorden na sterke 2♣ (Aas = 2, Heer = 1), Sterke 2♦ (8/9 slagen, relay 2♥) plus balancen en uitnemen.',
+          id: 'system-card-pdf',
+          title: 'Systeemkaart / PDF',
+          description: 'Rustigere actieknoppen en fix voor i18n-keys in de preview.',
         },
         {
-          id: 'biedermeijer-rood-play',
-          title: 'Sterker af- en tegenspel',
+          id: 'hand-workshop-batch',
+          title: 'Handwerkplaats',
           description:
-            'Uitkomstplan tegen troef, naspel naar introevers (Biedermeijer Rood 09 & 10) en gerichte verbeteringen op slem- en randgevallen.',
+            'Batch-generatie (1–100 spellen, standaard 1) met oplopende nummering, gever/kwetsbaarheid-cyclus en .pbn-export.',
         },
         {
-          id: 'responsive-ui',
-          title: 'Responsieve speeltafel & rustige schermen',
+          id: 'dev-network-gating',
+          title: 'Overig',
           description:
-            'Gebalanceerde verhoudingen voor desktop (1920×1080 en 2560×1440), tablet en smartphone, plus rustigere toernooi- en analyseschermen.',
+            'Knop naar het netwerkscherm verborgen wanneer developer-modus uitstaat.',
         },
       ],
       changelog: [
         {
-          id: 'bidding-conventions',
-          title: 'Bieden & Conventies',
+          id: 'ui-and-cards',
+          title: 'Biedscherm, Speeltafel & Bediening',
           items: [
-            'Eigen conventies via JSON: modulaire ondersteuning voor eigen conventieregels in drie fasen (schema, beheer en speeltafelintegratie).',
-            'Nieuw standaard biedsysteem: Le SEF (Système d’Enseignement Français).',
-            'Laadbare voorbeeldconventies: Control-antwoorden na sterke 2♣ (Aas = 2, Heer = 1) en Sterke 2♦ (8/9 slagen, relay 2♥).',
-            'Biedtheorie & competitief bieden uitgebreid met balancen en uitnemen, plus Zar-schatting als grensgeval-criterium voor biedagressiviteit.',
-            'Bridge TV (v1.12) naamgeving, inhoudelijke controle en voorbeeldsystemen-tooltip opgeschoond.',
-            'Bugfix: opener past niet langer ten onrechte op een nieuwe kleur van antwoorder na een tussenbod.',
+            'Biedscherm: veiling links / biedbox rechts in betere balans, compactere 7×5-biedbox, sterker contrast voor ♥ en ♦, en alert-uitleg alleen on-demand via tooltip (hover/tap).',
+            'Speeltafel & kaarten: grotere schaling via clamp(), schone hoekindices (H, V, B en ♠, ♥, ♦, ♣), rustiger slagvak en compacter chroom op #spelen/tafel.',
+            'Bediening: Fullscreen-knop in de actiebalk, eenmalige fullscreen-tip op desktop ≤ 1920×1080 en speelkaart-hint als overlay zonder layout-shift.',
           ],
         },
         {
-          id: 'ai-dds-play',
-          title: 'Speelsterkte & Robots (AI / DDS)',
+          id: 'tools-and-workshop',
+          title: 'Systeemkaart, Handwerkplaats & Overig',
           items: [
-            'Variabel reken-/tijdbudget voor robots (Monte-Carlo / DDS) en 3-staps sliders voor Denkniveau, Biedagressiviteit en Speelpauze robots.',
-            'Spelverbeteringen uit Biedermeijer Rood 09 & 10: uitkomstplan tegen troef, naspel naar introevers en verdelings-tie-breakers.',
-            'Gerichte aanscherpingen voor slem-, manche- en randgevallen op basis van 500-spellen benchmarkanalyses.',
-            'Bieduitleg van je robotpartner direct zichtbaar bij aanklikken in de oefenmodus (wanneer wedstrijdmodus uit staat).',
-          ],
-        },
-        {
-          id: 'ui-responsiveness',
-          title: 'Gebruikersinterface & Responsiviteit',
-          items: [
-            'Responsieve layout voor desktop (1920×1080 & 2560×1440), tablet en smartphone (portrait & landscape) binnen één gedeeld tafelpad.',
-            'Compactere biedbox op schermen kleiner dan 2560×1440, begrensde veilinghoogte, stabiele eindcontract-breedte en strakkere uitlijning van dummy en zijhanden.',
-            'Rustigere en consistentere indeling op de schermen voor Toernooien, Analysetafel en Voorkeuren.',
-            'Correcte leidervermelding in claimmeldingen van robots en altijd volledig zichtbare navigatie- en actieknoppen.',
-          ],
-        },
-        {
-          id: 'i18n-release',
-          title: 'Meertaligheid & Release',
-          items: [
-            'Volledige pre-release audit en aanscherping van drietaligheid (Nederlands, Engels en Frans) inclusief bridgetermen.',
-            'CLI-ondersteuning toegevoegd voor --aggressiveness en --thinking in het benchmark-instrument.',
-            'Schone release-versieweergave (Alpha 1.1.0), overzicht van vernieuwingen, installatie-informatie en eenmalige update-melding.',
+            'Systeemkaart / PDF: rustigere actieknoppen en fix voor i18n-keys in de preview.',
+            'Handwerkplaats: batch-generatie (1–100 spellen, standaard 1) met oplopende nummering, gever/kwetsbaarheid-cyclus en .pbn-export.',
+            'Overig: knop naar het netwerkscherm verborgen wanneer developer-modus uitstaat.',
           ],
         },
       ],
@@ -120,81 +104,57 @@ export const RELEASE_NOTES: ReleaseNotesBundle = {
     en: {
       highlights: [
         {
-          id: 'custom-json-conventions',
-          title: 'Custom conventions via JSON',
-          description: 'Modular support for custom conventions built in three structured steps.',
+          id: 'bidding-screen-balance',
+          title: 'Bidding screen',
+          description:
+            'Better balance between auction (left) and bidding box (right), tighter 7×5 bidding box, stronger contrast for ♥ and ♦, and on-demand alert tooltips (hover/tap).',
         },
         {
-          id: 'le-sef-system',
-          title: 'Le SEF (Système d’Enseignement Français)',
+          id: 'table-and-cards',
+          title: 'Play table & cards',
           description:
-            'Added the standard French bidding system and French bridge terminology alongside existing systems.',
+            'Larger scaling via clamp(), clean corner indices (K, Q, J and ♠, ♥, ♦, ♣), calmer trick area, and more compact chrome on #spelen/tafel.',
         },
         {
-          id: 'robot-sliders-budget',
-          title: 'Robot sliders & variable thinking budget',
+          id: 'controls-and-fullscreen',
+          title: 'Controls',
           description:
-            'Clear 3-step sliders for Thinking Level, Bidding Aggressiveness, and Robot Play Pace with variable Monte-Carlo/DDS time budgets.',
+            'Fullscreen button in the action bar, one-time fullscreen tip on desktop ≤ 1920×1080, and card-play hints as a zero-shift overlay.',
         },
         {
-          id: 'example-conventions-bidding',
-          title: 'New sample conventions & bidding theory',
-          description:
-            'Control responses after strong 2♣ (Ace = 2, King = 1), Strong 2♦ (8/9 tricks, 2♥ relay), plus balancing and takeout bidding.',
+          id: 'system-card-pdf',
+          title: 'System card / PDF',
+          description: 'Calmer action buttons and fixed i18n keys in the preview.',
         },
         {
-          id: 'biedermeijer-rood-play',
-          title: 'Stronger declarer play & defense',
+          id: 'hand-workshop-batch',
+          title: 'Hand composer',
           description:
-            'Trump opening-lead plans, ruff-oriented continuations (Biedermeijer Rood 09 & 10), and targeted slam and edge-case improvements.',
+            'Batch generation (1–100 deals, default 1) with sequential board numbering, automatic dealer/vulnerability rotation, and .pbn export.',
         },
         {
-          id: 'responsive-ui',
-          title: 'Responsive table & calmer screens',
-          description:
-            'Balanced proportions on desktop (1920×1080 and 2560×1440), tablet, and smartphone, plus cleaner Tournament and Analysis screens.',
+          id: 'dev-network-gating',
+          title: 'Other',
+          description: 'Network test button hidden when developer mode is turned off.',
         },
       ],
       changelog: [
         {
-          id: 'bidding-conventions',
-          title: 'Bidding & Conventions',
+          id: 'ui-and-cards',
+          title: 'Bidding Screen, Table & Controls',
           items: [
-            'Custom conventions via JSON: modular support for custom convention rules built across three phases (schema, manager, and table integration).',
-            'New standard bidding system: Le SEF (Système d’Enseignement Français).',
-            'Loadable sample conventions: Control responses after strong 2♣ (Ace = 2, King = 1) and Strong 2♦ (8/9 tricks, 2♥ relay).',
-            'Expanded competitive bidding theory with balancing and takeout bids, plus Zar evaluation as a borderline criterion for bidding aggressiveness.',
-            'Cleaned up Bridge TV (v1.12) naming, rule audit, and example systems tooltips.',
-            'Bugfix: opener no longer mistakenly passes responder’s new suit after an opponent overcall.',
+            'Bidding screen: better balance between auction (left) and bidding box (right), tighter 7×5 bidding box, stronger contrast for ♥ and ♦, and on-demand alert tooltips (hover/tap).',
+            'Play table & cards: larger scaling via clamp(), clean corner indices (K, Q, J and ♠, ♥, ♦, ♣), calmer trick area, and more compact chrome on #spelen/tafel.',
+            'Controls: Fullscreen button in the action bar, one-time fullscreen tip on desktop ≤ 1920×1080, and card-play hints as a zero-shift overlay.',
           ],
         },
         {
-          id: 'ai-dds-play',
-          title: 'Playing Strength & Robots (AI / DDS)',
+          id: 'tools-and-workshop',
+          title: 'System Card, Hand Composer & Other',
           items: [
-            'Variable computation/time budget for robots (Monte-Carlo / DDS) and 3-step sliders for Thinking Level, Bidding Aggressiveness, and Robot Play Pace.',
-            'Card-play improvements from Biedermeijer Rood 09 & 10: trump opening leads, playing for partner ruffs, and distribution tie-breakers.',
-            'Targeted refinements for slam, game, and edge-case hands based on 500-board benchmark analyses.',
-            'Partner bid explanations visible on click in practice mode (when tournament rules are turned off).',
-          ],
-        },
-        {
-          id: 'ui-responsiveness',
-          title: 'User Interface & Responsiveness',
-          items: [
-            'Responsive layout for desktop (1920×1080 & 2560×1440), tablet, and smartphone (portrait & landscape) using one shared table pipeline.',
-            'Compact bidding box on screens below 2560×1440, bounded auction height, stable final-contract width, and tighter alignment of dummy and side hands.',
-            'Calmer and more consistent layouts across the Tournament, Analysis Table, and Preferences screens.',
-            'Accurate declarer attribution in robot claim notices and unclipped navigation and action buttons.',
-          ],
-        },
-        {
-          id: 'i18n-release',
-          title: 'Multilingual Support & Release',
-          items: [
-            'Full pre-release audit and refinement of trilingual support (Dutch, English, and French) including bridge terminology.',
-            'Added CLI support for --aggressiveness and --thinking in the benchmark runner.',
-            'Clean release version display (Alpha 1.1.0), What’s New overview, installation guide, and one-time update notice.',
+            'System card / PDF: calmer action buttons and fixed i18n keys in the preview.',
+            'Hand composer: batch generation (1–100 deals, default 1) with sequential board numbering, automatic dealer/vulnerability rotation, and .pbn export.',
+            'Other: network test button hidden when developer mode is turned off.',
           ],
         },
       ],
@@ -202,82 +162,58 @@ export const RELEASE_NOTES: ReleaseNotesBundle = {
     fr: {
       highlights: [
         {
-          id: 'custom-json-conventions',
-          title: 'Conventions personnalisées via JSON',
+          id: 'bidding-screen-balance',
+          title: 'Écran d’enchères',
           description:
-            'Prise en charge modulaire des conventions personnalisées construite en trois étapes.',
+            'Meilleur équilibre entre la séquence (gauche) et la boîte d’enchères (droite), grille 7×5 plus compacte, contraste renforcé pour ♥ et ♦, et alertes à la demande (survol/clic).',
         },
         {
-          id: 'le-sef-system',
-          title: 'Le SEF (Système d’Enseignement Français)',
+          id: 'table-and-cards',
+          title: 'Table de jeu & cartes',
           description:
-            'Nouveau système d’enchères français standard et terminologie française du bridge ajoutés.',
+            'Échelle agrandie via clamp(), index d’angle nets (R, D, V et ♠, ♥, ♦, ♣), tapis de levée apaisé et barre plus compacte sur #spelen/tafel.',
         },
         {
-          id: 'robot-sliders-budget',
-          title: 'Curseurs des robots & budget de calcul variable',
+          id: 'controls-and-fullscreen',
+          title: 'Commandes',
           description:
-            'Curseurs clairs à 3 paliers pour le Niveau de réflexion, l’Agressivité aux enchères et le Rythme de jeu avec budget Monte-Carlo/DDS variable.',
+            'Bouton plein écran dans la barre d’actions, astuce unique sur ordinateur ≤ 1920×1080 et indice de jeu affiché en superposition sans décalage.',
         },
         {
-          id: 'example-conventions-bidding',
-          title: 'Nouvelles conventions d’exemple & théorie d’enchères',
-          description:
-            'Réponses en contrôles après 2♣ fort (As = 2, Roi = 1), 2♦ fort (8/9 levées, relais 2♥), ainsi que réveil et contre d’appel.',
+          id: 'system-card-pdf',
+          title: 'Carte de système / PDF',
+          description: 'Boutons d’action plus sobres et correction des clés i18n dans l’aperçu.',
         },
         {
-          id: 'biedermeijer-rood-play',
-          title: 'Jeu du déclarant et défense renforcés',
+          id: 'hand-workshop-batch',
+          title: 'Atelier de mains',
           description:
-            'Plan d’entame à l’atout, retours orientés vers la coupe (Biedermeijer Rood 09 & 10) et améliorations ciblées sur les chelems et cas limites.',
+            'Génération par lots (1–100 donnes, défaut 1) avec numérotation continue, cycle donneur/vulnérabilité automatique et export .pbn.',
         },
         {
-          id: 'responsive-ui',
-          title: 'Table réactive & écrans apaisés',
+          id: 'dev-network-gating',
+          title: 'Autres',
           description:
-            'Proportions équilibrées sur ordinateur (1920×1080 et 2560×1440), tablette et smartphone, et écrans Tournoi et Analyse plus clairs.',
+            'Bouton vers l’écran réseau masqué lorsque le mode développeur est désactivé.',
         },
       ],
       changelog: [
         {
-          id: 'bidding-conventions',
-          title: 'Enchères & Conventions',
+          id: 'ui-and-cards',
+          title: 'Écran d’enchères, Table & Commandes',
           items: [
-            'Conventions personnalisées via JSON : prise en charge modulaire en trois phases (schéma, éditeur et intégration à la table).',
-            'Nouveau système d’enchères standard : Le SEF (Système d’Enseignement Français).',
-            'Conventions d’exemple intégrées : réponses en contrôles après 2♣ fort (As = 2, Roi = 1) et 2♦ fort (8/9 levées, relais 2♥).',
-            'Enchères compétitives enrichies avec réveil et contre d’appel, ainsi que l’évaluation ZAR comme critère limite pour l’agressivité.',
-            'Nettoyage de la dénomination Bridge TV (v1.12), vérification du contenu et info-bulle des systèmes d’exemple.',
-            'Correction : l’ouvreur ne passe plus à tort sur une nouvelle couleur du répondant après une intervention.',
+            'Écran d’enchères : meilleur équilibre entre la séquence (gauche) et la boîte d’enchères (droite), grille 7×5 plus compacte, contraste renforcé pour ♥ et ♦, et alertes à la demande (survol/clic).',
+            'Table de jeu & cartes : échelle agrandie via clamp(), index d’angle nets (R, D, V et ♠, ♥, ♦, ♣), tapis de levée apaisé et barre plus compacte sur #spelen/tafel.',
+            'Commandes : bouton Fullscreen (plein écran) dans la barre d’actions, astuce unique sur ordinateur ≤ 1920×1080 et indice de jeu affiché en superposition sans décalage.',
           ],
         },
         {
-          id: 'ai-dds-play',
-          title: 'Niveau de jeu & Robots (IA / DDS)',
+          id: 'tools-and-workshop',
+          title: 'Carte de système, Atelier & Autres',
           items: [
-            'Budget de calcul/temps variable pour les robots (Monte-Carlo / DDS) et curseurs à 3 paliers pour le Niveau de réflexion, l’Agressivité et le Rythme de jeu.',
-            'Améliorations issues de Biedermeijer Rood 09 & 10 : entame contre contrat à l’atout, retours pour faire couper le partenaire et départage de distribution.',
-            'Ajustements ciblés pour les chelems, manches et cas limites sur la base de benchmarks de 500 donnes.',
-            'Explication de l’enchère du partenaire robot visible au clic en mode entraînement (lorsque le mode tournoi est désactivé).',
-          ],
-        },
-        {
-          id: 'ui-responsiveness',
-          title: 'Interface & Réactivité',
-          items: [
-            'Mise en page réactive pour ordinateur (1920×1080 & 2560×1440), tablette et smartphone (portrait & paysage) via un parcours unique partagé.',
-            'Boîte d’enchères compacte sous 2560×1440, hauteur de séquence maîtrisée, largeur stable pour le contrat final et alignement net du mort et des mains latérales.',
-            'Présentation plus calme et cohérente pour les écrans Tournois, Table d’analyse et Préférences.',
-            'Mention exacte du déclarant dans les annonces de revendication des robots et boutons de navigation entièrement visibles.',
-          ],
-        },
-        {
-          id: 'i18n-release',
-          title: 'Multilinguisme & Publication',
-          items: [
-            'Audit complet pré-publication et affinage du trilinguisme (néerlandais, anglais et français) incluant la terminologie du bridge.',
-            'Ajout de la prise en charge CLI pour --aggressiveness et --thinking dans l’outil de benchmark.',
-            'Affichage propre de la version (Alpha 1.1.0), aperçu des nouveautés, guide d’installation et notification unique de mise à jour.',
+            'Carte de système / PDF : boutons d’action plus sobres et correction des clés i18n dans l’aperçu.',
+            'Atelier de mains : génération par lots (1–100 donnes, défaut 1) avec numérotation continue, cycle donneur/vulnérabilité automatique et export .pbn.',
+            'Autres : bouton vers l’écran réseau masqué lorsque le mode développeur est désactivé.',
           ],
         },
       ],
@@ -292,5 +228,6 @@ export function getReleaseNotes(taal: OndersteundeTaal = 'nl'): LocalizedRelease
     displayVersion: RELEASE_NOTES.displayVersion,
     highlights: locale.highlights,
     changelog: locale.changelog,
+    previousVersions: RELEASE_NOTES.previousVersions,
   };
 }

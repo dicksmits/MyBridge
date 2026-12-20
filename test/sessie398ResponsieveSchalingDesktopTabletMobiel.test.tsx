@@ -105,11 +105,11 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
   });
 
   describe('1. Desktop 1920x1080 (met browser-header & taakbalk) en 1440x900 baseline', () => {
-    it('behoudt de vertrouwde 90x128px / 80x114px baseline op 1440x900', () => {
+    it('behoudt de vertrouwde 82x128px / 73x114px baseline op 1440x900', () => {
       const maten1440 = berekenDesktopSpeeltafelMaten(1440, 900);
-      expect(maten1440.cardWidthPx).toBe(90);
+      expect(maten1440.cardWidthPx).toBe(82);
       expect(maten1440.cardHeightPx).toBe(128);
-      expect(maten1440.biddingCardWidthPx).toBe(80);
+      expect(maten1440.biddingCardWidthPx).toBe(73);
       expect(maten1440.biddingCardHeightPx).toBe(114);
       expect(maten1440.geschatteTotaleHoogtePx).toBeLessThanOrEqual(900);
     });
@@ -122,10 +122,10 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       ]) {
         const maten = berekenDesktopSpeeltafelMaten(vp.width, vp.height);
         expect(maten.geschatteTotaleHoogtePx, vp.naam).toBeLessThanOrEqual(vp.height);
-        expect(maten.cardWidthPx, vp.naam).toBeGreaterThanOrEqual(90);
+        expect(maten.cardWidthPx, vp.naam).toBeGreaterThanOrEqual(82);
         expect(maten.cardHeightPx, vp.naam).toBeGreaterThanOrEqual(128);
-        // Biedkaarten benutten op 1080p desktop meer ruimte dan de oude 80x114px
-        expect(maten.biddingCardWidthPx, vp.naam).toBeGreaterThanOrEqual(90);
+        // Biedkaarten benutten op 1080p desktop meer ruimte dan de oude 73x114px
+        expect(maten.biddingCardWidthPx, vp.naam).toBeGreaterThanOrEqual(82);
         expect(maten.biddingCardHeightPx, vp.naam).toBeGreaterThanOrEqual(128);
         // Bredere lakenbreedte voorkomt onnodige horizontale prop bij 13 kaarten
         expect(maten.beschikbareHandBreedtePx, vp.naam).toBeGreaterThanOrEqual(1200);
@@ -148,7 +148,7 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
         hasOpenOwDummy: true,
       });
       expect(matenOw.geschatteTotaleHoogtePx).toBeLessThanOrEqual(940);
-      expect(matenOw.cardWidthPx).toBeGreaterThanOrEqual(72);
+      expect(matenOw.cardWidthPx).toBeGreaterThanOrEqual(66);
       expect(matenOw.cardHeightPx).toBeGreaterThanOrEqual(102);
       expect(matenOw.owDummyMaxRijBreedtePx).toBeGreaterThanOrEqual(360);
     });
@@ -162,11 +162,11 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       ]) {
         const maten = berekenDesktopSpeeltafelMaten(vp.width, vp.height);
         expect(maten.geschatteTotaleHoogtePx, vp.naam).toBeLessThanOrEqual(vp.height);
-        expect(maten.cardWidthPx, vp.naam).toBeGreaterThanOrEqual(115);
+        expect(maten.cardWidthPx, vp.naam).toBeGreaterThanOrEqual(105);
         expect(maten.cardHeightPx, vp.naam).toBeGreaterThanOrEqual(164);
-        expect(maten.biddingCardWidthPx, vp.naam).toBeGreaterThanOrEqual(112);
+        expect(maten.biddingCardWidthPx, vp.naam).toBeGreaterThanOrEqual(103);
         expect(maten.biddingCardHeightPx, vp.naam).toBeGreaterThanOrEqual(160);
-        expect(maten.beschikbareHandBreedtePx, vp.naam).toBeGreaterThanOrEqual(1480);
+        expect(maten.beschikbareHandBreedtePx, vp.naam).toBeGreaterThanOrEqual(1400);
 
         const matenOw = berekenDesktopSpeeltafelMaten(vp.width, vp.height, {
           hasOpenOwDummy: true,
@@ -174,7 +174,7 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
         expect(matenOw.geschatteTotaleHoogtePx, `${vp.naam} (OW-dummy)`).toBeLessThanOrEqual(
           vp.height
         );
-        expect(matenOw.cardWidthPx, `${vp.naam} (OW-dummy)`).toBeGreaterThanOrEqual(100);
+        expect(matenOw.cardWidthPx, `${vp.naam} (OW-dummy)`).toBeGreaterThanOrEqual(91);
         expect(matenOw.cardHeightPx, `${vp.naam} (OW-dummy)`).toBeGreaterThanOrEqual(142);
       }
     });
@@ -200,9 +200,10 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
         `width:${maten2560.biddingCardWidthPx}px;height:${maten2560.biddingCardHeightPx}px`
       );
       expect(biedBlok).not.toContain('width:80px;height:114px');
-      // Biedbox en biedverloop schalen mee op 2xl schermen
-      expect(biedHtml).toContain('2xl:h-9');
-      expect(biedHtml).toContain('2xl:h-80');
+      // Biedbox blijft compact op 2xl schermen en biedverloop volgt exact dezelfde hoogte
+      expect(biedHtml).toContain('h-[30px]');
+      expect(biedHtml).toContain('lg:absolute lg:inset-0');
+      expect(biedHtml).toContain('flex-1');
 
       const speelHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
@@ -219,7 +220,7 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       expect(speelHtml).toContain(
         `width:${maten2560.cardWidthPx}px;height:${maten2560.cardHeightPx}px`
       );
-      expect(speelHtml).toContain('2xl:max-w-[1440px]');
+      expect(speelHtml).toContain('2xl:max-w-[1700px]');
     });
   });
 
@@ -315,7 +316,8 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       const floatingTag =
         biedPhoneHtml.match(/<div[^>]*data-testid="floating-laken-bidding-box"[^>]*>/)?.[0] ?? '';
       expect(floatingTag).toContain('overflow-y-auto');
-      expect(biedPhoneHtml).toContain('data-testid="bidding-alerts-tray"');
+      expect(biedPhoneHtml).toContain('data-testid="bidding-history-alert-badge"');
+      expect(biedPhoneHtml).not.toContain('data-testid="bidding-alerts-tray"');
 
       // Smartphone portrait met open OW-dummy: windroos + OW-dummy + tegenstander passen binnen 360px en 390px
       for (const vp of [
@@ -403,10 +405,10 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       const appSpeeltafelHtml = renderToStaticMarkup(
         <App initieleTab="speeltafel" initieleSpeelModus="tafel" />
       );
-      expect(appSpeeltafelHtml).toContain('xl:py-1 2xl:py-1.5');
+      expect(appSpeeltafelHtml).toContain('xl:py-1 2xl:py-1');
       const footerTag =
         appSpeeltafelHtml.match(/<footer[^>]*data-testid="app-footer"[^>]*>/)?.[0] ?? '';
-      expect(footerTag).toContain('py-1 ');
+      expect(footerTag).toContain('hidden');
 
       const handen = maakTestHanden();
       const desktopTafelHtml = renderToStaticMarkup(
@@ -422,7 +424,7 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       );
       const topbarTag =
         desktopTafelHtml.match(/<div[^>]*data-testid="speeltafel-compact-topbar"[^>]*>/)?.[0] ?? '';
-      expect(topbarTag).toContain('xl:h-9');
+      expect(topbarTag).toContain('xl:h-8');
     });
 
     it('geeft desktop BiddingBox (kleine & standaard variant) en Auction History compacte, gecentreerde proporties zonder loze ruimte', () => {
@@ -440,8 +442,8 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       );
       const compactBoxTag =
         compactDesktopHtml.match(/<div[^>]*data-testid="bidding-box-compact"[^>]*>/)?.[0] ?? '';
-      expect(compactBoxTag).toContain('max-w-3xl');
-      expect(compactBoxTag).toContain('xl:max-w-4xl');
+      expect(compactBoxTag).toContain('max-w-[860px]');
+      expect(compactBoxTag).toContain('xl:max-w-[880px]');
       expect(compactBoxTag).toContain('mx-auto');
       // Desktop compacte knoppen gebruiken compacte muishoogte (geen 44px touch-knop)
       expect(compactDesktopHtml).toContain('h-8 xl:h-9');
@@ -469,15 +471,16 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       );
       const standaardBoxTag =
         standaardDesktopHtml.match(/<div[^>]*data-testid="bidding-box-compact"[^>]*>/)?.[0] ?? '';
-      expect(standaardBoxTag).toContain('max-w-4xl');
-      expect(standaardBoxTag).toContain('xl:max-w-5xl');
+      expect(standaardBoxTag).toContain('max-w-[940px]');
+      expect(standaardBoxTag).toContain('2xl:max-w-[1000px]');
       expect(standaardBoxTag).toContain('mx-auto');
 
       const standaardScrollTag =
         standaardDesktopHtml.match(
           /<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/
         )?.[0] ?? '';
-      expect(standaardScrollTag).toContain('max-height:1199px');
+      expect(standaardScrollTag).toContain('flex-1');
+      expect(standaardScrollTag).toContain('min-h-0');
     });
 
     it('schaalt SOUTH-biedkaarten op 1920x960..1040 en 2560x1320..1400 merkbaar groter met zowel breedte als hoogte, en verwijdert loze groene marge rond het handvak', () => {
@@ -488,11 +491,11 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       const m2560_1400 = berekenDesktopSpeeltafelMaten(2560, 1400);
 
       // 1920x960 (1080p browser zonder taskbar + met bookmarkbalk) schaalt duidelijk ruimer dan 97px
-      expect(m1920_960.biddingCardWidthPx).toBeGreaterThanOrEqual(104);
+      expect(m1920_960.biddingCardWidthPx).toBeGreaterThanOrEqual(95);
       expect(m1920_960.biddingCardHeightPx).toBeGreaterThanOrEqual(148);
       expect(m1920_1040.biddingCardWidthPx).toBeGreaterThanOrEqual(m1920_960.biddingCardWidthPx);
       expect(m1920_960.biddingCardWidthPx).toBeGreaterThanOrEqual(m1920_920.biddingCardWidthPx);
-      expect(m2560_1320.biddingCardWidthPx).toBeGreaterThanOrEqual(122);
+      expect(m2560_1320.biddingCardWidthPx).toBeGreaterThanOrEqual(112);
       expect(m2560_1320.biddingCardHeightPx).toBeGreaterThanOrEqual(174);
       expect(m2560_1400.biddingCardWidthPx).toBeGreaterThanOrEqual(m2560_1320.biddingCardWidthPx);
 
@@ -510,7 +513,8 @@ describe('Sessie 398 — UI-responsiviteit en schaalverdeling op desktop (1920x1
       );
       const zuidTag =
         biedHtml1080.match(/<div[^>]*data-testid="zuid-biedhand-vergroot"[^>]*>/)?.[0] ?? '';
-      expect(zuidTag).toContain('w-fit');
+      expect(zuidTag).toContain('w-full');
+      expect(zuidTag).toContain('max-w-[1700px]');
       expect(zuidTag).toContain('mx-auto');
       expect(zuidTag).not.toContain('p-4 space-y-2.5');
       const biedBlok = biedHtml1080.split('data-testid="zuid-biedhand-vergroot"')[1] ?? '';

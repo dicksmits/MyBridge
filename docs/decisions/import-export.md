@@ -195,5 +195,11 @@ Status: actief
 Bron: sessie 364
 Besluit: Versie bijgewerkt naar `Alpha 0.364` (`2026-12-12`) —
 Reden: verplichte sessieverhoging (B16/B17).
+
+### IMP-S414-1
+Status: actief
+Bron: sessie 414
+Besluit: Standaard `15s` batch-timeout + `criteria`-stop met deelresultaat —
+Reden: voorkomt vastlopende UI bij onmogelijke criteria en behoudt al gevonden spellen.
 <!-- END GENERATED DECISIONS -->
 

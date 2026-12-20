@@ -52,7 +52,7 @@ function isKnopDisabled(html: string, label: string): boolean {
 
 describe('Sessie 43 — Koppeling van de Bied-fase aan de UI', () => {
   describe('1. Vergrendeling van de BiddingBox bij robotbeurt', () => {
-    it('vergrendelt alle knoppen en toont een robot-indicator wanneer isVergrendeld=true', () => {
+    it('vergrendelt alle knoppen zonder vergrendeld-melding wanneer isVergrendeld=true', () => {
       const html = renderToStaticMarkup(
         <BiddingBox
           huidigeBiedingHistorie={[]}
@@ -62,11 +62,11 @@ describe('Sessie 43 — Koppeling van de Bied-fase aan de UI', () => {
         />
       );
 
-      // Knoppen moeten disabled zijn bij vergrendeling
+      // Knoppen moeten disabled zijn bij vergrendeling, zonder layout-verschuivende melding
       expect(isKnopDisabled(html, 'Pas')).toBe(true);
       expect(isKnopDisabled(html, '1♣')).toBe(true);
       expect(isKnopDisabled(html, '1SA')).toBe(true);
-      expect(html).toContain('vergrendeld');
+      expect(html).not.toContain('vergrendeld');
     });
 
     it('laat legale knoppen actief wanneer isVergrendeld=false (menselijke beurt)', () => {
@@ -216,7 +216,7 @@ describe('Sessie 43 — Koppeling van de Bied-fase aan de UI', () => {
           autoStartVeiling={false}
         />
       );
-      expect(htmlRobotBeurt).toContain('Biedbox vergrendeld (robot aan de beurt)');
+      expect(htmlRobotBeurt).not.toContain('Biedbox vergrendeld');
       expect(isKnopDisabled(htmlRobotBeurt, 'Pas')).toBe(true);
 
       // Geval B: Gever is Zuid (mens) en Mens zit op Zuid -> Biedbox moet actief zijn
@@ -230,7 +230,7 @@ describe('Sessie 43 — Koppeling van de Bied-fase aan de UI', () => {
       );
       expect(htmlMensBeurt).not.toContain('Biedbox vergrendeld');
       expect(isKnopDisabled(htmlMensBeurt, 'Pas')).toBe(false);
-      expect(isKnopDisabled(htmlMensBeurt, '1')).toBe(false);
+      expect(isKnopDisabled(htmlMensBeurt, '1♣')).toBe(false);
     });
   });
 });

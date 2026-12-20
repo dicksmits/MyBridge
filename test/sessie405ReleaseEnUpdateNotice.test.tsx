@@ -37,15 +37,16 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
     stelActieveTaalIn('nl');
   });
 
-  it('1. centrale releaseNotes-bron bevat 1.1.0 highlights (6) en volledige changelog (4 categorieën, 17 items) in NL, EN en FR', () => {
-    expect(RELEASE_NOTES.version).toBe('1.1.0');
-    expect(APP_RELEASE_NUMBER).toBe('1.1.0');
+  it('1. centrale releaseNotes-bron bevat 1.2.0 highlights (6), changelog (2 categorieën, 6 items) en vorige versie Alpha 1.1.0 in NL, EN en FR', () => {
+    expect(RELEASE_NOTES.version).toBe('1.2.0');
+    expect(APP_RELEASE_NUMBER).toBe('1.2.0');
 
     for (const taal of ['nl', 'en', 'fr'] as const) {
       const notes = getReleaseNotes(taal);
-      expect(notes.version).toBe('1.1.0');
+      expect(notes.version).toBe('1.2.0');
       expect(notes.highlights).toHaveLength(6);
-      expect(notes.changelog).toHaveLength(4);
+      expect(notes.changelog).toHaveLength(2);
+      expect(notes.previousVersions).toContain('Alpha 1.1.0');
 
       for (const hl of notes.highlights) {
         expect(hl.title.trim().length).toBeGreaterThan(3);
@@ -53,7 +54,7 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       }
 
       const totaalItems = notes.changelog.reduce((sum, cat) => sum + cat.items.length, 0);
-      expect(totaalItems).toBe(17);
+      expect(totaalItems).toBe(6);
 
       for (const cat of notes.changelog) {
         expect(cat.title.trim().length).toBeGreaterThan(3);
@@ -66,45 +67,44 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
     const nlText = JSON.stringify(getReleaseNotes('nl'));
     const enText = JSON.stringify(getReleaseNotes('en'));
     const frText = JSON.stringify(getReleaseNotes('fr'));
-    expect(nlText).toContain('Eigen conventies via JSON');
-    expect(nlText).toContain('Le SEF');
-    expect(nlText).toContain('Biedermeijer Rood');
-    expect(enText).toContain('Custom conventions via JSON');
-    expect(enText).toContain('Le SEF');
-    expect(frText).toContain('Conventions personnalisées via JSON');
-    expect(frText).toContain('Le SEF');
+    expect(nlText).toContain('Biedscherm');
+    expect(nlText).toContain('Handwerkplaats');
+    expect(enText).toContain('Bidding screen');
+    expect(enText).toContain('Hand composer');
+    expect(frText).toContain('Écran d’enchères');
+    expect(frText).toContain('Atelier de mains');
   });
 
-  it('2. updateNotice-logica: nieuwe gebruiker krijgt direct 1.1.0 zonder popup, bestaande gebruiker ziet popup éénmalig', () => {
+  it('2. updateNotice-logica: nieuwe gebruiker krijgt direct 1.2.0 zonder popup, bestaande gebruiker ziet popup éénmalig', () => {
     expect(LAST_SEEN_VERSION_STORAGE_KEY).toBe('mybridge_last_seen_version');
 
-    expect(isOudereVersieDan('1.0.0', '1.1.0')).toBe(true);
-    expect(isOudereVersieDan('Alpha 1.0.0', '1.1.0')).toBe(true);
-    expect(isOudereVersieDan('Alpha 1.0.0-dev.403', '1.1.0')).toBe(true);
-    expect(isOudereVersieDan('0.372', '1.1.0')).toBe(true);
-    expect(isOudereVersieDan('1.1.0', '1.1.0')).toBe(false);
-    expect(isOudereVersieDan('Alpha 1.1.0', '1.1.0')).toBe(false);
-    expect(isOudereVersieDan('1.2.0', '1.1.0')).toBe(false);
+    expect(isOudereVersieDan('1.0.0', '1.2.0')).toBe(true);
+    expect(isOudereVersieDan('Alpha 1.1.0', '1.2.0')).toBe(true);
+    expect(isOudereVersieDan('Alpha 1.0.0-dev.403', '1.2.0')).toBe(true);
+    expect(isOudereVersieDan('0.372', '1.2.0')).toBe(true);
+    expect(isOudereVersieDan('1.2.0', '1.2.0')).toBe(false);
+    expect(isOudereVersieDan('Alpha 1.2.0', '1.2.0')).toBe(false);
+    expect(isOudereVersieDan('1.3.0', '1.2.0')).toBe(false);
 
-    // Nieuwe gebruiker: geen opgeslagen versie -> geen melding, wel direct 1.1.0 opslaan
+    // Nieuwe gebruiker: geen opgeslagen versie -> geen melding, wel direct 1.2.0 opslaan
     const nieuweStorage = maakMemoryStorage();
-    expect(evalueerUpdateNoticeBijOpstart('1.1.0', nieuweStorage)).toBe(false);
-    expect(nieuweStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.1.0');
+    expect(evalueerUpdateNoticeBijOpstart('1.2.0', nieuweStorage)).toBe(false);
+    expect(nieuweStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.2.0');
 
-    // Bestaande gebruiker (bijv. 1.0.0): melding moet zichtbaar zijn
+    // Bestaande gebruiker (bijv. 1.1.0): melding moet zichtbaar zijn
     const bestaandeStorage = maakMemoryStorage({
-      [LAST_SEEN_VERSION_STORAGE_KEY]: '1.0.0',
+      [LAST_SEEN_VERSION_STORAGE_KEY]: '1.1.0',
     });
-    expect(evalueerUpdateNoticeBijOpstart('1.1.0', bestaandeStorage)).toBe(true);
+    expect(evalueerUpdateNoticeBijOpstart('1.2.0', bestaandeStorage)).toBe(true);
     // Blijft zichtbaar totdat gebruiker sluit of doorklikt
-    expect(bestaandeStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.0.0');
-
-    markeerUpdateNoticeGezien('1.1.0', bestaandeStorage);
     expect(bestaandeStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.1.0');
-    expect(evalueerUpdateNoticeBijOpstart('1.1.0', bestaandeStorage)).toBe(false);
+
+    markeerUpdateNoticeGezien('1.2.0', bestaandeStorage);
+    expect(bestaandeStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.2.0');
+    expect(evalueerUpdateNoticeBijOpstart('1.2.0', bestaandeStorage)).toBe(false);
 
     // Zonder storage (SSR / geblokkeerd): veilig false
-    expect(evalueerUpdateNoticeBijOpstart('1.1.0', null)).toBe(false);
+    expect(evalueerUpdateNoticeBijOpstart('1.2.0', null)).toBe(false);
   });
 
   it('3. UpdateNoticeModal rendert highlights en 2 actieknoppen (Sluiten & Bekijk in Over & Credits) voor oudere versies in NL/EN/FR', () => {
@@ -113,19 +113,19 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       { taal: 'en' as const, sluiten: 'Close', bekijk: 'View in About &amp; Credits' },
       { taal: 'fr' as const, sluiten: 'Fermer', bekijk: 'Voir dans À propos &amp; Crédits' },
     ]) {
-      const storage = maakMemoryStorage({ [LAST_SEEN_VERSION_STORAGE_KEY]: 'Alpha 1.0.0' });
+      const storage = maakMemoryStorage({ [LAST_SEEN_VERSION_STORAGE_KEY]: 'Alpha 1.1.0' });
       const html = renderToStaticMarkup(
         <I18nProvider initieleTaal={cfg.taal}>
           <UpdateNoticeModal storage={storage} />
         </I18nProvider>
       );
       expect(html).toContain('data-testid="update-notice-modal"');
-      expect(html).toContain('1.1.0');
+      expect(html).toContain('1.2.0');
       expect(html).toContain('data-testid="update-notice-close-btn"');
       expect(html).toContain('data-testid="update-notice-view-over-btn"');
       expect(html).toContain(cfg.sluiten);
       expect(html).toContain(cfg.bekijk);
-      expect(html).toContain('Le SEF');
+      expect(html).toContain('7×5');
     }
 
     // Nieuwe gebruiker: geen modal
@@ -136,10 +136,10 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       </I18nProvider>
     );
     expect(freshHtml).toBe('');
-    expect(freshStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.1.0');
+    expect(freshStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.2.0');
 
     // Al geziene versie: geen modal
-    const seenStorage = maakMemoryStorage({ [LAST_SEEN_VERSION_STORAGE_KEY]: '1.1.0' });
+    const seenStorage = maakMemoryStorage({ [LAST_SEEN_VERSION_STORAGE_KEY]: '1.2.0' });
     const seenHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <UpdateNoticeModal storage={seenStorage} />
@@ -148,28 +148,28 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
     expect(seenHtml).toBe('');
   });
 
-  it('4. Over & Credits bevat 3 tabs en toont Nieuw in 1.1.0 en Installatie & Downloads in NL, EN en FR', () => {
+  it('4. Over & Credits bevat 3 tabs en toont Nieuw in 1.2.0 en Installatie & Downloads in NL, EN en FR', () => {
     expect(GITHUB_RELEASES_URL).toBe('https://github.com/dicksmits/MyBridge/releases');
 
     for (const cfg of [
       {
         taal: 'nl' as const,
         tabOverzicht: 'Over &amp; Credits',
-        tabNieuw: 'Nieuw in 1.1.0',
+        tabNieuw: 'Nieuw in 1.2.0',
         tabInstallatie: 'Installatie &amp; Downloads',
         pwaAuto: 'automatisch bijgewerkt',
       },
       {
         taal: 'en' as const,
         tabOverzicht: 'About &amp; Credits',
-        tabNieuw: 'What’s New in 1.1.0',
+        tabNieuw: 'What’s New in 1.2.0',
         tabInstallatie: 'Installation &amp; Downloads',
         pwaAuto: 'updated automatically',
       },
       {
         taal: 'fr' as const,
         tabOverzicht: 'À propos &amp; Crédits',
-        tabNieuw: 'Nouveautés 1.1.0',
+        tabNieuw: 'Nouveautés 1.2.0',
         tabInstallatie: 'Installation &amp; Téléchargements',
         pwaAuto: 'mises à jour automatiquement',
       },
@@ -186,13 +186,14 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       expect(overzichtHtml).toContain(cfg.tabInstallatie);
       expect(overzichtHtml).toContain('data-testid="over-voorbeeldsystemen-sectie"');
 
-      // Tab Nieuw in 1.1.0
+      // Tab Nieuw in 1.2.0
       const nieuwHtml = renderToStaticMarkup(
         <App initieleTab="over" initieleOverSubTab="vernieuwingen" />
       );
       expect(nieuwHtml).toContain('data-testid="over-vernieuwingen-sectie"');
-      expect(nieuwHtml).toContain('Le SEF');
-      expect(nieuwHtml).toContain('Biedermeijer Rood');
+      expect(nieuwHtml).toContain('7×5');
+      expect(nieuwHtml).toContain('data-testid="over-versiehistorie"');
+      expect(nieuwHtml).toContain('Alpha 1.1.0');
       expect(nieuwHtml).not.toContain('data-testid="over-voorbeeldsystemen-sectie"');
 
       // Tab Installatie & Downloads
@@ -208,7 +209,7 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       expect(installHtml).toContain('macOS');
       expect(installHtml).toContain('Linux');
       expect(installHtml).toContain('.AppImage');
-      expect(installHtml).toContain('MyBridge-tools-1.1.0.zip');
+      expect(installHtml).toContain('MyBridge-tools-1.2.0.zip');
       expect(installHtml).toContain('https://github.com/dicksmits/MyBridge/releases');
     }
   });

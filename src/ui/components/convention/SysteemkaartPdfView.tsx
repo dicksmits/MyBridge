@@ -29,7 +29,7 @@ function renderTekstMetKleurSymbolen(tekst: string): ReactElement {
       {delen.map((deel, idx) => {
         if (deel === '♥' || deel === '♦') {
           return (
-            <span key={idx} className="text-red-600 font-semibold">
+            <span key={idx} className="text-[#C81E1E] font-semibold">
               {deel}
             </span>
           );
@@ -50,7 +50,7 @@ function renderTekstMetKleurSymbolen(tekst: string): ReactElement {
 export function SysteemkaartPdfView({
   profiel,
   data,
-  initieleVariant = 'uitgebreid',
+  initieleVariant = 'kort',
   variant: gecontroleerdeVariant,
   onVariantWissel,
   onSluiten,
@@ -92,38 +92,16 @@ export function SysteemkaartPdfView({
           <h3 className="text-lg font-bold text-slate-900">{pdf.systeemNaam}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
+          <select
+            data-testid="select-pdf-variant"
             aria-label={t('systeemkaart.pdfTitel')}
-            className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5"
+            value={actieveVariant}
+            onChange={(e) => kiesVariant(e.target.value as SysteemkaartPdfVariant)}
+            className="px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-800 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631]/40 cursor-pointer"
           >
-            <button
-              type="button"
-              data-testid="btn-pdf-variant-kort"
-              aria-pressed={actieveVariant === 'kort'}
-              onClick={() => kiesVariant('kort')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                actieveVariant === 'kort'
-                  ? 'bg-[#1E5631] text-white'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
-            >
-              {t('biedsysteem.korteSysteemkaartPdfKnop')}
-            </button>
-            <button
-              type="button"
-              data-testid="btn-pdf-variant-uitgebreid"
-              aria-pressed={actieveVariant === 'uitgebreid'}
-              onClick={() => kiesVariant('uitgebreid')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                actieveVariant === 'uitgebreid'
-                  ? 'bg-[#1E5631] text-white'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
-            >
-              {t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}
-            </button>
-          </div>
+            <option value="kort">{t('biedsysteem.korteSysteemkaartPdfKnop')}</option>
+            <option value="uitgebreid">{t('biedsysteem.uitgebreideSysteemkaartPdfKnop')}</option>
+          </select>
 
           <button
             type="button"
@@ -143,10 +121,11 @@ export function SysteemkaartPdfView({
               type="button"
               data-testid="btn-sluit-pdf-weergave"
               onClick={onSluiten}
-              className="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              aria-label={t('systeemkaart.pdfSluitenKnop')}
+              title={t('systeemkaart.pdfSluitenKnop')}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer shrink-0"
             >
-              <X className="w-3.5 h-3.5" />
-              {t('systeemkaart.pdfSluitenKnop')}
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -359,7 +338,7 @@ export function SysteemkaartPdfView({
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.pdfLavinthalBijIntroever')}:</dt>
+                      <dt className="text-slate-600">{t('systeemkaart.pdfLavinthalBijIntroever')}</dt>
                       <dd className="font-medium text-slate-900 text-right">
                         {pdf.uitkomenEnSignaleren.lavinthalBijAftroever
                           ? t('algemeen.ja')
@@ -367,7 +346,7 @@ export function SysteemkaartPdfView({
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-slate-600">{t('systeemkaart.pdfSmithEchoTegenSa')}:</dt>
+                      <dt className="text-slate-600">{t('systeemkaart.pdfSmithEchoTegenSa')}</dt>
                       <dd className="font-medium text-slate-900 text-right">
                         {pdf.uitkomenEnSignaleren.smithEcho
                           ? t('algemeen.ja')

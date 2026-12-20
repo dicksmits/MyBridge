@@ -102,7 +102,7 @@ describe('Sessie 294 — Analysetafel: kleursymbolen bij OW weg & DDS-tabel zond
       expect(voorEersteKleurRij).not.toContain('>♣<');
 
       // Wel vaste rijhoogtes (Zero Layout Shift) en toegankelijkheidslabel per kleurgroep
-      expect(html).toContain('min-h-[46px] sm:min-h-[54px] lg:min-h-[62px]');
+      expect(html).toContain('min-h-[58px] sm:min-h-[70px] lg:min-h-[62px]');
       expect(html).toContain('data-suit-group="schoppen"');
       expect(html).toContain('data-testid="kleur-rij-schoppen"');
     }

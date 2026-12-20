@@ -450,7 +450,7 @@ describe('Sessie 228: Systeem-Uitkomsttabellen (uitkomsten in Biedsystemen) & Te
         React.createElement(
           I18nProvider,
           null,
-          React.createElement(SysteemkaartPdfView, { data: pdfData })
+          React.createElement(SysteemkaartPdfView, { data: pdfData, initieleVariant: 'uitgebreid' })
         )
       );
       expect(htmlNl).toContain('systeemkaart-combinatie-tabel');
@@ -463,7 +463,7 @@ describe('Sessie 228: Systeem-Uitkomsttabellen (uitkomsten in Biedsystemen) & Te
         React.createElement(
           I18nProvider,
           null,
-          React.createElement(SysteemkaartPdfView, { data: pdfData })
+          React.createElement(SysteemkaartPdfView, { data: pdfData, initieleVariant: 'uitgebreid' })
         )
       );
       expect(htmlEn).toContain('systeemkaart-combinatie-tabel');
@@ -475,7 +475,7 @@ describe('Sessie 228: Systeem-Uitkomsttabellen (uitkomsten in Biedsystemen) & Te
         React.createElement(
           I18nProvider,
           null,
-          React.createElement(SysteemkaartPdfView, { data: pdfData })
+          React.createElement(SysteemkaartPdfView, { data: pdfData, initieleVariant: 'uitgebreid' })
         )
       );
       expect(htmlFr).toContain('systeemkaart-combinatie-tabel');

@@ -148,15 +148,15 @@ describe('Sessie 265 — Speeltafel: Dummy zonder Kleursymbolen, Symmetrie & Ein
         expect(dummyZonderKaarten).not.toMatch(/>[♠♥♦♣]</);
         expect(dummyZonderKaarten).not.toMatch(/>[-—]</);
 
-        // Alle 4 Law 41D rijen aanwezig met vaste maat gelijk aan Zuid (90x128px op Desktop)
+        // Alle 4 Law 41D rijen aanwezig met vaste maat gelijk aan Zuid (82x128px op Desktop)
         for (const kleurNaam of ['Schoppen', 'Harten', 'Ruiten', 'Klaveren']) {
           expect(dummyBlok).toContain(`data-testid="ow-dummy-rij-${kleurNaam}"`);
         }
         expect(dummyBlok).toContain('height:128px');
-        expect(dummyBlok).toContain('min-width:90px');
+        expect(dummyBlok).toContain('min-width:82px');
 
-        // Kaarten in dummy hebben exact dezelfde 90x128px kaartmaat en zijn 100% ondoorzichtig
-        expect(dummyBlok).toContain('width:90px;height:128px');
+        // Kaarten in dummy hebben exact dezelfde 82x128px kaartmaat en zijn 100% ondoorzichtig
+        expect(dummyBlok).toContain('width:82px;height:128px');
         expect(dummyBlok).toContain('opacity-100');
         expect(dummyBlok).not.toContain('opacity-40');
       }
@@ -402,8 +402,8 @@ describe('Sessie 265 — Speeltafel: Dummy zonder Kleursymbolen, Symmetrie & Ein
         const oostStapel =
           html.split('data-testid="gesloten-hand-stapel-oost"')[1]?.split('data-testid="bot-systeemkaart-popover-oost"')[0] ??
           '';
-        expect(westStapel).toContain('width:56px;height:64px');
-        expect(oostStapel).toContain('width:56px;height:64px');
+        expect(westStapel).toContain('width:53px;height:64px');
+        expect(oostStapel).toContain('width:53px;height:64px');
         expect(westStapel).not.toContain('opacity-20');
         expect(oostStapel).not.toContain('opacity-20');
       }
@@ -421,7 +421,7 @@ describe('Sessie 265 — Speeltafel: Dummy zonder Kleursymbolen, Symmetrie & Ein
       expect(uiStandaard).toContain('popover');
       expect(uiStandaard).toContain('Geen kaarten meer in hand');
       expect(APP_SESSION).toBeGreaterThanOrEqual(265);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
     });
   });
 });

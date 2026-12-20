@@ -83,7 +83,7 @@ describe('Sessie 207 — Opschoning en verbetering Speeltafel & Bidding Box (NL 
       expect(nlHtml).toContain('data-testid="speeltafel-spel-kwetsbaarheid"');
       expect(nlHtml).toContain('#7');
       expect(nlHtml).toContain('OW kwetsbaar');
-      expect(nlHtml).toContain('bg-red-600');
+      expect(nlHtml).toContain('bg-[#C81E1E]');
 
       // EN: Board 12 · All Vul
       stelActieveTaalIn('en');

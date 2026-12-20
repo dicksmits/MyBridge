@@ -24,12 +24,12 @@ export function getSuitColorClass(
   const fourColor = isFourColorDeck(kaartSet);
 
   if (norm === 'hearts' || norm === 'harten') {
-    return 'text-red-600 dark:text-red-400';
+    return 'text-[#C81E1E] dark:text-red-400';
   }
   if (norm === 'diamonds' || norm === 'ruiten') {
     return fourColor
       ? 'text-amber-600 dark:text-amber-400'
-      : 'text-red-600 dark:text-red-400';
+      : 'text-[#C81E1E] dark:text-red-400';
   }
   if (norm === 'clubs' || norm === 'klaveren') {
     return fourColor

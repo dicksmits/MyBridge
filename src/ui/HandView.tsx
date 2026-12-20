@@ -205,11 +205,11 @@ export function HandView({
 
     const kaartMaatClass = isCompact
       ? isOverlappend
-        ? 'w-10 h-[58px] sm:w-12 sm:h-[68px] lg:w-10 lg:h-[58px] 2xl:w-12 2xl:h-[68px]'
-        : 'w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px] 2xl:w-12 2xl:h-[68px]'
+        ? 'w-[37px] h-[58px] sm:w-[44px] sm:h-[68px] lg:w-[37px] lg:h-[58px] 2xl:w-[44px] 2xl:h-[68px]'
+        : 'w-[30px] h-[46px] sm:w-[34px] sm:h-[52px] lg:w-[37px] lg:h-[58px] 2xl:w-[44px] 2xl:h-[68px]'
       : isOverlappend
-        ? 'w-10 h-[58px] sm:w-[60px] sm:h-[86px] md:w-[72px] md:h-[102px] lg:w-12 lg:h-[68px] 2xl:w-16 2xl:h-[90px]'
-        : 'w-9 h-[52px] sm:w-11 sm:h-16 md:w-12 md:h-[68px] 2xl:w-14 2xl:h-20';
+        ? 'w-[37px] h-[58px] sm:w-[55px] sm:h-[86px] md:w-[66px] md:h-[102px] lg:w-[44px] lg:h-[68px] 2xl:w-[58px] 2xl:h-[90px]'
+        : 'w-[34px] h-[52px] sm:w-[41px] sm:h-16 md:w-[44px] md:h-[68px] 2xl:w-[51px] 2xl:h-20';
     const isAfbeeldingFout = Boolean(mislukteAssets[assetPath]);
     const isInteractief = Boolean(onKaartKlik || onKaartHover);
     const randClass = isAfbeeldingFout

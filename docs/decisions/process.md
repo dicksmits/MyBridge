@@ -519,5 +519,29 @@ Status: actief
 Bron: sessie 404
 Besluit: Verouderde release-versiechecks in `test/version.test.ts` en de 33 gekoppelde sessietests (`sessie245`, `250`, `251`, `253`–`255`, `260`, `261`, `263`, `265`–`277`, `373`–`375`, `377`, `381`, `384`–`389`) bewust bijgewerkt conform Grondregel B6 van `'Alpha 1.0.0'` naar `'Alpha 1.1.0'` —
 Reden: voorbereiding op `Alpha 1.1.0` op `develop` via het centrale versiepunt `src/config/version.ts` zonder wijziging aan `package.json` of release-scripts.
+
+### PRC-S415-1
+Status: actief
+Bron: sessie 415
+Besluit: `test/version.test.ts` en 33 oudere sessietests met vaste `Alpha 1.1.0`-versiecheck bijgewerkt naar `Alpha 1.2.0` (B6) —
+Reden: geplande minor release bump naar Alpha 1.2.0 (B17); `sessie251` en `sessie373` bevatten daarnaast de geformatteerde versieregels met `APP_BUILD_DATE`.
+
+### PRC-S415-2
+Status: actief
+Bron: sessie 415
+Besluit: `test/sessie405ReleaseEnUpdateNotice.test.tsx` bijgewerkt voor 1.2.0-highlights, 2 categorieën / 6 items, `previousVersions: ['Alpha 1.1.0']`, update-notice vergelijking vanaf `1.1.0` en `MyBridge-tools-1.2.0.zip` (B6) —
+Reden: sluit aan bij de nieuwe release-notities voor Alpha 1.2.0.
+
+### PRC-S415-3
+Status: actief
+Bron: sessie 415
+Besluit: `test/sessie406NetworkPanel.test.tsx` test 4 bijgewerkt (B6) —
+Reden: controleert nu expliciet dat de netwerk-testknop verborgen is zonder developer-modus en zichtbaar/openbaar is mét `setDevBiddingTraceEnabled(true)` (met reset in `finally`).
+
+### PRC-S415-4
+Status: actief
+Bron: sessie 415
+Besluit: `src/network/*`, spel-/biedengine en release-YAML ongemoeid —
+Reden: buiten scope van Sessie 415.
 <!-- END GENERATED DECISIONS -->
 

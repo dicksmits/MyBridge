@@ -28,8 +28,8 @@ describe('Sessie 58 — Gecomprimeerde Biedbox & Biedoverzicht', () => {
 
       // Moet de compacte container marker bevatten
       expect(html).toContain('data-testid="bidding-box-compact"');
-      // Knoppen moeten compacte styling (h-7 of py-1) hebben in plaats van lompe py-2
-      expect(html).toContain('h-7');
+      // Knoppen hebben compacte styling (h-8) in de uitgebreide standaardweergave
+      expect(html).toContain('h-8');
     });
 
     it('behoudt directe 1-klik bediening voor alle 35 biedknoppen (1♣ t/m 7SA) en actieknoppen', () => {
@@ -86,8 +86,10 @@ describe('Sessie 58 — Gecomprimeerde Biedbox & Biedoverzicht', () => {
       expect(html).toContain('2♥');
       expect(html).toContain('Pas');
 
-      // Alert tray met Stayman uitleg (zonder WBF Law-tekst op de tafel)
-      expect(html).toContain('Alerts &amp; Conventies');
+      // Alert-badge zichtbaar zonder permanente alerts-tray; uitleg on-demand via tooltip
+      expect(html).toContain('data-testid="bidding-history-alert-badge"');
+      expect(html).not.toContain('data-testid="bidding-alerts-tray"');
+      expect(html).not.toContain('>Stayman 2♣: vraagt 4-kaart hoog<');
       expect(html).toContain('Stayman 2♣: vraagt 4-kaart hoog');
     });
 

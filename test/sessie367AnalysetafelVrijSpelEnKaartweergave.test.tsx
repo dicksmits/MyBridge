@@ -330,7 +330,7 @@ Pass 4S Pass Pass Pass
       // Zero Layout Shift: lege hand (0 kaarten) in overlappende modus behoudt identieke vaste rijhoogte
       expect(overlappendEenRijLeeg).toContain('h-[62px] sm:h-[90px] md:h-[106px] lg:h-[72px]');
       expect(overlappendEenRij).toContain(
-        'w-10 h-[58px] sm:w-[60px] sm:h-[86px] md:w-[72px] md:h-[102px] lg:w-12 lg:h-[68px]'
+        'w-[37px] h-[58px] sm:w-[55px] sm:h-[86px] md:w-[66px] md:h-[102px] lg:w-[44px] lg:h-[68px]'
       );
 
       const gespreidSuitGroup =
@@ -387,7 +387,7 @@ Pass 4S Pass Pass Pass
       expect(gespreidKleurRij).toContain('h-[46px] sm:h-[52px] lg:h-[58px]');
       expect(overlappendKleurRij).toContain('h-[58px] sm:h-[68px] lg:h-[58px]');
       expect(overlappendLegeKleurRij).toContain('h-[58px] sm:h-[68px] lg:h-[58px]');
-      expect(overlappendVierRijen).toContain('w-10 h-[58px] sm:w-12 sm:h-[68px] lg:w-10 lg:h-[58px]');
+      expect(overlappendVierRijen).toContain('w-[37px] h-[58px] sm:w-[44px] sm:h-[68px] lg:w-[37px] lg:h-[58px]');
       expect(overlappendKleurRij).toContain('-space-x-');
       expect(gespreidKleurRij).not.toEqual(overlappendKleurRij);
     });

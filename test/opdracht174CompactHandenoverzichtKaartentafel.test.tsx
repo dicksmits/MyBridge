@@ -124,7 +124,7 @@ describe('Opdracht 174 — Analysetafel (Kaartentafel): Noord- en Zuid-handen el
 
     expect(htmlVierRijen).toContain('data-testid="handview-vier-rijen-west"');
     expect(htmlVierRijen).not.toContain('min-h-[296px]');
-    expect(htmlVierRijen).toContain('min-h-[46px] sm:min-h-[54px]');
+    expect(htmlVierRijen).toContain('min-h-[58px] sm:min-h-[70px]');
   });
 
   it('3) Oost en West voorkomen een extra regel bij >4 kaarten in één kleur door de kaarten als waaier (flex-nowrap met negatieve ruimte) op 1 regel te schikken', () => {

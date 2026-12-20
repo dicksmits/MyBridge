@@ -426,5 +426,12 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 406 | "Sessie 406 (na Alpha 1.1.0) — Minimaal NetworkPanel voor MyBridge (Fase 2b, eerste browserverbinding)" | ui | 5 | – |
 | 407 | "Sessie 407 (na Alpha 1.1.0) — Alpha 1.1.0 UI-fixes: autoscroll veilingbox en ontbrekende 13e kaart op resultaatscherm (mobiel/tablet)" | ui | 5 | – |
 | 408 | "Sessie 408 (na Alpha 1.1.0) — Per-tafel token-authenticatie in MyBridge" | ui | 5 | – |
+| 409 | "Sessie 409 (na Alpha 1.1.0) — UX-polish: biedscherm, speeltafel & systeemkaart-PDF" | ui | 9 | – |
+| 410 | "Sessie 410 (na Alpha 1.1.0) — Responsive UX-herstelronde: biedscherm, speeltafel & chroom" | ui | 10 | – |
+| 411 | "Sessie 411 (na Alpha 1.1.0) — Schermruimte beter benutten & kaarten opschalen (1920×1080+)" | ui | 9 | – |
+| 412 | "Sessie 412 (na Alpha 1.1.0) — Fullscreen-optie & hint-overlay op de speeltafel" | ui | 4 | – |
+| 413 | "Sessie 413 (na Alpha 1.1.0) — Fijnslijpen biedscherm, grotere kaarten & fullscreen-tip" | ui | 9 | – |
+| 414 | "Sessie 414 (na Alpha 1.1.0) — Handwerkplaats: batch-generatie (1–100 spellen) & PBN-export" | ui | 8 | – |
+| 415 | "Sessie 415 (na Alpha 1.2.0) — Netwerk-test achter dev-modus & release-notities Alpha 1.2.0" | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -69,15 +69,15 @@ export function Card({
         ? 'text-sm rounded-lg'
         : 'text-xs rounded-md'
     : {
-        sm: 'w-7 h-10 text-xs rounded mybridge-card-fluid-sm',
-        md: 'w-10 h-14 text-sm rounded-md mybridge-card-fluid-md',
-        lg: 'w-14 h-20 text-base rounded-lg mybridge-card-fluid-lg',
+        sm: 'w-[26px] h-10 text-xs rounded mybridge-card-fluid-sm',
+        md: 'w-9 h-14 text-sm rounded-md mybridge-card-fluid-md',
+        lg: 'w-[51px] h-20 text-base rounded-lg mybridge-card-fluid-lg',
       }[size];
 
   const isGroteKaart =
     (customDimensions && customDimensions.widthPx >= 60) || (!customDimensions && size === 'lg');
 
-  const colorClass = isRood ? 'text-red-600' : 'text-slate-900';
+  const colorClass = isRood ? 'text-[#C81E1E]' : 'text-slate-900';
   const isInteractief = !disabled && Boolean(onClick);
   const randClass = afbeeldingFout
     ? selected
@@ -102,7 +102,7 @@ export function Card({
           ? { width: `${customDimensions.widthPx}px`, height: `${customDimensions.heightPx}px` }
           : undefined
       }
-      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between font-bold transition-all select-none shrink-0 overflow-hidden ${sizeClasses} ${colorClass} ${randClass} opacity-100 ${
+      className={`mybridge-touch-card relative inline-flex flex-col items-center justify-between font-bold transition-[transform,opacity,box-shadow,filter] select-none shrink-0 overflow-hidden ${sizeClasses} ${colorClass} ${randClass} opacity-100 ${
         dimmed ? 'brightness-[0.82] saturate-75' : ''
       } ${
         disabled
@@ -116,7 +116,7 @@ export function Card({
         src={assetPath}
         alt=""
         aria-hidden="true"
-        className="w-full h-full object-fill bg-transparent pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
+        className="w-full h-full object-fill bg-transparent pointer-events-none absolute inset-0 z-10 rounded-[inherit] contrast-[1.06] saturate-[1.12]"
         onError={(e) => {
           // Soft fallback to CSS text layout if SVG image fails
           e.currentTarget.style.display = 'none';
@@ -126,17 +126,17 @@ export function Card({
 
       {/* CSS Text Fallback (verborgen tot onError zodat geen wit vlak of tekst buiten afgeronde SVG-hoeken zichtbaar is) */}
       <div className={`w-full flex items-center justify-between leading-none p-1 ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`}>
-        <span className="font-mono tracking-tighter">{rangLetter}</span>
-        <span className={`${isGroteKaart ? 'text-xs' : 'text-[10px]'} leading-none`} aria-hidden="true">
+        <span className={`font-mono font-black tracking-tighter ${isGroteKaart ? 'text-base' : 'text-sm'}`}>{rangLetter}</span>
+        <span className={`${isGroteKaart ? 'text-sm' : 'text-xs'} leading-none font-bold`} aria-hidden="true">
           {symbool}
         </span>
       </div>
-      <div className={`text-center ${isGroteKaart ? 'text-xl' : 'text-lg'} leading-none my-auto ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">
+      <div className={`text-center ${isGroteKaart ? 'text-2xl' : 'text-lg'} leading-none my-auto ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">
         {symbool}
       </div>
       <div className={`w-full flex items-center justify-between leading-none rotate-180 p-1 ${afbeeldingFout ? 'opacity-100' : 'opacity-0'}`}>
-        <span className="font-mono tracking-tighter">{rangLetter}</span>
-        <span className={`${isGroteKaart ? 'text-xs' : 'text-[10px]'} leading-none`} aria-hidden="true">
+        <span className={`font-mono font-black tracking-tighter ${isGroteKaart ? 'text-base' : 'text-sm'}`}>{rangLetter}</span>
+        <span className={`${isGroteKaart ? 'text-sm' : 'text-xs'} leading-none font-bold`} aria-hidden="true">
           {symbool}
         </span>
       </div>

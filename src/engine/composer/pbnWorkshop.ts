@@ -23,6 +23,7 @@ import {
   importeerAlleVanPbn,
 } from '../pbn';
 import { extractFinalContract, isContractCompleted } from '../bidding';
+import { generateDeal, type ComposerConstraints } from './handComposerEngine';
 
 export interface WerkplaatsSpel {
   id: string;
@@ -477,5 +478,255 @@ export function verdeelResterendeKaartenInDeal(
     east: vulHand('east'),
     south: vulHand('south'),
     west: vulHand('west'),
+  };
+}
+
+export const MIN_BATCH_AANTAL = 1;
+export const MAX_BATCH_AANTAL = 100;
+const STANDAARD_BATCH_MAX_DUUR_MS = 15_000;
+
+export type WerkplaatsTaal = 'nl' | 'en' | 'fr';
+
+const KLEUR_SYMBOLEN: ReadonlyArray<{ kleur: Kleur; symbool: string }> = [
+  { kleur: Kleur.Schoppen, symbool: '♠' },
+  { kleur: Kleur.Harten, symbool: '♥' },
+  { kleur: Kleur.Ruiten, symbool: '♦' },
+  { kleur: Kleur.Klaveren, symbool: '♣' },
+];
+
+const SPELER_LABELS_PER_TAAL: Record<WerkplaatsTaal, Record<Speler, string>> = {
+  nl: { north: 'Noord', east: 'Oost', south: 'Zuid', west: 'West' },
+  en: { north: 'North', east: 'East', south: 'South', west: 'West' },
+  fr: { north: 'Nord', east: 'Est', south: 'Sud', west: 'Ouest' },
+};
+
+export function begrensBatchAantal(waarde: number): number {
+  if (!Number.isFinite(waarde)) return MIN_BATCH_AANTAL;
+  const geheel = Math.floor(waarde);
+  if (geheel < MIN_BATCH_AANTAL) return MIN_BATCH_AANTAL;
+  if (geheel > MAX_BATCH_AANTAL) return MAX_BATCH_AANTAL;
+  return geheel;
+}
+
+export function bouwCriteriaOmschrijvingMetSymbolen(
+  constraints: ComposerConstraints,
+  taal: WerkplaatsTaal = 'nl'
+): string {
+  const delen: string[] = [];
+  const labels = SPELER_LABELS_PER_TAAL[taal];
+  const spelerVolgorde: readonly Speler[] = ['north', 'east', 'south', 'west'];
+
+  for (const speler of spelerVolgorde) {
+    const c = constraints.players?.[speler];
+    if (!c) continue;
+    const stukken: string[] = [];
+
+    const minHcp = c.hcpRange?.min;
+    const maxHcp = c.hcpRange?.max;
+    const heeftMinHcp = typeof minHcp === 'number' && minHcp > 0;
+    const heeftMaxHcp = typeof maxHcp === 'number' && maxHcp < 37;
+    if (heeftMinHcp || heeftMaxHcp) {
+      const lo = typeof minHcp === 'number' ? minHcp : 0;
+      const hi = typeof maxHcp === 'number' ? maxHcp : 37;
+      stukken.push(`${lo}–${hi} HCP`);
+    }
+
+    for (const { kleur, symbool } of KLEUR_SYMBOLEN) {
+      const sc = c.suitLength?.[kleur];
+      if (!sc) continue;
+      const minL = typeof sc.min === 'number' && sc.min > 0 ? sc.min : undefined;
+      const maxL = typeof sc.max === 'number' && sc.max < 13 ? sc.max : undefined;
+      if (minL !== undefined && maxL !== undefined) {
+        stukken.push(minL === maxL ? `${symbool}=${minL}` : `${symbool}${minL}–${maxL}`);
+      } else if (minL !== undefined) {
+        stukken.push(`${symbool}≥${minL}`);
+      } else if (maxL !== undefined) {
+        stukken.push(`${symbool}≤${maxL}`);
+      }
+    }
+
+    if (stukken.length > 0) {
+      const scheiding = taal === 'fr' ? ' : ' : ': ';
+      delen.push(`${labels[speler]}${scheiding}${stukken.join(', ')}`);
+    }
+  }
+
+  return delen.join(' · ');
+}
+
+function formatIsoDatumVoorBestand(datum: Date): string {
+  const jaar = datum.getFullYear();
+  const maand = String(datum.getMonth() + 1).padStart(2, '0');
+  const dag = String(datum.getDate()).padStart(2, '0');
+  return `${jaar}-${maand}-${dag}`;
+}
+
+export function maakWerkplaatsPbnBestandsnaam(
+  spellen: readonly Pick<WerkplaatsSpel, 'boardNumber'>[],
+  datum: Date = new Date()
+): string {
+  const datumStr = formatIsoDatumVoorBestand(datum);
+  if (spellen.length === 0) {
+    return `mybridge-handwerkplaats-${datumStr}.pbn`;
+  }
+  const startNr = spellen[0].boardNumber;
+  const eindNr = spellen[spellen.length - 1].boardNumber;
+  if (spellen.length === 1 || startNr === eindNr) {
+    return `mybridge-handwerkplaats-bord-${startNr}-${datumStr}.pbn`;
+  }
+  return `mybridge-handwerkplaats-borden-${startNr}-${eindNr}-${datumStr}.pbn`;
+}
+
+export interface WerkplaatsBatchOpties {
+  aantalSpellen: number;
+  startBordNummer: number;
+  constraints: ComposerConstraints;
+  event?: string;
+  site?: string;
+  date?: string;
+  comment?: string;
+  dealGenerator?: (constraints: ComposerConstraints) => Deal;
+  now?: () => number;
+  maxDuurMs?: number;
+  onVoortgang?: (gereed: number, totaal: number) => void;
+}
+
+export interface WerkplaatsBatchResultaat {
+  spellen: WerkplaatsSpel[];
+  aangevraagd: number;
+  gegenereerd: number;
+  gestoptDoorLimiet: boolean;
+  reden?: 'criteria' | 'timeout';
+}
+
+function formatPbnDatum(datum: Date): string {
+  const jaar = datum.getFullYear();
+  const maand = String(datum.getMonth() + 1).padStart(2, '0');
+  const dag = String(datum.getDate()).padStart(2, '0');
+  return `${jaar}.${maand}.${dag}`;
+}
+
+function maakBatchSpel(
+  index: number,
+  bordNummer: number,
+  deal: Deal,
+  opties: WerkplaatsBatchOpties,
+  pbnDatum: string,
+  tijdStempel: number
+): WerkplaatsSpel {
+  // Law 2 (Duplicate Boards): gever en kwetsbaarheid volgen de 16-spellen-cyclus
+  const boardInfo = bepaalGeverEnKwetsbaarheidVoorBord(bordNummer);
+  return {
+    id: `werkplaats-batch-${tijdStempel}-${index + 1}-${bordNummer}`,
+    boardNumber: bordNummer,
+    event: opties.event ?? 'Handwerkplaats Spel',
+    site: opties.site ?? 'MyBridge App',
+    date: opties.date ?? pbnDatum,
+    dealer: boardInfo.dealer,
+    vulnerable: boardInfo.vulnerability,
+    deal: {
+      north: sorteerWerkplaatsHand(deal.north),
+      east: sorteerWerkplaatsHand(deal.east),
+      south: sorteerWerkplaatsHand(deal.south),
+      west: sorteerWerkplaatsHand(deal.west),
+    },
+    bids: [],
+    comment: opties.comment ?? '',
+  };
+}
+
+export function genereerWerkplaatsBatch(
+  opties: WerkplaatsBatchOpties
+): WerkplaatsBatchResultaat {
+  const aantal = begrensBatchAantal(opties.aantalSpellen);
+  const startBord = Math.max(1, Math.floor(opties.startBordNummer) || 1);
+  const generator = opties.dealGenerator ?? generateDeal;
+  const nowFn = opties.now ?? (() => Date.now());
+  const maxDuurMs = opties.maxDuurMs ?? STANDAARD_BATCH_MAX_DUUR_MS;
+  const startTijd = nowFn();
+  const pbnDatum = formatPbnDatum(new Date());
+
+  const spellen: WerkplaatsSpel[] = [];
+  let gestoptDoorLimiet = false;
+  let reden: 'criteria' | 'timeout' | undefined;
+
+  for (let i = 0; i < aantal; i++) {
+    if (i > 0 && nowFn() - startTijd >= maxDuurMs) {
+      gestoptDoorLimiet = true;
+      reden = 'timeout';
+      break;
+    }
+
+    let deal: Deal;
+    try {
+      deal = generator(opties.constraints);
+    } catch {
+      gestoptDoorLimiet = true;
+      reden = 'criteria';
+      break;
+    }
+
+    const bordNummer = startBord + i;
+    spellen.push(maakBatchSpel(i, bordNummer, deal, opties, pbnDatum, startTijd));
+    opties.onVoortgang?.(spellen.length, aantal);
+  }
+
+  return {
+    spellen,
+    aangevraagd: aantal,
+    gegenereerd: spellen.length,
+    gestoptDoorLimiet,
+    reden,
+  };
+}
+
+export async function genereerWerkplaatsBatchAsync(
+  opties: WerkplaatsBatchOpties
+): Promise<WerkplaatsBatchResultaat> {
+  const aantal = begrensBatchAantal(opties.aantalSpellen);
+  const startBord = Math.max(1, Math.floor(opties.startBordNummer) || 1);
+  const generator = opties.dealGenerator ?? generateDeal;
+  const nowFn = opties.now ?? (() => Date.now());
+  const maxDuurMs = opties.maxDuurMs ?? STANDAARD_BATCH_MAX_DUUR_MS;
+  const startTijd = nowFn();
+  const pbnDatum = formatPbnDatum(new Date());
+
+  const spellen: WerkplaatsSpel[] = [];
+  let gestoptDoorLimiet = false;
+  let reden: 'criteria' | 'timeout' | undefined;
+
+  for (let i = 0; i < aantal; i++) {
+    if (i > 0 && nowFn() - startTijd >= maxDuurMs) {
+      gestoptDoorLimiet = true;
+      reden = 'timeout';
+      break;
+    }
+
+    if (i > 0 && aantal > 1) {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    }
+
+    let deal: Deal;
+    try {
+      deal = generator(opties.constraints);
+    } catch {
+      gestoptDoorLimiet = true;
+      reden = 'criteria';
+      break;
+    }
+
+    const bordNummer = startBord + i;
+    spellen.push(maakBatchSpel(i, bordNummer, deal, opties, pbnDatum, startTijd));
+    opties.onVoortgang?.(spellen.length, aantal);
+  }
+
+  return {
+    spellen,
+    aangevraagd: aantal,
+    gegenereerd: spellen.length,
+    gestoptDoorLimiet,
+    reden,
   };
 }

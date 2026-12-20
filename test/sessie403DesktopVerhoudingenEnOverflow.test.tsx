@@ -224,14 +224,16 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
         uitgeklaptHtml.match(
           /<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/
         )?.[0] ?? '';
-      expect(uitgeklaptScrollTag).toContain('!h-36');
-      expect(uitgeklaptScrollTag).toContain('!max-h-40');
+      expect(uitgeklaptScrollTag).toContain('flex-1');
+      expect(uitgeklaptScrollTag).toContain('overflow-y-auto');
+      expect(uitgeklaptScrollTag).not.toContain('!h-36');
+      expect(uitgeklaptScrollTag).not.toContain('!max-h-40');
     });
 
     it('benut op 1920x1080 een groter deel van de breedte voor de ZUID-biedhand en grotere biedkaarten', () => {
       const maten1920 = berekenDesktopSpeeltafelMaten(1920, 1080);
-      expect(maten1920.beschikbareHandBreedtePx).toBeGreaterThanOrEqual(1650);
-      expect(maten1920.biddingCardWidthPx).toBeGreaterThanOrEqual(116);
+      expect(maten1920.beschikbareHandBreedtePx).toBeGreaterThanOrEqual(1400);
+      expect(maten1920.biddingCardWidthPx).toBeGreaterThanOrEqual(106);
       expect(maten1920.biddingCardHeightPx).toBeGreaterThanOrEqual(165);
 
       const handen = maakVolleHanden();
@@ -249,7 +251,7 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
 
       const zuidTag =
         biedHtml.match(/<div[^>]*data-testid="zuid-biedhand-vergroot"[^>]*>/)?.[0] ?? '';
-      expect(zuidTag).toContain('xl:min-w-[min(100%,86%)]');
+      expect(zuidTag).toContain('max-w-[1700px]');
       expect(biedHtml).toContain(
         `width:${maten1920.biddingCardWidthPx}px;height:${maten1920.biddingCardHeightPx}px`
       );
@@ -259,12 +261,12 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
   describe('3. Speeltafel 1920x1080: ruimere NOORD/ZUID-kaarten en dichterbij geplaatste WEST/OOST-posities', () => {
     it('schaalt speeltafelkaarten op 1920x1080 ruimer binnen de viewport met behoud van 1440x900 en OW-dummy-grenzen', () => {
       const maten1920 = berekenDesktopSpeeltafelMaten(1920, 1080);
-      expect(maten1920.cardWidthPx).toBeGreaterThanOrEqual(110);
+      expect(maten1920.cardWidthPx).toBeGreaterThanOrEqual(100);
       expect(maten1920.cardHeightPx).toBeGreaterThanOrEqual(156);
       expect(maten1920.geschatteTotaleHoogtePx).toBeLessThanOrEqual(1080);
 
       const maten1440 = berekenDesktopSpeeltafelMaten(1440, 900);
-      expect(maten1440.cardWidthPx).toBe(90);
+      expect(maten1440.cardWidthPx).toBe(82);
       expect(maten1440.cardHeightPx).toBe(128);
 
       const matenOwDummy = berekenDesktopSpeeltafelMaten(1920, 1040, {
@@ -301,7 +303,7 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
         </I18nProvider>
       );
 
-      expect(html).toContain('min-[1800px]:max-w-[1680px]');
+      expect(html).toContain('min-[2100px]:max-w-[1880px]');
       expect(html).toContain(
         `width:${maten1920.cardWidthPx}px;height:${maten1920.cardHeightPx}px`
       );
@@ -311,12 +313,14 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
       expect(linksTag).toContain('md:items-end');
       expect(rechtsTag).toContain('md:items-start');
 
-      // Dichte zijhanden op ruime 1920x1080 desktop schalen groter mee dan 42x60px
+      // Dichte zijhanden op ruime 1920x1080 desktop schalen proportioneel groter mee
       const westStapel =
         html.split('data-testid="gesloten-hand-stapel-west"')[1]?.split('data-testid="centrale-slag-box"')[0] ??
         '';
-      expect(westStapel).not.toContain('width:42px;height:60px');
-      expect(westStapel).toContain('width:54px;height:77px');
+      expect(westStapel).not.toContain('width:39px;height:60px');
+      expect(westStapel).toContain(
+        `width:${maten1920.geslotenKaartDims.widthPx}px;height:${maten1920.geslotenKaartDims.heightPx}px`
+      );
 
       // Bieden -> spelen overgang via GameTable gebruikt dezelfde geschaalde speelmaten
       const gamePlayHtml = renderToStaticMarkup(
@@ -399,28 +403,22 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
         eindcontract1920Html.match(
           /<div[^>]*data-testid="bieding-eindcontract-bevestiging"[^>]*>/
         )?.[0] ?? '';
-      expect(biedBoxTag).toContain('max-w-3xl xl:max-w-4xl mx-auto');
-      expect(eindcontractTag).toContain('max-w-3xl xl:max-w-4xl mx-auto');
-      expect(eindcontractTag).toContain('items-start');
+      expect(biedBoxTag).toContain('max-w-[940px] xl:max-w-[980px] 2xl:max-w-[1000px] mx-auto');
+      expect(eindcontractTag).toContain('max-w-[940px] xl:max-w-[980px] 2xl:max-w-[1000px] mx-auto');
+      expect(eindcontractTag).toContain('items-stretch');
 
-      // Auction History + Alerts & Conventions in Eindcontract houden dezelfde compacte begrensde hoogte en scroll
+      // Auction History + Alerts & Conventions in Eindcontract houden dezelfde begrensde hoogte en scroll
       const eindHistScrollTag =
         eindcontract1920Html.match(
           /<div[^>]*data-testid="bidding-history-scroll-container"[^>]*>/
         )?.[0] ?? '';
-      expect(eindHistScrollTag).toContain('xl:h-[116px]');
-      expect(eindHistScrollTag).toContain('xl:max-h-[120px]');
+      expect(eindHistScrollTag).toContain('overflow-y-auto');
 
-      expect(eindcontract1920Html).toContain('xl:max-h-[220px]');
-      expect(eindcontract1920Html).toContain('data-testid="bidding-alerts-tray"');
-      const alertsUlTag =
-        eindcontract1920Html
-          .split('data-testid="bidding-alerts-tray"')[1]
-          ?.match(/<ul[^>]*>/)?.[0] ?? '';
-      expect(alertsUlTag).toContain('xl:max-h-[58px]');
-      expect(alertsUlTag).toContain('overflow-y-auto');
+      // Gealerteerde biedingen behouden de !-markering zonder blijvende alert-tray onder de veilinghistorie
+      expect(eindcontract1920Html).toContain('data-testid="bidding-history-alert-badge"');
+      expect(eindcontract1920Html).not.toContain('data-testid="bidding-alerts-tray"');
 
-      // 2560x1320 (uitgeklapt -> max-w-4xl xl:max-w-5xl): ook daar identieke breedte
+      // 2560x1320 (uitgeklapt -> max-w-5xl xl:max-w-6xl): ook daar identieke breedte
       const eindcontract2560Html = renderToStaticMarkup(
         <I18nProvider initieleTaal="en">
           <GameTable
@@ -437,7 +435,7 @@ describe('Sessie 403 — Desktop-UI verhoudingen en overflow op 1920x1080 (bieds
         eindcontract2560Html.match(
           /<div[^>]*data-testid="bieding-eindcontract-bevestiging"[^>]*>/
         )?.[0] ?? '';
-      expect(eindcontract2560Tag).toContain('max-w-4xl xl:max-w-5xl mx-auto');
+      expect(eindcontract2560Tag).toContain('max-w-[940px] xl:max-w-[980px] 2xl:max-w-[1000px] mx-auto');
     });
   });
 });

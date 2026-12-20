@@ -2097,6 +2097,204 @@ Status: actief
 Bron: sessie 408
 Besluit: Tafeltoken uitsluitend in React-geheugen bewaren zonder `localStorage`/`sessionStorage` —
 Reden: voorkomt dat uitnodigingstokens onnodig op het apparaat achterblijven.
+
+### UI-S409-1
+Status: actief
+Bron: sessie 409
+Besluit: `sessie373`: `DEFAULT_PREFERENCES.biedboxPositie` → `'rechts'` (B6) —
+Reden: veiling links, biedbox rechts als standaard.
+
+### UI-S409-2
+Status: actief
+Bron: sessie 409
+Besluit: `sessie363`: `DEFAULT_PREFERENCES.kaartWeergaveModus` → `'overlappend'` (B6) —
+Reden: overlappende kaarten als standaard.
+
+### UI-S409-3
+Status: actief
+Bron: sessie 409
+Besluit: `opdracht169`: `btn-pdf-variant-*` → `select-pdf-variant` (B6) —
+Reden: één primaire groene knop in PDF-preview.
+
+### UI-S409-4
+Status: actief
+Bron: sessie 409
+Besluit: `sessie399`, `sessie403`, `sessie398`: drempel/breedtes en `BiddingHistory`-hoogte bijgewerkt (B6) —
+Reden: uitgeklapt vanaf `1280×680` met gelijke hoogte.
+
+### UI-S409-5
+Status: actief
+Bron: sessie 409
+Besluit: `sessie263`, `sessie284`, `sessie398`, `sessie403`: oude `1.42`-kaartbreedtes → `348/224` (B6) —
+Reden: alle 4 SVG-sets zijn `~1.554`, dus `1.42` + `object-fill` rekte kaarten ~9% te breed op.
+
+### UI-S409-6
+Status: actief
+Bron: sessie 409
+Besluit: `cleanTableUi`, `sessie384`, `sessie398`, `sessie403`: `bidding-alerts-tray` → `bidding-history-alert-badge` zonder permanente tray (B6) —
+Reden: alert-uitleg alleen on-demand via hover/focus/tap-tooltip.
+
+### UI-S409-7
+Status: actief
+Bron: sessie 409
+Besluit: `sessie207`: `bg-red-600` → `bg-[#C81E1E]` (B6) —
+Reden: verzadigder karmijnrood voor kwetsbaarheid.
+
+### UI-S409-8
+Status: actief
+Bron: sessie 409
+Besluit: 16 legacy-tests (`analyse-screen-ui`, `bidding-ai-table-integration`, `bidding-ui-koppeling`, `cardPlayOpeningLeads`, `opdracht171`, `opdracht174`, `sessie-49`, `sessie-58`, `sessie239`, `sessie255`, `sessie258`, `sessie259`, `sessie265`, `sessie294`, `sessie367`, `speeltafelSlagwinnaarStabilisatie`) bijgewerkt (B6) —
+Reden: `#C81E1E`, `348/224`-ratio, uitgeklapte biedbox rechts, on-demand alert-tooltip, overlappende kaarten en PDF-variant `'kort'`.
+
+### UI-S409-9
+Status: actief
+Bron: sessie 409
+Besluit: `src/network/*` ongemoeid gelaten —
+Reden: UX-polish gaat vooraf aan `TableTransport`-koppeling.
+
+### UI-S410-1
+Status: actief
+Bron: sessie 410
+Besluit: `sessie258`, `sessie284`, `sessie292`, `sessie398`, `sessie400`, `sessie403`, `sessie409` bewust bijgewerkt (B6) —
+Reden: `DichteKaart` (`bg-white/90` + `ring-1`), extra netto hoogte op `#spelen/tafel` (`1536×832` & `1440×900` + `96px` dock), begrensde containers, verborgen footer, `xl:h-8`-subbalk, slagvak zonder `border-dashed` en `clamp()`-typografie.
+
+### UI-S410-2
+Status: actief
+Bron: sessie 410
+Besluit: Kaart-SVG's met `contrast-[1.06] saturate-[1.12]` verdiept i.p.v. 200+ SVG-bestanden herschrijven —
+Reden: dieper rood zonder onnodige asset-churn.
+
+### UI-S410-3
+Status: actief
+Bron: sessie 410
+Besluit: `src/network/*` en engine ongemoeid gelaten —
+Reden: buiten scope van Sessie 410.
+
+### UI-S411-1
+Status: actief
+Bron: sessie 411
+Besluit: `geslotenKaartDims` apart toegevoegd i.p.v. `zijdeKaartDims` aan te passen —
+Reden: `sessie399` eist gelijkheid met open kaartmaten.
+
+### UI-S411-2
+Status: actief
+Bron: sessie 411
+Besluit: `sessie398`, `sessie399`, `sessie403`, `sessie409`, `sessie410` en `sessie411` bewust uitgelijnd (B6) —
+Reden: compacte veilinghistorie-kolom (`minmax(280px,380px)` / `2xl:max-w-[1060px]`), ruimere Zuid-biedhandbalk en `geslotenKaartDims`.
+
+### UI-S411-3
+Status: actief
+Bron: sessie 411
+Besluit: Vaste slots uit `deal`, constante overlap en OW-hoogtebudget (`276`/`228px`, geen `pb-8`) in `PlayTable` —
+Reden: geen schuivende kaarten en 4-rijen dummy past binnen viewport.
+
+### UI-S411-4
+Status: actief
+Bron: sessie 411
+Besluit: `src/network/*` en engine ongemoeid —
+Reden: buiten scope van Sessie 411.
+
+### UI-S412-1
+Status: actief
+Bron: sessie 412
+Besluit: Fullscreen-ondersteuning synchroon bij eerste render bepaald via `isFullscreenOndersteund()` i.p.v. pas in `useEffect` —
+Reden: voorkomt pop-in / layout-shift in de actiebalk op browsers mét Fullscreen API en verbergt de knop direct waar ondersteuning ontbreekt.
+
+### UI-S412-2
+Status: actief
+Bron: sessie 412
+Besluit: Desktop speelkaart-hint gepositioneerd op `absolute right-3 top-14` binnen `speeltafel-stage-wrapper` —
+Reden: nul verticale reflow, blijft boven de zij-/Zuid-hand en houdt kaarten en slagvak volledig zichtbaar en klikbaar.
+
+### UI-S412-3
+Status: actief
+Bron: sessie 412
+Besluit: `src/network/*` en engine ongemoeid —
+Reden: buiten scope van Sessie 412.
+
+### UI-S413-1
+Status: actief
+Bron: sessie 413
+Besluit: Gebalanceerde 460/460 (uitgeklapt) en 420/400 (compact) kolomgrenzen i.p.v. `minmax(0,1fr)` —
+Reden: voorkomt uitgerekte biedknoppen en geeft de veilinghistorie meer rust.
+
+### UI-S413-2
+Status: actief
+Bron: sessie 413
+Besluit: `sessie398`, `sessie403`, `sessie409`, `sessie410`, `sessie411` en `bidding-ui-koppeling` bewust bijgewerkt (B6) —
+Reden: nieuwe breedteverhoudingen en verwijderde `biddingBox.vergrendeld`-badge.
+
+### UI-S413-3
+Status: actief
+Bron: sessie 413
+Besluit: Fullscreen-tip als `absolute` overlay met `mybridge_fullscreen_tip_dismissed` —
+Reden: Zero Layout Shift en eenmalig op desktop ≤ `1920×1080`.
+
+### UI-S413-4
+Status: actief
+Bron: sessie 413
+Besluit: Eindcontract-bevestiging met exacte biedbox-hoogte (`lg:h-[301px..381px]`, compact `lg:min-h-[151px/163px]`) —
+Reden: 0 px shift bij overgang bieden → contract.
+
+### UI-S413-5
+Status: actief
+Bron: sessie 413
+Besluit: OW-dummy hoogte vooraf gereserveerd en grote hover-tooltip vervangen door korte klikbare `Uitkomen & signaleren`-knop —
+Reden: geen verspringende speeltafel bij uitkomst en rustiger beeld boven tafel.
+
+### UI-S413-6
+Status: actief
+Bron: sessie 413
+Besluit: `src/network/*` en engine ongemoeid —
+Reden: buiten scope van Sessie 413.
+
+### UI-S414-1
+Status: actief
+Bron: sessie 414
+Besluit: Synchronische én asynchrone batch-helper naast elkaar —
+Reden: pure sync API voor reproduceerbare tests en non-blocking async variant voor vloeiende voortgang bij grote batches in de browser.
+
+### UI-S414-2
+Status: actief
+Bron: sessie 414
+Besluit: `composer-save-pbn-btn` neutraal gestyled (wit/slate border) i.p.v. `bg-indigo-700` —
+Reden: sluit aan bij `composer-reset-btn` en houdt `test/sessie286HandwerkplaatsCompactOntwerp.test.tsx` groen.
+
+### UI-S414-3
+Status: actief
+Bron: sessie 414
+Besluit: `bordenstrip` begrensd met `max-h-24 overflow-y-auto` —
+Reden: 100 gegenereerde bordtabs drukken het werkvlak niet uit beeld.
+
+### UI-S414-4
+Status: actief
+Bron: sessie 414
+Besluit: Directe `Volgend spel (X/Y)`-hoofdknop en compacte `‹ Bord X/Y ›`-teller i.p.v. een keuzepopup na elk spel —
+Reden: rustigere bediening zonder extra klik; `Nieuwe deal` blijft altijd bereikbaar en wist de reeks netjes.
+
+### UI-S414-5
+Status: actief
+Bron: sessie 414
+Besluit: `test/sessie-49-play-stabilisatie.test.tsx` bijgewerkt (B6) —
+Reden: `max-w-5xl` gelijkgetrokken met desktopbreedtes uit Sessie 411; kaartmaat `82×128` blijft gelijk.
+
+### UI-S414-6
+Status: actief
+Bron: sessie 414
+Besluit: `src/network/*` en engine ongemoeid —
+Reden: buiten scope van Sessie 414.
+
+### UI-S415-1
+Status: actief
+Bron: sessie 415
+Besluit: Zowel footer-knop als `NetworkPanel`-modal vergrendeld achter `isDeveloperModus` —
+Reden: voorkomt dat reguliere gebruikers via zijpaden of state-props het diagnostische netwerkscherm kunnen openen, terwijl dev-gebruikers via `?dev=1`, `localStorage` of voorkeurenprofiel `developer` direct toegang houden.
+
+### UI-S415-2
+Status: actief
+Bron: sessie 415
+Besluit: `previousVersions: ['Alpha 1.1.0']` in `releaseNotes.ts` met compacte regel `over-versiehistorie` en i18n-sleutel `overScherm.versieHistorieTitel` (NL/EN/FR) —
+Reden: houdt de versiehistorie overzichtelijk zonder de oude 1.1.0-highlights te herhalen.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -105,6 +105,7 @@ export interface DesktopSpeeltafelMaten {
   beschikbareHandBreedtePx: number;
   owDummyMaxRijBreedtePx: number;
   zijdeKaartDims: { widthPx: number; heightPx: number };
+  geslotenKaartDims: { widthPx: number; heightPx: number };
   lakenMinHoogtePx: number;
   geschatteTotaleHoogtePx: number;
 }
@@ -115,6 +116,12 @@ export interface ViewportGeometrieValidatie {
   geenOverlap: boolean;
   fouten: string[];
 }
+
+/**
+ * Natuurlijke hoogte/breedte-verhouding van de MyBridge SVG-kaartsets:
+ * set1/set2: 224×348 (1.5536); set3/set4: 212×329 / 2.25in×3.5in (1.5519–1.5556).
+ */
+export const BRIDGE_KAART_HOOGTE_BREEDTE_RATIO = 348 / 224;
 
 function clampGetal(waarde: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, waarde));
@@ -218,7 +225,7 @@ export function berekenEnkeleRijKaartWaaier(
   const maxKaartBreedte = Math.max(32, Math.min(basisKaartBreedtePx, veiligeContainer));
 
   if (aantal === 1) {
-    const cardHeightPx = Math.round(maxKaartBreedte * 1.42);
+    const cardHeightPx = Math.round(maxKaartBreedte * BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
     return {
       cardWidthPx: maxKaartBreedte,
       cardHeightPx,
@@ -235,7 +242,7 @@ export function berekenEnkeleRijKaartWaaier(
     veiligeContainer - (aantal - 1) * minZichtbareHoek
   );
   const cardWidthPx = Math.min(maxKaartBreedte, maxToegestaneKaartBreedte);
-  const cardHeightPx = Math.round(cardWidthPx * 1.42);
+  const cardHeightPx = Math.round(cardWidthPx * BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
 
   const ruweStap = Math.floor((veiligeContainer - cardWidthPx) / (aantal - 1));
   const stapBreedte = clampGetal(ruweStap, minZichtbareHoek, cardWidthPx + 4);
@@ -281,7 +288,7 @@ export function berekenGegroepeerdeHandWaaier(
       32,
       Math.min(basisKaartBreedtePx, Math.floor(nettoBreedte / groepen))
     );
-    const cardHeightPx = Math.round(cardWidthPx * 1.42);
+    const cardHeightPx = Math.round(cardWidthPx * BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
     return {
       cardWidthPx,
       cardHeightPx,
@@ -301,7 +308,7 @@ export function berekenGegroepeerdeHandWaaier(
     32,
     basisKaartBreedtePx
   );
-  const cardHeightPx = Math.round(cardWidthPx * 1.42);
+  const cardHeightPx = Math.round(cardWidthPx * BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
 
   const resterendVoorOverlap = Math.max(
     aantalOverlappend * 10,
@@ -340,8 +347,12 @@ export function berekenDummyRijOverlap(
   const veiligeMaxBreedte = Math.max(kaartBreedtePx, Math.floor(maxRijBreedtePx));
   const beschikbareStapRuimte = veiligeMaxBreedte - kaartBreedtePx;
   const maxStapBreedte = Math.floor(beschikbareStapRuimte / (aantal - 1));
+  const minLeesbareStap = Math.min(
+    maxStapBreedte,
+    Math.max(18, Math.round(kaartBreedtePx * 0.36))
+  );
   const voorkeursStap = Math.min(kaartBreedtePx + 3, maxStapBreedte);
-  const stapBreedte = clampGetal(voorkeursStap, Math.min(12, maxStapBreedte), kaartBreedtePx + 3);
+  const stapBreedte = clampGetal(voorkeursStap, minLeesbareStap, kaartBreedtePx + 3);
   return stapBreedte - kaartBreedtePx;
 }
 
@@ -375,9 +386,9 @@ export function berekenIntraSuitKaartOverlapPx({
     return gespreideOverlap;
   }
 
-  // Behoud een duidelijke zichtbare linker indexstrook (rang + kleur) voor leesbaarheid en aanklikbaarheid.
+  // Behoud een ruime, onafgebroken linker indexstrook (rang + kleursymbool, SVG x=16..60 = ~27% van kaartbreedte).
   const zichtbareStrookPx = !isMobielOfTablet
-    ? Math.max(34, Math.round(veiligeKaartBreedte * 0.4))
+    ? Math.max(32, Math.round(veiligeKaartBreedte * 0.38))
     : Math.max(22, Math.round(veiligeKaartBreedte * 0.42));
   const doelOverlap = -(veiligeKaartBreedte - Math.min(veiligeKaartBreedte - 8, zichtbareStrookPx));
   return Math.min(doelOverlap, gespreideOverlap);
@@ -402,19 +413,20 @@ export function berekenDesktopSpeeltafelMaten(
   const renderedInsideGameTable = options?.renderedInsideGameTable ?? true;
   const extraOnderRuimtePx = Math.max(0, Math.round(options?.extraOnderRuimtePx ?? 0));
 
-  // Binnen <main xl:max-w-[1540px] 2xl:max-w-[1720px] min-[1800px]:max-w-[1820px]>, laken padding/border, binnen-container
-  const maxMainBreedtePx = breedte >= 1800 ? 1820 : breedte >= 1536 ? 1720 : 1540;
+  // Binnen <main xl:max-w-[1500px] 2xl:max-w-[1780px] min-[2100px]:max-w-[1960px]>, laken padding/border, binnen-container (begrensd op ultrawide)
+  const maxMainBreedtePx =
+    breedte >= 2100 ? 1960 : breedte >= 1536 ? 1780 : 1500;
   const maxInnerBreedtePx =
-    breedte >= 2048 ? 1760 : breedte >= 1800 ? 1700 : breedte >= 1536 ? 1580 : 1024;
+    breedte >= 2100 ? 1880 : breedte >= 1536 ? 1700 : 1400;
   const lakenBinnenBreedtePx = Math.max(
     320,
     Math.min(maxInnerBreedtePx, Math.min(maxMainBreedtePx, breedte) - 96)
   );
   const beschikbareHandBreedtePx = Math.max(300, lakenBinnenBreedtePx - 16);
 
-  // Vaste chrome boven/onder het laken (Header ~43px + main py ~8-12px + compacte topbar 36px + gap 6px + footer ~34px)
-  const normaalBuitenLakenPx = renderedInsideGameTable ? 112 : 84;
-  const normaalLakenVastPx = hasOpenOwDummy ? 248 : 220;
+  // Vaste chrome boven/onder het laken (footer verborgen op #spelen/tafel, topbar xl:h-8 = 32px)
+  const normaalBuitenLakenPx = renderedInsideGameTable ? 80 : 52;
+  const normaalLakenVastPx = hasOpenOwDummy ? 276 : 220;
   const aantalKaartRijen = hasOpenOwDummy ? 6 : 4;
   const ruimeTotaleHoogteMetVolleKaarten =
     normaalBuitenLakenPx + normaalLakenVastPx + extraOnderRuimtePx + aantalKaartRijen * 128;
@@ -422,32 +434,30 @@ export function berekenDesktopSpeeltafelMaten(
   const isCompactDesktop =
     hoogte < ruimeTotaleHoogteMetVolleKaarten || breedte < 1280;
 
-  const buitenLakenHoogtePx = renderedInsideGameTable
-    ? isCompactDesktop
-      ? 112
-      : 112
-    : isCompactDesktop
-      ? 78
-      : 84;
+  const buitenLakenHoogtePx = renderedInsideGameTable ? 80 : isCompactDesktop ? 48 : 52;
   const lakenVastHoogtePx = isCompactDesktop
     ? hasOpenOwDummy
-      ? 202
+      ? 228
       : 210
     : normaalLakenVastPx;
 
-  // Op ruime Full-HD (1920x1080) en WQHD/2K (2560x1440) desktops schaalt de kaartmaat boven 90x128px mee
+  // Op ruime Full-HD (1920x1080) en WQHD/2K (2560x1440) desktops schaalt de kaartmaat royaal mee
   const isRuimeHighResDesktop =
     breedte >= 1600 && hoogte > 910 && extraOnderRuimtePx === 0;
   const maxKaartHoogteCeiling = isRuimeHighResDesktop
-    ? clampGetal(Math.round(134 + ((hoogte - 910) / 290) * 46), 134, 184)
+    ? clampGetal(Math.round(142 + ((hoogte - 910) / 260) * 62), 142, 212)
     : 128;
   const maxKaartBreedteCeiling =
     maxKaartHoogteCeiling <= 128
-      ? 90
-      : clampGetal(Math.round(maxKaartHoogteCeiling / 1.4222), 90, 129);
+      ? Math.round(128 / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO)
+      : clampGetal(
+          Math.round(maxKaartHoogteCeiling / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO),
+          Math.round(128 / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO),
+          138
+        );
 
   const minKaartHoogte = hasOpenOwDummy ? 64 : 78;
-  const minKaartBreedte = hasOpenOwDummy ? 46 : 54;
+  const minKaartBreedte = hasOpenOwDummy ? 41 : 50;
   const beschikbareKaartHoogteTotaal = Math.max(
     aantalKaartRijen * minKaartHoogte,
     hoogte - buitenLakenHoogtePx - lakenVastHoogtePx - extraOnderRuimtePx
@@ -470,7 +480,7 @@ export function berekenDesktopSpeeltafelMaten(
     maxKaartHoogteOpHoogte >= maxKaartHoogteCeiling
       ? maxKaartBreedteCeiling
       : clampGetal(
-          Math.round(maxKaartHoogteOpHoogte / 1.4222),
+          Math.round(maxKaartHoogteOpHoogte / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO),
           minKaartBreedte,
           maxKaartBreedteCeiling
         );
@@ -483,15 +493,23 @@ export function berekenDesktopSpeeltafelMaten(
     suitGapPx
   );
 
-  const cardWidthPx = clampGetal(waaier13.cardWidthPx, minKaartBreedte, maxKaartBreedteCeiling);
+  const ruweCardWidthPx = clampGetal(waaier13.cardWidthPx, minKaartBreedte, maxKaartBreedteCeiling);
   const cardHeightPx =
-    cardWidthPx === maxKaartBreedteCeiling && maxKaartHoogteOpHoogte >= maxKaartHoogteCeiling
+    ruweCardWidthPx === maxKaartBreedteCeiling && maxKaartHoogteOpHoogte >= maxKaartHoogteCeiling
       ? maxKaartHoogteCeiling
       : clampGetal(
-          Math.min(maxKaartHoogteOpHoogte, Math.round(cardWidthPx * 1.4222)),
+          Math.min(
+            maxKaartHoogteOpHoogte,
+            Math.round(ruweCardWidthPx * BRIDGE_KAART_HOOGTE_BREEDTE_RATIO)
+          ),
           minKaartHoogte,
           maxKaartHoogteCeiling
         );
+  const cardWidthPx = clampGetal(
+    Math.round(cardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO),
+    minKaartBreedte,
+    Math.min(ruweCardWidthPx, maxKaartBreedteCeiling)
+  );
 
   const overlapFactor = beschikbareHandBreedtePx >= 1500 ? 0.17 : 0.266;
   const basisOverlap =
@@ -500,8 +518,8 @@ export function berekenDesktopSpeeltafelMaten(
       : -Math.max(14, Math.round(cardWidthPx * 0.27));
   const intraSuitOverlapPx = Math.min(basisOverlap, waaier13.overlapMarginLeftPx);
 
-  const windroosGapX = isCompactDesktop ? 12 : 16;
-  const windroosGapY = isCompactDesktop ? 8 : 12;
+  const windroosGapX = isCompactDesktop ? 12 : cardWidthPx >= 100 ? 24 : 16;
+  const windroosGapY = isCompactDesktop ? 8 : cardWidthPx >= 100 ? 16 : 12;
   const windroosBreedtePx = cardWidthPx * 3 + windroosGapX;
   const windroosHoogtePx = cardHeightPx * 2 + windroosGapY;
 
@@ -516,46 +534,68 @@ export function berekenDesktopSpeeltafelMaten(
     heightPx: cardHeightPx,
   };
 
+  // Proportionele kaartachterkanten voor gesloten zij-/Noordhanden (1440×900 baseline blijft exact 39×60)
+  const geslotenKaartDims =
+    cardHeightPx >= 134
+      ? (() => {
+          const h = clampGetal(Math.round(cardHeightPx * 0.56), 77, 118);
+          return {
+            widthPx: Math.round(h / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO),
+            heightPx: h,
+          };
+        })()
+      : { widthPx: 39, heightPx: 60 };
+
   const handContainerExtraHoogtePx = isCompactDesktop ? 8 : 12;
   const lakenMinHoogtePx = isCompactDesktop
     ? clampGetal(hoogte - buitenLakenHoogtePx - extraOnderRuimtePx - 12, 320, 520)
     : 540;
 
-  // Biedfase desktop kaartmaat: 80x114 op 1440x900, ruimer op 1920x1080/2560x1440 met zowel breedte als hoogte, kleiner < 840px
+  // Biedfase desktop kaartmaat: 73×114 op 1440×900, opgeschaald op 1536×864 (125%) en 1920×1080/2560×1440
   let biddingCardWidthPx: number;
   let biddingCardHeightPx: number;
   let biddingCompactCardWidthPx: number;
   let biddingCompactCardHeightPx: number;
   if (hoogte < 840) {
     const biedSchaal = clampGetal((hoogte - 120) / 720, 0.72, 0.96);
-    biddingCardWidthPx = clampGetal(Math.round(80 * biedSchaal), 58, 78);
-    biddingCardHeightPx = clampGetal(Math.round(biddingCardWidthPx * 1.425), 82, 111);
-    biddingCompactCardWidthPx = clampGetal(Math.round(68 * biedSchaal), 50, 66);
-    biddingCompactCardHeightPx = clampGetal(
-      Math.round(biddingCompactCardWidthPx * 1.426),
-      72,
-      94
+    biddingCardHeightPx = clampGetal(Math.round(114 * biedSchaal), 82, 111);
+    biddingCardWidthPx = Math.round(biddingCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
+    biddingCompactCardHeightPx = clampGetal(Math.round(97 * biedSchaal), 72, 94);
+    biddingCompactCardWidthPx = Math.round(
+      biddingCompactCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO
+    );
+  } else if (breedte >= 1500 && hoogte >= 840 && hoogte < 900) {
+    // 1920×1080 bij 125% scaling (1536×864): benut de horizontale en verticale ruimte onder het biedpaneel beter
+    biddingCardHeightPx = clampGetal(Math.round(156 + ((hoogte - 840) / 60) * 20), 156, 176);
+    biddingCardWidthPx = Math.round(biddingCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
+    biddingCompactCardHeightPx = clampGetal(Math.round(biddingCardHeightPx * 0.85), 130, 150);
+    biddingCompactCardWidthPx = Math.round(
+      biddingCompactCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO
     );
   } else if (breedte >= 1600 && hoogte >= 900) {
     const breedteFactor = clampGetal((breedte - 1600) / 640, 0, 1);
     const hoogteFactor = clampGetal((hoogte - 900) / 420, 0, 1);
-    biddingCardWidthPx = clampGetal(
-      Math.round(102 + breedteFactor * 16 + hoogteFactor * 14),
-      102,
-      132
+    biddingCardHeightPx = clampGetal(
+      Math.round(180 + breedteFactor * 44 + hoogteFactor * 48),
+      180,
+      272
     );
-    biddingCardHeightPx = clampGetal(Math.round(biddingCardWidthPx * 1.425), 140, 188);
-    biddingCompactCardWidthPx = clampGetal(Math.round(biddingCardWidthPx * 0.85), 83, 112);
+    biddingCardWidthPx = Math.round(biddingCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
     biddingCompactCardHeightPx = clampGetal(
-      Math.round(biddingCompactCardWidthPx * 1.426),
-      118,
-      160
+      Math.round(biddingCardHeightPx * 0.85),
+      148,
+      230
+    );
+    biddingCompactCardWidthPx = Math.round(
+      biddingCompactCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO
     );
   } else {
-    biddingCardWidthPx = 80;
     biddingCardHeightPx = 114;
-    biddingCompactCardWidthPx = 68;
+    biddingCardWidthPx = Math.round(biddingCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO);
     biddingCompactCardHeightPx = 97;
+    biddingCompactCardWidthPx = Math.round(
+      biddingCompactCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO
+    );
   }
 
   const geschatteTotaleHoogtePx =
@@ -579,18 +619,19 @@ export function berekenDesktopSpeeltafelMaten(
     beschikbareHandBreedtePx,
     owDummyMaxRijBreedtePx,
     zijdeKaartDims,
+    geslotenKaartDims,
     lakenMinHoogtePx,
     geschatteTotaleHoogtePx,
   };
 }
 
-export const STANDAARD_BIEDBOX_MIN_BREEDTE_PX = 2560;
-export const STANDAARD_BIEDBOX_MIN_HOOGTE_PX = 1200;
+export const STANDAARD_BIEDBOX_MIN_BREEDTE_PX = 1280;
+export const STANDAARD_BIEDBOX_MIN_HOOGTE_PX = 680;
 
 /**
  * Bepaalt of de compacte biedbox standaard actief moet zijn.
- * Op schermen kleiner dan 2560×1440 (rekening houdend met browser-chrome/taakbalk vanaf 1200px werkhoogte)
- * blijft de compacte biedbox de standaardkeuze zodat veiling en SOUTH-hand in balans blijven.
+ * Standaard is de biedbox uitgeklapt zodra deze op het scherm past (>= 1280×680, dus ook op 1920×1080 met 125% scaling);
+ * alleen op kleinere schermen of lage vensters (< 1280 breed of < 680 hoog) schakelt hij automatisch naar compact.
  */
 export function gebruikCompactBiedboxStandaard(width: number, height: number): boolean {
   return width < STANDAARD_BIEDBOX_MIN_BREEDTE_PX || height < STANDAARD_BIEDBOX_MIN_HOOGTE_PX;
@@ -674,7 +715,7 @@ export function berekenSmartphoneSpeeltafelMaten(
     );
     const maxLandscapeBreedte = params.heeftOpenZijHand && !zonderWindroosMidden ? 36 : 40;
     const basisLandscapeBreedte = clampGetal(
-      Math.floor(maxLandscapeKaartHoogte / 1.42),
+      Math.floor(maxLandscapeKaartHoogte / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO),
       20,
       maxLandscapeBreedte
     );
@@ -685,8 +726,11 @@ export function berekenSmartphoneSpeeltafelMaten(
       basisLandscapeBreedte,
       suitGapPx
     );
-    const cardWidthPx = landscapeWaaier.cardWidthPx;
     const cardHeightPx = Math.min(landscapeWaaier.cardHeightPx, maxLandscapeKaartHoogte);
+    const cardWidthPx = Math.min(
+      landscapeWaaier.cardWidthPx,
+      Math.max(18, Math.round(cardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO))
+    );
     const windroosBreedtePx = cardWidthPx * 3 + windroosGapX;
     const windroosHoogtePx = cardHeightPx * 2 + windroosGapY;
 
@@ -698,7 +742,10 @@ export function berekenSmartphoneSpeeltafelMaten(
       16,
       Math.min(32, cardHeightPx)
     );
-    const owDummyCardWidthPx = Math.max(12, Math.round(owDummyCardHeightPx / 1.42));
+    const owDummyCardWidthPx = Math.max(
+      11,
+      Math.round(owDummyCardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO)
+    );
 
     const binnenLakenBreedte = veiligeBreedte - 20;
     const beschikbareZijKolom = zonderWindroosMidden
@@ -754,7 +801,10 @@ export function berekenSmartphoneSpeeltafelMaten(
     isSmartphonePortrait ? 36 : 48,
     92
   );
-  const maxBreedteOpHoogte = Math.max(26, Math.floor(maxHoogtePerKaart / 1.42));
+  const maxBreedteOpHoogte = Math.max(
+    24,
+    Math.floor(maxHoogtePerKaart / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO)
+  );
 
   const binnenLakenBreedte = veiligeBreedte - (isSmartphonePortrait ? 24 : 40);
   const geslotenZijKolomBreedte = 54;
@@ -802,8 +852,11 @@ export function berekenSmartphoneSpeeltafelMaten(
     begrensdeBasisBreedte,
     suitGapPx
   );
-  const cardWidthPx = basisWaaier.cardWidthPx;
   const cardHeightPx = Math.min(basisWaaier.cardHeightPx, maxHoogtePerKaart);
+  const cardWidthPx = Math.min(
+    basisWaaier.cardWidthPx,
+    Math.max(24, Math.round(cardHeightPx / BRIDGE_KAART_HOOGTE_BREEDTE_RATIO))
+  );
   const windroosBreedtePx = cardWidthPx * 3 + windroosGapX;
   const windroosHoogtePx = cardHeightPx * 2 + windroosGapY;
 

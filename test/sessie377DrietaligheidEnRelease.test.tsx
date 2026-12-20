@@ -481,7 +481,7 @@ describe('Sessie 377 — Drietaligheid (P1 & P2) + Puntjes op de i vóór Alpha 
 
     it('14. Versienummer staat op Sessie 377 (of hoger) met Alpha 1.0.0', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(377);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
     });
   });
 });

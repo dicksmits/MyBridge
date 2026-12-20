@@ -256,8 +256,9 @@ describe('Opdracht 169 — Wedstrijdregels, Vaste vs. Gekloonde Systemen & Korte
           initieleVariant="kort"
         />
       );
-      expect(kortHtml).toContain('data-testid="btn-pdf-variant-kort"');
-      expect(kortHtml).toContain('data-testid="btn-pdf-variant-uitgebreid"');
+      expect(kortHtml).toContain('data-testid="select-pdf-variant"');
+      expect(kortHtml).toContain('<option value="kort"');
+      expect(kortHtml).toContain('<option value="uitgebreid"');
       expect(kortHtml).toContain('data-testid="systeemkaart-pdf-kort"');
       expect(kortHtml).not.toContain('data-testid="systeemkaart-pdf-uitgebreid"');
       expect(kortHtml).toContain('NBB Biedermeijer Blauw');

@@ -345,7 +345,7 @@ describe('Sessie 276 — Opschonen Historische Toernooien: Onafhankelijke Wedstr
   describe('4. Versienummer & UI-standaard documentatie (Alpha 0.276)', () => {
     it('heeft APP_SESSION >= 276 en documenteert Sessie 276 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(276);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(process.cwd(), 'docs/ui-standaard.md'),

@@ -190,9 +190,9 @@ describe('Sessie 242 — Speeltafel Slagwinnaar-stabilisatie & Visuele Indicatie
     const slagBoxLeeg = htmlLeeg.split('data-testid="centrale-slag-box"')[1].split('data-seat-positie="rechts"')[0];
     const slagBoxVoltooid = htmlVoltooid.split('data-testid="centrale-slag-box"')[1].split('data-seat-positie="rechts"')[0];
 
-    expect(slagBoxLeeg).toContain('width:286px');
+    expect(slagBoxLeeg).toContain('width:262px');
     expect(slagBoxLeeg).toContain('shrink-0');
-    expect(slagBoxVoltooid).toContain('width:286px');
+    expect(slagBoxVoltooid).toContain('width:262px');
     expect(slagBoxVoltooid).toContain('shrink-0');
 
     // Beide hebben de gereserveerde vaste hoogte h-7

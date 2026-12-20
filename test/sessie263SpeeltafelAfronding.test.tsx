@@ -397,7 +397,7 @@ describe('Sessie 263 — Speeltafel afronden (Rustige Balken, Speler-profiel, Ve
       const desktopZuidBlok = htmlDesktop.split('data-testid="zuid-seat-hand"')[1] ?? '';
       const desktopDim = desktopZuidBlok.match(/width:(\d+)px;height:(\d+)px/);
       expect(desktopDim).not.toBeNull();
-      expect(Number(desktopDim![1])).toBeGreaterThanOrEqual(88);
+      expect(Number(desktopDim![1])).toBeGreaterThanOrEqual(80);
       expect(Number(desktopDim![2])).toBeGreaterThanOrEqual(125);
 
       // Mobile Portrait (390×844)
@@ -452,7 +452,7 @@ describe('Sessie 263 — Speeltafel afronden (Rustige Balken, Speler-profiel, Ve
       expect(uiStandaard).toContain('2♠ Z');
       expect(uiStandaard).toContain('Laatste slag');
       expect(APP_SESSION).toBeGreaterThanOrEqual(263);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
     });
   });
 });

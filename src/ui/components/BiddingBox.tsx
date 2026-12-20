@@ -40,10 +40,31 @@ export function bepaalIsDesktopBiedPaneelCompact(
   return false;
 }
 
-export function getDesktopBiedPaneelContainerClass(isCompact: boolean): string {
+export function getDesktopBiedPaneelContainerClass(
+  isCompact: boolean,
+  isBiedboxRechts: boolean = true
+): string {
+  const kolommen = isCompact
+    ? isBiedboxRechts
+      ? 'lg:grid-cols-[minmax(320px,420px)_minmax(320px,400px)]'
+      : 'lg:grid-cols-[minmax(320px,400px)_minmax(320px,420px)]'
+    : isBiedboxRechts
+      ? 'lg:grid-cols-[minmax(340px,460px)_minmax(360px,460px)]'
+      : 'lg:grid-cols-[minmax(360px,460px)_minmax(340px,460px)]';
   return isCompact
-    ? 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 w-full max-w-3xl xl:max-w-4xl mx-auto min-w-0 box-border'
-    : 'grid grid-cols-1 lg:grid-cols-12 items-start gap-3 sm:gap-4 w-full max-w-4xl xl:max-w-5xl mx-auto min-w-0 box-border';
+    ? `grid grid-cols-1 ${kolommen} items-start justify-center gap-3 w-full max-w-[860px] xl:max-w-[880px] mx-auto min-w-0 box-border`
+    : `grid grid-cols-1 ${kolommen} items-stretch justify-center gap-3 sm:gap-4 w-full max-w-[940px] xl:max-w-[980px] 2xl:max-w-[1000px] mx-auto min-w-0 box-border`;
+}
+
+/**
+ * Exacte desktop-hoogte van de Biedbox-controlekolom (header 37px + 6px gap + knoppenrijen),
+ * zodat de eindcontract-bevestiging 0 px verspringt bij de overgang van bieden naar bevestigen.
+ * Bij compacte weergave gebruiken we `min-h` zodat een hogere veilinghistorie wél mag meegroeien.
+ */
+export function getDesktopBiedboxHoogteClass(isCompact: boolean): string {
+  return isCompact
+    ? 'lg:min-h-[151px] xl:min-h-[163px]'
+    : 'lg:h-[301px] xl:h-[303px] [@media(min-width:1536px)_and_(min-height:940px)]:h-[349px] [@media(min-width:1800px)_and_(min-height:1020px)]:h-[381px]';
 }
 
 export interface BiddingBoxProps {
@@ -281,7 +302,7 @@ export function BiddingBox({
     () => userPreferencesStore.haalVoorkeurenOp().biedboxWeergave ?? 'auto'
   );
   const [storedBiedboxPositie, setStoredBiedboxPositie] = useState<BiedboxPositieOptie>(
-    () => userPreferencesStore.haalVoorkeurenOp().biedboxPositie ?? 'links'
+    () => userPreferencesStore.haalVoorkeurenOp().biedboxPositie ?? 'rechts'
   );
   const [storedWedstrijdregels, setStoredWedstrijdregels] = useState<boolean>(
     () => Boolean(userPreferencesStore.haalVoorkeurenOp().wedstrijdregels)
@@ -290,12 +311,12 @@ export function BiddingBox({
   useEffect(() => {
     const huidig = userPreferencesStore.haalVoorkeurenOp();
     setStoredBiedboxWeergave(huidig.biedboxWeergave ?? 'auto');
-    setStoredBiedboxPositie(huidig.biedboxPositie ?? 'links');
+    setStoredBiedboxPositie(huidig.biedboxPositie ?? 'rechts');
     setStoredWedstrijdregels(Boolean(huidig.wedstrijdregels));
     return userPreferencesStore.abonneer(() => {
       const nieuw = userPreferencesStore.haalVoorkeurenOp();
       setStoredBiedboxWeergave(nieuw.biedboxWeergave ?? 'auto');
-      setStoredBiedboxPositie(nieuw.biedboxPositie ?? 'links');
+      setStoredBiedboxPositie(nieuw.biedboxPositie ?? 'rechts');
       setStoredWedstrijdregels(Boolean(nieuw.wedstrijdregels));
     });
   }, []);
@@ -303,7 +324,7 @@ export function BiddingBox({
   const effectieveBiedboxWeergave: BiedboxWeergaveOptie =
     biedboxWeergave ?? storedBiedboxWeergave ?? 'auto';
   const effectieveBiedboxPositie: BiedboxPositieOptie =
-    biedboxPositie ?? storedBiedboxPositie ?? 'links';
+    biedboxPositie ?? storedBiedboxPositie ?? 'rechts';
   const effectieveWedstrijdregels = wedstrijdregels ?? storedWedstrijdregels;
   const isBiedboxRechts = effectieveBiedboxPositie === 'rechts';
 
@@ -542,13 +563,13 @@ export function BiddingBox({
           : isFloatingLaken
             ? 'order-2 space-y-1.5 min-w-0'
             : weergaveModus === 'compact'
-              ? 'lg:col-span-6 space-y-1.5 min-w-0 self-start'
-              : 'lg:col-span-6 space-y-2 min-w-0 self-start'
+              ? 'space-y-1.5 min-w-0 self-start'
+              : 'space-y-1.5 min-w-0'
       }
     >
       <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800 gap-2 flex-nowrap min-h-[26px]">
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-          <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t('biddingBox.titel')}
           </span>
           <span
@@ -557,19 +578,14 @@ export function BiddingBox({
               isMensAanDeBeurtInBox ? '' : 'invisible'
             }`}
           >
-            <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs text-slate-600 dark:text-slate-300">
+            <span className="text-xs sm:text-sm text-slate-400">·</span>
+            <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               {t('biddingBox.aanDeBeurt')}{' '}
-              <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">
+              <strong className="text-emerald-700 dark:text-emerald-400 font-bold">
                 {aanDeBeurtLabel}
               </strong>
             </span>
           </span>
-          {isVergrendeld && (
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">
-              {t('biddingBox.vergrendeld')}
-            </span>
-          )}
         </div>
 
         <button
@@ -607,7 +623,7 @@ export function BiddingBox({
                     aria-pressed={isGeselecteerd}
                     disabled={!isLegaal}
                     onClick={() => setGeselecteerdNiveau(niveau)}
-                    className={`${compactKnopHoogteClass} rounded-md font-bold text-xs sm:text-sm border transition-all min-w-0 ${
+                    className={`${compactKnopHoogteClass} rounded-md font-extrabold text-sm sm:text-base border transition-all min-w-0 ${
                       isGeselecteerd
                         ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-300/60 cursor-pointer'
                         : isLegaal
@@ -639,14 +655,14 @@ export function BiddingBox({
                     disabled={!isLegaal}
                     onClick={() => onDoeBod(kandidaatBod)}
                     title={`${actiefCompactNiveau} ${denom.label}`}
-                    className={`${compactKnopHoogteClass} px-1 text-center font-bold text-sm sm:text-base rounded-md border transition-all min-w-0 ${
+                    className={`${compactKnopHoogteClass} px-1 text-center font-extrabold text-base sm:text-lg rounded-md border transition-all min-w-0 ${
                       denom.isRood
-                        ? 'text-red-600 dark:text-red-400'
+                        ? 'text-[#C81E1E] dark:text-red-400'
                         : 'text-slate-900 dark:text-slate-100'
                     } ${
                       isLegaal
-                        ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs cursor-pointer'
-                        : 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800 opacity-30 cursor-not-allowed'
+                        ? 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs cursor-pointer'
+                        : 'bg-slate-100/60 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 opacity-25 cursor-not-allowed'
                     }`}
                   >
                     {denom.symbool}
@@ -656,12 +672,12 @@ export function BiddingBox({
             </div>
 
             {/* Rij 3: Speciale biedingen (Pas, X, XX) */}
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-1">
               <button
                 type="button"
                 onClick={() => onDoeBod(pasBod)}
                 disabled={!isPasLegaal}
-                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
+                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-extrabold text-sm sm:text-[15px] uppercase tracking-wide transition-all shadow-xs bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
               >
                 {t('biddingBox.pas')}
               </button>
@@ -671,7 +687,7 @@ export function BiddingBox({
                 disabled={!isDblLegaal}
                 title={t('biddingBox.doubletTooltip')}
                 aria-label={t('biddingBox.doubletTooltip')}
-                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
+                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-extrabold text-sm sm:text-[15px] uppercase tracking-wide transition-all shadow-xs bg-[#C81E1E] hover:bg-[#a61717] text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
               >
                 X
               </button>
@@ -681,7 +697,7 @@ export function BiddingBox({
                 disabled={!isRdblLegaal}
                 title={t('biddingBox.redoubletTooltip')}
                 aria-label={t('biddingBox.redoubletTooltip')}
-                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
+                className={`${compactKnopHoogteClass} px-2 sm:px-3 rounded-lg font-extrabold text-sm sm:text-[15px] uppercase tracking-wide transition-all shadow-xs bg-blue-700 hover:bg-blue-800 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0`}
               >
                 XX
               </button>
@@ -689,13 +705,13 @@ export function BiddingBox({
           </div>
         ) : (
           <>
-            {/* Actieknoppen: Pas, X (Double), XX (Redouble) */}
-            <div className="grid grid-cols-3 gap-1.5">
+            {/* Actieknoppen: Pas, X (Double), XX (Redouble) — strak op één lijn met het 7×5-raster */}
+            <div data-testid="bidding-box-actierij" className="grid grid-cols-3 gap-0.5">
               <button
                 type="button"
                 onClick={() => onDoeBod(pasBod)}
                 disabled={!isPasLegaal}
-                className="h-8 xl:h-9 2xl:h-9 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-[30px] xl:h-[32px] [@media(min-width:1536px)_and_(min-height:940px)]:h-[36px] [@media(min-width:1800px)_and_(min-height:1020px)]:h-[40px] px-2 rounded font-extrabold text-[clamp(0.875rem,0.95vw,1.0625rem)] leading-none uppercase tracking-wide transition-all shadow-xs bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 {t('biddingBox.pas')}
               </button>
@@ -705,7 +721,7 @@ export function BiddingBox({
                 disabled={!isDblLegaal}
                 title={t('biddingBox.doubletTooltip')}
                 aria-label={t('biddingBox.doubletTooltip')}
-                className="h-8 xl:h-9 2xl:h-9 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-red-600 hover:bg-red-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-[30px] xl:h-[32px] [@media(min-width:1536px)_and_(min-height:940px)]:h-[36px] [@media(min-width:1800px)_and_(min-height:1020px)]:h-[40px] px-2 rounded font-extrabold text-[clamp(0.875rem,0.95vw,1.0625rem)] leading-none uppercase tracking-wide transition-all shadow-xs bg-[#C81E1E] hover:bg-[#a61717] text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 X
               </button>
@@ -715,16 +731,16 @@ export function BiddingBox({
                 disabled={!isRdblLegaal}
                 title={t('biddingBox.redoubletTooltip')}
                 aria-label={t('biddingBox.redoubletTooltip')}
-                className="h-8 xl:h-9 2xl:h-9 px-2 sm:px-3 rounded-lg font-bold text-xs 2xl:text-sm uppercase tracking-wide transition-all shadow-xs bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
+                className="h-[30px] xl:h-[32px] [@media(min-width:1536px)_and_(min-height:940px)]:h-[36px] [@media(min-width:1800px)_and_(min-height:1020px)]:h-[40px] px-2 rounded font-extrabold text-[clamp(0.875rem,0.95vw,1.0625rem)] leading-none uppercase tracking-wide transition-all shadow-xs bg-blue-700 hover:bg-blue-800 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95 min-w-0"
               >
                 XX
               </button>
             </div>
 
             {/* Biedmatrix: 7 rijen (niveaus 1 t/m 7) over 5 kolommen (♣, ♦, ♥, ♠, SA/NT) */}
-            <div className="space-y-1 font-mono tabular-nums">
+            <div className="space-y-0.5 font-mono tabular-nums">
               {[1, 2, 3, 4, 5, 6, 7].map((niveau) => (
-                <div key={niveau} className="grid grid-cols-5 gap-1">
+                <div key={niveau} className="grid grid-cols-5 gap-0.5">
                   {denominaties.map((denom) => {
                     const kandidaatBod: Bid = {
                       type: BodType.Bod,
@@ -744,14 +760,14 @@ export function BiddingBox({
                         onClick={() => onDoeBod(kandidaatBod)}
                         disabled={!isLegaal}
                         title={`${niveau} ${denom.label}`}
-                        className={`h-7 xl:h-8 [@media(min-width:1536px)_and_(min-height:1150px)]:h-9 px-1 text-center font-bold text-xs sm:text-sm 2xl:text-base rounded-md border transition-all min-w-0 ${
+                        className={`h-[30px] xl:h-[30px] [@media(min-width:1536px)_and_(min-height:940px)]:h-[36px] [@media(min-width:1800px)_and_(min-height:1020px)]:h-[40px] px-1 text-center font-extrabold text-[clamp(0.9375rem,1.05vw,1.1875rem)] leading-none rounded border transition-all min-w-0 ${
                           denom.isRood
-                            ? 'text-red-600 dark:text-red-400'
+                            ? 'text-[#C81E1E] dark:text-red-400'
                             : 'text-slate-900 dark:text-slate-100'
                         } ${
                           isLegaal
-                            ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-500 hover:shadow-xs active:translate-y-0 cursor-pointer'
-                            : 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800 opacity-30 cursor-not-allowed'
+                            ? 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 hover:bg-emerald-50/60 dark:hover:bg-slate-700 hover:border-[#1E5631]/60 dark:hover:border-emerald-400/60 hover:shadow-xs active:translate-y-0 cursor-pointer'
+                            : 'bg-slate-100/60 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 opacity-25 cursor-not-allowed'
                         }`}
                       >
                         {bodLabel}
@@ -842,33 +858,48 @@ export function BiddingBox({
     <div
       key="history"
       data-testid="bidding-box-history-column"
-      className={`lg:col-span-6 min-w-0 self-start ${
+      className={`min-w-0 ${
+        weergaveModus === 'compact'
+          ? 'self-start'
+          : 'self-stretch relative min-h-[220px] lg:min-h-0'
+      } ${
         isBiedboxRechts
           ? 'border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 pb-3 lg:pb-0 lg:pr-3'
-          : 'border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-3'
+          : 'border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 pt-3 lg:pt-0 lg:pl-3'
       }`}
     >
-      <BiddingHistory
-        biedingen={huidigeBiedingHistorie}
-        gever={normGever}
-        aanDeBeurt={normAanDeBeurt}
-        isCompact={false}
-        desktopCompactHoogte={weergaveModus === 'compact'}
-        boardNumber={boardNumber}
-        vulnerability={vulnerability}
-        onResetSpelNummer={onResetSpelNummer}
-        spelerLijnBadge={spelerLijnBadge}
-        handen={handen}
-        deal={deal}
-        onSelectBod={onSelectBod}
-        onInspectBod={onInspectBod}
-        mensPositie={mensPositie}
-        isSpelVoltooid={isSpelVoltooid}
-        isAnalyseTafel={isAnalyseTafel}
-        wedstrijdregels={effectieveWedstrijdregels}
-        tegenstandersSysteemNaam={tegenstandersSysteemNaam}
-        eigenSysteemNaam={eigenSysteemNaam}
-      />
+      <div
+        className={
+          weergaveModus === 'compact'
+            ? ''
+            : `flex flex-col min-h-0 h-full lg:absolute lg:inset-0 ${
+                isBiedboxRechts ? 'lg:pr-3' : 'lg:pl-3'
+              }`
+        }
+      >
+        <BiddingHistory
+          biedingen={huidigeBiedingHistorie}
+          gever={normGever}
+          aanDeBeurt={normAanDeBeurt}
+          isCompact={false}
+          desktopCompactHoogte={weergaveModus === 'compact'}
+          fillHeight={weergaveModus !== 'compact'}
+          boardNumber={boardNumber}
+          vulnerability={vulnerability}
+          onResetSpelNummer={onResetSpelNummer}
+          spelerLijnBadge={spelerLijnBadge}
+          handen={handen}
+          deal={deal}
+          onSelectBod={onSelectBod}
+          onInspectBod={onInspectBod}
+          mensPositie={mensPositie}
+          isSpelVoltooid={isSpelVoltooid}
+          isAnalyseTafel={isAnalyseTafel}
+          wedstrijdregels={effectieveWedstrijdregels}
+          tegenstandersSysteemNaam={tegenstandersSysteemNaam}
+          eigenSysteemNaam={eigenSysteemNaam}
+        />
+      </div>
     </div>
   );
 
@@ -882,8 +913,8 @@ export function BiddingBox({
           : isFloatingLaken
             ? 'flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2 sm:p-3 rounded-2xl border-2 border-emerald-700/60 dark:border-slate-700 shadow-2xl w-full max-w-full sm:max-w-xl min-w-0 box-border mx-auto'
             : weergaveModus === 'compact'
-              ? `${getDesktopBiedPaneelContainerClass(true)} bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs`
-              : `${getDesktopBiedPaneelContainerClass(false)} bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs`
+              ? `${getDesktopBiedPaneelContainerClass(true, isBiedboxRechts)} bg-white dark:bg-slate-900 p-2 sm:p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs`
+              : `${getDesktopBiedPaneelContainerClass(false, isBiedboxRechts)} bg-white dark:bg-slate-900 p-2 sm:p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs`
       }
     >
       {isBiedboxRechts ? [historyColumn, controlsColumn] : [controlsColumn, historyColumn]}

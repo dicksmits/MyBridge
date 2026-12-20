@@ -237,7 +237,7 @@ function normaliseerVoorkeuren(
     biedboxPositie:
       bron.biedboxPositie === 'rechts' || bron.biedboxPositie === 'links'
         ? bron.biedboxPositie
-        : (basis.biedboxPositie ?? 'links'),
+        : (basis.biedboxPositie ?? 'rechts'),
     speelSingletonAutomatisch:
       typeof bron.speelSingletonAutomatisch === 'boolean'
         ? bron.speelSingletonAutomatisch
@@ -245,7 +245,7 @@ function normaliseerVoorkeuren(
     kaartWeergaveModus:
       bron.kaartWeergaveModus === 'overlappend' || bron.kaartWeergaveModus === 'gespreid'
         ? bron.kaartWeergaveModus
-        : (basis.kaartWeergaveModus ?? 'gespreid'),
+        : (basis.kaartWeergaveModus ?? 'overlappend'),
     playerName:
       typeof bron.playerName === 'string'
         ? bron.playerName.trim().slice(0, 28)

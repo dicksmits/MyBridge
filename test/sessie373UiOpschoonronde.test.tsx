@@ -158,8 +158,8 @@ describe('Sessie 373 — UI-Opschoonronde (MyBridge Classic Light) & Alpha 1.0.0
     expect(fallbackMatch).toContain('fixed inset-0');
   });
 
-  it('4. Biedbox-positie voorkeur ("links" standaard / "rechts" gewisseld) werkt in opslag, voorkeuren-UI, BiddingBox (NL/EN/FR) en GameTable', () => {
-    expect(DEFAULT_PREFERENCES.biedboxPositie).toBe('links');
+  it('4. Biedbox-positie voorkeur ("rechts" standaard / "links" gewisseld) werkt in opslag, voorkeuren-UI, BiddingBox (NL/EN/FR) en GameTable', () => {
+    expect(DEFAULT_PREFERENCES.biedboxPositie).toBe('rechts');
     savePreferences({ ...DEFAULT_PREFERENCES, biedboxPositie: 'rechts' });
     expect(getStoredPreferences().biedboxPositie).toBe('rechts');
 
@@ -359,15 +359,15 @@ describe('Sessie 373 — UI-Opschoonronde (MyBridge Classic Light) & Alpha 1.0.0
 
   it('8. Versie is bijgewerkt naar Alpha 1.0.0 (Sessie 373) in version.ts (Grondregel B17)', () => {
     expect(APP_SESSION).toBeGreaterThanOrEqual(373);
-    expect(APP_VERSION).toBe('Alpha 1.1.0');
+    expect(APP_VERSION).toBe('Alpha 1.2.0');
     expect(getFormattedVersion('nl')).toBe(
-      `Versie: Alpha 1.1.0 (${APP_BUILD_DATE})`
+      `Versie: Alpha 1.2.0 (${APP_BUILD_DATE})`
     );
     expect(getFormattedVersion('en')).toBe(
-      `Version: Alpha 1.1.0 (${APP_BUILD_DATE})`
+      `Version: Alpha 1.2.0 (${APP_BUILD_DATE})`
     );
     expect(getFormattedVersion('fr')).toBe(
-      `Version : Alpha 1.1.0 (${APP_BUILD_DATE})`
+      `Version : Alpha 1.2.0 (${APP_BUILD_DATE})`
     );
   });
 });

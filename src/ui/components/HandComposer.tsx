@@ -34,17 +34,24 @@ import { bepaalGeverEnKwetsbaarheidVoorBord } from '../../engine/dealer';
 import { checkBiedLegaliteit, isContractCompleted } from '../../engine/bidding';
 import { bepaalBiedContext } from '../../engine/biddingEngine';
 import {
+  MAX_BATCH_AANTAL,
+  MIN_BATCH_AANTAL,
+  begrensBatchAantal,
   bepaalContractEnLeiderUitWerkplaatsSpel,
   bidNaarPbnToken,
+  bouwCriteriaOmschrijvingMetSymbolen,
   exporteerWerkplaatsSpellenNaarPbn,
+  genereerWerkplaatsBatchAsync,
   importeerPbnVoorWerkplaats,
   maakLeegWerkplaatsSpel,
+  maakWerkplaatsPbnBestandsnaam,
   parsePbnBiedreeksNaarBids,
   pbnRichtingNaarSpeler,
   sorteerWerkplaatsHand,
   valideerWerkplaatsDeal,
   verdeelResterendeKaartenInDeal,
   vindKaartEigenaarInDeal,
+  werkplaatsSpelNaarSpelState,
   wijsKaartToeInDeal,
   type WerkplaatsSpel,
 } from '../../engine/composer/pbnWorkshop';
@@ -113,6 +120,8 @@ export interface ComposerSessionPayload {
   ddsMatrix?: DoubleDummyResultaat;
   parResultaat?: ParScoreResultaat;
   optimaalContract?: DealOptimaalResultaat;
+  queueStates?: SpelState[];
+  queueIndex?: number;
 }
 
 export interface HandComposerProps {
@@ -435,6 +444,12 @@ export function HandComposer({
   const [isPbnPasteOpen, setIsPbnPasteOpen] = useState<boolean>(false);
   const [pbnPasteText, setPbnPasteText] = useState<string>('');
   const [autoBoardSettings, setAutoBoardSettings] = useState<boolean>(false);
+  const [batchAantal, setBatchAantal] = useState<number>(MIN_BATCH_AANTAL);
+  const [isBatchBezig, setIsBatchBezig] = useState<boolean>(false);
+  const [batchVoortgang, setBatchVoortgang] = useState<{
+    gereed: number;
+    totaal: number;
+  } | null>(null);
 
   const boardNumber = actiefSpel.boardNumber;
   const dealer = actiefSpel.dealer;
@@ -642,29 +657,87 @@ export function HandComposer({
     }
   };
 
-  const handleGenereerSpel = () => {
+  const handleGenereerSpel = async () => {
+    if (isBatchBezig) return;
     setFoutmelding(null);
+    setPbnStatusMelding(null);
+    const fixedCardsList = Array.from(fixedCardsMap.entries()).map(([key, speler]) => {
+      const [kleurStr, rangStr] = key.split('-');
+      return {
+        player: speler,
+        card: { kleur: kleurStr as Kleur, rang: rangStr as Rang },
+      };
+    });
+
+    const constraints: ComposerConstraints = {
+      players: playerConstraints,
+      fixedCards: fixedCardsList,
+      maxAttempts: 5000,
+    };
+
+    const aantal = begrensBatchAantal(batchAantal);
+    if (aantal === 1) {
+      try {
+        const deal = generateDeal(constraints);
+        werkActiefSpelBij((s) => ({ ...s, deal }));
+      } catch (err) {
+        setFoutmelding(
+          formatEngineFoutVoorTaal(err, taal, t('handWerkplaats.status.genereerFout'))
+        );
+      }
+      return;
+    }
+
+    setIsBatchBezig(true);
+    setBatchVoortgang({ gereed: 0, totaal: aantal });
     try {
-      const fixedCardsList = Array.from(fixedCardsMap.entries()).map(([key, speler]) => {
-        const [kleurStr, rangStr] = key.split('-');
-        return {
-          player: speler,
-          card: { kleur: kleurStr as Kleur, rang: rangStr as Rang },
-        };
+      const criteriaComment = bouwCriteriaOmschrijvingMetSymbolen(constraints, taal);
+      const res = await genereerWerkplaatsBatchAsync({
+        aantalSpellen: aantal,
+        startBordNummer: boardNumber,
+        constraints,
+        event: actiefSpel.event ?? t('toernooiUiExtra.handwerkplaatsSpelTitel'),
+        site: actiefSpel.site ?? 'MyBridge App',
+        comment: criteriaComment,
+        onVoortgang: (gereed, totaal) => {
+          setBatchVoortgang({ gereed, totaal });
+        },
       });
 
-      const constraints: ComposerConstraints = {
-        players: playerConstraints,
-        fixedCards: fixedCardsList,
-        maxAttempts: 5000,
-      };
+      if (res.spellen.length > 0) {
+        setWerkplaatsSpellen(res.spellen);
+        setActiefSpelIndex(0);
+      }
 
-      const deal = generateDeal(constraints);
-      werkActiefSpelBij((s) => ({ ...s, deal }));
+      if (res.gestoptDoorLimiet) {
+        const sleutel =
+          res.reden === 'timeout'
+            ? 'handWerkplaats.status.batchGedeeltelijkTimeout'
+            : 'handWerkplaats.status.batchGedeeltelijkCriteria';
+        setFoutmelding(
+          t(sleutel, {
+            count: res.gegenereerd,
+            aangevraagd: res.aangevraagd,
+          })
+        );
+      } else if (res.spellen.length > 0) {
+        const startNr = res.spellen[0].boardNumber;
+        const eindNr = res.spellen[res.spellen.length - 1].boardNumber;
+        setPbnStatusMelding(
+          t('handWerkplaats.status.batchGereed', {
+            count: res.gegenereerd,
+            start: startNr,
+            end: eindNr,
+          })
+        );
+      }
     } catch (err) {
       setFoutmelding(
         formatEngineFoutVoorTaal(err, taal, t('handWerkplaats.status.genereerFout'))
       );
+    } finally {
+      setIsBatchBezig(false);
+      setBatchVoortgang(null);
     }
   };
 
@@ -789,7 +862,7 @@ export function HandComposer({
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `mybridge-handwerkplaats-${werkplaatsSpellen.length}-spellen.pbn`;
+        link.download = maakWerkplaatsPbnBestandsnaam(werkplaatsSpellen);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -858,6 +931,11 @@ export function HandComposer({
       ddsMatrix,
       parResultaat,
       optimaalContract,
+      queueStates:
+        werkplaatsSpellen.length > 1
+          ? werkplaatsSpellen.map(werkplaatsSpelNaarSpelState)
+          : undefined,
+      queueIndex: werkplaatsSpellen.length > 1 ? veiligSpelIndex : undefined,
     };
   };
 
@@ -1006,6 +1084,35 @@ export function HandComposer({
                   <option value="All">{t('handWerkplaats.kwetsbaarheidOpties.All')}</option>
                 </select>
               </label>
+
+              <label
+                className="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5 whitespace-nowrap"
+                title={t('handWerkplaats.aantalSpellenTooltip')}
+              >
+                <span>{t('handWerkplaats.aantalSpellenLabel')}</span>
+                <input
+                  type="number"
+                  min={MIN_BATCH_AANTAL}
+                  max={MAX_BATCH_AANTAL}
+                  data-testid="composer-batch-count-input"
+                  value={batchAantal}
+                  disabled={isBatchBezig}
+                  onChange={(e) => {
+                    const ruw = parseInt(e.target.value, 10);
+                    if (Number.isNaN(ruw)) {
+                      setBatchAantal(MIN_BATCH_AANTAL);
+                      return;
+                    }
+                    if (ruw < MIN_BATCH_AANTAL || ruw > MAX_BATCH_AANTAL) {
+                      setFoutmelding(t('handWerkplaats.status.batchAantalFout'));
+                    } else {
+                      setFoutmelding(null);
+                    }
+                    setBatchAantal(begrensBatchAantal(ruw));
+                  }}
+                  className="w-16 px-2 py-1 text-xs font-bold font-mono tabular-nums bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+                />
+              </label>
             </div>
           </div>
 
@@ -1153,9 +1260,20 @@ export function HandComposer({
 
             <button
               type="button"
+              data-testid="composer-save-pbn-btn"
+              onClick={handleExporteerAlleAlsPbn}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+              <span>{t('handWerkplaats.opslaanAlsPbn')}</span>
+            </button>
+
+            <button
+              type="button"
               data-testid="composer-reset-btn"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+              disabled={isBatchBezig}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>{t('handWerkplaats.resetCriteria')}</span>
@@ -1164,8 +1282,11 @@ export function HandComposer({
             <button
               type="button"
               data-testid="composer-generate-btn"
-              onClick={handleGenereerSpel}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+              disabled={isBatchBezig}
+              onClick={() => {
+                void handleGenereerSpel();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition-colors shadow-xs cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
               <span>{t('handWerkplaats.genereerSpel')}</span>
@@ -1173,10 +1294,35 @@ export function HandComposer({
           </div>
         </div>
 
+        {batchVoortgang && (
+          <div
+            data-testid="composer-batch-progress"
+            className="flex items-center gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800"
+          >
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+              {t('handWerkplaats.batchVoortgang', {
+                gereed: batchVoortgang.gereed,
+                totaal: batchVoortgang.totaal,
+              })}
+            </span>
+            <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-emerald-600 transition-all duration-150"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round((batchVoortgang.gereed / Math.max(1, batchVoortgang.totaal)) * 100)
+                  )}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Slanke geïntegreerde bordenstrip */}
         <div
           data-testid="werkplaats-spellen-lijst"
-          className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800"
+          className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 max-h-24 overflow-y-auto"
         >
           {werkplaatsSpellen.map((spel, idx) => {
             const isActief = idx === veiligSpelIndex;

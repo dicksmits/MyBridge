@@ -149,16 +149,16 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
   });
 
   describe('A. HandView compacte 4-rijenmodus, 1-rij-waaier en dynamische overlap lange kleuren', () => {
-    it('gebruikt compactere kaarten (w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]) en sluit strak zonder sm:min-h-[296px] in 4-rijenmodus', () => {
+    it('gebruikt compactere kaarten (w-[30px] h-[46px] sm:w-[34px] sm:h-[52px] lg:w-[37px] lg:h-[58px]) en sluit strak zonder sm:min-h-[296px] in 4-rijenmodus', () => {
       const deal = maakLangeKleurenDeal();
       const westHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={deal.west} windrichting="West" rolLabel="Dummy" />
+          <HandView hand={deal.west} windrichting="West" rolLabel="Dummy" kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
 
       // Compacte kaartmaat in 4-rijenmodus (geen grote md:w-12 md:h-[68px])
-      expect(westHtml).toContain('w-8 h-[46px] sm:w-9 sm:h-[52px] lg:w-10 lg:h-[58px]');
+      expect(westHtml).toContain('w-[30px] h-[46px] sm:w-[34px] sm:h-[52px] lg:w-[37px] lg:h-[58px]');
       expect(westHtml).not.toContain('md:w-12 md:h-[68px]');
 
       // Strakke rijhoogtes en geen vaste sm:min-h-[296px] op de buitenste handkaart
@@ -186,7 +186,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
       ];
       const achtHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={achtPlusVierHand} windrichting="West" />
+          <HandView hand={achtPlusVierHand} windrichting="West" kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
 
@@ -207,7 +207,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
       const deal = maakLangeKleurenDeal();
       const west7Html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={deal.west} windrichting="West" />
+          <HandView hand={deal.west} windrichting="West" kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
       const rijHarten7 = west7Html
@@ -217,7 +217,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
 
       const east6Html = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={deal.east} windrichting="Oost" />
+          <HandView hand={deal.east} windrichting="Oost" kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
       const rijKlaveren6 = east6Html
@@ -227,7 +227,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
 
       const north5As4RijHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={deal.north} windrichting="Noord" />
+          <HandView hand={deal.north} windrichting="Noord" kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
       const rijSchoppen5 = north5As4RijHtml
@@ -240,7 +240,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
       const deal = maakLangeKleurenDeal();
       const northHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <HandView hand={deal.north} windrichting="Noord" opEenRij={true} />
+          <HandView hand={deal.north} windrichting="Noord" opEenRij={true} kaartWeergaveModus="gespreid" />
         </I18nProvider>
       );
 
@@ -319,7 +319,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
   describe('C. Versienummer (Grondregel B17)', () => {
     it('staat op minimaal Alpha 0.255', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(255);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
     });
   });
 });

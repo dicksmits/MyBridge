@@ -650,7 +650,7 @@ describe('Sessie 250 (Alpha 0.250) — Speler-perspectief per ronde & Tegenspels
   describe('C. Versienummer (Grondregel B17)', () => {
     it('staat op minimaal Alpha 0.250', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(250);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
     });
   });
 });

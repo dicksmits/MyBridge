@@ -330,7 +330,7 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
 
   it('6. Versienummer is minimaal Alpha 0.260 (B17)', () => {
     expect(APP_SESSION).toBeGreaterThanOrEqual(260);
-    expect(APP_VERSION).toBe('Alpha 1.1.0');
+    expect(APP_VERSION).toBe('Alpha 1.2.0');
   });
 
   it('7. Polish 260B: geen dubbele MyBridge-titel onder lg, geen truncate op Mobile Landscape, flex-1/mt-auto voettekstuitlijning en pb-24 onderaan op Mobile Portrait', () => {

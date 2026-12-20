@@ -76,6 +76,7 @@ import {
   bepaalVrijSpelBordConfiguratie,
 } from './utils/playerPreferences';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
+import { useDevBiddingTraceEnabled } from './utils/devMode';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 import {
   handHistoryRecordToSpelState,
@@ -420,6 +421,25 @@ function OverMyBridgeView({
                 </div>
               ))}
             </div>
+
+            {releaseNotes.previousVersions.length > 0 && (
+              <div
+                data-testid="over-versiehistorie"
+                className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+              >
+                <span className="font-semibold text-slate-600 dark:text-slate-300">
+                  {t('overScherm.versieHistorieTitel')}:
+                </span>
+                {releaseNotes.previousVersions.map((ver) => (
+                  <span
+                    key={ver}
+                    className="font-mono tabular-nums px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                  >
+                    {ver}
+                  </span>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -565,12 +585,14 @@ function AppFooterContent({
   onOpenOver,
   onOpenFeedback,
   onToggleNetworkPanel,
+  showNetworkToggle = false,
   isNetworkPanelOpen = false,
   compact = false,
 }: {
   onOpenOver: () => void;
   onOpenFeedback: () => void;
   onToggleNetworkPanel: () => void;
+  showNetworkToggle?: boolean;
   isNetworkPanelOpen?: boolean;
   compact?: boolean;
 }): ReactElement {
@@ -581,7 +603,7 @@ function AppFooterContent({
       data-testid="app-footer"
       className={`mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${
         compact
-          ? 'max-md:hidden [@media(max-height:560px)]:hidden py-1 px-4 sm:py-1.5 sm:px-6'
+          ? 'hidden'
           : 'py-2.5 px-4 sm:py-3 sm:px-6'
       } [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs text-slate-500 dark:text-slate-400 transition-colors`}
     >
@@ -610,22 +632,24 @@ function AppFooterContent({
             <span>{t('header.overEnSpelregels')}</span>
           </button>
 
-          <button
-            type="button"
-            data-testid="network-test-toggle-btn"
-            aria-pressed={isNetworkPanelOpen}
-            onClick={onToggleNetworkPanel}
-            className={`inline-flex items-center gap-1 px-2.5 ${
-              compact ? 'py-1' : 'py-1.5'
-            } rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-              isNetworkPanelOpen
-                ? 'text-emerald-900 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/70'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-          >
-            <Wifi className="w-3.5 h-3.5 shrink-0" />
-            <span>{t('networkPanel.toggleKnop')}</span>
-          </button>
+          {showNetworkToggle && (
+            <button
+              type="button"
+              data-testid="network-test-toggle-btn"
+              aria-pressed={isNetworkPanelOpen}
+              onClick={onToggleNetworkPanel}
+              className={`inline-flex items-center gap-1 px-2.5 ${
+                compact ? 'py-1' : 'py-1.5'
+              } rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                isNetworkPanelOpen
+                  ? 'text-emerald-900 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/70'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Wifi className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('networkPanel.toggleKnop')}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -762,8 +786,18 @@ export function App({
   );
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
+  const [pbnSpeelReeks, setPbnSpeelReeks] = useState<{
+    spellen: SpelState[];
+    index: number;
+  } | null>(null);
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
+  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
+  const [isDevRolInVoorkeuren, setIsDevRolInVoorkeuren] = useState<boolean>(() => {
+    const prefs = userPreferencesStore.haalVoorkeurenOp();
+    return prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer';
+  });
+  const isDeveloperModus = devBiddingTraceEnabled || isDevRolInVoorkeuren;
 
   const { games, activeGameId } = useGameHistory();
   const persistedHistory = usePersistentHandHistory();
@@ -773,6 +807,9 @@ export function App({
     const pasHuidigeThemaToe = () => {
       const prefs = userPreferencesStore.haalVoorkeurenOp();
       pasThemaToeOpRoot(prefs.theme);
+      setIsDevRolInVoorkeuren(
+        prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer'
+      );
     };
 
     pasHuidigeThemaToe();
@@ -982,6 +1019,7 @@ export function App({
     setActiveTournamentBoard(null);
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
+    setPbnSpeelReeks(null);
   }, []);
 
   const handleGaTerug = useCallback(() => {
@@ -1117,20 +1155,37 @@ export function App({
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
     setAnalyseToernooiBronContext(null);
+    setPbnSpeelReeks(null);
     setActueleSpelState(maakDefaultSpelState(volgendBord));
     setSpeelModus('tafel');
     setActieveTab('spelen');
     setRefreshKey((prev) => prev + 1);
   };
 
-  const handleImporteerSpelState = (state: SpelState) => {
+  const handleImporteerSpelState = (state: SpelState, alleStates?: SpelState[]) => {
     setActiveTournamentBoard(null);
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
     setAnalyseToernooiBronContext(null);
-    setActueleSpelState(state);
+    if (alleStates && alleStates.length > 1) {
+      setPbnSpeelReeks({ spellen: alleStates, index: 0 });
+      setActueleSpelState(alleStates[0]);
+    } else {
+      setPbnSpeelReeks(null);
+      setActueleSpelState(state);
+    }
     setActieveTab('spelen');
     setSpeelModus('tafel');
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleSelecteerPbnReeksIndex = (volgendeIndex: number) => {
+    if (!pbnSpeelReeks) return;
+    const veilig = Math.max(0, Math.min(pbnSpeelReeks.spellen.length - 1, volgendeIndex));
+    const doelSpel = pbnSpeelReeks.spellen[veilig];
+    if (!doelSpel) return;
+    setPbnSpeelReeks({ spellen: pbnSpeelReeks.spellen, index: veilig });
+    setActueleSpelState(doelSpel);
     setRefreshKey((prev) => prev + 1);
   };
 
@@ -1547,6 +1602,13 @@ export function App({
       declarer: payload.declarer,
       comment: payload.comment,
     });
+    if (payload.queueStates && payload.queueStates.length > 1) {
+      const veiligIdx = Math.max(
+        0,
+        Math.min(payload.queueStates.length - 1, payload.queueIndex ?? 0)
+      );
+      setPbnSpeelReeks({ spellen: payload.queueStates, index: veiligIdx });
+    }
     setActieveTab('spelen');
     setSpeelModus('tafel');
     setRefreshKey((prev) => prev + 1);
@@ -1692,7 +1754,7 @@ export function App({
             }}
           />
 
-          {isNetworkPanelOpen && (
+          {isDeveloperModus && isNetworkPanelOpen && (
             <div
               role="dialog"
               aria-modal="true"
@@ -1711,7 +1773,7 @@ export function App({
           <main
             className={
               isSpeeltafelActief
-                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 [@media(max-height:540px)_and_(orientation:landscape)]:p-0.5 xl:max-w-[1540px] 2xl:max-w-[1720px] min-[1800px]:max-w-[1820px] xl:px-4 2xl:px-5 xl:py-1 2xl:py-1.5 flex flex-col overflow-hidden xl:overflow-y-visible xl:overflow-x-clip'
+                ? 'flex-1 min-h-0 min-w-0 w-full max-w-full mx-auto p-1 sm:p-1.5 [@media(max-height:540px)_and_(orientation:landscape)]:p-0.5 xl:max-w-[1500px] 2xl:max-w-[1780px] min-[2100px]:max-w-[1960px] xl:px-3 2xl:px-4 xl:py-1 2xl:py-1 flex flex-col overflow-hidden xl:overflow-y-visible xl:overflow-x-clip'
                 : isStartschermActief
                   ? 'flex-1 min-w-0 flex flex-col max-w-7xl 2xl:max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 lg:p-6 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:px-3'
                   : isAnalysetafelActief
@@ -1876,6 +1938,20 @@ export function App({
                     terugDoel={terugDoel}
                     clubavondContext={activeClubavondContext}
                     onTerugNaarOverzicht={handleGaTerug}
+                    pbnReeks={
+                      pbnSpeelReeks &&
+                      pbnSpeelReeks.spellen.length > 1 &&
+                      activeTournamentBoard === null &&
+                      activeClubBordContext === null
+                        ? {
+                            huidigIndex: pbnSpeelReeks.index,
+                            totaal: pbnSpeelReeks.spellen.length,
+                            onVorig: () => handleSelecteerPbnReeksIndex(pbnSpeelReeks.index - 1),
+                            onVolgend: () => handleSelecteerPbnReeksIndex(pbnSpeelReeks.index + 1),
+                            onNieuweDeal: handleNieuwSpel,
+                          }
+                        : undefined
+                    }
                     onBoardNumberChange={(nieuwBord, nieuweDealer, nieuweVul) => {
                       setActueleSpelState((prev) => ({
                         ...prev,
@@ -2020,6 +2096,7 @@ export function App({
               compact={isSpeeltafelActief}
               onOpenOver={() => handleTabWissel('over')}
               onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+              showNetworkToggle={isDeveloperModus}
               isNetworkPanelOpen={isNetworkPanelOpen}
               onToggleNetworkPanel={() => setIsNetworkPanelOpen((prev) => !prev)}
             />

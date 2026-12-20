@@ -333,7 +333,7 @@ describe('Sessie 274 — Clubavond Naspelen: Compacte Paarkeuze, Inklapbaar Over
   describe('5. Versienummer & UI-standaard documentatie (Alpha 0.274)', () => {
     it('heeft APP_SESSION >= 274 en documenteert Sessie 274 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(274);
-      expect(APP_VERSION).toBe('Alpha 1.1.0');
+      expect(APP_VERSION).toBe('Alpha 1.2.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(process.cwd(), 'docs/ui-standaard.md'),

@@ -375,7 +375,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         />
       );
       const biedBlok = biedHtml.split('data-testid="zuid-biedhand-vergroot"')[1];
-      expect(biedBlok).toContain('width:80px;height:114px');
+      expect(biedBlok).toContain('width:73px;height:114px');
 
       const speelHtml = renderToStaticMarkup(
         <GameTable
@@ -388,10 +388,10 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
         />
       );
       const zuidSpeelBlok = speelHtml.split('data-testid="zuid-seat-hand"')[1];
-      expect(zuidSpeelBlok).toContain('width:90px;height:128px');
+      expect(zuidSpeelBlok).toContain('width:82px;height:128px');
       expect(zuidSpeelBlok).not.toContain('w-10 h-14');
 
-      // Trick cards in PlayTable hebben op Desktop exact dezelfde ruime kaartmaat als de hand (90x128)
+      // Trick cards in PlayTable hebben op Desktop exact dezelfde ruime kaartmaat als de hand (82x128)
       const slagHtml = renderToStaticMarkup(
         <PlayTable
           renderedInsideGameTable={true}
@@ -406,7 +406,7 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
       const windroosBlok = slagHtml
         .split('data-testid="windroos-slag"')[1]
         .split('data-seat-positie="rechts"')[0];
-      expect(windroosBlok).toContain('width:90px;height:128px');
+      expect(windroosBlok).toContain('width:82px;height:128px');
     });
   });
 
@@ -416,8 +416,8 @@ describe('Sessie 239 — Speeltafel Ruimte, Grote Kaarten, Analysetafel & Browse
       const handHtml = renderToStaticMarkup(
         <HandView hand={handen.Zuid} windrichting="Zuid" opEenRij={true} />
       );
-      expect(handHtml).toContain('w-9 h-[52px]');
-      expect(handHtml).toContain('sm:w-11 sm:h-16');
+      expect(handHtml).toContain('w-[37px] h-[58px]');
+      expect(handHtml).toContain('sm:w-[55px] sm:h-[86px]');
       expect(handHtml).not.toContain('w-9 h-13');
 
       const boardHtml = renderToStaticMarkup(<BoardTable initialDeal={maakTestDeal()} />);

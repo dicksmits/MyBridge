@@ -233,11 +233,13 @@ describe('Sessie 56 — Integratie Bied-AI met Speeltafel & Biedbox', () => {
       />
     );
 
-    // Alert-badge / symbool moet gerenderd zijn bij het bod
+    // Alert-badge / symbool moet gerenderd zijn bij het bod, zonder permanente tray
+    expect(html).toContain('data-testid="bidding-history-alert-badge"');
     expect(html).toContain('!');
-    // Uitleg / toelichting moet zichtbaar zijn in de veilingtray
+    expect(html).not.toContain('data-testid="bidding-alerts-tray"');
+    expect(html).not.toContain('>Stayman 2♣: vraagt naar een 4-kaart hoog<');
+    // Uitleg is on-demand beschikbaar via tooltip-attributen
     expect(html).toContain('Stayman 2♣: vraagt naar een 4-kaart hoog');
-    expect(html).toContain('Alerts');
   });
 
   it('5. Handmatige overname: menselijke speler kan zelf bieden wanneer hij aan de beurt is', async () => {
