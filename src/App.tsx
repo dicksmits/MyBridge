@@ -34,6 +34,8 @@ import { PWAInstallButton } from './ui/components/PWAInstallButton';
 import { WebUserNoticeModal } from './ui/components/WebUserNoticeModal';
 import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
 import { NetworkPanel } from './network/NetworkPanel';
+import { LiveBridgeTable } from './network/LiveBridgeTable';
+import { heeftLiveUrlParams } from './network/liveTableState';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -751,6 +753,7 @@ export interface AppProps {
   initieleSpeelModus?: 'hub' | 'tafel' | 'toernooi';
   initieleOverSubTab?: OverSubTab;
   initieleNetworkPanelOpen?: boolean;
+  initieleUrlSearch?: string;
 }
 
 export function App({
@@ -758,7 +761,17 @@ export function App({
   initieleSpeelModus,
   initieleOverSubTab,
   initieleNetworkPanelOpen = false,
+  initieleUrlSearch,
 }: AppProps = {}): ReactElement {
+  const effectiveUrlSearch =
+    initieleUrlSearch !== undefined
+      ? initieleUrlSearch
+      : typeof window !== 'undefined'
+        ? window.location?.search ?? ''
+        : '';
+  const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(() =>
+    heeftLiveUrlParams(effectiveUrlSearch)
+  );
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
       return null;
@@ -1682,6 +1695,19 @@ export function App({
     speelModus === 'hub';
   const terugDoel = actieveToernooiTerugBestemming.terugDoel;
 
+  if (isLiveTableMode) {
+    return (
+      <I18nProvider initieleTaal={initieleAppTaal}>
+        <I18nPreferencesSync />
+        <LiveBridgeTable
+          initialUrlSearch={effectiveUrlSearch}
+          defaultClientName={userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || ''}
+          onExit={() => setIsLiveTableMode(false)}
+        />
+      </I18nProvider>
+    );
+  }
+
   return (
     <I18nProvider initieleTaal={initieleAppTaal}>
       <I18nPreferencesSync />
@@ -1761,12 +1787,15 @@ export function App({
               aria-label={t('networkPanel.titel')}
               className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-3 sm:p-4"
             >
-              <NetworkPanel
-                defaultClientName={
-                  userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || 'Dick'
-                }
-                onClose={() => setIsNetworkPanelOpen(false)}
-              />
+              <div className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto">
+                <NetworkPanel
+                  initialOpen={true}
+                  defaultClientName={
+                    userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || ''
+                  }
+                  onClose={() => setIsNetworkPanelOpen(false)}
+                />
+              </div>
             </div>
           )}
 

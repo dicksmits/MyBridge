@@ -51,7 +51,7 @@ describe('Sessie 415 — Netwerk-test achter dev-modus & release-notities Alpha 
 
   describe('2. Release-notities Alpha 1.2.0 & compacte historie Alpha 1.1.0 (NL / EN / FR)', () => {
     it('stelt versiegegevens in op Alpha 1.2.0 (sessie 415) met 6 highlights en vorige versie Alpha 1.1.0', () => {
-      expect(APP_SESSION).toBe(415);
+      expect(APP_SESSION).toBeGreaterThanOrEqual(415);
       expect(APP_VERSION).toBe('Alpha 1.2.0');
       expect(APP_RELEASE_NUMBER).toBe('1.2.0');
       expect(RELEASE_NOTES.version).toBe('1.2.0');

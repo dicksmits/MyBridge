@@ -1,10 +1,21 @@
-import type { ClientMessage, Role, ServerMessage, TablePhase } from "./protocol";
-import type { TableTransport, TableTransportEvents } from "./TableTransport";
+import type {
+  ClientMessage,
+  ConnectionStatus,
+  ProtocolLogEntry,
+  ServerMessage,
+  TablePhase,
+} from "./protocol";
+import type { TableConnectOptions, TableTransport, TableTransportEvents } from "./TableTransport";
+
+export const CLOSE_CODE_REPLACED = 4001;
+export const CLOSE_CODE_AUTH_FAILED = 4008;
+const RECONNECT_DELAY_MS = 1000;
 
 function readStoredLastSeq(tableId: string): number {
   try {
     if (typeof sessionStorage === "undefined") return 0;
-    return Number(sessionStorage.getItem(`mybridge:lastSeq:${tableId}`) ?? "0") || 0;
+    const raw = Number(sessionStorage.getItem(`mybridge:lastSeq:${tableId}`) ?? "0");
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
   } catch {
     return 0;
   }
@@ -19,17 +30,32 @@ function writeStoredLastSeq(tableId: string, seq: number): void {
   }
 }
 
+function formatLogTime(): string {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const ss = String(now.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
 /**
- * Bouwt de WebSocket-URL op voor `/tables/<tableId>/ws`.
+ * Bouwt de WebSocket-URL op als `{serverUrl}/tables/{tableId}/ws` (http -> ws, https -> wss).
  */
 export function bouwWebSocketUrl(baseUrl: string, tableId: string): string {
   const trimmedUrl = baseUrl.trim().replace(/\/+$/, "");
   const trimmedTableId = tableId.trim();
   if (!trimmedUrl || !trimmedTableId) return trimmedUrl;
 
+  const normalizedScheme = trimmedUrl
+    .replace(/^http:\/\//i, "ws://")
+    .replace(/^https:\/\//i, "wss://");
+
   const encodedId = encodeURIComponent(trimmedTableId);
   try {
-    const parsed = new URL(trimmedUrl);
+    const parsed = new URL(normalizedScheme);
+    if (parsed.protocol === "http:") parsed.protocol = "ws:";
+    if (parsed.protocol === "https:") parsed.protocol = "wss:";
+
     if (parsed.pathname.endsWith("/ws")) {
       parsed.pathname = parsed.pathname.replace(/\/ws$/, `/tables/${encodedId}/ws`);
     } else if (!parsed.pathname.includes("/tables/")) {
@@ -37,10 +63,10 @@ export function bouwWebSocketUrl(baseUrl: string, tableId: string): string {
     }
     return parsed.toString();
   } catch {
-    if (trimmedUrl.endsWith("/ws")) {
-      return `${trimmedUrl.slice(0, -3)}/tables/${encodedId}/ws`;
+    if (normalizedScheme.endsWith("/ws")) {
+      return `${normalizedScheme.slice(0, -3)}/tables/${encodedId}/ws`;
     }
-    return `${trimmedUrl}/tables/${encodedId}/ws`;
+    return `${normalizedScheme}/tables/${encodedId}/ws`;
   }
 }
 
@@ -50,53 +76,98 @@ export class RemoteTableTransport implements TableTransport {
   private phase: TablePhase | null = null;
   private lastSeq = 0;
   private manualClose = false;
-  private authBlocked = false;
+  private stopReason: "none" | "replaced" | "auth_failed" = "none";
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  private currentOpts: { url: string; token: string; clientName: string; tableId: string } | null =
-    null;
+  private currentOpts: TableConnectOptions | null = null;
+  private logCounter = 0;
 
   constructor(events: TableTransportEvents) {
     this.events = events;
   }
 
-  connect(opts: { url: string; token: string; clientName: string; tableId: string }) {
+  private emitStatus(status: ConnectionStatus): void {
+    this.events.onConnectionChange(status);
+  }
+
+  private emitLog(direction: "in" | "out", type: string, payload: unknown, seq?: number): void {
+    if (!this.events.onMessageLog) return;
+    this.logCounter += 1;
+    const entry: ProtocolLogEntry = {
+      id: this.logCounter,
+      timestamp: formatLogTime(),
+      direction,
+      type,
+      ...(typeof seq === "number" ? { seq } : {}),
+      payload,
+    };
+    this.events.onMessageLog(entry);
+  }
+
+  private clearReconnectTimer(): void {
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
-    if (this.ws) {
-      this.manualClose = true;
-      this.ws.onclose = null;
-      this.ws.onmessage = null;
-      this.ws.onopen = null;
-      this.ws.close();
-      this.ws = null;
-    }
+  }
 
-    this.currentOpts = opts;
+  private detachSocket(): void {
+    if (!this.ws) return;
+    const oldWs = this.ws;
+    this.ws = null;
+    oldWs.onopen = null;
+    oldWs.onmessage = null;
+    oldWs.onclose = null;
+    oldWs.onerror = null;
+    try {
+      oldWs.close();
+    } catch {
+      // negeer sluitfouten
+    }
+  }
+
+  connect(opts: TableConnectOptions): void {
+    this.clearReconnectTimer();
+    this.detachSocket();
+
+    this.currentOpts = {
+      url: opts.url.trim(),
+      token: opts.token.trim(),
+      clientName: opts.clientName.trim() || "Speler",
+      tableId: opts.tableId.trim(),
+    };
     this.manualClose = false;
-    this.authBlocked = false;
-    this.lastSeq = readStoredLastSeq(opts.tableId);
+    this.stopReason = "none";
+    this.lastSeq = readStoredLastSeq(this.currentOpts.tableId);
     this.openSocket();
   }
 
-  private openSocket() {
+  reconnect(): void {
     if (!this.currentOpts) return;
-    this.events.onConnectionChange("connecting");
+    this.clearReconnectTimer();
+    this.detachSocket();
+    this.manualClose = false;
+    this.stopReason = "none";
+    this.openSocket();
+  }
+
+  private openSocket(): void {
+    if (!this.currentOpts) return;
+    this.emitStatus("connecting");
     const targetUrl = bouwWebSocketUrl(this.currentOpts.url, this.currentOpts.tableId);
     const ws = new WebSocket(targetUrl);
     this.ws = ws;
 
     ws.onopen = () => {
       if (this.ws !== ws || !this.currentOpts) return;
-      this.events.onConnectionChange("connected");
+      this.emitStatus("open");
       const hello: ClientMessage = {
         v: 1,
         type: "hello",
         token: this.currentOpts.token,
-        clientName: this.currentOpts.clientName,
-        ...(this.lastSeq > 0 ? { lastSeq: this.lastSeq } : {}),
+        clientName: this.currentOpts.clientName || "Speler",
+        lastSeq: this.lastSeq,
       };
+      this.emitLog("out", hello.type, hello);
       ws.send(JSON.stringify(hello));
     };
 
@@ -109,12 +180,20 @@ export class RemoteTableTransport implements TableTransport {
         return;
       }
 
-      if (typeof msg.seq === "number" && msg.seq > this.lastSeq) {
-        this.lastSeq = msg.seq;
-        if (this.currentOpts) {
-          writeStoredLastSeq(this.currentOpts.tableId, this.lastSeq);
+      if (msg.v !== 1 || typeof msg.type !== "string") {
+        return;
+      }
+
+      if (typeof msg.seq === "number" && Number.isFinite(msg.seq)) {
+        if (msg.seq >= this.lastSeq) {
+          this.lastSeq = msg.seq;
+          if (this.currentOpts) {
+            writeStoredLastSeq(this.currentOpts.tableId, this.lastSeq);
+          }
         }
       }
+
+      this.emitLog("in", msg.type, msg, typeof msg.seq === "number" ? msg.seq : undefined);
 
       if (msg.type === "welcome") {
         this.phase = msg.phase;
@@ -126,56 +205,66 @@ export class RemoteTableTransport implements TableTransport {
         this.events.onEvent(msg);
       } else if (msg.type === "error") {
         if (msg.code === "INVALID_TOKEN") {
-          this.authBlocked = true;
+          this.stopReason = "auth_failed";
         }
         this.events.onError(msg);
       }
+    };
+
+    ws.onerror = () => {
+      // Eventuele sluiting en reconnect worden in onclose afgehandeld.
     };
 
     ws.onclose = (ev) => {
       if (this.ws === ws) {
         this.ws = null;
       }
-      if (ev?.code === 4008) {
-        this.authBlocked = true;
+      if (ev?.code === CLOSE_CODE_REPLACED) {
+        this.stopReason = "replaced";
+      } else if (ev?.code === CLOSE_CODE_AUTH_FAILED) {
+        this.stopReason = "auth_failed";
       }
-      this.events.onConnectionChange(this.authBlocked ? "auth_failed" : "disconnected");
-      if (!this.manualClose && !this.authBlocked && this.currentOpts) {
-        this.reconnectTimer = setTimeout(() => this.openSocket(), 1000);
+
+      const nextStatus: ConnectionStatus =
+        this.stopReason === "replaced"
+          ? "replaced"
+          : this.stopReason === "auth_failed"
+            ? "auth_failed"
+            : "closed";
+
+      this.emitStatus(nextStatus);
+
+      if (!this.manualClose && this.stopReason === "none" && this.currentOpts) {
+        this.clearReconnectTimer();
+        this.reconnectTimer = setTimeout(() => this.openSocket(), RECONNECT_DELAY_MS);
       }
     };
   }
 
-  disconnect() {
+  disconnect(): void {
     this.manualClose = true;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
+    this.clearReconnectTimer();
     const activeWs = this.ws;
     this.ws = null;
     if (activeWs) {
       activeWs.close();
     } else {
-      this.events.onConnectionChange("disconnected");
+      this.emitStatus("closed");
     }
   }
 
-  private send(msg: ClientMessage) {
+  private send(msg: ClientMessage): void {
     if (this.ws?.readyState === WebSocket.OPEN) {
+      this.emitLog("out", msg.type, msg);
       this.ws.send(JSON.stringify(msg));
     }
   }
 
-  claimSeat(seat: Role, reqId?: string) {
-    this.send({ v: 1, type: "seat_claim", seat, ...(reqId !== undefined ? { reqId } : {}) });
-  }
-
-  startMockBoard(reqId?: string) {
+  startMockBoard(reqId?: string): void {
     this.send({ v: 1, type: "start_mock_board", ...(reqId !== undefined ? { reqId } : {}) });
   }
 
-  sendBid(call: string, alert?: boolean, reqId?: string) {
+  sendBid(call: string, alert?: boolean, reqId?: string): void {
     this.send({
       v: 1,
       type: "bid",
@@ -185,11 +274,15 @@ export class RemoteTableTransport implements TableTransport {
     });
   }
 
-  sendPlay(card: string, reqId?: string) {
+  sendPlay(card: string, reqId?: string): void {
     this.send({ v: 1, type: "play", card, ...(reqId !== undefined ? { reqId } : {}) });
   }
 
-  getPhase() {
+  getPhase(): TablePhase | null {
     return this.phase;
+  }
+
+  getLastSeq(): number {
+    return this.lastSeq;
   }
 }

@@ -8,10 +8,11 @@ import type { ErrorCode, ServerMessage } from '../src/network/protocol';
 import { RemoteTableTransport } from '../src/network/RemoteTableTransport';
 import {
   NetworkPanel,
-  DEFAULT_WS_URL,
   leesVerbindingsParamsUitUrl,
 } from '../src/network/NetworkPanel';
 import type { TableTransportEvents } from '../src/network/TableTransport';
+
+const TEST_SERVER_URL = 'https://tables.example.com';
 
 class FakeWebSocket {
   static OPEN = 1;
@@ -22,6 +23,7 @@ class FakeWebSocket {
   onopen: (() => void) | null = null;
   onmessage: ((ev: { data: string }) => void) | null = null;
   onclose: ((ev: { code: number }) => void) | null = null;
+  onerror: (() => void) | null = null;
   closed = false;
 
   constructor(url: string) {
@@ -58,7 +60,7 @@ class MemorySessionStorage {
   }
 }
 
-describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
+describe('Sessie 408 (bijgewerkt Sessie 416) — Per-tafel token-authenticatie in MyBridge', () => {
   const originalWs = globalThis.WebSocket;
   const originalSessionStorage = (globalThis as { sessionStorage?: Storage }).sessionStorage;
 
@@ -119,7 +121,7 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
     });
 
     transport.connect({
-      url: DEFAULT_WS_URL,
+      url: TEST_SERVER_URL,
       token: 'tok_ongeldig',
       clientName: 'Dick',
       tableId,
@@ -127,7 +129,7 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
 
     expect(FakeWebSocket.instances).toHaveLength(1);
     const ws = FakeWebSocket.instances[0];
-    expect(ws.url).toBe('wss://tables.my-bridge.workers.dev/tables/tafel-auth-1/ws');
+    expect(ws.url).toBe('wss://tables.example.com/tables/tafel-auth-1/ws');
 
     ws.onopen?.();
     expect(JSON.parse(ws.sent[0])).toEqual({
@@ -168,7 +170,7 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
       onError: () => undefined,
     });
     transport2.connect({
-      url: DEFAULT_WS_URL,
+      url: TEST_SERVER_URL,
       token: 'tok_verlopen',
       clientName: 'Dick',
       tableId: 'tafel-auth-2',
@@ -180,7 +182,7 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
     expect(FakeWebSocket.instances).toHaveLength(2);
   });
 
-  it('3. RemoteTableTransport houdt sessie open bij FORBIDDEN op seat_claim en geeft fout door', () => {
+  it('3. RemoteTableTransport houdt sessie open bij FORBIDDEN en geeft fout door', () => {
     vi.useFakeTimers();
     const statussen: Array<Parameters<TableTransportEvents['onConnectionChange']>[0]> = [];
     const fouten: Array<Extract<ServerMessage, { type: 'error' }>> = [];
@@ -194,7 +196,7 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
     });
 
     transport.connect({
-      url: DEFAULT_WS_URL,
+      url: TEST_SERVER_URL,
       token: 'tok_stoel_z',
       clientName: 'Dick',
       tableId: 'tafel-live',
@@ -202,26 +204,26 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
 
     const ws = FakeWebSocket.instances[0];
     ws.onopen?.();
-    transport.claimSeat('N', 'req-seat');
+    transport.startMockBoard('req-start');
     ws.onmessage?.({
       data: JSON.stringify({
         v: 1,
         seq: 5,
         type: 'error',
         code: 'FORBIDDEN',
-        message: 'Stoelwissel is niet toegestaan met deze token.',
-        reqId: 'req-seat',
+        message: 'Niet toegestaan met deze token.',
+        reqId: 'req-start',
       }),
     });
 
     expect(fouten).toHaveLength(1);
     expect(fouten[0].code).toBe('FORBIDDEN');
     expect(ws.closed).toBe(false);
-    expect(statussen[statussen.length - 1]).toBe('connected');
+    expect(statussen[statussen.length - 1]).toBe('open');
     expect(statussen).not.toContain('auth_failed');
   });
 
-  it('4. leesVerbindingsParamsUitUrl en NetworkPanel ondersteunen per-tafel token-invoer, auth_failed, FORBIDDEN en vergrendelde stoelkeuze', () => {
+  it('4. leesVerbindingsParamsUitUrl en NetworkPanel ondersteunen per-tafel token-invoer en auth_failed zonder ADMIN_KEY', () => {
     expect(leesVerbindingsParamsUitUrl('?table=club-42&token=tok_abc123')).toEqual({
       tableId: 'club-42',
       token: 'tok_abc123',
@@ -233,83 +235,41 @@ describe('Sessie 408 — Per-tafel token-authenticatie in MyBridge', () => {
     expect(leesVerbindingsParamsUitUrl('?table=&token=')).toEqual({});
     expect(leesVerbindingsParamsUitUrl('')).toEqual({});
 
-    // Zonder token: verbinden uitgeschakeld, geen seat:Z dev-token preview, geen ADMIN_KEY
     const leegHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
-        <NetworkPanel initialTableId="club-42" initialToken="" />
+        <NetworkPanel initialOpen={true} initialTableId="club-42" initialToken="" />
       </I18nProvider>
     );
     expect(leegHtml).toContain('data-testid="network-token-input"');
     expect(leegHtml).toContain('type="password"');
     expect(leegHtml).toContain('value="club-42"');
     expect(leegHtml).toContain('data-testid="network-token-missing-hint"');
-    expect(leegHtml).not.toContain('seat:Z');
     expect(leegHtml).not.toContain('ADMIN_KEY');
     expect(leegHtml).not.toContain('/reset');
 
-    // auth_failed + INVALID_TOKEN melding
     const authFailHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <NetworkPanel
+          initialOpen={true}
           initialTableId="club-42"
           initialToken="tok_oud"
           initialStatus="auth_failed"
-          initialError={{
-            v: 1,
-            seq: 2,
-            type: 'error',
-            code: 'INVALID_TOKEN',
-            message: 'Ongeldige token',
-          }}
         />
       </I18nProvider>
     );
     expect(authFailHtml).toContain('data-testid="network-auth-error"');
     expect(authFailHtml).toContain('auth_failed');
-    expect(authFailHtml).toContain('INVALID_TOKEN');
-
-    // FORBIDDEN + verbonden met vaste stoeltoken: stoelwissel vergrendeld + duidelijke uitleg
-    const forbiddenHtml = renderToStaticMarkup(
-      <I18nProvider initieleTaal="nl">
-        <NetworkPanel
-          initialTableId="club-42"
-          initialToken="tok_stoel_z"
-          initialStatus="connected"
-          initialWelcome={{
-            v: 1,
-            seq: 1,
-            type: 'welcome',
-            tableId: 'club-42',
-            role: 'Z',
-            phase: 'READY_FOR_BOARD',
-            seats: [{ seat: 'Z', connected: true, name: 'Dick', isRobot: false }],
-          }}
-          initialError={{
-            v: 1,
-            seq: 3,
-            type: 'error',
-            code: 'FORBIDDEN',
-            message: 'Niet toegestaan',
-          }}
-        />
-      </I18nProvider>
-    );
-    expect(forbiddenHtml).toContain('data-testid="network-forbidden-notice"');
-    expect(forbiddenHtml).toContain('data-testid="network-seat-locked-note"');
-    expect(forbiddenHtml).toMatch(/data-testid="network-claim-seat-btn"[^>]*disabled=""/);
-    expect(forbiddenHtml).toContain('FORBIDDEN');
-    expect(forbiddenHtml).toContain('connected');
   });
 
-  it('5. heeft 100% meertalige sleutelpariteit (NL / EN / FR) voor alle nieuwe token-auth sleutels', () => {
+  it('5. heeft 100% meertalige sleutelpariteit (NL / EN / FR) voor alle auth/replaced-sleutels', () => {
     const vereisteSleutels = [
       'statusAuthFailed',
+      'statusReplaced',
       'tokenLabel',
       'tokenPlaceholder',
       'tokenOntbreektMelding',
       'authFailedMelding',
-      'forbiddenMelding',
-      'stoelVastMetToken',
+      'replacedMelding',
       'toonTokenLabel',
       'verbergTokenLabel',
     ];

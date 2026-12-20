@@ -1,0 +1,759 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Play,
+  RefreshCw,
+  X,
+} from 'lucide-react';
+import { useTranslation } from '../i18n';
+import type {
+  ConnectionStatus,
+  ErrorMessage,
+  ProtocolLogEntry,
+  Seat,
+} from './protocol';
+import { RemoteTableTransport } from './RemoteTableTransport';
+import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
+import {
+  SEAT_ORDER,
+  applyLiveServerMessage,
+  buildAuctionRows,
+  createInitialLiveTableState,
+  formatCardDisplay,
+  groupHandBySuit,
+  type LiveTableState,
+} from './liveTableState';
+
+const MAX_LOG_ENTRIES = 40;
+const ERROR_AUTO_DISMISS_MS = 6000;
+const BID_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const;
+const BID_SUITS = ['♣', '♦', '♥', '♠', 'SA'] as const;
+
+export interface LiveBridgeTableProps {
+  initialUrlSearch?: string;
+  defaultClientName?: string;
+  initialState?: LiveTableState;
+  initialConnectionStatus?: ConnectionStatus;
+  initialError?: ErrorMessage | null;
+  initialDebugOpen?: boolean;
+  onExit?: () => void;
+}
+
+function getDisplaySeatLabel(seat: Seat, lang: 'nl' | 'en' | 'fr'): string {
+  if (lang === 'en') {
+    if (seat === 'O') return 'E';
+    if (seat === 'Z') return 'S';
+    return seat;
+  }
+  if (lang === 'fr') {
+    if (seat === 'O') return 'E';
+    if (seat === 'Z') return 'S';
+    if (seat === 'W') return 'O';
+    return seat;
+  }
+  return seat;
+}
+
+function getDisplayCallLabel(call: string, lang: 'nl' | 'en' | 'fr'): string {
+  if (lang === 'en') {
+    return call
+      .replace(/SA$/i, 'NT')
+      .replace(/^Pas$/i, 'Pass');
+  }
+  if (lang === 'fr') {
+    return call
+      .replace(/^Pas$/i, 'Passe')
+      .replace(/^Dbl$/i, 'X')
+      .replace(/^Rdbl$/i, 'XX');
+  }
+  return call;
+}
+
+export function LiveBridgeTable({
+  initialUrlSearch,
+  defaultClientName = '',
+  initialState,
+  initialConnectionStatus = 'closed',
+  initialError = null,
+  initialDebugOpen,
+  onExit,
+}: LiveBridgeTableProps): ReactElement {
+  const { t, taal } = useTranslation();
+
+  const [urlParams] = useState(() => {
+    const search =
+      initialUrlSearch !== undefined
+        ? initialUrlSearch
+        : typeof window !== 'undefined'
+          ? window.location.search
+          : '';
+    return leesVerbindingsParamsUitUrl(search);
+  });
+
+  const [serverUrl, setServerUrl] = useState<string>(urlParams.serverUrl ?? '');
+  const [tableId, setTableId] = useState<string>(urlParams.tableId ?? '');
+  const [token, setToken] = useState<string>(urlParams.token ?? '');
+  const [clientName, setClientName] = useState<string>(
+    urlParams.name || defaultClientName || ''
+  );
+
+  const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
+    initialDebugOpen !== undefined ? initialDebugOpen : Boolean(urlParams.debug)
+  );
+  const [status, setStatus] = useState<ConnectionStatus>(initialConnectionStatus);
+  const [tableState, setTableState] = useState<LiveTableState>(
+    () => initialState ?? createInitialLiveTableState(urlParams.tableId ?? '')
+  );
+  const [lastError, setLastError] = useState<ErrorMessage | null>(initialError);
+  const [messageLog, setMessageLog] = useState<ProtocolLogEntry[]>([]);
+  const [alertChecked, setAlertChecked] = useState<boolean>(false);
+
+  const transportRef = useRef<RemoteTableTransport | null>(null);
+  const reqCounterRef = useRef<number>(0);
+  const autoConnectedRef = useRef<boolean>(false);
+
+  const nextReqId = useCallback((): string => {
+    reqCounterRef.current += 1;
+    return `client-${reqCounterRef.current}`;
+  }, []);
+
+  const appendLog = useCallback((entry: ProtocolLogEntry) => {
+    setMessageLog((prev) => [entry, ...prev].slice(0, MAX_LOG_ENTRIES));
+  }, []);
+
+  const connectWith = useCallback(
+    (nextServerUrl: string, nextTableId: string, nextToken: string, nextName: string) => {
+      const sUrl = nextServerUrl.trim();
+      const tId = nextTableId.trim();
+      const tok = nextToken.trim();
+      if (!sUrl || !tId || !tok) return;
+
+      transportRef.current?.disconnect();
+      setLastError(null);
+
+      const transport = new RemoteTableTransport({
+        onConnectionChange: (nextStatus) => {
+          setStatus(nextStatus);
+        },
+        onWelcome: (msg) => {
+          setTableState((prev) => applyLiveServerMessage(prev, msg));
+        },
+        onSnapshot: (msg) => {
+          setTableState((prev) => applyLiveServerMessage(prev, msg));
+        },
+        onEvent: (msg) => {
+          setTableState((prev) => applyLiveServerMessage(prev, msg));
+        },
+        onError: (msg) => {
+          setLastError(msg);
+          setTableState((prev) => applyLiveServerMessage(prev, msg));
+        },
+        onMessageLog: appendLog,
+      });
+
+      transportRef.current = transport;
+      transport.connect({
+        url: sUrl,
+        tableId: tId,
+        token: tok,
+        clientName: nextName.trim() || 'Speler',
+      });
+    },
+    [appendLog]
+  );
+
+  const handleConnect = useCallback(() => {
+    connectWith(serverUrl, tableId, token, clientName);
+  }, [connectWith, serverUrl, tableId, token, clientName]);
+
+  const handleReconnect = useCallback(() => {
+    if (transportRef.current) {
+      setLastError(null);
+      transportRef.current.reconnect();
+    } else {
+      handleConnect();
+    }
+  }, [handleConnect]);
+
+  const handleDisconnect = useCallback(() => {
+    transportRef.current?.disconnect();
+  }, []);
+
+  // Automatisch verbinden bij openen via URL-parameters (server + tableId + token)
+  useEffect(() => {
+    if (autoConnectedRef.current || initialState) return;
+    if (urlParams.serverUrl && urlParams.tableId && urlParams.token) {
+      autoConnectedRef.current = true;
+      connectWith(
+        urlParams.serverUrl,
+        urlParams.tableId,
+        urlParams.token,
+        urlParams.name || defaultClientName || ''
+      );
+    }
+    return () => {
+      transportRef.current?.disconnect();
+      transportRef.current = null;
+    };
+  }, [connectWith, defaultClientName, initialState, urlParams]);
+
+  // Tijdelijke foutmelding automatisch verbergen
+  useEffect(() => {
+    if (!lastError) return;
+    const timer = setTimeout(() => setLastError(null), ERROR_AUTO_DISMISS_MS);
+    return () => clearTimeout(timer);
+  }, [lastError]);
+
+  const handleStartBoard = () => {
+    setLastError(null);
+    transportRef.current?.startMockBoard(nextReqId());
+  };
+
+  const handleBid = (call: string) => {
+    setLastError(null);
+    transportRef.current?.sendBid(call, alertChecked, nextReqId());
+    setAlertChecked(false);
+  };
+
+  const handlePlayCard = (card: string) => {
+    setLastError(null);
+    transportRef.current?.sendPlay(card, nextReqId());
+  };
+
+  const isPlayer = tableState.role !== null && tableState.role !== 'spec';
+  const isMyTurn = isPlayer && tableState.turn === tableState.role;
+  const isBiddingPhase = tableState.phase === 'BIDDING';
+  const isPlayPhase = tableState.phase === 'PLAYING' || tableState.phase === 'OPENING_LEAD';
+
+  const canBidNow = isBiddingPhase && isMyTurn;
+  const canPlayOwnHand =
+    isPlayPhase && isMyTurn && tableState.role !== tableState.dummySeat;
+  const canPlayDummy =
+    isPlayPhase &&
+    isPlayer &&
+    tableState.role === tableState.declarer &&
+    tableState.dummySeat !== null &&
+    tableState.turn === tableState.dummySeat;
+
+  const auctionRows = useMemo(
+    () => buildAuctionRows(tableState.auction, tableState.dealer),
+    [tableState.auction, tableState.dealer]
+  );
+
+  const ownHandGroups = useMemo(
+    () => groupHandBySuit(tableState.hand),
+    [tableState.hand]
+  );
+
+  const dummyHandGroups = useMemo(
+    () => (tableState.dummy ? groupHandBySuit(tableState.dummy) : []),
+    [tableState.dummy]
+  );
+
+  const trickBySeat = useMemo(() => {
+    const map = new Map<Seat, string>();
+    for (const entry of tableState.trick) {
+      map.set(entry.seat, entry.card);
+    }
+    return map;
+  }, [tableState.trick]);
+
+  const renderSeatCard = (seat: Seat) => {
+    const info = tableState.seats.find((s) => s.seat === seat) ?? {
+      seat,
+      connected: false,
+      isRobot: false,
+    };
+    const isActiveTurn = tableState.turn === seat;
+    const isDeclarer = tableState.declarer === seat;
+    const isDummy = tableState.dummySeat === seat;
+    const isMe = tableState.role === seat;
+
+    return (
+      <div
+        key={seat}
+        data-testid={`live-seat-${seat}`}
+        className={`rounded-xl px-3 py-2 border bg-emerald-950/75 text-white transition-colors min-w-[120px] ${
+          isActiveTurn
+            ? 'border-amber-300 ring-2 ring-amber-400/80'
+            : 'border-emerald-700/70'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                info.connected ? 'bg-emerald-400' : 'bg-slate-400'
+              }`}
+              aria-label={
+                info.connected
+                  ? t('liveTable.verbondenLabel')
+                  : t('liveTable.nietVerbondenLabel')
+              }
+            />
+            <span className="font-bold text-sm">{getDisplaySeatLabel(seat, taal)}</span>
+            <span className="text-xs text-emerald-100/90 truncate">
+              {info.name || (info.isRobot ? t('liveTable.robotLabel') : t('liveTable.vrijLabel'))}
+            </span>
+          </div>
+          {isMe && (
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-700 text-emerald-50 shrink-0">
+              {t('liveTable.jijLabel')}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-1 min-h-[18px] flex flex-wrap items-center gap-1">
+          {isDeclarer && (
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40">
+              {t('liveTable.leiderLabel')}
+            </span>
+          )}
+          {isDummy && (
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-200 border border-sky-400/40">
+              {t('liveTable.dummyLabel')}
+            </span>
+          )}
+          {info.isRobot && !info.name && (
+            <span className="text-[10px] text-emerald-200/70">{t('liveTable.robotLabel')}</span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderCardButton = (card: string, clickable: boolean, onClick: () => void, keyPrefix: string) => {
+    const { suitSymbol, rankLabel, isRed } = formatCardDisplay(card, taal);
+    return (
+      <button
+        key={`${keyPrefix}-${card}`}
+        type="button"
+        data-testid={`${keyPrefix}-card-${card}`}
+        disabled={!clickable}
+        onClick={onClick}
+        className={`w-11 h-16 sm:w-12 sm:h-[70px] rounded-lg border border-slate-300 bg-white flex flex-col items-center justify-center font-bold shadow-sm transition-transform tabular-nums select-none ${
+          isRed ? 'text-red-600' : 'text-slate-900'
+        } ${
+          clickable
+            ? 'hover:-translate-y-1 hover:ring-2 hover:ring-amber-400 cursor-pointer'
+            : 'opacity-80 cursor-not-allowed'
+        }`}
+      >
+        <span className="text-sm sm:text-base leading-none">{rankLabel}</span>
+        <span className="text-base sm:text-lg leading-none mt-0.5">{suitSymbol}</span>
+      </button>
+    );
+  };
+
+  const renderTrickSlot = (seat: Seat) => {
+    const card = trickBySeat.get(seat);
+    if (!card) {
+      return (
+        <div
+          data-testid={`live-trick-slot-${seat}`}
+          className="w-11 h-16 sm:w-12 sm:h-[70px] rounded-lg border border-dashed border-emerald-400/40 bg-emerald-950/30 flex items-center justify-center text-[10px] font-semibold text-emerald-200/60"
+        >
+          {getDisplaySeatLabel(seat, taal)}
+        </div>
+      );
+    }
+    const { suitSymbol, rankLabel, isRed } = formatCardDisplay(card, taal);
+    return (
+      <div
+        data-testid={`live-trick-slot-${seat}`}
+        className={`w-11 h-16 sm:w-12 sm:h-[70px] rounded-lg border border-slate-300 bg-white shadow-md flex flex-col items-center justify-center font-bold tabular-nums ${
+          isRed ? 'text-red-600' : 'text-slate-900'
+        }`}
+      >
+        <span className="text-sm sm:text-base leading-none">{rankLabel}</span>
+        <span className="text-base sm:text-lg leading-none mt-0.5">{suitSymbol}</span>
+      </div>
+    );
+  };
+
+  return (
+    <div
+      data-testid="live-bridge-table"
+      className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
+    >
+      {/* Topbalk met exit, titel en Start bord (nooit voor spec) */}
+      <header className="px-3 sm:px-5 py-2.5 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {onExit && (
+            <button
+              type="button"
+              onClick={onExit}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('liveTable.terugKnop')}</span>
+            </button>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
+              {t('liveTable.titel')}
+            </h1>
+            <div className="text-[11px] font-mono text-emerald-100/80 truncate tabular-nums">
+              {tableState.tableId || tableId || '—'} ·{' '}
+              {tableState.role ?? t('networkPanel.leegWaarde')}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {tableState.role !== 'spec' && (
+            <button
+              type="button"
+              data-testid="live-start-board-btn"
+              onClick={handleStartBoard}
+              disabled={status !== 'open'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.startBordKnop')}</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-7xl mx-auto p-2.5 sm:p-4 space-y-3">
+        {/* Vaste hoogte fout-/statusmelding (Zero Layout Shift) */}
+        <div className="min-h-[40px]">
+          {status === 'replaced' ? (
+            <div
+              data-testid="live-replaced-banner"
+              className="px-3 py-2 rounded-lg border border-orange-300 bg-orange-50 text-orange-950 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
+            >
+              <span className="inline-flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-orange-600 shrink-0" aria-hidden="true" />
+                <span>{t('networkPanel.replacedMelding')}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleReconnect}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-orange-600 hover:bg-orange-700 text-white font-semibold cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                <span>{t('networkPanel.reconnectKnop')}</span>
+              </button>
+            </div>
+          ) : lastError ? (
+            <div
+              data-testid="live-error-banner"
+              role="alert"
+              className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-900 flex items-center justify-between gap-2 text-xs"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
+                <span className="font-mono font-bold shrink-0">{lastError.code}</span>
+                <span className="truncate">{lastError.message}</span>
+              </span>
+              <button
+                type="button"
+                aria-label={t('networkPanel.sluitenKnop')}
+                onClick={() => setLastError(null)}
+                className="p-0.5 rounded hover:bg-red-100 text-red-700 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Hoofdlindeling: groene speeltafel + biedverloop/biedbox zijpaneel */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3 items-start">
+          {/* Groene speeltafel */}
+          <div className="rounded-2xl bg-[#1E5631] border-4 border-[#143B21] shadow-lg p-3 sm:p-4 space-y-3">
+            {/* Noord */}
+            <div className="flex justify-center">{renderSeatCard('N')}</div>
+
+            {/* Middenrij: West — Slagarena — Oost */}
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+              <div className="flex justify-start">{renderSeatCard('W')}</div>
+
+              {/* Centrale slag + bordinfo */}
+              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[176px]">
+                <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-emerald-100">
+                  <span>
+                    {t('liveTable.bordLabel')} #{tableState.boardNo ?? '—'}
+                  </span>
+                  <span className="text-emerald-400">·</span>
+                  <span className="font-semibold text-amber-200">
+                    {tableState.phase ?? t('liveTable.wachtenLabel')}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 grid-rows-3 gap-1 place-items-center">
+                  <div className="col-start-2 row-start-1">{renderTrickSlot('N')}</div>
+                  <div className="col-start-1 row-start-2">{renderTrickSlot('W')}</div>
+                  <div className="col-start-2 row-start-2 text-center px-1">
+                    <div className="text-[10px] text-emerald-200/80 uppercase font-semibold">
+                      {t('liveTable.standLabel')}
+                    </div>
+                    <div className="text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap">
+                      NS {tableState.tricksWon.NS} / EW {tableState.tricksWon.EW}
+                    </div>
+                  </div>
+                  <div className="col-start-3 row-start-2">{renderTrickSlot('O')}</div>
+                  <div className="col-start-2 row-start-3">{renderTrickSlot('Z')}</div>
+                </div>
+              </div>
+
+              <div className="flex justify-end">{renderSeatCard('O')}</div>
+            </div>
+
+            {/* Zuid */}
+            <div className="flex justify-center">{renderSeatCard('Z')}</div>
+
+            {/* Dummy-hand open op tafel (zodra aanwezig via dummy_shown of snapshot.dummy) */}
+            {tableState.dummy && tableState.dummy.length > 0 && (
+              <div
+                data-testid="live-dummy-hand"
+                className="rounded-xl bg-emerald-950/65 border border-sky-400/40 p-2.5 space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs text-sky-100">
+                  <span className="font-bold">
+                    {t('liveTable.dummyHandLabel')} (
+                    {tableState.dummySeat
+                      ? getDisplaySeatLabel(tableState.dummySeat, taal)
+                      : '—'}
+                    )
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums text-sky-200/80">
+                    {canPlayDummy ? t('liveTable.dummyAanBeurtLabel') : ''}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {dummyHandGroups.map((group) => (
+                    <div key={`dummy-${group.suit}`} className="flex flex-wrap gap-1">
+                      {group.cards.map((card) =>
+                        renderCardButton(card, canPlayDummy, () => handlePlayCard(card), 'live-dummy')
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Eigen hand onderaan */}
+            <div
+              data-testid="live-own-hand"
+              className="rounded-xl bg-emerald-950/80 border border-emerald-600/60 p-2.5 space-y-1.5 min-h-[104px]"
+            >
+              <div className="flex items-center justify-between gap-2 text-xs text-emerald-100">
+                <span className="font-bold">{t('liveTable.eigenHandLabel')}</span>
+                <span className="text-[11px] font-mono tabular-nums text-emerald-200/80">
+                  {tableState.hand.length}
+                </span>
+              </div>
+
+              {ownHandGroups.length > 0 ? (
+                <div className="flex flex-wrap gap-3">
+                  {ownHandGroups.map((group) => (
+                    <div key={`own-${group.suit}`} className="flex flex-wrap gap-1">
+                      {group.cards.map((card) =>
+                        renderCardButton(card, canPlayOwnHand, () => handlePlayCard(card), 'live-own')
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-xs text-emerald-200/70 italic py-4 text-center">
+                  {t('liveTable.geenKaartenLabel')}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Rechterkolom: compact biedverloop (N|O|Z|W) + biedbox in BIDDING-fase */}
+          <aside className="space-y-3">
+            {/* Compact 4-koloms biedverloop */}
+            <section
+              data-testid="live-auction-table"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  {t('liveTable.biedverloopTitel')}
+                </h2>
+                <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                  {t('networkPanel.geverLabel')}:{' '}
+                  {tableState.dealer ? getDisplaySeatLabel(tableState.dealer, taal) : '—'}
+                </span>
+              </div>
+
+              <table className="w-full text-xs text-center border-collapse tabular-nums">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                    {SEAT_ORDER.map((seat) => (
+                      <th key={seat} className="py-1 font-bold">
+                        {getDisplaySeatLabel(seat, taal)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {auctionRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-3 text-slate-400 italic">
+                        {t('liveTable.geenBiedingenLabel')}
+                      </td>
+                    </tr>
+                  ) : (
+                    auctionRows.map((row, rIdx) => (
+                      <tr key={rIdx} className="border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                        {row.map((cell, cIdx) => {
+                          if (!cell) {
+                            return (
+                              <td key={cIdx} className="py-1 text-slate-300">
+                                —
+                              </td>
+                            );
+                          }
+                          const isRedSuit = cell.call.includes('♥') || cell.call.includes('♦');
+                          return (
+                            <td
+                              key={cIdx}
+                              className={`py-1 font-mono font-semibold ${
+                                isRedSuit ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              {getDisplayCallLabel(cell.call, taal)}
+                              {cell.alert ? (
+                                <span
+                                  className="ml-0.5 text-amber-600 dark:text-amber-400 font-bold"
+                                  title={t('networkPanel.alertLabel')}
+                                >
+                                  !
+                                </span>
+                              ) : null}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </section>
+
+            {/* Biedbox (1♣ t/m 7SA, Pas, Dbl, Rdbl + Alert) in fase BIDDING */}
+            {isBiddingPhase && (
+              <section
+                data-testid="live-bidding-box"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                    {t('liveTable.biedboxTitel')}
+                  </h2>
+                  <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      data-testid="live-bid-alert-checkbox"
+                      checked={alertChecked}
+                      onChange={(e) => setAlertChecked(e.target.checked)}
+                      className="rounded border-slate-300"
+                    />
+                    <span>{t('networkPanel.alertLabel')}</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-5 gap-1">
+                  {BID_LEVELS.map((level) =>
+                    BID_SUITS.map((suit) => {
+                      const rawCall = `${level}${suit}`;
+                      const isRed = suit === '♥' || suit === '♦';
+                      return (
+                        <button
+                          key={rawCall}
+                          type="button"
+                          data-testid={`live-bid-${rawCall}`}
+                          disabled={!canBidNow}
+                          onClick={() => handleBid(rawCall)}
+                          className={`py-1.5 rounded-md border text-xs font-mono font-bold transition-colors tabular-nums ${
+                            isRed
+                              ? 'border-red-200 dark:border-red-900/70 text-red-700 dark:text-red-400 bg-red-50/40 dark:bg-red-950/20 hover:bg-red-100/70'
+                              : 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                          } disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer`}
+                        >
+                          {getDisplayCallLabel(rawCall, taal)}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 pt-1">
+                  {(['Pas', 'Dbl', 'Rdbl'] as const).map((special) => (
+                    <button
+                      key={special}
+                      type="button"
+                      data-testid={`live-bid-${special}`}
+                      disabled={!canBidNow}
+                      onClick={() => handleBid(special)}
+                      className={`py-1.5 rounded-md text-xs font-bold text-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer ${
+                        special === 'Pas'
+                          ? 'bg-emerald-700 hover:bg-emerald-800'
+                          : special === 'Dbl'
+                            ? 'bg-red-700 hover:bg-red-800'
+                            : 'bg-blue-700 hover:bg-blue-800'
+                      }`}
+                    >
+                      {getDisplayCallLabel(special, taal)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Eenvoudig server-bordresultaat in BOARD_FINISHED (geen eigen scoreberekening!) */}
+            {tableState.phase === 'BOARD_FINISHED' && (
+              <section
+                data-testid="live-board-finished"
+                className="rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs space-y-1"
+              >
+                <h2 className="font-bold text-emerald-900 dark:text-emerald-200">
+                  {t('liveTable.bordKlaarTitel')}
+                </h2>
+                <div className="font-mono tabular-nums text-emerald-800 dark:text-emerald-100">
+                  NS {tableState.tricksWon.NS} / EW {tableState.tricksWon.EW}
+                </div>
+                {tableState.lastBoardResult &&
+                  typeof tableState.lastBoardResult.score !== 'undefined' && (
+                    <div className="font-mono tabular-nums text-emerald-900 dark:text-emerald-200">
+                      {t('liveTable.scoreLabel')}: {String(tableState.lastBoardResult.score)}
+                    </div>
+                  )}
+              </section>
+            )}
+          </aside>
+        </div>
+
+        {/* Inklapbare debug- en verbindingslaag (standaard ingeklapt, open bij ?debug=1) */}
+        <NetworkPanel
+          isOpen={isDebugOpen}
+          onToggleOpen={() => setIsDebugOpen((prev) => !prev)}
+          status={status}
+          serverUrl={serverUrl}
+          tableId={tableId}
+          token={token}
+          clientName={clientName}
+          role={tableState.role}
+          currentSeq={tableState.currentSeq}
+          lastSeq={tableState.lastSeq}
+          messageLog={messageLog}
+          onServerUrlChange={setServerUrl}
+          onTableIdChange={setTableId}
+          onTokenChange={setToken}
+          onClientNameChange={setClientName}
+          onConnect={handleConnect}
+          onReconnect={handleReconnect}
+          onDisconnect={handleDisconnect}
+          onClearLog={() => setMessageLog([])}
+        />
+      </main>
+    </div>
+  );
+}

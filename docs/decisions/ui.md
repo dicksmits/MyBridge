@@ -2295,6 +2295,18 @@ Status: actief
 Bron: sessie 415
 Besluit: `previousVersions: ['Alpha 1.1.0']` in `releaseNotes.ts` met compacte regel `over-versiehistorie` en i18n-sleutel `overScherm.versieHistorieTitel` (NL/EN/FR) —
 Reden: houdt de versiehistorie overzichtelijk zonder de oude 1.1.0-highlights te herhalen.
+
+### UI-S416-1
+Status: actief
+Bron: sessie 416
+Besluit: Bestaande offline schermen blijven intact; live protocol v1-modus opent via URL-params (`?server`/`tableId`/`token`/`debug=1`) —
+Reden: houdt offline/AI-spelen en bestaande tests stabiel.
+
+### UI-S416-2
+Status: actief
+Bron: sessie 416
+Besluit: `4008`/`INVALID_TOKEN` behouden naast `4001`/`REPLACED` —
+Reden: voorkomt reconnect-loops bij zowel ongeldig token als overgenomen stoel.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -543,5 +543,17 @@ Status: actief
 Bron: sessie 415
 Besluit: `src/network/*`, spel-/biedengine en release-YAML ongemoeid —
 Reden: buiten scope van Sessie 415.
+
+### PRC-S416-1
+Status: actief
+Bron: sessie 416
+Besluit: `test/sessie406NetworkPanel.test.tsx` en `test/sessie408TokenAuth.test.tsx` bijgewerkt (B6) —
+Reden: nieuwe protocol v1-statussen, altijd verzonden `lastSeq`, verwijderde `seat_claim`/testknoppen en standaard ingeklapt panel.
+
+### PRC-S416-2
+Status: actief
+Bron: sessie 416
+Besluit: `APP_SESSION = 416` (`test/version.test.ts`) en `sessie415` regel 54 naar `toBeGreaterThanOrEqual(415)` (B6/B17) —
+Reden: consistent met alle andere sessietests.
 <!-- END GENERATED DECISIONS -->
 

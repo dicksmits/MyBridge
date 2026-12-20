@@ -1,6 +1,8 @@
 export type Seat = "N" | "O" | "Z" | "W";
 export type Role = Seat | "spec";
 
+export type ConnectionStatus = "connecting" | "open" | "closed" | "replaced" | "auth_failed";
+
 export type ErrorCode =
   | "BAD_JSON"
   | "UNKNOWN_TYPE"
@@ -8,7 +10,8 @@ export type ErrorCode =
   | "NOT_YOUR_TURN"
   | "ILLEGAL_CARD"
   | "INVALID_TOKEN"
-  | "FORBIDDEN";
+  | "FORBIDDEN"
+  | (string & {});
 
 export type TablePhase =
   | "WAITING_FOR_PLAYERS"
@@ -26,73 +29,98 @@ export interface SeatInfo {
   isRobot: boolean;
 }
 
+export interface AuctionEntry {
+  seat: Seat;
+  call: string;
+  alert?: boolean;
+}
+
 export interface TrickCard {
   seat: Seat;
   card: string;
 }
 
-export interface StoredEvent {
-  seq: number;
-  eventType:
-    | "seat_changed"
-    | "board_started"
-    | "bid_made"
-    | "dummy_shown"
-    | "card_played"
-    | "trick_won"
-    | "board_finished";
-  payload: Record<string, unknown>;
+export type LiveEventType =
+  | "seat_changed"
+  | "board_started"
+  | "bid_made"
+  | "card_played"
+  | "dummy_shown"
+  | "trick_won"
+  | "board_finished";
+
+export interface ProtocolLogEntry {
+  id: number;
+  timestamp: string;
+  direction: "in" | "out";
+  type: string;
+  seq?: number;
+  payload: unknown;
 }
 
-// --- Client -> Server (commando's) ---
+// --- Client -> Server (protocol v1) ---
 export type ClientMessage =
-  | { v: 1; type: "hello"; token: string; lastSeq?: number; clientName?: string; reqId?: string }
-  | { v: 1; type: "seat_claim"; seat: Role; reqId?: string }
+  | { v: 1; type: "hello"; token: string; clientName: string; lastSeq: number; reqId?: string }
   | { v: 1; type: "start_mock_board"; reqId?: string }
   | { v: 1; type: "bid"; call: string; alert?: boolean; reqId?: string }
   | { v: 1; type: "play"; card: string; reqId?: string }
   | { v: 1; type: "ping"; reqId?: string };
 
-// --- Server -> Client (events & sync) ---
+// --- Server -> Client (protocol v1) ---
+export type WelcomeMessage = {
+  v: 1;
+  seq?: number;
+  type: "welcome";
+  tableId: string;
+  role: Role | null;
+  phase: TablePhase;
+  seats: SeatInfo[];
+};
+
+export type SnapshotMessage = {
+  v: 1;
+  seq: number;
+  type: "snapshot";
+  boardNo: number;
+  phase: TablePhase;
+  dealer: Seat;
+  declarer: Seat | null;
+  dummySeat: Seat | null;
+  turn: Seat | null;
+  auction: AuctionEntry[];
+  trick: TrickCard[];
+  tricksWon: { NS: number; EW: number };
+  hand: string[];
+  dummy?: string[];
+};
+
+export type EventMessage = {
+  v: 1;
+  seq: number;
+  type: "event";
+  eventType: LiveEventType;
+  payload: Record<string, unknown>;
+};
+
+export type ErrorMessage = {
+  v: 1;
+  seq?: number;
+  type: "error";
+  code: ErrorCode;
+  message: string;
+  reqId?: string;
+};
+
+export type PongMessage = {
+  v: 1;
+  seq?: number;
+  type: "pong";
+  reqId?: string;
+};
+
 export type ServerMessage =
-  | {
-      v: 1;
-      seq: number;
-      type: "welcome";
-      tableId: string;
-      role: Role | null;
-      phase: TablePhase;
-      seats: SeatInfo[];
-    }
-  | {
-      v: 1;
-      seq: number;
-      type: "snapshot";
-      boardNo: number;
-      phase: TablePhase;
-      dealer: Seat;
-      declarer: Seat | null;
-      dummySeat: Seat | null;
-      turn: Seat | null;
-      auction: Array<{ seat: Seat; call: string; alert?: boolean }>;
-      trick: TrickCard[];
-      tricksWon: { NS: number; EW: number };
-      hand: string[]; // alleen eigen kaarten
-      dummy?: string[]; // pas zichtbaar zodra dummy open ligt
-    }
-  | {
-      v: 1;
-      seq: number;
-      type: "event";
-      eventType: StoredEvent["eventType"];
-      payload: Record<string, unknown>;
-    }
-  | {
-      v: 1;
-      seq: number;
-      type: "error";
-      code: ErrorCode;
-      message: string;
-      reqId?: string;
-    }
-  | { v: 1; seq: number; type: "pong"; reqId?: string };
+  | WelcomeMessage
+  | SnapshotMessage
+  | EventMessage
+  | ErrorMessage
+  | PongMessage;
