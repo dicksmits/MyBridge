@@ -159,6 +159,16 @@ function ensureAllSeats(seats: SeatInfo[]): SeatInfo[] {
   return SEAT_ORDER.map((seat) => map.get(seat)!);
 }
 
+function resolveNextTurn(payload: Record<string, unknown>, fallback: Seat | null): Seat | null {
+  if (isSeat(payload.nextTurn) || payload.nextTurn === null) {
+    return payload.nextTurn as Seat | null;
+  }
+  if (isSeat(payload.turn) || payload.turn === null) {
+    return payload.turn as Seat | null;
+  }
+  return fallback;
+}
+
 /**
  * Strikt dunne client-reducer: past uitsluitend server-payloads toe zonder enige bridge-spelregel.
  */
@@ -244,7 +254,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           ...base,
           boardNo: typeof p.boardNo === "number" ? p.boardNo : base.boardNo,
           dealer: isSeat(p.dealer) ? p.dealer : base.dealer,
-          turn: isSeat(p.turn) || p.turn === null ? (p.turn as Seat | null) : base.turn,
+          turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : "BIDDING",
           declarer: null,
           dummySeat: null,
@@ -276,7 +286,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         return withSeq({
           ...base,
           auction: entry ? [...base.auction, entry] : base.auction,
-          turn: isSeat(p.turn) || p.turn === null ? (p.turn as Seat | null) : base.turn,
+          turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
           declarer: isSeat(p.declarer) || p.declarer === null ? (p.declarer as Seat | null) : base.declarer,
           dummySeat: isSeat(p.dummySeat) || p.dummySeat === null ? (p.dummySeat as Seat | null) : base.dummySeat,
@@ -294,6 +304,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           dummy: dummyCards,
           dummySeat: isSeat(p.dummySeat) ? p.dummySeat : base.dummySeat,
           declarer: isSeat(p.declarer) ? p.declarer : base.declarer,
+          turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
         });
       }
@@ -316,17 +327,13 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           trick: nextTrick,
           hand: nextHand,
           dummy: nextDummy,
-          turn: isSeat(p.turn) || p.turn === null ? (p.turn as Seat | null) : base.turn,
+          turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
         });
       }
 
       case "trick_won": {
-        const nextTurn = isSeat(p.turn)
-          ? p.turn
-          : isSeat(p.winner)
-            ? p.winner
-            : base.turn;
+        const nextTurn = resolveNextTurn(p, isSeat(p.winner) ? p.winner : base.turn);
         return withSeq({
           ...base,
           trick: [],

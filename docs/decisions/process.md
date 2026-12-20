@@ -555,5 +555,11 @@ Status: actief
 Bron: sessie 416
 Besluit: `APP_SESSION = 416` (`test/version.test.ts`) en `sessie415` regel 54 naar `toBeGreaterThanOrEqual(415)` (B6/B17) —
 Reden: consistent met alle andere sessietests.
+
+### PRC-S417-1
+Status: actief
+Bron: sessie 417
+Besluit: `APP_SESSION` verhoogd naar `417` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

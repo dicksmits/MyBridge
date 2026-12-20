@@ -434,5 +434,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 414 | "Sessie 414 (na Alpha 1.1.0) — Handwerkplaats: batch-generatie (1–100 spellen) & PBN-export" | ui | 8 | – |
 | 415 | "Sessie 415 (na Alpha 1.2.0) — Netwerk-test achter dev-modus & release-notities Alpha 1.2.0" | ui | 4 | – |
 | 416 | "Sessie 416 (na Alpha 1.2.0) — Dunne Cloudflare Durable Object WebSocket-client (protocol v1)" | ui | 8 | – |
+| 417 | "Sessie 417 (na Alpha 1.2.0) — Beurtoverdracht via payload.nextTurn bij live events" | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

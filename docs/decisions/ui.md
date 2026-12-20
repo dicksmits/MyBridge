@@ -2313,6 +2313,12 @@ Status: actief
 Bron: sessie 416
 Besluit: Frontend normaliseert Unicode/NL-kaarten (`♠A`, `♥B`, `♣V`, `♦H`) puur voor weergave/sortering en accepteert server `seq`-resets op `snapshot`/`board_started` —
 Reden: directe compatibiliteit met de live Cloudflare Durable Object server zonder eigen spelregels.
+
+### UI-S417-1
+Status: actief
+Bron: sessie 417
+Besluit: Eén centrale `resolveNextTurn`-helper voor alle live protocol v1 events (`nextTurn` → `turn` → fallback) —
+Reden: voorkomt dat beurtoverdracht bij latere events (`card_played`, `dummy_shown`, `trick_won`) opnieuw vastloopt.
 <!-- END GENERATED DECISIONS -->
 
 
