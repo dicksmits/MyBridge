@@ -435,5 +435,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 415 | "Sessie 415 (na Alpha 1.2.0) — Netwerk-test achter dev-modus & release-notities Alpha 1.2.0" | ui | 4 | – |
 | 416 | "Sessie 416 (na Alpha 1.2.0) — Dunne Cloudflare Durable Object WebSocket-client (protocol v1)" | ui | 8 | – |
 | 417 | "Sessie 417 (na Alpha 1.2.0) — Beurtoverdracht via payload.nextTurn bij live events" | ui | 2 | – |
+| 418 | "Sessie 418 (na Alpha 1.2.0) — Open dummy besturen door de leider" | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

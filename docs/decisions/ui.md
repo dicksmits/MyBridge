@@ -2319,6 +2319,18 @@ Status: actief
 Bron: sessie 417
 Besluit: Eén centrale `resolveNextTurn`-helper voor alle live protocol v1 events (`nextTurn` → `turn` → fallback) —
 Reden: voorkomt dat beurtoverdracht bij latere events (`card_played`, `dummy_shown`, `trick_won`) opnieuw vastloopt.
+
+### UI-S418-1
+Status: actief
+Bron: sessie 418
+Besluit: Fallback van `dummySeat` op de partner van `declarer` alleen bij `dummy_shown` wanneer `payload.dummySeat` ontbreekt —
+Reden: expliciete serverwaarde houdt altijd voorrang, maar ontbrekend veld blokkeert dummy-bediening en kaartverwijdering niet langer.
+
+### UI-S418-2
+Status: actief
+Bron: sessie 418
+Besluit: `canPlayDummyCards` geëxporteerd vanuit `liveTableState.ts` en hergebruikt in `LiveBridgeTable.tsx` —
+Reden: voorkomt duplicatie en maakt de leider-/verdediger-check direct unit-testbaar.
 <!-- END GENERATED DECISIONS -->
 
 

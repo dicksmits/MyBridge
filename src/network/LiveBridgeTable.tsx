@@ -19,6 +19,7 @@ import {
   SEAT_ORDER,
   applyLiveServerMessage,
   buildAuctionRows,
+  canPlayDummyCards,
   createInitialLiveTableState,
   formatCardDisplay,
   groupHandBySuit,
@@ -229,12 +230,7 @@ export function LiveBridgeTable({
   const canBidNow = isBiddingPhase && isMyTurn;
   const canPlayOwnHand =
     isPlayPhase && isMyTurn && tableState.role !== tableState.dummySeat;
-  const canPlayDummy =
-    isPlayPhase &&
-    isPlayer &&
-    tableState.role === tableState.declarer &&
-    tableState.dummySeat !== null &&
-    tableState.turn === tableState.dummySeat;
+  const canPlayDummy = canPlayDummyCards(tableState);
 
   const auctionRows = useMemo(
     () => buildAuctionRows(tableState.auction, tableState.dealer),

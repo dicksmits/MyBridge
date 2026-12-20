@@ -169,6 +169,35 @@ function resolveNextTurn(payload: Record<string, unknown>, fallback: Seat | null
   return fallback;
 }
 
+const PARTNER_SEAT: Record<Seat, Seat> = {
+  N: "Z",
+  Z: "N",
+  O: "W",
+  W: "O",
+};
+
+/**
+ * Geeft de visuele partnerstoel terug (N <-> Z, O <-> W).
+ */
+export function getPartnerSeat(seat: Seat): Seat {
+  return PARTNER_SEAT[seat];
+}
+
+/**
+ * Visuele knopstatus: dummy-kaarten zijn alleen klikbaar voor de leider wanneer dummy aan de beurt is.
+ */
+export function canPlayDummyCards(state: LiveTableState): boolean {
+  const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
+  const isPlayer = state.role !== null && state.role !== "spec";
+  return (
+    isPlayPhase &&
+    isPlayer &&
+    state.role === state.declarer &&
+    state.dummySeat !== null &&
+    state.turn === state.dummySeat
+  );
+}
+
 /**
  * Strikt dunne client-reducer: past uitsluitend server-payloads toe zonder enige bridge-spelregel.
  */
@@ -299,11 +328,15 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           : isStringArray(p.cards)
             ? [...p.cards]
             : base.dummy;
+        const nextDeclarer = isSeat(p.declarer) ? p.declarer : base.declarer;
+        const nextDummySeat = isSeat(p.dummySeat)
+          ? p.dummySeat
+          : base.dummySeat ?? (nextDeclarer ? getPartnerSeat(nextDeclarer) : null);
         return withSeq({
           ...base,
           dummy: dummyCards,
-          dummySeat: isSeat(p.dummySeat) ? p.dummySeat : base.dummySeat,
-          declarer: isSeat(p.declarer) ? p.declarer : base.declarer,
+          dummySeat: nextDummySeat,
+          declarer: nextDeclarer,
           turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
         });
