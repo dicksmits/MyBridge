@@ -15,7 +15,9 @@ import {
 import {
   createInitialLiveTableState,
   applyLiveServerMessage,
+  parseCardCode,
   sortHandCards,
+  groupHandBySuit,
   formatCardDisplay,
   buildAuctionRows,
 } from '../src/network/liveTableState';
@@ -397,5 +399,166 @@ describe('Sessie 416 — Dunne Cloudflare Durable Object WebSocket-client (proto
     );
     expect(html).toContain('data-testid="live-bridge-table"');
     expect(html).toContain('data-testid="network-message-log"');
+  });
+
+  it('7. parseert, sorteert, groepeert en rendert Unicode/NL-kaartnotatie (♠/♥/♦/♣ + H/V/B/10) met behoud van originele serverstring', () => {
+    const serverHand = ['♠A', '♠H', '♠2', '♥A', '♥B', '♦H', '♦3', '♣V', '♣9', '♣4', '♣3', '♣2', '♦2'];
+    expect(parseCardCode('♠H')).toEqual({ suit: 'S', rank: 'K' });
+    expect(parseCardCode('♣V')).toEqual({ suit: 'C', rank: 'Q' });
+    expect(parseCardCode('♥B')).toEqual({ suit: 'H', rank: 'J' });
+    expect(parseCardCode('♦10')).toEqual({ suit: 'D', rank: '10' });
+    expect(parseCardCode('♦T')).toEqual({ suit: 'D', rank: '10' });
+
+    const sorted = sortHandCards(['♣2', '♦2', '♠H', '♠A', '♦H', '♣V', '♥B', '♠2', '♥A']);
+    expect(sorted).toEqual(['♠A', '♠H', '♠2', '♥A', '♥B', '♦H', '♦2', '♣V', '♣2']);
+
+    const groups = groupHandBySuit(serverHand);
+    expect(groups.map((g) => [g.suit, g.cards.length])).toEqual([
+      ['S', 3],
+      ['H', 2],
+      ['D', 3],
+      ['C', 5],
+    ]);
+
+    expect(formatCardDisplay('♠H', 'nl')).toEqual({ suitSymbol: '♠', rankLabel: 'H', isRed: false });
+    expect(formatCardDisplay('♠H', 'en')).toEqual({ suitSymbol: '♠', rankLabel: 'K', isRed: false });
+    expect(formatCardDisplay('♣V', 'fr')).toEqual({ suitSymbol: '♣', rankLabel: 'D', isRed: false });
+    expect(formatCardDisplay('♥B', 'nl')).toEqual({ suitSymbol: '♥', rankLabel: 'B', isRed: true });
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialState={{
+            ...createInitialLiveTableState('t-unicode'),
+            role: 'N',
+            phase: 'BIDDING',
+            boardNo: 1,
+            dealer: 'N',
+            turn: 'N',
+            hand: serverHand,
+          }}
+          initialConnectionStatus="open"
+        />
+      </I18nProvider>
+    );
+    expect(html).toContain('data-testid="live-own-card-♠A"');
+    expect(html).toContain('data-testid="live-own-card-♥B"');
+    expect(html).toContain('data-testid="live-own-card-♣V"');
+    expect(html).not.toContain('Nog geen kaarten ontvangen.');
+  });
+
+  it('8. accepteert seq-reset van de server bij board_started en nieuwe snapshot (seq 1 na seq 10)', () => {
+    vi.useFakeTimers();
+    let state = createInitialLiveTableState('t-reset');
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 10,
+      type: 'snapshot',
+      boardNo: 0,
+      phase: 'WAITING_FOR_PLAYERS',
+      dealer: 'N',
+      declarer: null,
+      dummySeat: null,
+      turn: null,
+      auction: [],
+      trick: [],
+      tricksWon: { NS: 0, EW: 0 },
+      hand: ['♠A', '♠H'],
+    });
+    expect(state.lastSeq).toBe(10);
+    expect(state.phase).toBe('WAITING_FOR_PLAYERS');
+
+    // Server reset seq naar 1 bij board_started + snapshot voor bord 1
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 1,
+      type: 'event',
+      eventType: 'board_started',
+      payload: { boardNo: 1, dealer: 'N' },
+    });
+    expect(state.boardNo).toBe(1);
+    expect(state.phase).toBe('BIDDING');
+    expect(state.lastSeq).toBe(1);
+
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 1,
+      type: 'snapshot',
+      boardNo: 1,
+      phase: 'BIDDING',
+      dealer: 'N',
+      declarer: null,
+      dummySeat: null,
+      turn: 'N',
+      auction: [],
+      trick: [],
+      tricksWon: { NS: 0, EW: 0 },
+      hand: ['♠A', '♥B', '♦H', '♣V'],
+    });
+    expect(state.boardNo).toBe(1);
+    expect(state.phase).toBe('BIDDING');
+    expect(state.turn).toBe('N');
+    expect(state.hand).toEqual(['♠A', '♥B', '♦H', '♣V']);
+    expect(state.lastSeq).toBe(1);
+
+    // Zelfde seq-reset in RemoteTableTransport: reconnect stuurt bijgewerkte lastSeq=1
+    const transport = new RemoteTableTransport({
+      onConnectionChange: () => undefined,
+      onWelcome: () => undefined,
+      onSnapshot: () => undefined,
+      onEvent: () => undefined,
+      onError: () => undefined,
+    });
+    transport.connect({
+      url: 'https://tables.example.com',
+      token: 'tok_n',
+      clientName: 'Noord',
+      tableId: 't-reset-ws',
+    });
+    const ws1 = FakeWebSocket.instances[0];
+    ws1.onopen?.();
+    ws1.onmessage?.({
+      data: JSON.stringify({
+        v: 1,
+        seq: 10,
+        type: 'snapshot',
+        boardNo: 0,
+        phase: 'WAITING_FOR_PLAYERS',
+        dealer: 'N',
+        declarer: null,
+        dummySeat: null,
+        turn: null,
+        auction: [],
+        trick: [],
+        tricksWon: { NS: 0, EW: 0 },
+        hand: ['♠A'],
+      }),
+    });
+    expect(transport.getLastSeq()).toBe(10);
+
+    ws1.onmessage?.({
+      data: JSON.stringify({
+        v: 1,
+        seq: 1,
+        type: 'snapshot',
+        boardNo: 1,
+        phase: 'BIDDING',
+        dealer: 'N',
+        declarer: null,
+        dummySeat: null,
+        turn: 'N',
+        auction: [],
+        trick: [],
+        tricksWon: { NS: 0, EW: 0 },
+        hand: ['♠A', '♥B'],
+      }),
+    });
+    expect(transport.getLastSeq()).toBe(1);
+
+    ws1.close(1006);
+    vi.advanceTimersByTime(1100);
+    const ws2 = FakeWebSocket.instances[1];
+    ws2.onopen?.();
+    expect(JSON.parse(ws2.sent[0]).lastSeq).toBe(1);
   });
 });

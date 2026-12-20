@@ -182,10 +182,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
   }
 
   if (msg.type === "snapshot") {
-    if (incomingSeq !== null && incomingSeq < state.lastSeq) {
-      return state;
-    }
-    return withSeq({
+    return {
       ...state,
       boardNo: msg.boardNo,
       phase: msg.phase,
@@ -198,17 +195,24 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       tricksWon: { NS: msg.tricksWon.NS, EW: msg.tricksWon.EW },
       hand: [...msg.hand],
       dummy: Array.isArray(msg.dummy) ? [...msg.dummy] : null,
+      currentSeq: incomingSeq ?? state.currentSeq,
+      lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
-    });
+    };
   }
 
   if (msg.type === "event") {
-    // Idempotent: negeer events die al verwerkt zijn op basis van seq.
-    if (incomingSeq !== null && incomingSeq <= state.lastSeq) {
+    const p = msg.payload ?? {};
+    const isNewBoardStarted =
+      msg.eventType === "board_started" &&
+      typeof p.boardNo === "number" &&
+      p.boardNo !== state.boardNo;
+
+    // Idempotent: negeer events die al verwerkt zijn, behalve bij nieuw bord (server seq-reset).
+    if (!isNewBoardStarted && incomingSeq !== null && incomingSeq <= state.lastSeq) {
       return state;
     }
 
-    const p = msg.payload ?? {};
     const base: LiveTableState = {
       ...state,
       lastEventType: msg.eventType,
@@ -236,7 +240,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       }
 
       case "board_started": {
-        return withSeq({
+        return {
           ...base,
           boardNo: typeof p.boardNo === "number" ? p.boardNo : base.boardNo,
           dealer: isSeat(p.dealer) ? p.dealer : base.dealer,
@@ -249,8 +253,15 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           tricksWon: { NS: 0, EW: 0 },
           dummy: null,
           lastBoardResult: null,
+          currentSeq: incomingSeq ?? base.currentSeq,
+          lastSeq:
+            isNewBoardStarted && incomingSeq !== null
+              ? incomingSeq
+              : incomingSeq !== null && incomingSeq > base.lastSeq
+                ? incomingSeq
+                : base.lastSeq,
           ...(isStringArray(p.hand) ? { hand: [...p.hand] } : {}),
-        });
+        };
       }
 
       case "bid_made": {
@@ -346,14 +357,40 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
   return withSeq(state);
 }
 
+const SUIT_ALIASES: Record<string, string> = {
+  "♠": "S",
+  "♥": "H",
+  "♦": "D",
+  "♣": "C",
+  S: "S",
+  H: "H",
+  D: "D",
+  C: "C",
+};
+
+const RANK_ALIASES: Record<string, string> = {
+  A: "A",
+  K: "K",
+  H: "K",
+  Q: "Q",
+  V: "Q",
+  J: "J",
+  B: "J",
+  T: "10",
+};
+
 /**
- * Puur weergave-hulpmiddel: parseert kaartcode zoals "SA", "S10", "ST", "HK" naar kleur/rang.
+ * Puur weergave-hulpmiddel: normaliseert kaartcode zoals "SA", "S10", "ST", "♠H", "♣V", "♥B"
+ * naar interne sleutels (S/H/D/C en A/K/Q/J/10..2) zonder de originele serverstring te muteren.
  */
 export function parseCardCode(card: string): { suit: string; rank: string } {
   const cleaned = card.trim().toUpperCase();
-  const suit = cleaned.slice(0, 1);
-  const rankRaw = cleaned.slice(1);
-  return { suit, rank: rankRaw === "T" ? "10" : rankRaw };
+  const rawSuit = cleaned.slice(0, 1);
+  const rawRank = cleaned.slice(1);
+  return {
+    suit: SUIT_ALIASES[rawSuit] ?? rawSuit,
+    rank: RANK_ALIASES[rawRank] ?? rawRank,
+  };
 }
 
 /**

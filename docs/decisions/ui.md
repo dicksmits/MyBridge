@@ -2307,6 +2307,12 @@ Status: actief
 Bron: sessie 416
 Besluit: `4008`/`INVALID_TOKEN` behouden naast `4001`/`REPLACED` —
 Reden: voorkomt reconnect-loops bij zowel ongeldig token als overgenomen stoel.
+
+### UI-S416-3
+Status: actief
+Bron: sessie 416
+Besluit: Frontend normaliseert Unicode/NL-kaarten (`♠A`, `♥B`, `♣V`, `♦H`) puur voor weergave/sortering en accepteert server `seq`-resets op `snapshot`/`board_started` —
+Reden: directe compatibiliteit met de live Cloudflare Durable Object server zonder eigen spelregels.
 <!-- END GENERATED DECISIONS -->
 
 

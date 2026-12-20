@@ -74,6 +74,7 @@ export class RemoteTableTransport implements TableTransport {
   private ws: WebSocket | null = null;
   private events: TableTransportEvents;
   private phase: TablePhase | null = null;
+  private boardNo: number | null = null;
   private lastSeq = 0;
   private manualClose = false;
   private stopReason: "none" | "replaced" | "auth_failed" = "none";
@@ -184,8 +185,21 @@ export class RemoteTableTransport implements TableTransport {
         return;
       }
 
+      const isNewBoardEvent =
+        msg.type === "event" &&
+        msg.eventType === "board_started" &&
+        typeof msg.payload?.boardNo === "number" &&
+        msg.payload.boardNo !== this.boardNo;
+
+      if (msg.type === "snapshot") {
+        this.boardNo = msg.boardNo;
+      } else if (isNewBoardEvent && msg.type === "event") {
+        this.boardNo = msg.payload.boardNo as number;
+      }
+
       if (typeof msg.seq === "number" && Number.isFinite(msg.seq)) {
-        if (msg.seq >= this.lastSeq) {
+        const shouldResetSeq = msg.type === "snapshot" || isNewBoardEvent;
+        if (shouldResetSeq || msg.seq >= this.lastSeq) {
           this.lastSeq = msg.seq;
           if (this.currentOpts) {
             writeStoredLastSeq(this.currentOpts.tableId, this.lastSeq);
