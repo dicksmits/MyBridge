@@ -1,0 +1,960 @@
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  Flag,
+  KeyRound,
+  PauseCircle,
+  PlayCircle,
+  RefreshCw,
+  RotateCcw,
+  Shield,
+  Table2,
+  Trash2,
+  UserMinus,
+} from 'lucide-react';
+import { useTranslation } from '../i18n';
+import type { Seat } from '../network/protocol';
+
+const TD_SEATS: readonly Seat[] = ['N', 'O', 'Z', 'W'] as const;
+
+export interface TournamentStatusSnapshot {
+  title?: string;
+  status?: string;
+  currentRound?: number;
+  totalRounds?: number;
+  tableCount?: number;
+  flagCount?: number;
+}
+
+export interface TdAdminRequestOptions {
+  workerUrl: string;
+  path: string;
+  method: 'GET' | 'POST';
+  adminKey: string;
+  body?: Record<string, unknown>;
+  fetchImpl?: typeof fetch;
+}
+
+export interface TdAdminRequestResult {
+  ok: boolean;
+  status: number | null;
+  data: unknown;
+  errorCode?: 'INVALID_URL' | 'MISSING_KEY' | 'UNAUTHORIZED' | 'HTTP_ERROR' | 'NETWORK_ERROR';
+  errorMessage?: string;
+}
+
+export interface TdDashboardProps {
+  initialWorkerUrl?: string;
+  initialTournamentId?: string;
+  initialStatus?: TournamentStatusSnapshot | null;
+  initialReplacedToken?: string | null;
+  initialLastResponse?: unknown;
+  onExit?: () => void;
+}
+
+/**
+ * Herkent de afgebakende TD-route (`#td`, `#/td`, `#td?...` of `?td=1`/`?td=true`).
+ * Raakt de standaard spelersflow en `#table=...&token=...` live-links niet.
+ */
+export function heeftTdRoute(search: string, hash = ''): boolean {
+  const rawHash = hash.replace(/^#/, '').trim();
+  const hashBase = rawHash.split('?')[0].replace(/^\/+/, '').toLowerCase();
+  if (hashBase === 'td') {
+    return true;
+  }
+  const cleanSearch = search.startsWith('?') ? search.slice(1) : search;
+  if (!cleanSearch) return false;
+  const params = new URLSearchParams(cleanSearch);
+  const tdVal = (params.get('td') ?? '').trim().toLowerCase();
+  return tdVal === '1' || tdVal === 'true';
+}
+
+/**
+ * Valideert dat de Worker-URL een geldige http:// of https:// URL is.
+ */
+export function isGeldigeWorkerUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Haalt het tijdelijke nieuwe stoeltoken uit een replace-seat serverrespons.
+ */
+export function extractReplacedToken(data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null;
+  const obj = data as Record<string, unknown>;
+  for (const key of ['token', 'seatToken', 'newToken']) {
+    const val = obj[key];
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return null;
+}
+
+/**
+ * Maskeert tokens en admin-sleutels in de inklapbare serverrespons (<details>)
+ * zodat gevoelige waarden niet in de JSON-weergave blijven hangen.
+ */
+function redactTdResponse(value: unknown): unknown {
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => redactTdResponse(item));
+  }
+  const out: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+    const lower = key.toLowerCase();
+    if (
+      typeof val === 'string' &&
+      val.length > 0 &&
+      (lower === 'token' ||
+        lower === 'seattoken' ||
+        lower === 'newtoken' ||
+        lower === 'adminkey' ||
+        lower === 'x-admin-key')
+    ) {
+      out[key] = '[redacted]';
+    } else {
+      out[key] = redactTdResponse(val);
+    }
+  }
+  return out;
+}
+
+/**
+ * Voert een beveiligde TD-beheeraanroep uit richting TournamentObject of TableObject.
+ * Logt nooit tokens of X-Admin-Key naar de console.
+ */
+export async function tdAdminRequest({
+  workerUrl,
+  path,
+  method,
+  adminKey,
+  body,
+  fetchImpl = fetch,
+}: TdAdminRequestOptions): Promise<TdAdminRequestResult> {
+  if (!isGeldigeWorkerUrl(workerUrl)) {
+    return { ok: false, status: null, data: null, errorCode: 'INVALID_URL' };
+  }
+  const key = adminKey.trim();
+  if (!key) {
+    return { ok: false, status: null, data: null, errorCode: 'MISSING_KEY' };
+  }
+
+  const base = workerUrl.trim().replace(/\/+$/, '');
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = `${base}${normalizedPath}`;
+
+  const headers: Record<string, string> = {
+    'X-Admin-Key': key,
+  };
+  if (method === 'POST') {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  try {
+    const response = await fetchImpl(url, {
+      method,
+      headers,
+      ...(method === 'POST' ? { body: JSON.stringify(body ?? {}) } : {}),
+    });
+
+    const text = await response.text();
+    let parsed: unknown = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text) as unknown;
+      } catch {
+        parsed = { raw: text };
+      }
+    }
+
+    if (response.status === 401) {
+      return {
+        ok: false,
+        status: 401,
+        data: parsed,
+        errorCode: 'UNAUTHORIZED',
+      };
+    }
+
+    if (!response.ok) {
+      const serverMessage =
+        parsed &&
+        typeof parsed === 'object' &&
+        typeof (parsed as { error?: unknown; message?: unknown }).error === 'string'
+          ? String((parsed as { error: string }).error)
+          : parsed &&
+              typeof parsed === 'object' &&
+              typeof (parsed as { message?: unknown }).message === 'string'
+            ? String((parsed as { message: string }).message)
+            : `HTTP ${response.status}`;
+      return {
+        ok: false,
+        status: response.status,
+        data: parsed,
+        errorCode: 'HTTP_ERROR',
+        errorMessage: serverMessage,
+      };
+    }
+
+    return {
+      ok: true,
+      status: response.status,
+      data: parsed,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: null,
+      data: null,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+function getSeatDisplayName(seat: Seat, lang: 'nl' | 'en' | 'fr'): string {
+  if (lang === 'en') {
+    if (seat === 'N') return 'N (North)';
+    if (seat === 'O') return 'E (East)';
+    if (seat === 'Z') return 'S (South)';
+    return 'W (West)';
+  }
+  if (lang === 'fr') {
+    if (seat === 'N') return 'N (Nord)';
+    if (seat === 'O') return 'E (Est)';
+    if (seat === 'Z') return 'S (Sud)';
+    return 'O (Ouest)';
+  }
+  if (seat === 'N') return 'N (Noord)';
+  if (seat === 'O') return 'O (Oost)';
+  if (seat === 'Z') return 'Z (Zuid)';
+  return 'W (West)';
+}
+
+function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
+  if (!data || typeof data !== 'object') return null;
+  const obj = data as Record<string, unknown>;
+  return {
+    ...(typeof obj.title === 'string' ? { title: obj.title } : {}),
+    ...(typeof obj.status === 'string' ? { status: obj.status } : {}),
+    ...(typeof obj.currentRound === 'number' ? { currentRound: obj.currentRound } : {}),
+    ...(typeof obj.totalRounds === 'number' ? { totalRounds: obj.totalRounds } : {}),
+    ...(typeof obj.tableCount === 'number' ? { tableCount: obj.tableCount } : {}),
+    ...(typeof obj.flagCount === 'number' ? { flagCount: obj.flagCount } : {}),
+  };
+}
+
+/**
+ * Afgebakend TD- en beheerdersoverzicht voor TournamentObject en TableObject.
+ * Bewaart X-Admin-Key uitsluitend in componentstate en maskeert tokens in de ruwe respons.
+ */
+export function TdDashboard({
+  initialWorkerUrl = '',
+  initialTournamentId = '',
+  initialStatus = null,
+  initialReplacedToken = null,
+  initialLastResponse = null,
+  onExit,
+}: TdDashboardProps): ReactElement {
+  const { t, taal } = useTranslation();
+
+  // X-Admin-Key uitsluitend in React-geheugen; nooit in storage, URL of console.
+  const [workerUrl, setWorkerUrl] = useState<string>(initialWorkerUrl);
+  const [tournamentId, setTournamentId] = useState<string>(initialTournamentId);
+  const [adminKey, setAdminKey] = useState<string>('');
+
+  const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
+  const [pauseReason, setPauseReason] = useState<string>('');
+  const [assignTableId, setAssignTableId] = useState<string>('');
+  const [assignRound, setAssignRound] = useState<string>('1');
+
+  const [targetTableId, setTargetTableId] = useState<string>('');
+  const [replaceSeat, setReplaceSeat] = useState<Seat>('N');
+  const [replaceName, setReplaceName] = useState<string>('');
+  const [replacedToken, setReplacedToken] = useState<string | null>(initialReplacedToken);
+  const [tokenCopied, setTokenCopied] = useState<boolean>(false);
+
+  const [flagTableId, setFlagTableId] = useState<string>('');
+  const [flagRound, setFlagRound] = useState<string>('1');
+  const [flagReason, setFlagReason] = useState<string>('');
+
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [lastResponse, setLastResponse] = useState<unknown>(initialLastResponse);
+
+  useEffect(() => {
+    return () => {
+      setReplacedToken(null);
+    };
+  }, []);
+
+  const formatErrorText = useCallback(
+    (res: TdAdminRequestResult): string => {
+      switch (res.errorCode) {
+        case 'INVALID_URL':
+          return t('tdDashboard.foutOngeldigeUrl');
+        case 'MISSING_KEY':
+          return t('tdDashboard.foutSleutelOntbreekt');
+        case 'UNAUTHORIZED':
+          return t('tdDashboard.fout401');
+        case 'NETWORK_ERROR':
+          return `${t('tdDashboard.foutNetwerk')}${res.errorMessage ? ` (${res.errorMessage})` : ''}`;
+        default:
+          return `${t('tdDashboard.foutHttp')} ${res.status ?? ''} ${res.errorMessage ?? ''}`.trim();
+      }
+    },
+    [t]
+  );
+
+  const runAction = useCallback(
+    async (
+      actionKey: string,
+      path: string,
+      method: 'GET' | 'POST',
+      body: Record<string, unknown> | undefined,
+      onSuccess: (data: unknown) => string
+    ) => {
+      setBusyAction(actionKey);
+      setFeedback(null);
+      try {
+        const res = await tdAdminRequest({
+          workerUrl,
+          path,
+          method,
+          adminKey,
+          body,
+        });
+        setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
+        if (!res.ok) {
+          setFeedback({ type: 'error', text: formatErrorText(res) });
+          return;
+        }
+        setFeedback({ type: 'ok', text: onSuccess(res.data) });
+      } finally {
+        setBusyAction(null);
+      }
+    },
+    [adminKey, formatErrorText, workerUrl]
+  );
+
+  const trimmedTournamentId = tournamentId.trim();
+  const encodedTournamentId = encodeURIComponent(trimmedTournamentId);
+  const trimmedTableId = targetTableId.trim();
+  const encodedTableId = encodeURIComponent(trimmedTableId);
+
+  const handleRefreshStatus = () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    void runAction(
+      'status',
+      `/tournaments/${encodedTournamentId}/status`,
+      'GET',
+      undefined,
+      (data) => {
+        setStatusData(parseTournamentStatus(data));
+        return t('tdDashboard.statusBijgewerkt');
+      }
+    );
+  };
+
+  const handlePauseAll = () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    void runAction(
+      'pause-all',
+      `/tournaments/${encodedTournamentId}/pause-all`,
+      'POST',
+      pauseReason.trim() ? { reason: pauseReason.trim() } : {},
+      () => t('tdDashboard.zaalGepauzeerd')
+    );
+  };
+
+  const handleResumeAll = () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    void runAction(
+      'resume-all',
+      `/tournaments/${encodedTournamentId}/resume-all`,
+      'POST',
+      {},
+      () => t('tdDashboard.zaalHervat')
+    );
+  };
+
+  const handleAssignTable = () => {
+    const tId = assignTableId.trim();
+    const roundNum = Number(assignRound);
+    if (!trimmedTournamentId || !tId || !Number.isFinite(roundNum) || roundNum < 1) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToewijzingOngeldig') });
+      return;
+    }
+    void runAction(
+      'assign',
+      `/tournaments/${encodedTournamentId}/tables/assign`,
+      'POST',
+      { tableId: tId, round: Math.floor(roundNum) },
+      () => t('tdDashboard.tafelToegewezen')
+    );
+  };
+
+  const handleTableAction = (action: 'pause' | 'resume' | 'reset') => {
+    if (!trimmedTableId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutTafelOntbreekt') });
+      return;
+    }
+    const body =
+      action === 'pause' && pauseReason.trim() ? { reason: pauseReason.trim() } : {};
+    const successText =
+      action === 'pause'
+        ? t('tdDashboard.tafelGepauzeerd')
+        : action === 'resume'
+          ? t('tdDashboard.tafelHervat')
+          : t('tdDashboard.tafelGereset');
+    void runAction(`table-${action}`, `/tables/${encodedTableId}/${action}`, 'POST', body, () => successText);
+  };
+
+  const handleReplaceSeat = () => {
+    if (!trimmedTableId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutTafelOntbreekt') });
+      return;
+    }
+    setReplacedToken(null);
+    setTokenCopied(false);
+    void runAction(
+      'replace-seat',
+      `/tables/${encodedTableId}/replace-seat`,
+      'POST',
+      {
+        seat: replaceSeat,
+        ...(replaceName.trim() ? { name: replaceName.trim() } : {}),
+      },
+      (data) => {
+        const fresh = extractReplacedToken(data);
+        if (fresh) {
+          setReplacedToken(fresh);
+        }
+        return t('tdDashboard.stoelVervangen');
+      }
+    );
+  };
+
+  const handleAddFlag = () => {
+    const tId = flagTableId.trim() || trimmedTableId;
+    const roundNum = Number(flagRound);
+    const reason = flagReason.trim();
+    if (!trimmedTournamentId || !tId || !reason || !Number.isFinite(roundNum) || roundNum < 1) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutVlagOngeldig') });
+      return;
+    }
+    void runAction(
+      'add-flag',
+      `/tournaments/${encodedTournamentId}/flags`,
+      'POST',
+      { tableId: tId, round: Math.floor(roundNum), reason },
+      () => {
+        setFlagReason('');
+        return t('tdDashboard.vlagToegevoegd');
+      }
+    );
+  };
+
+  const handleCopyToken = async () => {
+    if (!replacedToken || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(replacedToken);
+      setTokenCopied(true);
+    } catch {
+      setTokenCopied(false);
+    }
+  };
+
+  const handleClearToken = () => {
+    setReplacedToken(null);
+    setTokenCopied(false);
+    setLastResponse(null);
+  };
+
+  const isBusy = busyAction !== null;
+
+  return (
+    <div
+      data-testid="td-dashboard"
+      className="min-h-screen bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
+    >
+      <header className="px-4 sm:px-6 py-3 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          {onExit && (
+            <button
+              type="button"
+              onClick={onExit}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('tdDashboard.terugKnop')}</span>
+            </button>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-base font-bold flex items-center gap-2 truncate">
+              <Shield className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+              <span>{t('tdDashboard.titel')}</span>
+            </h1>
+            <p className="text-[11px] text-emerald-100/80 truncate">
+              {t('tdDashboard.subtitel')} · ♠ ♥ ♦ ♣
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+        {/* 1. Verbindings- & toernooibalk */}
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr_1fr_auto] gap-3 items-end">
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {t('tdDashboard.workerUrlLabel')}
+              </span>
+              <input
+                type="url"
+                data-testid="td-worker-url-input"
+                value={workerUrl}
+                onChange={(e) => setWorkerUrl(e.target.value)}
+                placeholder="https://mybridge-tables.example.workers.dev"
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {t('tdDashboard.toernooiIdLabel')}
+              </span>
+              <input
+                type="text"
+                data-testid="td-tournament-id-input"
+                value={tournamentId}
+                onChange={(e) => setTournamentId(e.target.value)}
+                placeholder="club-2026"
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                <KeyRound className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                <span>{t('tdDashboard.adminKeyLabel')}</span>
+              </span>
+              <input
+                type="password"
+                data-testid="td-admin-key-input"
+                value={adminKey}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => setAdminKey(e.target.value)}
+                placeholder={t('tdDashboard.adminKeyPlaceholder')}
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <button
+              type="button"
+              data-testid="td-refresh-status-btn"
+              disabled={isBusy}
+              onClick={handleRefreshStatus}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${busyAction === 'status' ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{t('tdDashboard.verversStatusKnop')}</span>
+            </button>
+          </div>
+
+          {/* Statussamenvatting */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 tabular-nums">
+            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 col-span-2 sm:col-span-1 min-w-0">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.statusTitelLabel')}
+              </div>
+              <div className="text-xs font-semibold truncate">{statusData?.title || '—'}</div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.statusLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold">{statusData?.status || '—'}</div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.rondeLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold">
+                {statusData?.currentRound ?? '—'} / {statusData?.totalRounds ?? '—'}
+              </div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.tafelsLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold">{statusData?.tableCount ?? '—'}</div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.vlaggenLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold">{statusData?.flagCount ?? '—'}</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Vaste hoogte feedbackbalk (Zero Layout Shift) */}
+        <div className="min-h-[44px]">
+          {feedback && (
+            <div
+              data-testid="td-feedback-banner"
+              role={feedback.type === 'error' ? 'alert' : 'status'}
+              className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-2 ${
+                feedback.type === 'error'
+                  ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200'
+                  : 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+              }`}
+            >
+              {feedback.type === 'error' ? (
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
+        </div>
+
+        {/* 2. Zaalacties & 3. Tafelacties */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          {/* Zaalacties (TournamentObject) */}
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <PauseCircle className="w-4 h-4 text-amber-600" aria-hidden="true" />
+              <span>{t('tdDashboard.zaalActiesTitel')}</span>
+            </h2>
+
+            <div className="space-y-2">
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.pauzeRedenLabel')}
+                </span>
+                <input
+                  type="text"
+                  data-testid="td-pause-reason-input"
+                  value={pauseReason}
+                  onChange={(e) => setPauseReason(e.target.value)}
+                  placeholder={t('tdDashboard.pauzeRedenPlaceholder')}
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="td-pause-all-btn"
+                  disabled={isBusy}
+                  onClick={handlePauseAll}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  <PauseCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.pauzeerZaalKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-resume-all-btn"
+                  disabled={isBusy}
+                  onClick={handleResumeAll}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.hervatZaalKnop')}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <Table2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('tdDashboard.tafelToewijzenTitel')}</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_90px_auto] gap-2 items-end">
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.tafelIdLabel')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="td-assign-table-input"
+                    value={assignTableId}
+                    onChange={(e) => setAssignTableId(e.target.value)}
+                    placeholder="T1"
+                    className="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.rondeLabel')}
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    data-testid="td-assign-round-input"
+                    value={assignRound}
+                    onChange={(e) => setAssignRound(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+                <button
+                  type="button"
+                  data-testid="td-assign-table-btn"
+                  disabled={isBusy}
+                  onClick={handleAssignTable}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  {t('tdDashboard.tafelToewijzenKnop')}
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <Flag className="w-3.5 h-3.5 text-red-600" aria-hidden="true" />
+                <span>{t('tdDashboard.vlagTitel')}</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_90px] gap-2">
+                <input
+                  type="text"
+                  data-testid="td-flag-table-input"
+                  value={flagTableId}
+                  onChange={(e) => setFlagTableId(e.target.value)}
+                  placeholder={trimmedTableId || 'T1'}
+                  aria-label={t('tdDashboard.tafelIdLabel')}
+                  className="px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  data-testid="td-flag-round-input"
+                  value={flagRound}
+                  onChange={(e) => setFlagRound(e.target.value)}
+                  aria-label={t('tdDashboard.rondeLabel')}
+                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  data-testid="td-flag-reason-input"
+                  value={flagReason}
+                  onChange={(e) => setFlagReason(e.target.value)}
+                  placeholder={t('tdDashboard.vlagRedenPlaceholder')}
+                  className="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <button
+                  type="button"
+                  data-testid="td-add-flag-btn"
+                  disabled={isBusy}
+                  onClick={handleAddFlag}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/50 text-red-900 dark:text-red-200 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                >
+                  <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.vlagToevoegenKnop')}</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Tafelacties (TableObject) */}
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Table2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+              <span>{t('tdDashboard.tafelActiesTitel')}</span>
+            </h2>
+
+            <div className="space-y-2">
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.tafelIdLabel')}
+                </span>
+                <input
+                  type="text"
+                  data-testid="td-table-id-input"
+                  value={targetTableId}
+                  onChange={(e) => setTargetTableId(e.target.value)}
+                  placeholder="T1"
+                  className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="td-table-pause-btn"
+                  disabled={isBusy}
+                  onClick={() => handleTableAction('pause')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  <PauseCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.pauzeerTafelKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-table-resume-btn"
+                  disabled={isBusy}
+                  onClick={() => handleTableAction('resume')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.hervatTafelKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-table-reset-btn"
+                  disabled={isBusy}
+                  onClick={() => handleTableAction('reset')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.resetTafelKnop')}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Stoel vervangen */}
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <UserMinus className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
+                <span>{t('tdDashboard.stoelVervangenTitel')}</span>
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-[130px_1fr_auto] gap-2 items-end">
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.stoelLabel')}
+                  </span>
+                  <select
+                    data-testid="td-replace-seat-select"
+                    value={replaceSeat}
+                    onChange={(e) => setReplaceSeat(e.target.value as Seat)}
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  >
+                    {TD_SEATS.map((seat) => (
+                      <option key={seat} value={seat}>
+                        {getSeatDisplayName(seat, taal)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.naamLabel')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="td-replace-name-input"
+                    value={replaceName}
+                    onChange={(e) => setReplaceName(e.target.value)}
+                    placeholder={t('tdDashboard.naamPlaceholder')}
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  data-testid="td-replace-seat-btn"
+                  disabled={isBusy}
+                  onClick={handleReplaceSeat}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:hover:bg-white dark:text-slate-950 text-white disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  <UserMinus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.stoelVervangenKnop')}</span>
+                </button>
+              </div>
+
+              {/* Tijdelijke weergave van nieuw stoeltoken met kopieer- en wisactie */}
+              {replacedToken && (
+                <div
+                  data-testid="td-replaced-token-box"
+                  className="mt-2 p-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 space-y-2"
+                >
+                  <div className="text-[11px] font-semibold text-amber-950 dark:text-amber-100">
+                    {t('tdDashboard.nieuwTokenLabel')}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <code className="flex-1 min-w-0 break-all px-2.5 py-1 rounded bg-white dark:bg-slate-950 border border-amber-200 dark:border-amber-800 font-mono text-xs select-all">
+                      {replacedToken}
+                    </code>
+                    <button
+                      type="button"
+                      data-testid="td-copy-token-btn"
+                      onClick={() => void handleCopyToken()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border border-amber-300 bg-white dark:bg-slate-900 hover:bg-amber-100 cursor-pointer"
+                    >
+                      {tokenCopied ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {tokenCopied ? t('tdDashboard.gekopieerdKnop') : t('tdDashboard.kopieerKnop')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="td-clear-token-btn"
+                      onClick={handleClearToken}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{t('tdDashboard.wisTokenKnop')}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* 4. Inklapbare laatste serverrespons (<details>) — tokens altijd gemaskeerd */}
+        <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm">
+          <summary className="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+            {t('tdDashboard.laatsteResponsTitel')}
+          </summary>
+          <pre
+            data-testid="td-last-response-json"
+            className="mt-2 p-3 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-60"
+          >
+            {lastResponse !== null
+              ? JSON.stringify(redactTdResponse(lastResponse), null, 2)
+              : t('tdDashboard.geenResponsLabel')}
+          </pre>
+        </details>
+      </main>
+    </div>
+  );
+}

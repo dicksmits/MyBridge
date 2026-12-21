@@ -2367,6 +2367,18 @@ Status: actief
 Bron: sessie 420
 Besluit: `Dbl (K)` / `Rdbl (RK)` in NL —
 Reden: toont zowel Nederlandse conventie (`K`/`RK`) als bestaande `Rdbl`-herkenning uit eerdere regressietest (B6).
+
+### UI-S421-1
+Status: actief
+Bron: sessie 421
+Besluit: Afgebakende TD-route via `#td` / `#/td` / `?td=1` naast dev-only footerknop —
+Reden: houdt het reguliere spelersmenu rustig en laat de standaard spelersflow ongemoeid.
+
+### UI-S421-2
+Status: actief
+Bron: sessie 421
+Besluit: `redactTdResponse` maskeert `token`, `seatToken`, `newToken`, `adminKey` en `x-admin-key` binnen `<details>` —
+Reden: het verse token verschijnt alleen in de tijdelijke kopieer-/wisbox en blijft niet hangen in de debug-respons.
 <!-- END GENERATED DECISIONS -->
 
 

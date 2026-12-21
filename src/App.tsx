@@ -36,6 +36,7 @@ import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
 import { NetworkPanel } from './network/NetworkPanel';
 import { LiveBridgeTable } from './network/LiveBridgeTable';
 import { heeftLiveUrlParams } from './network/liveTableState';
+import { TdDashboard, heeftTdRoute } from './components/TdDashboard';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -587,6 +588,7 @@ function AppFooterContent({
   onOpenOver,
   onOpenFeedback,
   onToggleNetworkPanel,
+  onOpenTdDashboard,
   showNetworkToggle = false,
   isNetworkPanelOpen = false,
   compact = false,
@@ -594,6 +596,7 @@ function AppFooterContent({
   onOpenOver: () => void;
   onOpenFeedback: () => void;
   onToggleNetworkPanel: () => void;
+  onOpenTdDashboard?: () => void;
   showNetworkToggle?: boolean;
   isNetworkPanelOpen?: boolean;
   compact?: boolean;
@@ -650,6 +653,19 @@ function AppFooterContent({
             >
               <Wifi className="w-3.5 h-3.5 shrink-0" />
               <span>{t('networkPanel.toggleKnop')}</span>
+            </button>
+          )}
+
+          {showNetworkToggle && onOpenTdDashboard && (
+            <button
+              type="button"
+              data-testid="footer-td-dashboard-btn"
+              onClick={onOpenTdDashboard}
+              className={`inline-flex items-center gap-1 px-2.5 ${
+                compact ? 'py-1' : 'py-1.5'
+              } rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap`}
+            >
+              <span>TD</span>
             </button>
           )}
 
@@ -777,8 +793,13 @@ export function App({
       : typeof window !== 'undefined'
         ? window.location?.hash ?? ''
         : '';
-  const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(() =>
-    heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
+  const [isTdMode, setIsTdMode] = useState<boolean>(() =>
+    heeftTdRoute(effectiveUrlSearch, effectiveUrlHash)
+  );
+  const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
+    () =>
+      !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
+      heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
   );
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
@@ -1053,7 +1074,7 @@ export function App({
   }, [pasNavigatieSnapshotToe]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || isLiveTableMode) {
+    if (typeof window === 'undefined' || isLiveTableMode || isTdMode) {
       return;
     }
     vervangBrowserHistorie(huidigeNavigatieSnapshot);
@@ -1144,7 +1165,7 @@ export function App({
       window.removeEventListener('keydown', handleDesktopNavigatieSneltoets);
       window.removeEventListener('mybridge:navigate-back', handleExterneTerugActie);
     };
-  }, [handleGaTerug, isLiveTableMode, pasNavigatieSnapshotToe]);
+  }, [handleGaTerug, isLiveTableMode, isTdMode, pasNavigatieSnapshotToe]);
 
   useEffect(() => {
     if (!hasMountedNavRef.current) {
@@ -1163,12 +1184,12 @@ export function App({
       );
       return;
     }
-    if (isLiveTableMode) {
+    if (isLiveTableMode || isTdMode) {
       return;
     }
     setNavigatieStapel((prev) => duwOpNavigatieStapel(prev, huidigeNavigatieSnapshot));
     duwBrowserHistorie(huidigeNavigatieSnapshot);
-  }, [huidigeNavigatieSnapshot, isLiveTableMode]);
+  }, [huidigeNavigatieSnapshot, isLiveTableMode, isTdMode]);
 
   const handleNieuwSpel = () => {
     const volgendBord =
@@ -1706,6 +1727,15 @@ export function App({
     speelModus === 'hub';
   const terugDoel = actieveToernooiTerugBestemming.terugDoel;
 
+  if (isTdMode) {
+    return (
+      <I18nProvider initieleTaal={initieleAppTaal}>
+        <I18nPreferencesSync />
+        <TdDashboard onExit={() => setIsTdMode(false)} />
+      </I18nProvider>
+    );
+  }
+
   if (isLiveTableMode) {
     return (
       <I18nProvider initieleTaal={initieleAppTaal}>
@@ -2140,6 +2170,7 @@ export function App({
               showNetworkToggle={isDeveloperModus}
               isNetworkPanelOpen={isNetworkPanelOpen}
               onToggleNetworkPanel={() => setIsNetworkPanelOpen((prev) => !prev)}
+              onOpenTdDashboard={() => setIsTdMode(true)}
             />
           </div>
         </AppShell>
