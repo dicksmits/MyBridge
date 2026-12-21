@@ -2,28 +2,38 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import {
   AlertTriangle,
   ArrowLeft,
+  Clock,
+  PauseCircle,
   Play,
   RefreshCw,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import type {
   ConnectionStatus,
+  ErrorCode,
   ErrorMessage,
   ProtocolLogEntry,
   Seat,
 } from './protocol';
-import { RemoteTableTransport } from './RemoteTableTransport';
+import {
+  CLOSE_CODE_REPLACED,
+  CLOSE_CODE_TABLE_EXPIRED,
+  RemoteTableTransport,
+} from './RemoteTableTransport';
 import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
 import {
   SEAT_ORDER,
   applyLiveServerMessage,
   buildAuctionRows,
   canPlayDummyCards,
+  canPlayOwnHandCards,
   createInitialLiveTableState,
   formatCardDisplay,
   groupHandBySuit,
   heeftDeprecatedQueryToken,
+  isDummyRevealed,
   migreerLegacyQueryTokensNaarHash,
   type LiveTableState,
 } from './liveTableState';
@@ -33,12 +43,18 @@ const ERROR_AUTO_DISMISS_MS = 6000;
 const BID_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const;
 const BID_SUITS = ['♣', '♦', '♥', '♠', 'SA'] as const;
 
+export interface LiveCloseNotice {
+  code: number;
+  reason?: string;
+}
+
 export interface LiveBridgeTableProps {
   initialUrlSearch?: string;
   initialUrlHash?: string;
   defaultClientName?: string;
   initialState?: LiveTableState;
   initialConnectionStatus?: ConnectionStatus;
+  initialCloseNotice?: LiveCloseNotice | null;
   initialError?: ErrorMessage | null;
   initialDebugOpen?: boolean;
   onExit?: () => void;
@@ -71,7 +87,31 @@ function getDisplayCallLabel(call: string, lang: 'nl' | 'en' | 'fr'): string {
       .replace(/^Dbl$/i, 'X')
       .replace(/^Rdbl$/i, 'XX');
   }
+  if (call === 'Dbl') return 'Dbl (K)';
+  if (call === 'Rdbl') return 'Rdbl (RK)';
   return call;
+}
+
+function getFriendlyErrorKey(
+  code: ErrorCode
+):
+  | 'liveTable.foutWrongPhase'
+  | 'liveTable.foutNotYourTurn'
+  | 'liveTable.foutIllegalCard'
+  | 'liveTable.foutForbidden'
+  | null {
+  switch (code) {
+    case 'WRONG_PHASE':
+      return 'liveTable.foutWrongPhase';
+    case 'NOT_YOUR_TURN':
+      return 'liveTable.foutNotYourTurn';
+    case 'ILLEGAL_CARD':
+      return 'liveTable.foutIllegalCard';
+    case 'FORBIDDEN':
+      return 'liveTable.foutForbidden';
+    default:
+      return null;
+  }
 }
 
 export function LiveBridgeTable({
@@ -80,6 +120,7 @@ export function LiveBridgeTable({
   defaultClientName = '',
   initialState,
   initialConnectionStatus = 'closed',
+  initialCloseNotice = null,
   initialError = null,
   initialDebugOpen,
   onExit,
@@ -113,6 +154,7 @@ export function LiveBridgeTable({
     initialDebugOpen !== undefined ? initialDebugOpen : Boolean(urlParams.debug)
   );
   const [status, setStatus] = useState<ConnectionStatus>(initialConnectionStatus);
+  const [closeNotice, setCloseNotice] = useState<LiveCloseNotice | null>(initialCloseNotice);
   const [tableState, setTableState] = useState<LiveTableState>(
     () => initialState ?? createInitialLiveTableState(urlParams.tableId ?? '')
   );
@@ -143,10 +185,17 @@ export function LiveBridgeTable({
 
       transportRef.current?.disconnect();
       setLastError(null);
+      setCloseNotice(null);
 
       const transport = new RemoteTableTransport({
         onConnectionChange: (nextStatus) => {
           setStatus(nextStatus);
+          if (nextStatus === 'open') {
+            setCloseNotice(null);
+          }
+        },
+        onCloseNotice: (code, reason) => {
+          setCloseNotice({ code, reason });
         },
         onWelcome: (msg) => {
           setTableState((prev) => applyLiveServerMessage(prev, msg));
@@ -182,6 +231,7 @@ export function LiveBridgeTable({
   const handleReconnect = useCallback(() => {
     if (transportRef.current) {
       setLastError(null);
+      setCloseNotice(null);
       transportRef.current.reconnect();
     } else {
       handleConnect();
@@ -234,31 +284,37 @@ export function LiveBridgeTable({
     return () => clearTimeout(timer);
   }, [lastError]);
 
+  const isPaused = tableState.phase === 'PAUSED';
+  const isPlayer = tableState.role !== null && tableState.role !== 'spec';
+  const isMyTurn = isPlayer && tableState.turn === tableState.role;
+  const isBiddingPhase = tableState.phase === 'BIDDING';
+  const isWaitingForBoard =
+    tableState.phase === 'WAITING_FOR_PLAYERS' || tableState.phase === 'READY_FOR_BOARD';
+  const dummyRevealed = isDummyRevealed(tableState);
+
+  const canStartBoard = !isPaused && status === 'open' && tableState.role !== 'spec';
+  const canBidNow = !isPaused && isBiddingPhase && isMyTurn;
+  const canPlayOwnHand = canPlayOwnHandCards(tableState);
+  const canPlayDummy = canPlayDummyCards(tableState);
+
   const handleStartBoard = () => {
+    if (!canStartBoard) return;
     setLastError(null);
     transportRef.current?.startMockBoard(nextReqId());
   };
 
   const handleBid = (call: string) => {
+    if (!canBidNow) return;
     setLastError(null);
     transportRef.current?.sendBid(call, alertChecked, nextReqId());
     setAlertChecked(false);
   };
 
-  const handlePlayCard = (card: string) => {
+  const handlePlayCard = (card: string, source: 'own' | 'dummy') => {
+    if (source === 'own' ? !canPlayOwnHand : !canPlayDummy) return;
     setLastError(null);
     transportRef.current?.sendPlay(card, nextReqId());
   };
-
-  const isPlayer = tableState.role !== null && tableState.role !== 'spec';
-  const isMyTurn = isPlayer && tableState.turn === tableState.role;
-  const isBiddingPhase = tableState.phase === 'BIDDING';
-  const isPlayPhase = tableState.phase === 'PLAYING' || tableState.phase === 'OPENING_LEAD';
-
-  const canBidNow = isBiddingPhase && isMyTurn;
-  const canPlayOwnHand =
-    isPlayPhase && isMyTurn && tableState.role !== tableState.dummySeat;
-  const canPlayDummy = canPlayDummyCards(tableState);
 
   const auctionRows = useMemo(
     () => buildAuctionRows(tableState.auction, tableState.dealer),
@@ -283,13 +339,94 @@ export function LiveBridgeTable({
     return map;
   }, [tableState.trick]);
 
+  const roleBadgeText =
+    tableState.role === 'spec'
+      ? `${t('liveTable.kijkerLabel')} (spec)`
+      : tableState.role
+        ? getDisplaySeatLabel(tableState.role, taal)
+        : t('networkPanel.leegWaarde');
+
+  const effectiveCloseCode =
+    closeNotice?.code ?? (status === 'replaced' ? CLOSE_CODE_REPLACED : null);
+
+  const nsPair = t('liveTable.nsPairLabel');
+  const ewPair = t('liveTable.ewPairLabel');
+
+  const getSeatDisplayName = (info: { connected: boolean; name?: string; isRobot: boolean }) =>
+    info.name || (info.isRobot ? t('liveTable.robotLabel') : t('liveTable.vrijLabel'));
+
+  const renderSeatStripItem = (seat: Seat) => {
+    const info = tableState.seats.find((s) => s.seat === seat) ?? {
+      seat,
+      connected: false,
+      isRobot: false,
+    };
+    const isActiveTurn = !isPaused && tableState.turn === seat;
+    const isDeclarer = tableState.declarer === seat;
+    const isDummy = tableState.dummySeat === seat;
+    const isMe = tableState.role === seat;
+
+    return (
+      <div
+        key={`strip-${seat}`}
+        data-testid={`live-seat-strip-${seat}`}
+        className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border bg-white dark:bg-slate-900 text-xs transition-colors min-w-0 ${
+          isActiveTurn
+            ? 'border-amber-400 ring-2 ring-amber-400/50'
+            : 'border-slate-200 dark:border-slate-800'
+        }`}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              info.connected ? 'bg-emerald-500' : 'bg-slate-400'
+            }`}
+            title={
+              info.connected ? t('liveTable.onlineLabel') : t('liveTable.offlineLabel')
+            }
+            aria-label={
+              info.connected ? t('liveTable.onlineLabel') : t('liveTable.offlineLabel')
+            }
+          />
+          <span className="font-bold text-slate-900 dark:text-white shrink-0">
+            {getDisplaySeatLabel(seat, taal)}
+          </span>
+          <span className="text-slate-600 dark:text-slate-300 truncate">
+            {getSeatDisplayName(info)}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="sr-only">
+            {info.connected ? t('liveTable.onlineLabel') : t('liveTable.offlineLabel')}
+          </span>
+          {isMe && (
+            <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 text-[10px] font-semibold">
+              {t('liveTable.jijLabel')}
+            </span>
+          )}
+          {isDeclarer && (
+            <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 text-[10px] font-semibold">
+              {t('liveTable.leiderLabel')}
+            </span>
+          )}
+          {isDummy && (
+            <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/70 text-sky-900 dark:text-sky-200 text-[10px] font-semibold">
+              {t('liveTable.dummyLabel')}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   const renderSeatCard = (seat: Seat) => {
     const info = tableState.seats.find((s) => s.seat === seat) ?? {
       seat,
       connected: false,
       isRobot: false,
     };
-    const isActiveTurn = tableState.turn === seat;
+    const isActiveTurn = !isPaused && tableState.turn === seat;
     const isDeclarer = tableState.declarer === seat;
     const isDummy = tableState.dummySeat === seat;
     const isMe = tableState.role === seat;
@@ -298,7 +435,7 @@ export function LiveBridgeTable({
       <div
         key={seat}
         data-testid={`live-seat-${seat}`}
-        className={`rounded-xl px-3 py-2 border bg-emerald-950/75 text-white transition-colors min-w-[120px] ${
+        className={`rounded-xl px-3 py-2 border bg-emerald-950/75 text-white transition-colors min-w-[128px] max-w-[200px] ${
           isActiveTurn
             ? 'border-amber-300 ring-2 ring-amber-400/80'
             : 'border-emerald-700/70'
@@ -318,7 +455,7 @@ export function LiveBridgeTable({
             />
             <span className="font-bold text-sm">{getDisplaySeatLabel(seat, taal)}</span>
             <span className="text-xs text-emerald-100/90 truncate">
-              {info.name || (info.isRobot ? t('liveTable.robotLabel') : t('liveTable.vrijLabel'))}
+              {getSeatDisplayName(info)}
             </span>
           </div>
           {isMe && (
@@ -329,6 +466,11 @@ export function LiveBridgeTable({
         </div>
 
         <div className="mt-1 min-h-[18px] flex flex-wrap items-center gap-1">
+          {isActiveTurn && (
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-300 text-slate-950">
+              {t('liveTable.aanBeurtLabel')}
+            </span>
+          )}
           {isDeclarer && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40">
               {t('liveTable.leiderLabel')}
@@ -339,15 +481,17 @@ export function LiveBridgeTable({
               {t('liveTable.dummyLabel')}
             </span>
           )}
-          {info.isRobot && !info.name && (
-            <span className="text-[10px] text-emerald-200/70">{t('liveTable.robotLabel')}</span>
-          )}
         </div>
       </div>
     );
   };
 
-  const renderCardButton = (card: string, clickable: boolean, onClick: () => void, keyPrefix: string) => {
+  const renderCardButton = (
+    card: string,
+    clickable: boolean,
+    onClick: () => void,
+    keyPrefix: string
+  ) => {
     const { suitSymbol, rankLabel, isRed } = formatCardDisplay(card, taal);
     return (
       <button
@@ -360,8 +504,8 @@ export function LiveBridgeTable({
           isRed ? 'text-red-600' : 'text-slate-900'
         } ${
           clickable
-            ? 'hover:-translate-y-1 hover:ring-2 hover:ring-amber-400 cursor-pointer'
-            : 'opacity-80 cursor-not-allowed'
+            ? 'hover:-translate-y-0.5 hover:ring-2 hover:ring-amber-400 cursor-pointer'
+            : 'opacity-75 cursor-not-allowed'
         }`}
       >
         <span className="text-sm sm:text-base leading-none">{rankLabel}</span>
@@ -396,12 +540,14 @@ export function LiveBridgeTable({
     );
   };
 
+  const friendlyErrorKey = lastError ? getFriendlyErrorKey(lastError.code) : null;
+
   return (
     <div
       data-testid="live-bridge-table"
-      className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
+      className="min-h-screen bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
     >
-      {/* Topbalk met exit, titel en Start bord (nooit voor spec) */}
+      {/* Topbalk met exit, titel, eigen rol en Start bord (nooit voor spec) */}
       <header className="px-3 sm:px-5 py-2.5 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           {onExit && (
@@ -418,9 +564,18 @@ export function LiveBridgeTable({
             <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
               {t('liveTable.titel')}
             </h1>
-            <div className="text-[11px] font-mono text-emerald-100/80 truncate tabular-nums">
-              {tableState.tableId || tableId || '—'} ·{' '}
-              {tableState.role ?? t('networkPanel.leegWaarde')}
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-emerald-100/85 tabular-nums">
+              <span className="truncate">{tableState.tableId || tableId || '—'}</span>
+              <span className="text-emerald-400/70">·</span>
+              <span
+                data-testid="live-role-badge"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-900/90 border border-emerald-600/60 text-emerald-50 font-sans font-semibold"
+              >
+                <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('liveTable.rolLabel')}: {roleBadgeText}
+                </span>
+              </span>
             </div>
           </div>
         </div>
@@ -431,8 +586,12 @@ export function LiveBridgeTable({
               type="button"
               data-testid="live-start-board-btn"
               onClick={handleStartBoard}
-              disabled={status !== 'open'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 disabled:opacity-50 transition-colors cursor-pointer"
+              disabled={!canStartBoard}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer ${
+                isWaitingForBoard && !isPaused
+                  ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm'
+                  : 'bg-amber-400/90 hover:bg-amber-300 text-slate-950'
+              }`}
             >
               <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('liveTable.startBordKnop')}</span>
@@ -442,16 +601,38 @@ export function LiveBridgeTable({
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto p-2.5 sm:p-4 space-y-3">
-        {/* Vaste hoogte fout-/statusmelding (Zero Layout Shift) */}
-        <div className="min-h-[40px]">
-          {status === 'replaced' ? (
+        {/* Compacte stoelbalk & rol-overzicht */}
+        <section
+          data-testid="live-seat-strip"
+          aria-label={t('liveTable.rolLabel')}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+        >
+          {SEAT_ORDER.map((seat) => renderSeatStripItem(seat))}
+        </section>
+
+        {/* Vaste hoogte TD-status-, sluit- en foutmelding (Zero Layout Shift) */}
+        <div className="min-h-[44px]">
+          {effectiveCloseCode === CLOSE_CODE_TABLE_EXPIRED ? (
+            <div
+              data-testid="live-close-notice-4004"
+              role="alert"
+              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100 flex items-center gap-2 text-xs font-medium"
+            >
+              <Clock className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.tafelVerlopenMelding')}</span>
+            </div>
+          ) : effectiveCloseCode === CLOSE_CODE_REPLACED ? (
             <div
               data-testid="live-replaced-banner"
+              role="alert"
               className="px-3 py-2 rounded-lg border border-orange-300 bg-orange-50 text-orange-950 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
             >
-              <span className="inline-flex items-center gap-2">
+              <span
+                data-testid="live-close-notice-4001"
+                className="inline-flex items-center gap-2"
+              >
                 <AlertTriangle className="w-4 h-4 text-orange-600 shrink-0" aria-hidden="true" />
-                <span>{t('networkPanel.replacedMelding')}</span>
+                <span>{t('liveTable.stoelVervangenMelding')}</span>
               </span>
               <button
                 type="button"
@@ -462,16 +643,30 @@ export function LiveBridgeTable({
                 <span>{t('networkPanel.reconnectKnop')}</span>
               </button>
             </div>
+          ) : isPaused ? (
+            <div
+              data-testid="live-paused-banner"
+              role="status"
+              className="px-3 py-2 rounded-lg border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 flex items-center gap-2 text-xs font-semibold"
+            >
+              <PauseCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.gepauzeerdMelding')}</span>
+            </div>
           ) : lastError ? (
             <div
               data-testid="live-error-banner"
               role="alert"
               className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-900 flex items-center justify-between gap-2 text-xs"
             >
-              <span className="inline-flex items-center gap-2 min-w-0">
+              <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
                 <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
                 <span className="font-mono font-bold shrink-0">{lastError.code}</span>
-                <span className="truncate">{lastError.message}</span>
+                <span className="font-medium">
+                  {friendlyErrorKey ? t(friendlyErrorKey) : lastError.message}
+                </span>
+                {friendlyErrorKey && lastError.message && (
+                  <span className="text-red-700/80 truncate">({lastError.message})</span>
+                )}
               </span>
               <button
                 type="button"
@@ -485,8 +680,8 @@ export function LiveBridgeTable({
           ) : null}
         </div>
 
-        {/* Hoofdlindeling: groene speeltafel + biedverloop/biedbox zijpaneel */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3 items-start">
+        {/* Hoofdindeling: groene speeltafel + biedverloop/biedbox zijpaneel */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_328px] gap-3 items-start">
           {/* Groene speeltafel */}
           <div className="rounded-2xl bg-[#1E5631] border-4 border-[#143B21] shadow-lg p-3 sm:p-4 space-y-3">
             {/* Noord */}
@@ -497,7 +692,7 @@ export function LiveBridgeTable({
               <div className="flex justify-start">{renderSeatCard('W')}</div>
 
               {/* Centrale slag + bordinfo */}
-              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[176px]">
+              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[180px]">
                 <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-emerald-100">
                   <span>
                     {t('liveTable.bordLabel')} #{tableState.boardNo ?? '—'}
@@ -516,7 +711,7 @@ export function LiveBridgeTable({
                       {t('liveTable.standLabel')}
                     </div>
                     <div className="text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap">
-                      NS {tableState.tricksWon.NS} / EW {tableState.tricksWon.EW}
+                      {nsPair} {tableState.tricksWon.NS} / {ewPair} {tableState.tricksWon.EW}
                     </div>
                   </div>
                   <div className="col-start-3 row-start-2">{renderTrickSlot('O')}</div>
@@ -530,8 +725,8 @@ export function LiveBridgeTable({
             {/* Zuid */}
             <div className="flex justify-center">{renderSeatCard('Z')}</div>
 
-            {/* Dummy-hand open op tafel (zodra aanwezig via dummy_shown of snapshot.dummy) */}
-            {tableState.dummy && tableState.dummy.length > 0 && (
+            {/* Blinde open op tafel (alleen zodra dummyRevealed actief is) */}
+            {dummyRevealed && (
               <div
                 data-testid="live-dummy-hand"
                 className="rounded-xl bg-emerald-950/65 border border-sky-400/40 p-2.5 space-y-1.5"
@@ -552,7 +747,12 @@ export function LiveBridgeTable({
                   {dummyHandGroups.map((group) => (
                     <div key={`dummy-${group.suit}`} className="flex flex-wrap gap-1">
                       {group.cards.map((card) =>
-                        renderCardButton(card, canPlayDummy, () => handlePlayCard(card), 'live-dummy')
+                        renderCardButton(
+                          card,
+                          canPlayDummy,
+                          () => handlePlayCard(card, 'dummy'),
+                          'live-dummy'
+                        )
                       )}
                     </div>
                   ))}
@@ -560,10 +760,10 @@ export function LiveBridgeTable({
               </div>
             )}
 
-            {/* Eigen hand onderaan */}
+            {/* Eigen hand onderaan (vaste min-hoogte) */}
             <div
               data-testid="live-own-hand"
-              className="rounded-xl bg-emerald-950/80 border border-emerald-600/60 p-2.5 space-y-1.5 min-h-[104px]"
+              className="rounded-xl bg-emerald-950/80 border border-emerald-600/60 p-2.5 space-y-1.5 min-h-[108px]"
             >
               <div className="flex items-center justify-between gap-2 text-xs text-emerald-100">
                 <span className="font-bold">{t('liveTable.eigenHandLabel')}</span>
@@ -577,7 +777,12 @@ export function LiveBridgeTable({
                   {ownHandGroups.map((group) => (
                     <div key={`own-${group.suit}`} className="flex flex-wrap gap-1">
                       {group.cards.map((card) =>
-                        renderCardButton(card, canPlayOwnHand, () => handlePlayCard(card), 'live-own')
+                        renderCardButton(
+                          card,
+                          canPlayOwnHand,
+                          () => handlePlayCard(card, 'own'),
+                          'live-own'
+                        )
                       )}
                     </div>
                   ))}
@@ -590,9 +795,9 @@ export function LiveBridgeTable({
             </div>
           </div>
 
-          {/* Rechterkolom: compact biedverloop (N|O|Z|W) + biedbox in BIDDING-fase */}
+          {/* Rechterkolom: compact biedverloop (N|O|Z|W) + biedpaneel */}
           <aside className="space-y-3">
-            {/* Compact 4-koloms biedverloop */}
+            {/* Compact 4-koloms biedverloop met alert-markering (*) */}
             <section
               data-testid="live-auction-table"
               className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm space-y-2"
@@ -626,7 +831,10 @@ export function LiveBridgeTable({
                     </tr>
                   ) : (
                     auctionRows.map((row, rIdx) => (
-                      <tr key={rIdx} className="border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                      <tr
+                        key={rIdx}
+                        className="border-b border-slate-100 dark:border-slate-800 last:border-b-0"
+                      >
                         {row.map((cell, cIdx) => {
                           if (!cell) {
                             return (
@@ -640,17 +848,17 @@ export function LiveBridgeTable({
                             <td
                               key={cIdx}
                               className={`py-1 font-mono font-semibold ${
-                                isRedSuit ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
+                                isRedSuit
+                                  ? 'text-red-600 dark:text-red-400'
+                                  : 'text-slate-900 dark:text-slate-100'
                               }`}
                             >
-                              {getDisplayCallLabel(cell.call, taal)}
+                              <span>{getDisplayCallLabel(cell.call, taal)}</span>
                               {cell.alert ? (
                                 <span
                                   className="ml-0.5 text-amber-600 dark:text-amber-400 font-bold"
                                   title={t('networkPanel.alertLabel')}
-                                >
-                                  !
-                                </span>
+                                >*</span>
                               ) : null}
                             </td>
                           );
@@ -662,7 +870,7 @@ export function LiveBridgeTable({
               </table>
             </section>
 
-            {/* Biedbox (1♣ t/m 7SA, Pas, Dbl, Rdbl + Alert) in fase BIDDING */}
+            {/* Biedbox (1♣ t/m 7SA, Pas, Dbl (K), Rdbl (RK) + Alert) in fase BIDDING */}
             {isBiddingPhase && (
               <section
                 data-testid="live-bidding-box"
@@ -676,9 +884,10 @@ export function LiveBridgeTable({
                     <input
                       type="checkbox"
                       data-testid="live-bid-alert-checkbox"
+                      disabled={!canBidNow}
                       checked={alertChecked}
                       onChange={(e) => setAlertChecked(e.target.checked)}
-                      className="rounded border-slate-300"
+                      className="rounded border-slate-300 disabled:opacity-50"
                     />
                     <span>{t('networkPanel.alertLabel')}</span>
                   </label>
@@ -742,7 +951,7 @@ export function LiveBridgeTable({
                   {t('liveTable.bordKlaarTitel')}
                 </h2>
                 <div className="font-mono tabular-nums text-emerald-800 dark:text-emerald-100">
-                  NS {tableState.tricksWon.NS} / EW {tableState.tricksWon.EW}
+                  {nsPair} {tableState.tricksWon.NS} / {ewPair} {tableState.tricksWon.EW}
                 </div>
                 {tableState.lastBoardResult &&
                   typeof tableState.lastBoardResult.score !== 'undefined' && (

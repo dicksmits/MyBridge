@@ -2349,6 +2349,24 @@ Status: actief
 Bron: sessie 419
 Besluit: Tijdelijke `?`-fallback gemarkeerd met `@deprecated` en eenmalige `history.replaceState`-migratie —
 Reden: bestaande links blijven werken zonder dat tokens onnodig in de adresbalk of in nieuwe navigaties blijven hangen.
+
+### UI-S420-1
+Status: actief
+Bron: sessie 420
+Besluit: `onCloseNotice` via `TableTransportEvents` i.p.v. uitbreiding van `ConnectionStatus` —
+Reden: `protocol.ts` blijft 100% ongemoeid conform opdracht.
+
+### UI-S420-2
+Status: actief
+Bron: sessie 420
+Besluit: Alert-markering in biedverloop gewijzigd van `!` naar `*` en slagenstand in NL naar `NZ / OW` —
+Reden: sluit aan bij Nederlandse bridge-conventies en Sessie 420.
+
+### UI-S420-3
+Status: actief
+Bron: sessie 420
+Besluit: `Dbl (K)` / `Rdbl (RK)` in NL —
+Reden: toont zowel Nederlandse conventie (`K`/`RK`) als bestaande `Rdbl`-herkenning uit eerdere regressietest (B6).
 <!-- END GENERATED DECISIONS -->
 
 

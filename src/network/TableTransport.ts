@@ -14,6 +14,7 @@ export interface TableTransportEvents {
   onEvent(msg: EventMessage): void;
   onError(msg: ErrorMessage): void;
   onConnectionChange(status: ConnectionStatus): void;
+  onCloseNotice?(code: number, reason: string): void;
   onMessageLog?(entry: ProtocolLogEntry): void;
 }
 

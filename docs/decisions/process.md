@@ -579,5 +579,11 @@ Status: actief
 Bron: sessie 419
 Besluit: `test/readme-locales.test.ts` bewust verwijderd (B6) —
 Reden: `README.md`, `README.en.md` en `README.fr.md` zijn handmatig verwijderd omdat ze buiten AI Studio worden onderhouden.
+
+### PRC-S420-1
+Status: actief
+Bron: sessie 420
+Besluit: `APP_SESSION` verhoogd naar `420` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

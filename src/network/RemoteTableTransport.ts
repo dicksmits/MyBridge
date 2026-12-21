@@ -9,6 +9,7 @@ import type { TableConnectOptions, TableTransport, TableTransportEvents } from "
 import { redactProtocolPayload } from "./liveTableState";
 
 export const CLOSE_CODE_REPLACED = 4001;
+export const CLOSE_CODE_TABLE_EXPIRED = 4004;
 export const CLOSE_CODE_AUTH_FAILED = 4008;
 const RECONNECT_DELAY_MS = 1000;
 
@@ -78,7 +79,7 @@ export class RemoteTableTransport implements TableTransport {
   private boardNo: number | null = null;
   private lastSeq = 0;
   private manualClose = false;
-  private stopReason: "none" | "replaced" | "auth_failed" = "none";
+  private stopReason: "none" | "replaced" | "auth_failed" | "expired" = "none";
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private currentOpts: TableConnectOptions | null = null;
   private logCounter = 0;
@@ -236,6 +237,10 @@ export class RemoteTableTransport implements TableTransport {
       }
       if (ev?.code === CLOSE_CODE_REPLACED) {
         this.stopReason = "replaced";
+        this.events.onCloseNotice?.(CLOSE_CODE_REPLACED, ev.reason || "REPLACED");
+      } else if (ev?.code === CLOSE_CODE_TABLE_EXPIRED) {
+        this.stopReason = "expired";
+        this.events.onCloseNotice?.(CLOSE_CODE_TABLE_EXPIRED, ev.reason || "TABLE_EXPIRED");
       } else if (ev?.code === CLOSE_CODE_AUTH_FAILED) {
         this.stopReason = "auth_failed";
       }

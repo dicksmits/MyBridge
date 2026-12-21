@@ -381,7 +381,30 @@ export function getPartnerSeat(seat: Seat): Seat {
 }
 
 /**
- * Visuele knopstatus: dummy-kaarten zijn alleen klikbaar voor de leider wanneer dummy aan de beurt is.
+ * Geeft aan of de blinde (dummy) al open op tafel ligt.
+ */
+export function isDummyRevealed(state: LiveTableState): boolean {
+  return Array.isArray(state.dummy) && state.dummy.length > 0;
+}
+
+/**
+ * Visuele knopstatus: eigen handkaarten zijn alleen speelbaar in OPENING_LEAD/PLAYING (niet PAUSED)
+ * wanneer de speler zelf aan de beurt is en niet als blinde speelt.
+ */
+export function canPlayOwnHandCards(state: LiveTableState): boolean {
+  const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
+  const isPlayer = state.role !== null && state.role !== "spec";
+  return (
+    isPlayPhase &&
+    isPlayer &&
+    state.turn === state.role &&
+    state.role !== state.dummySeat
+  );
+}
+
+/**
+ * Visuele knopstatus: dummy-kaarten zijn alleen klikbaar voor de leider wanneer de dummy open ligt,
+ * de leider aan zet is via de dummy, en de tafel niet gepauzeerd is.
  */
 export function canPlayDummyCards(state: LiveTableState): boolean {
   const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
@@ -389,6 +412,7 @@ export function canPlayDummyCards(state: LiveTableState): boolean {
   return (
     isPlayPhase &&
     isPlayer &&
+    isDummyRevealed(state) &&
     state.role === state.declarer &&
     state.dummySeat !== null &&
     state.turn === state.dummySeat
