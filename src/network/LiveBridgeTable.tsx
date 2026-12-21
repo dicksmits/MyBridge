@@ -23,6 +23,8 @@ import {
   createInitialLiveTableState,
   formatCardDisplay,
   groupHandBySuit,
+  heeftDeprecatedQueryToken,
+  migreerLegacyQueryTokensNaarHash,
   type LiveTableState,
 } from './liveTableState';
 
@@ -33,6 +35,7 @@ const BID_SUITS = ['♣', '♦', '♥', '♠', 'SA'] as const;
 
 export interface LiveBridgeTableProps {
   initialUrlSearch?: string;
+  initialUrlHash?: string;
   defaultClientName?: string;
   initialState?: LiveTableState;
   initialConnectionStatus?: ConnectionStatus;
@@ -73,6 +76,7 @@ function getDisplayCallLabel(call: string, lang: 'nl' | 'en' | 'fr'): string {
 
 export function LiveBridgeTable({
   initialUrlSearch,
+  initialUrlHash,
   defaultClientName = '',
   initialState,
   initialConnectionStatus = 'closed',
@@ -89,7 +93,13 @@ export function LiveBridgeTable({
         : typeof window !== 'undefined'
           ? window.location.search
           : '';
-    return leesVerbindingsParamsUitUrl(search);
+    const hash =
+      initialUrlHash !== undefined
+        ? initialUrlHash
+        : typeof window !== 'undefined'
+          ? window.location.hash
+          : '';
+    return leesVerbindingsParamsUitUrl(search, hash);
   });
 
   const [serverUrl, setServerUrl] = useState<string>(urlParams.serverUrl ?? '');
@@ -113,6 +123,7 @@ export function LiveBridgeTable({
   const transportRef = useRef<RemoteTableTransport | null>(null);
   const reqCounterRef = useRef<number>(0);
   const autoConnectedRef = useRef<boolean>(false);
+  const migratedUrlRef = useRef<boolean>(false);
 
   const nextReqId = useCallback((): string => {
     reqCounterRef.current += 1;
@@ -180,6 +191,23 @@ export function LiveBridgeTable({
   const handleDisconnect = useCallback(() => {
     transportRef.current?.disconnect();
   }, []);
+
+  // Eenmalig verplaatsen van legacy ?-tokens naar # zonder reconnect of 4001 REPLACED-loop.
+  useEffect(() => {
+    if (migratedUrlRef.current) return;
+    if (typeof window === 'undefined' || !window.history?.replaceState) return;
+    const rawSearch = initialUrlSearch !== undefined ? initialUrlSearch : window.location.search;
+    const rawHash = initialUrlHash !== undefined ? initialUrlHash : window.location.hash;
+    if (!heeftDeprecatedQueryToken(rawSearch, rawHash)) return;
+    migratedUrlRef.current = true;
+    const cleanedUrl = migreerLegacyQueryTokensNaarHash(window.location.href);
+    if (!cleanedUrl) return;
+    try {
+      window.history.replaceState(window.history.state, '', cleanedUrl);
+    } catch {
+      // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+    }
+  }, [initialUrlHash, initialUrlSearch]);
 
   // Automatisch verbinden bij openen via URL-parameters (server + tableId + token)
   useEffect(() => {

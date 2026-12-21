@@ -754,6 +754,7 @@ export interface AppProps {
   initieleOverSubTab?: OverSubTab;
   initieleNetworkPanelOpen?: boolean;
   initieleUrlSearch?: string;
+  initieleUrlHash?: string;
 }
 
 export function App({
@@ -762,6 +763,7 @@ export function App({
   initieleOverSubTab,
   initieleNetworkPanelOpen = false,
   initieleUrlSearch,
+  initieleUrlHash,
 }: AppProps = {}): ReactElement {
   const effectiveUrlSearch =
     initieleUrlSearch !== undefined
@@ -769,8 +771,14 @@ export function App({
       : typeof window !== 'undefined'
         ? window.location?.search ?? ''
         : '';
+  const effectiveUrlHash =
+    initieleUrlHash !== undefined
+      ? initieleUrlHash
+      : typeof window !== 'undefined'
+        ? window.location?.hash ?? ''
+        : '';
   const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(() =>
-    heeftLiveUrlParams(effectiveUrlSearch)
+    heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
   );
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
@@ -1045,7 +1053,7 @@ export function App({
   }, [pasNavigatieSnapshotToe]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || isLiveTableMode) {
       return;
     }
     vervangBrowserHistorie(huidigeNavigatieSnapshot);
@@ -1136,7 +1144,7 @@ export function App({
       window.removeEventListener('keydown', handleDesktopNavigatieSneltoets);
       window.removeEventListener('mybridge:navigate-back', handleExterneTerugActie);
     };
-  }, [handleGaTerug, pasNavigatieSnapshotToe]);
+  }, [handleGaTerug, isLiveTableMode, pasNavigatieSnapshotToe]);
 
   useEffect(() => {
     if (!hasMountedNavRef.current) {
@@ -1155,9 +1163,12 @@ export function App({
       );
       return;
     }
+    if (isLiveTableMode) {
+      return;
+    }
     setNavigatieStapel((prev) => duwOpNavigatieStapel(prev, huidigeNavigatieSnapshot));
     duwBrowserHistorie(huidigeNavigatieSnapshot);
-  }, [huidigeNavigatieSnapshot]);
+  }, [huidigeNavigatieSnapshot, isLiveTableMode]);
 
   const handleNieuwSpel = () => {
     const volgendBord =
@@ -1701,6 +1712,7 @@ export function App({
         <I18nPreferencesSync />
         <LiveBridgeTable
           initialUrlSearch={effectiveUrlSearch}
+          initialUrlHash={effectiveUrlHash}
           defaultClientName={userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || ''}
           onExit={() => setIsLiveTableMode(false)}
         />

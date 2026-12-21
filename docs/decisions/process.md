@@ -567,5 +567,17 @@ Status: actief
 Bron: sessie 418
 Besluit: `APP_SESSION` verhoogd naar `418` (`test/version.test.ts` bijgewerkt, B17) —
 Reden: vaste sessie-administratie.
+
+### PRC-S419-1
+Status: actief
+Bron: sessie 419
+Besluit: `APP_SESSION` verhoogd naar `419` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S419-2
+Status: actief
+Bron: sessie 419
+Besluit: `test/readme-locales.test.ts` bewust verwijderd (B6) —
+Reden: `README.md`, `README.en.md` en `README.fr.md` zijn handmatig verwijderd omdat ze buiten AI Studio worden onderhouden.
 <!-- END GENERATED DECISIONS -->
 

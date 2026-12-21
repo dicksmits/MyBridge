@@ -436,5 +436,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 416 | "Sessie 416 (na Alpha 1.2.0) — Dunne Cloudflare Durable Object WebSocket-client (protocol v1)" | ui | 8 | – |
 | 417 | "Sessie 417 (na Alpha 1.2.0) — Beurtoverdracht via payload.nextTurn bij live events" | ui | 2 | – |
 | 418 | "Sessie 418 (na Alpha 1.2.0) — Open dummy besturen door de leider" | ui | 2 | – |
+| 419 | "Sessie 419 (na Alpha 1.2.0) — URL-tokens verplaatsen van ? naar # en token-redactie" | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

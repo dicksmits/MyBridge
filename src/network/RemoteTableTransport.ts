@@ -6,6 +6,7 @@ import type {
   TablePhase,
 } from "./protocol";
 import type { TableConnectOptions, TableTransport, TableTransportEvents } from "./TableTransport";
+import { redactProtocolPayload } from "./liveTableState";
 
 export const CLOSE_CODE_REPLACED = 4001;
 export const CLOSE_CODE_AUTH_FAILED = 4008;
@@ -99,7 +100,7 @@ export class RemoteTableTransport implements TableTransport {
       direction,
       type,
       ...(typeof seq === "number" ? { seq } : {}),
-      payload,
+      payload: redactProtocolPayload(payload),
     };
     this.events.onMessageLog(entry);
   }

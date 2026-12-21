@@ -2331,6 +2331,24 @@ Status: actief
 Bron: sessie 418
 Besluit: `canPlayDummyCards` geëxporteerd vanuit `liveTableState.ts` en hergebruikt in `LiveBridgeTable.tsx` —
 Reden: voorkomt duplicatie en maakt de leider-/verdediger-check direct unit-testbaar.
+
+### UI-S419-1
+Status: actief
+Bron: sessie 419
+Besluit: Offline routering (`vervangBrowserHistorie`/`duwBrowserHistorie`) geblokkeerd terwijl `isLiveTableMode` actief is —
+Reden: anders overschrijft `#spelen` bij mount het live `#table=...&token=...`-fragment en breekt refresh/`lastSeq`-herstel.
+
+### UI-S419-2
+Status: actief
+Bron: sessie 419
+Besluit: Dubbele token-redactie in zowel `RemoteTableTransport.emitLog` als `NetworkPanel` —
+Reden: ruwe stoeltokens mogen nooit in debug-overlays verschijnen, ook niet onder `?debug=1`.
+
+### UI-S419-3
+Status: actief
+Bron: sessie 419
+Besluit: Tijdelijke `?`-fallback gemarkeerd met `@deprecated` en eenmalige `history.replaceState`-migratie —
+Reden: bestaande links blijven werken zonder dat tokens onnodig in de adresbalk of in nieuwe navigaties blijven hangen.
 <!-- END GENERATED DECISIONS -->
 
 

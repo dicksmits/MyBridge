@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, type ReactElement } from 'react';
 import { MessageSquare, Mail, Copy, Check, ShieldCheck, X } from 'lucide-react';
 import { t as vertaal, useTranslation, type OndersteundeTaal } from '../../i18n';
+import { saniteerTokenUitHash } from '../../network/liveTableState';
 import { APP_VERSION } from '../../config/version';
 import { getActiefSysteemIdNZ } from '../../engine/biddingEngine';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
@@ -102,11 +103,12 @@ export function verzamelAlphaFeedbackContext(
     overrides?.taal ??
     (prefs.taal === 'en' || prefs.taal === 'fr' ? prefs.taal : 'nl');
 
-  const route =
+  const rawRoute =
     overrides?.route ??
     (typeof window !== 'undefined'
       ? window.location.hash || window.location.pathname || '#spelen'
       : '#spelen');
+  const route = saniteerTokenUitHash(rawRoute);
 
   const viewport =
     overrides?.viewport ??

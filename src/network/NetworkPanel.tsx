@@ -15,6 +15,7 @@ import { useTranslation } from '../i18n';
 import type { ConnectionStatus, ProtocolLogEntry, Role } from './protocol';
 import {
   leesVerbindingsParamsUitUrl,
+  redactProtocolPayload,
   type UrlConnectionParams,
 } from './liveTableState';
 
@@ -117,7 +118,9 @@ export function NetworkPanel({
   const { t } = useTranslation();
 
   const [urlParams] = useState<UrlConnectionParams>(() =>
-    typeof window !== 'undefined' ? leesVerbindingsParamsUitUrl(window.location.search) : {}
+    typeof window !== 'undefined'
+      ? leesVerbindingsParamsUitUrl(window.location.search, window.location.hash)
+      : {}
   );
 
   const [localOpen, setLocalOpen] = useState<boolean>(initialOpen || Boolean(urlParams.debug));
@@ -460,7 +463,7 @@ export function NetworkPanel({
                       {typeof entry.seq === 'number' ? `#${entry.seq}` : ''}
                     </span>
                     <span className="text-slate-300 break-all min-w-0">
-                      {JSON.stringify(entry.payload)}
+                      {JSON.stringify(redactProtocolPayload(entry.payload))}
                     </span>
                   </div>
                 ))

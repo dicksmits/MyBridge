@@ -55,18 +55,82 @@ export interface UrlConnectionParams {
   debug?: boolean;
 }
 
+export interface LiveInviteUrlOptions {
+  baseUrl: string;
+  serverUrl?: string;
+  tableId: string;
+  token: string;
+  name?: string;
+  debug?: boolean;
+}
+
+const LEGACY_SENSITIVE_QUERY_KEYS = [
+  "table",
+  "tableId",
+  "token",
+  "server",
+  "serverUrl",
+  "wsUrl",
+  "name",
+  "clientName",
+] as const;
+
+function parseHashFragmentParams(hash: string): URLSearchParams {
+  const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (!raw) return new URLSearchParams();
+
+  const qIdx = raw.indexOf("?");
+  if (qIdx !== -1) {
+    return new URLSearchParams(raw.slice(qIdx + 1));
+  }
+  if (raw.includes("=")) {
+    return new URLSearchParams(raw);
+  }
+  return new URLSearchParams();
+}
+
+function pickFirst(params: URLSearchParams, keys: readonly string[]): string {
+  for (const key of keys) {
+    const value = (params.get(key) ?? "").trim();
+    if (value) return value;
+  }
+  return "";
+}
+
 /**
- * Leest serverUrl, tableId, token, optioneel name en debug uit URL-queryparameters.
+ * Leest verbindingsparameters primair uit het URL-fragment (`#table=...&token=...` of `#/pad?table=...`).
+ * Houdt `?debug=1` (en overige niet-gevoelige query-parameters) in de query-string intact.
+ *
+ * @deprecated De fallback naar `window.location.search` voor `table`/`tableId` en `token`
+ * is tijdelijk en wordt in een volgende release verwijderd. Gebruik `#table=...&token=...`.
  */
-export function leesVerbindingsParamsUitUrl(search: string): UrlConnectionParams {
-  const raw = search.startsWith("?") ? search.slice(1) : search;
-  if (!raw) return {};
-  const params = new URLSearchParams(raw);
-  const serverUrl = (params.get("server") ?? params.get("serverUrl") ?? params.get("wsUrl") ?? "").trim();
-  const tableId = (params.get("tableId") ?? params.get("table") ?? "").trim();
-  const token = (params.get("token") ?? "").trim();
-  const name = (params.get("name") ?? params.get("clientName") ?? "").trim();
-  const debugRaw = (params.get("debug") ?? "").trim().toLowerCase();
+export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConnectionParams {
+  const effectiveSearch = search.startsWith("#") && !hash ? "" : search;
+  const effectiveHash = search.startsWith("#") && !hash ? search : hash;
+
+  const hashParams = parseHashFragmentParams(effectiveHash);
+  const cleanSearch = effectiveSearch.startsWith("?") ? effectiveSearch.slice(1) : effectiveSearch;
+  const queryParams = cleanSearch ? new URLSearchParams(cleanSearch) : new URLSearchParams();
+
+  const hashServer = pickFirst(hashParams, ["server", "serverUrl", "wsUrl"]);
+  const queryServer = pickFirst(queryParams, ["server", "serverUrl", "wsUrl"]);
+  const serverUrl = hashServer || queryServer;
+
+  const hashTable = pickFirst(hashParams, ["table", "tableId"]);
+  // @deprecated Tijdelijke fallback voor oude ?table=... / ?tableId=... links.
+  const queryTable = pickFirst(queryParams, ["table", "tableId"]);
+  const tableId = hashTable || queryTable;
+
+  const hashToken = pickFirst(hashParams, ["token"]);
+  // @deprecated Tijdelijke fallback voor oude ?token=... links.
+  const queryToken = pickFirst(queryParams, ["token"]);
+  const token = hashToken || queryToken;
+
+  const hashName = pickFirst(hashParams, ["name", "clientName"]);
+  const queryName = pickFirst(queryParams, ["name", "clientName"]);
+  const name = hashName || queryName;
+
+  const debugRaw = (pickFirst(queryParams, ["debug"]) || pickFirst(hashParams, ["debug"])).toLowerCase();
   const debug = debugRaw === "1" || debugRaw === "true";
 
   return {
@@ -79,11 +143,144 @@ export function leesVerbindingsParamsUitUrl(search: string): UrlConnectionParams
 }
 
 /**
+ * Geeft `true` terug wanneer `table`/`tableId` of `token` nog via de deprecated `?`-query-string
+ * wordt aangeleverd in plaats van het `#`-fragment.
+ *
+ * @deprecated Hulpmiddel voor tijdelijke migratie van oude `?`-links naar `#`.
+ */
+export function heeftDeprecatedQueryToken(search: string, hash = ""): boolean {
+  const effectiveSearch = search.startsWith("#") && !hash ? "" : search;
+  const effectiveHash = search.startsWith("#") && !hash ? search : hash;
+  const hashParams = parseHashFragmentParams(effectiveHash);
+  const cleanSearch = effectiveSearch.startsWith("?") ? effectiveSearch.slice(1) : effectiveSearch;
+  const queryParams = cleanSearch ? new URLSearchParams(cleanSearch) : new URLSearchParams();
+
+  const hashTable = pickFirst(hashParams, ["table", "tableId"]);
+  const queryTable = pickFirst(queryParams, ["table", "tableId"]);
+  const hashToken = pickFirst(hashParams, ["token"]);
+  const queryToken = pickFirst(queryParams, ["token"]);
+
+  return Boolean((!hashTable && queryTable) || (!hashToken && queryToken));
+}
+
+/**
  * Bepaalt of de URL direct de live tafelsessie of debug-verbindingslaag vraagt.
  */
-export function heeftLiveUrlParams(search: string): boolean {
-  const p = leesVerbindingsParamsUitUrl(search);
+export function heeftLiveUrlParams(search: string, hash = ""): boolean {
+  const p = leesVerbindingsParamsUitUrl(search, hash);
   return Boolean(p.serverUrl || p.tableId || p.token || p.debug);
+}
+
+/**
+ * Bouwt een veilige uitnodigings- of QR-link met `table` en `token` uitsluitend in het `#`-fragment.
+ * Alleen niet-gevoelige vlaggen (zoals `?debug=1`) mogen in de query-string staan.
+ */
+export function bouwLiveUitnodigingsUrl(opts: LiveInviteUrlOptions): string {
+  const parsed = new URL(opts.baseUrl, "http://localhost");
+  const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(opts.baseUrl);
+
+  for (const key of LEGACY_SENSITIVE_QUERY_KEYS) {
+    parsed.searchParams.delete(key);
+  }
+  if (opts.debug) {
+    parsed.searchParams.set("debug", "1");
+  }
+
+  const hashParams = new URLSearchParams();
+  if (opts.serverUrl?.trim()) {
+    hashParams.set("server", opts.serverUrl.trim());
+  }
+  hashParams.set("table", opts.tableId.trim());
+  hashParams.set("token", opts.token.trim());
+  if (opts.name?.trim()) {
+    hashParams.set("name", opts.name.trim());
+  }
+  parsed.hash = hashParams.toString();
+
+  if (isAbsolute) {
+    return parsed.toString();
+  }
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+/**
+ * Verplaatst legacy `?`-tokens (`table`/`tableId`/`token` + optionele `server`/`name`)
+ * naar het `#`-fragment met behoud van niet-gevoelige query-parameters zoals `?debug=1`.
+ * Geeft `null` terug als er geen migratie nodig is (zodat `history.replaceState` niet onnodig draait).
+ */
+export function migreerLegacyQueryTokensNaarHash(href: string): string | null {
+  const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(href);
+  const parsed = new URL(href, "http://localhost");
+
+  const hasLegacyTableOrToken =
+    parsed.searchParams.has("token") ||
+    parsed.searchParams.has("table") ||
+    parsed.searchParams.has("tableId");
+  if (!hasLegacyTableOrToken) {
+    return null;
+  }
+
+  const hashRaw = parsed.hash.startsWith("#") ? parsed.hash.slice(1) : parsed.hash;
+  const qIdx = hashRaw.indexOf("?");
+  const hashPrefix = qIdx !== -1 ? hashRaw.slice(0, qIdx) : "";
+  const hashParams = parseHashFragmentParams(parsed.hash);
+
+  const moveIfMissing = (targetKey: string, sourceKeys: readonly string[]) => {
+    if (!pickFirst(hashParams, sourceKeys)) {
+      const legacyVal = pickFirst(parsed.searchParams, sourceKeys);
+      if (legacyVal) {
+        hashParams.set(targetKey, legacyVal);
+      }
+    }
+    for (const key of sourceKeys) {
+      parsed.searchParams.delete(key);
+    }
+  };
+
+  moveIfMissing("server", ["server", "serverUrl", "wsUrl"]);
+  moveIfMissing("table", ["table", "tableId"]);
+  moveIfMissing("token", ["token"]);
+  moveIfMissing("name", ["name", "clientName"]);
+
+  const nextFragment = hashParams.toString();
+  parsed.hash = hashPrefix ? `${hashPrefix}?${nextFragment}` : nextFragment;
+
+  if (isAbsolute) {
+    return parsed.toString();
+  }
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+/**
+ * Maskeert eventuele `token=...`-waarden in een URL-hash zodat feedback- of foutcontext
+ * nooit ruwe stoeltokens lekt.
+ */
+export function saniteerTokenUitHash(hash: string): string {
+  if (!hash) return hash;
+  return hash.replace(/([#&?]token=)[^&#]*/gi, "$1[redacted]");
+}
+
+/**
+ * Redacteert gevoelige `token`-velden uit protocol-payloads voor debug-logs en overlays.
+ * Muteert het originele berichtobject nooit (zodat `ws.send` het echte token behoudt).
+ */
+export function redactProtocolPayload(payload: unknown): unknown {
+  if (payload === null || typeof payload !== "object") {
+    return payload;
+  }
+  if (Array.isArray(payload)) {
+    return payload.map((item) => redactProtocolPayload(item));
+  }
+  const source = payload as Record<string, unknown>;
+  const clone: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (key.toLowerCase() === "token" && typeof value === "string" && value.length > 0) {
+      clone[key] = "[redacted]";
+    } else {
+      clone[key] = redactProtocolPayload(value);
+    }
+  }
+  return clone;
 }
 
 export interface LiveTableState {
