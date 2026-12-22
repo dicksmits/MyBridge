@@ -160,21 +160,24 @@ type LegacyTafelInput = LoopschemaTafel & { isDoorgeefTafel?: boolean };
  * - Weigert ongeldige of dubbele `rondeNummer`-waarden.
  */
 export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalizedMovementPayload {
-  if (!schema.ronden || schema.ronden.length === 0) {
+  if (!Array.isArray(schema.ronden) || schema.ronden.length === 0) {
     throw new Error('Het loopschema bevat geen rondes.');
   }
 
   const seenRounds = new Set<number>();
   const ronden: TdNormalizedMovementRound[] = schema.ronden.map((ronde: LoopschemaRonde) => {
-    if (!Number.isInteger(ronde.rondeNummer) || ronde.rondeNummer < 1) {
+    const rawRound: unknown = ronde.rondeNummer;
+    const rondeNummer =
+      typeof rawRound === 'string' && rawRound.trim() !== '' ? Number(rawRound) : rawRound;
+    if (typeof rondeNummer !== 'number' || !Number.isInteger(rondeNummer) || rondeNummer < 1) {
       throw new Error(
-        `Ongeldig rondenummer in loopschema: ${String(ronde.rondeNummer)}. Verwacht een geheel getal >= 1.`
+        `Ongeldig rondenummer in loopschema: ${String(rawRound)}. Verwacht een geheel getal >= 1.`
       );
     }
-    if (seenRounds.has(ronde.rondeNummer)) {
-      throw new Error(`Dubbel rondenummer in loopschema: ${ronde.rondeNummer}`);
+    if (seenRounds.has(rondeNummer)) {
+      throw new Error(`Dubbel rondenummer in loopschema: ${rondeNummer}`);
     }
-    seenRounds.add(ronde.rondeNummer);
+    seenRounds.add(rondeNummer);
 
     const tafels: TdNormalizedMovementTable[] = ronde.tafels.map((tafel) => {
       const legacy = tafel as LegacyTafelInput;
@@ -192,7 +195,7 @@ export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalized
     });
 
     return {
-      rondeNummer: ronde.rondeNummer,
+      rondeNummer,
       tafels,
       ...(ronde.stilzitPaar !== undefined ? { stilzitPaar: ronde.stilzitPaar } : {}),
     };
@@ -210,6 +213,18 @@ export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalized
     spellenPerRonde: schema.spellenPerRonde,
     ronden,
     ...(schema.metadata !== undefined ? { metadata: schema.metadata } : {}),
+  };
+}
+
+/**
+ * Bouwt de volledige request-body voor `POST /tournaments/<id>/movement`
+ * in het door de Worker verwachte formaat `{ movement: { ... } }`.
+ */
+export function buildMovementRequestBody(schema: LoopschemaData): {
+  movement: TdNormalizedMovementPayload;
+} {
+  return {
+    movement: normaliseerMovementVoorApi(schema),
   };
 }
 

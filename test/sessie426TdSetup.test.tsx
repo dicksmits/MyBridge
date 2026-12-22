@@ -4,11 +4,12 @@ import { I18nProvider, stelActieveTaalIn } from '../src/i18n';
 import { nlVertalingen } from '../src/i18n/locales/nl';
 import { enVertalingen } from '../src/i18n/locales/en';
 import { frVertalingen } from '../src/i18n/locales/fr';
-import { TdDashboard, tdAdminRequest } from '../src/components/TdDashboard';
+import { TdDashboard, tdAdminRequest, saveMovementAndRefresh } from '../src/components/TdDashboard';
 import {
   genereerStandaardParenLijst,
   buildPairsPayload,
   normaliseerMovementVoorApi,
+  buildMovementRequestBody,
   buildGenerateRoundPayload,
   buildGenerateRoundPath,
   parsePairsSaveFeedback,
@@ -363,5 +364,146 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(readyHtml).not.toContain('data-testid="td-loopschema-niet-klaar-hint"');
     expect(readyHtml).not.toContain('data-testid="td-standings-section"');
     expect(readyHtml).not.toContain('Eindstand');
+  });
+
+  it('10. wikkelt de movement-payload altijd in { movement: ... } met numerieke rondeNummer en blokkeert lege ronden', () => {
+    const schemaMetStringRonde = {
+      id: 'club-mitchell-4',
+      naam: 'Mitchell (4 tafels)',
+      type: 'mitchell',
+      aantalParen: 8,
+      aantalTafels: 4,
+      aantalRonden: 1,
+      aantalSpelgroepen: 4,
+      spellenPerRonde: 4,
+      ronden: [
+        {
+          rondeNummer: '1',
+          tafels: [
+            {
+              tafelNummer: 1,
+              nsPaar: 1,
+              ewPaar: 1,
+              spelSetNummer: 1,
+              borden: [1, 2, 3, 4],
+              isDoorgeefTafel: true,
+            },
+          ],
+        },
+      ],
+    } as unknown as LoopschemaData;
+
+    const body = buildMovementRequestBody(schemaMetStringRonde);
+    expect(Object.keys(body)).toEqual(['movement']);
+    expect(body.movement).toMatchObject({
+      id: 'club-mitchell-4',
+      naam: 'Mitchell (4 tafels)',
+      type: 'mitchell',
+      aantalParen: 8,
+      aantalTafels: 4,
+      aantalRonden: 1,
+      aantalSpelgroepen: 4,
+      spellenPerRonde: 4,
+    });
+    expect(body.movement.ronden).toHaveLength(1);
+    expect(body.movement.ronden[0].rondeNummer).toBe(1);
+    expect(typeof body.movement.ronden[0].rondeNummer).toBe('number');
+    expect(body.movement.ronden[0].tafels[0].isDoorgeeftafel).toBe(true);
+    expect('isDoorgeefTafel' in (body.movement.ronden[0].tafels[0] as unknown as Record<string, unknown>)).toBe(false);
+
+    const leegSchema: LoopschemaData = {
+      ...converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4),
+      ronden: [],
+    };
+    expect(() => buildMovementRequestBody(leegSchema)).toThrow(/rondes/i);
+  });
+
+  it('11. saveMovementAndRefresh blokkeert lege ronden zonder fetch, toont response-tekst bij 400 en ververst /status na 200 OK', async () => {
+    const baseSchema = converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4);
+
+    // 1) Lege ronden: fetch mag niet worden aangeroepen
+    const noCallFetch = vi.fn() as unknown as typeof fetch;
+    const blocked = await saveMovementAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'geheime-td-sleutel',
+      tournamentId: 'club-2026',
+      movement: { ...baseSchema, ronden: [] },
+      fetchImpl: noCallFetch,
+    });
+    expect(blocked.ok).toBe(false);
+    expect(blocked.validationError).toBeTruthy();
+    expect(noCallFetch).not.toHaveBeenCalled();
+
+    // 2) Plain-text 400 response-tekst moet behouden blijven
+    const failFetch = vi.fn(
+      async () => new Response('movement.ronden is verplicht en mag niet leeg zijn', { status: 400 })
+    ) as unknown as typeof fetch;
+    const failed = await saveMovementAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'geheime-td-sleutel',
+      tournamentId: 'club-2026',
+      movement: baseSchema,
+      fetchImpl: failFetch,
+    });
+    expect(failed.ok).toBe(false);
+    expect(failed.saveRes?.status).toBe(400);
+    expect(failed.saveRes?.errorCode).toBe('BAD_REQUEST');
+    expect(failed.saveRes?.errorMessage).toContain('movement.ronden is verplicht');
+    expect(failFetch).toHaveBeenCalledTimes(1);
+
+    // 3) 200 OK verstuurt { movement: { ... } } en ververst direct GET /tournaments/<id>/status
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const okFetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      const urlStr = String(url);
+      calls.push({ url: urlStr, init });
+      if (urlStr.endsWith('/movement')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          title: 'Clubavond',
+          status: 'active',
+          currentRound: 1,
+          totalRounds: baseSchema.aantalRonden,
+          pairCount: 8,
+          movement: {
+            naam: baseSchema.naam,
+            aantalRonden: baseSchema.aantalRonden,
+            ronden: baseSchema.ronden,
+          },
+          tables: [
+            { tableId: 'T1', round: 1, seats: { N: 'Jan', Z: 'Anja' }, status: 'assigned' },
+          ],
+        }),
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+
+    const saved = await saveMovementAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'geheime-td-sleutel',
+      tournamentId: 'club 2026',
+      movement: baseSchema,
+      fetchImpl: okFetch,
+    });
+
+    expect(saved.ok).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].url).toBe('https://tables.example.com/tournaments/club%202026/movement');
+    expect(calls[0].init?.method).toBe('POST');
+    const sentBody = JSON.parse(String(calls[0].init?.body)) as Record<string, unknown>;
+    expect(Object.keys(sentBody)).toEqual(['movement']);
+    const sentMovement = sentBody.movement as Record<string, unknown>;
+    expect(sentMovement.id).toBe(baseSchema.id);
+    expect(Array.isArray(sentMovement.ronden)).toBe(true);
+    expect((sentMovement.ronden as Array<{ rondeNummer: unknown }>)[0].rondeNummer).toBe(1);
+
+    expect(calls[1].url).toBe('https://tables.example.com/tournaments/club%202026/status');
+    expect(calls[1].init?.method).toBe('GET');
+    expect(saved.status?.hasMovement).toBe(true);
+    expect(saved.status?.movementName).toBe(baseSchema.naam);
+    expect(saved.status?.movementRoundCount).toBe(baseSchema.aantalRonden);
+    expect(saved.tables).toHaveLength(1);
+    expect(saved.tables?.[0].tableId).toBe('T1');
   });
 });

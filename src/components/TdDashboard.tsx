@@ -36,11 +36,12 @@ import { TdQrCode } from './TdQrCode';
 import {
   buildGenerateRoundPath,
   buildGenerateRoundPayload,
+  buildMovementRequestBody,
   buildPairsPayload,
   extractMovementStatusSummary,
   genereerStandaardParenLijst,
-  normaliseerMovementVoorApi,
   parsePairsSaveFeedback,
+  type TdNormalizedMovementPayload,
   type TdRegisteredPair,
 } from './tdTournamentSetup';
 
@@ -324,6 +325,80 @@ export async function createTournamentAndRefresh(opts: {
     tournamentId: tournament.tournamentId,
     tournament,
     ...(listRes.ok ? { tournaments: parseTournamentsListResponse(listRes.data) } : {}),
+  };
+}
+
+/**
+ * Valideert en verstuurt het loopschema als `{ movement: { ... } }` naar
+ * `POST /tournaments/<id>/movement` en ververst na `200 OK` direct `GET /tournaments/<id>/status`.
+ */
+export async function saveMovementAndRefresh(opts: {
+  workerUrl: string;
+  adminKey: string;
+  tournamentId: string;
+  movement: LoopschemaData;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  validationError?: string;
+  saveRes?: TdAdminRequestResult;
+  statusRes?: TdAdminRequestResult;
+  movement?: TdNormalizedMovementPayload;
+  status?: TournamentStatusSnapshot | null;
+  tables?: TdTableAssignment[];
+}> {
+  const cleanedId = opts.tournamentId.trim();
+  if (!cleanedId) {
+    return { ok: false, validationError: 'Toernooi-ID ontbreekt.' };
+  }
+
+  let body: { movement: TdNormalizedMovementPayload };
+  try {
+    body = buildMovementRequestBody(opts.movement);
+  } catch (err) {
+    return {
+      ok: false,
+      validationError: err instanceof Error ? err.message : 'Het loopschema bevat geen rondes.',
+    };
+  }
+
+  const encodedId = encodeURIComponent(cleanedId);
+  const saveRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/movement`,
+    method: 'POST',
+    adminKey: opts.adminKey,
+    body: body as unknown as Record<string, unknown>,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  if (!saveRes.ok) {
+    return { ok: false, saveRes };
+  }
+
+  const statusRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/status`,
+    method: 'GET',
+    adminKey: opts.adminKey,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  const tables =
+    statusRes.ok &&
+    statusRes.data &&
+    typeof statusRes.data === 'object' &&
+    Array.isArray((statusRes.data as { tables?: unknown }).tables)
+      ? parseTournamentTablesFromStatus(statusRes.data)
+      : undefined;
+
+  return {
+    ok: true,
+    saveRes,
+    statusRes,
+    movement: body.movement,
+    ...(statusRes.ok ? { status: parseTournamentStatus(statusRes.data) } : {}),
+    ...(tables !== undefined ? { tables } : {}),
   };
 }
 
@@ -737,13 +812,20 @@ export async function tdAdminRequest({
       const serverMessage =
         parsed &&
         typeof parsed === 'object' &&
-        typeof (parsed as { error?: unknown; message?: unknown }).error === 'string'
-          ? String((parsed as { error: string }).error)
+        typeof (parsed as { error?: unknown }).error === 'string' &&
+        String((parsed as { error: string }).error).trim()
+          ? String((parsed as { error: string }).error).trim()
           : parsed &&
               typeof parsed === 'object' &&
-              typeof (parsed as { message?: unknown }).message === 'string'
-            ? String((parsed as { message: string }).message)
-            : `HTTP ${response.status}`;
+              typeof (parsed as { message?: unknown }).message === 'string' &&
+              String((parsed as { message: string }).message).trim()
+            ? String((parsed as { message: string }).message).trim()
+            : parsed &&
+                typeof parsed === 'object' &&
+                typeof (parsed as { raw?: unknown }).raw === 'string' &&
+                String((parsed as { raw: string }).raw).trim()
+              ? String((parsed as { raw: string }).raw).trim()
+              : `HTTP ${response.status}`;
       const errorCode: TdAdminRequestResult['errorCode'] =
         response.status === 400
           ? 'BAD_REQUEST'
@@ -1181,36 +1263,64 @@ export function TdDashboard({
     setPairsDraft(genereerStandaardParenLijst(nextSchema.type, nextSchema.aantalTafels, taal));
   };
 
-  const handleSaveMovement = () => {
+  const handleSaveMovement = async () => {
     if (!trimmedTournamentId) {
       setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
       return;
     }
-    let payload: Record<string, unknown>;
+
+    setBusyAction('save-movement');
+    setFeedback(null);
     try {
-      payload = normaliseerMovementVoorApi(movementData) as unknown as Record<string, unknown>;
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : t('tdDashboard.foutSchemaImport'),
+      const result = await saveMovementAndRefresh({
+        workerUrl,
+        adminKey,
+        tournamentId: trimmedTournamentId,
+        movement: movementData,
       });
-      return;
-    }
-    void runAction(
-      'save-movement',
-      `/tournaments/${encodedTournamentId}/movement`,
-      'POST',
-      payload,
-      () => {
+      if (result.saveRes) {
+        setLastResponse(
+          result.saveRes.data ?? {
+            status: result.saveRes.status,
+            errorCode: result.saveRes.errorCode,
+          }
+        );
+      }
+      if (!result.ok) {
+        setFeedback({
+          type: 'error',
+          text: result.saveRes
+            ? formatErrorText(result.saveRes)
+            : result.validationError || t('tdDashboard.foutSchemaImport'),
+        });
+        return;
+      }
+
+      if (result.status) {
+        setStatusData({
+          ...result.status,
+          hasMovement: true,
+          movementName: result.status.movementName ?? movementData.naam,
+          movementRoundCount: result.status.movementRoundCount ?? movementData.ronden.length,
+        });
+      } else {
         setStatusData((prev) => ({
           ...(prev ?? {}),
           hasMovement: true,
           movementName: movementData.naam,
           movementRoundCount: movementData.ronden.length,
         }));
-        return `${t('tdDashboard.schemaOpgeslagen')} ${movementData.naam}`;
       }
-    );
+      if (result.tables) {
+        setAssignments(result.tables);
+      }
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.schemaOpgeslagen')} ${movementData.naam}`,
+      });
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const handlePopulateDefaultPairs = () => {
