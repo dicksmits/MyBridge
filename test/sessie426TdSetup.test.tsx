@@ -4,7 +4,12 @@ import { I18nProvider, stelActieveTaalIn } from '../src/i18n';
 import { nlVertalingen } from '../src/i18n/locales/nl';
 import { enVertalingen } from '../src/i18n/locales/en';
 import { frVertalingen } from '../src/i18n/locales/fr';
-import { TdDashboard, tdAdminRequest, saveMovementAndRefresh } from '../src/components/TdDashboard';
+import {
+  TdDashboard,
+  tdAdminRequest,
+  saveMovementAndRefresh,
+  generateRoundAndRefresh,
+} from '../src/components/TdDashboard';
 import {
   genereerStandaardParenLijst,
   buildPairsPayload,
@@ -15,6 +20,8 @@ import {
   parsePairsSaveFeedback,
   extractMovementStatusSummary,
   isLoopschemaWeergaveKlaar,
+  movementHeeftRondePaarKoppelingen,
+  movementHeeftServerPaarSleutels,
 } from '../src/components/tdTournamentSetup';
 import { converteerStandaardBewegingNaarLoopschema } from '../src/utils/importers/loopschemaImporter';
 import type { LoopschemaData } from '../src/utils/importers/loopschemaImporter';
@@ -608,5 +615,211 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(blocked.ok).toBe(false);
     expect(blocked.validationError).toMatch(/nsPairKey|ewPairKey/i);
     expect(noFetch).not.toHaveBeenCalled();
+  });
+
+  it('13. detecteert ontbrekende nsPairKey/ewPairKey op de server en toont waarschuwing + blokkeert Genereer ronde 1', () => {
+    const mitchell = converteerStandaardBewegingNaarLoopschema('mitchell', 3, 4);
+    expect(movementHeeftRondePaarKoppelingen(mitchell, 1)).toBe(true);
+
+    const zonderParen: LoopschemaData = {
+      ...mitchell,
+      ronden: [
+        {
+          rondeNummer: 1,
+          tafels: [
+            {
+              tafelNummer: 1,
+              nsPaar: null,
+              ewPaar: null,
+              spelSetNummer: null,
+              borden: [],
+              isDoorgeeftafel: true,
+            },
+          ],
+        },
+      ],
+    };
+    expect(movementHeeftRondePaarKoppelingen(zonderParen, 1)).toBe(false);
+
+    // Server case zoals test-101: nsPaar/ewPaar kunnen bestaan maar nsPairKey/ewPairKey zijn null
+    expect(
+      movementHeeftServerPaarSleutels(
+        {
+          ronden: [
+            {
+              rondeNummer: 1,
+              tafels: [
+                { tafelNummer: 1, nsPaar: 1, ewPaar: 1, nsPairKey: null, ewPairKey: null },
+              ],
+            },
+          ],
+        },
+        1
+      )
+    ).toBe(false);
+
+    expect(
+      movementHeeftServerPaarSleutels(
+        {
+          ronden: [
+            {
+              rondeNummer: 1,
+              tafels: [
+                { tafelNummer: 1, nsPairKey: 'NZ-1', ewPairKey: 'OW-1' },
+              ],
+            },
+          ],
+        },
+        1
+      )
+    ).toBe(true);
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialWorkerUrl="https://tables.example.com"
+          initialTournamentId="test-101"
+          initialStatus={{
+            title: 'Test 101',
+            status: 'active',
+            currentRound: 1,
+            totalRounds: 3,
+            pairCount: 6,
+            hasMovement: true,
+            movementName: 'Mitchell (3 tafels)',
+            movementRoundCount: 3,
+            movementRound1HasPairKeys: false,
+          }}
+          initialMovement={mitchell}
+          initialGenerateRound="1"
+        />
+      </I18nProvider>
+    );
+
+    expect(html).toContain('data-testid="td-missing-pairkeys-warning"');
+    expect(html).toMatch(/data-testid="td-generate-round-btn"[^>]*disabled/);
+  });
+
+  it('14. generateRoundAndRefresh signaleert lege tables en toont gegenereerde tafels (N/Z/O/W + status)', async () => {
+    const emptyFetch = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).endsWith('/generate')) {
+        return new Response(JSON.stringify({ ok: true, generatedTables: [] }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          title: 'Test 101',
+          status: 'active',
+          currentRound: 1,
+          totalRounds: 3,
+          pairCount: 6,
+          movement: {
+            naam: 'Mitchell (3 tafels)',
+            ronden: [
+              {
+                rondeNummer: 1,
+                tafels: [{ tafelNummer: 1, nsPairKey: null, ewPairKey: null }],
+              },
+            ],
+          },
+          tables: [],
+        }),
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+
+    const emptyRes = await generateRoundAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'geheime-td-sleutel',
+      tournamentId: 'test-101',
+      round: 1,
+      tablePrefix: 'T',
+      initTables: true,
+      fetchImpl: emptyFetch,
+    });
+
+    expect(emptyRes.ok).toBe(true);
+    expect(emptyRes.tables).toEqual([]);
+    expect(emptyRes.tablesEmpty).toBe(true);
+    expect(emptyRes.status?.movementRound1HasPairKeys).toBe(false);
+
+    const populatedFetch = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).endsWith('/generate')) {
+        return new Response(JSON.stringify({ ok: true, generatedTables: ['T1'] }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          title: 'Test 101',
+          status: 'active',
+          currentRound: 1,
+          totalRounds: 3,
+          pairCount: 6,
+          movement: {
+            naam: 'Mitchell (3 tafels)',
+            ronden: [
+              {
+                rondeNummer: 1,
+                tafels: [{ tafelNummer: 1, nsPairKey: 'NZ-1', ewPairKey: 'OW-1' }],
+              },
+            ],
+          },
+          tables: [
+            {
+              tableId: 'T1',
+              round: 1,
+              status: 'assigned',
+              seats: {
+                N: { name: 'Jan' },
+                Z: { name: 'Anja' },
+                O: { pairKey: 'OW-1' },
+                W: { name: 'Piet' },
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+
+    const filledRes = await generateRoundAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'geheime-td-sleutel',
+      tournamentId: 'test-101',
+      round: 1,
+      tablePrefix: 'T',
+      initTables: true,
+      fetchImpl: populatedFetch,
+    });
+
+    expect(filledRes.ok).toBe(true);
+    expect(filledRes.tablesEmpty).toBe(false);
+    expect(filledRes.status?.movementRound1HasPairKeys).toBe(true);
+    expect(filledRes.tables).toHaveLength(1);
+    expect(filledRes.tables?.[0]).toEqual({
+      tableId: 'T1',
+      round: 1,
+      status: 'assigned',
+      seats: {
+        N: { name: 'Jan' },
+        Z: { name: 'Anja' },
+        O: { name: 'OW-1' },
+        W: { name: 'Piet' },
+      },
+    });
+
+    const tableHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialWorkerUrl="https://tables.example.com"
+          initialTournamentId="test-101"
+          initialAssignments={filledRes.tables}
+        />
+      </I18nProvider>
+    );
+    expect(tableHtml).toContain('data-testid="td-assignment-row-T1"');
+    expect(tableHtml).toContain('assigned');
+    expect(tableHtml).toContain('Jan');
+    expect(tableHtml).toContain('Anja');
+    expect(tableHtml).toContain('OW-1');
+    expect(tableHtml).toContain('Piet');
   });
 });

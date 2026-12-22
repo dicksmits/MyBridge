@@ -279,6 +279,79 @@ export function buildMovementRequestBody(schema: LoopschemaData): {
 }
 
 /**
+ * Controleert of het lokale loopschema in de gevraagde ronde (standaard ronde 1)
+ * ten minste één tafel bevat met een geldige `nsPairKey`/`ewPairKey` of positieve `nsPaar`/`ewPaar`.
+ */
+export function movementHeeftRondePaarKoppelingen(
+  schema: LoopschemaData,
+  roundNumber = 1
+): boolean {
+  if (!Array.isArray(schema.ronden) || schema.ronden.length === 0) {
+    return false;
+  }
+  const ronde =
+    schema.ronden.find((r) => Number(r.rondeNummer) === roundNumber) ?? schema.ronden[0];
+  if (!ronde || !Array.isArray(ronde.tafels) || ronde.tafels.length === 0) {
+    return false;
+  }
+  return ronde.tafels.some((tafel) => {
+    const legacy = tafel as LegacyTafelInput;
+    const nsPairKey = bepaalPaarSleutelVoorTafel(
+      schema.type,
+      legacy.nsPairKey,
+      tafel.nsPaar,
+      'NZ'
+    );
+    const ewPairKey = bepaalPaarSleutelVoorTafel(
+      schema.type,
+      legacy.ewPairKey,
+      tafel.ewPaar,
+      'OW'
+    );
+    return Boolean(nsPairKey || ewPairKey);
+  });
+}
+
+/**
+ * Controleert strikt op het server-`movement`-object uit `GET /tournaments/<id>/status`
+ * of de gevraagde ronde minstens één tafel met een niet-lege `nsPairKey` of `ewPairKey` heeft.
+ * Geeft `undefined` terug als er geen movement-rondes in de status staan.
+ */
+export function movementHeeftServerPaarSleutels(
+  movement: unknown,
+  roundNumber = 1
+): boolean | undefined {
+  if (!movement || typeof movement !== 'object') {
+    return undefined;
+  }
+  const rawRonden = (movement as { ronden?: unknown }).ronden;
+  if (!Array.isArray(rawRonden) || rawRonden.length === 0) {
+    return undefined;
+  }
+  const ronde =
+    rawRonden.find(
+      (r) =>
+        r &&
+        typeof r === 'object' &&
+        Number((r as { rondeNummer?: unknown }).rondeNummer) === roundNumber
+    ) ?? rawRonden[0];
+  if (!ronde || typeof ronde !== 'object') {
+    return false;
+  }
+  const tafels = (ronde as { tafels?: unknown }).tafels;
+  if (!Array.isArray(tafels) || tafels.length === 0) {
+    return false;
+  }
+  return tafels.some((t) => {
+    if (!t || typeof t !== 'object') return false;
+    const obj = t as { nsPairKey?: unknown; ewPairKey?: unknown };
+    const nsOk = typeof obj.nsPairKey === 'string' && obj.nsPairKey.trim().length > 0;
+    const ewOk = typeof obj.ewPairKey === 'string' && obj.ewPairKey.trim().length > 0;
+    return nsOk || ewOk;
+  });
+}
+
+/**
  * Bouwt de request-body voor `POST /tournaments/<id>/rounds/<n>/generate`.
  */
 export function buildGenerateRoundPayload(

@@ -40,12 +40,15 @@ import {
   buildPairsPayload,
   extractMovementStatusSummary,
   genereerStandaardParenLijst,
+  movementHeeftRondePaarKoppelingen,
+  movementHeeftServerPaarSleutels,
   parsePairsSaveFeedback,
   type TdNormalizedMovementPayload,
   type TdRegisteredPair,
 } from './tdTournamentSetup';
 
 const TD_SEATS: readonly Seat[] = ['N', 'O', 'Z', 'W'] as const;
+const TD_DISPLAY_SEATS: readonly Seat[] = ['N', 'Z', 'O', 'W'] as const;
 
 export interface TournamentStatusSnapshot {
   title?: string;
@@ -58,6 +61,7 @@ export interface TournamentStatusSnapshot {
   hasMovement?: boolean;
   movementName?: string;
   movementRoundCount?: number;
+  movementRound1HasPairKeys?: boolean;
 }
 
 export interface TdAdminRequestOptions {
@@ -403,6 +407,66 @@ export async function saveMovementAndRefresh(opts: {
 }
 
 /**
+ * Genereert een ronde via `POST /tournaments/<id>/rounds/<n>/generate` en
+ * ververst direct `GET /tournaments/<id>/status` om te controleren of `tables` gevuld is.
+ */
+export async function generateRoundAndRefresh(opts: {
+  workerUrl: string;
+  adminKey: string;
+  tournamentId: string;
+  round: number;
+  tablePrefix?: string;
+  initTables?: boolean;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  genRes: TdAdminRequestResult;
+  statusRes?: TdAdminRequestResult;
+  status?: TournamentStatusSnapshot | null;
+  tables: TdTableAssignment[];
+  tablesEmpty: boolean;
+}> {
+  const cleanedId = opts.tournamentId.trim();
+  const encodedId = encodeURIComponent(cleanedId);
+  const path = buildGenerateRoundPath(cleanedId, opts.round);
+  const body = buildGenerateRoundPayload(opts.tablePrefix, opts.initTables) as unknown as Record<
+    string,
+    unknown
+  >;
+
+  const genRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path,
+    method: 'POST',
+    adminKey: opts.adminKey,
+    body,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  if (!genRes.ok) {
+    return { ok: false, genRes, tables: [], tablesEmpty: true };
+  }
+
+  const statusRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/status`,
+    method: 'GET',
+    adminKey: opts.adminKey,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  const tables = statusRes.ok ? parseTournamentTablesFromStatus(statusRes.data) : [];
+  return {
+    ok: true,
+    genRes,
+    statusRes,
+    ...(statusRes.ok ? { status: parseTournamentStatus(statusRes.data) } : {}),
+    tables,
+    tablesEmpty: tables.length === 0,
+  };
+}
+
+/**
  * Bouwt de JSON-payload voor POST /tournaments/<id>/tables/assign en stuurt
  * uitsluitend niet-lege stoelnamen mee onder `seats`.
  */
@@ -468,14 +532,18 @@ export function parseTableAssignmentResponse(
       const entry = rawSeats[seat];
       if (typeof entry === 'string' && entry.trim()) {
         seats[seat] = { name: entry.trim() };
-      } else if (
-        entry &&
-        typeof entry === 'object' &&
-        typeof (entry as { name?: unknown }).name === 'string'
-      ) {
-        const name = (entry as { name: string }).name.trim();
-        if (name) {
-          seats[seat] = { name };
+      } else if (entry && typeof entry === 'object') {
+        const seatObj = entry as { name?: unknown; label?: unknown; pairKey?: unknown };
+        const display =
+          typeof seatObj.name === 'string' && seatObj.name.trim()
+            ? seatObj.name.trim()
+            : typeof seatObj.label === 'string' && seatObj.label.trim()
+              ? seatObj.label.trim()
+              : typeof seatObj.pairKey === 'string' && seatObj.pairKey.trim()
+                ? seatObj.pairKey.trim()
+                : '';
+        if (display) {
+          seats[seat] = { name: display };
         }
       }
     }
@@ -882,6 +950,7 @@ function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
   if (!data || typeof data !== 'object') return null;
   const obj = data as Record<string, unknown>;
   const movSummary = extractMovementStatusSummary(data);
+  const movementRound1HasPairKeys = movementHeeftServerPaarSleutels(obj.movement, 1);
   return {
     ...(typeof obj.title === 'string' ? { title: obj.title } : {}),
     ...(typeof obj.status === 'string' ? { status: obj.status } : {}),
@@ -895,6 +964,7 @@ function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
     ...(movSummary.movementRoundCount !== undefined
       ? { movementRoundCount: movSummary.movementRoundCount }
       : {}),
+    ...(movementRound1HasPairKeys !== undefined ? { movementRound1HasPairKeys } : {}),
   };
 }
 
@@ -1390,55 +1460,51 @@ export function TdDashboard({
       return;
     }
     const roundNum = Number(generateRound);
-    let path: string;
     try {
-      path = buildGenerateRoundPath(trimmedTournamentId, roundNum);
+      buildGenerateRoundPath(trimmedTournamentId, roundNum);
     } catch {
       setFeedback({ type: 'error', text: t('tdDashboard.foutRondeNummerOngeldig') });
       return;
     }
 
-    const body = buildGenerateRoundPayload(tablePrefix, initTables) as unknown as Record<
-      string,
-      unknown
-    >;
-
     setBusyAction('generate-round');
     setFeedback(null);
     try {
-      const genRes = await tdAdminRequest({
+      const result = await generateRoundAndRefresh({
         workerUrl,
-        path,
-        method: 'POST',
         adminKey,
-        body,
+        tournamentId: trimmedTournamentId,
+        round: roundNum,
+        tablePrefix,
+        initTables,
       });
-      setLastResponse(genRes.data ?? { status: genRes.status, errorCode: genRes.errorCode });
-      if (!genRes.ok) {
-        setFeedback({ type: 'error', text: formatErrorText(genRes) });
+      setLastResponse(
+        result.genRes.data ?? {
+          status: result.genRes.status,
+          errorCode: result.genRes.errorCode,
+        }
+      );
+      if (!result.ok) {
+        setFeedback({ type: 'error', text: formatErrorText(result.genRes) });
         return;
       }
 
-      // Ververs direct GET /tournaments/<id>/status zodat paren, schema, huidige ronde en tafels synchroon blijven.
-      const statusRes = await tdAdminRequest({
-        workerUrl,
-        path: `/tournaments/${encodedTournamentId}/status`,
-        method: 'GET',
-        adminKey,
-      });
-      if (statusRes.ok) {
-        setStatusData(parseTournamentStatus(statusRes.data));
-        if (
-          statusRes.data &&
-          typeof statusRes.data === 'object' &&
-          Array.isArray((statusRes.data as { tables?: unknown }).tables)
-        ) {
-          setAssignments(parseTournamentTablesFromStatus(statusRes.data));
-        }
+      if (result.statusRes?.ok) {
+        setStatusData(result.status ?? null);
+        setAssignments(result.tables);
       }
+
+      if (result.statusRes?.ok && result.tablesEmpty) {
+        setFeedback({
+          type: 'error',
+          text: t('tdDashboard.waarschuwingGeenTafelsGegenereerd'),
+        });
+        return;
+      }
+
       setFeedback({
         type: 'ok',
-        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum}`,
+        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum} (${result.tables.length})`,
       });
     } finally {
       setBusyAction(null);
@@ -1602,6 +1668,17 @@ export function TdDashboard({
   };
 
   const isBusy = busyAction !== null;
+  const parsedGenerateRoundNum = Number(generateRound);
+  const localRoundHasPairKeys = movementHeeftRondePaarKoppelingen(
+    movementData,
+    Number.isInteger(parsedGenerateRoundNum) && parsedGenerateRoundNum >= 1
+      ? parsedGenerateRoundNum
+      : 1
+  );
+  const serverMovementMissingPairKeys =
+    statusData?.hasMovement === true && statusData?.movementRound1HasPairKeys === false;
+  const isGenerateBlockedByMissingPairKeys =
+    serverMovementMissingPairKeys || !localRoundHasPairKeys;
 
   return (
     <div
@@ -2139,7 +2216,7 @@ export function TdDashboard({
               <button
                 type="button"
                 data-testid="td-generate-round-btn"
-                disabled={isBusy}
+                disabled={isBusy || isGenerateBlockedByMissingPairKeys}
                 onClick={() => void handleGenerateRound()}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
               >
@@ -2149,6 +2226,16 @@ export function TdDashboard({
                 </span>
               </button>
             </div>
+            {isGenerateBlockedByMissingPairKeys && (
+              <div
+                data-testid="td-missing-pairkeys-warning"
+                role="alert"
+                className="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 text-xs font-medium flex items-center gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t('tdDashboard.waarschuwingGeenPaarSleutels')}</span>
+              </div>
+            )}
           </div>
         </section>
 
@@ -2673,7 +2760,7 @@ export function TdDashboard({
                       </div>
 
                       <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
-                        {TD_SEATS.map((seat) => {
+                        {TD_DISPLAY_SEATS.map((seat) => {
                           const seatName = item.seats[seat]?.name;
                           return seatName ? (
                             <span key={`${item.tableId}-${seat}`}>

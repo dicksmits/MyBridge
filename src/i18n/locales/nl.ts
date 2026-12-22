@@ -1756,6 +1756,10 @@ export const nlVertalingen = {
     loopbriefjeOverlayTitel: 'Loopbriefje (bekijken & printen)',
     printenKnop: 'Printen',
     sluitOverlayAria: 'Sluit venster',
+    waarschuwingGeenPaarSleutels:
+      'Dit loopschema mist geldige paarsleutels (nsPairKey / ewPairKey) per tafel in ronde 1. Sla het schema eerst opnieuw op voordat je een ronde genereert.',
+    waarschuwingGeenTafelsGegenereerd:
+      'Geen tafels aangemaakt na rondegeneratie (tables is leeg). Controleer of het opgeslagen loopschema geldige nsPairKey/ewPairKey-waarden bevat en sla het opnieuw op.',
   },
   kaartNotatie: {
     rangNamen: {

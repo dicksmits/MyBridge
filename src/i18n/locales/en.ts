@@ -1762,6 +1762,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     loopbriefjeOverlayTitel: 'Route card (view & print)',
     printenKnop: 'Print',
     sluitOverlayAria: 'Close dialog',
+    waarschuwingGeenPaarSleutels:
+      'This movement is missing valid pair keys (nsPairKey / ewPairKey) per table in round 1. Re-save the movement before generating a round.',
+    waarschuwingGeenTafelsGegenereerd:
+      'No tables created after generating the round (tables is empty). Verify that the saved movement contains valid nsPairKey/ewPairKey values and save it again.',
   },
   kaartNotatie: {
     rangNamen: {

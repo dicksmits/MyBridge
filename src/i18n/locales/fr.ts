@@ -1766,6 +1766,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     loopbriefjeOverlayTitel: 'Feuille de route (voir & imprimer)',
     printenKnop: 'Imprimer',
     sluitOverlayAria: 'Fermer la fenêtre',
+    waarschuwingGeenPaarSleutels:
+      'Ce mouvement n’a pas de clés de paire valides (nsPairKey / ewPairKey) par table à la ronde 1. Réenregistrez le mouvement avant de générer une ronde.',
+    waarschuwingGeenTafelsGegenereerd:
+      'Aucune table créée après la génération de la ronde (tables est vide). Vérifiez que le mouvement enregistré contient des valeurs nsPairKey/ewPairKey valides puis réenregistrez-le.',
   },
   kaartNotatie: {
     rangNamen: {
