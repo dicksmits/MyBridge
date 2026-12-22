@@ -29,6 +29,8 @@ export interface TdNormalizedMovementTable {
   tafelNummer: number;
   nsPaar: number | null;
   ewPaar: number | null;
+  nsPairKey: string | null;
+  ewPairKey: string | null;
   spelSetNummer: number | null;
   serieLetter?: string;
   spellenLabel?: string;
@@ -152,12 +154,32 @@ export function buildPairsPayload(pairs: readonly TdRegisteredPair[]): {
   return { pairs: cleaned };
 }
 
-type LegacyTafelInput = LoopschemaTafel & { isDoorgeefTafel?: boolean };
+type LegacyTafelInput = LoopschemaTafel & {
+  isDoorgeefTafel?: boolean;
+  nsPairKey?: string | null;
+  ewPairKey?: string | null;
+};
+
+function bepaalPaarSleutelVoorTafel(
+  type: LoopschemaType,
+  bestaandeSleutel: string | null | undefined,
+  paarNummer: number | null,
+  richting: 'NZ' | 'OW'
+): string | null {
+  if (typeof bestaandeSleutel === 'string' && bestaandeSleutel.trim().length > 0) {
+    return bestaandeSleutel.trim();
+  }
+  if (typeof paarNummer === 'number' && Number.isInteger(paarNummer) && paarNummer >= 1) {
+    return maakPaarSleutel(type, paarNummer, richting);
+  }
+  return null;
+}
 
 /**
  * Normaliseert een `LoopschemaData` voor `POST /tournaments/<id>/movement`:
  * - Schrijft uitsluitend het canonieke veld `isDoorgeeftafel` (verwijdert legacy `isDoorgeefTafel`).
- * - Weigert ongeldige of dubbele `rondeNummer`-waarden.
+ * - Vult `nsPairKey` en `ewPairKey` in via `maakPaarSleutel` (met behoud van bestaande keys).
+ * - Weigert ongeldige of dubbele `rondeNummer`-waarden en een ronde 1 zonder paarsleutels.
  */
 export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalizedMovementPayload {
   if (!Array.isArray(schema.ronden) || schema.ronden.length === 0) {
@@ -182,10 +204,24 @@ export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalized
     const tafels: TdNormalizedMovementTable[] = ronde.tafels.map((tafel) => {
       const legacy = tafel as LegacyTafelInput;
       const isDoorgeeftafel = Boolean(legacy.isDoorgeeftafel ?? legacy.isDoorgeefTafel);
+      const nsPairKey = bepaalPaarSleutelVoorTafel(
+        schema.type,
+        legacy.nsPairKey,
+        tafel.nsPaar,
+        'NZ'
+      );
+      const ewPairKey = bepaalPaarSleutelVoorTafel(
+        schema.type,
+        legacy.ewPairKey,
+        tafel.ewPaar,
+        'OW'
+      );
       return {
         tafelNummer: tafel.tafelNummer,
         nsPaar: tafel.nsPaar,
         ewPaar: tafel.ewPaar,
+        nsPairKey,
+        ewPairKey,
         spelSetNummer: tafel.spelSetNummer,
         ...(tafel.serieLetter !== undefined ? { serieLetter: tafel.serieLetter } : {}),
         ...(tafel.spellenLabel !== undefined ? { spellenLabel: tafel.spellenLabel } : {}),
@@ -200,6 +236,20 @@ export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalized
       ...(ronde.stilzitPaar !== undefined ? { stilzitPaar: ronde.stilzitPaar } : {}),
     };
   });
+
+  const ronde1 = ronden.find((r) => r.rondeNummer === 1) ?? ronden[0];
+  const heeftGekoppeldeParen = Boolean(
+    ronde1?.tafels.some(
+      (tafel) =>
+        (typeof tafel.nsPairKey === 'string' && tafel.nsPairKey.trim().length > 0) ||
+        (typeof tafel.ewPairKey === 'string' && tafel.ewPairKey.trim().length > 0)
+    )
+  );
+  if (!heeftGekoppeldeParen) {
+    throw new Error(
+      'Ronde 1 bevat geen tafel met een niet-lege nsPairKey of ewPairKey. Controleer het loopschema.'
+    );
+  }
 
   return {
     id: schema.id,

@@ -506,4 +506,107 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(saved.tables).toHaveLength(1);
     expect(saved.tables?.[0].tableId).toBe('T1');
   });
+
+  it('12. vult nsPairKey/ewPairKey in voor Mitchell (NZ-/OW-), Howell/Multiplex (P-), behoudt bestaande keys en blokkeert ronde 1 zonder paarsleutels', async () => {
+    // Mitchell: nsPaar -> NZ-n, ewPaar -> OW-n, bestaande keys behouden, null blijft null
+    const mitchellSchema = converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4);
+    const mitchellWithOverride = {
+      ...mitchellSchema,
+      ronden: mitchellSchema.ronden.map((r, rIdx) =>
+        rIdx === 0
+          ? {
+              ...r,
+              tafels: r.tafels.map((tafel, tIdx) =>
+                tIdx === 1
+                  ? { ...tafel, nsPairKey: ' CUSTOM-N ', ewPairKey: 'CUSTOM-E' }
+                  : tIdx === 2
+                    ? { ...tafel, nsPaar: null, ewPaar: null }
+                    : tafel
+              ),
+            }
+          : r
+      ),
+    } as unknown as LoopschemaData;
+
+    const mitchellBody = buildMovementRequestBody(mitchellWithOverride);
+    expect(mitchellBody.movement.ronden[0].tafels[0].nsPairKey).toBe('NZ-1');
+    expect(mitchellBody.movement.ronden[0].tafels[0].ewPairKey).toBe('OW-1');
+    expect(mitchellBody.movement.ronden[0].tafels[1].nsPairKey).toBe('CUSTOM-N');
+    expect(mitchellBody.movement.ronden[0].tafels[1].ewPairKey).toBe('CUSTOM-E');
+    expect(mitchellBody.movement.ronden[0].tafels[2].nsPairKey).toBeNull();
+    expect(mitchellBody.movement.ronden[0].tafels[2].ewPairKey).toBeNull();
+
+    // Howell: nsPaar -> P-n, ewPaar -> P-n
+    const howellSchema = converteerStandaardBewegingNaarLoopschema('howell', 3, 4);
+    const howellBody = buildMovementRequestBody(howellSchema);
+    const hTafel1 = howellBody.movement.ronden[0].tafels[0];
+    expect(hTafel1.nsPairKey).toBe(`P-${hTafel1.nsPaar}`);
+    expect(hTafel1.ewPairKey).toBe(`P-${hTafel1.ewPaar}`);
+
+    // Multiplex: expliciet nsPaar=1, ewPaar=2 -> P-1 / P-2 (en doorgeeftafel blijft null/null)
+    const multiplexSchema: LoopschemaData = {
+      id: 'mpx-1',
+      naam: 'Multiplex test',
+      type: 'multiplex',
+      aantalParen: 4,
+      aantalTafels: 2,
+      aantalRonden: 1,
+      aantalSpelgroepen: 1,
+      spellenPerRonde: 4,
+      ronden: [
+        {
+          rondeNummer: 1,
+          tafels: [
+            { tafelNummer: 1, nsPaar: 1, ewPaar: 2, spelSetNummer: 1, borden: [1, 2, 3, 4] },
+            {
+              tafelNummer: 2,
+              nsPaar: null,
+              ewPaar: null,
+              spelSetNummer: null,
+              borden: [],
+              isDoorgeeftafel: true,
+            },
+          ],
+        },
+      ],
+    };
+    const mpxBody = buildMovementRequestBody(multiplexSchema);
+    expect(mpxBody.movement.ronden[0].tafels[0].nsPairKey).toBe('P-1');
+    expect(mpxBody.movement.ronden[0].tafels[0].ewPairKey).toBe('P-2');
+    expect(mpxBody.movement.ronden[0].tafels[1].nsPairKey).toBeNull();
+    expect(mpxBody.movement.ronden[0].tafels[1].ewPairKey).toBeNull();
+
+    // Ronde 1 zonder enige niet-lege nsPairKey/ewPairKey moet geblokkeerd worden zonder fetch
+    const emptyRound1: LoopschemaData = {
+      ...multiplexSchema,
+      ronden: [
+        {
+          rondeNummer: 1,
+          tafels: [
+            {
+              tafelNummer: 1,
+              nsPaar: null,
+              ewPaar: null,
+              spelSetNummer: null,
+              borden: [],
+              isDoorgeeftafel: true,
+            },
+          ],
+        },
+      ],
+    };
+    expect(() => buildMovementRequestBody(emptyRound1)).toThrow(/nsPairKey|ewPairKey/i);
+
+    const noFetch = vi.fn() as unknown as typeof fetch;
+    const blocked = await saveMovementAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'geheime-td-sleutel',
+      tournamentId: 'test-101',
+      movement: emptyRound1,
+      fetchImpl: noFetch,
+    });
+    expect(blocked.ok).toBe(false);
+    expect(blocked.validationError).toMatch(/nsPairKey|ewPairKey/i);
+    expect(noFetch).not.toHaveBeenCalled();
+  });
 });
