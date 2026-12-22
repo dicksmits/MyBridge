@@ -2409,6 +2409,18 @@ Status: actief
 Bron: sessie 423
 Besluit: `redactTdResponse` maskeert volledige `tokens`-maps —
 Reden: `tables/assign` retourneert meerdere tokens tegelijk en die mogen nooit leesbaar in `<details>` blijven hangen.
+
+### UI-S424-1
+Status: actief
+Bron: sessie 424
+Besluit: Inline bevestiging voor **Toernooi afronden** in plaats van `window.confirm` —
+Reden: compatibel met iframe-omgeving, mobiel en SSR zonder blokkerende browserdialogen.
+
+### UI-S424-2
+Status: actief
+Bron: sessie 424
+Besluit: `parseTournamentTablesFromStatus` gebruikt `parseTableAssignmentResponse` en negeert tokenvelden —
+Reden: herstelt tafelstatus en `N`/`O`/`Z`/`W`-namen zonder risico dat ooit tokens in `assignments` belanden.
 <!-- END GENERATED DECISIONS -->
 
 

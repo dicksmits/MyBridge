@@ -19,6 +19,10 @@ import {
   extractAssignTokens,
   extractReplacedSeatInvite,
   applyReplacedSeatInvite,
+  buildTournamentsListPath,
+  parseTournamentsListResponse,
+  parseTournamentTablesFromStatus,
+  applyFinishedTournamentStatus,
 } from '../src/components/TdDashboard';
 
 describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
@@ -453,5 +457,157 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(emptyInvitesHtml).not.toContain('data-testid="td-invites-panel"');
     expect(emptyInvitesHtml).not.toContain('data-testid="td-replaced-token-box"');
     expect(emptyInvitesHtml).not.toContain('tok_');
+  });
+
+  it('11. (Sessie 424) bouwt GET /tournaments pad met optioneel ?includeFinished=1 en herstelt tafels uit /status zonder tokens', () => {
+    expect(buildTournamentsListPath(false)).toBe('/tournaments');
+    expect(buildTournamentsListPath(true)).toBe('/tournaments?includeFinished=1');
+
+    const tournaments = parseTournamentsListResponse({
+      tournaments: [
+        {
+          tournamentId: 'club-2026',
+          title: 'Maandagavond',
+          status: 'active',
+          currentRound: 2,
+          totalRounds: 6,
+          updatedAt: '2026-12-22T10:00:00Z',
+        },
+        {
+          tournamentId: 'oud-2025',
+          title: 'Oude Drive',
+          status: 'finished',
+          currentRound: 5,
+          totalRounds: 5,
+        },
+        { title: 'Zonder ID' },
+      ],
+    });
+    expect(tournaments).toHaveLength(2);
+    expect(tournaments[0].tournamentId).toBe('club-2026');
+    expect(tournaments[1].status).toBe('finished');
+
+    const restoredTables = parseTournamentTablesFromStatus({
+      title: 'Maandagavond',
+      status: 'active',
+      tables: [
+        {
+          tableId: 'T1',
+          round: 2,
+          status: 'assigned',
+          seats: { N: { name: 'Anja' }, O: { name: 'Bert' }, Z: {}, W: {} },
+          token: 'should_not_leak',
+        },
+        {
+          tableId: 'T2',
+          round: 2,
+          status: 'paused',
+          seats: {},
+        },
+        { round: 1 },
+      ],
+    });
+    expect(restoredTables).toEqual([
+      {
+        tableId: 'T1',
+        round: 2,
+        status: 'assigned',
+        seats: { N: { name: 'Anja' }, O: { name: 'Bert' } },
+      },
+      {
+        tableId: 'T2',
+        round: 2,
+        status: 'paused',
+        seats: {},
+      },
+    ]);
+    expect(JSON.stringify(restoredTables)).not.toContain('should_not_leak');
+
+    const finishedList = applyFinishedTournamentStatus(tournaments, 'club-2026');
+    expect(finishedList.find((t) => t.tournamentId === 'club-2026')?.status).toBe('finished');
+    expect(finishedList.find((t) => t.tournamentId === 'oud-2025')?.status).toBe('finished');
+  });
+
+  it('12. (Sessie 424) rendert Laad toernooien, Toon ook afgeronde, toernooienlijst en veiligheidsmelding bij tafels zonder zichtbare links', () => {
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialTournamentId="club-2026"
+          initialTournaments={[
+            {
+              tournamentId: 'club-2026',
+              title: 'Maandagavond',
+              status: 'active',
+              currentRound: 2,
+              totalRounds: 6,
+            },
+          ]}
+          initialIncludeFinished={true}
+          initialStatus={{
+            title: 'Maandagavond',
+            status: 'active',
+            currentRound: 2,
+            totalRounds: 6,
+            tableCount: 1,
+            flagCount: 0,
+          }}
+          initialAssignments={[
+            {
+              tableId: 'T1',
+              round: 2,
+              status: 'assigned',
+              seats: { N: { name: 'Anja' } },
+            },
+          ]}
+          initialInvites={null}
+        />
+      </I18nProvider>
+    );
+
+    expect(html).toContain('data-testid="td-load-tournaments-btn"');
+    expect(html).toContain('Laad toernooien');
+    expect(html).toContain('data-testid="td-include-finished-checkbox"');
+    expect(html).toContain('Toon ook afgeronde');
+    expect(html).toContain('data-testid="td-tournaments-list"');
+    expect(html).toContain('data-testid="td-tournament-item-club-2026"');
+    expect(html).toContain('Maandagavond');
+    expect(html).toContain('club-2026');
+    expect(html).toContain('2 / 6');
+    expect(html).toContain('data-testid="td-tokens-not-refetched-hint"');
+    expect(html).toContain('Stoel vervangen');
+    expect(html).toContain('data-testid="td-finish-tournament-btn"');
+    expect(html).toContain('Toernooi afronden');
+
+    // Als het tijdelijke uitnodigingspaneel zichtbaar is, verberg de hint
+    const withInvitesHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialAssignments={[
+            { tableId: 'T1', round: 2, status: 'assigned', seats: {} },
+          ]}
+          initialInvites={{
+            tableId: 'T1',
+            invites: { N: { tableId: 'T1', role: 'N', token: 'tok_temp' } },
+          }}
+        />
+      </I18nProvider>
+    );
+    expect(withInvitesHtml).not.toContain('data-testid="td-tokens-not-refetched-hint"');
+  });
+
+  it('13. (Sessie 424) toont inline bevestiging voor Toernooi afronden zonder window.confirm', () => {
+    const confirmHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialTournamentId="club-2026"
+          initialStatus={{ title: 'Maandagavond', status: 'active' }}
+          initialConfirmingFinish={true}
+        />
+      </I18nProvider>
+    );
+    expect(confirmHtml).toContain('data-testid="td-confirm-finish-btn"');
+    expect(confirmHtml).toContain('data-testid="td-cancel-finish-btn"');
+    expect(confirmHtml).toContain('Bevestig afronden');
+    expect(confirmHtml).toContain('Annuleer');
   });
 });

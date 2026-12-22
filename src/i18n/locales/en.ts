@@ -1697,6 +1697,15 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     kijkerRolLabel: 'Spectator (spec)',
     kijkerLinkInklapTitel: 'Show spectator (spec) link',
     oudeLinkOngeldigMelding: 'The previous link for this seat is now invalid. Share only this new link.',
+    laadToernooienKnop: 'Load tournaments',
+    toonAfgerondeLabel: 'Include finished',
+    toernooienGeladen: 'Tournament list updated.',
+    toernooiAfrondenKnop: 'Finish tournament',
+    afrondenBevestigTekst: 'Mark tournament as finished?',
+    bevestigAfrondenKnop: 'Confirm finish',
+    annuleerKnop: 'Cancel',
+    toernooiAfgerond: 'Tournament finished.',
+    tokensNietOpgehaaldHint: 'Original seat tokens are not refetched for security reasons. Use Replace seat to issue a new link and QR code.',
   },
   kaartNotatie: {
     rangNamen: {

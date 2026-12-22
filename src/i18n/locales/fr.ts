@@ -1701,6 +1701,15 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     kijkerRolLabel: 'Spectateur (spec)',
     kijkerLinkInklapTitel: 'Afficher le lien spectateur (spec)',
     oudeLinkOngeldigMelding: 'L’ancien lien pour cette place n’est plus valide. Partagez uniquement ce nouveau lien.',
+    laadToernooienKnop: 'Charger tournois',
+    toonAfgerondeLabel: 'Inclure les terminés',
+    toernooienGeladen: 'Liste des tournois actualisée.',
+    toernooiAfrondenKnop: 'Terminer le tournoi',
+    afrondenBevestigTekst: 'Clôturer définitivement ce tournoi ?',
+    bevestigAfrondenKnop: 'Confirmer',
+    annuleerKnop: 'Annuler',
+    toernooiAfgerond: 'Tournoi terminé.',
+    tokensNietOpgehaaldHint: 'Les jetons d’origine ne sont pas rechargés par sécurité. Utilisez Remplacer place pour émettre un nouveau lien et code QR.',
   },
   kaartNotatie: {
     rangNamen: {

@@ -1691,6 +1691,15 @@ export const nlVertalingen = {
     kijkerRolLabel: 'Kijker (spec)',
     kijkerLinkInklapTitel: 'Kijker-link (spec) tonen',
     oudeLinkOngeldigMelding: 'De vorige link voor deze stoel is ongeldig gemaakt. Deel alleen deze nieuwe link.',
+    laadToernooienKnop: 'Laad toernooien',
+    toonAfgerondeLabel: 'Toon ook afgeronde',
+    toernooienGeladen: 'Toernooienlijst bijgewerkt.',
+    toernooiAfrondenKnop: 'Toernooi afronden',
+    afrondenBevestigTekst: 'Toernooi definitief afronden?',
+    bevestigAfrondenKnop: 'Bevestig afronden',
+    annuleerKnop: 'Annuleer',
+    toernooiAfgerond: 'Toernooi afgerond.',
+    tokensNietOpgehaaldHint: 'Oorspronkelijke stoeltokens worden om veiligheidsredenen niet opnieuw opgehaald. Gebruik Stoel vervangen om een nieuwe link en QR-code uit te geven.',
   },
   kaartNotatie: {
     rangNamen: {

@@ -9,6 +9,7 @@ import {
   Flag,
   KeyRound,
   Link2,
+  List,
   PauseCircle,
   PlayCircle,
   RefreshCw,
@@ -78,16 +79,95 @@ export interface TdTableInvites {
   invites: Partial<Record<TdInviteRole, TdSeatInvite>>;
 }
 
+export interface TdTournamentSummary {
+  tournamentId: string;
+  title?: string;
+  status?: string;
+  currentRound?: number;
+  totalRounds?: number;
+  updatedAt?: string;
+}
+
 export interface TdDashboardProps {
   initialWorkerUrl?: string;
   initialTournamentId?: string;
   initialPlayerBaseUrl?: string;
+  initialTournaments?: TdTournamentSummary[];
+  initialIncludeFinished?: boolean;
+  initialConfirmingFinish?: boolean;
   initialStatus?: TournamentStatusSnapshot | null;
   initialAssignments?: TdTableAssignment[];
   initialInvites?: TdTableInvites | null;
   initialReplacedToken?: string | null;
   initialLastResponse?: unknown;
   onExit?: () => void;
+}
+
+/**
+ * Bouwt het endpoint-pad voor GET /tournaments (optioneel inclusief afgeronde toernooien).
+ */
+export function buildTournamentsListPath(includeFinished: boolean): string {
+  return includeFinished ? '/tournaments?includeFinished=1' : '/tournaments';
+}
+
+/**
+ * Leest het toernooienoverzicht uit de GET /tournaments respons.
+ */
+export function parseTournamentsListResponse(data: unknown): TdTournamentSummary[] {
+  if (!data || typeof data !== 'object') return [];
+  const rawList = (data as { tournaments?: unknown }).tournaments;
+  if (!Array.isArray(rawList)) return [];
+
+  const result: TdTournamentSummary[] = [];
+  for (const item of rawList) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const id = typeof obj.tournamentId === 'string' ? obj.tournamentId.trim() : '';
+    if (!id) continue;
+    result.push({
+      tournamentId: id,
+      ...(typeof obj.title === 'string' ? { title: obj.title } : {}),
+      ...(typeof obj.status === 'string' ? { status: obj.status } : {}),
+      ...(typeof obj.currentRound === 'number' ? { currentRound: obj.currentRound } : {}),
+      ...(typeof obj.totalRounds === 'number' ? { totalRounds: obj.totalRounds } : {}),
+      ...(typeof obj.updatedAt === 'string' ? { updatedAt: obj.updatedAt } : {}),
+    });
+  }
+  return result;
+}
+
+/**
+ * Herstelt bestaande tafels (zonder stoeltokens) uit de `tables`-array van GET /tournaments/<id>/status.
+ */
+export function parseTournamentTablesFromStatus(data: unknown): TdTableAssignment[] {
+  if (!data || typeof data !== 'object') return [];
+  const rawTables = (data as { tables?: unknown }).tables;
+  if (!Array.isArray(rawTables)) return [];
+
+  const result: TdTableAssignment[] = [];
+  for (const entry of rawTables) {
+    if (!entry || typeof entry !== 'object') continue;
+    const obj = entry as Record<string, unknown>;
+    const tableId = typeof obj.tableId === 'string' ? obj.tableId.trim() : '';
+    if (!tableId) continue;
+    const round =
+      typeof obj.round === 'number' && Number.isFinite(obj.round) ? Math.floor(obj.round) : 1;
+    result.push(parseTableAssignmentResponse(obj, { tableId, round }));
+  }
+  return result;
+}
+
+/**
+ * Markeert het afgeronde toernooi in de lokale registry-lijst als `finished`.
+ */
+export function applyFinishedTournamentStatus(
+  tournaments: readonly TdTournamentSummary[],
+  tournamentId: string
+): TdTournamentSummary[] {
+  const target = tournamentId.trim();
+  return tournaments.map((item) =>
+    item.tournamentId === target ? { ...item, status: 'finished' } : item
+  );
 }
 
 /**
@@ -572,6 +652,9 @@ export function TdDashboard({
   initialWorkerUrl = '',
   initialTournamentId = '',
   initialPlayerBaseUrl,
+  initialTournaments = [],
+  initialIncludeFinished = false,
+  initialConfirmingFinish = false,
   initialStatus = null,
   initialAssignments = [],
   initialInvites = null,
@@ -589,6 +672,9 @@ export function TdDashboard({
   );
   const [adminKey, setAdminKey] = useState<string>('');
 
+  const [tournaments, setTournaments] = useState<TdTournamentSummary[]>(initialTournaments);
+  const [includeFinished, setIncludeFinished] = useState<boolean>(initialIncludeFinished);
+  const [confirmingFinish, setConfirmingFinish] = useState<boolean>(initialConfirmingFinish);
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
   const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [activeInvites, setActiveInvites] = useState<TdTableInvites | null>(initialInvites);
@@ -678,21 +764,130 @@ export function TdDashboard({
   const trimmedTableId = targetTableId.trim();
   const encodedTableId = encodeURIComponent(trimmedTableId);
 
+  const fetchTournamentStatus = useCallback(
+    async (idToFetch: string) => {
+      const cleanedId = idToFetch.trim();
+      if (!cleanedId) {
+        setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+        return;
+      }
+      await runAction(
+        'status',
+        `/tournaments/${encodeURIComponent(cleanedId)}/status`,
+        'GET',
+        undefined,
+        (data) => {
+          setStatusData(parseTournamentStatus(data));
+          if (
+            data &&
+            typeof data === 'object' &&
+            Array.isArray((data as { tables?: unknown }).tables)
+          ) {
+            setAssignments(parseTournamentTablesFromStatus(data));
+          }
+          return t('tdDashboard.statusBijgewerkt');
+        }
+      );
+    },
+    [runAction, t]
+  );
+
   const handleRefreshStatus = () => {
+    void fetchTournamentStatus(trimmedTournamentId);
+  };
+
+  const handleLoadTournaments = useCallback(async () => {
+    setBusyAction('tournaments');
+    setFeedback(null);
+    try {
+      const res = await tdAdminRequest({
+        workerUrl,
+        path: buildTournamentsListPath(includeFinished),
+        method: 'GET',
+        adminKey,
+      });
+      setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
+      if (!res.ok) {
+        setFeedback({ type: 'error', text: formatErrorText(res) });
+        return;
+      }
+      const list = parseTournamentsListResponse(res.data);
+      setTournaments(list);
+      setFeedback({ type: 'ok', text: t('tdDashboard.toernooienGeladen') });
+    } finally {
+      setBusyAction(null);
+    }
+  }, [adminKey, formatErrorText, includeFinished, t, workerUrl]);
+
+  const handleSelectTournament = (item: TdTournamentSummary) => {
+    setTournamentId(item.tournamentId);
+    setConfirmingFinish(false);
+    // Wis tijdelijke uitnodigingslinks/QR-codes bij wisselen van toernooi
+    setActiveInvites(null);
+    setCopiedInviteKey(null);
+    setReplacedToken(null);
+    setTokenCopied(false);
+    setAssignments([]);
+    void fetchTournamentStatus(item.tournamentId);
+  };
+
+  const handleFinishTournament = async () => {
     if (!trimmedTournamentId) {
       setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
       return;
     }
-    void runAction(
-      'status',
-      `/tournaments/${encodedTournamentId}/status`,
-      'GET',
-      undefined,
-      (data) => {
-        setStatusData(parseTournamentStatus(data));
-        return t('tdDashboard.statusBijgewerkt');
+    setBusyAction('finish');
+    setFeedback(null);
+    try {
+      const finishRes = await tdAdminRequest({
+        workerUrl,
+        path: `/tournaments/${encodedTournamentId}/finish`,
+        method: 'POST',
+        adminKey,
+        body: {},
+      });
+      setLastResponse(finishRes.data ?? { status: finishRes.status, errorCode: finishRes.errorCode });
+      if (!finishRes.ok) {
+        setFeedback({ type: 'error', text: formatErrorText(finishRes) });
+        return;
       }
-    );
+      setConfirmingFinish(false);
+      setStatusData((prev) => ({ ...(prev ?? {}), status: 'finished' }));
+      setTournaments((prev) => applyFinishedTournamentStatus(prev, trimmedTournamentId));
+
+      // Ververs zowel de registry-lijst als de actuele toernooistatus
+      const [listRes, statusRes] = await Promise.all([
+        tdAdminRequest({
+          workerUrl,
+          path: buildTournamentsListPath(includeFinished),
+          method: 'GET',
+          adminKey,
+        }),
+        tdAdminRequest({
+          workerUrl,
+          path: `/tournaments/${encodedTournamentId}/status`,
+          method: 'GET',
+          adminKey,
+        }),
+      ]);
+      if (listRes.ok) {
+        setTournaments(parseTournamentsListResponse(listRes.data));
+      }
+      if (statusRes.ok) {
+        const nextStatus = parseTournamentStatus(statusRes.data);
+        setStatusData({ ...(nextStatus ?? {}), status: nextStatus?.status ?? 'finished' });
+        if (
+          statusRes.data &&
+          typeof statusRes.data === 'object' &&
+          Array.isArray((statusRes.data as { tables?: unknown }).tables)
+        ) {
+          setAssignments(parseTournamentTablesFromStatus(statusRes.data));
+        }
+      }
+      setFeedback({ type: 'ok', text: t('tdDashboard.toernooiAfgerond') });
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const handlePauseAll = () => {
@@ -877,7 +1072,8 @@ export function TdDashboard({
 
   const handleTournamentIdChange = (nextValue: string) => {
     setTournamentId(nextValue);
-    // Wis tijdelijke uitnodigingslinks bij wisselen van toernooi/sessie
+    // Wis tijdelijke uitnodigingslinks en bevestigingsstatus bij wisselen van toernooi/sessie
+    setConfirmingFinish(false);
     setActiveInvites(null);
     setCopiedInviteKey(null);
     setReplacedToken(null);
@@ -993,6 +1189,124 @@ export function TdDashboard({
               className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             />
           </label>
+
+          {/* Toernooien ophalen & selecteren (Sessie 424) */}
+          <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  data-testid="td-load-tournaments-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleLoadTournaments()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+                >
+                  <List
+                    className={`w-3.5 h-3.5 ${busyAction === 'tournaments' ? 'animate-pulse' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>{t('tdDashboard.laadToernooienKnop')}</span>
+                </button>
+
+                <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    data-testid="td-include-finished-checkbox"
+                    checked={includeFinished}
+                    onChange={(e) => setIncludeFinished(e.target.checked)}
+                    className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                  />
+                  <span>{t('tdDashboard.toonAfgerondeLabel')}</span>
+                </label>
+              </div>
+
+              {/* Toernooi afronden (inline bevestiging zonder window.confirm) */}
+              {trimmedTournamentId && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {confirmingFinish ? (
+                    <>
+                      <span className="text-[11px] font-medium text-amber-900 dark:text-amber-200">
+                        {t('tdDashboard.afrondenBevestigTekst')}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="td-confirm-finish-btn"
+                        disabled={isBusy}
+                        onClick={() => void handleFinishTournament()}
+                        className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-700 hover:bg-red-800 text-white disabled:opacity-50 cursor-pointer"
+                      >
+                        {t('tdDashboard.bevestigAfrondenKnop')}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="td-cancel-finish-btn"
+                        disabled={isBusy}
+                        onClick={() => setConfirmingFinish(false)}
+                        className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                      >
+                        {t('tdDashboard.annuleerKnop')}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="td-finish-tournament-btn"
+                      disabled={isBusy || statusData?.status === 'finished'}
+                      onClick={() => setConfirmingFinish(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-950/70 disabled:opacity-50 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{t('tdDashboard.toernooiAfrondenKnop')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {tournaments.length > 0 && (
+              <div
+                data-testid="td-tournaments-list"
+                className="flex flex-wrap gap-2"
+              >
+                {tournaments.map((item) => {
+                  const isActive = trimmedTournamentId === item.tournamentId;
+                  const isFinished = item.status === 'finished';
+                  return (
+                    <button
+                      key={item.tournamentId}
+                      type="button"
+                      data-testid={`td-tournament-item-${item.tournamentId}`}
+                      onClick={() => handleSelectTournament(item)}
+                      className={`px-3 py-1.5 rounded-lg border text-left text-xs transition-colors cursor-pointer tabular-nums flex flex-wrap items-center gap-2 ${
+                        isActive
+                          ? 'border-emerald-600 ring-2 ring-emerald-500/25 bg-emerald-50 dark:bg-emerald-950/40'
+                          : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {item.title || item.tournamentId}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        {item.tournamentId}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold ${
+                          isFinished
+                            ? 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                            : 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700'
+                        }`}
+                      >
+                        {item.status || '—'}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                        {item.currentRound ?? '—'} / {item.totalRounds ?? '—'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* Statussamenvatting */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 tabular-nums">
@@ -1522,6 +1836,15 @@ export function TdDashboard({
               {assignments.length}
             </span>
           </div>
+
+          {assignments.length > 0 && (!activeInvites || Object.keys(activeInvites.invites).length === 0) && (
+            <p
+              data-testid="td-tokens-not-refetched-hint"
+              className="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2"
+            >
+              {t('tdDashboard.tokensNietOpgehaaldHint')}
+            </p>
+          )}
 
           {assignments.length === 0 ? (
             <p className="text-xs text-slate-500 dark:text-slate-400 italic py-2">
