@@ -15,6 +15,10 @@ import {
   parseTableAssignmentResponse,
   upsertTableAssignment,
   updateAssignmentStatus,
+  buildPlayerInviteUrl,
+  extractAssignTokens,
+  extractReplacedSeatInvite,
+  applyReplacedSeatInvite,
 } from '../src/components/TdDashboard';
 
 describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
@@ -306,5 +310,148 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(populatedHtml).toContain('Paar B');
     expect(populatedHtml).toContain('data-testid="td-select-assignment-T4"');
     expect(populatedHtml).toContain('Selecteer');
+  });
+
+  it('8. (Sessie 423) bouwt uitnodigingslinks uitsluitend in #-fragment met QR-codes uit tables/assign en maskeert tokens in respons', () => {
+    const urlAbs = buildPlayerInviteUrl({
+      baseUrl: 'https://mybridge.example/app?token=old_leak&table=OLD#legacy',
+      tableId: 'T5',
+      token: 'tok_n_5',
+      role: 'N',
+    });
+    expect(urlAbs).toBe('https://mybridge.example/app#table=T5&token=tok_n_5&role=N');
+    expect(urlAbs).not.toContain('?table=');
+    expect(urlAbs).not.toContain('?token=');
+    expect(urlAbs).not.toContain('old_leak');
+
+    const urlRel = buildPlayerInviteUrl({
+      baseUrl: '/play',
+      tableId: 'T5',
+      token: 'tok_spec_5',
+      role: 'spec',
+    });
+    expect(urlRel).toBe('/play#table=T5&token=tok_spec_5&role=spec');
+
+    const assignResponse = {
+      ok: true,
+      assignment: {
+        tableId: 'T5',
+        round: 2,
+        seats: { N: { name: 'Anja' }, O: { name: 'Bert' } },
+        status: 'assigned',
+      },
+      tokens: {
+        N: 'tok_n_5',
+        O: 'tok_o_5',
+        Z: 'tok_z_5',
+        W: 'tok_w_5',
+        spec: 'tok_spec_5',
+      },
+    };
+
+    const invites = extractAssignTokens(assignResponse, 'T5');
+    expect(invites).not.toBeNull();
+    expect(invites?.tableId).toBe('T5');
+    expect(invites?.invites.N?.token).toBe('tok_n_5');
+    expect(invites?.invites.N?.name).toBe('Anja');
+    expect(invites?.invites.spec?.token).toBe('tok_spec_5');
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialPlayerBaseUrl="https://mybridge.example/app"
+          initialInvites={invites}
+          initialLastResponse={assignResponse}
+        />
+      </I18nProvider>
+    );
+
+    expect(html).toContain('data-testid="td-player-base-url-input"');
+    expect(html).toContain('data-testid="td-invites-panel"');
+    expect(html).toContain('data-testid="td-clear-invites-btn"');
+    expect(html).toContain('data-testid="td-invite-card-N"');
+    expect(html).toContain('data-testid="td-invite-card-O"');
+    expect(html).toContain('data-testid="td-invite-card-Z"');
+    expect(html).toContain('data-testid="td-invite-card-W"');
+    expect(html).toContain('data-testid="td-invite-spec-details"');
+    expect(html).toContain('Anja');
+    expect(html).toContain('https://mybridge.example/app#table=T5&amp;token=tok_n_5&amp;role=N');
+    expect(html).toContain('https://mybridge.example/app#table=T5&amp;token=tok_spec_5&amp;role=spec');
+    expect(html).toContain('data-testid="td-copy-invite-N"');
+    expect(html).toContain('data-testid="td-invite-qr-N"');
+    expect(html).toContain('<svg');
+
+    // Alle tokens in `tokens` moeten gemaskeerd zijn in de ruwe serverrespons (<pre>)
+    const preIdx = html.indexOf('data-testid="td-last-response-json"');
+    expect(preIdx).toBeGreaterThan(-1);
+    const preSlice = html.slice(preIdx);
+    expect(preSlice).not.toContain('tok_n_5');
+    expect(preSlice).not.toContain('tok_o_5');
+    expect(preSlice).not.toContain('tok_z_5');
+    expect(preSlice).not.toContain('tok_w_5');
+    expect(preSlice).not.toContain('tok_spec_5');
+    expect(preSlice).toContain('[redacted]');
+  });
+
+  it('9. (Sessie 423) replace-seat ververst uitsluitend die stoellink met melding dat de oude link ongeldig is', () => {
+    const initial = extractAssignTokens(
+      {
+        ok: true,
+        assignment: { tableId: 'T5', round: 1, seats: {}, status: 'assigned' },
+        tokens: { N: 'tok_n_old', O: 'tok_o_old', Z: 'tok_z_old', W: 'tok_w_old' },
+      },
+      'T5'
+    );
+    const replaced = extractReplacedSeatInvite(
+      { ok: true, tableId: 'T5', seat: 'O', token: 'tok_o_v2' },
+      'T5',
+      'O',
+      'Karel'
+    );
+    expect(replaced).toEqual({
+      tableId: 'T5',
+      role: 'O',
+      token: 'tok_o_v2',
+      name: 'Karel',
+      replaced: true,
+    });
+
+    const refreshed = applyReplacedSeatInvite(initial, replaced!);
+    expect(Object.keys(refreshed.invites)).toEqual(['O']);
+    expect(refreshed.invites.O?.token).toBe('tok_o_v2');
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialPlayerBaseUrl="https://mybridge.example/app"
+          initialInvites={refreshed}
+        />
+      </I18nProvider>
+    );
+
+    expect(html).toContain('data-testid="td-invites-panel"');
+    expect(html).toContain('data-testid="td-invite-card-O"');
+    expect(html).not.toContain('data-testid="td-invite-card-N"');
+    expect(html).not.toContain('tok_n_old');
+    expect(html).not.toContain('tok_o_old');
+    expect(html).toContain('https://mybridge.example/app#table=T5&amp;token=tok_o_v2&amp;role=O');
+    expect(html).toContain('Karel');
+    expect(html).toContain('ongeldig');
+    expect(html).toContain('data-testid="td-invite-qr-O"');
+  });
+
+  it('10. (Sessie 423) Wis uitnodigingen verwijdert alle tokens en links uit de weergave', () => {
+    const emptyInvitesHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialPlayerBaseUrl="https://mybridge.example/app"
+          initialInvites={null}
+          initialReplacedToken={null}
+        />
+      </I18nProvider>
+    );
+    expect(emptyInvitesHtml).not.toContain('data-testid="td-invites-panel"');
+    expect(emptyInvitesHtml).not.toContain('data-testid="td-replaced-token-box"');
+    expect(emptyInvitesHtml).not.toContain('tok_');
   });
 });

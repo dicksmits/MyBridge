@@ -2391,6 +2391,24 @@ Status: actief
 Bron: sessie 422
 Besluit: `updateAssignmentStatus` laat `completed` ongemoeid bij `pause-all`/`resume-all` —
 Reden: een reeds voltooide tafel mag door een zaalpauze of -hervatting niet terugspringen naar `paused` of `assigned`.
+
+### UI-S423-1
+Status: actief
+Bron: sessie 423
+Besluit: Zero-dependency pure-TypeScript ISO/IEC 18004 QR-encoder (`TdQrCode.tsx`) i.p.v. extern `qrcode`-pakket (B3) —
+Reden: voorkomt `TS2307` bij ZIP-exports naar de lokale repo zonder extra dependency; V1–V14 matrices incl. lange en UTF-8 URL's zijn bit-voor-bit geverifieerd tegen de standaard.
+
+### UI-S423-2
+Status: actief
+Bron: sessie 423
+Besluit: `applyReplacedSeatInvite` toont na `replace-seat` uitsluitend de vervangen stoel —
+Reden: voorkomt dat oude of onbedoelde links per ongeluk opnieuw worden gedeeld.
+
+### UI-S423-3
+Status: actief
+Bron: sessie 423
+Besluit: `redactTdResponse` maskeert volledige `tokens`-maps —
+Reden: `tables/assign` retourneert meerdere tokens tegelijk en die mogen nooit leesbaar in `<details>` blijven hangen.
 <!-- END GENERATED DECISIONS -->
 
 

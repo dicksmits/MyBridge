@@ -1692,6 +1692,15 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     toegewezenTafelsTitel: 'Tables assignées',
     geenToewijzingenMelding: 'Aucune table assignée dans cette session.',
     selecteerKnop: 'Sélectionner',
+    spelersUrlLabel: 'URL joueurs (base)',
+    spelersUrlPlaceholder: 'https://…/ (sans ? ni #)',
+    uitnodigingenTitel: 'Liens d’invitation et codes QR temporaires',
+    uitnodigingenOpmerking: 'Les jetons figurent uniquement dans le fragment # et ne sont jamais enregistrés.',
+    wisUitnodigingenKnop: 'Effacer les invitations',
+    kopieerLinkKnop: 'Copier le lien',
+    kijkerRolLabel: 'Spectateur (spec)',
+    kijkerLinkInklapTitel: 'Afficher le lien spectateur (spec)',
+    oudeLinkOngeldigMelding: 'L’ancien lien pour cette place n’est plus valide. Partagez uniquement ce nouveau lien.',
   },
   kaartNotatie: {
     rangNamen: {

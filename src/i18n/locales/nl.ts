@@ -1682,6 +1682,15 @@ export const nlVertalingen = {
     toegewezenTafelsTitel: 'Toegewezen tafels',
     geenToewijzingenMelding: 'Nog geen tafels toegewezen in deze sessie.',
     selecteerKnop: 'Selecteer',
+    spelersUrlLabel: 'Spelers-URL (basis)',
+    spelersUrlPlaceholder: 'https://…/ (zonder ? of #)',
+    uitnodigingenTitel: 'Tijdelijke uitnodigingslinks & QR-codes',
+    uitnodigingenOpmerking: 'Tokens staan alleen in het #-fragment en worden niet opgeslagen of gelogd.',
+    wisUitnodigingenKnop: 'Wis uitnodigingen',
+    kopieerLinkKnop: 'Kopieer link',
+    kijkerRolLabel: 'Kijker (spec)',
+    kijkerLinkInklapTitel: 'Kijker-link (spec) tonen',
+    oudeLinkOngeldigMelding: 'De vorige link voor deze stoel is ongeldig gemaakt. Deel alleen deze nieuwe link.',
   },
   kaartNotatie: {
     rangNamen: {

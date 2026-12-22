@@ -1688,6 +1688,15 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     toegewezenTafelsTitel: 'Assigned tables',
     geenToewijzingenMelding: 'No tables assigned in this session yet.',
     selecteerKnop: 'Select',
+    spelersUrlLabel: 'Player URL (base)',
+    spelersUrlPlaceholder: 'https://…/ (without ? or #)',
+    uitnodigingenTitel: 'Temporary invite links & QR codes',
+    uitnodigingenOpmerking: 'Tokens are placed only in the # fragment and are never saved or logged.',
+    wisUitnodigingenKnop: 'Clear invites',
+    kopieerLinkKnop: 'Copy link',
+    kijkerRolLabel: 'Spectator (spec)',
+    kijkerLinkInklapTitel: 'Show spectator (spec) link',
+    oudeLinkOngeldigMelding: 'The previous link for this seat is now invalid. Share only this new link.',
   },
   kaartNotatie: {
     rangNamen: {
