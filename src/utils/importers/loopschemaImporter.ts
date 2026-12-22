@@ -13,6 +13,60 @@ import type { OndersteundeTaal } from '../../i18n';
 
 export type LoopschemaType = 'howell' | 'mitchell' | 'multiplex' | 'aangepast';
 
+export type PaarRichting = 'NZ' | 'OW';
+
+/**
+ * Geeft een botsingsvrije paarsleutel terug:
+ * - Mitchell: `NZ-1`..`NZ-N` en `OW-1`..`OW-N` (geen overlap tussen beide lijnen).
+ * - Howell / Multiplex / aangepast: `P-1`, `P-2`, ...
+ */
+export function maakPaarSleutel(
+  type: LoopschemaType,
+  paarNummer: number,
+  richting: PaarRichting
+): string {
+  if (!Number.isInteger(paarNummer) || paarNummer < 1) {
+    throw new RangeError(
+      `Ongeldig paarnummer voor paarsleutel: ${paarNummer}. Verwacht een geheel getal >= 1.`
+    );
+  }
+  if (type === 'mitchell') {
+    return `${richting}-${paarNummer}`;
+  }
+  return `P-${paarNummer}`;
+}
+
+/**
+ * Formatteert het zichtbare paarlabel in NL, EN of FR.
+ */
+export function maakPaarLabel(
+  type: LoopschemaType,
+  paarNummer: number,
+  richting: PaarRichting,
+  taal: OndersteundeTaal = 'nl'
+): string {
+  if (!Number.isInteger(paarNummer) || paarNummer < 1) {
+    throw new RangeError(
+      `Ongeldig paarnummer voor paarlabel: ${paarNummer}. Verwacht een geheel getal >= 1.`
+    );
+  }
+  if (type === 'mitchell') {
+    const dirLabel =
+      taal === 'en'
+        ? richting === 'NZ'
+          ? 'NS'
+          : 'EW'
+        : taal === 'fr'
+        ? richting === 'NZ'
+          ? 'NS'
+          : 'EO'
+        : richting;
+    return `${dirLabel} ${paarNummer}`;
+  }
+  const prefix = taal === 'en' ? 'Pair' : taal === 'fr' ? 'Paire' : 'Paar';
+  return `${prefix} ${paarNummer}`;
+}
+
 export interface LoopschemaTafel {
   tafelNummer: number;
   nsPaar: number | null;
@@ -264,7 +318,7 @@ export function valideerLoopschemaData(raw: unknown): LoopschemaData {
       }
       gezieneTafelsInRonde.add(tafelNummer);
 
-      const isDoorgeeftafel = Boolean(tObj.isDoorgeeftafel);
+      const isDoorgeeftafel = Boolean(tObj.isDoorgeeftafel ?? tObj.isDoorgeefTafel);
       if (isDoorgeeftafel || (tObj.nsPaar === null && tObj.ewPaar === null)) {
         return {
           tafelNummer,
@@ -875,7 +929,10 @@ export function converteerStandaardBewegingNaarLoopschema(
   const ronden: LoopschemaRonde[] = ruweRondes.map((r) => ({
     rondeNummer: r.rondeNummer,
     tafels: r.tafels.map((t) => {
-      if (t.isDoorgeeftafel || t.nsPaar === undefined || t.ewPaar === undefined) {
+      const isDoorgeeftafel = Boolean(
+        t.isDoorgeeftafel ?? ('isDoorgeefTafel' in t ? t.isDoorgeefTafel : undefined)
+      );
+      if (isDoorgeeftafel || t.nsPaar === undefined || t.ewPaar === undefined) {
         return {
           tafelNummer: t.tafelNummer,
           nsPaar: null,

@@ -133,7 +133,6 @@ export function genereerMultiplexNbb93Schema(aantalParen: number): MultiplexNbb9
           Object.freeze({
             tafelNummer,
             isDoorgeeftafel: true,
-            isDoorgeefTafel: true,
             nsPaar: undefined,
             ewPaar: undefined,
             spelSetNummer: undefined,

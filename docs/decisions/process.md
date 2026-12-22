@@ -609,5 +609,11 @@ Status: actief
 Bron: sessie 424
 Besluit: `APP_SESSION` verhoogd naar `424` (`test/version.test.ts` bijgewerkt, B17) —
 Reden: vaste sessie-administratie.
+
+### PRC-S425-1
+Status: actief
+Bron: sessie 425
+Besluit: `APP_SESSION` verhoogd naar `425` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

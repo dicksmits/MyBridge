@@ -187,5 +187,17 @@ Status: actief
 Bron: sessie 374
 Besluit: Systeemkaartnamen in `ClubCompetitieView` verplaatst naar directe Classic Light tooltips op paarnamen (met `underline decoration-dotted`, `Info`-icoon en `role="tooltip"` op bordbalk, frequentiestaat en standen) en `Naspelen in Analysetafel`-knop in Classic Light gestyled —
 Reden: smallere tabellen zonder layout-shift bij direct zichtbare NL/EN/FR-systeemkaartinfo.
+
+### TRN-S425-1
+Status: actief
+Bron: sessie 425
+Besluit: `maakPaarSleutel` en `maakPaarLabel` geplaatst in `src/utils/importers/loopschemaImporter.ts` —
+Reden: directe herbruikbaarheid naast `LoopschemaType` en `genereerPaarLoopbriefje` zonder extra bestandsfragmentatie.
+
+### TRN-S425-2
+Status: actief
+Bron: sessie 425
+Besluit: `isDoorgeefTafel` behouden als `@deprecated` optioneel typeveld en bij invoer/conversie genormaliseerd naar `isDoorgeeftafel` —
+Reden: volledige achterwaartse compatibiliteit met bestaande imports en tests.
 <!-- END GENERATED DECISIONS -->
 

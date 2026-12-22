@@ -442,5 +442,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 422 | "Sessie 422 (na Alpha 1.2.0) — Overzicht tafeltoewijzingen & stoelnamen in TdDashboard.tsx" | ui | 2 | – |
 | 423 | "Sessie 423 (na Alpha 1.2.0) — Uitnodigingslinks & QR-codes per stoel in TdDashboard.tsx" | ui | 3 | – |
 | 424 | "Sessie 424 (na Alpha 1.2.0) — Toernooi-overzicht, laden van bestaande tafels & afronden in TdDashboard.tsx" | ui | 4 | – |
+| 425 | "Sessie 425 (na Alpha 1.2.0) — Mitchell-sleutels & isDoorgeeftafel-normalisatie" | tournaments | 3 | – |
 <!-- END GENERATED SESSIONS -->
 
