@@ -9,6 +9,8 @@ import {
   tdAdminRequest,
   saveMovementAndRefresh,
   generateRoundAndRefresh,
+  extractTokensByTable,
+  resolveAssignmentSeatsWithPairs,
 } from '../src/components/TdDashboard';
 import {
   genereerStandaardParenLijst,
@@ -67,18 +69,41 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(multiplexParen[0].label).toBe('Pair 1');
   });
 
-  it('2. bouwt de /pairs payload, trimt velden, laat lege spelersnamen weg en weigert dubbele pairKey', () => {
+  it('2. bouwt de /pairs payload met player1/player2 (incl. pairKey/label/direction/status) en weigert dubbele pairKey', () => {
     const payload = buildPairsPayload([
-      { pairKey: ' NZ-1 ', label: ' NZ 1 ', northName: ' Jan ', southName: '  ' },
-      { pairKey: 'OW-1', label: 'OW 1', northName: '', southName: 'Anja' },
+      {
+        pairKey: ' NZ-1 ',
+        label: ' NZ 1 ',
+        direction: 'NS',
+        status: 'active',
+        northName: ' Jan ',
+        southName: '  ',
+      },
+      {
+        pairKey: 'OW-1',
+        label: 'OW 1',
+        direction: 'EW',
+        player1: ' Piet ',
+        player2: ' Anja ',
+      },
+      {
+        pairKey: 'OW-2',
+        label: 'OW 2',
+        northName: '',
+        southName: 'Eva',
+      },
     ]);
 
     expect(payload).toEqual({
       pairs: [
-        { pairKey: 'NZ-1', label: 'NZ 1', northName: 'Jan' },
-        { pairKey: 'OW-1', label: 'OW 1', southName: 'Anja' },
+        { pairKey: 'NZ-1', label: 'NZ 1', direction: 'NS', status: 'active', player1: 'Jan' },
+        { pairKey: 'OW-1', label: 'OW 1', direction: 'EW', player1: 'Piet', player2: 'Anja' },
+        { pairKey: 'OW-2', label: 'OW 2', player2: 'Eva' },
       ],
     });
+    const first = payload.pairs[0] as unknown as Record<string, unknown>;
+    expect('northName' in first).toBe(false);
+    expect('southName' in first).toBe(false);
 
     expect(() => buildPairsPayload([])).toThrow();
     expect(() =>
@@ -821,5 +846,131 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(tableHtml).toContain('Anja');
     expect(tableHtml).toContain('OW-1');
     expect(tableHtml).toContain('Piet');
+  });
+
+  it('15. toont echte spelersnamen (N/Z en O/W) gescheiden in het tafeloverzicht via pairKey-koppeling', () => {
+    const pairs = [
+      { pairKey: 'NZ-1', label: 'NZ 1', direction: 'NS', player1: 'Jan', player2: 'Anja' },
+      { pairKey: 'OW-1', label: 'OW 1', direction: 'EW', player1: 'Piet', player2: 'Klaas' },
+    ];
+    const resolved = resolveAssignmentSeatsWithPairs(
+      {
+        tableId: 'T1',
+        round: 1,
+        status: 'assigned',
+        nsPairKey: 'NZ-1',
+        ewPairKey: 'OW-1',
+        seats: {
+          N: { name: 'NZ-1' },
+          Z: { name: 'NZ-1' },
+          O: { name: 'OW-1' },
+          W: { name: 'OW-1' },
+        },
+      },
+      pairs
+    );
+    expect(resolved).toEqual({
+      N: { name: 'Jan' },
+      Z: { name: 'Anja' },
+      O: { name: 'Piet' },
+      W: { name: 'Klaas' },
+    });
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialWorkerUrl="https://tables.example.com"
+          initialTournamentId="test-101"
+          initialPairs={pairs}
+          initialAssignments={[
+            {
+              tableId: 'T1',
+              round: 1,
+              status: 'assigned',
+              nsPairKey: 'NZ-1',
+              ewPairKey: 'OW-1',
+              seats: { N: { name: 'NZ-1' }, Z: { name: 'NZ-1' } },
+            },
+          ]}
+        />
+      </I18nProvider>
+    );
+    expect(html).toContain('data-testid="td-assignment-ns-T1"');
+    expect(html).toContain('data-testid="td-assignment-ew-T1"');
+    expect(html).toContain('Jan');
+    expect(html).toContain('Anja');
+    expect(html).toContain('Piet');
+    expect(html).toContain('Klaas');
+  });
+
+  it('16. extraheert tokensByTable (N/O/Z/W/spec), rendert klikbare links, kopieerknoppen en QR-codes, en maskeert tokensByTable in ruwe respons', () => {
+    const tables = [
+      {
+        tableId: 'T1',
+        round: 1,
+        status: 'assigned',
+        seats: {
+          N: { name: 'Jan' },
+          Z: { name: 'Anja' },
+          O: { name: 'Piet' },
+          W: { name: 'Klaas' },
+        },
+      },
+    ];
+    const tableInvites = extractTokensByTable(
+      {
+        ok: true,
+        tokensByTable: {
+          T1: {
+            N: 'tok_t1_n',
+            O: 'tok_t1_o',
+            Z: 'tok_t1_z',
+            W: 'tok_t1_w',
+            spec: 'tok_t1_spec',
+          },
+        },
+      },
+      tables
+    );
+
+    expect(tableInvites).toHaveLength(1);
+    expect(Object.keys(tableInvites[0].invites).sort()).toEqual(['N', 'O', 'W', 'Z', 'spec']);
+    expect(tableInvites[0].invites.N?.name).toBe('Jan');
+    expect(tableInvites[0].invites.O?.name).toBe('Piet');
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialWorkerUrl="https://tables.example.com"
+          initialTournamentId="test-101"
+          initialPlayerBaseUrl="https://app.example.com/"
+          initialTableInvites={tableInvites}
+          initialLastResponse={{
+            ok: true,
+            tokensByTable: {
+              T1: { N: 'geheim_token_n', spec: 'geheim_token_spec' },
+            },
+          }}
+        />
+      </I18nProvider>
+    );
+
+    expect(html).toContain('data-testid="td-invites-by-table-panel"');
+    for (const role of ['N', 'O', 'Z', 'W', 'spec']) {
+      expect(html).toContain(`data-testid="td-table-invite-card-T1-${role}"`);
+      expect(html).toContain(`<a `);
+      expect(html).toContain(`data-testid="td-table-invite-link-T1-${role}"`);
+      expect(html).toContain(`data-testid="td-table-copy-invite-T1-${role}"`);
+      expect(html).toContain(`data-testid="td-table-invite-qr-T1-${role}"`);
+    }
+    expect(html).toContain('href="https://app.example.com/#table=T1&amp;token=tok_t1_n&amp;role=N"');
+    expect(html).toContain('href="https://app.example.com/#table=T1&amp;token=tok_t1_spec&amp;role=spec"');
+
+    // Ruwe JSON-respons moet tokensByTable altijd maskeren
+    const rawPreMatch = html.match(/data-testid="td-last-response-json"[^>]*>([\s\S]*?)<\/pre>/);
+    expect(rawPreMatch).not.toBeNull();
+    expect(rawPreMatch?.[1]).not.toContain('geheim_token_n');
+    expect(rawPreMatch?.[1]).not.toContain('geheim_token_spec');
+    expect(rawPreMatch?.[1]).toContain('[redacted]');
   });
 });

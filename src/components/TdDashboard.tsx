@@ -42,6 +42,7 @@ import {
   genereerStandaardParenLijst,
   movementHeeftRondePaarKoppelingen,
   movementHeeftServerPaarSleutels,
+  parsePairsFromStatus,
   parsePairsSaveFeedback,
   type TdNormalizedMovementPayload,
   type TdRegisteredPair,
@@ -100,6 +101,8 @@ export interface TdTableAssignment {
   round: number;
   seats: Partial<Record<Seat, TdSeatAssignment>>;
   status: TdAssignmentStatus;
+  nsPairKey?: string;
+  ewPairKey?: string;
 }
 
 export type TdInviteRole = Seat | 'spec';
@@ -136,6 +139,7 @@ export interface TdDashboardProps {
   initialStatus?: TournamentStatusSnapshot | null;
   initialAssignments?: TdTableAssignment[];
   initialInvites?: TdTableInvites | null;
+  initialTableInvites?: TdTableInvites[];
   initialReplacedToken?: string | null;
   initialLastResponse?: unknown;
   initialPairs?: TdRegisteredPair[];
@@ -423,7 +427,9 @@ export async function generateRoundAndRefresh(opts: {
   genRes: TdAdminRequestResult;
   statusRes?: TdAdminRequestResult;
   status?: TournamentStatusSnapshot | null;
+  pairs?: TdRegisteredPair[];
   tables: TdTableAssignment[];
+  tableInvites: TdTableInvites[];
   tablesEmpty: boolean;
 }> {
   const cleanedId = opts.tournamentId.trim();
@@ -444,7 +450,7 @@ export async function generateRoundAndRefresh(opts: {
   });
 
   if (!genRes.ok) {
-    return { ok: false, genRes, tables: [], tablesEmpty: true };
+    return { ok: false, genRes, tables: [], tableInvites: [], tablesEmpty: true };
   }
 
   const statusRes = await tdAdminRequest({
@@ -456,12 +462,16 @@ export async function generateRoundAndRefresh(opts: {
   });
 
   const tables = statusRes.ok ? parseTournamentTablesFromStatus(statusRes.data) : [];
+  const pairs = statusRes.ok ? parsePairsFromStatus(statusRes.data) : [];
+  const tableInvites = extractTokensByTable(genRes.data, tables, pairs);
   return {
     ok: true,
     genRes,
     statusRes,
     ...(statusRes.ok ? { status: parseTournamentStatus(statusRes.data) } : {}),
+    ...(pairs.length > 0 ? { pairs } : {}),
     tables,
+    tableInvites,
     tablesEmpty: tables.length === 0,
   };
 }
@@ -549,7 +559,77 @@ export function parseTableAssignmentResponse(
     }
   }
 
-  return { tableId, round, seats, status };
+  const nsPairKey =
+    candidate && typeof candidate.nsPairKey === 'string' && candidate.nsPairKey.trim()
+      ? candidate.nsPairKey.trim()
+      : undefined;
+  const ewPairKey =
+    candidate && typeof candidate.ewPairKey === 'string' && candidate.ewPairKey.trim()
+      ? candidate.ewPairKey.trim()
+      : undefined;
+
+  return {
+    tableId,
+    round,
+    seats,
+    status,
+    ...(nsPairKey ? { nsPairKey } : {}),
+    ...(ewPairKey ? { ewPairKey } : {}),
+  };
+}
+
+/**
+ * Verrijkt de stoelweergave (`N`/`Z` en `O`/`W`) met de echte spelersnamen (`player1`/`player2`)
+ * uit de geregistreerde parenlijst wanneer een tafel alleen `pairKey`s of lege stoelen bevat.
+ */
+export function resolveAssignmentSeatsWithPairs(
+  assignment: TdTableAssignment,
+  pairs: readonly TdRegisteredPair[]
+): Partial<Record<Seat, TdSeatAssignment>> {
+  const pairMap = new Map<string, { player1?: string; player2?: string }>();
+  for (const pair of pairs) {
+    const key = pair.pairKey.trim().toUpperCase();
+    if (!key) continue;
+    const player1 = pair.player1?.trim() || pair.northName?.trim() || undefined;
+    const player2 = pair.player2?.trim() || pair.southName?.trim() || undefined;
+    pairMap.set(key, { player1, player2 });
+  }
+
+  const resolveSeat = (
+    seat: Seat,
+    pairKey: string | undefined,
+    playerSlot: 'player1' | 'player2'
+  ): TdSeatAssignment | undefined => {
+    const existingName = assignment.seats[seat]?.name?.trim();
+    const cleanedPairKey = pairKey?.trim();
+    const pairEntry = cleanedPairKey ? pairMap.get(cleanedPairKey.toUpperCase()) : undefined;
+    const resolvedPlayer = pairEntry?.[playerSlot];
+
+    if (
+      existingName &&
+      (!cleanedPairKey || existingName.toUpperCase() !== cleanedPairKey.toUpperCase())
+    ) {
+      return { name: existingName };
+    }
+    if (resolvedPlayer) {
+      return { name: resolvedPlayer };
+    }
+    if (existingName) {
+      return { name: existingName };
+    }
+    return undefined;
+  };
+
+  const out: Partial<Record<Seat, TdSeatAssignment>> = {};
+  const n = resolveSeat('N', assignment.nsPairKey, 'player1');
+  const z = resolveSeat('Z', assignment.nsPairKey, 'player2');
+  const o = resolveSeat('O', assignment.ewPairKey, 'player1');
+  const w = resolveSeat('W', assignment.ewPairKey, 'player2');
+  if (n) out.N = n;
+  if (z) out.Z = z;
+  if (o) out.O = o;
+  if (w) out.W = w;
+  return out;
 }
 
 /**
@@ -730,6 +810,59 @@ export function extractAssignTokens(
 }
 
 /**
+ * Haalt tijdelijke uitnodigingstokens per tafel en rol (`N`, `O`, `Z`, `W`, `spec`)
+ * uit `tokensByTable` van de `POST /tournaments/<id>/rounds/<n>/generate` respons.
+ */
+export function extractTokensByTable(
+  data: unknown,
+  tables: readonly TdTableAssignment[] = [],
+  pairs: readonly TdRegisteredPair[] = []
+): TdTableInvites[] {
+  if (!data || typeof data !== 'object') return [];
+  const rawMap = (data as { tokensByTable?: unknown }).tokensByTable;
+  if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return [];
+
+  const tableLookup = new Map<string, TdTableAssignment>();
+  for (const tbl of tables) {
+    tableLookup.set(tbl.tableId, tbl);
+  }
+
+  const allRoles: readonly TdInviteRole[] = [...TD_DISPLAY_SEATS, 'spec'];
+  const result: TdTableInvites[] = [];
+
+  for (const [rawTableId, rawTokens] of Object.entries(rawMap as Record<string, unknown>)) {
+    const tableId = rawTableId.trim();
+    if (!tableId || !rawTokens || typeof rawTokens !== 'object' || Array.isArray(rawTokens)) {
+      continue;
+    }
+    const tokenObj = rawTokens as Record<string, unknown>;
+    const matchedTable = tableLookup.get(tableId);
+    const resolvedSeats = matchedTable
+      ? resolveAssignmentSeatsWithPairs(matchedTable, pairs)
+      : undefined;
+
+    const invites: Partial<Record<TdInviteRole, TdSeatInvite>> = {};
+    for (const role of allRoles) {
+      const rawTok = tokenObj[role];
+      if (typeof rawTok !== 'string' || !rawTok.trim()) continue;
+      const name = role !== 'spec' ? resolvedSeats?.[role]?.name?.trim() : undefined;
+      invites[role] = {
+        tableId,
+        role,
+        token: rawTok.trim(),
+        ...(name ? { name } : {}),
+      };
+    }
+
+    if (Object.keys(invites).length > 0) {
+      result.push({ tableId, invites });
+    }
+  }
+
+  return result;
+}
+
+/**
  * Haalt de ververste stoeluitnodiging uit een replace-seat respons ({ ok, tableId, seat, token }).
  */
 export function extractReplacedSeatInvite(
@@ -802,6 +935,25 @@ function redactTdResponse(value: unknown): unknown {
         redactedMap[tk] = typeof tv === 'string' && tv.length > 0 ? '[redacted]' : tv;
       }
       out[key] = redactedMap;
+    } else if (
+      lower === 'tokensbytable' &&
+      val !== null &&
+      typeof val === 'object' &&
+      !Array.isArray(val)
+    ) {
+      const redactedTables: Record<string, unknown> = {};
+      for (const [tableId, tableTokens] of Object.entries(val as Record<string, unknown>)) {
+        if (tableTokens !== null && typeof tableTokens === 'object' && !Array.isArray(tableTokens)) {
+          const inner: Record<string, unknown> = {};
+          for (const [tk, tv] of Object.entries(tableTokens as Record<string, unknown>)) {
+            inner[tk] = typeof tv === 'string' && tv.length > 0 ? '[redacted]' : tv;
+          }
+          redactedTables[tableId] = inner;
+        } else {
+          redactedTables[tableId] = redactTdResponse(tableTokens);
+        }
+      }
+      out[key] = redactedTables;
     } else if (
       typeof val === 'string' &&
       val.length > 0 &&
@@ -982,6 +1134,7 @@ export function TdDashboard({
   initialStatus = null,
   initialAssignments = [],
   initialInvites = null,
+  initialTableInvites = [],
   initialReplacedToken = null,
   initialLastResponse = null,
   initialPairs = [],
@@ -1010,6 +1163,7 @@ export function TdDashboard({
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
   const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [activeInvites, setActiveInvites] = useState<TdTableInvites | null>(initialInvites);
+  const [tableInvites, setTableInvites] = useState<TdTableInvites[]>(initialTableInvites);
   const [copiedInviteKey, setCopiedInviteKey] = useState<string | null>(null);
   const [pauseReason, setPauseReason] = useState<string>('');
   const [assignTableId, setAssignTableId] = useState<string>('');
@@ -1047,6 +1201,7 @@ export function TdDashboard({
   useEffect(() => {
     return () => {
       setActiveInvites(null);
+      setTableInvites([]);
       setReplacedToken(null);
     };
   }, []);
@@ -1132,6 +1287,10 @@ export function TdDashboard({
           ) {
             setAssignments(parseTournamentTablesFromStatus(data));
           }
+          const loadedPairs = parsePairsFromStatus(data);
+          if (loadedPairs.length > 0) {
+            setPairsDraft(loadedPairs);
+          }
           return t('tdDashboard.statusBijgewerkt');
         }
       );
@@ -1200,6 +1359,7 @@ export function TdDashboard({
       setTournamentId(result.tournamentId);
       setConfirmingFinish(false);
       setActiveInvites(null);
+      setTableInvites([]);
       setCopiedInviteKey(null);
       setReplacedToken(null);
       setTokenCopied(false);
@@ -1228,6 +1388,7 @@ export function TdDashboard({
     setConfirmingFinish(false);
     // Wis tijdelijke uitnodigingslinks/QR-codes bij wisselen van toernooi
     setActiveInvites(null);
+    setTableInvites([]);
     setCopiedInviteKey(null);
     setReplacedToken(null);
     setTokenCopied(false);
@@ -1414,11 +1575,20 @@ export function TdDashboard({
 
   const handleUpdatePairField = (
     index: number,
-    field: 'pairKey' | 'label' | 'northName' | 'southName',
+    field: 'pairKey' | 'label' | 'northName' | 'southName' | 'player1' | 'player2',
     value: string
   ) => {
     setPairsDraft((prev) =>
-      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row))
+      prev.map((row, i) => {
+        if (i !== index) return row;
+        if (field === 'northName' || field === 'player1') {
+          return { ...row, player1: value, northName: value };
+        }
+        if (field === 'southName' || field === 'player2') {
+          return { ...row, player2: value, southName: value };
+        }
+        return { ...row, [field]: value };
+      })
     );
   };
 
@@ -1492,6 +1662,17 @@ export function TdDashboard({
       if (result.statusRes?.ok) {
         setStatusData(result.status ?? null);
         setAssignments(result.tables);
+        if (result.pairs && result.pairs.length > 0) {
+          setPairsDraft(result.pairs);
+        }
+      }
+      if (result.tableInvites.length > 0) {
+        const activePairs =
+          result.pairs && result.pairs.length > 0 ? result.pairs : pairsDraft;
+        setTableInvites(
+          extractTokensByTable(result.genRes.data, result.tables, activePairs)
+        );
+        setCopiedInviteKey(null);
       }
 
       if (result.statusRes?.ok && result.tablesEmpty) {
@@ -1651,6 +1832,7 @@ export function TdDashboard({
 
   const handleClearInvites = () => {
     setActiveInvites(null);
+    setTableInvites([]);
     setCopiedInviteKey(null);
     setReplacedToken(null);
     setTokenCopied(false);
@@ -1662,6 +1844,7 @@ export function TdDashboard({
     // Wis tijdelijke uitnodigingslinks en bevestigingsstatus bij wisselen van toernooi/sessie
     setConfirmingFinish(false);
     setActiveInvites(null);
+    setTableInvites([]);
     setCopiedInviteKey(null);
     setReplacedToken(null);
     setTokenCopied(false);
@@ -2145,15 +2328,15 @@ export function TdDashboard({
                     />
                     <input
                       type="text"
-                      value={pair.northName ?? ''}
-                      onChange={(e) => handleUpdatePairField(idx, 'northName', e.target.value)}
+                      value={pair.player1 ?? pair.northName ?? ''}
+                      onChange={(e) => handleUpdatePairField(idx, 'player1', e.target.value)}
                       placeholder={t('tdDashboard.speler1Placeholder')}
                       className="px-2 py-1 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                     />
                     <input
                       type="text"
-                      value={pair.southName ?? ''}
-                      onChange={(e) => handleUpdatePairField(idx, 'southName', e.target.value)}
+                      value={pair.player2 ?? pair.southName ?? ''}
+                      onChange={(e) => handleUpdatePairField(idx, 'player2', e.target.value)}
                       placeholder={t('tdDashboard.speler2Placeholder')}
                       className="px-2 py-1 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                     />
@@ -2598,12 +2781,15 @@ export function TdDashboard({
                   size={136}
                 />
 
-                <code
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-testid={`td-invite-link-${invite.role}`}
-                  className="w-full break-all px-2 py-1 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-slate-700 dark:text-slate-200 select-all"
+                  className="w-full break-all px-2 py-1 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-emerald-800 dark:text-emerald-300 hover:underline select-all"
                 >
                   {link}
-                </code>
+                </a>
 
                 <button
                   type="button"
@@ -2694,6 +2880,123 @@ export function TdDashboard({
           );
         })()}
 
+        {/* Tijdelijk paneel: uitnodigingslinks & QR-codes per tafel uit tokensByTable */}
+        {tableInvites.length > 0 && (
+          <section
+            data-testid="td-invites-by-table-panel"
+            className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30 p-4 shadow-sm space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5 min-w-0">
+                <h2 className="text-sm font-bold text-amber-950 dark:text-amber-100 flex items-center gap-2">
+                  <Link2 className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" aria-hidden="true" />
+                  <span>{t('tdDashboard.uitnodigingenTitel')}</span>
+                </h2>
+                <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80">
+                  {t('tdDashboard.uitnodigingenOpmerking')}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="td-clear-table-invites-btn"
+                onClick={handleClearInvites}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              >
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('tdDashboard.wisUitnodigingenKnop')}</span>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {tableInvites.map((tableEntry) => {
+                const roles: readonly TdInviteRole[] = [...TD_DISPLAY_SEATS, 'spec'];
+                const entries = roles
+                  .map((role) => tableEntry.invites[role])
+                  .filter((inv): inv is TdSeatInvite => Boolean(inv));
+                return (
+                  <div
+                    key={tableEntry.tableId}
+                    data-testid={`td-table-invites-${tableEntry.tableId}`}
+                    className="space-y-2 border-t border-amber-200 dark:border-amber-800/60 pt-3 first:border-t-0 first:pt-0"
+                  >
+                    <div className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                      {tableEntry.tableId}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                      {entries.map((invite) => {
+                        const link = buildPlayerInviteUrl({
+                          baseUrl: playerBaseUrl,
+                          tableId: invite.tableId,
+                          token: invite.token,
+                          role: invite.role,
+                        });
+                        const isCopied = copiedInviteKey === `${invite.tableId}:${invite.role}`;
+                        const roleLabel =
+                          invite.role === 'spec'
+                            ? t('tdDashboard.kijkerRolLabel')
+                            : getSeatDisplayName(invite.role, taal);
+                        return (
+                          <div
+                            key={`${invite.tableId}-${invite.role}`}
+                            data-testid={`td-table-invite-card-${invite.tableId}-${invite.role}`}
+                            className="rounded-lg border border-slate-200 dark:border-slate-700 p-2.5 flex flex-col items-center gap-2 bg-white dark:bg-slate-950"
+                          >
+                            <div className="w-full flex items-center justify-between gap-1 text-[11px]">
+                              <span className="font-bold text-slate-900 dark:text-white">
+                                {roleLabel}
+                              </span>
+                              {invite.name && (
+                                <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 truncate">
+                                  {invite.name}
+                                </span>
+                              )}
+                            </div>
+
+                            <TdQrCode
+                              testId={`td-table-invite-qr-${invite.tableId}-${invite.role}`}
+                              value={link}
+                              label={`${invite.tableId} ${roleLabel} QR`}
+                              size={112}
+                            />
+
+                            <a
+                              href={link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-testid={`td-table-invite-link-${invite.tableId}-${invite.role}`}
+                              className="w-full break-all px-2 py-1 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-emerald-800 dark:text-emerald-300 hover:underline select-all"
+                            >
+                              {link}
+                            </a>
+
+                            <button
+                              type="button"
+                              data-testid={`td-table-copy-invite-${invite.tableId}-${invite.role}`}
+                              onClick={() => void handleCopyInviteLink(invite, link)}
+                              className="w-full inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border border-emerald-700/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <Check className="w-3 h-3 text-emerald-700" aria-hidden="true" />
+                              ) : (
+                                <Copy className="w-3 h-3" aria-hidden="true" />
+                              )}
+                              <span>
+                                {isCopied
+                                  ? t('tdDashboard.gekopieerdKnop')
+                                  : t('tdDashboard.kopieerLinkKnop')}
+                              </span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Overzicht toegewezen tafels (sessie-state) */}
         <section
           data-testid="td-assignments-list"
@@ -2709,7 +3012,9 @@ export function TdDashboard({
             </span>
           </div>
 
-          {assignments.length > 0 && (!activeInvites || Object.keys(activeInvites.invites).length === 0) && (
+          {assignments.length > 0 &&
+            tableInvites.length === 0 &&
+            (!activeInvites || Object.keys(activeInvites.invites).length === 0) && (
             <p
               data-testid="td-tokens-not-refetched-hint"
               className="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2"
@@ -2759,17 +3064,62 @@ export function TdDashboard({
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
-                        {TD_DISPLAY_SEATS.map((seat) => {
-                          const seatName = item.seats[seat]?.name;
-                          return seatName ? (
-                            <span key={`${item.tableId}-${seat}`}>
-                              <strong className="text-slate-900 dark:text-white">{seat}:</strong>{' '}
-                              {seatName}
-                            </span>
-                          ) : null;
-                        })}
-                      </div>
+                      {(() => {
+                        const resolved = resolveAssignmentSeatsWithPairs(item, pairsDraft);
+                        const nsLabel = taal === 'nl' ? 'N/Z' : 'N/S';
+                        const ewLabel = taal === 'en' ? 'E/W' : taal === 'fr' ? 'E/O' : 'O/W';
+                        const hasNs = Boolean(resolved.N?.name || resolved.Z?.name);
+                        const hasEw = Boolean(resolved.O?.name || resolved.W?.name);
+                        if (!hasNs && !hasEw) return null;
+                        return (
+                          <div className="flex flex-wrap gap-2 text-[11px] text-slate-700 dark:text-slate-200">
+                            {hasNs && (
+                              <span
+                                data-testid={`td-assignment-ns-${item.tableId}`}
+                                className="inline-flex flex-wrap items-center gap-x-2 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                              >
+                                <strong className="text-emerald-800 dark:text-emerald-300 font-mono">
+                                  {nsLabel}
+                                </strong>
+                                {resolved.N?.name && (
+                                  <span>
+                                    <strong className="text-slate-900 dark:text-white">N:</strong>{' '}
+                                    {resolved.N.name}
+                                  </span>
+                                )}
+                                {resolved.Z?.name && (
+                                  <span>
+                                    <strong className="text-slate-900 dark:text-white">Z:</strong>{' '}
+                                    {resolved.Z.name}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                            {hasEw && (
+                              <span
+                                data-testid={`td-assignment-ew-${item.tableId}`}
+                                className="inline-flex flex-wrap items-center gap-x-2 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                              >
+                                <strong className="text-amber-800 dark:text-amber-300 font-mono">
+                                  {ewLabel}
+                                </strong>
+                                {resolved.O?.name && (
+                                  <span>
+                                    <strong className="text-slate-900 dark:text-white">O:</strong>{' '}
+                                    {resolved.O.name}
+                                  </span>
+                                )}
+                                {resolved.W?.name && (
+                                  <span>
+                                    <strong className="text-slate-900 dark:text-white">W:</strong>{' '}
+                                    {resolved.W.name}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     <button

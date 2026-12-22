@@ -2437,6 +2437,12 @@ Reden: rustiger TD-scherm en geen lege/neppe overzichten; `test/loopschema-impor
 ### UI-S426-3
 Status: actief
 Bron: sessie 426
+Besluit: `buildPairsPayload` stuurt `player1`/`player2` (plus `pairKey`, `label`, `direction`, `status`) i.p.v. `northName`/`southName` —
+Reden: backend `TournamentObject` bewaart namen onder `player1`/`player2`; test 2 in `test/sessie426TdSetup.test.tsx` bewust bijgewerkt (B6).
+
+### UI-S426-4
+Status: actief
+Bron: sessie 426
 Besluit: Na `POST /tournaments/<id>/rounds/<n>/generate` direct `GET /tournaments/<id>/status` verversen —
 Reden: `pairCount`, `movement`, `currentRound` en `tables` blijven synchroon.
 <!-- END GENERATED DECISIONS -->

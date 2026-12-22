@@ -21,8 +21,23 @@ export type TdMovementPreset = 'howell' | 'mitchell' | 'multiplex-nbb-93';
 export interface TdRegisteredPair {
   pairKey: string;
   label?: string;
+  direction?: string;
+  status?: string;
+  player1?: string;
+  player2?: string;
+  /** @deprecated Gebruik `player1` (blijft ondersteund voor backward-compat). */
   northName?: string;
+  /** @deprecated Gebruik `player2` (blijft ondersteund voor backward-compat). */
   southName?: string;
+}
+
+export interface TdApiPairPayload {
+  pairKey: string;
+  label?: string;
+  direction?: string;
+  status?: string;
+  player1?: string;
+  player2?: string;
 }
 
 export interface TdNormalizedMovementTable {
@@ -92,12 +107,14 @@ export function genereerStandaardParenLijst(
       paren.push({
         pairKey: maakPaarSleutel('mitchell', i, 'NZ'),
         label: maakPaarLabel('mitchell', i, 'NZ', taal),
+        direction: 'NS',
       });
     }
     for (let i = 1; i <= aantalTafels; i++) {
       paren.push({
         pairKey: maakPaarSleutel('mitchell', i, 'OW'),
         label: maakPaarLabel('mitchell', i, 'OW', taal),
+        direction: 'EW',
       });
     }
     return paren;
@@ -115,17 +132,18 @@ export function genereerStandaardParenLijst(
 
 /**
  * Valideert en normaliseert een lijst paren voor `POST /tournaments/<id>/pairs`.
- * Weigert lege lijsten, lege `pairKey`-waarden en dubbele `pairKey`-waarden (case-insensitive).
+ * Verstuurt expliciet `player1` / `player2` (met fallback uit legacy `northName`/`southName`)
+ * en behoudt `pairKey`, `label`, `direction` en `status`.
  */
 export function buildPairsPayload(pairs: readonly TdRegisteredPair[]): {
-  pairs: TdRegisteredPair[];
+  pairs: TdApiPairPayload[];
 } {
   if (pairs.length === 0) {
     throw new Error('Voeg minimaal één paar toe voordat je opslaat.');
   }
 
   const seenKeys = new Set<string>();
-  const cleaned: TdRegisteredPair[] = [];
+  const cleaned: TdApiPairPayload[] = [];
 
   for (let i = 0; i < pairs.length; i++) {
     const raw = pairs[i];
@@ -140,18 +158,67 @@ export function buildPairsPayload(pairs: readonly TdRegisteredPair[]): {
     seenKeys.add(normalizedKey);
 
     const label = raw.label?.trim();
-    const northName = raw.northName?.trim();
-    const southName = raw.southName?.trim();
+    const direction = raw.direction?.trim();
+    const status = raw.status?.trim();
+    const player1 = raw.player1?.trim() || raw.northName?.trim() || '';
+    const player2 = raw.player2?.trim() || raw.southName?.trim() || '';
 
     cleaned.push({
       pairKey,
       ...(label ? { label } : {}),
-      ...(northName ? { northName } : {}),
-      ...(southName ? { southName } : {}),
+      ...(direction ? { direction } : {}),
+      ...(status ? { status } : {}),
+      ...(player1 ? { player1 } : {}),
+      ...(player2 ? { player2 } : {}),
     });
   }
 
   return { pairs: cleaned };
+}
+
+/**
+ * Leest geregistreerde paren uit `GET /tournaments/<id>/status` en houdt
+ * `player1`/`player2` én legacy `northName`/`southName` synchroon.
+ */
+export function parsePairsFromStatus(data: unknown): TdRegisteredPair[] {
+  if (!data || typeof data !== 'object') return [];
+  const rawPairs = (data as { pairs?: unknown }).pairs;
+  if (!Array.isArray(rawPairs)) return [];
+
+  const result: TdRegisteredPair[] = [];
+  for (const item of rawPairs) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const pairKey = typeof obj.pairKey === 'string' ? obj.pairKey.trim() : '';
+    if (!pairKey) continue;
+    const label = typeof obj.label === 'string' && obj.label.trim() ? obj.label.trim() : undefined;
+    const direction =
+      typeof obj.direction === 'string' && obj.direction.trim() ? obj.direction.trim() : undefined;
+    const status =
+      typeof obj.status === 'string' && obj.status.trim() ? obj.status.trim() : undefined;
+    const p1 =
+      typeof obj.player1 === 'string' && obj.player1.trim()
+        ? obj.player1.trim()
+        : typeof obj.northName === 'string' && obj.northName.trim()
+          ? obj.northName.trim()
+          : undefined;
+    const p2 =
+      typeof obj.player2 === 'string' && obj.player2.trim()
+        ? obj.player2.trim()
+        : typeof obj.southName === 'string' && obj.southName.trim()
+          ? obj.southName.trim()
+          : undefined;
+
+    result.push({
+      pairKey,
+      ...(label ? { label } : {}),
+      ...(direction ? { direction } : {}),
+      ...(status ? { status } : {}),
+      ...(p1 ? { player1: p1, northName: p1 } : {}),
+      ...(p2 ? { player2: p2, southName: p2 } : {}),
+    });
+  }
+  return result;
 }
 
 type LegacyTafelInput = LoopschemaTafel & {
@@ -462,10 +529,9 @@ export function isLoopschemaWeergaveKlaar({
   if (!tournamentId.trim()) return false;
   if (!hasMovement) return false;
   if (expectedPairCount < 1 || pairs.length < expectedPairCount) return false;
-  return pairs.every(
-    (pair) =>
-      Boolean(pair.pairKey.trim()) &&
-      Boolean(pair.northName?.trim()) &&
-      Boolean(pair.southName?.trim())
-  );
+  return pairs.every((pair) => {
+    const p1 = (pair.player1?.trim() || pair.northName?.trim() || '').length > 0;
+    const p2 = (pair.player2?.trim() || pair.southName?.trim() || '').length > 0;
+    return Boolean(pair.pairKey.trim()) && p1 && p2;
+  });
 }
