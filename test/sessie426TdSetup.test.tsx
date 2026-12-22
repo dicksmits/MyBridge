@@ -18,9 +18,15 @@ import {
 import {
   leesVerbindingsParamsUitUrl,
   bouwLiveUitnodigingsUrl,
+  applyLiveServerMessage,
+  createInitialLiveTableState,
 } from '../src/network/liveTableState';
 import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
-import { bouwWebSocketUrl } from '../src/network/RemoteTableTransport';
+import {
+  RemoteTableTransport,
+  bouwWebSocketUrl,
+  CLOSE_CODE_AUTH_FAILED,
+} from '../src/network/RemoteTableTransport';
 import {
   genereerStandaardParenLijst,
   buildPairsPayload,
@@ -1055,7 +1061,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
       });
     }
 
-    // URL-hash uitlezen in join-flow (met en zonder tournament)
+    // URL-hash uitlezen in join-flow (met en zonder tournament/role)
     const parsedWithTournament = leesVerbindingsParamsUitUrl(
       '',
       '#table=T1&token=tok_O_123&role=O&tournament=club%20avond%2F2026'
@@ -1063,6 +1069,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(parsedWithTournament).toEqual({
       tableId: 'T1',
       token: 'tok_O_123',
+      role: 'O',
       tournamentId: 'club avond/2026',
     });
 
@@ -1070,6 +1077,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(parsedStandalone).toEqual({
       tableId: 'T1',
       token: 'tok_O_solo',
+      role: 'O',
     });
 
     const liveUrl = bouwLiveUitnodigingsUrl({
@@ -1113,5 +1121,124 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(bouwWebSocketUrl('https://tables.example.com', 'T1')).toBe(
       'wss://tables.example.com/tables/T1/ws'
     );
+  });
+
+  it('18. stuurt direct na ws.onopen join-velden (tournament, table, role, token), toont weigering/sluiting zichtbaar en verwerkt welcome (role/mySeat)', () => {
+    class MockWs {
+      static OPEN = 1;
+      static CLOSED = 3;
+      static instances: MockWs[] = [];
+      url: string;
+      readyState = MockWs.OPEN;
+      sent: string[] = [];
+      onopen: (() => void) | null = null;
+      onmessage: ((ev: { data: string }) => void) | null = null;
+      onclose: ((ev: { code: number; reason?: string }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(url: string) {
+        this.url = url;
+        MockWs.instances.push(this);
+      }
+      send(data: string) {
+        this.sent.push(data);
+      }
+      close(code = 1000, reason = '') {
+        this.readyState = MockWs.CLOSED;
+        this.onclose?.({ code, reason });
+      }
+    }
+
+    const origWs = globalThis.WebSocket;
+    (globalThis as unknown as { WebSocket: typeof MockWs }).WebSocket = MockWs;
+    const closeNotices: Array<{ code: number; reason: string }> = [];
+    const logged: Array<{ direction: string; payload: unknown }> = [];
+    try {
+      const transport = new RemoteTableTransport({
+        onConnectionChange: () => undefined,
+        onWelcome: () => undefined,
+        onSnapshot: () => undefined,
+        onEvent: () => undefined,
+        onError: () => undefined,
+        onCloseNotice: (code, reason) => closeNotices.push({ code, reason }),
+        onMessageLog: (entry) => logged.push({ direction: entry.direction, payload: entry.payload }),
+      });
+
+      transport.connect({
+        url: 'https://tables.example.com',
+        tableId: 'T1',
+        token: 'tok_O_secret',
+        clientName: 'Piet',
+        tournamentId: 'test-101',
+        role: 'O',
+      });
+
+      const ws = MockWs.instances[0];
+      expect(ws).toBeDefined();
+      ws.onopen?.();
+
+      expect(ws.sent).toHaveLength(1);
+      expect(JSON.parse(ws.sent[0])).toEqual({
+        v: 1,
+        type: 'hello',
+        token: 'tok_O_secret',
+        clientName: 'Piet',
+        lastSeq: 0,
+        table: 'T1',
+        tournament: 'test-101',
+        role: 'O',
+      });
+      // Token moet in de log altijd gemaskeerd zijn
+      expect(JSON.stringify(logged[0])).not.toContain('tok_O_secret');
+
+      // Ook auth_failed / overige non-manual close-codes worden gemeld via onCloseNotice
+      ws.close(CLOSE_CODE_AUTH_FAILED, 'INVALID_TOKEN');
+      expect(closeNotices).toEqual([{ code: CLOSE_CODE_AUTH_FAILED, reason: 'INVALID_TOKEN' }]);
+    } finally {
+      (globalThis as unknown as { WebSocket: typeof WebSocket }).WebSocket = origWs;
+    }
+
+    // applyLiveServerMessage verwerkt welcome met mySeat fallback en ontbrekende seats veilig
+    const afterWelcome = applyLiveServerMessage(createInitialLiveTableState('T1'), {
+      v: 1,
+      seq: 1,
+      type: 'welcome',
+      tableId: 'T1',
+      phase: 'WAITING_FOR_PLAYERS',
+      mySeat: 'O',
+      seats: [],
+    } as unknown as Parameters<typeof applyLiveServerMessage>[1]);
+    expect(afterWelcome.role).toBe('O');
+    expect(afterWelcome.phase).toBe('WAITING_FOR_PLAYERS');
+    expect(afterWelcome.seats.find((s) => s.seat === 'O')?.connected).toBe(true);
+
+    // LiveBridgeTable toont auth_failed banner en gesloten verbinding zichtbaar zonder ?debug=1
+    const authFailedHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialConnectionStatus="auth_failed"
+          initialCloseNotice={{ code: CLOSE_CODE_AUTH_FAILED, reason: 'INVALID_TOKEN' }}
+          initialError={{
+            v: 1,
+            type: 'error',
+            code: 'INVALID_TOKEN',
+            message: 'Token geweigerd',
+          }}
+        />
+      </I18nProvider>
+    );
+    expect(authFailedHtml).toContain('data-testid="live-auth-failed-banner"');
+    expect(authFailedHtml).toContain('Token geweigerd');
+
+    const closedHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialConnectionStatus="closed"
+          initialCloseNotice={{ code: 1008, reason: 'SEAT_TAKEN' }}
+        />
+      </I18nProvider>
+    );
+    expect(closedHtml).toContain('data-testid="live-closed-banner"');
+    expect(closedHtml).toContain('1008');
+    expect(closedHtml).toContain('SEAT_TAKEN');
   });
 });

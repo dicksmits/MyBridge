@@ -2,11 +2,26 @@ import type {
   ClientMessage,
   ConnectionStatus,
   ProtocolLogEntry,
+  Role,
   ServerMessage,
   TablePhase,
 } from "./protocol";
 import type { TableConnectOptions, TableTransport, TableTransportEvents } from "./TableTransport";
 import { redactProtocolPayload } from "./liveTableState";
+
+type HelloJoinPayload = Extract<ClientMessage, { type: "hello" }> & {
+  table?: string;
+  tournament?: string;
+  role?: Role;
+};
+
+const AUTH_REJECT_ERROR_CODES = new Set([
+  "INVALID_TOKEN",
+  "UNAUTHORIZED",
+  "AUTH_FAILED",
+  "TOKEN_EXPIRED",
+  "SEAT_TAKEN",
+]);
 
 export const CLOSE_CODE_REPLACED = 4001;
 export const CLOSE_CODE_TABLE_EXPIRED = 4004;
@@ -143,12 +158,14 @@ export class RemoteTableTransport implements TableTransport {
     this.detachSocket();
 
     const trimmedTournamentId = opts.tournamentId?.trim();
+    const role = opts.role;
     this.currentOpts = {
       url: opts.url.trim(),
       token: opts.token.trim(),
       clientName: opts.clientName.trim() || "Speler",
       tableId: opts.tableId.trim(),
       ...(trimmedTournamentId ? { tournamentId: trimmedTournamentId } : {}),
+      ...(role ? { role } : {}),
     };
     this.manualClose = false;
     this.stopReason = "none";
@@ -179,12 +196,22 @@ export class RemoteTableTransport implements TableTransport {
     ws.onopen = () => {
       if (this.ws !== ws || !this.currentOpts) return;
       this.emitStatus("open");
-      const hello: ClientMessage = {
+      const hasJoinContext = Boolean(this.currentOpts.tournamentId || this.currentOpts.role);
+      const hello: HelloJoinPayload = {
         v: 1,
         type: "hello",
         token: this.currentOpts.token,
         clientName: this.currentOpts.clientName || "Speler",
         lastSeq: this.lastSeq,
+        ...(hasJoinContext
+          ? {
+              table: this.currentOpts.tableId,
+              ...(this.currentOpts.tournamentId
+                ? { tournament: this.currentOpts.tournamentId }
+                : {}),
+              ...(this.currentOpts.role ? { role: this.currentOpts.role } : {}),
+            }
+          : {}),
       };
       this.emitLog("out", hello.type, hello);
       ws.send(JSON.stringify(hello));
@@ -236,7 +263,7 @@ export class RemoteTableTransport implements TableTransport {
       } else if (msg.type === "event") {
         this.events.onEvent(msg);
       } else if (msg.type === "error") {
-        if (msg.code === "INVALID_TOKEN") {
+        if (AUTH_REJECT_ERROR_CODES.has(msg.code)) {
           this.stopReason = "auth_failed";
         }
         this.events.onError(msg);
@@ -251,14 +278,19 @@ export class RemoteTableTransport implements TableTransport {
       if (this.ws === ws) {
         this.ws = null;
       }
-      if (ev?.code === CLOSE_CODE_REPLACED) {
+      const closeCode = typeof ev?.code === "number" ? ev.code : 1006;
+      const closeReason = ev?.reason || "";
+      if (closeCode === CLOSE_CODE_REPLACED) {
         this.stopReason = "replaced";
-        this.events.onCloseNotice?.(CLOSE_CODE_REPLACED, ev.reason || "REPLACED");
-      } else if (ev?.code === CLOSE_CODE_TABLE_EXPIRED) {
+        this.events.onCloseNotice?.(CLOSE_CODE_REPLACED, closeReason || "REPLACED");
+      } else if (closeCode === CLOSE_CODE_TABLE_EXPIRED) {
         this.stopReason = "expired";
-        this.events.onCloseNotice?.(CLOSE_CODE_TABLE_EXPIRED, ev.reason || "TABLE_EXPIRED");
-      } else if (ev?.code === CLOSE_CODE_AUTH_FAILED) {
+        this.events.onCloseNotice?.(CLOSE_CODE_TABLE_EXPIRED, closeReason || "TABLE_EXPIRED");
+      } else if (closeCode === CLOSE_CODE_AUTH_FAILED) {
         this.stopReason = "auth_failed";
+        this.events.onCloseNotice?.(CLOSE_CODE_AUTH_FAILED, closeReason || "AUTH_FAILED");
+      } else if (!this.manualClose) {
+        this.events.onCloseNotice?.(closeCode, closeReason);
       }
 
       const nextStatus: ConnectionStatus =

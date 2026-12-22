@@ -52,6 +52,7 @@ export interface UrlConnectionParams {
   tableId?: string;
   token?: string;
   name?: string;
+  role?: Role;
   tournamentId?: string;
   debug?: boolean;
 }
@@ -144,6 +145,9 @@ export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConne
   const queryTournament = pickFirst(queryParams, ["tournament", "tournamentId"]);
   const tournamentId = hashTournament || queryTournament;
 
+  const rawRole = pickFirst(hashParams, ["role"]) || pickFirst(queryParams, ["role"]);
+  const role = normalizeRoleParam(rawRole);
+
   const debugRaw = (pickFirst(queryParams, ["debug"]) || pickFirst(hashParams, ["debug"])).toLowerCase();
   const debug = debugRaw === "1" || debugRaw === "true";
 
@@ -152,6 +156,7 @@ export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConne
     ...(tableId ? { tableId } : {}),
     ...(token ? { token } : {}),
     ...(name ? { name } : {}),
+    ...(role ? { role } : {}),
     ...(tournamentId ? { tournamentId } : {}),
     ...(debug ? { debug: true } : {}),
   };
@@ -352,6 +357,19 @@ function isSeat(val: unknown): val is Seat {
   return val === "N" || val === "O" || val === "Z" || val === "W";
 }
 
+function isRole(val: unknown): val is Role {
+  return isSeat(val) || val === "spec";
+}
+
+function normalizeRoleParam(raw: string): Role | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.toLowerCase() === "spec") return "spec";
+  const upper = trimmed.toUpperCase();
+  if (isSeat(upper)) return upper;
+  return null;
+}
+
 function isSeatInfoArray(val: unknown): val is SeatInfo[] {
   return Array.isArray(val) && val.every((item) => item && typeof item === "object" && isSeat((item as SeatInfo).seat));
 }
@@ -453,12 +471,26 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
   });
 
   if (msg.type === "welcome") {
+    const rawWelcome = msg as typeof msg & { mySeat?: unknown };
+    const resolvedRole: Role | null = isRole(rawWelcome.role)
+      ? rawWelcome.role
+      : isRole(rawWelcome.mySeat)
+        ? rawWelcome.mySeat
+        : null;
+    const rawSeats = Array.isArray(msg.seats) ? msg.seats : [];
+    const baseSeats = Array.isArray(msg.seats) ? ensureAllSeats(msg.seats) : state.seats;
+    const nextSeats =
+      isSeat(resolvedRole) && !rawSeats.some((s) => s.seat === resolvedRole)
+        ? baseSeats.map((s) =>
+            s.seat === resolvedRole ? { ...s, connected: true } : s
+          )
+        : baseSeats;
     return withSeq({
       ...state,
-      tableId: msg.tableId,
-      role: msg.role,
-      phase: msg.phase,
-      seats: ensureAllSeats(msg.seats),
+      tableId: typeof msg.tableId === "string" && msg.tableId ? msg.tableId : state.tableId,
+      role: resolvedRole,
+      phase: typeof msg.phase === "string" ? msg.phase : state.phase,
+      seats: nextSeats,
     });
   }
 

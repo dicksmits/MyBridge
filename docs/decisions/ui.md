@@ -2431,20 +2431,20 @@ Reden: testbaar buiten React zonder extra dependencies.
 ### UI-S426-2
 Status: actief
 Bron: sessie 426
-Besluit: Voorbeeld-eindstand verwijderd en loopbriefje/tafelschema pas bij complete spelernamen getoond —
-Reden: rustiger TD-scherm; `test/loopschema-importer.test.tsx`, `test/sessie273ToernooioverzichtEnClubavond.test.tsx` en `test/sessie211ToernooiDashboardRrs.test.tsx` bewust bijgewerkt (B6).
+Besluit: Voorbeeld-eindstand weg; loopbriefje/tafelschema pas bij complete spelernamen —
+Reden: rustiger TD-scherm; `loopschema-importer`, `sessie273` en `sessie211` bewust bijgewerkt (B6).
 
 ### UI-S426-3
 Status: actief
 Bron: sessie 426
-Besluit: `buildPairsPayload` stuurt `player1`/`player2` i.p.v. `northName`/`southName` —
-Reden: backend `TournamentObject` bewaart namen zo; test 2 in `test/sessie426TdSetup.test.tsx` bewust bijgewerkt (B6).
+Besluit: `buildPairsPayload` stuurt `player1`/`player2` —
+Reden: backend `TournamentObject`-schema; test 2 in `sessie426TdSetup` bijgewerkt (B6).
 
 ### UI-S426-4
 Status: actief
 Bron: sessie 426
-Besluit: `tournament=<encodeURIComponent(id)>` in uitnodigingshash en optioneel meegelezen in join-flow —
-Reden: toernooicontext bij openen van stoellinks zonder `X-Admin-Key` te lekken; test 16 in `test/sessie426TdSetup.test.tsx` bewust bijgewerkt (B6).
+Besluit: `tournament`/`role` in hash & `ws.onopen`-join + zichtbare fout-/sluitbanners en `mySeat`-fallback —
+Reden: stoelclaim en foutfeedback zonder `protocol.ts` te wijzigen; tests 16–17 bewust bijgewerkt (B6).
 
 ### UI-S426-5
 Status: actief

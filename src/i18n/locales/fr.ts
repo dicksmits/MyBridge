@@ -1629,6 +1629,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     foutNotYourTurn: 'Ce n’est pas votre tour.',
     foutIllegalCard: 'Cette carte n’est pas autorisée par le serveur.',
     foutForbidden: 'Vous n’avez pas l’autorisation pour cette action.',
+    foutInvalidToken: 'Jeton invalide ou expiré. La place n’a pas pu être prise.',
+    foutSeatTaken: 'Cette place est déjà prise ou refusée par le serveur.',
+    verbindingGeslotenMelding: 'Connexion fermée (code {code}).',
   },
   tdDashboard: {
     titel: 'Tableau de bord Arbitre / Admin',

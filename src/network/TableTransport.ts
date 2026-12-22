@@ -3,6 +3,7 @@ import type {
   ErrorMessage,
   EventMessage,
   ProtocolLogEntry,
+  Role,
   SnapshotMessage,
   TablePhase,
   WelcomeMessage,
@@ -24,6 +25,7 @@ export interface TableConnectOptions {
   clientName: string;
   tableId: string;
   tournamentId?: string;
+  role?: Role;
 }
 
 export interface TableTransport {

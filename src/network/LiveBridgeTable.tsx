@@ -15,6 +15,7 @@ import type {
   ErrorCode,
   ErrorMessage,
   ProtocolLogEntry,
+  Role,
   Seat,
 } from './protocol';
 import {
@@ -99,6 +100,8 @@ function getFriendlyErrorKey(
   | 'liveTable.foutNotYourTurn'
   | 'liveTable.foutIllegalCard'
   | 'liveTable.foutForbidden'
+  | 'liveTable.foutInvalidToken'
+  | 'liveTable.foutSeatTaken'
   | null {
   switch (code) {
     case 'WRONG_PHASE':
@@ -109,10 +112,25 @@ function getFriendlyErrorKey(
       return 'liveTable.foutIllegalCard';
     case 'FORBIDDEN':
       return 'liveTable.foutForbidden';
+    case 'INVALID_TOKEN':
+    case 'TOKEN_EXPIRED':
+    case 'AUTH_FAILED':
+    case 'UNAUTHORIZED':
+      return 'liveTable.foutInvalidToken';
+    case 'SEAT_TAKEN':
+      return 'liveTable.foutSeatTaken';
     default:
       return null;
   }
 }
+
+const PERSISTENT_ERROR_CODES = new Set<string>([
+  'INVALID_TOKEN',
+  'TOKEN_EXPIRED',
+  'AUTH_FAILED',
+  'UNAUTHORIZED',
+  'SEAT_TAKEN',
+]);
 
 export function LiveBridgeTable({
   initialUrlSearch,
@@ -147,6 +165,7 @@ export function LiveBridgeTable({
   const [tableId, setTableId] = useState<string>(urlParams.tableId ?? '');
   const [token, setToken] = useState<string>(urlParams.token ?? '');
   const [tournamentId] = useState<string>(urlParams.tournamentId ?? '');
+  const [requestedRole] = useState<Role | undefined>(urlParams.role);
   const [clientName, setClientName] = useState<string>(
     urlParams.name || defaultClientName || ''
   );
@@ -183,7 +202,8 @@ export function LiveBridgeTable({
       nextTableId: string,
       nextToken: string,
       nextName: string,
-      nextTournamentId?: string
+      nextTournamentId?: string,
+      nextRole?: Role
     ) => {
       const sUrl = nextServerUrl.trim();
       const tId = nextTableId.trim();
@@ -228,14 +248,15 @@ export function LiveBridgeTable({
         token: tok,
         clientName: nextName.trim() || 'Speler',
         ...(tourId ? { tournamentId: tourId } : {}),
+        ...(nextRole ? { role: nextRole } : {}),
       });
     },
     [appendLog]
   );
 
   const handleConnect = useCallback(() => {
-    connectWith(serverUrl, tableId, token, clientName, tournamentId);
-  }, [connectWith, serverUrl, tableId, token, clientName, tournamentId]);
+    connectWith(serverUrl, tableId, token, clientName, tournamentId, requestedRole);
+  }, [connectWith, serverUrl, tableId, token, clientName, tournamentId, requestedRole]);
 
   const handleReconnect = useCallback(() => {
     if (transportRef.current) {
@@ -278,7 +299,8 @@ export function LiveBridgeTable({
         urlParams.tableId,
         urlParams.token,
         urlParams.name || defaultClientName || '',
-        urlParams.tournamentId
+        urlParams.tournamentId,
+        urlParams.role
       );
     }
     return () => {
@@ -287,9 +309,9 @@ export function LiveBridgeTable({
     };
   }, [connectWith, defaultClientName, initialState, urlParams]);
 
-  // Tijdelijke foutmelding automatisch verbergen
+  // Tijdelijke foutmelding automatisch verbergen (behalve auth-/stoelweigering)
   useEffect(() => {
-    if (!lastError) return;
+    if (!lastError || PERSISTENT_ERROR_CODES.has(lastError.code)) return;
     const timer = setTimeout(() => setLastError(null), ERROR_AUTO_DISMISS_MS);
     return () => clearTimeout(timer);
   }, [lastError]);
@@ -662,14 +684,29 @@ export function LiveBridgeTable({
                 <span>{t('networkPanel.reconnectKnop')}</span>
               </button>
             </div>
-          ) : isPaused ? (
+          ) : status === 'auth_failed' ? (
             <div
-              data-testid="live-paused-banner"
-              role="status"
-              className="px-3 py-2 rounded-lg border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 flex items-center gap-2 text-xs font-semibold"
+              data-testid="live-auth-failed-banner"
+              role="alert"
+              className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/60 text-red-900 dark:text-red-100 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
             >
-              <PauseCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
-              <span>{t('liveTable.gepauzeerdMelding')}</span>
+              <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
+                <span>{t('networkPanel.authFailedMelding')}</span>
+                {lastError?.code && (
+                  <span className="font-mono font-bold shrink-0">({lastError.code})</span>
+                )}
+                {lastError?.message && (
+                  <span className="text-red-700/90 dark:text-red-200/90 truncate">
+                    {lastError.message}
+                  </span>
+                )}
+                {!lastError?.message && closeNotice?.reason && (
+                  <span className="text-red-700/90 dark:text-red-200/90 truncate">
+                    {closeNotice.reason}
+                  </span>
+                )}
+              </span>
             </div>
           ) : lastError ? (
             <div
@@ -695,6 +732,41 @@ export function LiveBridgeTable({
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
+            </div>
+          ) : status === 'closed' && closeNotice ? (
+            <div
+              data-testid="live-closed-banner"
+              role="alert"
+              className="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
+            >
+              <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('liveTable.verbindingGeslotenMelding', { code: String(closeNotice.code) })}
+                </span>
+                {closeNotice.reason && (
+                  <span className="font-mono text-amber-800 dark:text-amber-200 truncate">
+                    ({closeNotice.reason})
+                  </span>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={handleReconnect}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                <span>{t('networkPanel.reconnectKnop')}</span>
+              </button>
+            </div>
+          ) : isPaused ? (
+            <div
+              data-testid="live-paused-banner"
+              role="status"
+              className="px-3 py-2 rounded-lg border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 flex items-center gap-2 text-xs font-semibold"
+            >
+              <PauseCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.gepauzeerdMelding')}</span>
             </div>
           ) : null}
         </div>

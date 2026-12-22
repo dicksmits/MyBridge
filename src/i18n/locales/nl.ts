@@ -1619,6 +1619,9 @@ export const nlVertalingen = {
     foutNotYourTurn: 'U bent nog niet aan de beurt.',
     foutIllegalCard: 'Deze kaart is niet toegestaan volgens de server.',
     foutForbidden: 'U heeft geen toestemming voor deze actie.',
+    foutInvalidToken: 'Ongeldig of verlopen token. De stoel kon niet worden ingenomen.',
+    foutSeatTaken: 'Deze stoel is al ingenomen of geweigerd door de server.',
+    verbindingGeslotenMelding: 'Verbinding gesloten (code {code}).',
   },
   tdDashboard: {
     titel: 'TD- & Beheerdersoverzicht',

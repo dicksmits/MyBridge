@@ -1625,6 +1625,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     foutNotYourTurn: 'It is not your turn.',
     foutIllegalCard: 'That card is not allowed by the server.',
     foutForbidden: 'You do not have permission for this action.',
+    foutInvalidToken: 'Invalid or expired token. The seat could not be claimed.',
+    foutSeatTaken: 'This seat is already taken or rejected by the server.',
+    verbindingGeslotenMelding: 'Connection closed (code {code}).',
   },
   tdDashboard: {
     titel: 'TD & Admin Dashboard',
