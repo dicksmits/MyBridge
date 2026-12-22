@@ -1706,6 +1706,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     annuleerKnop: 'Cancel',
     toernooiAfgerond: 'Tournament finished.',
     tokensNietOpgehaaldHint: 'Original seat tokens are not refetched for security reasons. Use Replace seat to issue a new link and QR code.',
+    nieuwToernooiTitel: 'Create new tournament',
+    nieuwToernooiTitelPlaceholder: 'E.g. Monday club drive',
+    totaalRondesLabel: 'Rounds',
+    nieuwToernooiKnop: 'Create',
+    toernooiAangemaakt: 'Tournament created and list refreshed.',
+    foutNieuwToernooiOngeldig: 'Enter Tournament ID, title, and a valid number of rounds (≥ 1).',
   },
   kaartNotatie: {
     rangNamen: {

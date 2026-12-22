@@ -1700,6 +1700,12 @@ export const nlVertalingen = {
     annuleerKnop: 'Annuleer',
     toernooiAfgerond: 'Toernooi afgerond.',
     tokensNietOpgehaaldHint: 'Oorspronkelijke stoeltokens worden om veiligheidsredenen niet opnieuw opgehaald. Gebruik Stoel vervangen om een nieuwe link en QR-code uit te geven.',
+    nieuwToernooiTitel: 'Nieuw toernooi aanmaken',
+    nieuwToernooiTitelPlaceholder: 'Bijv. Maandagavond drive',
+    totaalRondesLabel: 'Rondes',
+    nieuwToernooiKnop: 'Aanmaken',
+    toernooiAangemaakt: 'Toernooi aangemaakt en lijst ververst.',
+    foutNieuwToernooiOngeldig: 'Vul Toernooi-ID, titel en een geldig aantal rondes (≥ 1) in.',
   },
   kaartNotatie: {
     rangNamen: {

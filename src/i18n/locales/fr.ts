@@ -1710,6 +1710,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     annuleerKnop: 'Annuler',
     toernooiAfgerond: 'Tournoi terminé.',
     tokensNietOpgehaaldHint: 'Les jetons d’origine ne sont pas rechargés par sécurité. Utilisez Remplacer place pour émettre un nouveau lien et code QR.',
+    nieuwToernooiTitel: 'Créer un nouveau tournoi',
+    nieuwToernooiTitelPlaceholder: 'Ex. Tournoi du lundi',
+    totaalRondesLabel: 'Rondes',
+    nieuwToernooiKnop: 'Créer',
+    toernooiAangemaakt: 'Tournoi créé et liste actualisée.',
+    foutNieuwToernooiOngeldig: 'Saisissez ID tournoi, titre et un nombre de rondes valide (≥ 1).',
   },
   kaartNotatie: {
     rangNamen: {

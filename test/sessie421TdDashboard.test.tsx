@@ -23,6 +23,9 @@ import {
   parseTournamentsListResponse,
   parseTournamentTablesFromStatus,
   applyFinishedTournamentStatus,
+  buildCreateTournamentPayload,
+  parseCreatedTournamentResponse,
+  createTournamentAndRefresh,
 } from '../src/components/TdDashboard';
 
 describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
@@ -609,5 +612,116 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(confirmHtml).toContain('data-testid="td-cancel-finish-btn"');
     expect(confirmHtml).toContain('Bevestig afronden');
     expect(confirmHtml).toContain('Annuleer');
+  });
+
+  it('14. (Sessie 424) maakt een nieuw toernooi aan via POST /tournaments en ververst daarna direct GET /tournaments', async () => {
+    expect(
+      buildCreateTournamentPayload('  lente-2027 ', ' Lentedrive ', 6)
+    ).toEqual({
+      tournamentId: 'lente-2027',
+      title: 'Lentedrive',
+      totalRounds: 6,
+    });
+
+    expect(
+      parseCreatedTournamentResponse(
+        {
+          ok: true,
+          tournament: {
+            tournamentId: 'lente-2027-srv',
+            title: 'Lentedrive',
+            status: 'active',
+            currentRound: 1,
+            totalRounds: 6,
+          },
+        },
+        { tournamentId: 'lente-2027', title: 'Lentedrive', totalRounds: 6 }
+      )
+    ).toEqual({
+      tournamentId: 'lente-2027-srv',
+      title: 'Lentedrive',
+      status: 'active',
+      currentRound: 1,
+      totalRounds: 6,
+    });
+
+    const fetchMock = vi.fn<typeof fetch>();
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          tournament: {
+            tournamentId: 'lente-2027',
+            title: 'Lentedrive',
+            status: 'active',
+            currentRound: 1,
+            totalRounds: 6,
+          },
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          tournaments: [
+            {
+              tournamentId: 'lente-2027',
+              title: 'Lentedrive',
+              status: 'active',
+              currentRound: 1,
+              totalRounds: 6,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const res = await createTournamentAndRefresh({
+      workerUrl: 'https://tables.example.com',
+      adminKey: 'adm_test_key',
+      tournamentId: 'lente-2027',
+      title: 'Lentedrive',
+      totalRounds: 6,
+      includeFinished: true,
+      fetchImpl: fetchMock,
+    });
+
+    expect(res.ok).toBe(true);
+    expect(res.tournamentId).toBe('lente-2027');
+    expect(res.tournaments).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      'https://tables.example.com/tournaments',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ 'X-Admin-Key': 'adm_test_key' }),
+        body: JSON.stringify({
+          tournamentId: 'lente-2027',
+          title: 'Lentedrive',
+          totalRounds: 6,
+        }),
+      })
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://tables.example.com/tournaments?includeFinished=1',
+      expect.objectContaining({
+        method: 'GET',
+        headers: expect.objectContaining({ 'X-Admin-Key': 'adm_test_key' }),
+      })
+    );
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard />
+      </I18nProvider>
+    );
+    expect(html).toContain('data-testid="td-create-tournament-id-input"');
+    expect(html).toContain('data-testid="td-create-tournament-title-input"');
+    expect(html).toContain('data-testid="td-create-tournament-rounds-input"');
+    expect(html).toContain('data-testid="td-create-tournament-btn"');
   });
 });

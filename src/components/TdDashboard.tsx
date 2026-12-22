@@ -12,6 +12,7 @@ import {
   List,
   PauseCircle,
   PlayCircle,
+  PlusCircle,
   RefreshCw,
   RotateCcw,
   Shield,
@@ -168,6 +169,125 @@ export function applyFinishedTournamentStatus(
   return tournaments.map((item) =>
     item.tournamentId === target ? { ...item, status: 'finished' } : item
   );
+}
+
+/**
+ * Bouwt de JSON-payload voor POST /tournaments ({ tournamentId, title, totalRounds }).
+ */
+export function buildCreateTournamentPayload(
+  tournamentId: string,
+  title: string,
+  totalRounds: number
+): { tournamentId: string; title: string; totalRounds: number } {
+  return {
+    tournamentId: tournamentId.trim(),
+    title: title.trim(),
+    totalRounds: Math.floor(totalRounds),
+  };
+}
+
+/**
+ * Leest het aangemaakte toernooi uit de POST /tournaments respons
+ * (met veilige fallback op de verstuurde velden).
+ */
+export function parseCreatedTournamentResponse(
+  data: unknown,
+  fallback: { tournamentId: string; title: string; totalRounds: number }
+): TdTournamentSummary {
+  const rawObj = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+  const candidate =
+    rawObj && rawObj.tournament && typeof rawObj.tournament === 'object'
+      ? (rawObj.tournament as Record<string, unknown>)
+      : rawObj;
+
+  const tournamentId =
+    candidate && typeof candidate.tournamentId === 'string' && candidate.tournamentId.trim()
+      ? candidate.tournamentId.trim()
+      : fallback.tournamentId;
+  const title =
+    candidate && typeof candidate.title === 'string' && candidate.title.trim()
+      ? candidate.title.trim()
+      : fallback.title;
+  const status =
+    candidate && typeof candidate.status === 'string' && candidate.status.trim()
+      ? candidate.status.trim()
+      : 'active';
+  const currentRound =
+    candidate && typeof candidate.currentRound === 'number' && Number.isFinite(candidate.currentRound)
+      ? Math.floor(candidate.currentRound)
+      : 1;
+  const totalRounds =
+    candidate && typeof candidate.totalRounds === 'number' && Number.isFinite(candidate.totalRounds)
+      ? Math.floor(candidate.totalRounds)
+      : Math.floor(fallback.totalRounds);
+
+  return {
+    tournamentId,
+    title,
+    status,
+    currentRound,
+    totalRounds,
+    ...(candidate && typeof candidate.updatedAt === 'string'
+      ? { updatedAt: candidate.updatedAt }
+      : {}),
+  };
+}
+
+/**
+ * Maakt een nieuw toernooi aan via POST /tournaments (nooit via /init) en
+ * ververst daarna direct GET /tournaments met de huidige includeFinished-waarde.
+ */
+export async function createTournamentAndRefresh(opts: {
+  workerUrl: string;
+  adminKey: string;
+  tournamentId: string;
+  title: string;
+  totalRounds: number;
+  includeFinished: boolean;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  createRes: TdAdminRequestResult;
+  listRes?: TdAdminRequestResult;
+  tournamentId?: string;
+  tournament?: TdTournamentSummary;
+  tournaments?: TdTournamentSummary[];
+}> {
+  const payload = buildCreateTournamentPayload(
+    opts.tournamentId,
+    opts.title,
+    opts.totalRounds
+  );
+  const createRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: '/tournaments',
+    method: 'POST',
+    adminKey: opts.adminKey,
+    body: payload,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  if (!createRes.ok) {
+    return { ok: false, createRes };
+  }
+
+  const tournament = parseCreatedTournamentResponse(createRes.data, payload);
+  const listRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: buildTournamentsListPath(opts.includeFinished),
+    method: 'GET',
+    adminKey: opts.adminKey,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  return {
+    ok: true,
+    createRes,
+    listRes,
+    tournamentId: tournament.tournamentId,
+    tournament,
+    ...(listRes.ok ? { tournaments: parseTournamentsListResponse(listRes.data) } : {}),
+  };
 }
 
 /**
@@ -675,6 +795,9 @@ export function TdDashboard({
   const [tournaments, setTournaments] = useState<TdTournamentSummary[]>(initialTournaments);
   const [includeFinished, setIncludeFinished] = useState<boolean>(initialIncludeFinished);
   const [confirmingFinish, setConfirmingFinish] = useState<boolean>(initialConfirmingFinish);
+  const [createTournamentId, setCreateTournamentId] = useState<string>('');
+  const [createTournamentTitle, setCreateTournamentTitle] = useState<string>('');
+  const [createTournamentRounds, setCreateTournamentRounds] = useState<string>('6');
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
   const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [activeInvites, setActiveInvites] = useState<TdTableInvites | null>(initialInvites);
@@ -818,6 +941,63 @@ export function TdDashboard({
       setBusyAction(null);
     }
   }, [adminKey, formatErrorText, includeFinished, t, workerUrl]);
+
+  const handleCreateTournament = async () => {
+    const tId = createTournamentId.trim();
+    const title = createTournamentTitle.trim();
+    const roundsNum = Number(createTournamentRounds);
+    if (!tId || !title || !Number.isFinite(roundsNum) || roundsNum < 1) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutNieuwToernooiOngeldig') });
+      return;
+    }
+
+    setBusyAction('create-tournament');
+    setFeedback(null);
+    try {
+      const result = await createTournamentAndRefresh({
+        workerUrl,
+        adminKey,
+        tournamentId: tId,
+        title,
+        totalRounds: roundsNum,
+        includeFinished,
+      });
+      setLastResponse(
+        result.createRes.data ?? {
+          status: result.createRes.status,
+          errorCode: result.createRes.errorCode,
+        }
+      );
+      if (!result.ok || !result.tournamentId || !result.tournament) {
+        setFeedback({ type: 'error', text: formatErrorText(result.createRes) });
+        return;
+      }
+
+      setTournamentId(result.tournamentId);
+      setConfirmingFinish(false);
+      setActiveInvites(null);
+      setCopiedInviteKey(null);
+      setReplacedToken(null);
+      setTokenCopied(false);
+      setAssignments([]);
+      setStatusData({
+        title: result.tournament.title,
+        status: result.tournament.status,
+        currentRound: result.tournament.currentRound,
+        totalRounds: result.tournament.totalRounds,
+        tableCount: 0,
+        flagCount: 0,
+      });
+      if (result.tournaments) {
+        setTournaments(result.tournaments);
+      }
+      setCreateTournamentId('');
+      setCreateTournamentTitle('');
+      setFeedback({ type: 'ok', text: t('tdDashboard.toernooiAangemaakt') });
+    } finally {
+      setBusyAction(null);
+    }
+  };
 
   const handleSelectTournament = (item: TdTournamentSummary) => {
     setTournamentId(item.tournamentId);
@@ -1306,6 +1486,65 @@ export function TdDashboard({
                 })}
               </div>
             )}
+
+            {/* Nieuw toernooi aanmaken via POST /tournaments */}
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <PlusCircle className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                <span>{t('tdDashboard.nieuwToernooiTitel')}</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_90px_auto] gap-2 items-end">
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.toernooiIdLabel')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="td-create-tournament-id-input"
+                    value={createTournamentId}
+                    onChange={(e) => setCreateTournamentId(e.target.value)}
+                    placeholder="club-2026"
+                    className="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.statusTitelLabel')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="td-create-tournament-title-input"
+                    value={createTournamentTitle}
+                    onChange={(e) => setCreateTournamentTitle(e.target.value)}
+                    placeholder={t('tdDashboard.nieuwToernooiTitelPlaceholder')}
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.totaalRondesLabel')}
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    data-testid="td-create-tournament-rounds-input"
+                    value={createTournamentRounds}
+                    onChange={(e) => setCreateTournamentRounds(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+                <button
+                  type="button"
+                  data-testid="td-create-tournament-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleCreateTournament()}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.nieuwToernooiKnop')}</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Statussamenvatting */}
