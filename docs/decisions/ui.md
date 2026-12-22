@@ -2425,25 +2425,31 @@ Reden: herstelt tafelstatus en `N`/`O`/`Z`/`W`-namen zonder risico dat ooit toke
 ### UI-S426-1
 Status: actief
 Bron: sessie 426
-Besluit: Pure payload-, normalisatie- en vrijgave-logica (`isLoopschemaWeergaveKlaar`) in `src/components/tdTournamentSetup.ts` —
-Reden: testbaar buiten React en zonder extra dependencies.
+Besluit: Pure payload-, normalisatie- en vrijgave-logica in `src/components/tdTournamentSetup.ts` —
+Reden: testbaar buiten React zonder extra dependencies.
 
 ### UI-S426-2
 Status: actief
 Bron: sessie 426
-Besluit: Voorbeeld-eindstand verwijderd en loopbriefje/tafelschema pas als printbare overlay getoond wanneer toernooi, schema en alle spelernamen compleet zijn —
-Reden: rustiger TD-scherm en geen lege/neppe overzichten; `test/loopschema-importer.test.tsx`, `test/sessie273ToernooioverzichtEnClubavond.test.tsx` en `test/sessie211ToernooiDashboardRrs.test.tsx` bewust bijgewerkt (B6).
+Besluit: Voorbeeld-eindstand verwijderd en loopbriefje/tafelschema pas bij complete spelernamen getoond —
+Reden: rustiger TD-scherm; `test/loopschema-importer.test.tsx`, `test/sessie273ToernooioverzichtEnClubavond.test.tsx` en `test/sessie211ToernooiDashboardRrs.test.tsx` bewust bijgewerkt (B6).
 
 ### UI-S426-3
 Status: actief
 Bron: sessie 426
-Besluit: `buildPairsPayload` stuurt `player1`/`player2` (plus `pairKey`, `label`, `direction`, `status`) i.p.v. `northName`/`southName` —
-Reden: backend `TournamentObject` bewaart namen onder `player1`/`player2`; test 2 in `test/sessie426TdSetup.test.tsx` bewust bijgewerkt (B6).
+Besluit: `buildPairsPayload` stuurt `player1`/`player2` i.p.v. `northName`/`southName` —
+Reden: backend `TournamentObject` bewaart namen zo; test 2 in `test/sessie426TdSetup.test.tsx` bewust bijgewerkt (B6).
 
 ### UI-S426-4
 Status: actief
 Bron: sessie 426
-Besluit: Na `POST /tournaments/<id>/rounds/<n>/generate` direct `GET /tournaments/<id>/status` verversen —
+Besluit: `tournament=<encodeURIComponent(id)>` in uitnodigingshash en optioneel meegelezen in join-flow —
+Reden: toernooicontext bij openen van stoellinks zonder `X-Admin-Key` te lekken; test 16 in `test/sessie426TdSetup.test.tsx` bewust bijgewerkt (B6).
+
+### UI-S426-5
+Status: actief
+Bron: sessie 426
+Besluit: Na `POST /rounds/<n>/generate` direct `GET /status` verversen —
 Reden: `pairCount`, `movement`, `currentRound` en `tables` blijven synchroon.
 <!-- END GENERATED DECISIONS -->
 

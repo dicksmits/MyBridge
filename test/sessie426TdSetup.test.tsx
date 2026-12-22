@@ -10,8 +10,17 @@ import {
   saveMovementAndRefresh,
   generateRoundAndRefresh,
   extractTokensByTable,
+  extractAssignTokens,
   resolveAssignmentSeatsWithPairs,
+  buildPlayerInviteUrl,
+  getDefaultPlayerBaseUrl,
 } from '../src/components/TdDashboard';
+import {
+  leesVerbindingsParamsUitUrl,
+  bouwLiveUitnodigingsUrl,
+} from '../src/network/liveTableState';
+import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
+import { bouwWebSocketUrl } from '../src/network/RemoteTableTransport';
 import {
   genereerStandaardParenLijst,
   buildPairsPayload,
@@ -963,8 +972,12 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
       expect(html).toContain(`data-testid="td-table-copy-invite-T1-${role}"`);
       expect(html).toContain(`data-testid="td-table-invite-qr-T1-${role}"`);
     }
-    expect(html).toContain('href="https://app.example.com/#table=T1&amp;token=tok_t1_n&amp;role=N"');
-    expect(html).toContain('href="https://app.example.com/#table=T1&amp;token=tok_t1_spec&amp;role=spec"');
+    expect(html).toContain(
+      'href="https://app.example.com/#table=T1&amp;token=tok_t1_n&amp;role=N&amp;tournament=test-101"'
+    );
+    expect(html).toContain(
+      'href="https://app.example.com/#table=T1&amp;token=tok_t1_spec&amp;role=spec&amp;tournament=test-101"'
+    );
 
     // Ruwe JSON-respons moet tokensByTable altijd maskeren
     const rawPreMatch = html.match(/data-testid="td-last-response-json"[^>]*>([\s\S]*?)<\/pre>/);
@@ -972,5 +985,133 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(rawPreMatch?.[1]).not.toContain('geheim_token_n');
     expect(rawPreMatch?.[1]).not.toContain('geheim_token_spec');
     expect(rawPreMatch?.[1]).toContain('[redacted]');
+  });
+
+  it('17. neemt tournamentId op in uitnodigingslink-hash & QR-codes, leest tournament in join-flow uit en weert X-Admin-Key', () => {
+    const withTournament = buildPlayerInviteUrl({
+      baseUrl: 'http://localhost:5173/?X-Admin-Key=geheim&adminKey=geheim2&tournament=oud',
+      tableId: 'T1',
+      token: 'tok_O_123',
+      role: 'O',
+      tournamentId: 'test-101',
+    });
+    expect(withTournament).toBe(
+      'http://localhost:5173/#table=T1&token=tok_O_123&role=O&tournament=test-101'
+    );
+    expect(withTournament.toLowerCase()).not.toContain('admin-key');
+    expect(withTournament.toLowerCase()).not.toContain('adminkey');
+    expect(withTournament).not.toContain('geheim');
+
+    const withSpaces = buildPlayerInviteUrl({
+      baseUrl: 'https://live.mybridge.example',
+      tableId: 'T2',
+      token: 'tok_N_abc',
+      role: 'N',
+      tournamentId: 'club avond/2026',
+    });
+    expect(withSpaces).toBe(
+      'https://live.mybridge.example/#table=T2&token=tok_N_abc&role=N&tournament=club%20avond%2F2026'
+    );
+
+    // Backward-compatibel zonder tournamentId
+    const withoutTournament = buildPlayerInviteUrl({
+      baseUrl: 'http://localhost:5173',
+      tableId: 'T1',
+      token: 'tok_O_solo',
+      role: 'O',
+    });
+    expect(withoutTournament).toBe('http://localhost:5173/#table=T1&token=tok_O_solo&role=O');
+
+    // Enkelvoudig activeInvites-paneel neemt tournamentId ook op
+    const singleInvites = extractAssignTokens(
+      { ok: true, tokens: { N: 'tok_single_n', O: 'tok_single_o' } },
+      'T3'
+    );
+    const tdHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialTournamentId="test-101"
+          initialPlayerBaseUrl="http://localhost:5173"
+          initialInvites={singleInvites}
+        />
+      </I18nProvider>
+    );
+    expect(tdHtml).toContain(
+      'href="http://localhost:5173/#table=T3&amp;token=tok_single_n&amp;role=N&amp;tournament=test-101"'
+    );
+
+    // getDefaultPlayerBaseUrl gebruikt window.location.origin
+    const origWindow = globalThis.window;
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { location: { origin: 'https://club.example.com', pathname: '/td' } },
+    });
+    try {
+      expect(getDefaultPlayerBaseUrl()).toBe('https://club.example.com');
+    } finally {
+      Object.defineProperty(globalThis, 'window', {
+        configurable: true,
+        value: origWindow,
+      });
+    }
+
+    // URL-hash uitlezen in join-flow (met en zonder tournament)
+    const parsedWithTournament = leesVerbindingsParamsUitUrl(
+      '',
+      '#table=T1&token=tok_O_123&role=O&tournament=club%20avond%2F2026'
+    );
+    expect(parsedWithTournament).toEqual({
+      tableId: 'T1',
+      token: 'tok_O_123',
+      tournamentId: 'club avond/2026',
+    });
+
+    const parsedStandalone = leesVerbindingsParamsUitUrl('', '#table=T1&token=tok_O_solo&role=O');
+    expect(parsedStandalone).toEqual({
+      tableId: 'T1',
+      token: 'tok_O_solo',
+    });
+
+    const liveUrl = bouwLiveUitnodigingsUrl({
+      baseUrl: 'http://localhost:5173/?X-Admin-Key=lek',
+      tableId: 'T1',
+      token: 'tok_O_123',
+      tournamentId: 'test-101',
+    });
+    expect(liveUrl).toContain('#');
+    expect(liveUrl).toContain('tournament=test-101');
+    expect(liveUrl).not.toContain('lek');
+
+    // LiveBridgeTable toont tournamentId uit hash en blijft backward-compatibel zonder
+    const liveHtmlWithTournament = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash="#server=https://tables.example.com&table=T1&token=tok_O_123&role=O&tournament=test-101"
+        />
+      </I18nProvider>
+    );
+    expect(liveHtmlWithTournament).toContain('data-tournament-id="test-101"');
+    expect(liveHtmlWithTournament).toContain('data-testid="live-tournament-badge"');
+    expect(liveHtmlWithTournament).toContain('test-101');
+
+    const liveHtmlStandalone = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash="#server=https://tables.example.com&table=T1&token=tok_O_solo&role=O"
+        />
+      </I18nProvider>
+    );
+    expect(liveHtmlStandalone).not.toContain('data-tournament-id=');
+    expect(liveHtmlStandalone).not.toContain('data-testid="live-tournament-badge"');
+
+    // WebSocket URL neemt tournamentId mee wanneer aanwezig
+    expect(bouwWebSocketUrl('https://tables.example.com', 'T1', 'test-101')).toBe(
+      'wss://tables.example.com/tables/T1/ws?tournament=test-101'
+    );
+    expect(bouwWebSocketUrl('https://tables.example.com', 'T1')).toBe(
+      'wss://tables.example.com/tables/T1/ws'
+    );
   });
 });

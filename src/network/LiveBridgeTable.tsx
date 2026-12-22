@@ -146,6 +146,7 @@ export function LiveBridgeTable({
   const [serverUrl, setServerUrl] = useState<string>(urlParams.serverUrl ?? '');
   const [tableId, setTableId] = useState<string>(urlParams.tableId ?? '');
   const [token, setToken] = useState<string>(urlParams.token ?? '');
+  const [tournamentId] = useState<string>(urlParams.tournamentId ?? '');
   const [clientName, setClientName] = useState<string>(
     urlParams.name || defaultClientName || ''
   );
@@ -177,10 +178,17 @@ export function LiveBridgeTable({
   }, []);
 
   const connectWith = useCallback(
-    (nextServerUrl: string, nextTableId: string, nextToken: string, nextName: string) => {
+    (
+      nextServerUrl: string,
+      nextTableId: string,
+      nextToken: string,
+      nextName: string,
+      nextTournamentId?: string
+    ) => {
       const sUrl = nextServerUrl.trim();
       const tId = nextTableId.trim();
       const tok = nextToken.trim();
+      const tourId = (nextTournamentId ?? '').trim();
       if (!sUrl || !tId || !tok) return;
 
       transportRef.current?.disconnect();
@@ -219,14 +227,15 @@ export function LiveBridgeTable({
         tableId: tId,
         token: tok,
         clientName: nextName.trim() || 'Speler',
+        ...(tourId ? { tournamentId: tourId } : {}),
       });
     },
     [appendLog]
   );
 
   const handleConnect = useCallback(() => {
-    connectWith(serverUrl, tableId, token, clientName);
-  }, [connectWith, serverUrl, tableId, token, clientName]);
+    connectWith(serverUrl, tableId, token, clientName, tournamentId);
+  }, [connectWith, serverUrl, tableId, token, clientName, tournamentId]);
 
   const handleReconnect = useCallback(() => {
     if (transportRef.current) {
@@ -268,7 +277,8 @@ export function LiveBridgeTable({
         urlParams.serverUrl,
         urlParams.tableId,
         urlParams.token,
-        urlParams.name || defaultClientName || ''
+        urlParams.name || defaultClientName || '',
+        urlParams.tournamentId
       );
     }
     return () => {
@@ -545,6 +555,7 @@ export function LiveBridgeTable({
   return (
     <div
       data-testid="live-bridge-table"
+      data-tournament-id={tournamentId || undefined}
       className="min-h-screen bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
     >
       {/* Topbalk met exit, titel, eigen rol en Start bord (nooit voor spec) */}
@@ -565,6 +576,14 @@ export function LiveBridgeTable({
               {t('liveTable.titel')}
             </h1>
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-emerald-100/85 tabular-nums">
+              {tournamentId && (
+                <>
+                  <span data-testid="live-tournament-badge" className="truncate">
+                    {tournamentId}
+                  </span>
+                  <span className="text-emerald-400/70">·</span>
+                </>
+              )}
               <span className="truncate">{tableState.tableId || tableId || '—'}</span>
               <span className="text-emerald-400/70">·</span>
               <span

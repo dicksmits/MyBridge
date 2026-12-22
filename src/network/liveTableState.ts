@@ -52,6 +52,7 @@ export interface UrlConnectionParams {
   tableId?: string;
   token?: string;
   name?: string;
+  tournamentId?: string;
   debug?: boolean;
 }
 
@@ -61,6 +62,7 @@ export interface LiveInviteUrlOptions {
   tableId: string;
   token: string;
   name?: string;
+  tournamentId?: string;
   debug?: boolean;
 }
 
@@ -73,7 +75,15 @@ const LEGACY_SENSITIVE_QUERY_KEYS = [
   "wsUrl",
   "name",
   "clientName",
+  "tournament",
+  "tournamentId",
+  "adminKey",
+  "x-admin-key",
 ] as const;
+
+const LEGACY_SENSITIVE_QUERY_KEYS_LOWER = new Set(
+  LEGACY_SENSITIVE_QUERY_KEYS.map((k) => k.toLowerCase())
+);
 
 function parseHashFragmentParams(hash: string): URLSearchParams {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
@@ -130,6 +140,10 @@ export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConne
   const queryName = pickFirst(queryParams, ["name", "clientName"]);
   const name = hashName || queryName;
 
+  const hashTournament = pickFirst(hashParams, ["tournament", "tournamentId"]);
+  const queryTournament = pickFirst(queryParams, ["tournament", "tournamentId"]);
+  const tournamentId = hashTournament || queryTournament;
+
   const debugRaw = (pickFirst(queryParams, ["debug"]) || pickFirst(hashParams, ["debug"])).toLowerCase();
   const debug = debugRaw === "1" || debugRaw === "true";
 
@@ -138,6 +152,7 @@ export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConne
     ...(tableId ? { tableId } : {}),
     ...(token ? { token } : {}),
     ...(name ? { name } : {}),
+    ...(tournamentId ? { tournamentId } : {}),
     ...(debug ? { debug: true } : {}),
   };
 }
@@ -179,8 +194,10 @@ export function bouwLiveUitnodigingsUrl(opts: LiveInviteUrlOptions): string {
   const parsed = new URL(opts.baseUrl, "http://localhost");
   const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(opts.baseUrl);
 
-  for (const key of LEGACY_SENSITIVE_QUERY_KEYS) {
-    parsed.searchParams.delete(key);
+  for (const key of Array.from(parsed.searchParams.keys())) {
+    if (LEGACY_SENSITIVE_QUERY_KEYS_LOWER.has(key.toLowerCase())) {
+      parsed.searchParams.delete(key);
+    }
   }
   if (opts.debug) {
     parsed.searchParams.set("debug", "1");
@@ -194,6 +211,9 @@ export function bouwLiveUitnodigingsUrl(opts: LiveInviteUrlOptions): string {
   hashParams.set("token", opts.token.trim());
   if (opts.name?.trim()) {
     hashParams.set("name", opts.name.trim());
+  }
+  if (opts.tournamentId?.trim()) {
+    hashParams.set("tournament", opts.tournamentId.trim());
   }
   parsed.hash = hashParams.toString();
 
@@ -241,6 +261,7 @@ export function migreerLegacyQueryTokensNaarHash(href: string): string | null {
   moveIfMissing("table", ["table", "tableId"]);
   moveIfMissing("token", ["token"]);
   moveIfMissing("name", ["name", "clientName"]);
+  moveIfMissing("tournament", ["tournament", "tournamentId"]);
 
   const nextFragment = hashParams.toString();
   parsed.hash = hashPrefix ? `${hashPrefix}?${nextFragment}` : nextFragment;

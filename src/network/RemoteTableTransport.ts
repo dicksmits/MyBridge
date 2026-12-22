@@ -43,10 +43,15 @@ function formatLogTime(): string {
 /**
  * Bouwt de WebSocket-URL op als `{serverUrl}/tables/{tableId}/ws` (http -> ws, https -> wss).
  */
-export function bouwWebSocketUrl(baseUrl: string, tableId: string): string {
+export function bouwWebSocketUrl(
+  baseUrl: string,
+  tableId: string,
+  tournamentId?: string
+): string {
   const trimmedUrl = baseUrl.trim().replace(/\/+$/, "");
   const trimmedTableId = tableId.trim();
   if (!trimmedUrl || !trimmedTableId) return trimmedUrl;
+  const trimmedTournamentId = tournamentId?.trim() ?? "";
 
   const normalizedScheme = trimmedUrl
     .replace(/^http:\/\//i, "ws://")
@@ -63,12 +68,17 @@ export function bouwWebSocketUrl(baseUrl: string, tableId: string): string {
     } else if (!parsed.pathname.includes("/tables/")) {
       parsed.pathname = `${parsed.pathname}/tables/${encodedId}/ws`.replace(/\/{2,}/g, "/");
     }
+    if (trimmedTournamentId) {
+      parsed.searchParams.set("tournament", trimmedTournamentId);
+    }
     return parsed.toString();
   } catch {
-    if (normalizedScheme.endsWith("/ws")) {
-      return `${normalizedScheme.slice(0, -3)}/tables/${encodedId}/ws`;
-    }
-    return `${normalizedScheme}/tables/${encodedId}/ws`;
+    const base = normalizedScheme.endsWith("/ws")
+      ? `${normalizedScheme.slice(0, -3)}/tables/${encodedId}/ws`
+      : `${normalizedScheme}/tables/${encodedId}/ws`;
+    return trimmedTournamentId
+      ? `${base}?tournament=${encodeURIComponent(trimmedTournamentId)}`
+      : base;
   }
 }
 
@@ -132,11 +142,13 @@ export class RemoteTableTransport implements TableTransport {
     this.clearReconnectTimer();
     this.detachSocket();
 
+    const trimmedTournamentId = opts.tournamentId?.trim();
     this.currentOpts = {
       url: opts.url.trim(),
       token: opts.token.trim(),
       clientName: opts.clientName.trim() || "Speler",
       tableId: opts.tableId.trim(),
+      ...(trimmedTournamentId ? { tournamentId: trimmedTournamentId } : {}),
     };
     this.manualClose = false;
     this.stopReason = "none";
@@ -156,7 +168,11 @@ export class RemoteTableTransport implements TableTransport {
   private openSocket(): void {
     if (!this.currentOpts) return;
     this.emitStatus("connecting");
-    const targetUrl = bouwWebSocketUrl(this.currentOpts.url, this.currentOpts.tableId);
+    const targetUrl = bouwWebSocketUrl(
+      this.currentOpts.url,
+      this.currentOpts.tableId,
+      this.currentOpts.tournamentId
+    );
     const ws = new WebSocket(targetUrl);
     this.ws = ws;
 

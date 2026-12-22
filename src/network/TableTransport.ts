@@ -23,6 +23,7 @@ export interface TableConnectOptions {
   token: string;
   clientName: string;
   tableId: string;
+  tournamentId?: string;
 }
 
 export interface TableTransport {

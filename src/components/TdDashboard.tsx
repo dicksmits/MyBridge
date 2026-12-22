@@ -715,34 +715,55 @@ export function extractReplacedToken(data: unknown): string | null {
  */
 export function getDefaultPlayerBaseUrl(): string {
   if (typeof window !== 'undefined' && window.location) {
-    return `${window.location.origin}${window.location.pathname}`;
+    return window.location.origin || '/';
   }
   return '/';
 }
 
+const SENSITIVE_INVITE_QUERY_KEYS = new Set([
+  'table',
+  'tableid',
+  'token',
+  'role',
+  'server',
+  'name',
+  'tournament',
+  'tournamentid',
+  'adminkey',
+  'x-admin-key',
+]);
+
 /**
- * Bouwt een veilige spelerslink met `table`, `token` en `role` uitsluitend in het URL-fragment (`#`).
- * Eventuele gevoelige query-parameters in de basis-URL worden automatisch verwijderd.
+ * Bouwt een veilige spelerslink met `table`, `token`, `role` en optioneel `tournament` uitsluitend
+ * in het URL-fragment (`#`). Gevoelige query-parameters (zoals `X-Admin-Key`) worden verwijderd.
  */
 export function buildPlayerInviteUrl(opts: {
   baseUrl: string;
   tableId: string;
   token: string;
   role: TdInviteRole;
+  tournamentId?: string;
 }): string {
   const rawBase = opts.baseUrl.trim() || '/';
   const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(rawBase);
   const parsed = new URL(rawBase, 'http://localhost');
 
-  for (const sensitiveKey of ['table', 'tableId', 'token', 'role', 'server', 'name']) {
-    parsed.searchParams.delete(sensitiveKey);
+  for (const key of Array.from(parsed.searchParams.keys())) {
+    if (SENSITIVE_INVITE_QUERY_KEYS.has(key.toLowerCase())) {
+      parsed.searchParams.delete(key);
+    }
   }
 
-  const hashParams = new URLSearchParams();
-  hashParams.set('table', opts.tableId.trim());
-  hashParams.set('token', opts.token.trim());
-  hashParams.set('role', opts.role);
-  parsed.hash = hashParams.toString();
+  const hashParts: string[] = [
+    `table=${encodeURIComponent(opts.tableId.trim())}`,
+    `token=${encodeURIComponent(opts.token.trim())}`,
+    `role=${encodeURIComponent(opts.role)}`,
+  ];
+  const trimmedTournamentId = opts.tournamentId?.trim();
+  if (trimmedTournamentId) {
+    hashParts.push(`tournament=${encodeURIComponent(trimmedTournamentId)}`);
+  }
+  parsed.hash = hashParts.join('&');
 
   if (isAbsolute) {
     return parsed.toString();
@@ -2748,6 +2769,7 @@ export function TdDashboard({
               tableId: invite.tableId,
               token: invite.token,
               role: invite.role,
+              tournamentId: trimmedTournamentId,
             });
             const isCopied = copiedInviteKey === `${invite.tableId}:${invite.role}`;
             const roleLabel =
@@ -2929,6 +2951,7 @@ export function TdDashboard({
                           tableId: invite.tableId,
                           token: invite.token,
                           role: invite.role,
+                          tournamentId: trimmedTournamentId,
                         });
                         const isCopied = copiedInviteKey === `${invite.tableId}:${invite.role}`;
                         const roleLabel =
