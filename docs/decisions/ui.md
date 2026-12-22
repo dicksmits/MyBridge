@@ -2421,6 +2421,24 @@ Status: actief
 Bron: sessie 424
 Besluit: `parseTournamentTablesFromStatus` gebruikt `parseTableAssignmentResponse` en negeert tokenvelden —
 Reden: herstelt tafelstatus en `N`/`O`/`Z`/`W`-namen zonder risico dat ooit tokens in `assignments` belanden.
+
+### UI-S426-1
+Status: actief
+Bron: sessie 426
+Besluit: Pure payload-, normalisatie- en vrijgave-logica (`isLoopschemaWeergaveKlaar`) in `src/components/tdTournamentSetup.ts` —
+Reden: testbaar buiten React en zonder extra dependencies.
+
+### UI-S426-2
+Status: actief
+Bron: sessie 426
+Besluit: Voorbeeld-eindstand verwijderd en loopbriefje/tafelschema pas als printbare overlay getoond wanneer toernooi, schema en alle spelernamen compleet zijn —
+Reden: rustiger TD-scherm en geen lege/neppe overzichten; `test/loopschema-importer.test.tsx`, `test/sessie273ToernooioverzichtEnClubavond.test.tsx` en `test/sessie211ToernooiDashboardRrs.test.tsx` bewust bijgewerkt (B6).
+
+### UI-S426-3
+Status: actief
+Bron: sessie 426
+Besluit: Na `POST /tournaments/<id>/rounds/<n>/generate` direct `GET /tournaments/<id>/status` verversen —
+Reden: `pairCount`, `movement`, `currentRound` en `tables` blijven synchroon.
 <!-- END GENERATED DECISIONS -->
 
 

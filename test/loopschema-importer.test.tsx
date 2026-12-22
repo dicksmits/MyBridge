@@ -10,7 +10,7 @@ import {
   exporteerLoopschemaNaarNbbTekst,
 } from '../src/utils/importers/loopschemaImporter';
 import { PbnModal, routeerImportBestand } from '../src/ui/components/PbnModal';
-import { TournamentView } from '../src/ui/TournamentView';
+import { TdLoopschemaPanel } from '../src/components/TdLoopschemaPanel';
 
 const GELDIG_JSON_LOOPSCHEMA = JSON.stringify(
   {
@@ -254,13 +254,12 @@ describe('Sessie 132 — Loopschema-Importer (NBB-rekenprogramma formaat & JSON)
       expect(onImporteerLoopschema.mock.calls[0][0].aantalTafels).toBe(3);
     });
 
-    it('toont een geïmporteerd loopschema én het persoonlijke paar-loopbriefje in TournamentView', () => {
+    it('toont een geïmporteerd loopschema én het persoonlijke paar-loopbriefje in TdLoopschemaPanel', () => {
       const schema = parseLoopschemaJson(GELDIG_JSON_LOOPSCHEMA);
 
       const htmlView = renderToStaticMarkup(
-        <TournamentView
-          initialSubTab="simulator"
-          importedLoopschema={schema}
+        <TdLoopschemaPanel
+          schema={schema}
           initialSelectedPaar={1}
         />
       );

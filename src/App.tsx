@@ -1304,8 +1304,7 @@ export function App({
   const handleImporteerLoopschema = (schema: LoopschemaData) => {
     setImportedLoopschema(schema);
     setTournamentSessionKey((prev) => prev + 1);
-    setActieveTab('spelen');
-    setSpeelModus('toernooi');
+    setIsTdMode(true);
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
@@ -1731,7 +1730,10 @@ export function App({
     return (
       <I18nProvider initieleTaal={initieleAppTaal}>
         <I18nPreferencesSync />
-        <TdDashboard onExit={() => setIsTdMode(false)} />
+        <TdDashboard
+          initialMovement={importedLoopschema}
+          onExit={() => setIsTdMode(false)}
+        />
       </I18nProvider>
     );
   }
@@ -2076,6 +2078,7 @@ export function App({
                     onReplayBoardInAnalysetafel={handleReplayBoardInAnalysetafel}
                     onReplayClubBordInAnalysetafel={handleReplayClubBordInAnalysetafel}
                     onReplayClubavondBordInAnalysetafel={handleReplayClubavondBordInAnalysetafel}
+                    onOpenTdDashboard={() => setIsTdMode(true)}
                   />
                 </div>
               )}

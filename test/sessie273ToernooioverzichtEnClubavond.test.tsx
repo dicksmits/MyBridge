@@ -6,6 +6,7 @@ import { Header } from '../src/ui/Header';
 import { AppShell } from '../src/ui/components/AppShell';
 import { App } from '../src/App';
 import { TournamentView } from '../src/ui/TournamentView';
+import { TdDashboard } from '../src/components/TdDashboard';
 import { I18nProvider } from '../src/i18n';
 import { parseSnapshotUitHash } from '../src/utils/navigationHistory';
 import { userPreferencesStore } from '../src/stores/userPreferencesStore';
@@ -331,7 +332,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       }
     });
 
-    it('toont de Competitie Simulator wél in de Developer-rol en ondersteunt directe route /#toernooi/simulator', () => {
+    it('is verhuisd uit TournamentView (ook in Developer-rol) en staat nu in TdDashboard (Sessie 426)', () => {
       userPreferencesStore.werkVoorkeurenBij({
         inspectieModus: 'developer',
         analyseModus: 'developer',
@@ -343,11 +344,10 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
 
-      expect(devHtml).toContain('data-testid="subtab-simulator-dev-btn"');
-      expect(devHtml).toContain('Competitie Simulator');
+      expect(devHtml).not.toContain('data-testid="subtab-simulator-dev-btn"');
       expect(devHtml).not.toContain('Naar Loopschema Simulator');
 
-      // Directe hash-routes /#toernooi/simulator en /#toernooi/clubavond
+      // Directe hash-routes /#toernooi/simulator en /#toernooi/clubavond blijven herkend
       const simSnap = parseSnapshotUitHash('#toernooi/simulator');
       expect(simSnap).toEqual({
         actieveTab: 'spelen',
@@ -364,13 +364,24 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         bordActief: null,
       });
 
-      // Simulator blijft ook direct renderbaar via initialSubTab="simulator"
+      // Oude deep link toont een nette verwijzing naar het TD-scherm
       const directSimHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <TournamentView initialSubTab="simulator" />
+          <TournamentView initialSubTab="simulator" onOpenTdDashboard={() => {}} />
         </I18nProvider>
       );
-      expect(directSimHtml).toContain('data-testid="loopschema-importer-paneel"');
+      expect(directSimHtml).toContain('data-testid="simulator-verhuisd-melding"');
+      expect(directSimHtml).toContain('data-testid="open-td-vanuit-toernooi-btn"');
+
+      // Het volledige loopschema-paneel staat nu in TdDashboard
+      const tdHtml = renderToStaticMarkup(
+        <I18nProvider initieleTaal="nl">
+          <TdDashboard />
+        </I18nProvider>
+      );
+      expect(tdHtml).toContain('data-testid="loopschema-importer-paneel"');
+      expect(tdHtml).toContain('data-testid="td-loopschema-niet-klaar-hint"');
+      expect(tdHtml).not.toContain('data-testid="paar-loopbriefje-sectie"');
     });
   });
 

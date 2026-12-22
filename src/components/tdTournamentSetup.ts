@@ -1,0 +1,333 @@
+/**
+ * Pure hulpfuncties voor het TD-beheerdersscherm (Sessie 426):
+ * - Botsingsvrije paarlijsten & /pairs payload-validatie
+ * - Backward-compatible `isDoorgeeftafel`-normalisatie voor /movement
+ * - Payload- en padopbouw voor /rounds/:n/generate
+ * - Uitlezen van pairCount-feedback en movement-statussamenvatting
+ */
+
+import type { OndersteundeTaal } from '../i18n';
+import {
+  maakPaarLabel,
+  maakPaarSleutel,
+  type LoopschemaData,
+  type LoopschemaRonde,
+  type LoopschemaTafel,
+  type LoopschemaType,
+} from '../utils/importers/loopschemaImporter';
+
+export type TdMovementPreset = 'howell' | 'mitchell' | 'multiplex-nbb-93';
+
+export interface TdRegisteredPair {
+  pairKey: string;
+  label?: string;
+  northName?: string;
+  southName?: string;
+}
+
+export interface TdNormalizedMovementTable {
+  tafelNummer: number;
+  nsPaar: number | null;
+  ewPaar: number | null;
+  spelSetNummer: number | null;
+  serieLetter?: string;
+  spellenLabel?: string;
+  borden: number[];
+  isDoorgeeftafel: boolean;
+}
+
+export interface TdNormalizedMovementRound {
+  rondeNummer: number;
+  tafels: TdNormalizedMovementTable[];
+  stilzitPaar?: number;
+}
+
+export interface TdNormalizedMovementPayload {
+  id: string;
+  naam: string;
+  lijn?: string;
+  type: LoopschemaType;
+  aantalParen: number;
+  aantalTafels: number;
+  aantalRonden: number;
+  aantalSpelgroepen: number;
+  spellenPerRonde: number;
+  ronden: TdNormalizedMovementRound[];
+  metadata?: LoopschemaData['metadata'];
+}
+
+export interface TdGenerateRoundPayload {
+  tablePrefix: string;
+  initTables: boolean;
+}
+
+export interface TdMovementStatusSummary {
+  pairCount?: number;
+  hasMovement?: boolean;
+  movementName?: string;
+  movementRoundCount?: number;
+}
+
+/**
+ * Genereert een standaard, botsingsvrije parenlijst op basis van het gekozen schematype.
+ * - Mitchell: `NZ-1..NZ-N` en `OW-1..OW-N`
+ * - Howell / Multiplex / aangepast: `P-1..P-2N`
+ */
+export function genereerStandaardParenLijst(
+  type: LoopschemaType,
+  aantalTafels: number,
+  taal: OndersteundeTaal = 'nl'
+): TdRegisteredPair[] {
+  if (!Number.isInteger(aantalTafels) || aantalTafels < 1) {
+    throw new RangeError(
+      `Ongeldig aantal tafels: ${aantalTafels}. Verwacht een geheel getal >= 1.`
+    );
+  }
+
+  const paren: TdRegisteredPair[] = [];
+  if (type === 'mitchell') {
+    for (let i = 1; i <= aantalTafels; i++) {
+      paren.push({
+        pairKey: maakPaarSleutel('mitchell', i, 'NZ'),
+        label: maakPaarLabel('mitchell', i, 'NZ', taal),
+      });
+    }
+    for (let i = 1; i <= aantalTafels; i++) {
+      paren.push({
+        pairKey: maakPaarSleutel('mitchell', i, 'OW'),
+        label: maakPaarLabel('mitchell', i, 'OW', taal),
+      });
+    }
+    return paren;
+  }
+
+  const totaalParen = aantalTafels * 2;
+  for (let i = 1; i <= totaalParen; i++) {
+    paren.push({
+      pairKey: maakPaarSleutel(type, i, 'NZ'),
+      label: maakPaarLabel(type, i, 'NZ', taal),
+    });
+  }
+  return paren;
+}
+
+/**
+ * Valideert en normaliseert een lijst paren voor `POST /tournaments/<id>/pairs`.
+ * Weigert lege lijsten, lege `pairKey`-waarden en dubbele `pairKey`-waarden (case-insensitive).
+ */
+export function buildPairsPayload(pairs: readonly TdRegisteredPair[]): {
+  pairs: TdRegisteredPair[];
+} {
+  if (pairs.length === 0) {
+    throw new Error('Voeg minimaal één paar toe voordat je opslaat.');
+  }
+
+  const seenKeys = new Set<string>();
+  const cleaned: TdRegisteredPair[] = [];
+
+  for (let i = 0; i < pairs.length; i++) {
+    const raw = pairs[i];
+    const pairKey = raw.pairKey.trim();
+    if (!pairKey) {
+      throw new Error(`Paar #${i + 1} heeft een lege pairKey.`);
+    }
+    const normalizedKey = pairKey.toUpperCase();
+    if (seenKeys.has(normalizedKey)) {
+      throw new Error(`Dubbele pairKey gevonden: ${pairKey}`);
+    }
+    seenKeys.add(normalizedKey);
+
+    const label = raw.label?.trim();
+    const northName = raw.northName?.trim();
+    const southName = raw.southName?.trim();
+
+    cleaned.push({
+      pairKey,
+      ...(label ? { label } : {}),
+      ...(northName ? { northName } : {}),
+      ...(southName ? { southName } : {}),
+    });
+  }
+
+  return { pairs: cleaned };
+}
+
+type LegacyTafelInput = LoopschemaTafel & { isDoorgeefTafel?: boolean };
+
+/**
+ * Normaliseert een `LoopschemaData` voor `POST /tournaments/<id>/movement`:
+ * - Schrijft uitsluitend het canonieke veld `isDoorgeeftafel` (verwijdert legacy `isDoorgeefTafel`).
+ * - Weigert ongeldige of dubbele `rondeNummer`-waarden.
+ */
+export function normaliseerMovementVoorApi(schema: LoopschemaData): TdNormalizedMovementPayload {
+  if (!schema.ronden || schema.ronden.length === 0) {
+    throw new Error('Het loopschema bevat geen rondes.');
+  }
+
+  const seenRounds = new Set<number>();
+  const ronden: TdNormalizedMovementRound[] = schema.ronden.map((ronde: LoopschemaRonde) => {
+    if (!Number.isInteger(ronde.rondeNummer) || ronde.rondeNummer < 1) {
+      throw new Error(
+        `Ongeldig rondenummer in loopschema: ${String(ronde.rondeNummer)}. Verwacht een geheel getal >= 1.`
+      );
+    }
+    if (seenRounds.has(ronde.rondeNummer)) {
+      throw new Error(`Dubbel rondenummer in loopschema: ${ronde.rondeNummer}`);
+    }
+    seenRounds.add(ronde.rondeNummer);
+
+    const tafels: TdNormalizedMovementTable[] = ronde.tafels.map((tafel) => {
+      const legacy = tafel as LegacyTafelInput;
+      const isDoorgeeftafel = Boolean(legacy.isDoorgeeftafel ?? legacy.isDoorgeefTafel);
+      return {
+        tafelNummer: tafel.tafelNummer,
+        nsPaar: tafel.nsPaar,
+        ewPaar: tafel.ewPaar,
+        spelSetNummer: tafel.spelSetNummer,
+        ...(tafel.serieLetter !== undefined ? { serieLetter: tafel.serieLetter } : {}),
+        ...(tafel.spellenLabel !== undefined ? { spellenLabel: tafel.spellenLabel } : {}),
+        borden: [...tafel.borden],
+        isDoorgeeftafel,
+      };
+    });
+
+    return {
+      rondeNummer: ronde.rondeNummer,
+      tafels,
+      ...(ronde.stilzitPaar !== undefined ? { stilzitPaar: ronde.stilzitPaar } : {}),
+    };
+  });
+
+  return {
+    id: schema.id,
+    naam: schema.naam,
+    ...(schema.lijn !== undefined ? { lijn: schema.lijn } : {}),
+    type: schema.type,
+    aantalParen: schema.aantalParen,
+    aantalTafels: schema.aantalTafels,
+    aantalRonden: schema.aantalRonden,
+    aantalSpelgroepen: schema.aantalSpelgroepen,
+    spellenPerRonde: schema.spellenPerRonde,
+    ronden,
+    ...(schema.metadata !== undefined ? { metadata: schema.metadata } : {}),
+  };
+}
+
+/**
+ * Bouwt de request-body voor `POST /tournaments/<id>/rounds/<n>/generate`.
+ */
+export function buildGenerateRoundPayload(
+  tablePrefix = 'T',
+  initTables = true
+): TdGenerateRoundPayload {
+  const cleanedPrefix = tablePrefix.trim() || 'T';
+  return {
+    tablePrefix: cleanedPrefix,
+    initTables: Boolean(initTables),
+  };
+}
+
+/**
+ * Bouwt het endpoint-pad voor `POST /tournaments/<id>/rounds/<n>/generate`.
+ */
+export function buildGenerateRoundPath(tournamentId: string, round: number): string {
+  const cleanedId = tournamentId.trim();
+  if (!cleanedId) {
+    throw new Error('Toernooi-ID ontbreekt voor rondegeneratie.');
+  }
+  if (!Number.isInteger(round) || round < 1) {
+    throw new RangeError(
+      `Ongeldig rondenummer voor rondegeneratie: ${String(round)}. Verwacht een geheel getal >= 1.`
+    );
+  }
+  return `/tournaments/${encodeURIComponent(cleanedId)}/rounds/${round}/generate`;
+}
+
+/**
+ * Haalt het opgeslagen aantal paren (`pairCount`) uit de `POST /tournaments/<id>/pairs` respons.
+ */
+export function parsePairsSaveFeedback(data: unknown): number | null {
+  if (!data || typeof data !== 'object') return null;
+  const obj = data as Record<string, unknown>;
+  if (typeof obj.pairCount === 'number' && Number.isFinite(obj.pairCount)) {
+    return obj.pairCount;
+  }
+  if (Array.isArray(obj.pairs)) {
+    return obj.pairs.length;
+  }
+  return null;
+}
+
+/**
+ * Leest `pairCount` en `movement`-samenvatting uit `GET /tournaments/<id>/status`.
+ */
+export function extractMovementStatusSummary(data: unknown): TdMovementStatusSummary {
+  if (!data || typeof data !== 'object') return {};
+  const obj = data as Record<string, unknown>;
+
+  const pairCount =
+    typeof obj.pairCount === 'number' && Number.isFinite(obj.pairCount)
+      ? obj.pairCount
+      : Array.isArray(obj.pairs)
+        ? obj.pairs.length
+        : undefined;
+
+  const rawMovement = obj.movement;
+  if (rawMovement && typeof rawMovement === 'object') {
+    const mov = rawMovement as Record<string, unknown>;
+    const movementName =
+      typeof mov.naam === 'string' && mov.naam.trim()
+        ? mov.naam.trim()
+        : typeof mov.name === 'string' && mov.name.trim()
+          ? mov.name.trim()
+          : undefined;
+    const movementRoundCount =
+      typeof mov.aantalRonden === 'number' && Number.isFinite(mov.aantalRonden)
+        ? mov.aantalRonden
+        : Array.isArray(mov.ronden)
+          ? mov.ronden.length
+          : undefined;
+    return {
+      ...(pairCount !== undefined ? { pairCount } : {}),
+      hasMovement: true,
+      ...(movementName ? { movementName } : {}),
+      ...(movementRoundCount !== undefined ? { movementRoundCount } : {}),
+    };
+  }
+
+  return {
+    ...(pairCount !== undefined ? { pairCount } : {}),
+    hasMovement: false,
+  };
+}
+
+export interface TdLoopschemaReadinessInput {
+  tournamentId: string;
+  hasMovement: boolean;
+  pairs: readonly TdRegisteredPair[];
+  expectedPairCount: number;
+}
+
+/**
+ * Bepaalt of het loopbriefje en het tafelschema vrijgegeven mogen worden op het TD-scherm:
+ * - Er is een toernooi gedefinieerd (`tournamentId` niet leeg).
+ * - Er is een loopschema gekozen/geladen (`hasMovement === true`).
+ * - Alle verwachte paren zijn aanwezig (minimaal 1, en ≥ `expectedPairCount`).
+ * - Elk paar heeft beide spelernamen (`northName` én `southName`) ingevuld.
+ */
+export function isLoopschemaWeergaveKlaar({
+  tournamentId,
+  hasMovement,
+  pairs,
+  expectedPairCount,
+}: TdLoopschemaReadinessInput): boolean {
+  if (!tournamentId.trim()) return false;
+  if (!hasMovement) return false;
+  if (expectedPairCount < 1 || pairs.length < expectedPairCount) return false;
+  return pairs.every(
+    (pair) =>
+      Boolean(pair.pairKey.trim()) &&
+      Boolean(pair.northName?.trim()) &&
+      Boolean(pair.southName?.trim())
+  );
+}

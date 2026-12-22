@@ -1,19 +1,8 @@
-import { useState, useMemo, useRef, useEffect, type ReactElement, type ChangeEvent } from 'react';
-import { genereerMitchellSchema } from '../engine/pair-movements';
-import { genereerHowellSchema } from '../engine/howell-movements';
-import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
-import { verwerkParenToernooi } from '../engine/pair-tournament-orchestration';
-import { berekenParenEindstand } from '../engine/pair-scoring';
-import type { SpelResultaat } from '../types/pair-scoring';
-import type { RondeInvoerUitslag } from '../types/pair-tournament-orchestration';
+import { useState, useRef, useEffect, type ReactElement, type ChangeEvent } from 'react';
 import {
   Trophy,
-  Users,
-  Layers,
   BookOpen,
   Sliders,
-  Upload,
-  Download,
   AlertCircle,
   FileUp,
   CalendarClock,
@@ -31,7 +20,6 @@ import {
   type SampleTournamentManifestEntry,
 } from '../engine/competition/sampleTournamentsLoader';
 import type { ToernooiSubTab } from '../utils/navigationHistory';
-import { userPreferencesStore } from '../stores/userPreferencesStore';
 import type { ToernooiTelMethode } from '../engine/butlerScoring';
 import { isViertallenTournament } from '../engine/tournament/teamsImpTournament';
 import {
@@ -43,14 +31,7 @@ import {
   decodeRrsBytes,
 } from '../engine/rrsParser';
 import { decodeDlmBytes } from '../engine/dlm';
-import {
-  converteerStandaardBewegingNaarLoopschema,
-  genereerPaarLoopbriefje,
-  parseLoopschema,
-  exporteerLoopschemaNaarJson,
-  exporteerLoopschemaNaarNbbTekst,
-  type LoopschemaData,
-} from '../utils/importers/loopschemaImporter';
+import type { LoopschemaData } from '../utils/importers/loopschemaImporter';
 import type { RollingTournamentStanding } from '../engine/tournament/rollingScore';
 import { kiesWillekeurigPaarNummer } from '../engine/tournament/multiplexClubRotation';
 import { formatEngineFoutVoorTaal } from '../i18n/errorFormatter';
@@ -61,8 +42,6 @@ const TOERNOOI_VIEW_TEKSTEN = {
     modusHistorisch: 'Historische Toernooien',
     modusClubavond: 'Clubzitting',
     modusClubcompetitie: 'Competitie',
-    modusSimulator: 'Competitie Simulator',
-    devBadge: 'Dev',
     uitlegKortHistorisch:
       'Speel een compleet historisch toernooi via een clubloopschema en behaal een percentage ten opzichte van het originele toernooi.',
     tooltipHistorisch:
@@ -97,8 +76,6 @@ const TOERNOOI_VIEW_TEKSTEN = {
     modusHistorisch: 'Historical Tournaments',
     modusClubavond: 'Club Session',
     modusClubcompetitie: 'Competition',
-    modusSimulator: 'Competition Simulator',
-    devBadge: 'Dev',
     uitlegKortHistorisch:
       'Play a full historical tournament following a club movement and earn a percentage against the historical event.',
     tooltipHistorisch:
@@ -133,8 +110,6 @@ const TOERNOOI_VIEW_TEKSTEN = {
     modusHistorisch: 'Tournois historiques',
     modusClubavond: 'Séance de club',
     modusClubcompetitie: 'Compétition',
-    modusSimulator: 'Simulateur de compétition',
-    devBadge: 'Dev',
     uitlegKortHistorisch:
       "Jouez un tournoi historique complet selon un schéma de club et obtenez un pourcentage par rapport au tournoi d'origine.",
     tooltipHistorisch:
@@ -237,6 +212,7 @@ export interface TournamentViewProps {
   alleenZuid?: boolean;
   onAlleenZuidChange?: (alleenZuid: boolean) => void;
   initialBoardTab?: 'spelen' | 'resultaten';
+  onOpenTdDashboard?: () => void;
 }
 
 export function TournamentView({
@@ -244,7 +220,7 @@ export function TournamentView({
   initialBoardCount,
   initialSubTab = 'training',
   onSubTabChange,
-  isDeveloper: isDeveloperProp,
+  isDeveloper: _isDeveloperProp,
   clubState,
   onClubStateChange,
   onSpeelClubBordAanTafel,
@@ -258,9 +234,9 @@ export function TournamentView({
   onCloseClubzittingTournament,
   onSpeelClubavondBordAanTafel,
   onReplayClubavondBordInAnalysetafel,
-  importedLoopschema = null,
-  initialSelectedPaar = 1,
-  onImportLoopschema,
+  importedLoopschema: _importedLoopschema = null,
+  initialSelectedPaar: _initialSelectedPaar = 1,
+  onImportLoopschema: _onImportLoopschema,
   onLoadTournament,
   onCloseTournament,
   onOpenAtGameTable,
@@ -276,35 +252,17 @@ export function TournamentView({
   alleenZuid: alleenZuidProp,
   onAlleenZuidChange,
   initialBoardTab,
+  onOpenTdDashboard,
 }: TournamentViewProps = {}): ReactElement {
   const { taal, t } = useTranslation();
   const txt = TOERNOOI_VIEW_TEKSTEN[taal] ?? TOERNOOI_VIEW_TEKSTEN.nl;
-  const formatRichtingLabel = (richting: string) =>
-    richting === 'NZ'
-      ? t('speeltafel.paarNZ')
-      : richting === 'OW'
-        ? t('speeltafel.paarOW')
-        : richting;
-
-  const [storePrefs, setStorePrefs] = useState(() => userPreferencesStore.haalVoorkeurenOp());
-  useEffect(() => {
-    return userPreferencesStore.abonneer(() => {
-      setStorePrefs(userPreferencesStore.haalVoorkeurenOp());
-    });
-  }, []);
-
-  const isDeveloperRol =
-    isDeveloperProp ??
-    (storePrefs.inspectieModus === 'developer' || storePrefs.analyseModus === 'developer');
 
   const [activeSubTab, setActiveSubTabState] = useState<ToernooiSubTab>(
-    importedLoopschema ? 'simulator' : initialSubTab
+    initialSubTab === 'simulator' ? 'simulator' : initialSubTab
   );
   useEffect(() => {
-    if (!importedLoopschema) {
-      setActiveSubTabState(initialSubTab);
-    }
-  }, [initialSubTab, importedLoopschema]);
+    setActiveSubTabState(initialSubTab);
+  }, [initialSubTab]);
 
   const setActiveSubTab = (tab: ToernooiSubTab) => {
     setActiveSubTabState(tab);
@@ -335,36 +293,6 @@ export function TournamentView({
   const handleSelectClubavondPaarId = (paarId: string) => {
     setInternalClubavondPaarId(paarId);
     onSelectedClubavondPaarIdChange?.(paarId);
-  };
-  const [bewegingType, setBewegingType] = useState<
-    'mitchell' | 'howell' | 'multiplex-nbb-93' | 'geimporteerd'
-  >(importedLoopschema ? 'geimporteerd' : 'howell');
-  const [aantalTafels, setAantalTafels] = useState<number>(3);
-  const [spellenPerGroep, setSpellenPerGroep] = useState<number>(
-    importedLoopschema?.spellenPerRonde ?? 4
-  );
-  const [customLoopschema, setCustomLoopschema] = useState<LoopschemaData | null>(
-    importedLoopschema
-  );
-  const [selectedPaar, setSelectedPaar] = useState<number>(initialSelectedPaar);
-  const [loopschemaTekst, setLoopschemaTekst] = useState<string>('');
-  const [loopschemaFout, setLoopschemaFout] = useState<string | null>(null);
-  const [toonLoopschemaInvoer, setToonLoopschemaInvoer] = useState<boolean>(false);
-
-  const actiefGeimporteerdSchema = importedLoopschema ?? customLoopschema;
-
-  const formatSpelGroepLabel = (
-    spelSetNummer: number,
-    serieLetter?: string
-  ) => {
-    const groepCode = serieLetter || String.fromCharCode(64 + spelSetNummer);
-    const startSpel = (spelSetNummer - 1) * spellenPerGroep + 1;
-    const eindSpel = spelSetNummer * spellenPerGroep;
-    return t('toernooiSimulator.groepLabel', {
-      code: groepCode,
-      start: startSpel,
-      eind: eindSpel,
-    });
   };
 
   const [loadedTournament, setLoadedTournament] = useState<HistoricalTournament | null>(null);
@@ -604,117 +532,6 @@ export function TournamentView({
     }
   };
 
-  // Actief LoopschemaData object (geïmporteerd of geconverteerd standaardschema)
-  const actiefLoopschema = useMemo<LoopschemaData>(() => {
-    if (bewegingType === 'geimporteerd' && actiefGeimporteerdSchema) {
-      return actiefGeimporteerdSchema;
-    }
-    const stdType = bewegingType === 'geimporteerd' ? 'howell' : bewegingType;
-    return converteerStandaardBewegingNaarLoopschema(stdType, aantalTafels, spellenPerGroep);
-  }, [bewegingType, actiefGeimporteerdSchema, aantalTafels, spellenPerGroep]);
-
-  // Persoonlijk loopbriefje voor het geselecteerde paar
-  const paarLoopbriefje = useMemo(() => {
-    return genereerPaarLoopbriefje(actiefLoopschema, selectedPaar);
-  }, [actiefLoopschema, selectedPaar]);
-
-  // Gegenereerd bewegingsschema ophalen voor standaard-orkestrator
-  const schema = useMemo(() => {
-    if (bewegingType === 'geimporteerd' && actiefGeimporteerdSchema) {
-      return actiefGeimporteerdSchema.ronden.map((r) => ({
-        rondeNummer: r.rondeNummer,
-        tafels: r.tafels.map((t) => ({
-          tafelNummer: t.tafelNummer,
-          nsPaar: t.nsPaar ?? undefined,
-          ewPaar: t.ewPaar ?? undefined,
-          spelSetNummer: t.spelSetNummer ?? undefined,
-          serieLetter: t.serieLetter as 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | undefined,
-          spellenLabel: t.spellenLabel,
-          isDoorgeeftafel: t.isDoorgeeftafel,
-        })),
-      }));
-    }
-    if (bewegingType === 'mitchell') return genereerMitchellSchema(aantalTafels);
-    if (bewegingType === 'howell') return genereerHowellSchema(aantalTafels);
-    return genereerMultiplexNbb93Schema(aantalTafels * 2);
-  }, [bewegingType, actiefGeimporteerdSchema, aantalTafels]);
-
-  // Voorbeeldscores genereren over alle rondes en tafels om de eindstand live te demonstreren
-  const uitslagen = useMemo<RondeInvoerUitslag[]>(() => {
-    const list: RondeInvoerUitslag[] = [];
-    const voorbeeldScores = [420, 140, -50, 400, 110, -100, 450, 170, -110, 150];
-    let scoreIdx = 0;
-
-    for (const ronde of schema) {
-      for (const tafel of ronde.tafels) {
-        if (tafel.isDoorgeeftafel || tafel.nsPaar === undefined || tafel.ewPaar === undefined) {
-          continue;
-        }
-        list.push({
-          rondeNummer: ronde.rondeNummer,
-          tafelNummer: tafel.tafelNummer,
-          scoreNs: voorbeeldScores[scoreIdx % voorbeeldScores.length],
-        });
-        scoreIdx++;
-      }
-    }
-    return list;
-  }, [schema]);
-
-  // Bereken de definitieve eindstand via onze end-to-end paren-orkestrator (of rechtstreeks via Law 78A voor aangepaste loopschema's)
-  const eindstand = useMemo(() => {
-    if (bewegingType === 'geimporteerd' && actiefGeimporteerdSchema) {
-      const spelResultaten: SpelResultaat[] = [];
-      let scoreIdx = 0;
-      const voorbeeldScores = [420, 140, -50, 400, 110, -100, 450, 170, -110, 150];
-      for (const ronde of actiefGeimporteerdSchema.ronden) {
-        for (const tafel of ronde.tafels) {
-          if (
-            tafel.isDoorgeeftafel ||
-            tafel.nsPaar === null ||
-            tafel.ewPaar === null
-          ) {
-            continue;
-          }
-          spelResultaten.push({
-            spelNummer: tafel.spelSetNummer ?? ronde.rondeNummer,
-            tafelNummer: tafel.tafelNummer,
-            nsPaar: tafel.nsPaar,
-            owPaar:
-              actiefGeimporteerdSchema.type === 'mitchell'
-                ? actiefGeimporteerdSchema.aantalTafels + tafel.ewPaar
-                : tafel.ewPaar,
-            scoreNs: voorbeeldScores[scoreIdx % voorbeeldScores.length],
-          });
-          scoreIdx++;
-        }
-      }
-      return spelResultaten.length > 0 ? berekenParenEindstand(spelResultaten) : [];
-    }
-
-    const stdType = bewegingType === 'geimporteerd' ? 'howell' : bewegingType;
-    return verwerkParenToernooi({
-      bewegingType: stdType,
-      aantalTafels,
-      uitslagenPerRonde: uitslagen,
-    });
-  }, [bewegingType, actiefGeimporteerdSchema, aantalTafels, uitslagen]);
-
-  const handleLaadLoopschemaTekst = () => {
-    setLoopschemaFout(null);
-    try {
-      const geparseerd = parseLoopschema(loopschemaTekst);
-      setCustomLoopschema(geparseerd);
-      setBewegingType('geimporteerd');
-      setSpellenPerGroep(geparseerd.spellenPerRonde);
-      setSelectedPaar(1);
-      setToonLoopschemaInvoer(false);
-      onImportLoopschema?.(geparseerd);
-    } catch (err) {
-      setLoopschemaFout(formatEngineFoutVoorTaal(err, taal, t('pbnModal.foutLoopschema')));
-    }
-  };
-
   return (
     <div className="space-y-4">
       {/* Gescheiden bestandsinvoer voor Historische Toernooien en Clubzitting Naspelen */}
@@ -813,25 +630,6 @@ export function TournamentView({
           <span id="toernooi-modus-tooltip-clubcompetitie" className="sr-only">
             {t('toernooiModi.clubcompetitie.tooltip')}
           </span>
-
-          {isDeveloperRol && (
-            <button
-              type="button"
-              data-testid="subtab-simulator-dev-btn"
-              onClick={() => setActiveSubTab('simulator')}
-              className={`py-1 px-2.5 text-xs font-bold rounded-md cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-                activeSubTab === 'simulator'
-                  ? 'bg-[#1E5631] dark:bg-slate-600 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Sliders className="w-3.5 h-3.5 shrink-0" />
-              <span>{txt.modusSimulator}</span>
-              <span className="text-[10px] font-mono uppercase px-1 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
-                {txt.devBadge}
-              </span>
-            </button>
-          )}
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
@@ -1090,377 +888,27 @@ export function TournamentView({
           onReplayClubBordInAnalysetafel={onReplayClubBordInAnalysetafel ?? onReplayBoardInAnalysetafel}
         />
       ) : (
-        <div className="space-y-6">
-          {/* Header & Schermtitel */}
-          <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  {bewegingType === 'geimporteerd' && actiefGeimporteerdSchema
-                    ? t('toernooiSimulator.geimporteerdLoopschemaTitel', { naam: actiefGeimporteerdSchema.naam })
-                    : t('toernooiSimulator.simulatorTitel')}
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {t('toernooiSimulator.simulatorSubtitel')}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                {t('toernooiSimulator.spellenPerGroep')}
-              </span>
-              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
-                {[2, 3, 4, 5].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSpellenPerGroep(s)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                      spellenPerGroep === s
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <div
+          data-testid="simulator-verhuisd-melding"
+          className="p-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3"
+        >
+          <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold text-sm">
+            <Sliders className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+            <span>{t('tdDashboard.loopschemaVerhuisdTitel')}</span>
           </div>
-
-          {/* Keuzepaneel voor toernooivorm + Loopschema-Importer */}
-          <div
-            data-testid="loopschema-importer-paneel"
-            className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  {t('toernooiSimulator.bewegingsschema')}
-                </span>
-                <div className="inline-flex flex-wrap rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBewegingType('howell');
-                      setAantalTafels(3);
-                    }}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                      bewegingType === 'howell'
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {t('toernooiSimulator.howellLabel')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBewegingType('mitchell');
-                      setAantalTafels(3);
-                    }}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                      bewegingType === 'mitchell'
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {t('toernooiSimulator.mitchellLabel')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBewegingType('multiplex-nbb-93');
-                      setAantalTafels(4);
-                    }}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                      bewegingType === 'multiplex-nbb-93'
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {t('toernooiSimulator.multiplexLabel')}
-                  </button>
-                  {actiefGeimporteerdSchema && (
-                    <button
-                      type="button"
-                      data-testid="beweging-geimporteerd-btn"
-                      onClick={() => setBewegingType('geimporteerd')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                        bewegingType === 'geimporteerd'
-                          ? 'bg-emerald-700 text-white shadow-xs'
-                          : 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300'
-                      }`}
-                    >
-                      {actiefGeimporteerdSchema.naam}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {bewegingType !== 'geimporteerd' && (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    {t('toernooiSimulator.aantalTafels')}
-                  </span>
-                  <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
-                    {(bewegingType === 'multiplex-nbb-93' ? [4, 5, 6, 7, 8] : [3, 4]).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setAantalTafels(n)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                          aantalTafels === n
-                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                        }`}
-                      >
-                        {t('toernooiSimulator.tafelsEnParen', { tafels: n, paren: n * 2 })}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="toggle-loopschema-import-btn"
-                  onClick={() => setToonLoopschemaInvoer((prev) => !prev)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950 transition-colors cursor-pointer flex items-center gap-1.5"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{t('toernooiSimulator.loopschemaImporteren')}</span>
-                </button>
-              </div>
-            </div>
-
-            {toonLoopschemaInvoer && (
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-                {loopschemaFout && (
-                  <div className="p-2.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg text-xs text-red-800 dark:text-red-200 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                    <span>{loopschemaFout}</span>
-                  </div>
-                )}
-                <textarea
-                  data-testid="loopschema-invoer-textarea"
-                  value={loopschemaTekst}
-                  onChange={(e) => setLoopschemaTekst(e.target.value)}
-                  placeholder={t('toernooiSimulator.loopschemaPlaceholder')}
-                  className="w-full h-32 p-3 text-xs font-mono bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-emerald-600 focus:outline-hidden"
-                />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    data-testid="laad-loopschema-btn"
-                    onClick={handleLaadLoopschemaTekst}
-                    className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg cursor-pointer"
-                  >
-                    {t('toernooiSimulator.laadLoopschema')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Persoonlijk Loopbriefje per Paar */}
-          <div
-            data-testid="paar-loopbriefje-sectie"
-            className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  {t('toernooiSimulator.loopbriefjeVoorPaar', { paar: selectedPaar })}
-                  {actiefLoopschema.lijn ? t('toernooiSimulator.lijnSuffix', { lijn: actiefLoopschema.lijn }) : ''}
-                </h3>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
-                  {t('toernooiSimulator.kiesJouwPaar')}
-                </span>
-                {Array.from({ length: actiefLoopschema.aantalParen }, (_, i) => i + 1).map((pNr) => (
-                  <button
-                    key={pNr}
-                    type="button"
-                    data-testid={`select-paar-${pNr}`}
-                    onClick={() => setSelectedPaar(pNr)}
-                    className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer ${
-                      selectedPaar === pNr
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    {t('toernooiSimulator.paarNummer', { nr: pNr })}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
-              {paarLoopbriefje.map((regel) => {
-                const richtingLabel = formatRichtingLabel(regel.richting);
-                return (
-                  <div
-                    key={regel.rondeNummer}
-                    className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex flex-col justify-between gap-1"
-                  >
-                    <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-100">
-                      <span>{t('toernooiSimulator.rondeNummer', { nr: regel.rondeNummer })}</span>
-                      <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                        {regel.tafelNummer !== null
-                          ? t('toernooiSimulator.tafelEnRichting', { tafel: regel.tafelNummer, richting: richtingLabel })
-                          : t('toernooiSimulator.stilzit')}
-                      </span>
-                    </div>
-                    <div className="text-slate-600 dark:text-slate-300 font-mono">
-                      {regel.tegenstanderPaar !== null
-                        ? t('toernooiSimulator.richtingTegenPaar', {
-                            richting: richtingLabel,
-                            tegenstander: regel.tegenstanderPaar,
-                          })
-                        : t('toernooiSimulator.geenTegenstanderStilzit')}
-                    </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                      {regel.spellenLabel}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-1 text-[11px] text-slate-400 font-mono">
-              <Download className="w-3.5 h-3.5 text-slate-400" />
-              <span>
-                {t('toernooiSimulator.exportSamenvatting', {
-                  bytes: exporteerLoopschemaNaarJson(actiefLoopschema).length,
-                  regels: exporteerLoopschemaNaarNbbTekst(actiefLoopschema).split('\n').length - 1,
-                })}
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Ronde-indeling / Bewegingsschema */}
-            <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm">
-                  <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>{t('toernooiSimulator.tafelschemaTitel')}</span>
-                </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  {t('toernooiSimulator.rondenEnTafels', {
-                    ronden: schema.length,
-                    tafels: schema[0]?.tafels.length ?? 0,
-                  })}
-                </span>
-              </div>
-
-              <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                {schema.map((ronde) => (
-                  <div
-                    key={ronde.rondeNummer}
-                    className="p-3 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 space-y-2 text-xs"
-                  >
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">
-                      {t('toernooiSimulator.rondeNummer', { nr: ronde.rondeNummer })}
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {ronde.tafels.map((tafel) => (
-                        <div
-                          key={tafel.tafelNummer}
-                          className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between"
-                        >
-                          <span className="font-medium text-slate-700 dark:text-slate-200">
-                            {t('toernooiSimulator.tafelPrefix', { nr: tafel.tafelNummer })}
-                          </span>
-                          <span className="font-mono text-slate-600 dark:text-slate-300">
-                            {tafel.isDoorgeeftafel ? (
-                              <span className="text-amber-600 dark:text-amber-400 font-semibold">
-                                {t('toernooiSimulator.doorgeeftafel')}
-                              </span>
-                            ) : (
-                              <>
-                                {t('toernooiSimulator.tafelWedstrijd', {
-                                  ns: tafel.nsPaar ?? '-',
-                                  ew: tafel.ewPaar ?? '-',
-                                  groep: formatSpelGroepLabel(tafel.spelSetNummer ?? 1, tafel.serieLetter),
-                                })}
-                              </>
-                            )}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* WBF Law 78A Eindstand met Matchpoints & Percentages */}
-            <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm">
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <span>{t('toernooiSimulator.eindstandTitel')}</span>
-                </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  {t('toernooiSimulator.aantalDeelnemers', { count: eindstand.length })}
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-medium">
-                      <th className="py-2 px-2">{t('toernooiSimulator.kolomRang')}</th>
-                      <th className="py-2 px-2">{t('toernooiSimulator.kolomPaar')}</th>
-                      <th className="py-2 px-2 text-right">{t('toernooiSimulator.kolomBehaaldeMp')}</th>
-                      <th className="py-2 px-2 text-right">{t('toernooiSimulator.kolomMaxMp')}</th>
-                      <th className="py-2 px-2 text-right font-semibold">{t('toernooiSimulator.kolomPercentage')}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-slate-800 dark:text-slate-200">
-                    {eindstand.map((stand) => (
-                      <tr
-                        key={stand.paarNummer}
-                        className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors ${
-                          stand.ranglijstPositie === 1 ? 'bg-amber-50/40 dark:bg-amber-950/30 font-semibold' : ''
-                        }`}
-                      >
-                        <td className="py-2 px-2">
-                          <span
-                            className={`inline-flex items-center justify-center w-5 h-5 rounded text-[11px] ${
-                              stand.ranglijstPositie === 1
-                                ? 'bg-amber-400 text-slate-900 font-bold'
-                                : 'text-slate-600 dark:text-slate-400'
-                            }`}
-                          >
-                            {stand.ranglijstPositie}
-                          </span>
-                        </td>
-                        <td className="py-2 px-2 font-sans flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{t('toernooiSimulator.paarNummer', { nr: stand.paarNummer })}</span>
-                        </td>
-                        <td className="py-2 px-2 text-right">{stand.totaalMatchpoints}</td>
-                        <td className="py-2 px-2 text-right text-slate-400">
-                          {stand.maxMatchpoints}
-                        </td>
-                        <td className="py-2 px-2 text-right font-bold text-slate-900 dark:text-slate-100">
-                          {stand.percentage.toFixed(2)}%
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {t('tdDashboard.loopschemaVerhuisdUitleg')}
+          </p>
+          {onOpenTdDashboard && (
+            <button
+              type="button"
+              data-testid="open-td-vanuit-toernooi-btn"
+              onClick={onOpenTdDashboard}
+              className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+            >
+              {t('tdDashboard.openTdSchermKnop')}
+            </button>
+          )}
         </div>
       )}
     </div>

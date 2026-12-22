@@ -8,21 +8,41 @@ import {
   Eye,
   Flag,
   KeyRound,
+  Layers,
   Link2,
   List,
   PauseCircle,
+  Play,
   PlayCircle,
+  Plus,
   PlusCircle,
   RefreshCw,
   RotateCcw,
   Shield,
   Table2,
   Trash2,
+  Upload,
   UserMinus,
+  Users,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import type { Seat } from '../network/protocol';
+import {
+  converteerStandaardBewegingNaarLoopschema,
+  type LoopschemaData,
+} from '../utils/importers/loopschemaImporter';
+import { TdLoopschemaPanel } from './TdLoopschemaPanel';
 import { TdQrCode } from './TdQrCode';
+import {
+  buildGenerateRoundPath,
+  buildGenerateRoundPayload,
+  buildPairsPayload,
+  extractMovementStatusSummary,
+  genereerStandaardParenLijst,
+  normaliseerMovementVoorApi,
+  parsePairsSaveFeedback,
+  type TdRegisteredPair,
+} from './tdTournamentSetup';
 
 const TD_SEATS: readonly Seat[] = ['N', 'O', 'Z', 'W'] as const;
 
@@ -33,6 +53,10 @@ export interface TournamentStatusSnapshot {
   totalRounds?: number;
   tableCount?: number;
   flagCount?: number;
+  pairCount?: number;
+  hasMovement?: boolean;
+  movementName?: string;
+  movementRoundCount?: number;
 }
 
 export interface TdAdminRequestOptions {
@@ -48,7 +72,15 @@ export interface TdAdminRequestResult {
   ok: boolean;
   status: number | null;
   data: unknown;
-  errorCode?: 'INVALID_URL' | 'MISSING_KEY' | 'UNAUTHORIZED' | 'HTTP_ERROR' | 'NETWORK_ERROR';
+  errorCode?:
+    | 'INVALID_URL'
+    | 'MISSING_KEY'
+    | 'BAD_REQUEST'
+    | 'UNAUTHORIZED'
+    | 'NOT_FOUND'
+    | 'BAD_GATEWAY'
+    | 'HTTP_ERROR'
+    | 'NETWORK_ERROR';
   errorMessage?: string;
 }
 
@@ -101,6 +133,11 @@ export interface TdDashboardProps {
   initialInvites?: TdTableInvites | null;
   initialReplacedToken?: string | null;
   initialLastResponse?: unknown;
+  initialPairs?: TdRegisteredPair[];
+  initialMovement?: LoopschemaData | null;
+  initialGenerateRound?: string;
+  initialTablePrefix?: string;
+  initialInitTables?: boolean;
   onExit?: () => void;
 }
 
@@ -707,11 +744,19 @@ export async function tdAdminRequest({
               typeof (parsed as { message?: unknown }).message === 'string'
             ? String((parsed as { message: string }).message)
             : `HTTP ${response.status}`;
+      const errorCode: TdAdminRequestResult['errorCode'] =
+        response.status === 400
+          ? 'BAD_REQUEST'
+          : response.status === 404
+            ? 'NOT_FOUND'
+            : response.status === 502
+              ? 'BAD_GATEWAY'
+              : 'HTTP_ERROR';
       return {
         ok: false,
         status: response.status,
         data: parsed,
-        errorCode: 'HTTP_ERROR',
+        errorCode,
         errorMessage: serverMessage,
       };
     }
@@ -754,6 +799,7 @@ function getSeatDisplayName(seat: Seat, lang: 'nl' | 'en' | 'fr'): string {
 function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
   if (!data || typeof data !== 'object') return null;
   const obj = data as Record<string, unknown>;
+  const movSummary = extractMovementStatusSummary(data);
   return {
     ...(typeof obj.title === 'string' ? { title: obj.title } : {}),
     ...(typeof obj.status === 'string' ? { status: obj.status } : {}),
@@ -761,6 +807,12 @@ function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
     ...(typeof obj.totalRounds === 'number' ? { totalRounds: obj.totalRounds } : {}),
     ...(typeof obj.tableCount === 'number' ? { tableCount: obj.tableCount } : {}),
     ...(typeof obj.flagCount === 'number' ? { flagCount: obj.flagCount } : {}),
+    ...(movSummary.pairCount !== undefined ? { pairCount: movSummary.pairCount } : {}),
+    ...(movSummary.hasMovement !== undefined ? { hasMovement: movSummary.hasMovement } : {}),
+    ...(movSummary.movementName !== undefined ? { movementName: movSummary.movementName } : {}),
+    ...(movSummary.movementRoundCount !== undefined
+      ? { movementRoundCount: movSummary.movementRoundCount }
+      : {}),
   };
 }
 
@@ -780,6 +832,11 @@ export function TdDashboard({
   initialInvites = null,
   initialReplacedToken = null,
   initialLastResponse = null,
+  initialPairs = [],
+  initialMovement = null,
+  initialGenerateRound = '1',
+  initialTablePrefix = 'T',
+  initialInitTables = true,
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -812,6 +869,15 @@ export function TdDashboard({
     W: '',
   });
 
+  // Sessie 426: loopschema, parenlijst & rondegeneratie
+  const [movementData, setMovementData] = useState<LoopschemaData>(
+    () => initialMovement ?? converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4)
+  );
+  const [pairsDraft, setPairsDraft] = useState<TdRegisteredPair[]>(initialPairs);
+  const [generateRound, setGenerateRound] = useState<string>(initialGenerateRound);
+  const [tablePrefix, setTablePrefix] = useState<string>(initialTablePrefix);
+  const [initTables, setInitTables] = useState<boolean>(initialInitTables);
+
   const [targetTableId, setTargetTableId] = useState<string>('');
   const [replaceSeat, setReplaceSeat] = useState<Seat>('N');
   const [replaceName, setReplaceName] = useState<string>('');
@@ -840,8 +906,14 @@ export function TdDashboard({
           return t('tdDashboard.foutOngeldigeUrl');
         case 'MISSING_KEY':
           return t('tdDashboard.foutSleutelOntbreekt');
+        case 'BAD_REQUEST':
+          return `${t('tdDashboard.fout400')}${res.errorMessage ? ` ${res.errorMessage}` : ''}`;
         case 'UNAUTHORIZED':
           return t('tdDashboard.fout401');
+        case 'NOT_FOUND':
+          return `${t('tdDashboard.fout404')}${res.errorMessage ? ` ${res.errorMessage}` : ''}`;
+        case 'BAD_GATEWAY':
+          return `${t('tdDashboard.fout502')}${res.errorMessage ? ` ${res.errorMessage}` : ''}`;
         case 'NETWORK_ERROR':
           return `${t('tdDashboard.foutNetwerk')}${res.errorMessage ? ` (${res.errorMessage})` : ''}`;
         default:
@@ -1102,6 +1174,165 @@ export function TdDashboard({
         return t('tdDashboard.zaalHervat');
       }
     );
+  };
+
+  const handleMovementChange = (nextSchema: LoopschemaData) => {
+    setMovementData(nextSchema);
+    setPairsDraft(genereerStandaardParenLijst(nextSchema.type, nextSchema.aantalTafels, taal));
+  };
+
+  const handleSaveMovement = () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    let payload: Record<string, unknown>;
+    try {
+      payload = normaliseerMovementVoorApi(movementData) as unknown as Record<string, unknown>;
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : t('tdDashboard.foutSchemaImport'),
+      });
+      return;
+    }
+    void runAction(
+      'save-movement',
+      `/tournaments/${encodedTournamentId}/movement`,
+      'POST',
+      payload,
+      () => {
+        setStatusData((prev) => ({
+          ...(prev ?? {}),
+          hasMovement: true,
+          movementName: movementData.naam,
+          movementRoundCount: movementData.ronden.length,
+        }));
+        return `${t('tdDashboard.schemaOpgeslagen')} ${movementData.naam}`;
+      }
+    );
+  };
+
+  const handlePopulateDefaultPairs = () => {
+    try {
+      setPairsDraft(
+        genereerStandaardParenLijst(movementData.type, movementData.aantalTafels, taal)
+      );
+      setFeedback(null);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : t('tdDashboard.foutPresetOngeldig'),
+      });
+    }
+  };
+
+  const handleAddPairRow = () => {
+    const nextIdx = pairsDraft.length + 1;
+    setPairsDraft((prev) => [...prev, { pairKey: `P-${nextIdx}`, label: `Paar ${nextIdx}` }]);
+  };
+
+  const handleUpdatePairField = (
+    index: number,
+    field: 'pairKey' | 'label' | 'northName' | 'southName',
+    value: string
+  ) => {
+    setPairsDraft((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const handleRemovePairRow = (index: number) => {
+    setPairsDraft((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSavePairs = () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    let payload: { pairs: TdRegisteredPair[] };
+    try {
+      payload = buildPairsPayload(pairsDraft);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : t('tdDashboard.foutParenOngeldig'),
+      });
+      return;
+    }
+    void runAction(
+      'save-pairs',
+      `/tournaments/${encodedTournamentId}/pairs`,
+      'POST',
+      payload,
+      (data) => {
+        const count = parsePairsSaveFeedback(data) ?? payload.pairs.length;
+        setStatusData((prev) => ({ ...(prev ?? {}), pairCount: count }));
+        return `${t('tdDashboard.parenOpgeslagen')} (${count})`;
+      }
+    );
+  };
+
+  const handleGenerateRound = async () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    const roundNum = Number(generateRound);
+    let path: string;
+    try {
+      path = buildGenerateRoundPath(trimmedTournamentId, roundNum);
+    } catch {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutRondeNummerOngeldig') });
+      return;
+    }
+
+    const body = buildGenerateRoundPayload(tablePrefix, initTables) as unknown as Record<
+      string,
+      unknown
+    >;
+
+    setBusyAction('generate-round');
+    setFeedback(null);
+    try {
+      const genRes = await tdAdminRequest({
+        workerUrl,
+        path,
+        method: 'POST',
+        adminKey,
+        body,
+      });
+      setLastResponse(genRes.data ?? { status: genRes.status, errorCode: genRes.errorCode });
+      if (!genRes.ok) {
+        setFeedback({ type: 'error', text: formatErrorText(genRes) });
+        return;
+      }
+
+      // Ververs direct GET /tournaments/<id>/status zodat paren, schema, huidige ronde en tafels synchroon blijven.
+      const statusRes = await tdAdminRequest({
+        workerUrl,
+        path: `/tournaments/${encodedTournamentId}/status`,
+        method: 'GET',
+        adminKey,
+      });
+      if (statusRes.ok) {
+        setStatusData(parseTournamentStatus(statusRes.data));
+        if (
+          statusRes.data &&
+          typeof statusRes.data === 'object' &&
+          Array.isArray((statusRes.data as { tables?: unknown }).tables)
+        ) {
+          setAssignments(parseTournamentTablesFromStatus(statusRes.data));
+        }
+      }
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum}`,
+      });
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const handleAssignTable = () => {
@@ -1548,7 +1779,7 @@ export function TdDashboard({
           </div>
 
           {/* Statussamenvatting */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-1 tabular-nums">
             <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 col-span-2 sm:col-span-1 min-w-0">
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
                 {t('tdDashboard.statusTitelLabel')}
@@ -1581,6 +1812,29 @@ export function TdDashboard({
               </div>
               <div className="text-xs font-mono font-bold">{statusData?.flagCount ?? '—'}</div>
             </div>
+            <div
+              data-testid="td-status-pairs"
+              className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70"
+            >
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.parenStatusLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold">{statusData?.pairCount ?? '—'}</div>
+            </div>
+            <div
+              data-testid="td-status-movement"
+              className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 col-span-2 sm:col-span-1 min-w-0"
+            >
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.schemaStatusLabel')}
+              </div>
+              <div className="text-xs font-semibold truncate">
+                {statusData?.hasMovement
+                  ? statusData.movementName ||
+                    `${t('tdDashboard.schemaAanwezigLabel')} (${statusData.movementRoundCount ?? '—'})`
+                  : '—'}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1605,6 +1859,188 @@ export function TdDashboard({
             </div>
           )}
         </div>
+
+        {/* 1b. Paren, Loopschema & Ronde genereren (Sessie 426) */}
+        <section
+          data-testid="td-setup-section"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Layers className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+              <span>{t('tdDashboard.setupSectieTitel')}</span>
+            </h2>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              /pairs · /movement · /rounds/:n/generate
+            </span>
+          </div>
+
+          {/* Volledig Loopschema-beheer, import, loopbriefje & voorbeeldweergave (verhuisd uit TournamentView) */}
+          <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
+            <TdLoopschemaPanel
+              schema={movementData}
+              tournamentId={trimmedTournamentId}
+              pairs={pairsDraft}
+              requireReady={true}
+              onSchemaChange={handleMovementChange}
+              headerAction={
+                <button
+                  type="button"
+                  data-testid="td-save-movement-btn"
+                  disabled={isBusy}
+                  onClick={handleSaveMovement}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.schemaOpslaanKnop')}</span>
+                </button>
+              }
+            />
+          </div>
+
+          {/* Paren opslaan (POST /tournaments/<id>/pairs) */}
+          <div className="space-y-2.5 border-t border-slate-200 dark:border-slate-800 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('tdDashboard.parenTitel')}</span>
+                <span className="font-mono tabular-nums text-[11px] text-slate-500">
+                  ({pairsDraft.length})
+                </span>
+              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="td-populate-pairs-btn"
+                  disabled={isBusy}
+                  onClick={handlePopulateDefaultPairs}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                  <span>{t('tdDashboard.vulStandaardParenKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-add-pair-btn"
+                  disabled={isBusy}
+                  onClick={handleAddPairRow}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" aria-hidden="true" />
+                  <span>{t('tdDashboard.voegPaarToeKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-save-pairs-btn"
+                  disabled={isBusy || pairsDraft.length === 0}
+                  onClick={handleSavePairs}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.parenOpslaanKnop')}</span>
+                </button>
+              </div>
+            </div>
+
+            {pairsDraft.length > 0 && (
+              <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+                {pairsDraft.map((pair, idx) => (
+                  <div
+                    key={`${pair.pairKey}-${idx}`}
+                    className="grid grid-cols-[100px_1fr_1fr_auto] gap-1.5 items-center"
+                  >
+                    <input
+                      type="text"
+                      value={pair.pairKey}
+                      onChange={(e) => handleUpdatePairField(idx, 'pairKey', e.target.value)}
+                      placeholder="NZ-1"
+                      className="px-2 py-1 text-xs font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                    <input
+                      type="text"
+                      value={pair.northName ?? ''}
+                      onChange={(e) => handleUpdatePairField(idx, 'northName', e.target.value)}
+                      placeholder={t('tdDashboard.speler1Placeholder')}
+                      className="px-2 py-1 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                    <input
+                      type="text"
+                      value={pair.southName ?? ''}
+                      onChange={(e) => handleUpdatePairField(idx, 'southName', e.target.value)}
+                      placeholder={t('tdDashboard.speler2Placeholder')}
+                      className="px-2 py-1 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePairRow(idx)}
+                      aria-label={t('tdDashboard.verwijderPaarAria')}
+                      className="p-1 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Ronde genereren (POST /tournaments/<id>/rounds/<n>/generate) */}
+          <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="block space-y-1 w-24">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  {t('tdDashboard.rondeLabel')}
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  data-testid="td-generate-round-input"
+                  value={generateRound}
+                  onChange={(e) => setGenerateRound(e.target.value)}
+                  className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <label className="block space-y-1 w-28">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  {t('tdDashboard.tablePrefixLabel')}
+                </span>
+                <input
+                  type="text"
+                  data-testid="td-generate-prefix-input"
+                  value={tablePrefix}
+                  onChange={(e) => setTablePrefix(e.target.value)}
+                  placeholder="T"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <label className="inline-flex items-center gap-2 pb-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  data-testid="td-generate-init-tables-checkbox"
+                  checked={initTables}
+                  onChange={(e) => setInitTables(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-slate-600 accent-emerald-700"
+                />
+                <span>{t('tdDashboard.initTablesLabel')}</span>
+              </label>
+
+              <button
+                type="button"
+                data-testid="td-generate-round-btn"
+                disabled={isBusy}
+                onClick={() => void handleGenerateRound()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {t('tdDashboard.genereerRondeKnop')} {generateRound || '1'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
 
         {/* 2. Zaalacties & 3. Tafelacties */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
