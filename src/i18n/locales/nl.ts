@@ -1678,6 +1678,10 @@ export const nlVertalingen = {
     fout401: 'Ongeldige X-Admin-Key (HTTP 401). Controleer de beheersleutel.',
     foutNetwerk: 'Netwerkfout tijdens verbinden met de Worker.',
     foutHttp: 'Serverfout:',
+    stoelNaamOptioneelPlaceholder: 'Optioneel',
+    toegewezenTafelsTitel: 'Toegewezen tafels',
+    geenToewijzingenMelding: 'Nog geen tafels toegewezen in deze sessie.',
+    selecteerKnop: 'Selecteer',
   },
   kaartNotatie: {
     rangNamen: {

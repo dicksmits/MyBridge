@@ -439,5 +439,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 419 | "Sessie 419 (na Alpha 1.2.0) — URL-tokens verplaatsen van ? naar # en token-redactie" | ui | 6 | – |
 | 420 | "Sessie 420 (na Alpha 1.2.0) — UI-upgrade van LiveBridgeTable.tsx" | ui | 4 | – |
 | 421 | "Sessie 421 (na Alpha 1.2.0) — TD- & Beheerdersoverzicht (TdDashboard.tsx)" | ui | 5 | – |
+| 422 | "Sessie 422 (na Alpha 1.2.0) — Overzicht tafeltoewijzingen & stoelnamen in TdDashboard.tsx" | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

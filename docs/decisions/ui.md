@@ -2379,6 +2379,18 @@ Status: actief
 Bron: sessie 421
 Besluit: `redactTdResponse` maskeert `token`, `seatToken`, `newToken`, `adminKey` en `x-admin-key` binnen `<details>` —
 Reden: het verse token verschijnt alleen in de tijdelijke kopieer-/wisbox en blijft niet hangen in de debug-respons.
+
+### UI-S422-1
+Status: actief
+Bron: sessie 422
+Besluit: Pure helperfuncties (`buildAssignPayload`, `parseTableAssignmentResponse`, `upsertTableAssignment`, `updateAssignmentStatus`) geëxporteerd uit `TdDashboard.tsx` —
+Reden: directe, snelle testbaarheid van payload-opbouw en statussync zonder DOM-afhankelijkheden.
+
+### UI-S422-2
+Status: actief
+Bron: sessie 422
+Besluit: `updateAssignmentStatus` laat `completed` ongemoeid bij `pause-all`/`resume-all` —
+Reden: een reeds voltooide tafel mag door een zaalpauze of -hervatting niet terugspringen naar `paused` of `assigned`.
 <!-- END GENERATED DECISIONS -->
 
 

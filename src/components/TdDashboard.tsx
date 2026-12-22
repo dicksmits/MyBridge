@@ -47,13 +47,141 @@ export interface TdAdminRequestResult {
   errorMessage?: string;
 }
 
+export type TdAssignmentStatus = 'assigned' | 'paused' | 'completed' | (string & {});
+
+export interface TdSeatAssignment {
+  name?: string;
+}
+
+export interface TdTableAssignment {
+  tableId: string;
+  round: number;
+  seats: Partial<Record<Seat, TdSeatAssignment>>;
+  status: TdAssignmentStatus;
+}
+
 export interface TdDashboardProps {
   initialWorkerUrl?: string;
   initialTournamentId?: string;
   initialStatus?: TournamentStatusSnapshot | null;
+  initialAssignments?: TdTableAssignment[];
   initialReplacedToken?: string | null;
   initialLastResponse?: unknown;
   onExit?: () => void;
+}
+
+/**
+ * Bouwt de JSON-payload voor POST /tournaments/<id>/tables/assign en stuurt
+ * uitsluitend niet-lege stoelnamen mee onder `seats`.
+ */
+export function buildAssignPayload(
+  tableId: string,
+  round: number,
+  seatNames: Partial<Record<Seat, string>>
+): { tableId: string; round: number; seats?: Partial<Record<Seat, TdSeatAssignment>> } {
+  const seats: Partial<Record<Seat, TdSeatAssignment>> = {};
+  for (const seat of TD_SEATS) {
+    const cleaned = (seatNames[seat] ?? '').trim();
+    if (cleaned) {
+      seats[seat] = { name: cleaned };
+    }
+  }
+  const hasSeats = Object.keys(seats).length > 0;
+  return {
+    tableId: tableId.trim(),
+    round: Math.floor(round),
+    ...(hasSeats ? { seats } : {}),
+  };
+}
+
+/**
+ * Leest het `assignment`-object uit de serverrespons (met veilige fallback op de verstuurde velden).
+ */
+export function parseTableAssignmentResponse(
+  data: unknown,
+  fallback: {
+    tableId: string;
+    round: number;
+    seats?: Partial<Record<Seat, TdSeatAssignment>>;
+  }
+): TdTableAssignment {
+  const rawObj =
+    data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+  const candidate =
+    rawObj && rawObj.assignment && typeof rawObj.assignment === 'object'
+      ? (rawObj.assignment as Record<string, unknown>)
+      : rawObj;
+
+  const tableId =
+    candidate && typeof candidate.tableId === 'string' && candidate.tableId.trim()
+      ? candidate.tableId.trim()
+      : fallback.tableId;
+  const round =
+    candidate && typeof candidate.round === 'number' && Number.isFinite(candidate.round)
+      ? Math.floor(candidate.round)
+      : Math.floor(fallback.round);
+  const status: TdAssignmentStatus =
+    candidate && typeof candidate.status === 'string' && candidate.status.trim()
+      ? candidate.status.trim()
+      : 'assigned';
+
+  const seats: Partial<Record<Seat, TdSeatAssignment>> = {};
+  const rawSeats =
+    candidate && candidate.seats && typeof candidate.seats === 'object'
+      ? (candidate.seats as Record<string, unknown>)
+      : (fallback.seats as Record<string, unknown> | undefined);
+
+  if (rawSeats) {
+    for (const seat of TD_SEATS) {
+      const entry = rawSeats[seat];
+      if (typeof entry === 'string' && entry.trim()) {
+        seats[seat] = { name: entry.trim() };
+      } else if (
+        entry &&
+        typeof entry === 'object' &&
+        typeof (entry as { name?: unknown }).name === 'string'
+      ) {
+        const name = (entry as { name: string }).name.trim();
+        if (name) {
+          seats[seat] = { name };
+        }
+      }
+    }
+  }
+
+  return { tableId, round, seats, status };
+}
+
+/**
+ * Voegt een tafeltoewijzing toe of werkt een bestaande met dezelfde tableId bij.
+ */
+export function upsertTableAssignment(
+  list: readonly TdTableAssignment[],
+  next: TdTableAssignment
+): TdTableAssignment[] {
+  const idx = list.findIndex((item) => item.tableId === next.tableId);
+  if (idx === -1) {
+    return [...list, next];
+  }
+  return list.map((item, i) => (i === idx ? next : item));
+}
+
+/**
+ * Werkt de status van één tafel of alle actieve tafels ('ALL') bij;
+ * reeds afgeronde tafels ('completed') blijven bij zaalacties ongemoeid.
+ */
+export function updateAssignmentStatus(
+  list: readonly TdTableAssignment[],
+  tableId: string | 'ALL',
+  status: TdAssignmentStatus
+): TdTableAssignment[] {
+  return list.map((item) => {
+    if (tableId === 'ALL') {
+      if (item.status === 'completed') return item;
+      return { ...item, status };
+    }
+    return item.tableId === tableId ? { ...item, status } : item;
+  });
 }
 
 /**
@@ -266,6 +394,7 @@ export function TdDashboard({
   initialWorkerUrl = '',
   initialTournamentId = '',
   initialStatus = null,
+  initialAssignments = [],
   initialReplacedToken = null,
   initialLastResponse = null,
   onExit,
@@ -278,9 +407,16 @@ export function TdDashboard({
   const [adminKey, setAdminKey] = useState<string>('');
 
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
+  const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [pauseReason, setPauseReason] = useState<string>('');
   const [assignTableId, setAssignTableId] = useState<string>('');
   const [assignRound, setAssignRound] = useState<string>('1');
+  const [assignSeatNames, setAssignSeatNames] = useState<Record<Seat, string>>({
+    N: '',
+    O: '',
+    Z: '',
+    W: '',
+  });
 
   const [targetTableId, setTargetTableId] = useState<string>('');
   const [replaceSeat, setReplaceSeat] = useState<Seat>('N');
@@ -383,7 +519,10 @@ export function TdDashboard({
       `/tournaments/${encodedTournamentId}/pause-all`,
       'POST',
       pauseReason.trim() ? { reason: pauseReason.trim() } : {},
-      () => t('tdDashboard.zaalGepauzeerd')
+      () => {
+        setAssignments((prev) => updateAssignmentStatus(prev, 'ALL', 'paused'));
+        return t('tdDashboard.zaalGepauzeerd');
+      }
     );
   };
 
@@ -397,7 +536,10 @@ export function TdDashboard({
       `/tournaments/${encodedTournamentId}/resume-all`,
       'POST',
       {},
-      () => t('tdDashboard.zaalHervat')
+      () => {
+        setAssignments((prev) => updateAssignmentStatus(prev, 'ALL', 'assigned'));
+        return t('tdDashboard.zaalHervat');
+      }
     );
   };
 
@@ -408,13 +550,26 @@ export function TdDashboard({
       setFeedback({ type: 'error', text: t('tdDashboard.foutToewijzingOngeldig') });
       return;
     }
+    const payload = buildAssignPayload(tId, roundNum, assignSeatNames);
     void runAction(
       'assign',
       `/tournaments/${encodedTournamentId}/tables/assign`,
       'POST',
-      { tableId: tId, round: Math.floor(roundNum) },
-      () => t('tdDashboard.tafelToegewezen')
+      payload,
+      (data) => {
+        const assignment = parseTableAssignmentResponse(data, payload);
+        setAssignments((prev) => upsertTableAssignment(prev, assignment));
+        setAssignTableId('');
+        setAssignSeatNames({ N: '', O: '', Z: '', W: '' });
+        return t('tdDashboard.tafelToegewezen');
+      }
     );
+  };
+
+  const handleSelectAssignment = (assignment: TdTableAssignment) => {
+    setTargetTableId(assignment.tableId);
+    setFlagTableId(assignment.tableId);
+    setFlagRound(String(assignment.round));
   };
 
   const handleTableAction = (action: 'pause' | 'resume' | 'reset') => {
@@ -430,7 +585,14 @@ export function TdDashboard({
         : action === 'resume'
           ? t('tdDashboard.tafelHervat')
           : t('tdDashboard.tafelGereset');
-    void runAction(`table-${action}`, `/tables/${encodedTableId}/${action}`, 'POST', body, () => successText);
+    void runAction(`table-${action}`, `/tables/${encodedTableId}/${action}`, 'POST', body, () => {
+      if (action === 'pause') {
+        setAssignments((prev) => updateAssignmentStatus(prev, trimmedTableId, 'paused'));
+      } else if (action === 'resume') {
+        setAssignments((prev) => updateAssignmentStatus(prev, trimmedTableId, 'assigned'));
+      }
+      return successText;
+    });
   };
 
   const handleReplaceSeat = () => {
@@ -738,6 +900,26 @@ export function TdDashboard({
                   {t('tdDashboard.tafelToewijzenKnop')}
                 </button>
               </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                {TD_SEATS.map((seat) => (
+                  <label key={`assign-seat-${seat}`} className="block space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      {getSeatDisplayName(seat, taal)}
+                    </span>
+                    <input
+                      type="text"
+                      data-testid={`td-assign-seat-${seat}`}
+                      value={assignSeatNames[seat]}
+                      onChange={(e) =>
+                        setAssignSeatNames((prev) => ({ ...prev, [seat]: e.target.value }))
+                      }
+                      placeholder={t('tdDashboard.stoelNaamOptioneelPlaceholder')}
+                      className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
@@ -939,6 +1121,90 @@ export function TdDashboard({
             </div>
           </section>
         </div>
+
+        {/* Overzicht toegewezen tafels (sessie-state) */}
+        <section
+          data-testid="td-assignments-list"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Table2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+              <span>{t('tdDashboard.toegewezenTafelsTitel')}</span>
+            </h2>
+            <span className="text-xs font-mono text-slate-500 tabular-nums">
+              {assignments.length}
+            </span>
+          </div>
+
+          {assignments.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 italic py-2">
+              {t('tdDashboard.geenToewijzingenMelding')}
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {assignments.map((item) => {
+                const isSelected = trimmedTableId === item.tableId;
+                const statusClass =
+                  item.status === 'paused'
+                    ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700'
+                    : item.status === 'completed'
+                      ? 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700'
+                      : 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700';
+
+                return (
+                  <div
+                    key={item.tableId}
+                    data-testid={`td-assignment-row-${item.tableId}`}
+                    className={`rounded-lg border p-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                      isSelected
+                        ? 'border-emerald-500 ring-2 ring-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40'
+                    }`}
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
+                          {item.tableId}
+                        </span>
+                        <span className="text-slate-400">·</span>
+                        <span className="text-slate-600 dark:text-slate-300">
+                          {t('tdDashboard.rondeLabel')} {item.round}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md border text-[11px] font-mono font-semibold ${statusClass}`}
+                        >
+                          {item.status}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                        {TD_SEATS.map((seat) => {
+                          const seatName = item.seats[seat]?.name;
+                          return seatName ? (
+                            <span key={`${item.tableId}-${seat}`}>
+                              <strong className="text-slate-900 dark:text-white">{seat}:</strong>{' '}
+                              {seatName}
+                            </span>
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-testid={`td-select-assignment-${item.tableId}`}
+                      onClick={() => handleSelectAssignment(item)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-700/40 bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer shrink-0"
+                    >
+                      {t('tdDashboard.selecteerKnop')}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {/* 4. Inklapbare laatste serverrespons (<details>) — tokens altijd gemaskeerd */}
         <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm">

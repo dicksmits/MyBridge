@@ -1684,6 +1684,10 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     fout401: 'Invalid X-Admin-Key (HTTP 401). Please check your admin key.',
     foutNetwerk: 'Network error while connecting to the Worker.',
     foutHttp: 'Server error:',
+    stoelNaamOptioneelPlaceholder: 'Optional',
+    toegewezenTafelsTitel: 'Assigned tables',
+    geenToewijzingenMelding: 'No tables assigned in this session yet.',
+    selecteerKnop: 'Select',
   },
   kaartNotatie: {
     rangNamen: {

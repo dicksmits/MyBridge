@@ -1688,6 +1688,10 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     fout401: 'Clé X-Admin-Key invalide (HTTP 401). Vérifiez la clé.',
     foutNetwerk: 'Erreur réseau lors de la connexion au Worker.',
     foutHttp: 'Erreur serveur :',
+    stoelNaamOptioneelPlaceholder: 'Optionnel',
+    toegewezenTafelsTitel: 'Tables assignées',
+    geenToewijzingenMelding: 'Aucune table assignée dans cette session.',
+    selecteerKnop: 'Sélectionner',
   },
   kaartNotatie: {
     rangNamen: {

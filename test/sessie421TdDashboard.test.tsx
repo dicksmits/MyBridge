@@ -11,6 +11,10 @@ import {
   isGeldigeWorkerUrl,
   tdAdminRequest,
   extractReplacedToken,
+  buildAssignPayload,
+  parseTableAssignmentResponse,
+  upsertTableAssignment,
+  updateAssignmentStatus,
 } from '../src/components/TdDashboard';
 
 describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
@@ -209,5 +213,98 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(nlKeys.length).toBeGreaterThan(10);
     expect(Object.keys(enVertalingen.tdDashboard ?? {}).sort()).toEqual(nlKeys);
     expect(Object.keys(frVertalingen.tdDashboard ?? {}).sort()).toEqual(nlKeys);
+  });
+
+  it('6. (Sessie 422) bouwt assign-payload alleen met niet-lege stoelnamen en beheert assignment-statussen (pause/resume/pause-all/resume-all)', () => {
+    expect(
+      buildAssignPayload('T1', 2, { N: '  Anja ', O: '', Z: 'Bert', W: '   ' })
+    ).toEqual({
+      tableId: 'T1',
+      round: 2,
+      seats: { N: { name: 'Anja' }, Z: { name: 'Bert' } },
+    });
+
+    expect(buildAssignPayload('T2', 1, { N: '', O: '  ', Z: '', W: '' })).toEqual({
+      tableId: 'T2',
+      round: 1,
+    });
+
+    const parsed = parseTableAssignmentResponse(
+      {
+        ok: true,
+        assignment: {
+          tableId: 'T1',
+          round: 2,
+          seats: { N: { name: 'Anja' }, O: {}, Z: { name: 'Bert' }, W: {} },
+          status: 'assigned',
+        },
+      },
+      { tableId: 'T1', round: 2 }
+    );
+    expect(parsed).toEqual({
+      tableId: 'T1',
+      round: 2,
+      seats: { N: { name: 'Anja' }, Z: { name: 'Bert' } },
+      status: 'assigned',
+    });
+
+    let list = upsertTableAssignment([], parsed);
+    list = upsertTableAssignment(list, {
+      tableId: 'T3',
+      round: 2,
+      seats: {},
+      status: 'completed',
+    });
+    expect(list).toHaveLength(2);
+
+    // Enkele tafel pauzeren -> alleen T1 op paused
+    list = updateAssignmentStatus(list, 'T1', 'paused');
+    expect(list.find((a) => a.tableId === 'T1')?.status).toBe('paused');
+    expect(list.find((a) => a.tableId === 'T3')?.status).toBe('completed');
+
+    // Hervat hele zaal -> T1 terug op assigned, completed blijft intact
+    list = updateAssignmentStatus(list, 'ALL', 'assigned');
+    expect(list.find((a) => a.tableId === 'T1')?.status).toBe('assigned');
+    expect(list.find((a) => a.tableId === 'T3')?.status).toBe('completed');
+
+    // Pauzeer hele zaal -> T1 op paused, completed blijft intact
+    list = updateAssignmentStatus(list, 'ALL', 'paused');
+    expect(list.find((a) => a.tableId === 'T1')?.status).toBe('paused');
+    expect(list.find((a) => a.tableId === 'T3')?.status).toBe('completed');
+  });
+
+  it('7. (Sessie 422) toont optionele N/O/Z/W velden, lege sessiemelding, assignment-overzicht en Selecteer-knop', () => {
+    const emptyHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard />
+      </I18nProvider>
+    );
+    expect(emptyHtml).toContain('data-testid="td-assign-seat-N"');
+    expect(emptyHtml).toContain('data-testid="td-assign-seat-O"');
+    expect(emptyHtml).toContain('data-testid="td-assign-seat-Z"');
+    expect(emptyHtml).toContain('data-testid="td-assign-seat-W"');
+    expect(emptyHtml).toContain('data-testid="td-assignments-list"');
+    expect(emptyHtml).toContain('Nog geen tafels toegewezen in deze sessie.');
+
+    const populatedHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialAssignments={[
+            {
+              tableId: 'T4',
+              round: 3,
+              status: 'paused',
+              seats: { N: { name: 'Paar A' }, O: { name: 'Paar B' } },
+            },
+          ]}
+        />
+      </I18nProvider>
+    );
+    expect(populatedHtml).toContain('T4');
+    expect(populatedHtml).toContain('paused');
+    expect(populatedHtml).toContain('Paar A');
+    expect(populatedHtml).toContain('Paar B');
+    expect(populatedHtml).toContain('data-testid="td-select-assignment-T4"');
+    expect(populatedHtml).toContain('Selecteer');
   });
 });
