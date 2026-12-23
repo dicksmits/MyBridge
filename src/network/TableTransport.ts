@@ -9,12 +9,20 @@ import type {
   WelcomeMessage,
 } from "./protocol";
 
+export interface RoundChangedMessage {
+  type: "round_changed";
+  tournamentId?: string;
+  round?: number;
+  ts?: number;
+}
+
 export interface TableTransportEvents {
   onWelcome(msg: WelcomeMessage): void;
   onSnapshot(msg: SnapshotMessage): void;
   onEvent(msg: EventMessage): void;
   onError(msg: ErrorMessage): void;
   onConnectionChange(status: ConnectionStatus): void;
+  onRoundChanged?(msg: RoundChangedMessage): void;
   onCloseNotice?(code: number, reason: string): void;
   onMessageLog?(entry: ProtocolLogEntry): void;
   onReadyStateChange?(readyState: number): void;

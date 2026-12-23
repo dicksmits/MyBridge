@@ -2499,6 +2499,48 @@ Status: actief
 Bron: sessie 428
 Besluit: `applyHallStatusAfterAction`, flexibele `results`/`flags`-parsers —
 Reden: consistente statusupdates en weergave zonder verzonnen data.
+
+### UI-S429-1
+Status: actief
+Bron: sessie 429
+Besluit: Persoonlijke spelerlinks gebruiken `?tournament=<id>&playerToken=<token>` met optionele `#server=...` —
+Reden: voldoet aan het backend-contract, vermijdt `X-Admin-Key` in URL's en zorgt dat online clients direct de juiste Worker kennen.
+
+### UI-S429-2
+Status: actief
+Bron: sessie 429
+Besluit: Publieke `/player-seat` lookup via aparte helper zonder `X-Admin-Key` en zonder `console`-logging —
+Reden: beschermt beheersleutels en speler-tokens.
+
+### UI-S429-3
+Status: actief
+Bron: sessie 429
+Besluit: Polling elke 4s tijdens `waiting` en na `BOARD_FINISHED`, plus her-lookup bij rondewissel-events en onverwachte WS-sluiting —
+Reden: automatisch doorschuiven werkt ongeacht of de backend de oude socket sluit of een event stuurt.
+
+### UI-S429-4
+Status: actief
+Bron: sessie 429
+Besluit: Bestaande tafel-QR-links (`tokensByTable`) behouden naast persoonlijke links —
+Reden: fysiek spelen op locatie blijft onveranderd ondersteund.
+
+### UI-S430-1
+Status: actief
+Bron: sessie 430
+Besluit: Top-level `round_changed` afvangen vóór de `v !== 1` guard in `RemoteTableTransport` —
+Reden: het backend-bericht `{ type: "round_changed", tournamentId, round, ts }` bevat geen `v: 1`-veld en zou anders stil worden genegeerd.
+
+### UI-S430-2
+Status: actief
+Bron: sessie 430
+Besluit: `src/network/protocol.ts` ongewijzigd gelaten via `RoundChangedMessage` in `TableTransport.ts` —
+Reden: minimale impact en volledige compatibiliteit met bestaand v1-protocol.
+
+### UI-S430-3
+Status: actief
+Bron: sessie 430
+Besluit: Centrale `hasPlayerSeatChanged`-check op `activeSeatBindingRef` —
+Reden: voorkomt onnodige reconnects bij ongewijzigde indeling en wist oude tafelstate bij wissel van tafel of ronde.
 <!-- END GENERATED DECISIONS -->
 
 

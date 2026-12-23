@@ -32,18 +32,31 @@ import {
   canPlayDummyCards,
   canPlayOwnHandCards,
   createInitialLiveTableState,
+  fetchPlayerSeat,
   formatCardDisplay,
   groupHandBySuit,
+  hasPlayerSeatChanged,
   heeftDeprecatedQueryToken,
   isDummyRevealed,
   migreerLegacyQueryTokensNaarHash,
+  type CurrentPlayerSeatSnapshot,
   type LiveTableState,
 } from './liveTableState';
 
 const MAX_LOG_ENTRIES = 40;
 const ERROR_AUTO_DISMISS_MS = 6000;
+const PLAYER_SEAT_POLL_INTERVAL_MS = 4000;
 const BID_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const;
 const BID_SUITS = ['♣', '♦', '♥', '♠', 'SA'] as const;
+
+export type PlayerSeatViewStatus =
+  | 'idle'
+  | 'loading'
+  | 'assigned'
+  | 'paused'
+  | 'waiting'
+  | 'completed'
+  | 'error';
 
 export interface LiveCloseNotice {
   code: number;
@@ -59,6 +72,9 @@ export interface LiveBridgeTableProps {
   initialCloseNotice?: LiveCloseNotice | null;
   initialError?: ErrorMessage | null;
   initialDebugOpen?: boolean;
+  initialPlayerSeatStatus?: PlayerSeatViewStatus;
+  initialPlayerSeatRound?: number | null;
+  initialPlayerSeatError?: string | null;
   onExit?: () => void;
 }
 
@@ -163,6 +179,9 @@ export function LiveBridgeTable({
   initialCloseNotice = null,
   initialError = null,
   initialDebugOpen,
+  initialPlayerSeatStatus,
+  initialPlayerSeatRound = null,
+  initialPlayerSeatError = null,
   onExit,
 }: LiveBridgeTableProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -188,11 +207,27 @@ export function LiveBridgeTable({
   );
   const [tableId, setTableId] = useState<string>(urlParams.tableId ?? '');
   const [token, setToken] = useState<string>(urlParams.token ?? '');
+  const [playerToken] = useState<string>(urlParams.playerToken ?? '');
   const [tournamentId] = useState<string>(urlParams.tournamentId ?? '');
-  const [requestedRole] = useState<Role | undefined>(urlParams.role);
+  const [requestedRole, setRequestedRole] = useState<Role | undefined>(urlParams.role);
   const [clientName, setClientName] = useState<string>(
     urlParams.name || defaultClientName || ''
   );
+
+  const isPlayerTokenMode = Boolean(
+    tournamentId.trim() &&
+      playerToken.trim() &&
+      !urlParams.tableId &&
+      !urlParams.token
+  );
+  const [playerSeatStatus, setPlayerSeatStatus] = useState<PlayerSeatViewStatus>(() => {
+    if (initialPlayerSeatStatus) return initialPlayerSeatStatus;
+    if (isPlayerTokenMode && !initialState) return 'waiting';
+    return 'idle';
+  });
+  const [playerSeatRound, setPlayerSeatRound] = useState<number | null>(initialPlayerSeatRound);
+  const [playerSeatError, setPlayerSeatError] = useState<string | null>(initialPlayerSeatError);
+  const [isCheckingPlayerSeat, setIsCheckingPlayerSeat] = useState<boolean>(false);
 
   const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
     initialDebugOpen !== undefined ? initialDebugOpen : Boolean(urlParams.debug)
@@ -213,6 +248,16 @@ export function LiveBridgeTable({
   const reqCounterRef = useRef<number>(0);
   const autoConnectedRef = useRef<boolean>(false);
   const migratedUrlRef = useRef<boolean>(false);
+  const activeSeatBindingRef = useRef<CurrentPlayerSeatSnapshot>({
+    round: initialPlayerSeatRound,
+    tableId: urlParams.tableId || null,
+    status: initialPlayerSeatStatus ?? (isPlayerTokenMode && !initialState ? 'waiting' : 'idle'),
+    seat: null,
+    tableToken: null,
+  });
+  const intentionalDisconnectRef = useRef<boolean>(false);
+  const lookupInFlightRef = useRef<boolean>(false);
+  const lookupSeatRef = useRef<() => Promise<void>>(async () => {});
 
   const nextReqId = useCallback((): string => {
     reqCounterRef.current += 1;
@@ -238,7 +283,9 @@ export function LiveBridgeTable({
       const tourId = (nextTournamentId ?? '').trim();
       if (!sUrl || !tId || !tok) return;
 
+      intentionalDisconnectRef.current = true;
       transportRef.current?.disconnect();
+      intentionalDisconnectRef.current = false;
       setLastError(null);
       setCloseNotice(null);
 
@@ -259,6 +306,24 @@ export function LiveBridgeTable({
         },
         onCloseNotice: (code, reason) => {
           setCloseNotice({ code, reason });
+          if (
+            isPlayerTokenMode &&
+            !intentionalDisconnectRef.current &&
+            code !== CLOSE_CODE_REPLACED
+          ) {
+            void lookupSeatRef.current();
+          }
+        },
+        onRoundChanged: (msg) => {
+          if (!isPlayerTokenMode) return;
+          if (
+            msg.tournamentId &&
+            tournamentId.trim() &&
+            msg.tournamentId !== tournamentId.trim()
+          ) {
+            return;
+          }
+          void lookupSeatRef.current();
         },
         onWelcome: (msg) => {
           setTableState((prev) => applyLiveServerMessage(prev, msg));
@@ -268,6 +333,15 @@ export function LiveBridgeTable({
         },
         onEvent: (msg) => {
           setTableState((prev) => applyLiveServerMessage(prev, msg));
+          const rawEventType: string = msg.eventType;
+          if (
+            isPlayerTokenMode &&
+            (rawEventType === 'round_changed' ||
+              rawEventType === 'tournament_waiting' ||
+              rawEventType === 'tournament_finished')
+          ) {
+            void lookupSeatRef.current();
+          }
         },
         onError: (msg) => {
           setLastError(msg);
@@ -286,7 +360,7 @@ export function LiveBridgeTable({
         ...(nextRole ? { role: nextRole } : {}),
       });
     },
-    [appendLog]
+    [appendLog, isPlayerTokenMode]
   );
 
   const handleConnect = useCallback(() => {
@@ -304,8 +378,122 @@ export function LiveBridgeTable({
   }, [handleConnect]);
 
   const handleDisconnect = useCallback(() => {
+    intentionalDisconnectRef.current = true;
     transportRef.current?.disconnect();
   }, []);
+
+  const lookupPlayerSeat = useCallback(async () => {
+    if (!isPlayerTokenMode || lookupInFlightRef.current) return;
+    const effectiveServerUrl = serverUrl.trim() || getConfiguredWorkerUrl();
+    if (!effectiveServerUrl || !tournamentId.trim() || !playerToken.trim()) return;
+
+    lookupInFlightRef.current = true;
+    setIsCheckingPlayerSeat(true);
+    try {
+      const res = await fetchPlayerSeat({
+        workerUrl: effectiveServerUrl,
+        tournamentId: tournamentId.trim(),
+        playerToken: playerToken.trim(),
+      });
+      if (!res.ok) {
+        setPlayerSeatStatus('error');
+        setPlayerSeatError(res.errorMessage || res.errorCode);
+        return;
+      }
+
+      const seatInfo = res.seat;
+      setPlayerSeatError(null);
+      const prev = activeSeatBindingRef.current;
+      const changed = hasPlayerSeatChanged(prev, seatInfo);
+
+      if (!changed) {
+        return;
+      }
+
+      setPlayerSeatRound(seatInfo.round);
+
+      if (
+        (seatInfo.status === 'assigned' || seatInfo.status === 'paused') &&
+        seatInfo.tableId &&
+        seatInfo.seat &&
+        seatInfo.tableToken
+      ) {
+        const effectiveName = urlParams.name || seatInfo.name || defaultClientName || '';
+        const switchingTableOrRound =
+          prev.tableId !== seatInfo.tableId || prev.round !== seatInfo.round;
+        activeSeatBindingRef.current = {
+          round: seatInfo.round,
+          tableId: seatInfo.tableId,
+          status: seatInfo.status,
+          seat: seatInfo.seat,
+          tableToken: seatInfo.tableToken,
+        };
+        setTableId(seatInfo.tableId);
+        setToken(seatInfo.tableToken);
+        setRequestedRole(seatInfo.seat);
+        if (effectiveName) {
+          setClientName(effectiveName);
+        }
+        if (switchingTableOrRound) {
+          setTableState(createInitialLiveTableState(seatInfo.tableId));
+        }
+        setPlayerSeatStatus(seatInfo.status);
+
+        connectWith(
+          effectiveServerUrl,
+          seatInfo.tableId,
+          seatInfo.tableToken,
+          effectiveName,
+          tournamentId.trim(),
+          seatInfo.seat
+        );
+        return;
+      }
+
+      if (seatInfo.status === 'completed') {
+        activeSeatBindingRef.current = {
+          round: seatInfo.round,
+          tableId: null,
+          status: 'completed',
+          seat: null,
+          tableToken: null,
+        };
+        intentionalDisconnectRef.current = true;
+        transportRef.current?.disconnect();
+        setPlayerSeatStatus('completed');
+        return;
+      }
+
+      // status === 'waiting' (bijv. stilzit of vóór ronde 1)
+      activeSeatBindingRef.current = {
+        round: seatInfo.round,
+        tableId: null,
+        status: 'waiting',
+        seat: null,
+        tableToken: null,
+      };
+      intentionalDisconnectRef.current = true;
+      transportRef.current?.disconnect();
+      setTableId('');
+      setToken('');
+      setPlayerSeatStatus('waiting');
+    } finally {
+      lookupInFlightRef.current = false;
+      setIsCheckingPlayerSeat(false);
+    }
+  }, [
+    connectWith,
+    defaultClientName,
+    isPlayerTokenMode,
+    playerToken,
+    serverUrl,
+    tournamentId,
+    urlParams.name,
+  ]);
+
+  useEffect(() => {
+    lookupSeatRef.current = lookupPlayerSeat;
+  }, [lookupPlayerSeat]);
 
   // Eenmalig verplaatsen van legacy ?-tokens naar # zonder reconnect of 4001 REPLACED-loop.
   useEffect(() => {
@@ -324,10 +512,19 @@ export function LiveBridgeTable({
     }
   }, [initialUrlHash, initialUrlSearch]);
 
-  // Automatisch verbinden bij openen via URL-parameters (geconfigureerde Worker/server + tableId + token)
+  // Automatisch verbinden bij openen via URL-parameters (tafel-token of vaste playerToken)
   useEffect(() => {
-    if (autoConnectedRef.current || initialState) return;
+    if (autoConnectedRef.current || initialState || initialPlayerSeatStatus) return;
     const effectiveServerUrl = urlParams.serverUrl || getConfiguredWorkerUrl();
+    if (isPlayerTokenMode && effectiveServerUrl) {
+      autoConnectedRef.current = true;
+      void lookupPlayerSeat();
+      return () => {
+        intentionalDisconnectRef.current = true;
+        transportRef.current?.disconnect();
+        transportRef.current = null;
+      };
+    }
     if (effectiveServerUrl && urlParams.tableId && urlParams.token) {
       autoConnectedRef.current = true;
       connectWith(
@@ -340,10 +537,39 @@ export function LiveBridgeTable({
       );
     }
     return () => {
+      intentionalDisconnectRef.current = true;
       transportRef.current?.disconnect();
       transportRef.current = null;
     };
-  }, [connectWith, defaultClientName, initialState, urlParams]);
+  }, [
+    connectWith,
+    defaultClientName,
+    initialPlayerSeatStatus,
+    initialState,
+    isPlayerTokenMode,
+    lookupPlayerSeat,
+    urlParams,
+  ]);
+
+  // Periodiek pollen van /player-seat tijdens wachten of na afloop van een bord (automatisch doorschuiven)
+  useEffect(() => {
+    if (!isPlayerTokenMode || initialPlayerSeatStatus) return;
+    if (!serverUrl.trim()) return;
+    const shouldPoll =
+      playerSeatStatus === 'waiting' || tableState.phase === 'BOARD_FINISHED';
+    if (!shouldPoll) return;
+    const timer = setInterval(() => {
+      void lookupPlayerSeat();
+    }, PLAYER_SEAT_POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [
+    initialPlayerSeatStatus,
+    isPlayerTokenMode,
+    lookupPlayerSeat,
+    playerSeatStatus,
+    serverUrl,
+    tableState.phase,
+  ]);
 
   // Tijdelijke foutmelding automatisch verbergen (behalve auth-/stoelweigering)
   useEffect(() => {
@@ -642,6 +868,14 @@ export function LiveBridgeTable({
                   <span className="text-emerald-400/70">·</span>
                 </>
               )}
+              {playerSeatRound !== null && (
+                <>
+                  <span data-testid="live-round-badge" className="truncate">
+                    {t('liveTable.rondeLabel')} {playerSeatRound}
+                  </span>
+                  <span className="text-emerald-400/70">·</span>
+                </>
+              )}
               <span className="truncate">{tableState.tableId || tableId || '—'}</span>
               <span className="text-emerald-400/70">·</span>
               <span
@@ -720,7 +954,8 @@ export function LiveBridgeTable({
           </span>
         </section>
 
-        {!serverUrl.trim() && Boolean(tableId.trim() && token.trim()) && (
+        {!serverUrl.trim() &&
+          (Boolean(tableId.trim() && token.trim()) || isPlayerTokenMode) && (
           <div
             data-testid="live-missing-worker-url-warning"
             role="alert"
@@ -737,6 +972,82 @@ export function LiveBridgeTable({
               className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer shrink-0"
             >
               {t('liveTable.openVerbindingKnop')}
+            </button>
+          </div>
+        )}
+
+        {isPlayerTokenMode && playerSeatStatus === 'waiting' && (
+          <section
+            data-testid="live-player-waiting-screen"
+            role="status"
+            className="rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm text-center space-y-3 min-h-[220px] flex flex-col items-center justify-center"
+          >
+            <Clock className="w-8 h-8 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {t('liveTable.wachtenOpVolgendeRondeTitel')}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md">
+              {t('liveTable.wachtenOpVolgendeRondeUitleg')}
+            </p>
+            {playerSeatRound !== null && (
+              <div className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                {t('liveTable.rondeLabel')} {playerSeatRound}
+              </div>
+            )}
+            <button
+              type="button"
+              data-testid="live-player-seat-refresh-btn"
+              disabled={isCheckingPlayerSeat || !serverUrl.trim()}
+              onClick={() => void lookupPlayerSeat()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isCheckingPlayerSeat ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{t('liveTable.controleerOpnieuwKnop')}</span>
+            </button>
+          </section>
+        )}
+
+        {isPlayerTokenMode && playerSeatStatus === 'completed' && (
+          <section
+            data-testid="live-player-completed-screen"
+            role="status"
+            className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm text-center space-y-2 min-h-[200px] flex flex-col items-center justify-center"
+          >
+            <UserCheck className="w-8 h-8 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {t('liveTable.toernooiAfgelopenTitel')}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md">
+              {t('liveTable.toernooiAfgelopenUitleg')}
+            </p>
+          </section>
+        )}
+
+        {isPlayerTokenMode && playerSeatStatus === 'error' && (
+          <div
+            data-testid="live-player-seat-error"
+            role="alert"
+            className="px-3.5 py-2.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/50 text-red-900 dark:text-red-100 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
+          >
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
+              <span>
+                {t('liveTable.spelerSeatFoutMelding')}
+                {playerSeatError ? ` (${playerSeatError})` : ''}
+              </span>
+            </span>
+            <button
+              type="button"
+              data-testid="live-player-seat-refresh-btn"
+              disabled={isCheckingPlayerSeat || !serverUrl.trim()}
+              onClick={() => void lookupPlayerSeat()}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-700 hover:bg-red-800 text-white font-semibold disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              <RefreshCw className="w-3 h-3" aria-hidden="true" />
+              <span>{t('liveTable.controleerOpnieuwKnop')}</span>
             </button>
           </div>
         )}

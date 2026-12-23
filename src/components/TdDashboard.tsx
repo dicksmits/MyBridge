@@ -180,6 +180,8 @@ export interface TdDashboardProps {
   initialInitTables?: boolean;
   initialFlags?: TdReviewFlag[];
   initialConfirmingNextRound?: boolean;
+  initialGenerateWarnings?: string[];
+  initialGenerateMissingPairKeys?: string[];
   onExit?: () => void;
 }
 
@@ -680,6 +682,8 @@ export async function generateRoundAndRefresh(opts: {
   flags?: TdReviewFlag[];
   tableInvites: TdTableInvites[];
   tablesEmpty: boolean;
+  missingPairKeys: string[];
+  warnings: string[];
 }> {
   const cleanedId = opts.tournamentId.trim();
   const encodedId = encodeURIComponent(cleanedId);
@@ -710,6 +714,8 @@ export async function generateRoundAndRefresh(opts: {
         tables: [],
         tableInvites: [],
         tablesEmpty: true,
+        missingPairKeys: [],
+        warnings: [],
       };
     }
 
@@ -758,6 +764,8 @@ export async function generateRoundAndRefresh(opts: {
         tables: [],
         tableInvites: [],
         tablesEmpty: true,
+        missingPairKeys: [],
+        warnings: [],
       };
     }
 
@@ -782,6 +790,8 @@ export async function generateRoundAndRefresh(opts: {
           tables: [],
           tableInvites: [],
           tablesEmpty: true,
+          missingPairKeys: [],
+          warnings: [],
         };
       }
       pairsSynced = true;
@@ -809,6 +819,8 @@ export async function generateRoundAndRefresh(opts: {
       tables: [],
       tableInvites: [],
       tablesEmpty: true,
+      missingPairKeys: [],
+      warnings: [],
     };
   }
 
@@ -830,6 +842,7 @@ export async function generateRoundAndRefresh(opts: {
       ? parseTournamentFlagsFromStatus(statusRes.data)
       : undefined;
   const tableInvites = extractTokensByTable(genRes.data, tables, pairs);
+  const { missingPairKeys, warnings } = parseGenerateRoundWarnings(genRes.data);
   return {
     ok: true,
     genRes,
@@ -844,6 +857,8 @@ export async function generateRoundAndRefresh(opts: {
     ...(flags !== undefined ? { flags } : {}),
     tableInvites,
     tablesEmpty: tables.length === 0,
+    missingPairKeys,
+    warnings,
   };
 }
 
@@ -1147,6 +1162,70 @@ export function buildPlayerInviteUrl(opts: {
     return parsed.toString();
   }
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+/**
+ * Bouwt een vaste persoonlijke spelerlink (`?tournament=<id>&playerToken=<token>`)
+ * voor online automatisch doorschuiven. Strip gevoelige parameters zoals `X-Admin-Key`.
+ */
+export function buildPersonalPlayerUrl(opts: {
+  baseUrl: string;
+  tournamentId: string;
+  playerToken: string;
+  serverUrl?: string;
+}): string {
+  const rawBase = opts.baseUrl.trim() || '/';
+  const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(rawBase);
+  const parsed = new URL(rawBase, 'http://localhost');
+
+  for (const key of Array.from(parsed.searchParams.keys())) {
+    const lower = key.toLowerCase();
+    if (
+      SENSITIVE_INVITE_QUERY_KEYS.has(lower) ||
+      lower === 'token' ||
+      lower === 'table' ||
+      lower === 'tableid'
+    ) {
+      parsed.searchParams.delete(key);
+    }
+  }
+
+  parsed.searchParams.set('tournament', opts.tournamentId.trim());
+  parsed.searchParams.set('playerToken', opts.playerToken.trim());
+
+  const trimmedServerUrl = (opts.serverUrl ?? '').trim().replace(/\/+$/, '');
+  if (trimmedServerUrl && /^(https?|wss?):\/\//i.test(trimmedServerUrl)) {
+    parsed.hash = `server=${encodeURIComponent(trimmedServerUrl)}`;
+  }
+
+  if (isAbsolute) {
+    return parsed.toString();
+  }
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+/**
+ * Haalt `missingPairKeys` en `warnings` uit de `POST /tournaments/<id>/rounds/<n>/generate` respons.
+ */
+export function parseGenerateRoundWarnings(data: unknown): {
+  missingPairKeys: string[];
+  warnings: string[];
+} {
+  if (!data || typeof data !== 'object') {
+    return { missingPairKeys: [], warnings: [] };
+  }
+  const obj = data as { missingPairKeys?: unknown; warnings?: unknown };
+  const missingPairKeys = Array.isArray(obj.missingPairKeys)
+    ? obj.missingPairKeys
+        .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+        .map((v) => v.trim())
+    : [];
+  const warnings = Array.isArray(obj.warnings)
+    ? obj.warnings
+        .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+        .map((v) => v.trim())
+    : [];
+  return { missingPairKeys, warnings };
 }
 
 /**
@@ -1543,6 +1622,8 @@ export function TdDashboard({
   initialInitTables = true,
   initialFlags = [],
   initialConfirmingNextRound = false,
+  initialGenerateWarnings = [],
+  initialGenerateMissingPairKeys = [],
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -1600,6 +1681,11 @@ export function TdDashboard({
   const [confirmingNextRound, setConfirmingNextRound] = useState<boolean>(
     initialConfirmingNextRound
   );
+  const [generateWarnings, setGenerateWarnings] = useState<string[]>(initialGenerateWarnings);
+  const [generateMissingPairKeys, setGenerateMissingPairKeys] = useState<string[]>(
+    initialGenerateMissingPairKeys
+  );
+  const [copiedPersonalLinkKey, setCopiedPersonalLinkKey] = useState<string | null>(null);
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
@@ -2060,6 +2146,23 @@ export function TdDashboard({
       (data) => {
         const count = parsePairsSaveFeedback(data) ?? payload.pairs.length;
         setStatusData((prev) => ({ ...(prev ?? {}), pairCount: count }));
+        const savedPairs = parsePairsFromStatus(data);
+        if (savedPairs.length > 0) {
+          const savedByKey = new Map(
+            savedPairs.map((p) => [p.pairKey.trim().toUpperCase(), p])
+          );
+          setPairsDraft((prev) =>
+            prev.map((row) => {
+              const matched = savedByKey.get(row.pairKey.trim().toUpperCase());
+              if (!matched) return row;
+              return {
+                ...row,
+                ...(matched.player1Token ? { player1Token: matched.player1Token } : {}),
+                ...(matched.player2Token ? { player2Token: matched.player2Token } : {}),
+              };
+            })
+          );
+        }
         return `${t('tdDashboard.parenOpgeslagen')} (${count})`;
       }
     );
@@ -2082,6 +2185,8 @@ export function TdDashboard({
 
     setBusyAction('generate-round');
     setFeedback(null);
+    setGenerateWarnings([]);
+    setGenerateMissingPairKeys([]);
     try {
       const result = await generateRoundAndRefresh({
         workerUrl,
@@ -2114,6 +2219,9 @@ export function TdDashboard({
         setFeedback({ type: 'error', text: formatErrorText(result.genRes) });
         return;
       }
+
+      setGenerateWarnings(result.warnings);
+      setGenerateMissingPairKeys(result.missingPairKeys);
 
       if (result.statusRes?.ok) {
         setStatusData(result.status ?? null);
@@ -2309,6 +2417,16 @@ export function TdDashboard({
     }
   };
 
+  const handleCopyPersonalLink = async (key: string, link: string) => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedPersonalLinkKey(key);
+    } catch {
+      setCopiedPersonalLinkKey(null);
+    }
+  };
+
   const handleClearToken = () => {
     setReplacedToken(null);
     setTokenCopied(false);
@@ -2329,9 +2447,12 @@ export function TdDashboard({
     // Wis tijdelijke uitnodigingslinks en bevestigingsstatus bij wisselen van toernooi/sessie
     setConfirmingFinish(false);
     setConfirmingNextRound(false);
+    setGenerateWarnings([]);
+    setGenerateMissingPairKeys([]);
     setActiveInvites(null);
     setTableInvites([]);
     setCopiedInviteKey(null);
+    setCopiedPersonalLinkKey(null);
     setReplacedToken(null);
     setTokenCopied(false);
   };
@@ -2852,6 +2973,112 @@ export function TdDashboard({
                 ))}
               </div>
             )}
+
+            {trimmedTournamentId &&
+              pairsDraft.some((p) => Boolean(p.player1Token || p.player2Token)) && (
+                <div
+                  data-testid="td-personal-links-section"
+                  className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/25 p-3 space-y-2"
+                >
+                  <div className="space-y-0.5">
+                    <h4 className="text-xs font-bold text-emerald-950 dark:text-emerald-100 flex items-center gap-1.5">
+                      <Link2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                      <span>{t('tdDashboard.persoonlijkeLinksTitel')}</span>
+                    </h4>
+                    <p className="text-[11px] text-emerald-900/80 dark:text-emerald-200/80">
+                      {t('tdDashboard.persoonlijkeLinksUitleg')}
+                    </p>
+                  </div>
+                  <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
+                    {pairsDraft
+                      .filter((pair) => Boolean(pair.player1Token || pair.player2Token))
+                      .map((pair) => {
+                        const players: Array<{
+                          slot: '1' | '2';
+                          name: string;
+                          token?: string;
+                        }> = [
+                          {
+                            slot: '1',
+                            name:
+                              pair.player1?.trim() ||
+                              pair.northName?.trim() ||
+                              t('tdDashboard.speler1Placeholder'),
+                            token: pair.player1Token,
+                          },
+                          {
+                            slot: '2',
+                            name:
+                              pair.player2?.trim() ||
+                              pair.southName?.trim() ||
+                              t('tdDashboard.speler2Placeholder'),
+                            token: pair.player2Token,
+                          },
+                        ];
+                        return (
+                          <div
+                            key={`personal-${pair.pairKey}`}
+                            className="rounded-md border border-emerald-200/80 dark:border-emerald-800/60 bg-white dark:bg-slate-950 p-2 space-y-1.5"
+                          >
+                            <div className="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-100">
+                              {pair.pairKey}
+                              {pair.label ? ` · ${pair.label}` : ''}
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                              {players.map((player) => {
+                                if (!player.token) return null;
+                                const key = `${pair.pairKey}:${player.slot}`;
+                                const isCopied = copiedPersonalLinkKey === key;
+                                const link = buildPersonalPlayerUrl({
+                                  baseUrl: playerBaseUrl,
+                                  tournamentId: trimmedTournamentId,
+                                  playerToken: player.token,
+                                  serverUrl: workerUrl,
+                                });
+                                return (
+                                  <div
+                                    key={key}
+                                    className="flex items-center gap-1.5 min-w-0 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-2 py-1"
+                                  >
+                                    <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 shrink-0 max-w-[110px] truncate">
+                                      {player.name}
+                                    </span>
+                                    <a
+                                      href={link}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      data-testid={`td-personal-link-${pair.pairKey}-${player.slot}`}
+                                      className="flex-1 min-w-0 truncate font-mono text-[10px] text-emerald-800 dark:text-emerald-300 hover:underline"
+                                    >
+                                      {link}
+                                    </a>
+                                    <button
+                                      type="button"
+                                      data-testid={`td-copy-personal-link-${pair.pairKey}-${player.slot}`}
+                                      onClick={() => void handleCopyPersonalLink(key, link)}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-700/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-[10px] font-semibold cursor-pointer shrink-0"
+                                    >
+                                      {isCopied ? (
+                                        <Check className="w-3 h-3 text-emerald-700" aria-hidden="true" />
+                                      ) : (
+                                        <Copy className="w-3 h-3" aria-hidden="true" />
+                                      )}
+                                      <span>
+                                        {isCopied
+                                          ? t('tdDashboard.gekopieerdKnop')
+                                          : t('tdDashboard.kopieerSpelerLinkKnop')}
+                                      </span>
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
           </div>
 
           {/* Ronde genereren (POST /tournaments/<id>/rounds/<n>/generate) */}
@@ -2944,6 +3171,40 @@ export function TdDashboard({
                     paren: pairsPreflight.placeholderPairs.join(', '),
                   })}
                 </span>
+              </div>
+            )}
+            {(generateWarnings.length > 0 || generateMissingPairKeys.length > 0) && (
+              <div
+                data-testid="td-generate-warnings"
+                role="alert"
+                className="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 text-xs space-y-1.5"
+              >
+                <div className="font-semibold flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{t('tdDashboard.rondeWaarschuwingenTitel')}</span>
+                </div>
+                {generateMissingPairKeys.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-medium">
+                      {t('tdDashboard.ontbrekendePaarSleutelsLabel')}:
+                    </span>
+                    {generateMissingPairKeys.map((key) => (
+                      <span
+                        key={key}
+                        className="px-1.5 py-0.5 rounded bg-amber-200/80 dark:bg-amber-900 font-mono text-[11px] font-semibold"
+                      >
+                        {key}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {generateWarnings.length > 0 && (
+                  <ul className="list-disc list-inside space-y-0.5">
+                    {generateWarnings.map((warning, idx) => (
+                      <li key={`${warning}-${idx}`}>{warning}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
           </div>

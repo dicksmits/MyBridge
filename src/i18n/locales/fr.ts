@@ -1646,6 +1646,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     verbindingGeslotenMelding: 'Connexion fermée (code {code}).',
     workerUrlOntbreektMelding: 'Aucune URL Worker/WS dans ce lien. Saisissez l’URL du serveur dans Paramètres de connexion (pas de repli vers Vite localhost).',
     openVerbindingKnop: 'Paramètres de connexion',
+    wachtenOpVolgendeRondeTitel: 'En attente du prochain tour',
+    wachtenOpVolgendeRondeUitleg: 'Votre lien personnel reste actif. Dès que l’arbitre lance le prochain tour, vous serez connecté automatiquement à votre nouvelle table.',
+    controleerOpnieuwKnop: 'Vérifier maintenant',
+    toernooiAfgelopenTitel: 'Tournoi terminé',
+    toernooiAfgelopenUitleg: 'Ce tournoi est terminé. Merci d’avoir participé !',
+    spelerSeatFoutMelding: 'Impossible de récupérer votre attribution de table pour le moment.',
+    rondeLabel: 'Tour',
   },
   tdDashboard: {
     titel: 'Tableau de bord Arbitre / Admin',
@@ -1805,6 +1812,11 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     waarschuwingParenMismatch:
       'Incohérence entre le mouvement et la liste des paires : clés inconnues ({keys}). Alignez d’abord la liste des paires et le mouvement.',
     parenAutoGesynctMelding: 'Paires manquantes synchronisées automatiquement :',
+    persoonlijkeLinksTitel: 'Liens joueurs personnels permanents (en ligne)',
+    persoonlijkeLinksUitleg: 'Partagez ce lien une seule fois par joueur. À chaque changement de tour, le joueur est redirigé automatiquement vers sa nouvelle table.',
+    kopieerSpelerLinkKnop: 'Copier le lien joueur',
+    rondeWaarschuwingenTitel: 'Avertissements de génération de tour',
+    ontbrekendePaarSleutelsLabel: 'Clés de paires manquantes',
   },
   kaartNotatie: {
     rangNamen: {

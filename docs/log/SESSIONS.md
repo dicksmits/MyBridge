@@ -446,5 +446,7 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 426 | "Sessie 426 (na Alpha 1.2.0) — TdDashboard koppeling aan /pairs, /movement en /rounds/:n/generate" | ui | 8 | – |
 | 427 | "Sessie 427 (na Alpha 1.2.0) — TD (Wedstrijdleider)-tab in Voorkeuren voor wedstrijdserver (Worker-URL)" | ui | 5 | – |
 | 428 | "Sessie 428 (na Alpha 1.2.0) — Ronde-overgang, pauzeren/hervatten, uitslagen/flags & automatische paren-sync in TdDashboard.tsx" | ui | 13 | – |
+| 429 | "Sessie 429 (na Alpha 1.2.0) — Vaste spelerlinks (playerToken) & automatisch doorschuiven via /player-seat" | ui | 7 | – |
+| 430 | "Sessie 430 (na Alpha 1.2.0) — Automatisch doorschuiven op WebSocket-event round_changed" | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

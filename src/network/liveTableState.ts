@@ -51,6 +51,7 @@ export interface UrlConnectionParams {
   serverUrl?: string;
   tableId?: string;
   token?: string;
+  playerToken?: string;
   name?: string;
   role?: Role;
   tournamentId?: string;
@@ -137,6 +138,10 @@ export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConne
   const queryToken = pickFirst(queryParams, ["token"]);
   const token = hashToken || queryToken;
 
+  const hashPlayerToken = pickFirst(hashParams, ["playerToken"]);
+  const queryPlayerToken = pickFirst(queryParams, ["playerToken"]);
+  const playerToken = hashPlayerToken || queryPlayerToken;
+
   const hashName = pickFirst(hashParams, ["name", "clientName"]);
   const queryName = pickFirst(queryParams, ["name", "clientName"]);
   const name = hashName || queryName;
@@ -155,6 +160,7 @@ export function leesVerbindingsParamsUitUrl(search: string, hash = ""): UrlConne
     ...(serverUrl ? { serverUrl } : {}),
     ...(tableId ? { tableId } : {}),
     ...(token ? { token } : {}),
+    ...(playerToken ? { playerToken } : {}),
     ...(name ? { name } : {}),
     ...(role ? { role } : {}),
     ...(tournamentId ? { tournamentId } : {}),
@@ -188,7 +194,7 @@ export function heeftDeprecatedQueryToken(search: string, hash = ""): boolean {
  */
 export function heeftLiveUrlParams(search: string, hash = ""): boolean {
   const p = leesVerbindingsParamsUitUrl(search, hash);
-  return Boolean(p.serverUrl || p.tableId || p.token || p.debug);
+  return Boolean(p.serverUrl || p.tableId || p.token || p.playerToken || p.debug);
 }
 
 /**
@@ -283,7 +289,205 @@ export function migreerLegacyQueryTokensNaarHash(href: string): string | null {
  */
 export function saniteerTokenUitHash(hash: string): string {
   if (!hash) return hash;
-  return hash.replace(/([#&?]token=)[^&#]*/gi, "$1[redacted]");
+  return hash.replace(/([#&?](?:token|playerToken)=)[^&#]*/gi, "$1[redacted]");
+}
+
+export type PlayerSeatStatus = "assigned" | "paused" | "waiting" | "completed";
+
+export interface PlayerSeatLookupResult {
+  tournamentId: string;
+  round: number | null;
+  tableId: string | null;
+  seat: Seat | null;
+  tableToken: string | null;
+  name?: string;
+  status: PlayerSeatStatus;
+}
+
+export interface CurrentPlayerSeatSnapshot {
+  round: number | null;
+  tableId: string | null;
+  status: PlayerSeatStatus | "idle" | "loading" | "error";
+  seat?: Seat | null;
+  tableToken?: string | null;
+}
+
+/**
+ * Geeft `true` terug wanneer de nieuwe `/player-seat` indeling verschilt van de huidige
+ * (`round`, `tableId`, `status`, of optioneel `seat`/`tableToken`).
+ */
+export function hasPlayerSeatChanged(
+  current: CurrentPlayerSeatSnapshot,
+  next: PlayerSeatLookupResult
+): boolean {
+  return (
+    next.round !== current.round ||
+    next.tableId !== current.tableId ||
+    next.status !== current.status ||
+    (current.seat !== undefined && next.seat !== current.seat) ||
+    (current.tableToken !== undefined && next.tableToken !== current.tableToken)
+  );
+}
+
+export type PlayerSeatFetchResult =
+  | { ok: true; seat: PlayerSeatLookupResult }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+/**
+ * Bouwt de publieke URL voor `GET /tournaments/:id/player-seat?token=<playerToken>`.
+ * Zet `ws://`/`wss://` om naar `http://`/`https://` en valt nooit terug op Vite localhost.
+ */
+export function buildPlayerSeatUrl(
+  workerUrl: string,
+  tournamentId: string,
+  playerToken: string
+): string {
+  const trimmedServer = workerUrl.trim().replace(/\/+$/, "");
+  const trimmedTournament = tournamentId.trim();
+  const trimmedToken = playerToken.trim();
+  if (!trimmedServer || !trimmedTournament || !trimmedToken) {
+    return "";
+  }
+  const normalizedHttp = trimmedServer
+    .replace(/^ws:\/\//i, "http://")
+    .replace(/^wss:\/\//i, "https://");
+  if (!/^https?:\/\//i.test(normalizedHttp)) {
+    return "";
+  }
+  try {
+    const parsed = new URL(normalizedHttp);
+    const cleanPath = parsed.pathname
+      .replace(/\/tables\/[^/]+\/ws\/?$/i, "")
+      .replace(/\/ws\/?$/i, "")
+      .replace(/\/+$/, "");
+    parsed.pathname = `${cleanPath}/tournaments/${encodeURIComponent(trimmedTournament)}/player-seat`;
+    parsed.search = `token=${encodeURIComponent(trimmedToken)}`;
+    parsed.hash = "";
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Valideert en normaliseert de respons van `GET /tournaments/:id/player-seat`.
+ */
+export function parsePlayerSeatResponse(data: unknown): PlayerSeatLookupResult | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return null;
+  }
+  const obj = data as Record<string, unknown>;
+  const rawStatus = typeof obj.status === "string" ? obj.status.trim().toLowerCase() : "";
+  if (
+    rawStatus !== "assigned" &&
+    rawStatus !== "paused" &&
+    rawStatus !== "waiting" &&
+    rawStatus !== "completed"
+  ) {
+    return null;
+  }
+  const tournamentId =
+    typeof obj.tournamentId === "string" ? obj.tournamentId.trim() : "";
+  const round =
+    typeof obj.round === "number" && Number.isFinite(obj.round) && obj.round >= 1
+      ? Math.floor(obj.round)
+      : null;
+  const tableId =
+    typeof obj.tableId === "string" && obj.tableId.trim() ? obj.tableId.trim() : null;
+  const seatCandidate =
+    typeof obj.seat === "string" ? obj.seat.trim().toUpperCase() : "";
+  const seat: Seat | null = isSeat(seatCandidate) ? seatCandidate : null;
+  const tableToken =
+    typeof obj.tableToken === "string" && obj.tableToken.trim()
+      ? obj.tableToken.trim()
+      : null;
+  const name =
+    typeof obj.name === "string" && obj.name.trim() ? obj.name.trim() : undefined;
+
+  return {
+    tournamentId,
+    round,
+    tableId,
+    seat,
+    tableToken,
+    ...(name ? { name } : {}),
+    status: rawStatus,
+  };
+}
+
+/**
+ * Roept het publieke endpoint `GET /tournaments/:id/player-seat?token=<playerToken>` aan.
+ * Stuurt nooit `X-Admin-Key` mee en logt nooit tokens in de console.
+ */
+export async function fetchPlayerSeat(opts: {
+  workerUrl: string;
+  tournamentId: string;
+  playerToken: string;
+  fetchImpl?: typeof fetch;
+}): Promise<PlayerSeatFetchResult> {
+  const url = buildPlayerSeatUrl(opts.workerUrl, opts.tournamentId, opts.playerToken);
+  if (!url) {
+    return {
+      ok: false,
+      errorCode: "INVALID_URL",
+      errorMessage: "Worker URL, tournament or playerToken missing.",
+    };
+  }
+  const fetcher = opts.fetchImpl ?? (typeof fetch === "function" ? fetch : undefined);
+  if (!fetcher) {
+    return {
+      ok: false,
+      errorCode: "NO_FETCH",
+    };
+  }
+  try {
+    const res = await fetcher(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+    });
+    const contentType = res.headers.get("content-type") ?? "";
+    const rawBody = contentType.includes("application/json")
+      ? await res.json().catch(() => null)
+      : await res.text().catch(() => "");
+
+    if (!res.ok) {
+      const errorMessage =
+        typeof rawBody === "string" && rawBody.trim()
+          ? rawBody.trim()
+          : rawBody &&
+              typeof rawBody === "object" &&
+              typeof (rawBody as { error?: unknown }).error === "string"
+            ? (rawBody as { error: string }).error.trim()
+            : `HTTP ${res.status}`;
+      return {
+        ok: false,
+        status: res.status,
+        errorCode: `HTTP_${res.status}`,
+        errorMessage,
+      };
+    }
+
+    const seat = parsePlayerSeatResponse(rawBody);
+    if (!seat) {
+      return {
+        ok: false,
+        status: res.status,
+        errorCode: "INVALID_RESPONSE",
+      };
+    }
+    return {
+      ok: true,
+      seat,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: "NETWORK_ERROR",
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
 }
 
 /**
@@ -300,7 +504,15 @@ export function redactProtocolPayload(payload: unknown): unknown {
   const source = payload as Record<string, unknown>;
   const clone: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(source)) {
-    if (key.toLowerCase() === "token" && typeof value === "string" && value.length > 0) {
+    if (
+      (key.toLowerCase() === "token" ||
+        key.toLowerCase() === "playertoken" ||
+        key.toLowerCase() === "tabletoken" ||
+        key.toLowerCase() === "player1token" ||
+        key.toLowerCase() === "player2token") &&
+      typeof value === "string" &&
+      value.length > 0
+    ) {
       clone[key] = "[redacted]";
     } else {
       clone[key] = redactProtocolPayload(value);

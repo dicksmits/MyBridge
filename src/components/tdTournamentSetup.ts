@@ -25,6 +25,8 @@ export interface TdRegisteredPair {
   status?: string;
   player1?: string;
   player2?: string;
+  player1Token?: string;
+  player2Token?: string;
   /** @deprecated Gebruik `player1` (blijft ondersteund voor backward-compat). */
   northName?: string;
   /** @deprecated Gebruik `player2` (blijft ondersteund voor backward-compat). */
@@ -208,6 +210,14 @@ export function parsePairsFromStatus(data: unknown): TdRegisteredPair[] {
         : typeof obj.southName === 'string' && obj.southName.trim()
           ? obj.southName.trim()
           : undefined;
+    const player1Token =
+      typeof obj.player1Token === 'string' && obj.player1Token.trim()
+        ? obj.player1Token.trim()
+        : undefined;
+    const player2Token =
+      typeof obj.player2Token === 'string' && obj.player2Token.trim()
+        ? obj.player2Token.trim()
+        : undefined;
 
     result.push({
       pairKey,
@@ -216,6 +226,8 @@ export function parsePairsFromStatus(data: unknown): TdRegisteredPair[] {
       ...(status ? { status } : {}),
       ...(p1 ? { player1: p1, northName: p1 } : {}),
       ...(p2 ? { player2: p2, southName: p2 } : {}),
+      ...(player1Token ? { player1Token } : {}),
+      ...(player2Token ? { player2Token } : {}),
     });
   }
   return result;

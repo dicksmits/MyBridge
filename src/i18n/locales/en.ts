@@ -1642,6 +1642,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     verbindingGeslotenMelding: 'Connection closed (code {code}).',
     workerUrlOntbreektMelding: 'No Worker/WS URL found in this invite link. Enter the server URL under Connection settings (never falls back to Vite localhost).',
     openVerbindingKnop: 'Connection settings',
+    wachtenOpVolgendeRondeTitel: 'Waiting for next round',
+    wachtenOpVolgendeRondeUitleg: 'Your personal link stays active. As soon as the director starts the next round, you will be connected to your new table automatically.',
+    controleerOpnieuwKnop: 'Check now',
+    toernooiAfgelopenTitel: 'Tournament finished',
+    toernooiAfgelopenUitleg: 'This tournament has finished. Thank you for playing!',
+    spelerSeatFoutMelding: 'Unable to retrieve your table assignment right now.',
+    rondeLabel: 'Round',
   },
   tdDashboard: {
     titel: 'TD & Admin Dashboard',
@@ -1801,6 +1808,11 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     waarschuwingParenMismatch:
       'Mismatch between movement and pairs list: unknown pair keys ({keys}). Align the pairs list with the movement first.',
     parenAutoGesynctMelding: 'Missing pairs automatically synced:',
+    persoonlijkeLinksTitel: 'Permanent personal player links (online)',
+    persoonlijkeLinksUitleg: 'Share this link once per player. Players automatically move to their next table on every round change.',
+    kopieerSpelerLinkKnop: 'Copy player link',
+    rondeWaarschuwingenTitel: 'Round generation warnings',
+    ontbrekendePaarSleutelsLabel: 'Missing pair keys',
   },
   kaartNotatie: {
     rangNamen: {

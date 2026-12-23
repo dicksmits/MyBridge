@@ -1636,6 +1636,13 @@ export const nlVertalingen = {
     verbindingGeslotenMelding: 'Verbinding gesloten (code {code}).',
     workerUrlOntbreektMelding: 'Geen Worker/WS-URL in deze uitnodigingslink. Vul de server-URL in via Verbinding instellen (valt niet terug op Vite localhost).',
     openVerbindingKnop: 'Verbinding instellen',
+    wachtenOpVolgendeRondeTitel: 'Wachten op volgende ronde',
+    wachtenOpVolgendeRondeUitleg: 'Je persoonlijke link blijft actief. Zodra de wedstrijdleider de volgende ronde start, verbindt je tafel automatisch door.',
+    controleerOpnieuwKnop: 'Nu controleren',
+    toernooiAfgelopenTitel: 'Toernooi afgelopen',
+    toernooiAfgelopenUitleg: 'Dit toernooi is afgerond. Bedankt voor het meespelen!',
+    spelerSeatFoutMelding: 'Kan je tafelindeling momenteel niet ophalen.',
+    rondeLabel: 'Ronde',
   },
   tdDashboard: {
     titel: 'TD- & Beheerdersoverzicht',
@@ -1795,6 +1802,11 @@ export const nlVertalingen = {
     waarschuwingParenMismatch:
       'Mismatch tussen loopschema en parenlijst: onbekende paarsleutels ({keys}). Stem eerst de parenlijst en het schema op elkaar af.',
     parenAutoGesynctMelding: 'Ontbrekende paren automatisch gesynchroniseerd:',
+    persoonlijkeLinksTitel: 'Vaste persoonlijke spelerlinks (online)',
+    persoonlijkeLinksUitleg: 'Deel deze link éénmalig per speler. Bij een rondewissel schuift de speler automatisch door naar de nieuwe tafel.',
+    kopieerSpelerLinkKnop: 'Kopieer spelerlink',
+    rondeWaarschuwingenTitel: 'Waarschuwingen bij rondegeneratie',
+    ontbrekendePaarSleutelsLabel: 'Ontbrekende paarsleutels',
   },
   kaartNotatie: {
     rangNamen: {

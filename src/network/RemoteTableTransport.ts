@@ -6,7 +6,12 @@ import type {
   ServerMessage,
   TablePhase,
 } from "./protocol";
-import type { TableConnectOptions, TableTransport, TableTransportEvents } from "./TableTransport";
+import type {
+  RoundChangedMessage,
+  TableConnectOptions,
+  TableTransport,
+  TableTransportEvents,
+} from "./TableTransport";
 import { redactProtocolPayload } from "./liveTableState";
 
 type HelloJoinPayload = Extract<ClientMessage, { type: "hello" }> & {
@@ -249,13 +254,31 @@ export class RemoteTableTransport implements TableTransport {
 
     ws.onmessage = (ev) => {
       if (this.ws !== ws) return;
-      let msg: ServerMessage;
+      let raw: unknown;
       try {
-        msg = JSON.parse(String(ev.data)) as ServerMessage;
+        raw = JSON.parse(String(ev.data));
       } catch {
         return;
       }
 
+      if (raw && typeof raw === "object" && (raw as { type?: unknown }).type === "round_changed") {
+        const obj = raw as { tournamentId?: unknown; round?: unknown; ts?: unknown };
+        const roundChangedMsg: RoundChangedMessage = {
+          type: "round_changed",
+          ...(typeof obj.tournamentId === "string" && obj.tournamentId.trim()
+            ? { tournamentId: obj.tournamentId.trim() }
+            : {}),
+          ...(typeof obj.round === "number" && Number.isFinite(obj.round)
+            ? { round: Math.floor(obj.round) }
+            : {}),
+          ...(typeof obj.ts === "number" && Number.isFinite(obj.ts) ? { ts: obj.ts } : {}),
+        };
+        this.emitLog("in", "round_changed", roundChangedMsg);
+        this.events.onRoundChanged?.(roundChangedMsg);
+        return;
+      }
+
+      const msg = raw as ServerMessage;
       if (msg.v !== 1 || typeof msg.type !== "string") {
         return;
       }
