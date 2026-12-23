@@ -1,4 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ConventionManagerView } from '../src/ui/components/ConventionManagerView';
+import { TournamentView } from '../src/ui/TournamentView';
+import { HandComposer } from '../src/ui/components/HandComposer';
 import {
   VOORBEELD_BIEDSYSTEMEN,
   VOORBEELD_TOERNOOIEN,
@@ -103,13 +108,7 @@ describe('Opdracht 176 — Examples Registry (HTTPS / Bundled)', () => {
     }
   });
 
-  it('5. UI integratie: toont voorbeeldsystemen inladen + Download JSON en PBN-knoppen op toernooischerm en handwerkplaats', async () => {
-    const { createElement } = await import('react');
-    const { renderToStaticMarkup } = await import('react-dom/server');
-    const { ConventionManagerView } = await import('../src/ui/components/ConventionManagerView');
-    const { TournamentView } = await import('../src/ui/TournamentView');
-    const { HandComposer } = await import('../src/ui/components/HandComposer');
-
+  it('5. UI integratie: toont voorbeeldsystemen inladen + Download JSON en PBN-knoppen op toernooischerm en handwerkplaats', () => {
     // 1. ConventionManagerView (Tab 2: Voorbeeldsystemen)
     const defaultConventionHtml = renderToStaticMarkup(
       createElement(ConventionManagerView, { initieleWeergave: 'overzicht' })

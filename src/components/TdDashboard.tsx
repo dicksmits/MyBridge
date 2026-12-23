@@ -45,6 +45,8 @@ import {
   movementHeeftServerPaarSleutels,
   parsePairsFromStatus,
   parsePairsSaveFeedback,
+  planParenSyncVoorRonde,
+  type FlexibleMovementInput,
   type TdNormalizedMovementPayload,
   type TdRegisteredPair,
 } from './tdTournamentSetup';
@@ -97,6 +99,33 @@ export interface TdSeatAssignment {
   name?: string;
 }
 
+export interface TdBoardResult {
+  boardNo?: number;
+  contract?: string;
+  declarer?: string;
+  tricks?: number;
+  scoreNS?: number;
+  scoreEW?: number;
+  score?: number;
+  summary?: string;
+}
+
+export interface TdReviewFlag {
+  id?: string;
+  tableId?: string;
+  round?: number;
+  boardNo?: number;
+  seat?: string;
+  reason: string;
+  createdAt?: string;
+}
+
+export interface TdNextRoundActionState {
+  nextRound: number;
+  canGenerateNext: boolean;
+  disabledReason: 'finished' | 'max_reached' | null;
+}
+
 export interface TdTableAssignment {
   tableId: string;
   round: number;
@@ -104,6 +133,7 @@ export interface TdTableAssignment {
   status: TdAssignmentStatus;
   nsPairKey?: string;
   ewPairKey?: string;
+  results?: TdBoardResult[];
 }
 
 export type TdInviteRole = Seat | 'spec';
@@ -148,6 +178,8 @@ export interface TdDashboardProps {
   initialGenerateRound?: string;
   initialTablePrefix?: string;
   initialInitTables?: boolean;
+  initialFlags?: TdReviewFlag[];
+  initialConfirmingNextRound?: boolean;
   onExit?: () => void;
 }
 
@@ -203,6 +235,212 @@ export function parseTournamentTablesFromStatus(data: unknown): TdTableAssignmen
     result.push(parseTableAssignmentResponse(obj, { tableId, round }));
   }
   return result;
+}
+
+function parseSingleBoardResult(raw: unknown): TdBoardResult | null {
+  if (typeof raw === 'string' && raw.trim()) {
+    return { summary: raw.trim() };
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  const boardNoRaw = obj.boardNo ?? obj.boardNumber ?? obj.board;
+  const boardNo =
+    typeof boardNoRaw === 'number' && Number.isFinite(boardNoRaw)
+      ? Math.floor(boardNoRaw)
+      : undefined;
+  const contract =
+    typeof obj.contract === 'string' && obj.contract.trim() ? obj.contract.trim() : undefined;
+  const declarer =
+    typeof obj.declarer === 'string' && obj.declarer.trim() ? obj.declarer.trim() : undefined;
+  const tricksRaw = obj.tricks ?? obj.tricksWon ?? obj.tricksNS;
+  const tricks =
+    typeof tricksRaw === 'number' && Number.isFinite(tricksRaw) ? Math.floor(tricksRaw) : undefined;
+  const scoreNsRaw = obj.scoreNS ?? obj.nsScore;
+  const scoreNS =
+    typeof scoreNsRaw === 'number' && Number.isFinite(scoreNsRaw) ? scoreNsRaw : undefined;
+  const scoreEwRaw = obj.scoreEW ?? obj.ewScore;
+  const scoreEW =
+    typeof scoreEwRaw === 'number' && Number.isFinite(scoreEwRaw) ? scoreEwRaw : undefined;
+  const score =
+    typeof obj.score === 'number' && Number.isFinite(obj.score) ? obj.score : undefined;
+  const summary =
+    typeof obj.summary === 'string' && obj.summary.trim()
+      ? obj.summary.trim()
+      : typeof obj.result === 'string' && obj.result.trim()
+        ? obj.result.trim()
+        : undefined;
+
+  if (
+    boardNo === undefined &&
+    contract === undefined &&
+    declarer === undefined &&
+    tricks === undefined &&
+    scoreNS === undefined &&
+    scoreEW === undefined &&
+    score === undefined &&
+    summary === undefined
+  ) {
+    return null;
+  }
+
+  return {
+    ...(boardNo !== undefined ? { boardNo } : {}),
+    ...(contract !== undefined ? { contract } : {}),
+    ...(declarer !== undefined ? { declarer } : {}),
+    ...(tricks !== undefined ? { tricks } : {}),
+    ...(scoreNS !== undefined ? { scoreNS } : {}),
+    ...(scoreEW !== undefined ? { scoreEW } : {}),
+    ...(score !== undefined ? { score } : {}),
+    ...(summary !== undefined ? { summary } : {}),
+  };
+}
+
+/**
+ * Leest beschikbare borduitslagen/scores per tafel uit een tabelobject in `GET /status`.
+ */
+export function parseTableResults(obj: Record<string, unknown>): TdBoardResult[] {
+  const listRaw = obj.results ?? obj.boardResults;
+  if (Array.isArray(listRaw)) {
+    const out: TdBoardResult[] = [];
+    for (const entry of listRaw) {
+      const parsed = parseSingleBoardResult(entry);
+      if (parsed) out.push(parsed);
+    }
+    if (out.length > 0) return out;
+  }
+
+  const singleCandidate = obj.result ?? obj.lastResult ?? obj.scoreSummary;
+  if (singleCandidate !== undefined) {
+    const parsedSingle = parseSingleBoardResult(singleCandidate);
+    if (parsedSingle) return [parsedSingle];
+  }
+
+  const direct = parseSingleBoardResult(obj);
+  return direct ? [direct] : [];
+}
+
+/**
+ * Leest review-flags (`tableId`, `round`, `boardNo`, `seat`, `reason`) uit `GET /tournaments/<id>/status`.
+ */
+export function parseTournamentFlagsFromStatus(data: unknown): TdReviewFlag[] {
+  if (!data || typeof data !== 'object') return [];
+  const rawFlags = (data as { flags?: unknown }).flags;
+  if (!Array.isArray(rawFlags)) return [];
+
+  const out: TdReviewFlag[] = [];
+  for (const item of rawFlags) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const reason =
+      typeof obj.reason === 'string' && obj.reason.trim()
+        ? obj.reason.trim()
+        : typeof obj.message === 'string' && obj.message.trim()
+          ? obj.message.trim()
+          : '';
+    if (!reason) continue;
+    const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : undefined;
+    const tableId =
+      typeof obj.tableId === 'string' && obj.tableId.trim()
+        ? obj.tableId.trim()
+        : typeof obj.table === 'string' && obj.table.trim()
+          ? obj.table.trim()
+          : undefined;
+    const roundRaw = obj.round ?? obj.roundNumber;
+    const round =
+      typeof roundRaw === 'number' && Number.isFinite(roundRaw) ? Math.floor(roundRaw) : undefined;
+    const boardRaw = obj.boardNo ?? obj.boardNumber ?? obj.board;
+    const boardNo =
+      typeof boardRaw === 'number' && Number.isFinite(boardRaw) ? Math.floor(boardRaw) : undefined;
+    const seat =
+      typeof obj.seat === 'string' && obj.seat.trim()
+        ? obj.seat.trim()
+        : typeof obj.role === 'string' && obj.role.trim()
+          ? obj.role.trim()
+          : undefined;
+    const createdAt =
+      typeof obj.createdAt === 'string' && obj.createdAt.trim() ? obj.createdAt.trim() : undefined;
+
+    out.push({
+      ...(id ? { id } : {}),
+      ...(tableId ? { tableId } : {}),
+      ...(round !== undefined ? { round } : {}),
+      ...(boardNo !== undefined ? { boardNo } : {}),
+      ...(seat ? { seat } : {}),
+      reason,
+      ...(createdAt ? { createdAt } : {}),
+    });
+  }
+  return out;
+}
+
+/**
+ * Bepaalt of de volgende ronde (`currentRound + 1`) gegenereerd mag worden
+ * of dat het toernooi al afgerond is / alle rondes al gestart zijn.
+ */
+export function bepaalVolgendeRondeActieStatus(
+  statusData?: TournamentStatusSnapshot | null
+): TdNextRoundActionState {
+  const currentRound =
+    typeof statusData?.currentRound === 'number' && Number.isFinite(statusData.currentRound)
+      ? Math.max(0, Math.floor(statusData.currentRound))
+      : 0;
+  const totalRounds =
+    typeof statusData?.totalRounds === 'number' && Number.isFinite(statusData.totalRounds)
+      ? Math.floor(statusData.totalRounds)
+      : undefined;
+  const nextRound = currentRound + 1;
+
+  if (statusData?.status === 'finished') {
+    return { nextRound, canGenerateNext: false, disabledReason: 'finished' };
+  }
+  if (totalRounds !== undefined && totalRounds >= 1 && currentRound >= totalRounds) {
+    return { nextRound, canGenerateNext: false, disabledReason: 'max_reached' };
+  }
+  return { nextRound, canGenerateNext: true, disabledReason: null };
+}
+
+/**
+ * Werkt toernooistatus en tafelstatussen direct bij na `POST /pause-all` of `POST /resume-all`.
+ * Behoudt `completed`-tafels en overschrijft nooit een reeds `finished`-toernooi.
+ */
+export function applyHallStatusAfterAction(opts: {
+  prevStatus: TournamentStatusSnapshot | null;
+  prevAssignments: readonly TdTableAssignment[];
+  responseData: unknown;
+  fallbackTournamentStatus: 'active' | 'paused';
+  fallbackTableStatus: 'assigned' | 'paused';
+}): { status: TournamentStatusSnapshot; assignments: TdTableAssignment[] } {
+  const respObj =
+    opts.responseData && typeof opts.responseData === 'object'
+      ? (opts.responseData as Record<string, unknown>)
+      : null;
+
+  const isAlreadyFinished = opts.prevStatus?.status === 'finished';
+  const serverStatus =
+    respObj && typeof respObj.status === 'string' && respObj.status.trim()
+      ? respObj.status.trim()
+      : undefined;
+
+  const nextStatusString = isAlreadyFinished
+    ? 'finished'
+    : serverStatus || opts.fallbackTournamentStatus;
+
+  const nextStatus: TournamentStatusSnapshot = {
+    ...(opts.prevStatus ?? {}),
+    status: nextStatusString,
+  };
+
+  const hasServerTables = respObj !== null && Array.isArray(respObj.tables);
+  const nextAssignments = hasServerTables
+    ? parseTournamentTablesFromStatus(respObj)
+    : updateAssignmentStatus(opts.prevAssignments, 'ALL', opts.fallbackTableStatus);
+
+  return {
+    status: nextStatus,
+    assignments: nextAssignments,
+  };
 }
 
 /**
@@ -422,14 +660,24 @@ export async function generateRoundAndRefresh(opts: {
   round: number;
   tablePrefix?: string;
   initTables?: boolean;
+  movement?: FlexibleMovementInput | null;
+  localPairs?: readonly TdRegisteredPair[];
+  taal?: 'nl' | 'en' | 'fr';
   fetchImpl?: typeof fetch;
 }): Promise<{
   ok: boolean;
   genRes: TdAdminRequestResult;
   statusRes?: TdAdminRequestResult;
+  pairsRes?: TdAdminRequestResult;
+  pairsSynced?: boolean;
+  syncedPairCount?: number;
+  placeholderPairs?: string[];
+  mismatchError?: boolean;
+  mismatchedKeys?: string[];
   status?: TournamentStatusSnapshot | null;
   pairs?: TdRegisteredPair[];
   tables: TdTableAssignment[];
+  flags?: TdReviewFlag[];
   tableInvites: TdTableInvites[];
   tablesEmpty: boolean;
 }> {
@@ -441,6 +689,106 @@ export async function generateRoundAndRefresh(opts: {
     unknown
   >;
 
+  let pairsSynced = false;
+  let syncedPairCount: number | undefined;
+  let pairsRes: TdAdminRequestResult | undefined;
+  let placeholderPairs: string[] | undefined;
+
+  if (opts.movement) {
+    const preStatusRes = await tdAdminRequest({
+      workerUrl: opts.workerUrl,
+      path: `/tournaments/${encodedId}/status`,
+      method: 'GET',
+      adminKey: opts.adminKey,
+      fetchImpl: opts.fetchImpl,
+    });
+    if (!preStatusRes.ok) {
+      return {
+        ok: false,
+        genRes: preStatusRes,
+        statusRes: preStatusRes,
+        tables: [],
+        tableInvites: [],
+        tablesEmpty: true,
+      };
+    }
+
+    const preStatusData =
+      preStatusRes.data && typeof preStatusRes.data === 'object'
+        ? (preStatusRes.data as Record<string, unknown>)
+        : null;
+    const serverMovementRaw = preStatusData?.movement;
+    const effectiveMovement =
+      serverMovementRaw &&
+      typeof serverMovementRaw === 'object' &&
+      Array.isArray((serverMovementRaw as { ronden?: unknown }).ronden) &&
+      (serverMovementRaw as { ronden: unknown[] }).ronden.length > 0
+        ? (serverMovementRaw as FlexibleMovementInput)
+        : opts.movement;
+    const serverPairs = parsePairsFromStatus(preStatusRes.data);
+    const serverPairCount =
+      typeof preStatusData?.pairCount === 'number' && Number.isFinite(preStatusData.pairCount)
+        ? preStatusData.pairCount
+        : serverPairs.length;
+
+    const preflight = planParenSyncVoorRonde({
+      movement: effectiveMovement,
+      roundNumber: opts.round,
+      serverPairs,
+      serverPairCount,
+      localPairs: opts.localPairs ?? [],
+      taal: opts.taal ?? 'nl',
+    });
+    placeholderPairs = preflight.placeholderPairs;
+
+    if (preflight.mismatchWarning) {
+      return {
+        ok: false,
+        genRes: {
+          ok: false,
+          status: 400,
+          data: { error: 'Pair key mismatch', mismatchedKeys: preflight.mismatchedKeys },
+          errorCode: 'BAD_REQUEST',
+          errorMessage: preflight.mismatchedKeys.join(', '),
+        },
+        statusRes: preStatusRes,
+        mismatchError: true,
+        mismatchedKeys: preflight.mismatchedKeys,
+        placeholderPairs,
+        tables: [],
+        tableInvites: [],
+        tablesEmpty: true,
+      };
+    }
+
+    if (preflight.needsSync) {
+      const pairsPayload = buildPairsPayload(preflight.pairsToSync);
+      pairsRes = await tdAdminRequest({
+        workerUrl: opts.workerUrl,
+        path: `/tournaments/${encodedId}/pairs`,
+        method: 'POST',
+        adminKey: opts.adminKey,
+        body: pairsPayload as unknown as Record<string, unknown>,
+        fetchImpl: opts.fetchImpl,
+      });
+      if (!pairsRes.ok) {
+        return {
+          ok: false,
+          genRes: pairsRes,
+          pairsRes,
+          statusRes: preStatusRes,
+          pairsSynced: false,
+          placeholderPairs,
+          tables: [],
+          tableInvites: [],
+          tablesEmpty: true,
+        };
+      }
+      pairsSynced = true;
+      syncedPairCount = parsePairsSaveFeedback(pairsRes.data) ?? pairsPayload.pairs.length;
+    }
+  }
+
   const genRes = await tdAdminRequest({
     workerUrl: opts.workerUrl,
     path,
@@ -451,7 +799,17 @@ export async function generateRoundAndRefresh(opts: {
   });
 
   if (!genRes.ok) {
-    return { ok: false, genRes, tables: [], tableInvites: [], tablesEmpty: true };
+    return {
+      ok: false,
+      genRes,
+      ...(pairsRes ? { pairsRes } : {}),
+      pairsSynced,
+      ...(syncedPairCount !== undefined ? { syncedPairCount } : {}),
+      ...(placeholderPairs !== undefined ? { placeholderPairs } : {}),
+      tables: [],
+      tableInvites: [],
+      tablesEmpty: true,
+    };
   }
 
   const statusRes = await tdAdminRequest({
@@ -464,14 +822,26 @@ export async function generateRoundAndRefresh(opts: {
 
   const tables = statusRes.ok ? parseTournamentTablesFromStatus(statusRes.data) : [];
   const pairs = statusRes.ok ? parsePairsFromStatus(statusRes.data) : [];
+  const flags =
+    statusRes.ok &&
+    statusRes.data &&
+    typeof statusRes.data === 'object' &&
+    Array.isArray((statusRes.data as { flags?: unknown }).flags)
+      ? parseTournamentFlagsFromStatus(statusRes.data)
+      : undefined;
   const tableInvites = extractTokensByTable(genRes.data, tables, pairs);
   return {
     ok: true,
     genRes,
     statusRes,
+    ...(pairsRes ? { pairsRes } : {}),
+    pairsSynced,
+    ...(syncedPairCount !== undefined ? { syncedPairCount } : {}),
+    ...(placeholderPairs !== undefined ? { placeholderPairs } : {}),
     ...(statusRes.ok ? { status: parseTournamentStatus(statusRes.data) } : {}),
     ...(pairs.length > 0 ? { pairs } : {}),
     tables,
+    ...(flags !== undefined ? { flags } : {}),
     tableInvites,
     tablesEmpty: tables.length === 0,
   };
@@ -568,6 +938,7 @@ export function parseTableAssignmentResponse(
     candidate && typeof candidate.ewPairKey === 'string' && candidate.ewPairKey.trim()
       ? candidate.ewPairKey.trim()
       : undefined;
+  const results = candidate ? parseTableResults(candidate) : [];
 
   return {
     tableId,
@@ -576,6 +947,7 @@ export function parseTableAssignmentResponse(
     status,
     ...(nsPairKey ? { nsPairKey } : {}),
     ...(ewPairKey ? { ewPairKey } : {}),
+    ...(results.length > 0 ? { results } : {}),
   };
 }
 
@@ -1169,6 +1541,8 @@ export function TdDashboard({
   initialGenerateRound = '1',
   initialTablePrefix = 'T',
   initialInitTables = true,
+  initialFlags = [],
+  initialConfirmingNextRound = false,
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -1222,6 +1596,10 @@ export function TdDashboard({
   const [flagTableId, setFlagTableId] = useState<string>('');
   const [flagRound, setFlagRound] = useState<string>('1');
   const [flagReason, setFlagReason] = useState<string>('');
+  const [flags, setFlags] = useState<TdReviewFlag[]>(initialFlags);
+  const [confirmingNextRound, setConfirmingNextRound] = useState<boolean>(
+    initialConfirmingNextRound
+  );
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
@@ -1316,6 +1694,13 @@ export function TdDashboard({
           ) {
             setAssignments(parseTournamentTablesFromStatus(data));
           }
+          if (
+            data &&
+            typeof data === 'object' &&
+            Array.isArray((data as { flags?: unknown }).flags)
+          ) {
+            setFlags(parseTournamentFlagsFromStatus(data));
+          }
           const loadedPairs = parsePairsFromStatus(data);
           if (loadedPairs.length > 0) {
             setPairsDraft(loadedPairs);
@@ -1387,12 +1772,14 @@ export function TdDashboard({
 
       setTournamentId(result.tournamentId);
       setConfirmingFinish(false);
+      setConfirmingNextRound(false);
       setActiveInvites(null);
       setTableInvites([]);
       setCopiedInviteKey(null);
       setReplacedToken(null);
       setTokenCopied(false);
       setAssignments([]);
+      setFlags([]);
       setStatusData({
         title: result.tournament.title,
         status: result.tournament.status,
@@ -1415,6 +1802,7 @@ export function TdDashboard({
   const handleSelectTournament = (item: TdTournamentSummary) => {
     setTournamentId(item.tournamentId);
     setConfirmingFinish(false);
+    setConfirmingNextRound(false);
     // Wis tijdelijke uitnodigingslinks/QR-codes bij wisselen van toernooi
     setActiveInvites(null);
     setTableInvites([]);
@@ -1422,6 +1810,7 @@ export function TdDashboard({
     setReplacedToken(null);
     setTokenCopied(false);
     setAssignments([]);
+    setFlags([]);
     void fetchTournamentStatus(item.tournamentId);
   };
 
@@ -1477,6 +1866,13 @@ export function TdDashboard({
         ) {
           setAssignments(parseTournamentTablesFromStatus(statusRes.data));
         }
+        if (
+          statusRes.data &&
+          typeof statusRes.data === 'object' &&
+          Array.isArray((statusRes.data as { flags?: unknown }).flags)
+        ) {
+          setFlags(parseTournamentFlagsFromStatus(statusRes.data));
+        }
       }
       setFeedback({ type: 'ok', text: t('tdDashboard.toernooiAfgerond') });
     } finally {
@@ -1494,8 +1890,16 @@ export function TdDashboard({
       `/tournaments/${encodedTournamentId}/pause-all`,
       'POST',
       pauseReason.trim() ? { reason: pauseReason.trim() } : {},
-      () => {
-        setAssignments((prev) => updateAssignmentStatus(prev, 'ALL', 'paused'));
+      (data) => {
+        const next = applyHallStatusAfterAction({
+          prevStatus: statusData,
+          prevAssignments: assignments,
+          responseData: data,
+          fallbackTournamentStatus: 'paused',
+          fallbackTableStatus: 'paused',
+        });
+        setStatusData(next.status);
+        setAssignments(next.assignments);
         return t('tdDashboard.zaalGepauzeerd');
       }
     );
@@ -1511,8 +1915,16 @@ export function TdDashboard({
       `/tournaments/${encodedTournamentId}/resume-all`,
       'POST',
       {},
-      () => {
-        setAssignments((prev) => updateAssignmentStatus(prev, 'ALL', 'assigned'));
+      (data) => {
+        const next = applyHallStatusAfterAction({
+          prevStatus: statusData,
+          prevAssignments: assignments,
+          responseData: data,
+          fallbackTournamentStatus: 'active',
+          fallbackTableStatus: 'assigned',
+        });
+        setStatusData(next.status);
+        setAssignments(next.assignments);
         return t('tdDashboard.zaalHervat');
       }
     );
@@ -1653,12 +2065,14 @@ export function TdDashboard({
     );
   };
 
-  const handleGenerateRound = async () => {
+  const executeGenerateRound = async (
+    roundNum: number,
+    options?: { prefix?: string; init?: boolean }
+  ) => {
     if (!trimmedTournamentId) {
       setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
       return;
     }
-    const roundNum = Number(generateRound);
     try {
       buildGenerateRoundPath(trimmedTournamentId, roundNum);
     } catch {
@@ -1674,8 +2088,11 @@ export function TdDashboard({
         adminKey,
         tournamentId: trimmedTournamentId,
         round: roundNum,
-        tablePrefix,
-        initTables,
+        tablePrefix: options?.prefix ?? tablePrefix,
+        initTables: options?.init ?? initTables,
+        movement: movementData,
+        localPairs: pairsDraft,
+        taal,
       });
       setLastResponse(
         result.genRes.data ?? {
@@ -1683,7 +2100,17 @@ export function TdDashboard({
           errorCode: result.genRes.errorCode,
         }
       );
+      setConfirmingNextRound(false);
       if (!result.ok) {
+        if (result.mismatchError) {
+          setFeedback({
+            type: 'error',
+            text: t('tdDashboard.waarschuwingParenMismatch', {
+              keys: (result.mismatchedKeys ?? []).join(', '),
+            }),
+          });
+          return;
+        }
         setFeedback({ type: 'error', text: formatErrorText(result.genRes) });
         return;
       }
@@ -1691,10 +2118,14 @@ export function TdDashboard({
       if (result.statusRes?.ok) {
         setStatusData(result.status ?? null);
         setAssignments(result.tables);
+        if (result.flags !== undefined) {
+          setFlags(result.flags);
+        }
         if (result.pairs && result.pairs.length > 0) {
           setPairsDraft(result.pairs);
         }
       }
+      setGenerateRound(String(roundNum));
       if (result.tableInvites.length > 0) {
         const activePairs =
           result.pairs && result.pairs.length > 0 ? result.pairs : pairsDraft;
@@ -1712,13 +2143,30 @@ export function TdDashboard({
         return;
       }
 
+      const syncSuffix = result.pairsSynced
+        ? ` · ${t('tdDashboard.parenAutoGesynctMelding')} ${result.syncedPairCount ?? 0}`
+        : '';
       setFeedback({
         type: 'ok',
-        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum} (${result.tables.length})`,
+        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum} (${result.tables.length})${syncSuffix}`,
       });
     } finally {
       setBusyAction(null);
     }
+  };
+
+  const handleGenerateRound = () => executeGenerateRound(Number(generateRound));
+
+  const handleConfirmNextRound = () => {
+    const state = bepaalVolgendeRondeActieStatus(statusData);
+    if (!state.canGenerateNext) {
+      setConfirmingNextRound(false);
+      return;
+    }
+    void executeGenerateRound(state.nextRound, {
+      prefix: tablePrefix.trim() || 'T',
+      init: true,
+    });
   };
 
   const handleAssignTable = () => {
@@ -1827,6 +2275,14 @@ export function TdDashboard({
       'POST',
       { tableId: tId, round: Math.floor(roundNum), reason },
       () => {
+        setFlags((prev) => [
+          ...prev,
+          { tableId: tId, round: Math.floor(roundNum), reason },
+        ]);
+        setStatusData((prev) => ({
+          ...(prev ?? {}),
+          flagCount: (prev?.flagCount ?? flags.length) + 1,
+        }));
         setFlagReason('');
         return t('tdDashboard.vlagToegevoegd');
       }
@@ -1872,6 +2328,7 @@ export function TdDashboard({
     setTournamentId(nextValue);
     // Wis tijdelijke uitnodigingslinks en bevestigingsstatus bij wisselen van toernooi/sessie
     setConfirmingFinish(false);
+    setConfirmingNextRound(false);
     setActiveInvites(null);
     setTableInvites([]);
     setCopiedInviteKey(null);
@@ -1880,6 +2337,8 @@ export function TdDashboard({
   };
 
   const isBusy = busyAction !== null;
+  const nextRoundState = bepaalVolgendeRondeActieStatus(statusData);
+  const isTournamentFinished = statusData?.status === 'finished';
   const parsedGenerateRoundNum = Number(generateRound);
   const localRoundHasPairKeys = movementHeeftRondePaarKoppelingen(
     movementData,
@@ -1887,6 +2346,18 @@ export function TdDashboard({
       ? parsedGenerateRoundNum
       : 1
   );
+  const effectiveRoundForCheck =
+    Number.isInteger(parsedGenerateRoundNum) && parsedGenerateRoundNum >= 1
+      ? parsedGenerateRoundNum
+      : 1;
+  const pairsPreflight = planParenSyncVoorRonde({
+    movement: movementData,
+    roundNumber: effectiveRoundForCheck,
+    serverPairs: [],
+    serverPairCount: statusData?.pairCount ?? 0,
+    localPairs: pairsDraft,
+    taal,
+  });
   const serverMovementMissingPairKeys =
     statusData?.hasMovement === true && statusData?.movementRound1HasPairKeys === false;
   const isGenerateBlockedByMissingPairKeys =
@@ -2448,6 +2919,33 @@ export function TdDashboard({
                 <span>{t('tdDashboard.waarschuwingGeenPaarSleutels')}</span>
               </div>
             )}
+            {pairsPreflight.mismatchWarning && (
+              <div
+                data-testid="td-pairs-mismatch-warning"
+                role="alert"
+                className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950/50 dark:text-red-100 text-xs font-medium flex items-center gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('tdDashboard.waarschuwingParenMismatch', {
+                    keys: pairsPreflight.mismatchedKeys.join(', '),
+                  })}
+                </span>
+              </div>
+            )}
+            {!pairsPreflight.mismatchWarning && pairsPreflight.placeholderPairs.length > 0 && (
+              <div
+                data-testid="td-placeholder-pairs-warning"
+                className="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 text-xs font-medium flex items-center gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('tdDashboard.waarschuwingPlaceholderParen', {
+                    paren: pairsPreflight.placeholderPairs.join(', '),
+                  })}
+                </span>
+              </div>
+            )}
           </div>
         </section>
 
@@ -2479,7 +2977,7 @@ export function TdDashboard({
                 <button
                   type="button"
                   data-testid="td-pause-all-btn"
-                  disabled={isBusy}
+                  disabled={isBusy || isTournamentFinished}
                   onClick={handlePauseAll}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50 cursor-pointer"
                 >
@@ -2489,13 +2987,68 @@ export function TdDashboard({
                 <button
                   type="button"
                   data-testid="td-resume-all-btn"
-                  disabled={isBusy}
+                  disabled={isBusy || isTournamentFinished}
                   onClick={handleResumeAll}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
                 >
                   <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('tdDashboard.hervatZaalKnop')}</span>
                 </button>
+              </div>
+
+              {/* Ronde-overgang: volgende ronde (currentRound + 1) met tweestaps-bevestiging */}
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {!confirmingNextRound ? (
+                    <button
+                      type="button"
+                      data-testid="td-next-round-btn"
+                      disabled={isBusy || !nextRoundState.canGenerateNext}
+                      onClick={() => setConfirmingNextRound(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E5631] hover:bg-[#163E23] text-white disabled:opacity-50 cursor-pointer tabular-nums"
+                    >
+                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {t('tdDashboard.volgendeRondeKnop')} ({nextRoundState.nextRound})
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-3 py-2 w-full">
+                      <span className="text-xs font-medium text-amber-950 dark:text-amber-100">
+                        {t('tdDashboard.volgendeRondeBevestigTekst')} ({nextRoundState.nextRound})
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="td-confirm-next-round-btn"
+                        disabled={isBusy}
+                        onClick={handleConfirmNextRound}
+                        className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+                      >
+                        {t('tdDashboard.bevestigVolgendeRondeKnop')}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="td-cancel-next-round-btn"
+                        disabled={isBusy}
+                        onClick={() => setConfirmingNextRound(false)}
+                        className="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      >
+                        {t('tdDashboard.annuleerKnop')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {nextRoundState.disabledReason && (
+                  <p
+                    data-testid="td-next-round-disabled-msg"
+                    className="text-[11px] font-medium text-slate-600 dark:text-slate-300"
+                  >
+                    {nextRoundState.disabledReason === 'finished'
+                      ? t('tdDashboard.toernooiAfgerondMelding')
+                      : t('tdDashboard.alleRondesGestartMelding')}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -3153,6 +3706,53 @@ export function TdDashboard({
                           </div>
                         );
                       })()}
+
+                      <div
+                        data-testid={`td-assignment-result-${item.tableId}`}
+                        className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums pt-0.5"
+                      >
+                        {item.results && item.results.length > 0 ? (
+                          item.results.map((res, rIdx) => (
+                            <span
+                              key={`${item.tableId}-res-${res.boardNo ?? rIdx}`}
+                              className="inline-flex flex-wrap items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100"
+                            >
+                              {res.boardNo !== undefined && (
+                                <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">
+                                  {t('tdDashboard.bordKortLabel')} {res.boardNo}:
+                                </span>
+                              )}
+                              {res.contract && <strong className="font-mono">{res.contract}</strong>}
+                              {res.declarer && <span>({res.declarer})</span>}
+                              {res.tricks !== undefined && (
+                                <span>
+                                  {res.tricks} {t('tdDashboard.slagenKortLabel')}
+                                </span>
+                              )}
+                              {res.scoreNS !== undefined && (
+                                <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                                  NS {res.scoreNS}
+                                </span>
+                              )}
+                              {res.scoreEW !== undefined && (
+                                <span className="font-mono text-slate-600 dark:text-slate-300">
+                                  EW {res.scoreEW}
+                                </span>
+                              )}
+                              {res.scoreNS === undefined &&
+                                res.scoreEW === undefined &&
+                                res.score !== undefined && (
+                                  <span className="font-mono font-bold">{res.score}</span>
+                                )}
+                              {res.summary && <span>{res.summary}</span>}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-slate-500 dark:text-slate-400 italic">
+                            {t('tdDashboard.geenEindscoreLabel')}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <button
@@ -3166,6 +3766,65 @@ export function TdDashboard({
                   </div>
                 );
               })}
+            </div>
+          )}
+        </section>
+
+        {/* Review-flags overzicht */}
+        <section
+          data-testid="td-flags-section"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Flag className="w-4 h-4 text-red-600" aria-hidden="true" />
+              <span>{t('tdDashboard.reviewFlagsTitel')}</span>
+            </h2>
+            <span
+              data-testid="td-flags-count"
+              className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums"
+            >
+              {Math.max(flags.length, statusData?.flagCount ?? 0)}
+            </span>
+          </div>
+
+          {flags.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 italic py-1">
+              {t('tdDashboard.geenFlagsMelding')}
+            </p>
+          ) : (
+            <div data-testid="td-flags-list" className="space-y-2">
+              {flags.map((flag, idx) => (
+                <div
+                  key={flag.id ?? `${flag.tableId ?? 'tbl'}-${flag.round ?? 0}-${idx}`}
+                  data-testid={`td-flag-row-${idx}`}
+                  className="rounded-lg border border-red-200 dark:border-red-900/70 bg-red-50/70 dark:bg-red-950/30 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 tabular-nums"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-slate-800 dark:text-slate-100">
+                    {flag.tableId && (
+                      <span className="font-mono font-bold">{flag.tableId}</span>
+                    )}
+                    {flag.round !== undefined && (
+                      <span className="text-slate-600 dark:text-slate-300">
+                        {t('tdDashboard.rondeLabel')} {flag.round}
+                      </span>
+                    )}
+                    {flag.boardNo !== undefined && (
+                      <span className="text-slate-600 dark:text-slate-300">
+                        {t('tdDashboard.flagBordLabel')} {flag.boardNo}
+                      </span>
+                    )}
+                    {flag.seat && (
+                      <span className="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-red-200 dark:border-red-800 text-[11px]">
+                        {t('tdDashboard.flagStoelLabel')} {flag.seat}
+                      </span>
+                    )}
+                    <span className="font-medium text-red-950 dark:text-red-100">
+                      {flag.reason}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </section>

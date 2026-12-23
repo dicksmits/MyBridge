@@ -1777,6 +1777,24 @@ export const nlVertalingen = {
       'Dit loopschema mist geldige paarsleutels (nsPairKey / ewPairKey) per tafel in ronde 1. Sla het schema eerst opnieuw op voordat je een ronde genereert.',
     waarschuwingGeenTafelsGegenereerd:
       'Geen tafels aangemaakt na rondegeneratie (tables is leeg). Controleer of het opgeslagen loopschema geldige nsPairKey/ewPairKey-waarden bevat en sla het opnieuw op.',
+    volgendeRondeKnop: 'Volgende ronde',
+    volgendeRondeBevestigTekst: 'Volgende ronde genereren en tafels initialiseren?',
+    bevestigVolgendeRondeKnop: 'Bevestig ronde',
+    alleRondesGestartMelding: 'Alle rondes van dit toernooi zijn al gestart.',
+    toernooiAfgerondMelding: 'Dit toernooi is afgerond.',
+    geenEindscoreLabel: 'Nog geen eindscore',
+    bordKortLabel: 'Bord',
+    slagenKortLabel: 'slagen',
+    uitslagenTitel: 'Uitslag',
+    reviewFlagsTitel: 'Review-flags',
+    geenFlagsMelding: 'Geen review-flags gemeld.',
+    flagBordLabel: 'Bord',
+    flagStoelLabel: 'Stoel',
+    waarschuwingPlaceholderParen:
+      'Let op: sommige paren hebben nog lege of placeholder-spelersnamen ({paren}). Vul ze direct in vóór of na het genereren.',
+    waarschuwingParenMismatch:
+      'Mismatch tussen loopschema en parenlijst: onbekende paarsleutels ({keys}). Stem eerst de parenlijst en het schema op elkaar af.',
+    parenAutoGesynctMelding: 'Ontbrekende paren automatisch gesynchroniseerd:',
   },
   kaartNotatie: {
     rangNamen: {

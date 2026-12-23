@@ -1787,6 +1787,24 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       'Ce mouvement n’a pas de clés de paire valides (nsPairKey / ewPairKey) par table à la ronde 1. Réenregistrez le mouvement avant de générer une ronde.',
     waarschuwingGeenTafelsGegenereerd:
       'Aucune table créée après la génération de la ronde (tables est vide). Vérifiez que le mouvement enregistré contient des valeurs nsPairKey/ewPairKey valides puis réenregistrez-le.',
+    volgendeRondeKnop: 'Ronde suivante',
+    volgendeRondeBevestigTekst: 'Générer la ronde suivante et initialiser les tables ?',
+    bevestigVolgendeRondeKnop: 'Confirmer ronde',
+    alleRondesGestartMelding: 'Toutes les rondes de ce tournoi ont déjà commencé.',
+    toernooiAfgerondMelding: 'Ce tournoi est terminé.',
+    geenEindscoreLabel: 'Pas encore de score final',
+    bordKortLabel: 'Donne',
+    slagenKortLabel: 'levées',
+    uitslagenTitel: 'Résultat',
+    reviewFlagsTitel: 'Signalements à vérifier',
+    geenFlagsMelding: 'Aucun signalement à vérifier.',
+    flagBordLabel: 'Donne',
+    flagStoelLabel: 'Place',
+    waarschuwingPlaceholderParen:
+      'Attention : certaines paires ont encore des noms de joueurs vides ou provisoires ({paren}). Renseignez-les avant ou après la génération.',
+    waarschuwingParenMismatch:
+      'Incohérence entre le mouvement et la liste des paires : clés inconnues ({keys}). Alignez d’abord la liste des paires et le mouvement.',
+    parenAutoGesynctMelding: 'Paires manquantes synchronisées automatiquement :',
   },
   kaartNotatie: {
     rangNamen: {

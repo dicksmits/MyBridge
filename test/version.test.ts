@@ -12,9 +12,9 @@ import {
   getFormattedVersion,
 } from '../src/config/version';
 
-describe('Sessie 427 — Centrale versieconfiguratie & release-versieweergave (B17, NL/EN/FR)', () => {
+describe('Sessie 428 — Centrale versieconfiguratie & release-versieweergave (B17, NL/EN/FR)', () => {
   it('definieert geldige sessie en versienummers voor Alpha 1.2.0', () => {
-    expect(APP_SESSION).toBe(427);
+    expect(APP_SESSION).toBe(428);
     expect(APP_VERSION).toBe('Alpha 1.2.0');
     expect(APP_RELEASE_NUMBER).toBe('1.2.0');
     expect(APP_BUILD_DATE).toBe('2026-12-20');

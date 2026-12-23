@@ -1783,6 +1783,24 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       'This movement is missing valid pair keys (nsPairKey / ewPairKey) per table in round 1. Re-save the movement before generating a round.',
     waarschuwingGeenTafelsGegenereerd:
       'No tables created after generating the round (tables is empty). Verify that the saved movement contains valid nsPairKey/ewPairKey values and save it again.',
+    volgendeRondeKnop: 'Next round',
+    volgendeRondeBevestigTekst: 'Generate next round and initialize tables?',
+    bevestigVolgendeRondeKnop: 'Confirm round',
+    alleRondesGestartMelding: 'All rounds of this tournament have already started.',
+    toernooiAfgerondMelding: 'This tournament is finished.',
+    geenEindscoreLabel: 'No final score yet',
+    bordKortLabel: 'Board',
+    slagenKortLabel: 'tricks',
+    uitslagenTitel: 'Result',
+    reviewFlagsTitel: 'Review flags',
+    geenFlagsMelding: 'No review flags reported.',
+    flagBordLabel: 'Board',
+    flagStoelLabel: 'Seat',
+    waarschuwingPlaceholderParen:
+      'Note: some pairs still have empty or placeholder player names ({paren}). Fill them in before or after generating.',
+    waarschuwingParenMismatch:
+      'Mismatch between movement and pairs list: unknown pair keys ({keys}). Align the pairs list with the movement first.',
+    parenAutoGesynctMelding: 'Missing pairs automatically synced:',
   },
   kaartNotatie: {
     rangNamen: {

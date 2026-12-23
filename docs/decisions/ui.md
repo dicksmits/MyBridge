@@ -2475,6 +2475,30 @@ Status: actief
 Bron: sessie 427
 Besluit: `TdDashboard` gebruikt `initialWorkerUrl` met fallback op `getStoredPreferences().tdWorkerUrl` —
 Reden: bestaande tests en directe overrides blijven werken terwijl het TD-scherm automatisch voorgevuld opent.
+
+### UI-S428-1
+Status: actief
+Bron: sessie 428
+Besluit: Tweestaps-bevestiging voor **Volgende ronde** i.p.v. directe klik of `window.confirm` —
+Reden: voorkomt per ongeluk dubbelklikken en blijft veilig in het iFrame.
+
+### UI-S428-2
+Status: actief
+Bron: sessie 428
+Besluit: Pre-flight `GET /status` + automatische `POST /pairs` vóór `POST /rounds/:n/generate` —
+Reden: voorkomt lege `pairs` op de backend voor zowel Howell als Mitchell en houdt `/generate` geblokkeerd als `/pairs` faalt.
+
+### UI-S428-3
+Status: actief
+Bron: sessie 428
+Besluit: Scheiding tussen mismatch-blokkade en placeholder-waarschuwing —
+Reden: een sleutelmismatch leidt tot lege stoelen, terwijl ontbrekende spelernamen veilig voor of na het genereren aangevuld kunnen worden.
+
+### UI-S428-4
+Status: actief
+Bron: sessie 428
+Besluit: `applyHallStatusAfterAction`, flexibele `results`/`flags`-parsers —
+Reden: consistente statusupdates en weergave zonder verzonnen data.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -445,5 +445,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 425 | "Sessie 425 (na Alpha 1.2.0) — Mitchell-sleutels & isDoorgeeftafel-normalisatie" | tournaments | 3 | – |
 | 426 | "Sessie 426 (na Alpha 1.2.0) — TdDashboard koppeling aan /pairs, /movement en /rounds/:n/generate" | ui | 8 | – |
 | 427 | "Sessie 427 (na Alpha 1.2.0) — TD (Wedstrijdleider)-tab in Voorkeuren voor wedstrijdserver (Worker-URL)" | ui | 5 | – |
+| 428 | "Sessie 428 (na Alpha 1.2.0) — Ronde-overgang, pauzeren/hervatten, uitslagen/flags & automatische paren-sync in TdDashboard.tsx" | ui | 13 | – |
 <!-- END GENERATED SESSIONS -->
 
