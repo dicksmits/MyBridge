@@ -838,6 +838,7 @@ export const nlVertalingen = {
       niveau: 'Niveau & Analyse',
       robots: 'Robots (gedrag & sterkte)',
       backup: 'Backup & Profiel',
+      td: 'TD (Wedstrijdleider)',
     },
     presentatie: {
       spelersnaamLabel: 'Spelersnaam',
@@ -1007,6 +1008,17 @@ export const nlVertalingen = {
         'Back-up hersteld ({modus}): voorkeuren, {systemen} eigen biedsyste(e)m(en) en {spellen} spel(len) uit spelgeschiedenis geladen.',
       herstelSamenvattingZonderGeschiedenisMelding:
         'Back-up hersteld ({modus}): voorkeuren en {systemen} eigen biedsyste(e)m(en) geladen (bestaande spelgeschiedenis bleef ongewijzigd).',
+    },
+    td: {
+      titel: 'TD (Wedstrijdleider)',
+      uitleg:
+        'Stel de standaard wedstrijdserver in. Deze URL wordt automatisch vooringevuld wanneer je het TD-scherm opent.',
+      wedstrijdserverLabel: 'Wedstrijdserver (Worker-URL)',
+      wedstrijdserverPlaceholder: 'https://mybridge-tables.example.workers.dev',
+      ongeldigeUrlMelding:
+        'Gebruik een geldige http://- of https://-URL zonder gebruikersnaam of wachtwoord.',
+      beveiligingOpmerking:
+        'De X-Admin-Key en stoeltokens worden nooit opgeslagen in je voorkeuren of profielback-up.',
     },
   },
   analyseView: {

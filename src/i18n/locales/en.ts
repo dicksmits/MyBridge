@@ -844,6 +844,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
       niveau: 'Level & Analysis',
       robots: 'Robots (behaviour & strength)',
       backup: 'Backup & Profile',
+      td: 'TD (Tournament Director)',
     },
     presentatie: {
       spelersnaamLabel: 'Player name',
@@ -1014,6 +1015,17 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
         'Backup restored ({modus}): preferences, {systemen} custom system(s) and {spellen} hand(s) in hand history loaded.',
       herstelSamenvattingZonderGeschiedenisMelding:
         'Backup restored ({modus}): preferences and {systemen} custom system(s) loaded (existing hand history remained unchanged).',
+    },
+    td: {
+      titel: 'TD (Tournament Director)',
+      uitleg:
+        'Set the default tournament server. This URL is pre-filled automatically whenever you open the TD dashboard.',
+      wedstrijdserverLabel: 'Tournament server (Worker URL)',
+      wedstrijdserverPlaceholder: 'https://mybridge-tables.example.workers.dev',
+      ongeldigeUrlMelding:
+        'Enter a valid http:// or https:// URL without embedded username or password.',
+      beveiligingOpmerking:
+        'The X-Admin-Key and seat tokens are never stored in your preferences or profile backup.',
     },
   },
   analyseView: {

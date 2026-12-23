@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   ShieldAlert,
   Cpu,
+  Server,
 } from 'lucide-react';
 import {
   isDevBiddingTraceEnabled,
@@ -49,6 +50,7 @@ import {
   type BiedboxPositieOptie,
   type KaartWeergaveModus,
   DEFAULT_PREFERENCES,
+  normaliseerTdWorkerUrl,
 } from '../../utils/playerPreferences';
 import {
   getCardAssetPath,
@@ -89,7 +91,8 @@ export type VoorkeurenTabId =
   | 'sortering'
   | 'niveau'
   | 'robots'
-  | 'backup';
+  | 'backup'
+  | 'td';
 
 export interface PlayerPreferencesModalProps {
   preferences?: PlayerPreferences;
@@ -300,6 +303,9 @@ export function PlayerPreferencesModal({
       DEFAULT_ROBOT_SPEELPAUZE
     )
   );
+  const [tdWorkerUrl, setTdWorkerUrl] = useState<string>(
+    preferences.tdWorkerUrl ?? ''
+  );
 
   useEffect(() => {
     setBiedboxWeergave(preferences.biedboxWeergave ?? 'auto');
@@ -324,6 +330,7 @@ export function PlayerPreferencesModal({
         DEFAULT_ROBOT_SPEELPAUZE
       )
     );
+    setTdWorkerUrl(preferences.tdWorkerUrl ?? '');
   }, [
     preferences.biedboxWeergave,
     preferences.biedboxPositie,
@@ -332,6 +339,7 @@ export function PlayerPreferencesModal({
     preferences.robotRekenBudget,
     preferences.robotBiedAgressiviteit,
     preferences.robotSpeelPauze,
+    preferences.tdWorkerUrl,
   ]);
   const [devTraceEnabled, setDevTraceEnabled] = useState<boolean>(() => {
     const isDev = (preferences.inspectieModus ?? 'off') === 'developer';
@@ -431,6 +439,7 @@ export function PlayerPreferencesModal({
               DEFAULT_ROBOT_SPEELPAUZE
             )
           );
+          setTdWorkerUrl(p.tdWorkerUrl ?? '');
           if (p.taal === 'nl' || p.taal === 'en' || p.taal === 'fr') {
             setActieveAppTaal(p.taal);
           }
@@ -498,6 +507,7 @@ export function PlayerPreferencesModal({
       robotRekenBudget,
       robotBiedAgressiviteit,
       robotSpeelPauze,
+      tdWorkerUrl: normaliseerTdWorkerUrl(tdWorkerUrl),
     });
     onSaveConfirmed?.();
     onClose();
@@ -551,17 +561,26 @@ export function PlayerPreferencesModal({
     { key: 'terracotta_perzik', label: t('voorkeuren.presentatie.kaartrugTerracottaPerzik') },
   ];
 
+  const isDeveloperModus = inspectieModus === 'developer';
+  const effectieveTab: VoorkeurenTabId =
+    actieveTab === 'td' && !isDeveloperModus ? 'presentatie' : actieveTab;
+  const tdWorkerUrlTrimmed = tdWorkerUrl.trim();
+  const tdWorkerUrlOngeldig =
+    tdWorkerUrlTrimmed.length > 0 &&
+    normaliseerTdWorkerUrl(tdWorkerUrlTrimmed) === '';
+
   const tabs: { id: VoorkeurenTabId; label: string }[] = [
     { id: 'presentatie', label: t('voorkeuren.tabs.presentatie') },
     { id: 'sortering', label: t('voorkeuren.tabs.sortering') },
     { id: 'niveau', label: t('voorkeuren.tabs.niveau') },
     { id: 'robots', label: t('voorkeuren.tabs.robots') },
     { id: 'backup', label: t('voorkeuren.tabs.backup') },
+    ...(isDeveloperModus ? [{ id: 'td' as const, label: t('voorkeuren.tabs.td') }] : []),
   ];
 
   const previewKaartTaal: TaalOptie =
     taal === 'en' || taal === 'fr' || taal === 'de' ? taal : 'nl';
-  const kanDevTraceBedienen = inspectieModus === 'developer';
+  const kanDevTraceBedienen = isDeveloperModus;
 
   const isPaginaVariant = variant === 'pagina';
 
@@ -626,7 +645,7 @@ export function PlayerPreferencesModal({
           className="px-6 pt-3 pb-3 bg-slate-50/80 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5 shrink-0"
         >
           {tabs.map((tab) => {
-            const isActief = actieveTab === tab.id;
+            const isActief = effectieveTab === tab.id;
             return (
               <button
                 key={tab.id}
@@ -655,7 +674,7 @@ export function PlayerPreferencesModal({
               : 'p-5 sm:p-6 space-y-5 font-sans overflow-y-auto flex-1'
           }
         >
-          {actieveTab === 'presentatie' && (
+          {effectieveTab === 'presentatie' && (
             <div data-testid="voorkeuren-paneel-presentatie" className="space-y-5">
               {/* Spelersnaam (Algemeen / Profiel) */}
               <div className="space-y-1.5" data-testid="voorkeuren-spelersnaam-groep">
@@ -929,7 +948,7 @@ export function PlayerPreferencesModal({
             </div>
           )}
 
-          {actieveTab === 'sortering' && (
+          {effectieveTab === 'sortering' && (
             <div data-testid="voorkeuren-paneel-sortering" className="space-y-4">
               {/* 1. Sorteervolgorde van je hand (alleen Standaard en Op Kleurlengte) */}
               <div className="space-y-2.5">
@@ -1447,7 +1466,7 @@ export function PlayerPreferencesModal({
             </div>
           )}
 
-          {actieveTab === 'niveau' && (
+          {effectieveTab === 'niveau' && (
             <div data-testid="voorkeuren-paneel-niveau" className="space-y-5">
               {/* 1. Bied- & Speelniveau */}
               <div className="space-y-3">
@@ -1645,7 +1664,7 @@ export function PlayerPreferencesModal({
             </div>
           )}
 
-          {actieveTab === 'robots' && (
+          {effectieveTab === 'robots' && (
             <section
               data-testid="voorkeuren-paneel-robots"
               className="space-y-4"
@@ -1804,7 +1823,7 @@ export function PlayerPreferencesModal({
             </section>
           )}
 
-          {actieveTab === 'backup' && (
+          {effectieveTab === 'backup' && (
             <section
               data-testid="sectie-profiel-backup"
               className="space-y-3"
@@ -1932,6 +1951,57 @@ export function PlayerPreferencesModal({
                     </button>
                   </div>
                 )}
+              </div>
+            </section>
+          )}
+
+          {isDeveloperModus && effectieveTab === 'td' && (
+            <section
+              data-testid="voorkeuren-paneel-td"
+              className="space-y-4"
+            >
+              <div className="flex items-center gap-1.5">
+                <Server className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('voorkeuren.td.titel')}
+                </span>
+              </div>
+
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 space-y-3">
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {t('voorkeuren.td.uitleg')}
+                </p>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {t('voorkeuren.td.wedstrijdserverLabel')}
+                  </span>
+                  <input
+                    type="url"
+                    data-testid="voorkeuren-td-worker-url-input"
+                    value={tdWorkerUrl}
+                    onChange={(e) => setTdWorkerUrl(e.target.value)}
+                    placeholder={t('voorkeuren.td.wedstrijdserverPlaceholder')}
+                    className={`w-full px-3 py-2 text-xs font-mono rounded-lg border bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${
+                      tdWorkerUrlOngeldig
+                        ? 'border-red-400 dark:border-red-600 focus:ring-red-500'
+                        : 'border-slate-300 dark:border-slate-700 focus:ring-[#1E5631]'
+                    }`}
+                  />
+                </label>
+
+                <p
+                  data-testid="voorkeuren-td-worker-url-error"
+                  className={`text-[11px] min-h-[1rem] text-red-600 dark:text-red-400 ${
+                    tdWorkerUrlOngeldig ? 'visible' : 'invisible'
+                  }`}
+                >
+                  {t('voorkeuren.td.ongeldigeUrlMelding')}
+                </p>
+
+                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700/70 pt-2.5">
+                  {t('voorkeuren.td.beveiligingOpmerking')}
+                </p>
               </div>
             </section>
           )}

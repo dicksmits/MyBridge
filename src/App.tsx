@@ -1731,6 +1731,7 @@ export function App({
       <I18nProvider initieleTaal={initieleAppTaal}>
         <I18nPreferencesSync />
         <TdDashboard
+          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
           initialMovement={importedLoopschema}
           onExit={() => setIsTdMode(false)}
         />

@@ -845,6 +845,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
       niveau: 'Niveau & Analyse',
       robots: 'Robots (comportement & niveau)',
       backup: 'Sauvegarde & Profil',
+      td: 'TD (Arbitre)',
     },
     presentatie: {
       spelersnaamLabel: 'Nom du joueur',
@@ -1017,6 +1018,17 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
         'Sauvegarde restaurée ({modus}) : préférences, {systemen} système(s) personnalisé(s) et {spellen} donne(s) de l\'historique chargés.',
       herstelSamenvattingZonderGeschiedenisMelding:
         'Sauvegarde restaurée ({modus}) : préférences et {systemen} système(s) personnalisé(s) chargés (l\'historique existant est resté inchangé).',
+    },
+    td: {
+      titel: 'TD (Arbitre)',
+      uitleg:
+        'Définissez le serveur de tournoi par défaut. Cette URL est automatiquement préremplie lorsque vous ouvrez l\'écran TD.',
+      wedstrijdserverLabel: 'Serveur de tournoi (URL Worker)',
+      wedstrijdserverPlaceholder: 'https://mybridge-tables.example.workers.dev',
+      ongeldigeUrlMelding:
+        'Saisissez une URL http:// ou https:// valide sans identifiant ni mot de passe.',
+      beveiligingOpmerking:
+        'La clé X-Admin-Key et les jetons de siège ne sont jamais enregistrés dans vos préférences ni dans la sauvegarde.',
     },
   },
   analyseView: {

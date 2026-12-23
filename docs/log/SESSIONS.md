@@ -444,5 +444,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 424 | "Sessie 424 (na Alpha 1.2.0) — Toernooi-overzicht, laden van bestaande tafels & afronden in TdDashboard.tsx" | ui | 4 | – |
 | 425 | "Sessie 425 (na Alpha 1.2.0) — Mitchell-sleutels & isDoorgeeftafel-normalisatie" | tournaments | 3 | – |
 | 426 | "Sessie 426 (na Alpha 1.2.0) — TdDashboard koppeling aan /pairs, /movement en /rounds/:n/generate" | ui | 8 | – |
+| 427 | "Sessie 427 (na Alpha 1.2.0) — TD (Wedstrijdleider)-tab in Voorkeuren voor wedstrijdserver (Worker-URL)" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

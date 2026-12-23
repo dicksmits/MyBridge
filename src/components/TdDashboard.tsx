@@ -31,6 +31,7 @@ import {
   converteerStandaardBewegingNaarLoopschema,
   type LoopschemaData,
 } from '../utils/importers/loopschemaImporter';
+import { getStoredPreferences } from '../utils/playerPreferences';
 import { TdLoopschemaPanel } from './TdLoopschemaPanel';
 import { TdQrCode } from './TdQrCode';
 import {
@@ -1173,7 +1174,9 @@ export function TdDashboard({
   const { t, taal } = useTranslation();
 
   // X-Admin-Key en tokens uitsluitend in React-geheugen; nooit in storage, URL of console.
-  const [workerUrl, setWorkerUrl] = useState<string>(initialWorkerUrl);
+  const [workerUrl, setWorkerUrl] = useState<string>(
+    () => initialWorkerUrl || getStoredPreferences().tdWorkerUrl || ''
+  );
   const [tournamentId, setTournamentId] = useState<string>(initialTournamentId);
   const [playerBaseUrl, setPlayerBaseUrl] = useState<string>(
     () => initialPlayerBaseUrl ?? getDefaultPlayerBaseUrl()

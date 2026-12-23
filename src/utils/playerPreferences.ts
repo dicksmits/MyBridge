@@ -71,6 +71,7 @@ export interface PlayerPreferences {
   robotRekenBudget?: RobotRekenBudgetProfiel;
   robotBiedAgressiviteit?: RobotBiedAgressiviteit;
   robotSpeelPauze?: RobotSpeelPauze;
+  tdWorkerUrl?: string;
 }
 
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
@@ -94,6 +95,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   robotRekenBudget: DEFAULT_ROBOT_REKENBUDGET,
   robotBiedAgressiviteit: DEFAULT_ROBOT_BIED_AGRESSIVITEIT,
   robotSpeelPauze: DEFAULT_ROBOT_SPEELPAUZE,
+  tdWorkerUrl: '',
 };
 
 const STORAGE_KEY = 'mybridge_player_preferences';
@@ -169,6 +171,29 @@ export function getOpgeslagenTaalVoorkeur(): TaalOptie | null {
     // Negeer leesfouten op storage
   }
   return null;
+}
+
+/**
+ * Normaliseert de optionele TD Worker-URL (wedstrijdserver).
+ * Staat uitsluitend een lege string of een geldige http:// / https:// URL toe
+ * zonder ingebedde inloggegevens of trailing slash.
+ */
+export function normaliseerTdWorkerUrl(raw?: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    if (parsed.username || parsed.password) {
+      return '';
+    }
+    return trimmed.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -313,6 +338,7 @@ export function getStoredPreferences(): PlayerPreferences {
         parsed.robotSpeelPauze,
         DEFAULT_ROBOT_SPEELPAUZE
       ),
+      tdWorkerUrl: normaliseerTdWorkerUrl(parsed.tdWorkerUrl),
     };
 
     const isDeveloper =
@@ -389,6 +415,7 @@ export function savePreferences(preferences: PlayerPreferences): void {
     robotRekenBudget: genormaliseerdBudget,
     robotBiedAgressiviteit: genormaliseerdeAgressiviteit,
     robotSpeelPauze: genormaliseerdeSpeelPauze,
+    tdWorkerUrl: normaliseerTdWorkerUrl(preferences.tdWorkerUrl),
   };
   setActiefRobotRekenBudgetProfiel(genormaliseerdBudget);
   setActieveRobotBiedAgressiviteit(genormaliseerdeAgressiviteit);

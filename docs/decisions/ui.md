@@ -2451,6 +2451,30 @@ Status: actief
 Bron: sessie 426
 Besluit: Na `POST /rounds/<n>/generate` direct `GET /status` verversen —
 Reden: `pairCount`, `movement`, `currentRound` en `tables` blijven synchroon.
+
+### UI-S427-1
+Status: actief
+Bron: sessie 427
+Besluit: TD-tab alleen zichtbaar bij `inspectieModus === 'developer'` —
+Reden: gewone spelers en trainers hebben geen wedstrijdserverconfiguratie nodig; voorkomt verwarring en houdt de voorkeuren rustig.
+
+### UI-S427-2
+Status: actief
+Bron: sessie 427
+Besluit: Voorkeurslabel `Wedstrijdserver (Worker-URL)` / `Tournament server (Worker URL)` / `Serveur de tournoi (URL Worker)` —
+Reden: herkenbare, compacte naam in alle drie de talen.
+
+### UI-S427-3
+Status: actief
+Bron: sessie 427
+Besluit: `normaliseerTdWorkerUrl` weigert niet-HTTP(S)-schema's en URL's met credentials; `X-Admin-Key` en tokens worden nooit opgeslagen —
+Reden: veilige lokale opslag en schone profielback-ups.
+
+### UI-S427-4
+Status: actief
+Bron: sessie 427
+Besluit: `TdDashboard` gebruikt `initialWorkerUrl` met fallback op `getStoredPreferences().tdWorkerUrl` —
+Reden: bestaande tests en directe overrides blijven werken terwijl het TD-scherm automatisch voorgevuld opent.
 <!-- END GENERATED DECISIONS -->
 
 
