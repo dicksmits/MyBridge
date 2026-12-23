@@ -1628,6 +1628,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     foutInvalidToken: 'Invalid or expired token. The seat could not be claimed.',
     foutSeatTaken: 'This seat is already taken or rejected by the server.',
     verbindingGeslotenMelding: 'Connection closed (code {code}).',
+    workerUrlOntbreektMelding: 'No Worker/WS URL found in this invite link. Enter the server URL under Connection settings (never falls back to Vite localhost).',
+    openVerbindingKnop: 'Connection settings',
   },
   tdDashboard: {
     titel: 'TD & Admin Dashboard',

@@ -97,6 +97,34 @@ export function bouwWebSocketUrl(
   }
 }
 
+/**
+ * Geeft de doel-WebSocket-URL voor UI-weergave zonder gevoelige query-parameters zoals token of adminKey.
+ * Geeft een lege string terug als er geen server-URL geconfigureerd is (valt nooit terug op Vite origin).
+ */
+export function formatWsTargetHost(
+  serverUrl: string,
+  tableId: string,
+  tournamentId?: string
+): string {
+  const trimmedServer = serverUrl.trim();
+  if (!trimmedServer) return "";
+  const rawWs = tableId.trim()
+    ? bouwWebSocketUrl(trimmedServer, tableId, tournamentId)
+    : trimmedServer.replace(/^http:\/\//i, "ws://").replace(/^https:\/\//i, "wss://");
+  try {
+    const parsed = new URL(rawWs);
+    for (const key of Array.from(parsed.searchParams.keys())) {
+      const lower = key.toLowerCase();
+      if (lower === "token" || lower === "adminkey" || lower === "x-admin-key") {
+        parsed.searchParams.delete(key);
+      }
+    }
+    return parsed.toString();
+  } catch {
+    return rawWs.replace(/([?&](?:token|adminkey|x-admin-key)=)[^&#]*/gi, "$1[redacted]");
+  }
+}
+
 export class RemoteTableTransport implements TableTransport {
   private ws: WebSocket | null = null;
   private events: TableTransportEvents;
@@ -192,9 +220,11 @@ export class RemoteTableTransport implements TableTransport {
     );
     const ws = new WebSocket(targetUrl);
     this.ws = ws;
+    this.events.onReadyStateChange?.(ws.readyState);
 
     ws.onopen = () => {
       if (this.ws !== ws || !this.currentOpts) return;
+      this.events.onReadyStateChange?.(ws.readyState);
       this.emitStatus("open");
       const hasJoinContext = Boolean(this.currentOpts.tournamentId || this.currentOpts.role);
       const hello: HelloJoinPayload = {
@@ -301,6 +331,7 @@ export class RemoteTableTransport implements TableTransport {
             : "closed";
 
       this.emitStatus(nextStatus);
+      this.events.onReadyStateChange?.(3);
 
       if (!this.manualClose && this.stopReason === "none" && this.currentOpts) {
         this.clearReconnectTimer();
@@ -318,6 +349,7 @@ export class RemoteTableTransport implements TableTransport {
       activeWs.close();
     } else {
       this.emitStatus("closed");
+      this.events.onReadyStateChange?.(3);
     }
   }
 
@@ -352,5 +384,9 @@ export class RemoteTableTransport implements TableTransport {
 
   getLastSeq(): number {
     return this.lastSeq;
+  }
+
+  getReadyState(): number | null {
+    return this.ws ? this.ws.readyState : null;
   }
 }

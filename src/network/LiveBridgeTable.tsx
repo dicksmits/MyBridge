@@ -22,6 +22,7 @@ import {
   CLOSE_CODE_REPLACED,
   CLOSE_CODE_TABLE_EXPIRED,
   RemoteTableTransport,
+  formatWsTargetHost,
 } from './RemoteTableTransport';
 import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
 import {
@@ -132,6 +133,27 @@ const PERSISTENT_ERROR_CODES = new Set<string>([
   'SEAT_TAKEN',
 ]);
 
+function getConfiguredWorkerUrl(): string {
+  const env = (import.meta as { env?: Record<string, unknown> }).env;
+  const val = typeof env?.VITE_TABLES_WORKER_URL === 'string' ? env.VITE_TABLES_WORKER_URL : '';
+  return val.trim();
+}
+
+function formatReadyState(readyState: number | null): string {
+  switch (readyState) {
+    case 0:
+      return 'CONNECTING (0)';
+    case 1:
+      return 'OPEN (1)';
+    case 2:
+      return 'CLOSING (2)';
+    case 3:
+      return 'CLOSED (3)';
+    default:
+      return 'CLOSED (3)';
+  }
+}
+
 export function LiveBridgeTable({
   initialUrlSearch,
   initialUrlHash,
@@ -161,7 +183,9 @@ export function LiveBridgeTable({
     return leesVerbindingsParamsUitUrl(search, hash);
   });
 
-  const [serverUrl, setServerUrl] = useState<string>(urlParams.serverUrl ?? '');
+  const [serverUrl, setServerUrl] = useState<string>(
+    () => urlParams.serverUrl || getConfiguredWorkerUrl()
+  );
   const [tableId, setTableId] = useState<string>(urlParams.tableId ?? '');
   const [token, setToken] = useState<string>(urlParams.token ?? '');
   const [tournamentId] = useState<string>(urlParams.tournamentId ?? '');
@@ -174,6 +198,9 @@ export function LiveBridgeTable({
     initialDebugOpen !== undefined ? initialDebugOpen : Boolean(urlParams.debug)
   );
   const [status, setStatus] = useState<ConnectionStatus>(initialConnectionStatus);
+  const [wsReadyState, setWsReadyState] = useState<number>(() =>
+    initialConnectionStatus === 'open' ? 1 : initialConnectionStatus === 'connecting' ? 0 : 3
+  );
   const [closeNotice, setCloseNotice] = useState<LiveCloseNotice | null>(initialCloseNotice);
   const [tableState, setTableState] = useState<LiveTableState>(
     () => initialState ?? createInitialLiveTableState(urlParams.tableId ?? '')
@@ -220,7 +247,15 @@ export function LiveBridgeTable({
           setStatus(nextStatus);
           if (nextStatus === 'open') {
             setCloseNotice(null);
+            setWsReadyState(1);
+          } else if (nextStatus === 'connecting') {
+            setWsReadyState(0);
+          } else {
+            setWsReadyState(3);
           }
+        },
+        onReadyStateChange: (nextReadyState) => {
+          setWsReadyState(nextReadyState);
         },
         onCloseNotice: (code, reason) => {
           setCloseNotice({ code, reason });
@@ -289,13 +324,14 @@ export function LiveBridgeTable({
     }
   }, [initialUrlHash, initialUrlSearch]);
 
-  // Automatisch verbinden bij openen via URL-parameters (server + tableId + token)
+  // Automatisch verbinden bij openen via URL-parameters (geconfigureerde Worker/server + tableId + token)
   useEffect(() => {
     if (autoConnectedRef.current || initialState) return;
-    if (urlParams.serverUrl && urlParams.tableId && urlParams.token) {
+    const effectiveServerUrl = urlParams.serverUrl || getConfiguredWorkerUrl();
+    if (effectiveServerUrl && urlParams.tableId && urlParams.token) {
       autoConnectedRef.current = true;
       connectWith(
-        urlParams.serverUrl,
+        effectiveServerUrl,
         urlParams.tableId,
         urlParams.token,
         urlParams.name || defaultClientName || '',
@@ -642,6 +678,69 @@ export function LiveBridgeTable({
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto p-2.5 sm:p-4 space-y-3">
+        {/* Compacte verbindingsstatus (doel-WS-host zonder token, readyState, lastError, mySeat) */}
+        <section
+          data-testid="live-connection-status"
+          className="px-3 py-1.5 min-h-[32px] rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-200"
+        >
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <span className="text-slate-500 dark:text-slate-400">WS:</span>
+            <span data-testid="live-status-ws-host" className="truncate font-semibold">
+              {serverUrl.trim()
+                ? formatWsTargetHost(serverUrl, tableId || tableState.tableId, tournamentId)
+                : t('networkPanel.leegWaarde')}
+            </span>
+          </span>
+          <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>
+              <span className="text-slate-500 dark:text-slate-400">readyState: </span>
+              <span data-testid="live-status-readystate" className="font-semibold">
+                {formatReadyState(wsReadyState)}
+              </span>
+            </span>
+            <span>
+              <span className="text-slate-500 dark:text-slate-400">mySeat: </span>
+              <span data-testid="live-status-myseat" className="font-semibold">
+                {tableState.role ?? t('networkPanel.leegWaarde')}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1 min-w-0 max-w-xs">
+              <span className="text-slate-500 dark:text-slate-400 shrink-0">lastError: </span>
+              <span
+                data-testid="live-status-last-error"
+                className={`truncate font-semibold ${
+                  lastError ? 'text-red-700 dark:text-red-400' : ''
+                }`}
+              >
+                {lastError
+                  ? `${lastError.code}${lastError.message ? `: ${lastError.message}` : ''}`
+                  : t('networkPanel.leegWaarde')}
+              </span>
+            </span>
+          </span>
+        </section>
+
+        {!serverUrl.trim() && Boolean(tableId.trim() && token.trim()) && (
+          <div
+            data-testid="live-missing-worker-url-warning"
+            role="alert"
+            className="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
+          >
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.workerUrlOntbreektMelding')}</span>
+            </span>
+            <button
+              type="button"
+              data-testid="live-open-connection-panel-btn"
+              onClick={() => setIsDebugOpen(true)}
+              className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer shrink-0"
+            >
+              {t('liveTable.openVerbindingKnop')}
+            </button>
+          </div>
+        )}
+
         {/* Compacte stoelbalk & rol-overzicht */}
         <section
           data-testid="live-seat-strip"

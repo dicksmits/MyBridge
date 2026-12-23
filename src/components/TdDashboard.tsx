@@ -743,6 +743,7 @@ export function buildPlayerInviteUrl(opts: {
   token: string;
   role: TdInviteRole;
   tournamentId?: string;
+  serverUrl?: string;
 }): string {
   const rawBase = opts.baseUrl.trim() || '/';
   const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(rawBase);
@@ -762,6 +763,10 @@ export function buildPlayerInviteUrl(opts: {
   const trimmedTournamentId = opts.tournamentId?.trim();
   if (trimmedTournamentId) {
     hashParts.push(`tournament=${encodeURIComponent(trimmedTournamentId)}`);
+  }
+  const trimmedServerUrl = (opts.serverUrl ?? '').trim().replace(/\/+$/, '');
+  if (trimmedServerUrl && /^(https?|wss?):\/\//i.test(trimmedServerUrl)) {
+    hashParts.push(`server=${encodeURIComponent(trimmedServerUrl)}`);
   }
   parsed.hash = hashParts.join('&');
 
@@ -2766,6 +2771,7 @@ export function TdDashboard({
           const renderInviteCard = (invite: TdSeatInvite) => {
             const link = buildPlayerInviteUrl({
               baseUrl: playerBaseUrl,
+              serverUrl: workerUrl,
               tableId: invite.tableId,
               token: invite.token,
               role: invite.role,
@@ -2948,6 +2954,7 @@ export function TdDashboard({
                       {entries.map((invite) => {
                         const link = buildPlayerInviteUrl({
                           baseUrl: playerBaseUrl,
+                          serverUrl: workerUrl,
                           tableId: invite.tableId,
                           token: invite.token,
                           role: invite.role,

@@ -1622,6 +1622,8 @@ export const nlVertalingen = {
     foutInvalidToken: 'Ongeldig of verlopen token. De stoel kon niet worden ingenomen.',
     foutSeatTaken: 'Deze stoel is al ingenomen of geweigerd door de server.',
     verbindingGeslotenMelding: 'Verbinding gesloten (code {code}).',
+    workerUrlOntbreektMelding: 'Geen Worker/WS-URL in deze uitnodigingslink. Vul de server-URL in via Verbinding instellen (valt niet terug op Vite localhost).',
+    openVerbindingKnop: 'Verbinding instellen',
   },
   tdDashboard: {
     titel: 'TD- & Beheerdersoverzicht',

@@ -2432,7 +2432,7 @@ Reden: testbaar buiten React zonder extra dependencies.
 Status: actief
 Bron: sessie 426
 Besluit: Voorbeeld-eindstand weg; loopbriefje/tafelschema pas bij complete spelernamen —
-Reden: rustiger TD-scherm; `loopschema-importer`, `sessie273` en `sessie211` bewust bijgewerkt (B6).
+Reden: rustiger TD-scherm; `loopschema-importer`, `sessie273`, `sessie211` bijgewerkt (B6).
 
 ### UI-S426-3
 Status: actief
@@ -2443,8 +2443,8 @@ Reden: backend `TournamentObject`-schema; test 2 in `sessie426TdSetup` bijgewerk
 ### UI-S426-4
 Status: actief
 Bron: sessie 426
-Besluit: `tournament`/`role` in hash & `ws.onopen`-join + zichtbare fout-/sluitbanners en `mySeat`-fallback —
-Reden: stoelclaim en foutfeedback zonder `protocol.ts` te wijzigen; tests 16–17 bewust bijgewerkt (B6).
+Besluit: `tournament`/`role`/`server` in hash, compacte verbindingsstatus en `mySeat`-fallback —
+Reden: verbindt direct met Worker i.p.v. Vite HMR zonder `protocol.ts` te wijzigen; tests 16–17 bijgewerkt (B6).
 
 ### UI-S426-5
 Status: actief

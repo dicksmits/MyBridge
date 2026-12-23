@@ -17,6 +17,7 @@ export interface TableTransportEvents {
   onConnectionChange(status: ConnectionStatus): void;
   onCloseNotice?(code: number, reason: string): void;
   onMessageLog?(entry: ProtocolLogEntry): void;
+  onReadyStateChange?(readyState: number): void;
 }
 
 export interface TableConnectOptions {
@@ -37,4 +38,5 @@ export interface TableTransport {
   sendPlay(card: string, reqId?: string): void;
   getPhase(): TablePhase | null;
   getLastSeq(): number;
+  getReadyState?(): number | null;
 }

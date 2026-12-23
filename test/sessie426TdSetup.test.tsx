@@ -25,6 +25,7 @@ import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
 import {
   RemoteTableTransport,
   bouwWebSocketUrl,
+  formatWsTargetHost,
   CLOSE_CODE_AUTH_FAILED,
 } from '../src/network/RemoteTableTransport';
 import {
@@ -979,10 +980,10 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
       expect(html).toContain(`data-testid="td-table-invite-qr-T1-${role}"`);
     }
     expect(html).toContain(
-      'href="https://app.example.com/#table=T1&amp;token=tok_t1_n&amp;role=N&amp;tournament=test-101"'
+      'href="https://app.example.com/#table=T1&amp;token=tok_t1_n&amp;role=N&amp;tournament=test-101&amp;server=https%3A%2F%2Ftables.example.com"'
     );
     expect(html).toContain(
-      'href="https://app.example.com/#table=T1&amp;token=tok_t1_spec&amp;role=spec&amp;tournament=test-101"'
+      'href="https://app.example.com/#table=T1&amp;token=tok_t1_spec&amp;role=spec&amp;tournament=test-101&amp;server=https%3A%2F%2Ftables.example.com"'
     );
 
     // Ruwe JSON-respons moet tokensByTable altijd maskeren
@@ -1240,5 +1241,90 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(closedHtml).toContain('data-testid="live-closed-banner"');
     expect(closedHtml).toContain('1008');
     expect(closedHtml).toContain('SEAT_TAKEN');
+  });
+
+  it('19. neemt geconfigureerde Worker-URL (server=) op in uitnodigingslink en toont compacte verbindingsstatus zonder token', () => {
+    const inviteWithServer = buildPlayerInviteUrl({
+      baseUrl: 'http://localhost:5173',
+      serverUrl: 'https://tables.example.com/',
+      tableId: 'T1',
+      token: 'tok_O_secret_19',
+      role: 'O',
+      tournamentId: 'test-106',
+    });
+    expect(inviteWithServer).toBe(
+      'http://localhost:5173/#table=T1&token=tok_O_secret_19&role=O&tournament=test-106&server=https%3A%2F%2Ftables.example.com'
+    );
+
+    const tdHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <TdDashboard
+          initialWorkerUrl="https://tables.example.com"
+          initialTournamentId="test-106"
+          initialPlayerBaseUrl="http://localhost:5173"
+          initialInvites={extractAssignTokens(
+            { ok: true, tokens: { O: 'tok_O_single' } },
+            'T1'
+          )}
+        />
+      </I18nProvider>
+    );
+    expect(tdHtml).toContain(
+      'href="http://localhost:5173/#table=T1&amp;token=tok_O_single&amp;role=O&amp;tournament=test-106&amp;server=https%3A%2F%2Ftables.example.com"'
+    );
+
+    // formatWsTargetHost strippt tokens/geheimen en valt nooit terug op Vite origin
+    expect(
+      formatWsTargetHost(
+        'https://tables.example.com?token=LEK&X-Admin-Key=GEHEIM',
+        'T1',
+        'test-106'
+      )
+    ).toBe('wss://tables.example.com/tables/T1/ws?tournament=test-106');
+    expect(formatWsTargetHost('', 'T1', 'test-106')).toBe('');
+
+    // Compacte verbindingsstatus met doel-WS-host (zonder token), readyState, lastError en mySeat
+    const statusHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash="#server=https://tables.example.com&table=T1&token=tok_secret_never_show&role=O&tournament=test-106"
+          initialState={{
+            ...createInitialLiveTableState('T1'),
+            role: 'O',
+            phase: 'WAITING_FOR_PLAYERS',
+          }}
+          initialConnectionStatus="open"
+          initialError={{
+            v: 1,
+            type: 'error',
+            code: 'WRONG_PHASE',
+            message: 'Nog niet gestart',
+          }}
+        />
+      </I18nProvider>
+    );
+    expect(statusHtml).toContain('data-testid="live-connection-status"');
+    expect(statusHtml).toContain('data-testid="live-status-ws-host"');
+    expect(statusHtml).toContain('wss://tables.example.com/tables/T1/ws?tournament=test-106');
+    expect(statusHtml).not.toContain('tok_secret_never_show');
+    expect(statusHtml).toContain('data-testid="live-status-readystate"');
+    expect(statusHtml).toContain('OPEN (1)');
+    expect(statusHtml).toContain('data-testid="live-status-myseat"');
+    expect(statusHtml).toContain('data-testid="live-status-last-error"');
+    expect(statusHtml).toContain('WRONG_PHASE');
+
+    // Zonder server= valt de client NOOIT terug op localhost:5173 maar waarschuwt duidelijk
+    const missingServerHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash="#tournament=test-106&table=T1&token=tok_O_nosever&role=O"
+        />
+      </I18nProvider>
+    );
+    expect(missingServerHtml).toContain('data-testid="live-missing-worker-url-warning"');
+    expect(missingServerHtml).not.toContain('ws://localhost:5173');
+    expect(missingServerHtml).not.toContain('tok_O_nosever');
   });
 });

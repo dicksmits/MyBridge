@@ -1632,6 +1632,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     foutInvalidToken: 'Jeton invalide ou expiré. La place n’a pas pu être prise.',
     foutSeatTaken: 'Cette place est déjà prise ou refusée par le serveur.',
     verbindingGeslotenMelding: 'Connexion fermée (code {code}).',
+    workerUrlOntbreektMelding: 'Aucune URL Worker/WS dans ce lien. Saisissez l’URL du serveur dans Paramètres de connexion (pas de repli vers Vite localhost).',
+    openVerbindingKnop: 'Paramètres de connexion',
   },
   tdDashboard: {
     titel: 'Tableau de bord Arbitre / Admin',
