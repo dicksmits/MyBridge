@@ -272,7 +272,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
         workerUrl: 'https://tables.example.com',
         path: '/tournaments/club-2026/pairs',
         method: 'POST',
-        adminKey: 'geheime-td-sleutel',
+        tdToken: 'td_geheim_426',
         body: { pairs: [] },
         fetchImpl: fakeFetch,
       });
@@ -291,6 +291,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="club-2026"
           initialStatus={{
@@ -399,6 +400,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const readyHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="club-2026"
           initialMovement={converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4)}
@@ -473,7 +475,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const noCallFetch = vi.fn() as unknown as typeof fetch;
     const blocked = await saveMovementAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'geheime-td-sleutel',
+      tdToken: 'td_geheim_426',
       tournamentId: 'club-2026',
       movement: { ...baseSchema, ronden: [] },
       fetchImpl: noCallFetch,
@@ -488,7 +490,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     ) as unknown as typeof fetch;
     const failed = await saveMovementAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'geheime-td-sleutel',
+      tdToken: 'td_geheim_426',
       tournamentId: 'club-2026',
       movement: baseSchema,
       fetchImpl: failFetch,
@@ -529,7 +531,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
 
     const saved = await saveMovementAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'geheime-td-sleutel',
+      tdToken: 'td_geheim_426',
       tournamentId: 'club 2026',
       movement: baseSchema,
       fetchImpl: okFetch,
@@ -648,7 +650,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const noFetch = vi.fn() as unknown as typeof fetch;
     const blocked = await saveMovementAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'geheime-td-sleutel',
+      tdToken: 'td_geheim_426',
       tournamentId: 'test-101',
       movement: emptyRound1,
       fetchImpl: noFetch,
@@ -718,6 +720,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="test-101"
           initialStatus={{
@@ -770,7 +773,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
 
     const emptyRes = await generateRoundAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'geheime-td-sleutel',
+      tdToken: 'td_geheim_426',
       tournamentId: 'test-101',
       round: 1,
       tablePrefix: 'T',
@@ -823,7 +826,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
 
     const filledRes = await generateRoundAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'geheime-td-sleutel',
+      tdToken: 'td_geheim_426',
       tournamentId: 'test-101',
       round: 1,
       tablePrefix: 'T',
@@ -850,6 +853,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const tableHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="test-101"
           initialAssignments={filledRes.tables}
@@ -895,6 +899,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="test-101"
           initialPairs={pairs}
@@ -957,6 +962,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="test-101"
           initialPlayerBaseUrl="https://app.example.com/"
@@ -1037,6 +1043,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const tdHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialTournamentId="test-101"
           initialPlayerBaseUrl="http://localhost:5173"
           initialInvites={singleInvites}
@@ -1259,6 +1266,7 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     const tdHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_426"
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="test-106"
           initialPlayerBaseUrl="http://localhost:5173"

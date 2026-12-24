@@ -645,5 +645,11 @@ Status: actief
 Bron: sessie 430
 Besluit: `APP_SESSION` verhoogd naar `430` (`test/version.test.ts` bijgewerkt, B17) —
 Reden: vaste sessie-administratie.
+
+### PRC-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: Bewuste update van zeven bestaande TD-testbestanden (`sessie273`, `sessie421`, `sessie426`, `sessie428`, `sessie428PairsAutoSync`, `sessie429`, `sessie431TdAccessBoardsExports`, B6) van `adminKey`/`X-Admin-Key` naar `tdToken`/`Authorization: Bearer` met `initialTdToken` en typefoutcorrectie `AHBV` → `AHVB` (Aas-Heer-Vrouw-Boer) in `sessie431TdAuthAndBoards.test.tsx` —
+Reden: `X-Admin-Key` is bewust uit de frontend verwijderd; URL-stripping- en publieke `/player-seat`-checks bleven onaangetast.
 <!-- END GENERATED DECISIONS -->
 

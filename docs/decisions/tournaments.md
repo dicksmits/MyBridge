@@ -199,5 +199,11 @@ Status: actief
 Bron: sessie 425
 Besluit: `isDoorgeefTafel` behouden als `@deprecated` optioneel typeveld en bij invoer/conversie genormaliseerd naar `isDoorgeeftafel` —
 Reden: volledige achterwaartse compatibiliteit met bestaande imports en tests.
+
+### TRN-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: Weergave van `ownerTdId`, `verificationHash` en audit-info uit `/tournaments` en `/boards` —
+Reden: geeft de wedstrijdleider direct inzicht in eigenaarschap en spelintegriteit.
 <!-- END GENERATED DECISIONS -->
 

@@ -55,12 +55,13 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(defaultAppHtml).not.toContain('data-testid="td-dashboard"');
   });
 
-  it('2. rendert alle verbindings-, zaal- en tafelacties met veilige X-Admin-Key invoer (password, autoComplete off) en zonder key-lek', () => {
+  it('2. rendert alle verbindings-, zaal- en tafelacties met Bearer-authenticatie (uitlogknop) en zonder X-Admin-Key', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
           initialWorkerUrl="https://tables.example.com"
           initialTournamentId="club-2026"
+          initialTdToken="td_test_421"
           initialStatus={{
             title: 'Maandagavond Clubtoernooi',
             status: 'RUNNING',
@@ -76,8 +77,9 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     );
 
     expect(html).toContain('data-testid="td-dashboard"');
-    expect(html).toContain('type="password" data-testid="td-admin-key-input"');
-    expect(html).toContain('autoComplete="off"');
+    expect(html).toContain('data-testid="td-logout-btn"');
+    expect(html).not.toContain('X-Admin-Key');
+    expect(html).not.toContain('td-admin-key-input');
     expect(html).toContain('Maandagavond Clubtoernooi');
     expect(html).toContain('RUNNING');
     expect(html).toContain('2 / 6');
@@ -97,12 +99,13 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(html).toContain('<details');
 
     // Token moet in de inklapbare ruwe serverrespons gemaskeerd zijn
-    const detailsIdx = html.indexOf('<details');
-    expect(html.slice(detailsIdx)).not.toContain('tok_fresh_seat_421');
-    expect(html.slice(detailsIdx)).toContain('[redacted]');
+    const rawResponseIdx = html.indexOf('data-testid="td-last-response-json"');
+    expect(rawResponseIdx).toBeGreaterThan(-1);
+    expect(html.slice(rawResponseIdx)).not.toContain('tok_fresh_seat_421');
+    expect(html.slice(rawResponseIdx)).toContain('[redacted]');
   });
 
-  it('3. valideert Worker-URL en voert GET status, POST pause-all en POST replace-seat met X-Admin-Key uit', async () => {
+  it('3. valideert Worker-URL en voert GET status, POST pause-all en POST replace-seat met Bearer tdToken uit', async () => {
     expect(isGeldigeWorkerUrl('https://tables.example.com')).toBe(true);
     expect(isGeldigeWorkerUrl('http://localhost:8787')).toBe(true);
     expect(isGeldigeWorkerUrl('javascript:alert(1)')).toBe(false);
@@ -128,7 +131,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       workerUrl: 'https://tables.example.com/',
       path: '/tournaments/club-1/status',
       method: 'GET',
-      adminKey: 'adm_test_key',
+      tdToken: 'td_test_token',
       fetchImpl: fetchMock,
     });
     expect(statusRes.ok).toBe(true);
@@ -137,7 +140,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       'https://tables.example.com/tournaments/club-1/status',
       expect.objectContaining({
         method: 'GET',
-        headers: expect.objectContaining({ 'X-Admin-Key': 'adm_test_key' }),
+        headers: expect.objectContaining({ Authorization: 'Bearer td_test_token' }),
       })
     );
 
@@ -152,7 +155,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       workerUrl: 'https://tables.example.com',
       path: '/tournaments/club-1/pause-all',
       method: 'POST',
-      adminKey: 'adm_test_key',
+      tdToken: 'td_test_token',
       body: { reason: 'Rondewissel' },
       fetchImpl: fetchMock,
     });
@@ -176,7 +179,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       workerUrl: 'https://tables.example.com',
       path: '/tables/T1/replace-seat',
       method: 'POST',
-      adminKey: 'adm_test_key',
+      tdToken: 'td_test_token',
       body: { seat: 'Z', name: 'Piet' },
       fetchImpl: fetchMock,
     });
@@ -187,7 +190,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     expect(extractReplacedToken({})).toBeNull();
   });
 
-  it('4. handelt HTTP 401 (ongeldige X-Admin-Key) en netwerkfouten expliciet af', async () => {
+  it('4. handelt HTTP 401 (ongeldig tdToken) en netwerkfouten expliciet af', async () => {
     const fetchMock = vi.fn<typeof fetch>();
 
     fetchMock.mockResolvedValueOnce(
@@ -200,7 +203,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       workerUrl: 'https://tables.example.com',
       path: '/tournaments/club-1/status',
       method: 'GET',
-      adminKey: 'wrong_key',
+      tdToken: 'wrong_token',
       fetchImpl: fetchMock,
     });
     expect(unauthRes.ok).toBe(false);
@@ -212,7 +215,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       workerUrl: 'https://tables.example.com',
       path: '/tournaments/club-1/status',
       method: 'GET',
-      adminKey: 'adm_test_key',
+      tdToken: 'td_test_token',
       fetchImpl: fetchMock,
     });
     expect(netRes.ok).toBe(false);
@@ -287,7 +290,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
   it('7. (Sessie 422) toont optionele N/O/Z/W velden, lege sessiemelding, assignment-overzicht en Selecteer-knop', () => {
     const emptyHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
-        <TdDashboard />
+        <TdDashboard initialTdToken="td_test_421" />
       </I18nProvider>
     );
     expect(emptyHtml).toContain('data-testid="td-assign-seat-N"');
@@ -300,6 +303,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const populatedHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialAssignments={[
             {
               tableId: 'T4',
@@ -366,6 +370,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialPlayerBaseUrl="https://mybridge.example/app"
           initialInvites={invites}
           initialLastResponse={assignResponse}
@@ -430,6 +435,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialPlayerBaseUrl="https://mybridge.example/app"
           initialInvites={refreshed}
         />
@@ -451,6 +457,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const emptyInvitesHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialPlayerBaseUrl="https://mybridge.example/app"
           initialInvites={null}
           initialReplacedToken={null}
@@ -535,6 +542,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialTournamentId="club-2026"
           initialTournaments={[
             {
@@ -585,6 +593,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const withInvitesHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialAssignments={[
             { tableId: 'T1', round: 2, status: 'assigned', seats: {} },
           ]}
@@ -602,6 +611,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
     const confirmHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_421"
           initialTournamentId="club-2026"
           initialStatus={{ title: 'Maandagavond', status: 'active' }}
           initialConfirmingFinish={true}
@@ -680,7 +690,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
 
     const res = await createTournamentAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'adm_test_key',
+      tdToken: 'td_test_token',
       tournamentId: 'lente-2027',
       title: 'Lentedrive',
       totalRounds: 6,
@@ -697,7 +707,7 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       'https://tables.example.com/tournaments',
       expect.objectContaining({
         method: 'POST',
-        headers: expect.objectContaining({ 'X-Admin-Key': 'adm_test_key' }),
+        headers: expect.objectContaining({ Authorization: 'Bearer td_test_token' }),
         body: JSON.stringify({
           tournamentId: 'lente-2027',
           title: 'Lentedrive',
@@ -710,13 +720,13 @@ describe('Sessie 421 — TD- & Beheerdersoverzicht (TdDashboard.tsx)', () => {
       'https://tables.example.com/tournaments?includeFinished=1',
       expect.objectContaining({
         method: 'GET',
-        headers: expect.objectContaining({ 'X-Admin-Key': 'adm_test_key' }),
+        headers: expect.objectContaining({ Authorization: 'Bearer td_test_token' }),
       })
     );
 
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
-        <TdDashboard />
+        <TdDashboard initialTdToken="td_test_421" />
       </I18nProvider>
     );
     expect(html).toContain('data-testid="td-create-tournament-id-input"');

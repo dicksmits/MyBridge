@@ -201,5 +201,11 @@ Status: actief
 Bron: sessie 414
 Besluit: Standaard `15s` batch-timeout + `criteria`-stop met deelresultaat —
 Reden: voorkomt vastlopende UI bij onmogelijke criteria en behoudt al gevonden spellen.
+
+### IMP-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: `buildBoardsDdUploadPayload` mapt `TdBoardDdPayload[]` naar `{ results: Record<string, { optimumResultTable?, optimumScore?, engine? }> }`; `parseDdJsonImport` accepteert zowel `{ results }` als legacy array/`{ boards }` —
+Reden: sluit aan op het Worker-contract (`src/tournamentObject.ts` in `MyBridge-tables`) zonder breuk voor bestaande importdata; lokale DD-berekening hergebruikt `src/engine/double-dummy.ts`.
 <!-- END GENERATED DECISIONS -->
 

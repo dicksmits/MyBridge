@@ -376,7 +376,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       // Het volledige loopschema-paneel staat nu in TdDashboard
       const tdHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <TdDashboard />
+          <TdDashboard initialTdToken="td_test_273" />
         </I18nProvider>
       );
       expect(tdHtml).toContain('data-testid="loopschema-importer-paneel"');

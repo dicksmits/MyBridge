@@ -2541,6 +2541,18 @@ Status: actief
 Bron: sessie 430
 Besluit: Centrale `hasPlayerSeatChanged`-check op `activeSeatBindingRef` —
 Reden: voorkomt onnodige reconnects bij ongewijzigde indeling en wist oude tafelstate bij wissel van tafel of ronde.
+
+### UI-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: Vervanging van `X-Admin-Key` / `localStorage` door in-memory `tdToken` via `POST /td/login` en `Authorization: Bearer <tdToken>` —
+Reden: expliciete veiligheidseis uit vervolg Sessie 431; voorkomt langdurige opslag van beheersleutels in de browser en maskeert `tdToken`/`authorization`/`password` in de respons-preview.
+
+### UI-S431-2
+Status: actief
+Bron: sessie 431
+Besluit: Automatische uitlog naar het inlogscherm bij elke HTTP `401` —
+Reden: verlopen of ingetrokken TD-sessies worden direct en eenduidig afgehandeld.
 <!-- END GENERATED DECISIONS -->
 
 

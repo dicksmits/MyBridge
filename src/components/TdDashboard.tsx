@@ -2,15 +2,20 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
   Check,
   CheckCircle2,
   Copy,
+  Download,
   Eye,
+  EyeOff,
+  FileDown,
   Flag,
   KeyRound,
   Layers,
   Link2,
   List,
+  LogOut,
   PauseCircle,
   Play,
   PlayCircle,
@@ -26,7 +31,14 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
+import {
+  berekenDoubleDummySlagen,
+  berekenParScoreVanMatrix,
+  parseDealFromPbn,
+} from '../engine/double-dummy';
 import type { Seat } from '../network/protocol';
+import { Kleur } from '../types/cards';
+import type { Vulnerability } from '../types/dealer';
 import {
   converteerStandaardBewegingNaarLoopschema,
   type LoopschemaData,
@@ -54,12 +66,77 @@ import {
 const TD_SEATS: readonly Seat[] = ['N', 'O', 'Z', 'W'] as const;
 const TD_DISPLAY_SEATS: readonly Seat[] = ['N', 'Z', 'O', 'W'] as const;
 
+export type TdTournamentMode = 'online' | 'physical';
+
+export interface TdSession {
+  tdToken: string;
+  tdId?: string;
+  email?: string;
+  displayName?: string;
+  expiresAt?: string;
+}
+
+export interface TdTournamentBoard {
+  boardNo: number;
+  deal?: string;
+  dealer?: string;
+  vulnerability?: string;
+  verificationHash?: string;
+  generatedAt?: string;
+  generatedBy?: string;
+  createdAt?: string;
+  ddUpdatedAt?: string;
+  hasDd?: boolean;
+  parScoreNs?: string;
+}
+
+export interface TdPbnDdBoardInput {
+  boardNo: number;
+  deal: string;
+  vulnerability: 'none' | 'ns' | 'ew' | 'all';
+}
+
+export interface TdBoardDdTricks {
+  C: number;
+  D: number;
+  H: number;
+  S: number;
+  NT: number;
+}
+
+export interface TdBoardDdPayload {
+  boardNo: number;
+  tricks: {
+    N: TdBoardDdTricks;
+    E: TdBoardDdTricks;
+    S: TdBoardDdTricks;
+    W: TdBoardDdTricks;
+  };
+  parScoreNs: string;
+  parContracts?: string[];
+  optimumResultTable?: Record<string, number>;
+  engine?: string;
+}
+
+export interface TdBoardDdWorkerEntry {
+  optimumResultTable?: Record<string, number>;
+  optimumScore?: string;
+  engine?: string;
+}
+
+export interface TdBoardsDdUploadPayload {
+  results: Record<string, TdBoardDdWorkerEntry>;
+}
+
 export interface TournamentStatusSnapshot {
   title?: string;
   status?: string;
+  mode?: TdTournamentMode;
+  ownerTdId?: string;
   currentRound?: number;
   totalRounds?: number;
   tableCount?: number;
+  boardCount?: number;
   flagCount?: number;
   pairCount?: number;
   hasMovement?: boolean;
@@ -72,7 +149,7 @@ export interface TdAdminRequestOptions {
   workerUrl: string;
   path: string;
   method: 'GET' | 'POST';
-  adminKey: string;
+  tdToken: string;
   body?: Record<string, unknown>;
   fetchImpl?: typeof fetch;
 }
@@ -83,7 +160,7 @@ export interface TdAdminRequestResult {
   data: unknown;
   errorCode?:
     | 'INVALID_URL'
-    | 'MISSING_KEY'
+    | 'MISSING_TOKEN'
     | 'BAD_REQUEST'
     | 'UNAUTHORIZED'
     | 'NOT_FOUND'
@@ -155,6 +232,8 @@ export interface TdTournamentSummary {
   tournamentId: string;
   title?: string;
   status?: string;
+  mode?: TdTournamentMode;
+  ownerTdId?: string;
   currentRound?: number;
   totalRounds?: number;
   updatedAt?: string;
@@ -164,6 +243,8 @@ export interface TdDashboardProps {
   initialWorkerUrl?: string;
   initialTournamentId?: string;
   initialPlayerBaseUrl?: string;
+  initialTdToken?: string;
+  initialTdSession?: TdSession | null;
   initialTournaments?: TdTournamentSummary[];
   initialIncludeFinished?: boolean;
   initialConfirmingFinish?: boolean;
@@ -182,6 +263,9 @@ export interface TdDashboardProps {
   initialConfirmingNextRound?: boolean;
   initialGenerateWarnings?: string[];
   initialGenerateMissingPairKeys?: string[];
+  initialBoards?: TdTournamentBoard[];
+  initialBoardCount?: number | null;
+  initialDdCount?: number;
   onExit?: () => void;
 }
 
@@ -206,10 +290,18 @@ export function parseTournamentsListResponse(data: unknown): TdTournamentSummary
     const obj = item as Record<string, unknown>;
     const id = typeof obj.tournamentId === 'string' ? obj.tournamentId.trim() : '';
     if (!id) continue;
+    const mode =
+      obj.mode === 'online' || obj.mode === 'physical' ? obj.mode : undefined;
+    const ownerTdId =
+      typeof obj.ownerTdId === 'string' && obj.ownerTdId.trim()
+        ? obj.ownerTdId.trim()
+        : undefined;
     result.push({
       tournamentId: id,
       ...(typeof obj.title === 'string' ? { title: obj.title } : {}),
       ...(typeof obj.status === 'string' ? { status: obj.status } : {}),
+      ...(mode ? { mode } : {}),
+      ...(ownerTdId ? { ownerTdId } : {}),
       ...(typeof obj.currentRound === 'number' ? { currentRound: obj.currentRound } : {}),
       ...(typeof obj.totalRounds === 'number' ? { totalRounds: obj.totalRounds } : {}),
       ...(typeof obj.updatedAt === 'string' ? { updatedAt: obj.updatedAt } : {}),
@@ -459,17 +551,231 @@ export function applyFinishedTournamentStatus(
 }
 
 /**
- * Bouwt de JSON-payload voor POST /tournaments ({ tournamentId, title, totalRounds }).
+ * Formatteert de meertalige kaartlegenda voor het TD-scherm.
+ */
+export function formatLocalizedCardLegend(lang: 'nl' | 'en' | 'fr'): string {
+  if (lang === 'en') return '♠ ♥ ♦ ♣ · Ace (A), King (K), Queen (Q), Jack (J)';
+  if (lang === 'fr') return '♠ ♥ ♦ ♣ · As (A), Roi (R), Dame (D), Valet (V)';
+  return '♠ ♥ ♦ ♣ · Aas (A), Heer (H), Vrouw (V), Boer (B)';
+}
+
+/**
+ * Formatteert een enkele PBN-hand (S.H.D.C) met taalspecifieke rangletters en kleursymbolen.
+ */
+export function formatLocalizedPbnHand(pbnHand: string, lang: 'nl' | 'en' | 'fr'): string {
+  const parts = pbnHand.trim().split('.');
+  const suits = ['♠', '♥', '♦', '♣'] as const;
+  const mapRanks = (suitText: string): string => {
+    const cleaned = suitText.trim();
+    if (!cleaned) return '—';
+    const mapped = cleaned
+      .replace(/T/g, '10')
+      .replace(/K/g, lang === 'nl' ? 'H' : lang === 'fr' ? 'R' : 'K')
+      .replace(/Q/g, lang === 'nl' ? 'V' : lang === 'fr' ? 'D' : 'Q')
+      .replace(/J/g, lang === 'nl' ? 'B' : lang === 'fr' ? 'V' : 'J');
+    return mapped;
+  };
+  return suits.map((sym, idx) => `${sym} ${mapRanks(parts[idx] ?? '')}`).join(' · ');
+}
+
+function formatLocalizedDealHands(
+  pbnDeal: string,
+  lang: 'nl' | 'en' | 'fr'
+): Array<{ seatLabel: string; handText: string }> {
+  const trimmed = pbnDeal.trim();
+  const prefixMatch = trimmed.match(/^([NESW]):(.+)$/i);
+  if (!prefixMatch) return [];
+  const startChar = prefixMatch[1].toUpperCase();
+  const handParts = prefixMatch[2].trim().split(/\s+/);
+  const order: Array<'N' | 'E' | 'S' | 'W'> = ['N', 'E', 'S', 'W'];
+  const startIdx = order.indexOf(startChar as 'N' | 'E' | 'S' | 'W');
+  if (startIdx < 0) return [];
+  const seatLabelFor = (s: 'N' | 'E' | 'S' | 'W'): string => {
+    if (lang === 'nl') {
+      if (s === 'E') return 'O';
+      if (s === 'S') return 'Z';
+      return s;
+    }
+    if (lang === 'fr') {
+      if (s === 'W') return 'O';
+      return s;
+    }
+    return s;
+  };
+  return handParts.slice(0, 4).map((rawHand, idx) => {
+    const seat = order[(startIdx + idx) % 4];
+    return {
+      seatLabel: seatLabelFor(seat),
+      handText: formatLocalizedPbnHand(rawHand, lang),
+    };
+  });
+}
+
+/**
+ * Authenticeert de wedstrijdleider via POST /td/login en retourneert een tijdelijk tdToken (Bearer).
+ * Logt nooit wachtwoorden of tokens naar de console.
+ */
+export async function tdLoginRequest(opts: {
+  workerUrl: string;
+  email: string;
+  password: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  status: number | null;
+  session?: TdSession;
+  data: unknown;
+  errorCode?: TdAdminRequestResult['errorCode'];
+  errorMessage?: string;
+}> {
+  if (!isGeldigeWorkerUrl(opts.workerUrl)) {
+    return { ok: false, status: null, data: null, errorCode: 'INVALID_URL' };
+  }
+  const email = opts.email.trim();
+  const password = opts.password;
+  if (!email || !password) {
+    return { ok: false, status: null, data: null, errorCode: 'BAD_REQUEST' };
+  }
+
+  const base = opts.workerUrl.trim().replace(/\/+$/, '');
+  const fetchImpl = opts.fetchImpl ?? fetch;
+
+  try {
+    const response = await fetchImpl(`${base}/td/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const text = await response.text();
+    let parsed: unknown = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text) as unknown;
+      } catch {
+        parsed = { raw: text };
+      }
+    }
+    if (response.status === 401) {
+      return { ok: false, status: 401, data: parsed, errorCode: 'UNAUTHORIZED' };
+    }
+    if (!response.ok) {
+      const msg =
+        parsed &&
+        typeof parsed === 'object' &&
+        typeof (parsed as { error?: unknown }).error === 'string'
+          ? (parsed as { error: string }).error
+          : `HTTP ${response.status}`;
+      return {
+        ok: false,
+        status: response.status,
+        data: parsed,
+        errorCode: response.status === 400 ? 'BAD_REQUEST' : 'HTTP_ERROR',
+        errorMessage: msg,
+      };
+    }
+
+    const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+    const nested =
+      obj.td && typeof obj.td === 'object' ? (obj.td as Record<string, unknown>) : null;
+    const rawToken =
+      typeof obj.tdToken === 'string'
+        ? obj.tdToken.trim()
+        : typeof obj.token === 'string'
+          ? obj.token.trim()
+          : '';
+    if (!rawToken) {
+      return {
+        ok: false,
+        status: response.status,
+        data: parsed,
+        errorCode: 'HTTP_ERROR',
+        errorMessage: 'Geen tdToken ontvangen',
+      };
+    }
+    const tdId =
+      typeof obj.tdId === 'string'
+        ? obj.tdId
+        : nested && typeof nested.tdId === 'string'
+          ? nested.tdId
+          : nested && typeof nested.id === 'string'
+            ? nested.id
+            : undefined;
+    const sessionEmail =
+      typeof obj.email === 'string'
+        ? obj.email
+        : nested && typeof nested.email === 'string'
+          ? nested.email
+          : email;
+    const displayName =
+      typeof obj.displayName === 'string'
+        ? obj.displayName
+        : nested && typeof nested.displayName === 'string'
+          ? nested.displayName
+          : undefined;
+    const expiresAt = typeof obj.expiresAt === 'string' ? obj.expiresAt : undefined;
+
+    return {
+      ok: true,
+      status: response.status,
+      data: parsed,
+      session: {
+        tdToken: rawToken,
+        ...(tdId ? { tdId } : {}),
+        ...(sessionEmail ? { email: sessionEmail } : {}),
+        ...(displayName ? { displayName } : {}),
+        ...(expiresAt ? { expiresAt } : {}),
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: null,
+      data: null,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * Logt de wedstrijdleider uit via POST /td/logout met Authorization: Bearer <tdToken>.
+ */
+export async function tdLogoutRequest(opts: {
+  workerUrl: string;
+  tdToken: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{ ok: boolean; status: number | null }> {
+  const token = opts.tdToken.trim();
+  if (!isGeldigeWorkerUrl(opts.workerUrl) || !token) {
+    return { ok: false, status: null };
+  }
+  const base = opts.workerUrl.trim().replace(/\/+$/, '');
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  try {
+    const response = await fetchImpl(`${base}/td/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return { ok: response.ok, status: response.status };
+  } catch {
+    return { ok: false, status: null };
+  }
+}
+
+/**
+ * Bouwt de JSON-payload voor POST /tournaments ({ tournamentId, title, totalRounds, mode? }).
  */
 export function buildCreateTournamentPayload(
   tournamentId: string,
   title: string,
-  totalRounds: number
-): { tournamentId: string; title: string; totalRounds: number } {
+  totalRounds: number,
+  mode?: TdTournamentMode
+): { tournamentId: string; title: string; totalRounds: number; mode?: TdTournamentMode } {
   return {
     tournamentId: tournamentId.trim(),
     title: title.trim(),
     totalRounds: Math.floor(totalRounds),
+    ...(mode === 'online' || mode === 'physical' ? { mode } : {}),
   };
 }
 
@@ -479,7 +785,12 @@ export function buildCreateTournamentPayload(
  */
 export function parseCreatedTournamentResponse(
   data: unknown,
-  fallback: { tournamentId: string; title: string; totalRounds: number }
+  fallback: {
+    tournamentId: string;
+    title: string;
+    totalRounds: number;
+    mode?: TdTournamentMode;
+  }
 ): TdTournamentSummary {
   const rawObj = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
   const candidate =
@@ -499,6 +810,10 @@ export function parseCreatedTournamentResponse(
     candidate && typeof candidate.status === 'string' && candidate.status.trim()
       ? candidate.status.trim()
       : 'active';
+  const mode: TdTournamentMode | undefined =
+    candidate && (candidate.mode === 'online' || candidate.mode === 'physical')
+      ? candidate.mode
+      : fallback.mode;
   const currentRound =
     candidate && typeof candidate.currentRound === 'number' && Number.isFinite(candidate.currentRound)
       ? Math.floor(candidate.currentRound)
@@ -508,10 +823,16 @@ export function parseCreatedTournamentResponse(
       ? Math.floor(candidate.totalRounds)
       : Math.floor(fallback.totalRounds);
 
+  const ownerTdId =
+    candidate && typeof candidate.ownerTdId === 'string' && candidate.ownerTdId.trim()
+      ? candidate.ownerTdId.trim()
+      : undefined;
   return {
     tournamentId,
     title,
     status,
+    ...(mode ? { mode } : {}),
+    ...(ownerTdId ? { ownerTdId } : {}),
     currentRound,
     totalRounds,
     ...(candidate && typeof candidate.updatedAt === 'string'
@@ -526,10 +847,11 @@ export function parseCreatedTournamentResponse(
  */
 export async function createTournamentAndRefresh(opts: {
   workerUrl: string;
-  adminKey: string;
+  tdToken: string;
   tournamentId: string;
   title: string;
   totalRounds: number;
+  mode?: TdTournamentMode;
   includeFinished: boolean;
   fetchImpl?: typeof fetch;
 }): Promise<{
@@ -543,13 +865,14 @@ export async function createTournamentAndRefresh(opts: {
   const payload = buildCreateTournamentPayload(
     opts.tournamentId,
     opts.title,
-    opts.totalRounds
+    opts.totalRounds,
+    opts.mode
   );
   const createRes = await tdAdminRequest({
     workerUrl: opts.workerUrl,
     path: '/tournaments',
     method: 'POST',
-    adminKey: opts.adminKey,
+    tdToken: opts.tdToken,
     body: payload,
     fetchImpl: opts.fetchImpl,
   });
@@ -563,7 +886,7 @@ export async function createTournamentAndRefresh(opts: {
     workerUrl: opts.workerUrl,
     path: buildTournamentsListPath(opts.includeFinished),
     method: 'GET',
-    adminKey: opts.adminKey,
+    tdToken: opts.tdToken,
     fetchImpl: opts.fetchImpl,
   });
 
@@ -578,12 +901,491 @@ export async function createTournamentAndRefresh(opts: {
 }
 
 /**
+ * Leest het aantal en de lijst spellen (inclusief verificationHash & audit-info) uit GET /tournaments/:id/boards.
+ */
+export function parseTournamentBoardsResponse(data: unknown): {
+  count: number;
+  boards: TdTournamentBoard[];
+} {
+  if (!data || typeof data !== 'object') return { count: 0, boards: [] };
+  const obj = data as Record<string, unknown>;
+  const rawBoards = Array.isArray(obj.boards) ? obj.boards : [];
+  const boards: TdTournamentBoard[] = [];
+  for (const entry of rawBoards) {
+    if (!entry || typeof entry !== 'object') continue;
+    const b = entry as Record<string, unknown>;
+    const boardNo =
+      typeof b.boardNo === 'number' && Number.isFinite(b.boardNo)
+        ? Math.floor(b.boardNo)
+        : typeof b.board === 'number' && Number.isFinite(b.board)
+          ? Math.floor(b.board)
+          : boards.length + 1;
+    const verificationHash =
+      typeof b.verificationHash === 'string' && b.verificationHash.trim()
+        ? b.verificationHash.trim()
+        : typeof b.hash === 'string' && b.hash.trim()
+          ? b.hash.trim()
+          : undefined;
+    const generatedAt =
+      typeof b.generatedAt === 'string' && b.generatedAt.trim()
+        ? b.generatedAt.trim()
+        : undefined;
+    const generatedBy =
+      typeof b.generatedBy === 'string' && b.generatedBy.trim()
+        ? b.generatedBy.trim()
+        : undefined;
+    const createdAt =
+      typeof b.createdAt === 'string' && b.createdAt.trim() ? b.createdAt.trim() : undefined;
+    const ddUpdatedAt =
+      typeof b.ddUpdatedAt === 'string' && b.ddUpdatedAt.trim()
+        ? b.ddUpdatedAt.trim()
+        : undefined;
+    const hasDd =
+      typeof b.hasDd === 'boolean'
+        ? b.hasDd
+        : Boolean(b.dd && typeof b.dd === 'object') || Boolean(ddUpdatedAt);
+    const parScoreNs =
+      typeof b.parScoreNs === 'string'
+        ? b.parScoreNs
+        : b.dd && typeof b.dd === 'object' && typeof (b.dd as { parScoreNs?: unknown }).parScoreNs === 'string'
+          ? (b.dd as { parScoreNs: string }).parScoreNs
+          : undefined;
+
+    boards.push({
+      boardNo,
+      ...(typeof b.deal === 'string' ? { deal: b.deal } : {}),
+      ...(typeof b.dealer === 'string' ? { dealer: b.dealer } : {}),
+      ...(typeof b.vulnerability === 'string' ? { vulnerability: b.vulnerability } : {}),
+      ...(verificationHash ? { verificationHash } : {}),
+      ...(generatedAt ? { generatedAt } : {}),
+      ...(generatedBy ? { generatedBy } : {}),
+      ...(createdAt ? { createdAt } : {}),
+      ...(ddUpdatedAt ? { ddUpdatedAt } : {}),
+      ...(hasDd ? { hasDd } : {}),
+      ...(parScoreNs !== undefined ? { parScoreNs } : {}),
+    });
+  }
+  const explicitCount =
+    typeof obj.count === 'number' && Number.isFinite(obj.count)
+      ? Math.max(0, Math.floor(obj.count))
+      : typeof obj.boardCount === 'number' && Number.isFinite(obj.boardCount)
+        ? Math.max(0, Math.floor(obj.boardCount))
+        : typeof obj.generatedCount === 'number' && Number.isFinite(obj.generatedCount)
+          ? Math.max(0, Math.floor(obj.generatedCount))
+          : boards.length;
+  return { count: Math.max(explicitCount, boards.length), boards };
+}
+
+/**
+ * Genereert spellen via POST /tournaments/:id/boards/generate en ververst daarna GET /tournaments/:id/boards.
+ */
+export async function generateBoardsAndRefresh(opts: {
+  workerUrl: string;
+  tdToken: string;
+  tournamentId: string;
+  count?: number;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  generateRes: TdAdminRequestResult;
+  boardsRes?: TdAdminRequestResult;
+  boardCount: number;
+  boards: TdTournamentBoard[];
+}> {
+  const encodedId = encodeURIComponent(opts.tournamentId.trim());
+  const body: Record<string, unknown> = {};
+  if (typeof opts.count === 'number' && Number.isFinite(opts.count) && opts.count > 0) {
+    body.count = Math.floor(opts.count);
+  }
+  const generateRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/boards/generate`,
+    method: 'POST',
+    tdToken: opts.tdToken,
+    body,
+    fetchImpl: opts.fetchImpl,
+  });
+  if (!generateRes.ok) {
+    return { ok: false, generateRes, boardCount: 0, boards: [] };
+  }
+
+  const boardsRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/boards`,
+    method: 'GET',
+    tdToken: opts.tdToken,
+    fetchImpl: opts.fetchImpl,
+  });
+  const parsed = boardsRes.ok
+    ? parseTournamentBoardsResponse(boardsRes.data)
+    : parseTournamentBoardsResponse(generateRes.data);
+  return {
+    ok: true,
+    generateRes,
+    boardsRes,
+    boardCount: parsed.count,
+    boards: parsed.boards,
+  };
+}
+
+/**
+ * Haalt een PBN-export op met Authorization: Bearer <tdToken>.
+ */
+export async function fetchTdExportPbn(opts: {
+  workerUrl: string;
+  path: string;
+  tdToken: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  status: number | null;
+  text: string;
+  errorCode?: TdAdminRequestResult['errorCode'];
+  errorMessage?: string;
+}> {
+  if (!isGeldigeWorkerUrl(opts.workerUrl)) {
+    return { ok: false, status: null, text: '', errorCode: 'INVALID_URL' };
+  }
+  const token = opts.tdToken.trim();
+  if (!token) {
+    return { ok: false, status: null, text: '', errorCode: 'MISSING_TOKEN' };
+  }
+  const base = opts.workerUrl.trim().replace(/\/+$/, '');
+  const normalizedPath = opts.path.startsWith('/') ? opts.path : `/${opts.path}`;
+  const url = `${base}${normalizedPath}`;
+  const fetchImpl = opts.fetchImpl ?? fetch;
+
+  try {
+    const response = await fetchImpl(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const text = await response.text();
+    if (response.status === 401) {
+      return { ok: false, status: 401, text: '', errorCode: 'UNAUTHORIZED' };
+    }
+    if (!response.ok) {
+      return {
+        ok: false,
+        status: response.status,
+        text: '',
+        errorCode: response.status === 404 ? 'NOT_FOUND' : 'HTTP_ERROR',
+        errorMessage: text.trim() || `HTTP ${response.status}`,
+      };
+    }
+    return { ok: true, status: response.status, text };
+  } catch (err) {
+    return {
+      ok: false,
+      status: null,
+      text: '',
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+function normalizePbnVulnerability(raw: string | undefined): 'none' | 'ns' | 'ew' | 'all' {
+  const val = (raw ?? '').trim().toLowerCase();
+  if (val === 'ns' || val === 'n-s') return 'ns';
+  if (val === 'ew' || val === 'e-w') return 'ew';
+  if (val === 'all' || val === 'both') return 'all';
+  return 'none';
+}
+
+function toDealerVulnerability(v: 'none' | 'ns' | 'ew' | 'all'): Vulnerability {
+  if (v === 'ns') return 'NS';
+  if (v === 'ew') return 'EW';
+  if (v === 'all') return 'All';
+  return 'None';
+}
+
+/**
+ * Parset PBN-spellen ([Board], [Vulnerable], [Deal]) voor lokale Double Dummy-berekening.
+ */
+export function parsePbnBoardsForDd(pbnText: string): TdPbnDdBoardInput[] {
+  const blocks = pbnText
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  const boards: TdPbnDdBoardInput[] = [];
+  for (const block of blocks) {
+    const dealMatch = block.match(/\[Deal\s+"([^"]+)"\]/i);
+    if (!dealMatch) continue;
+    const boardMatch = block.match(/\[Board\s+"([^"]+)"\]/i);
+    const vulnMatch = block.match(/\[Vulnerable\s+"([^"]+)"\]/i);
+    const parsedBoardNo = boardMatch ? Number.parseInt(boardMatch[1], 10) : boards.length + 1;
+    boards.push({
+      boardNo: Number.isFinite(parsedBoardNo) && parsedBoardNo > 0 ? parsedBoardNo : boards.length + 1,
+      deal: dealMatch[1].trim(),
+      vulnerability: normalizePbnVulnerability(vulnMatch?.[1]),
+    });
+  }
+  return boards;
+}
+
+/**
+ * Berekent Double Dummy-slagen en par-score lokaal vanuit een PBN-tekst via de bestaande engine.
+ */
+export function computeDdResultsFromPbn(pbnText: string): TdBoardDdPayload[] {
+  const boards = parsePbnBoardsForDd(pbnText);
+  const results: TdBoardDdPayload[] = [];
+  for (const board of boards) {
+    const deal = parseDealFromPbn(board.deal);
+    const dd = berekenDoubleDummySlagen(deal);
+    const par = berekenParScoreVanMatrix(dd, toDealerVulnerability(board.vulnerability));
+    const mapSeat = (seat: 'north' | 'east' | 'south' | 'west'): TdBoardDdTricks => ({
+      C: dd.slagen[seat][Kleur.Klaveren],
+      D: dd.slagen[seat][Kleur.Ruiten],
+      H: dd.slagen[seat][Kleur.Harten],
+      S: dd.slagen[seat][Kleur.Schoppen],
+      NT: dd.slagen[seat].sans_atout,
+    });
+    results.push({
+      boardNo: board.boardNo,
+      tricks: {
+        N: mapSeat('north'),
+        E: mapSeat('east'),
+        S: mapSeat('south'),
+        W: mapSeat('west'),
+      },
+      parScoreNs: par.parScoreNs,
+      parContracts: par.parContracten.map((c) => c.contract),
+      engine: DEFAULT_DD_ENGINE,
+    });
+  }
+  return results;
+}
+
+const DEFAULT_DD_ENGINE = 'MyBridge-DD';
+const DD_SEATS: ReadonlyArray<'N' | 'E' | 'S' | 'W'> = ['N', 'E', 'S', 'W'];
+const DD_DENOMINATIONS: ReadonlyArray<keyof TdBoardDdTricks> = ['C', 'D', 'H', 'S', 'NT'];
+const VALID_OPTIMUM_KEYS = new Set<string>(
+  DD_SEATS.flatMap((seat) => DD_DENOMINATIONS.map((denom) => `${seat}${denom}`))
+);
+
+function createEmptyDdTricks(): TdBoardDdTricks {
+  return { C: 0, D: 0, H: 0, S: 0, NT: 0 };
+}
+
+function hydrateTricksFromOptimumTable(
+  table?: Record<string, number>
+): TdBoardDdPayload['tricks'] {
+  const tricks: TdBoardDdPayload['tricks'] = {
+    N: createEmptyDdTricks(),
+    E: createEmptyDdTricks(),
+    S: createEmptyDdTricks(),
+    W: createEmptyDdTricks(),
+  };
+  if (!table) return tricks;
+  for (const seat of DD_SEATS) {
+    for (const denom of DD_DENOMINATIONS) {
+      const val = table[`${seat}${denom}`];
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        tricks[seat][denom] = val;
+      }
+    }
+  }
+  return tricks;
+}
+
+/**
+ * Converteert een lijst van `TdBoardDdPayload` naar het Worker-contract
+ * `{ results: Record<string, { optimumResultTable?, optimumScore?, engine? }> }`.
+ */
+export function buildBoardsDdUploadPayload(
+  ddResults: TdBoardDdPayload[],
+  defaultEngine = DEFAULT_DD_ENGINE
+): TdBoardsDdUploadPayload {
+  const results: Record<string, TdBoardDdWorkerEntry> = {};
+  for (const item of ddResults) {
+    const boardKey = String(Math.trunc(item.boardNo));
+    if (!Number.isFinite(item.boardNo) || Math.trunc(item.boardNo) <= 0) continue;
+
+    const optimumResultTable: Record<string, number> = {};
+    if ('optimumResultTable' in item) {
+      if (item.optimumResultTable && typeof item.optimumResultTable === 'object') {
+        for (const [k, v] of Object.entries(item.optimumResultTable)) {
+          if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 13) {
+            optimumResultTable[k] = v;
+          }
+        }
+      }
+    } else if (item.tricks && typeof item.tricks === 'object') {
+      for (const seat of DD_SEATS) {
+        const seatTricks = item.tricks[seat];
+        if (!seatTricks || typeof seatTricks !== 'object') continue;
+        for (const denom of DD_DENOMINATIONS) {
+          const val = seatTricks[denom];
+          if (typeof val === 'number' && Number.isFinite(val) && val >= 0 && val <= 13) {
+            optimumResultTable[`${seat}${denom}`] = val;
+          }
+        }
+      }
+    }
+
+    const entry: TdBoardDdWorkerEntry = {};
+    if (Object.keys(optimumResultTable).length > 0) {
+      entry.optimumResultTable = optimumResultTable;
+    }
+    if (typeof item.parScoreNs === 'string' && item.parScoreNs.trim().length > 0) {
+      entry.optimumScore = item.parScoreNs.trim();
+    }
+    const engine = (typeof item.engine === 'string' && item.engine.trim()) || defaultEngine;
+    if (engine) {
+      entry.engine = engine;
+    }
+    results[boardKey] = entry;
+  }
+  return { results };
+}
+
+/**
+ * Valideert optioneel geplakte DD-JSON voor upload naar POST /boards/dd.
+ * Ondersteunt zowel het Worker `results`-formaat als het legacy array/`{ boards }` formaat.
+ */
+export function parseDdJsonImport(rawJson: string): TdBoardDdPayload[] | null {
+  try {
+    const parsed = JSON.parse(rawJson) as unknown;
+
+    // 1. Nieuw Worker-formaat: { results: { "1": { optimumResultTable?, optimumScore?, engine? } } }
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      !Array.isArray(parsed) &&
+      (parsed as { results?: unknown }).results &&
+      typeof (parsed as { results?: unknown }).results === 'object' &&
+      !Array.isArray((parsed as { results?: unknown }).results)
+    ) {
+      const resultsObj = (parsed as { results: Record<string, unknown> }).results;
+      const entries = Object.entries(resultsObj);
+      if (entries.length === 0) return null;
+
+      const result: TdBoardDdPayload[] = [];
+      for (const [key, rawValue] of entries) {
+        if (!/^\d+$/.test(key)) return null;
+        const boardNo = Number.parseInt(key, 10);
+        if (!Number.isSafeInteger(boardNo) || boardNo <= 0) return null;
+        if (!rawValue || typeof rawValue !== 'object' || Array.isArray(rawValue)) return null;
+
+        const obj = rawValue as Record<string, unknown>;
+        let optimumResultTable: Record<string, number> | undefined;
+        if (obj.optimumResultTable !== undefined) {
+          if (
+            !obj.optimumResultTable ||
+            typeof obj.optimumResultTable !== 'object' ||
+            Array.isArray(obj.optimumResultTable)
+          ) {
+            return null;
+          }
+          optimumResultTable = {};
+          for (const [tk, tv] of Object.entries(obj.optimumResultTable as Record<string, unknown>)) {
+            if (!VALID_OPTIMUM_KEYS.has(tk)) return null;
+            if (typeof tv !== 'number' || !Number.isFinite(tv) || tv < 0 || tv > 13) return null;
+            optimumResultTable[tk] = tv;
+          }
+          if (Object.keys(optimumResultTable).length === 0) {
+            optimumResultTable = undefined;
+          }
+        }
+
+        const optimumScore =
+          typeof obj.optimumScore === 'string' && obj.optimumScore.trim().length > 0
+            ? obj.optimumScore.trim()
+            : undefined;
+        const engine =
+          typeof obj.engine === 'string' && obj.engine.trim().length > 0
+            ? obj.engine.trim()
+            : undefined;
+
+        if (!optimumResultTable && !optimumScore && !engine) return null;
+
+        result.push({
+          boardNo,
+          tricks: hydrateTricksFromOptimumTable(optimumResultTable),
+          parScoreNs: optimumScore ?? '',
+          optimumResultTable: optimumResultTable ?? {},
+          ...(engine ? { engine } : {}),
+        });
+      }
+      return result;
+    }
+
+    // 2. Legacy formaat: TdBoardDdPayload[] of { boards: TdBoardDdPayload[] }
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === 'object' && Array.isArray((parsed as { boards?: unknown }).boards)
+        ? (parsed as { boards: unknown[] }).boards
+        : null;
+    if (!list || list.length === 0) return null;
+    const result: TdBoardDdPayload[] = [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object') return null;
+      const obj = item as Record<string, unknown>;
+      if (typeof obj.boardNo !== 'number' || !Number.isFinite(obj.boardNo) || obj.boardNo <= 0) {
+        return null;
+      }
+      if (!obj.tricks || typeof obj.tricks !== 'object') return null;
+      if (typeof obj.parScoreNs !== 'string') return null;
+      result.push(obj as unknown as TdBoardDdPayload);
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Verstuurt berekende of ingeladen DD-resultaten naar POST /tournaments/:id/boards/dd
+ * in het Worker-contract `{ results: Record<string, { optimumResultTable?, optimumScore?, engine? }> }`.
+ */
+export async function uploadBoardsDd(opts: {
+  workerUrl: string;
+  tdToken: string;
+  tournamentId: string;
+  ddResults: TdBoardDdPayload[];
+  engine?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<TdAdminRequestResult> {
+  const encodedId = encodeURIComponent(opts.tournamentId.trim());
+  const payload = buildBoardsDdUploadPayload(opts.ddResults, opts.engine);
+  return tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/boards/dd`,
+    method: 'POST',
+    tdToken: opts.tdToken,
+    body: { results: payload.results },
+    fetchImpl: opts.fetchImpl,
+  });
+}
+
+function triggerBrowserTextDownload(
+  filename: string,
+  content: string,
+  mimeType = 'text/plain;charset=utf-8'
+): void {
+  if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+  const blob = new Blob([content], { type: mimeType });
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(objectUrl);
+}
+
+/**
  * Valideert en verstuurt het loopschema als `{ movement: { ... } }` naar
  * `POST /tournaments/<id>/movement` en ververst na `200 OK` direct `GET /tournaments/<id>/status`.
  */
 export async function saveMovementAndRefresh(opts: {
   workerUrl: string;
-  adminKey: string;
+  tdToken: string;
   tournamentId: string;
   movement: LoopschemaData;
   fetchImpl?: typeof fetch;
@@ -616,7 +1418,7 @@ export async function saveMovementAndRefresh(opts: {
     workerUrl: opts.workerUrl,
     path: `/tournaments/${encodedId}/movement`,
     method: 'POST',
-    adminKey: opts.adminKey,
+    tdToken: opts.tdToken,
     body: body as unknown as Record<string, unknown>,
     fetchImpl: opts.fetchImpl,
   });
@@ -629,7 +1431,7 @@ export async function saveMovementAndRefresh(opts: {
     workerUrl: opts.workerUrl,
     path: `/tournaments/${encodedId}/status`,
     method: 'GET',
-    adminKey: opts.adminKey,
+    tdToken: opts.tdToken,
     fetchImpl: opts.fetchImpl,
   });
 
@@ -657,7 +1459,7 @@ export async function saveMovementAndRefresh(opts: {
  */
 export async function generateRoundAndRefresh(opts: {
   workerUrl: string;
-  adminKey: string;
+  tdToken: string;
   tournamentId: string;
   round: number;
   tablePrefix?: string;
@@ -703,7 +1505,7 @@ export async function generateRoundAndRefresh(opts: {
       workerUrl: opts.workerUrl,
       path: `/tournaments/${encodedId}/status`,
       method: 'GET',
-      adminKey: opts.adminKey,
+      tdToken: opts.tdToken,
       fetchImpl: opts.fetchImpl,
     });
     if (!preStatusRes.ok) {
@@ -775,7 +1577,7 @@ export async function generateRoundAndRefresh(opts: {
         workerUrl: opts.workerUrl,
         path: `/tournaments/${encodedId}/pairs`,
         method: 'POST',
-        adminKey: opts.adminKey,
+        tdToken: opts.tdToken,
         body: pairsPayload as unknown as Record<string, unknown>,
         fetchImpl: opts.fetchImpl,
       });
@@ -803,7 +1605,7 @@ export async function generateRoundAndRefresh(opts: {
     workerUrl: opts.workerUrl,
     path,
     method: 'POST',
-    adminKey: opts.adminKey,
+    tdToken: opts.tdToken,
     body,
     fetchImpl: opts.fetchImpl,
   });
@@ -828,7 +1630,7 @@ export async function generateRoundAndRefresh(opts: {
     workerUrl: opts.workerUrl,
     path: `/tournaments/${encodedId}/status`,
     method: 'GET',
-    adminKey: opts.adminKey,
+    tdToken: opts.tdToken,
     fetchImpl: opts.fetchImpl,
   });
 
@@ -1436,8 +2238,11 @@ function redactTdResponse(value: unknown): unknown {
       typeof val === 'string' &&
       val.length > 0 &&
       (lower === 'token' ||
+        lower === 'tdtoken' ||
         lower === 'seattoken' ||
         lower === 'newtoken' ||
+        lower === 'authorization' ||
+        lower === 'password' ||
         lower === 'adminkey' ||
         lower === 'x-admin-key')
     ) {
@@ -1450,23 +2255,23 @@ function redactTdResponse(value: unknown): unknown {
 }
 
 /**
- * Voert een beveiligde TD-beheeraanroep uit richting TournamentObject of TableObject.
- * Logt nooit tokens of X-Admin-Key naar de console.
+ * Voert een beveiligde TD-beheeraanroep uit richting TournamentObject of TableObject
+ * met uitsluitend Authorization: Bearer <tdToken>.
  */
 export async function tdAdminRequest({
   workerUrl,
   path,
   method,
-  adminKey,
+  tdToken,
   body,
   fetchImpl = fetch,
 }: TdAdminRequestOptions): Promise<TdAdminRequestResult> {
   if (!isGeldigeWorkerUrl(workerUrl)) {
     return { ok: false, status: null, data: null, errorCode: 'INVALID_URL' };
   }
-  const key = adminKey.trim();
-  if (!key) {
-    return { ok: false, status: null, data: null, errorCode: 'MISSING_KEY' };
+  const token = tdToken.trim();
+  if (!token) {
+    return { ok: false, status: null, data: null, errorCode: 'MISSING_TOKEN' };
   }
 
   const base = workerUrl.trim().replace(/\/+$/, '');
@@ -1474,7 +2279,7 @@ export async function tdAdminRequest({
   const url = `${base}${normalizedPath}`;
 
   const headers: Record<string, string> = {
-    'X-Admin-Key': key,
+    Authorization: `Bearer ${token}`,
   };
   if (method === 'POST') {
     headers['Content-Type'] = 'application/json';
@@ -1581,12 +2386,27 @@ function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
   const obj = data as Record<string, unknown>;
   const movSummary = extractMovementStatusSummary(data);
   const movementRound1HasPairKeys = movementHeeftServerPaarSleutels(obj.movement, 1);
+  const mode: TdTournamentMode | undefined =
+    obj.mode === 'online' || obj.mode === 'physical' ? obj.mode : undefined;
+  const boardCount =
+    typeof obj.boardCount === 'number' && Number.isFinite(obj.boardCount)
+      ? obj.boardCount
+      : Array.isArray(obj.boards)
+        ? obj.boards.length
+        : undefined;
+  const ownerTdId =
+    typeof obj.ownerTdId === 'string' && obj.ownerTdId.trim()
+      ? obj.ownerTdId.trim()
+      : undefined;
   return {
     ...(typeof obj.title === 'string' ? { title: obj.title } : {}),
     ...(typeof obj.status === 'string' ? { status: obj.status } : {}),
+    ...(mode ? { mode } : {}),
+    ...(ownerTdId ? { ownerTdId } : {}),
     ...(typeof obj.currentRound === 'number' ? { currentRound: obj.currentRound } : {}),
     ...(typeof obj.totalRounds === 'number' ? { totalRounds: obj.totalRounds } : {}),
     ...(typeof obj.tableCount === 'number' ? { tableCount: obj.tableCount } : {}),
+    ...(boardCount !== undefined ? { boardCount } : {}),
     ...(typeof obj.flagCount === 'number' ? { flagCount: obj.flagCount } : {}),
     ...(movSummary.pairCount !== undefined ? { pairCount: movSummary.pairCount } : {}),
     ...(movSummary.hasMovement !== undefined ? { hasMovement: movSummary.hasMovement } : {}),
@@ -1599,13 +2419,15 @@ function parseTournamentStatus(data: unknown): TournamentStatusSnapshot | null {
 }
 
 /**
- * Afgebakend TD- en beheerdersoverzicht voor TournamentObject en TableObject.
- * Bewaart X-Admin-Key uitsluitend in componentstate en maskeert tokens in de ruwe respons.
+ * Afgebakend TD- en beheerdersoverzicht voor MyBridge-tables.
+ * Bewaart tdToken uitsluitend in React-geheugen en stuurt Authorization: Bearer <tdToken>.
  */
 export function TdDashboard({
   initialWorkerUrl = '',
   initialTournamentId = '',
   initialPlayerBaseUrl,
+  initialTdToken = '',
+  initialTdSession = null,
   initialTournaments = [],
   initialIncludeFinished = false,
   initialConfirmingFinish = false,
@@ -1624,11 +2446,14 @@ export function TdDashboard({
   initialConfirmingNextRound = false,
   initialGenerateWarnings = [],
   initialGenerateMissingPairKeys = [],
+  initialBoards = [],
+  initialBoardCount = null,
+  initialDdCount = 0,
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
 
-  // X-Admin-Key en tokens uitsluitend in React-geheugen; nooit in storage, URL of console.
+  // Sessietoken (tdToken) uitsluitend in React-geheugen; nooit in storage, URL of console.
   const [workerUrl, setWorkerUrl] = useState<string>(
     () => initialWorkerUrl || getStoredPreferences().tdWorkerUrl || ''
   );
@@ -1636,7 +2461,13 @@ export function TdDashboard({
   const [playerBaseUrl, setPlayerBaseUrl] = useState<string>(
     () => initialPlayerBaseUrl ?? getDefaultPlayerBaseUrl()
   );
-  const [adminKey, setAdminKey] = useState<string>('');
+  const [tdToken, setTdToken] = useState<string>(initialTdToken || initialTdSession?.tdToken || '');
+  const [tdSession, setTdSession] = useState<TdSession | null>(
+    initialTdSession ?? (initialTdToken ? { tdToken: initialTdToken } : null)
+  );
+  const [loginEmail, setLoginEmail] = useState<string>('');
+  const [loginPassword, setLoginPassword] = useState<string>('');
+  const [loginPasswordVisible, setLoginPasswordVisible] = useState<boolean>(false);
 
   const [tournaments, setTournaments] = useState<TdTournamentSummary[]>(initialTournaments);
   const [includeFinished, setIncludeFinished] = useState<boolean>(initialIncludeFinished);
@@ -1644,7 +2475,17 @@ export function TdDashboard({
   const [createTournamentId, setCreateTournamentId] = useState<string>('');
   const [createTournamentTitle, setCreateTournamentTitle] = useState<string>('');
   const [createTournamentRounds, setCreateTournamentRounds] = useState<string>('6');
+  const [createTournamentMode, setCreateTournamentMode] = useState<TdTournamentMode>('online');
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
+  const [boards, setBoards] = useState<TdTournamentBoard[]>(initialBoards);
+  const [boardCount, setBoardCount] = useState<number | null>(
+    initialBoardCount ?? initialStatus?.boardCount ?? (initialBoards.length > 0 ? initialBoards.length : null)
+  );
+  const [boardsGenerateCount, setBoardsGenerateCount] = useState<string>('8');
+  const [sessionPbnText, setSessionPbnText] = useState<string>('');
+  const [ddResults, setDdResults] = useState<TdBoardDdPayload[]>([]);
+  const [ddCount, setDdCount] = useState<number>(initialDdCount);
+  const [ddJsonInput, setDdJsonInput] = useState<string>('');
   const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [activeInvites, setActiveInvites] = useState<TdTableInvites | null>(initialInvites);
   const [tableInvites, setTableInvites] = useState<TdTableInvites[]>(initialTableInvites);
@@ -1699,17 +2540,30 @@ export function TdDashboard({
     };
   }, []);
 
+  const clearLocalSession = useCallback(() => {
+    setTdToken('');
+    setTdSession(null);
+    setActiveInvites(null);
+    setTableInvites([]);
+    setReplacedToken(null);
+  }, []);
+
+  const handleAutoLogout401 = useCallback(() => {
+    clearLocalSession();
+    setFeedback({ type: 'error', text: t('tdDashboard.sessieVerlopen401Melding') });
+  }, [clearLocalSession, t]);
+
   const formatErrorText = useCallback(
     (res: TdAdminRequestResult): string => {
       switch (res.errorCode) {
         case 'INVALID_URL':
           return t('tdDashboard.foutOngeldigeUrl');
-        case 'MISSING_KEY':
-          return t('tdDashboard.foutSleutelOntbreekt');
+        case 'MISSING_TOKEN':
+          return t('tdDashboard.foutTokenOntbreekt');
         case 'BAD_REQUEST':
           return `${t('tdDashboard.fout400')}${res.errorMessage ? ` ${res.errorMessage}` : ''}`;
         case 'UNAUTHORIZED':
-          return t('tdDashboard.fout401');
+          return t('tdDashboard.sessieVerlopen401Melding');
         case 'NOT_FOUND':
           return `${t('tdDashboard.fout404')}${res.errorMessage ? ` ${res.errorMessage}` : ''}`;
         case 'BAD_GATEWAY':
@@ -1722,6 +2576,53 @@ export function TdDashboard({
     },
     [t]
   );
+
+  const handleLogin = useCallback(async () => {
+    const email = loginEmail.trim();
+    if (!isGeldigeWorkerUrl(workerUrl) || !email || !loginPassword) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutLoginVeldenOntbreken') });
+      return;
+    }
+    setBusyAction('login');
+    setFeedback(null);
+    try {
+      const res = await tdLoginRequest({
+        workerUrl,
+        email,
+        password: loginPassword,
+      });
+      setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
+      if (!res.ok || !res.session) {
+        setFeedback({
+          type: 'error',
+          text: res.errorMessage
+            ? `${t('tdDashboard.foutLoginMislukt')} (${res.errorMessage})`
+            : t('tdDashboard.foutLoginMislukt'),
+        });
+        return;
+      }
+      setTdToken(res.session.tdToken);
+      setTdSession(res.session);
+      setLoginPassword('');
+      setLoginPasswordVisible(false);
+      setFeedback({ type: 'ok', text: t('tdDashboard.verbindingOkMelding') });
+    } finally {
+      setBusyAction(null);
+    }
+  }, [loginEmail, loginPassword, t, workerUrl]);
+
+  const handleLogout = useCallback(async () => {
+    setBusyAction('logout');
+    try {
+      if (tdToken) {
+        await tdLogoutRequest({ workerUrl, tdToken });
+      }
+    } finally {
+      clearLocalSession();
+      setBusyAction(null);
+      setFeedback({ type: 'ok', text: t('tdDashboard.uitgelogdMelding') });
+    }
+  }, [clearLocalSession, t, tdToken, workerUrl]);
 
   const runAction = useCallback(
     async (
@@ -1738,11 +2639,15 @@ export function TdDashboard({
           workerUrl,
           path,
           method,
-          adminKey,
+          tdToken,
           body,
         });
         setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
         if (!res.ok) {
+          if (res.status === 401) {
+            handleAutoLogout401();
+            return;
+          }
           setFeedback({ type: 'error', text: formatErrorText(res) });
           return;
         }
@@ -1751,7 +2656,7 @@ export function TdDashboard({
         setBusyAction(null);
       }
     },
-    [adminKey, formatErrorText, workerUrl]
+    [formatErrorText, handleAutoLogout401, tdToken, workerUrl]
   );
 
   const trimmedTournamentId = tournamentId.trim();
@@ -1810,10 +2715,14 @@ export function TdDashboard({
         workerUrl,
         path: buildTournamentsListPath(includeFinished),
         method: 'GET',
-        adminKey,
+        tdToken,
       });
       setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
       if (!res.ok) {
+        if (res.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
         setFeedback({ type: 'error', text: formatErrorText(res) });
         return;
       }
@@ -1823,7 +2732,7 @@ export function TdDashboard({
     } finally {
       setBusyAction(null);
     }
-  }, [adminKey, formatErrorText, includeFinished, t, workerUrl]);
+  }, [formatErrorText, handleAutoLogout401, includeFinished, t, tdToken, workerUrl]);
 
   const handleCreateTournament = async () => {
     const tId = createTournamentId.trim();
@@ -1839,10 +2748,11 @@ export function TdDashboard({
     try {
       const result = await createTournamentAndRefresh({
         workerUrl,
-        adminKey,
+        tdToken,
         tournamentId: tId,
         title,
         totalRounds: roundsNum,
+        mode: createTournamentMode,
         includeFinished,
       });
       setLastResponse(
@@ -1852,6 +2762,10 @@ export function TdDashboard({
         }
       );
       if (!result.ok || !result.tournamentId || !result.tournament) {
+        if (result.createRes.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
         setFeedback({ type: 'error', text: formatErrorText(result.createRes) });
         return;
       }
@@ -1866,12 +2780,21 @@ export function TdDashboard({
       setTokenCopied(false);
       setAssignments([]);
       setFlags([]);
+      setBoards([]);
+      setBoardCount(0);
       setStatusData({
         title: result.tournament.title,
         status: result.tournament.status,
+        ...(result.tournament.mode ? { mode: result.tournament.mode } : {}),
+        ...(result.tournament.ownerTdId
+          ? { ownerTdId: result.tournament.ownerTdId }
+          : tdSession?.tdId
+            ? { ownerTdId: tdSession.tdId }
+            : {}),
         currentRound: result.tournament.currentRound,
         totalRounds: result.tournament.totalRounds,
         tableCount: 0,
+        boardCount: 0,
         flagCount: 0,
       });
       if (result.tournaments) {
@@ -1880,6 +2803,251 @@ export function TdDashboard({
       setCreateTournamentId('');
       setCreateTournamentTitle('');
       setFeedback({ type: 'ok', text: t('tdDashboard.toernooiAangemaakt') });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleGenerateBoards = async () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    const parsedCount = Number.parseInt(boardsGenerateCount, 10);
+    setBusyAction('generate-boards');
+    setFeedback(null);
+    try {
+      const result = await generateBoardsAndRefresh({
+        workerUrl,
+        tdToken,
+        tournamentId: trimmedTournamentId,
+        count: Number.isFinite(parsedCount) && parsedCount > 0 ? parsedCount : undefined,
+      });
+      setLastResponse(result.boardsRes?.data ?? result.generateRes.data);
+      if (!result.ok) {
+        if (result.generateRes.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
+        setFeedback({ type: 'error', text: formatErrorText(result.generateRes) });
+        return;
+      }
+      setBoards(result.boards);
+      setBoardCount(result.boardCount);
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.spellenGegenereerdMelding')} ${result.boardCount}`,
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleLoadBoards = async () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    await runAction(
+      'load-boards',
+      `/tournaments/${encodedTournamentId}/boards`,
+      'GET',
+      undefined,
+      (data) => {
+        const parsed = parseTournamentBoardsResponse(data);
+        setBoards(parsed.boards);
+        setBoardCount(parsed.count);
+        return `${t('tdDashboard.spellenGeladenMelding')} ${parsed.count}`;
+      }
+    );
+  };
+
+  const handleFetchSessionPbn = async () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    setBusyAction('fetch-session-pbn');
+    setFeedback(null);
+    try {
+      const res = await fetchTdExportPbn({
+        workerUrl,
+        path: `/tournaments/${encodedTournamentId}/exports/session.pbn`,
+        tdToken,
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
+        setFeedback({
+          type: 'error',
+          text: formatErrorText({
+            ok: false,
+            status: res.status,
+            data: null,
+            errorCode: res.errorCode,
+            errorMessage: res.errorMessage,
+          }),
+        });
+        return;
+      }
+      setSessionPbnText(res.text);
+      const count = parsePbnBoardsForDd(res.text).length;
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.pbnOpgehaaldMelding')} ${count}`,
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleComputeDd = () => {
+    if (!sessionPbnText.trim()) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutGeenPbn') });
+      return;
+    }
+    try {
+      const computed = computeDdResultsFromPbn(sessionPbnText);
+      if (computed.length === 0) {
+        setFeedback({ type: 'error', text: t('tdDashboard.foutGeenPbn') });
+        return;
+      }
+      setDdResults(computed);
+      setDdCount(computed.length);
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.ddBerekendMelding')} ${computed.length}`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : t('tdDashboard.foutDdJsonOngeldig'),
+      });
+    }
+  };
+
+  const handleImportDdJson = () => {
+    const parsed = parseDdJsonImport(ddJsonInput);
+    if (!parsed) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutDdJsonOngeldig') });
+      return;
+    }
+    setDdResults(parsed);
+    setDdCount(parsed.length);
+    setFeedback({
+      type: 'ok',
+      text: `${t('tdDashboard.ddBerekendMelding')} ${parsed.length}`,
+    });
+  };
+
+  const handleUploadDd = async () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    if (ddResults.length === 0) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutGeenDd') });
+      return;
+    }
+    setBusyAction('upload-dd');
+    setFeedback(null);
+    try {
+      const res = await uploadBoardsDd({
+        workerUrl,
+        tdToken,
+        tournamentId: trimmedTournamentId,
+        ddResults,
+      });
+      setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
+      if (!res.ok) {
+        if (res.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
+        setFeedback({ type: 'error', text: formatErrorText(res) });
+        return;
+      }
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.ddGeuploadMelding')} ${ddResults.length}`,
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleDownloadSessionPbn = async () => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    if (sessionPbnText.trim()) {
+      triggerBrowserTextDownload(`${trimmedTournamentId}-session.pbn`, sessionPbnText);
+      return;
+    }
+    setBusyAction('download-session-pbn');
+    try {
+      const res = await fetchTdExportPbn({
+        workerUrl,
+        path: `/tournaments/${encodedTournamentId}/exports/session.pbn`,
+        tdToken,
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
+        setFeedback({
+          type: 'error',
+          text: formatErrorText({
+            ok: false,
+            status: res.status,
+            data: null,
+            errorCode: res.errorCode,
+            errorMessage: res.errorMessage,
+          }),
+        });
+        return;
+      }
+      setSessionPbnText(res.text);
+      triggerBrowserTextDownload(`${trimmedTournamentId}-session.pbn`, res.text);
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleDownloadPairPbn = async (pairKey: string) => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    setBusyAction(`download-pair-pbn-${pairKey}`);
+    try {
+      const res = await fetchTdExportPbn({
+        workerUrl,
+        path: `/tournaments/${encodedTournamentId}/exports/pairs/${encodeURIComponent(pairKey)}.pbn`,
+        tdToken,
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
+        setFeedback({
+          type: 'error',
+          text: formatErrorText({
+            ok: false,
+            status: res.status,
+            data: null,
+            errorCode: res.errorCode,
+            errorMessage: res.errorMessage,
+          }),
+        });
+        return;
+      }
+      triggerBrowserTextDownload(`${trimmedTournamentId}-${pairKey}.pbn`, res.text);
     } finally {
       setBusyAction(null);
     }
@@ -1897,6 +3065,8 @@ export function TdDashboard({
     setTokenCopied(false);
     setAssignments([]);
     setFlags([]);
+    setBoards([]);
+    setBoardCount(null);
     void fetchTournamentStatus(item.tournamentId);
   };
 
@@ -1912,11 +3082,15 @@ export function TdDashboard({
         workerUrl,
         path: `/tournaments/${encodedTournamentId}/finish`,
         method: 'POST',
-        adminKey,
+        tdToken,
         body: {},
       });
       setLastResponse(finishRes.data ?? { status: finishRes.status, errorCode: finishRes.errorCode });
       if (!finishRes.ok) {
+        if (finishRes.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
         setFeedback({ type: 'error', text: formatErrorText(finishRes) });
         return;
       }
@@ -1930,13 +3104,13 @@ export function TdDashboard({
           workerUrl,
           path: buildTournamentsListPath(includeFinished),
           method: 'GET',
-          adminKey,
+          tdToken,
         }),
         tdAdminRequest({
           workerUrl,
           path: `/tournaments/${encodedTournamentId}/status`,
           method: 'GET',
-          adminKey,
+          tdToken,
         }),
       ]);
       if (listRes.ok) {
@@ -2032,7 +3206,7 @@ export function TdDashboard({
     try {
       const result = await saveMovementAndRefresh({
         workerUrl,
-        adminKey,
+        tdToken,
         tournamentId: trimmedTournamentId,
         movement: movementData,
       });
@@ -2045,6 +3219,10 @@ export function TdDashboard({
         );
       }
       if (!result.ok) {
+        if (result.saveRes?.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
         setFeedback({
           type: 'error',
           text: result.saveRes
@@ -2190,7 +3368,7 @@ export function TdDashboard({
     try {
       const result = await generateRoundAndRefresh({
         workerUrl,
-        adminKey,
+        tdToken,
         tournamentId: trimmedTournamentId,
         round: roundNum,
         tablePrefix: options?.prefix ?? tablePrefix,
@@ -2207,6 +3385,10 @@ export function TdDashboard({
       );
       setConfirmingNextRound(false);
       if (!result.ok) {
+        if (result.genRes.status === 401) {
+          handleAutoLogout401();
+          return;
+        }
         if (result.mismatchError) {
           setFeedback({
             type: 'error',
@@ -2484,6 +3666,161 @@ export function TdDashboard({
   const isGenerateBlockedByMissingPairKeys =
     serverMovementMissingPairKeys || !localRoundHasPairKeys;
 
+  if (!tdToken) {
+    return (
+      <div
+        data-testid="td-dashboard"
+        className="min-h-screen bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
+      >
+        <header className="px-4 sm:px-6 py-3 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            {onExit && (
+              <button
+                type="button"
+                onClick={onExit}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('tdDashboard.terugKnop')}</span>
+              </button>
+            )}
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-bold flex items-center gap-2 truncate">
+                <Shield className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <span>{t('tdDashboard.titel')}</span>
+              </h1>
+              <p className="text-[11px] text-emerald-100/80 truncate">
+                {formatLocalizedCardLegend(taal)}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 w-full max-w-md mx-auto p-4 sm:p-6 flex flex-col justify-center gap-4">
+          <section
+            data-testid="td-login-screen"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4"
+          >
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+                <span>{t('tdDashboard.loginTitel')}</span>
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                {t('tdDashboard.loginUitleg')}
+              </p>
+            </div>
+
+            <form
+              data-testid="td-login-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleLogin();
+              }}
+              className="space-y-3"
+            >
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.workerUrlLabel')}
+                </span>
+                <input
+                  type="url"
+                  data-testid="td-worker-url-input"
+                  value={workerUrl}
+                  onChange={(e) => setWorkerUrl(e.target.value)}
+                  placeholder="https://mybridge-tables.example.workers.dev"
+                  required
+                  className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.emailLabel')}
+                </span>
+                <input
+                  type="email"
+                  data-testid="td-login-email-input"
+                  value={loginEmail}
+                  autoComplete="username"
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="td@club.nl"
+                  required
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.wachtwoordLabel')}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type={loginPasswordVisible ? 'text' : 'password'}
+                    data-testid="td-login-password-input"
+                    value={loginPassword}
+                    autoComplete="current-password"
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                    className="flex-1 px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                  <button
+                    type="button"
+                    data-testid="td-toggle-password-btn"
+                    onClick={() => setLoginPasswordVisible((prev) => !prev)}
+                    aria-label={
+                      loginPasswordVisible
+                        ? t('tdDashboard.wachtwoordVerbergenAria')
+                        : t('tdDashboard.wachtwoordTonenAria')
+                    }
+                    className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  >
+                    {loginPasswordVisible ? (
+                      <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </label>
+
+              <button
+                type="submit"
+                data-testid="td-login-submit-btn"
+                disabled={isBusy}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('tdDashboard.inloggenKnop')}</span>
+              </button>
+            </form>
+
+            <div className="min-h-[40px]">
+              {feedback && (
+                <div
+                  data-testid="td-feedback-banner"
+                  role={feedback.type === 'error' ? 'alert' : 'status'}
+                  className={`px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-2 ${
+                    feedback.type === 'error'
+                      ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                  }`}
+                >
+                  {feedback.type === 'error' ? (
+                    <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{feedback.text}</span>
+                </div>
+              )}
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div
       data-testid="td-dashboard"
@@ -2507,16 +3844,33 @@ export function TdDashboard({
               <span>{t('tdDashboard.titel')}</span>
             </h1>
             <p className="text-[11px] text-emerald-100/80 truncate">
-              {t('tdDashboard.subtitel')} · ♠ ♥ ♦ ♣
+              {formatLocalizedCardLegend(taal)}
             </p>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-emerald-100/90 font-mono truncate max-w-[220px]">
+            {t('tdDashboard.ingelogdAlsLabel')}:{' '}
+            {tdSession?.displayName || tdSession?.email || tdSession?.tdId || 'TD'}
+          </span>
+          <button
+            type="button"
+            data-testid="td-logout-btn"
+            disabled={isBusy}
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t('tdDashboard.uitloggenKnop')}</span>
+          </button>
         </div>
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
         {/* 1. Verbindings- & toernooibalk */}
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr_1fr_auto] gap-3 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr_auto] gap-3 items-end">
             <label className="block space-y-1">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {t('tdDashboard.workerUrlLabel')}
@@ -2541,23 +3895,6 @@ export function TdDashboard({
                 value={tournamentId}
                 onChange={(e) => handleTournamentIdChange(e.target.value)}
                 placeholder="club-2026"
-                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-              />
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <KeyRound className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-                <span>{t('tdDashboard.adminKeyLabel')}</span>
-              </span>
-              <input
-                type="password"
-                data-testid="td-admin-key-input"
-                value={adminKey}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => setAdminKey(e.target.value)}
-                placeholder={t('tdDashboard.adminKeyPlaceholder')}
                 className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               />
             </label>
@@ -2700,6 +4037,16 @@ export function TdDashboard({
                       >
                         {item.status || '—'}
                       </span>
+                      {item.mode && (
+                        <span className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 text-[10px] font-mono text-slate-700 dark:text-slate-200">
+                          {item.mode}
+                        </span>
+                      )}
+                      {item.ownerTdId && (
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-300">
+                          {item.ownerTdId}
+                        </span>
+                      )}
                       <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
                         {item.currentRound ?? '—'} / {item.totalRounds ?? '—'}
                       </span>
@@ -2715,7 +4062,7 @@ export function TdDashboard({
                 <PlusCircle className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
                 <span>{t('tdDashboard.nieuwToernooiTitel')}</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_90px_auto] gap-2 items-end">
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.3fr_90px_145px_auto] gap-2 items-end">
                 <label className="block space-y-1">
                   <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                     {t('tdDashboard.toernooiIdLabel')}
@@ -2755,6 +4102,24 @@ export function TdDashboard({
                     className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                   />
                 </label>
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('tdDashboard.modusLabel')}
+                  </span>
+                  <select
+                    data-testid="td-create-tournament-mode-select"
+                    value={createTournamentMode}
+                    onChange={(e) =>
+                      setCreateTournamentMode(
+                        e.target.value === 'physical' ? 'physical' : 'online'
+                      )
+                    }
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  >
+                    <option value="online">{t('tdDashboard.modusOnlineLabel')}</option>
+                    <option value="physical">{t('tdDashboard.modusPhysicalLabel')}</option>
+                  </select>
+                </label>
                 <button
                   type="button"
                   data-testid="td-create-tournament-btn"
@@ -2770,7 +4135,7 @@ export function TdDashboard({
           </div>
 
           {/* Statussamenvatting */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-1 tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-1 tabular-nums">
             <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 col-span-2 sm:col-span-1 min-w-0">
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
                 {t('tdDashboard.statusTitelLabel')}
@@ -2782,6 +4147,26 @@ export function TdDashboard({
                 {t('tdDashboard.statusLabel')}
               </div>
               <div className="text-xs font-mono font-bold">{statusData?.status || '—'}</div>
+            </div>
+            <div
+              data-testid="td-status-mode"
+              className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70"
+            >
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.modusLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold">{statusData?.mode || '—'}</div>
+            </div>
+            <div
+              data-testid="td-status-owner"
+              className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 min-w-0"
+            >
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.eigenaarLabel')}
+              </div>
+              <div className="text-xs font-mono font-bold truncate">
+                {statusData?.ownerTdId || '—'}
+              </div>
             </div>
             <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
@@ -2826,6 +4211,135 @@ export function TdDashboard({
                   : '—'}
               </div>
             </div>
+          </div>
+
+          {/* Spellen genereren, ophalen & audit-overzicht (Sessie 431) */}
+          <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5 space-y-2.5 tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.spellenAantalLabel')}:
+                </span>
+                <span
+                  data-testid="td-boards-count"
+                  className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold min-w-[32px] text-center"
+                >
+                  {boardCount ?? '—'}
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={64}
+                  value={boardsGenerateCount}
+                  onChange={(e) => setBoardsGenerateCount(e.target.value)}
+                  aria-label={t('tdDashboard.spellenAantalLabel')}
+                  className="w-16 px-2 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="td-generate-boards-btn"
+                  disabled={isBusy || !trimmedTournamentId}
+                  onClick={() => void handleGenerateBoards()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('tdDashboard.spellenGenererenKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-load-boards-btn"
+                  disabled={isBusy || !trimmedTournamentId}
+                  onClick={() => void handleLoadBoards()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${busyAction === 'load-boards' ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>{t('tdDashboard.spellenVerversenKnop')}</span>
+                </button>
+              </div>
+            </div>
+
+            {boards.length > 0 && (
+              <div
+                data-testid="td-boards-list"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-2.5 space-y-2"
+              >
+                <div className="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  {t('tdDashboard.spellenOverzichtTitel')}
+                </div>
+                <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                  {boards.map((board) => {
+                    const hands = board.deal ? formatLocalizedDealHands(board.deal, taal) : [];
+                    return (
+                      <div
+                        key={board.boardNo}
+                        data-testid={`td-board-row-${board.boardNo}`}
+                        className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-[11px] space-y-1"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 font-mono">
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {t('tdDashboard.bordKortLabel')} {board.boardNo}
+                            </span>
+                            {board.dealer && <span>{board.dealer}</span>}
+                            {board.vulnerability && (
+                              <span className="text-slate-500 dark:text-slate-400">
+                                {board.vulnerability}
+                              </span>
+                            )}
+                            {board.hasDd && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200">
+                                {t('tdDashboard.auditDdStatusLabel')}:{' '}
+                                {board.parScoreNs ?? 'OK'}
+                              </span>
+                            )}
+                          </div>
+                          {board.verificationHash && (
+                            <span
+                              data-testid={`td-board-hash-${board.boardNo}`}
+                              title={t('tdDashboard.verificatieHashLabel')}
+                              className="font-mono text-[10px] text-slate-600 dark:text-slate-300 truncate max-w-[260px]"
+                            >
+                              {t('tdDashboard.verificatieHashLabel')}: {board.verificationHash}
+                            </span>
+                          )}
+                        </div>
+
+                        {(board.generatedBy || board.generatedAt || board.createdAt) && (
+                          <div className="flex flex-wrap gap-3 text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                            {board.generatedBy && (
+                              <span>
+                                {t('tdDashboard.auditGegenereerdDoorLabel')}: {board.generatedBy}
+                              </span>
+                            )}
+                            {(board.generatedAt || board.createdAt) && (
+                              <span>
+                                {t('tdDashboard.auditTijdstipLabel')}:{' '}
+                                {board.generatedAt || board.createdAt}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {hands.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 text-[10px] font-mono text-slate-700 dark:text-slate-200">
+                            {hands.map((h) => (
+                              <div key={h.seatLabel} className="truncate">
+                                <span className="font-bold">{h.seatLabel}:</span> {h.handText}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -4088,6 +5602,116 @@ export function TdDashboard({
               ))}
             </div>
           )}
+        </section>
+
+        {/* 3b. DD-analyse & PBN-exports (Sessie 431) */}
+        <section
+          data-testid="td-analysis-exports-section"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+                <span>{t('tdDashboard.analyseExportsTitel')}</span>
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('tdDashboard.analyseExportsUitleg')}
+              </p>
+            </div>
+            <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+              DD: {ddCount}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="td-fetch-session-pbn-btn"
+              disabled={isBusy || !trimmedTournamentId}
+              onClick={() => void handleFetchSessionPbn()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+            >
+              <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('tdDashboard.haalSessiePbnKnop')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="td-compute-dd-btn"
+              disabled={isBusy || !sessionPbnText.trim()}
+              onClick={handleComputeDd}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 cursor-pointer"
+            >
+              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('tdDashboard.berekenDdKnop')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="td-upload-dd-btn"
+              disabled={isBusy || !trimmedTournamentId || ddResults.length === 0}
+              onClick={() => void handleUploadDd()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:hover:bg-white dark:text-slate-950 text-white disabled:opacity-50 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('tdDashboard.uploadDdKnop')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="td-download-session-pbn-btn"
+              disabled={isBusy || !trimmedTournamentId}
+              onClick={() => void handleDownloadSessionPbn()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 disabled:opacity-50 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('tdDashboard.downloadSessiePbnKnop')}</span>
+            </button>
+          </div>
+
+          {pairsDraft.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {pairsDraft.map((pair) => (
+                <button
+                  key={pair.pairKey}
+                  type="button"
+                  data-testid={`td-download-pair-pbn-${pair.pairKey}`}
+                  disabled={isBusy || !trimmedTournamentId}
+                  onClick={() => void handleDownloadPairPbn(pair.pairKey)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer tabular-nums"
+                >
+                  <Download className="w-3 h-3" aria-hidden="true" />
+                  <span>
+                    {t('tdDashboard.downloadPaarPbnKnop')} {pair.pairKey}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <details className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 px-3 py-2">
+            <summary className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+              {t('tdDashboard.ddJsonInvoerSamenvatting')}
+            </summary>
+            <div className="mt-2 space-y-2">
+              <textarea
+                value={ddJsonInput}
+                onChange={(e) => setDdJsonInput(e.target.value)}
+                rows={4}
+                placeholder='{"results":{"1":{"optimumResultTable":{"NC":7,"ND":7,"NH":7,"NS":7,"NNT":7},"optimumScore":"0","engine":"MyBridge-DD"}}}'
+                className="w-full px-2.5 py-1.5 text-[11px] font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+              <button
+                type="button"
+                onClick={handleImportDdJson}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <Upload className="w-3 h-3" aria-hidden="true" />
+                <span>{t('tdDashboard.ddJsonInvoerKnop')}</span>
+              </button>
+            </div>
+          </details>
         </section>
 
         {/* 4. Inklapbare laatste serverrespons (<details>) — tokens altijd gemaskeerd */}

@@ -193,7 +193,7 @@ describe('Sessie 428 Aanvulling — Automatische paren-sync & pre-flight check (
 
     const result = await generateRoundAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'secret-key',
+      tdToken: 'td_secret_sync',
       tournamentId: 'howell-drive',
       round: 1,
       movement: howell,
@@ -238,7 +238,7 @@ describe('Sessie 428 Aanvulling — Automatische paren-sync & pre-flight check (
 
     const failRes = await generateRoundAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'secret-key',
+      tdToken: 'td_secret_sync',
       tournamentId: 'howell-drive',
       round: 1,
       movement: howell,
@@ -253,6 +253,7 @@ describe('Sessie 428 Aanvulling — Automatische paren-sync & pre-flight check (
     const placeholderHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_sync"
           initialTournamentId="howell-drive"
           initialMovement={howell}
           initialPairs={[{ pairKey: 'P-1', player1: 'Speler 1', player2: 'Speler 2' }]}
@@ -264,6 +265,7 @@ describe('Sessie 428 Aanvulling — Automatische paren-sync & pre-flight check (
     const mismatchHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_sync"
           initialTournamentId="howell-drive"
           initialMovement={howell}
           initialPairs={[

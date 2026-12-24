@@ -129,7 +129,7 @@ describe('Sessie 429 — Vaste spelerlinks (playerToken) & automatisch doorschui
 
     const result = await generateRoundAndRefresh({
       workerUrl: 'https://worker.example.com',
-      adminKey: 'adm_test',
+      tdToken: 'td_test_429',
       tournamentId: 'test-2312-1',
       round: 2,
       fetchImpl: fetchMock,
@@ -239,6 +239,7 @@ describe('Sessie 429 — Vaste spelerlinks (playerToken) & automatisch doorschui
     const html = renderWithLang(
       'nl',
       createElement(TdDashboard, {
+        initialTdToken: 'td_test_429',
         initialTournamentId: 'test-2312-1',
         initialWorkerUrl: 'https://worker.example.com',
         initialPlayerBaseUrl: 'https://club.example.com',

@@ -61,6 +61,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const activeHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_428"
           initialTournamentId="club-2026"
           initialStatus={{ status: 'active', currentRound: 1, totalRounds: 3, tableCount: 2, flagCount: 0 }}
         />
@@ -72,6 +73,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const confirmHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_428"
           initialTournamentId="club-2026"
           initialStatus={{ status: 'active', currentRound: 1, totalRounds: 3 }}
           initialConfirmingNextRound={true}
@@ -84,6 +86,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const maxHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_428"
           initialTournamentId="club-2026"
           initialStatus={{ status: 'active', currentRound: 3, totalRounds: 3 }}
         />
@@ -95,6 +98,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const finishedHtmlEn = renderToStaticMarkup(
       <I18nProvider initieleTaal="en">
         <TdDashboard
+          initialTdToken="td_test_428"
           initialTournamentId="club-2026"
           initialStatus={{ status: 'finished', currentRound: 2, totalRounds: 3 }}
         />
@@ -105,6 +109,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const finishedHtmlFr = renderToStaticMarkup(
       <I18nProvider initieleTaal="fr">
         <TdDashboard
+          initialTdToken="td_test_428"
           initialTournamentId="club-2026"
           initialStatus={{ status: 'finished', currentRound: 2, totalRounds: 3 }}
         />
@@ -114,7 +119,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
   });
 
   it('3. genereert volgende ronde (POST /rounds/:n/generate), ververst /status en geeft flags + tokensByTable terug', async () => {
-    const calls: { url: string; method: string; body?: string; adminKey?: string | null }[] = [];
+    const calls: { url: string; method: string; body?: string; authorization?: string | null }[] = [];
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       const headers = new Headers(init?.headers);
@@ -122,7 +127,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
         url,
         method: init?.method ?? 'GET',
         body: typeof init?.body === 'string' ? init.body : undefined,
-        adminKey: headers.get('X-Admin-Key'),
+        authorization: headers.get('Authorization'),
       });
       if (url.endsWith('/rounds/2/generate')) {
         return makeJsonResponse(200, {
@@ -172,7 +177,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
 
     const result = await generateRoundAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'secret-td-key',
+      tdToken: 'td_secret_428',
       tournamentId: 'club-2026',
       round: 2,
       tablePrefix: 'T',
@@ -185,10 +190,10 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
       url: 'https://tables.example.com/tournaments/club-2026/rounds/2/generate',
       method: 'POST',
       body: JSON.stringify({ tablePrefix: 'T', initTables: true }),
-      adminKey: 'secret-td-key',
+      authorization: 'Bearer td_secret_428',
     });
     expect(calls[1].url).toBe('https://tables.example.com/tournaments/club-2026/status');
-    expect(calls[1].adminKey).toBe('secret-td-key');
+    expect(calls[1].authorization).toBe('Bearer td_secret_428');
     expect(result.status?.currentRound).toBe(2);
     expect(result.tables).toHaveLength(1);
     expect(result.flags).toEqual([
@@ -206,7 +211,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const failFetch = vi.fn(async () => makeJsonResponse(400, { error: 'Round out of range' }));
     const failRes = await generateRoundAndRefresh({
       workerUrl: 'https://tables.example.com',
-      adminKey: 'secret-td-key',
+      tdToken: 'td_secret_428',
       tournamentId: 'club-2026',
       round: 5,
       fetchImpl: failFetch as unknown as typeof fetch,
@@ -332,6 +337,7 @@ describe('Sessie 428 — Ronde-overgang, pauzeren/hervatten en uitslagen/flags i
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <TdDashboard
+          initialTdToken="td_test_428"
           initialTournamentId="club-2026"
           initialStatus={{ status: 'active', currentRound: 1, totalRounds: 3, tableCount: 2, flagCount: 2 }}
           initialAssignments={tables}
