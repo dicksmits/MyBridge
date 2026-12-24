@@ -2576,19 +2576,19 @@ Reden: voorkomt overschrijven van bestaande deals/DD-data en vermijdt `window.co
 Status: actief
 Bron: sessie 433
 Besluit: Rotatie valt bij `'spec'`/`null` terug op Zuid onderin —
-Reden: toeschouwers krijgen zo het standaard kompasperspectief zonder speciale uitzonderingslayout.
+Reden: standaard kompasperspectief voor kijkers.
 
 ### UI-S433-2
 Status: actief
 Bron: sessie 433
-Besluit: Dummy opent in het eigen geroteerde windrichting-slot i.p.v. altijd vast bovenin —
-Reden: voorkomt verwarring wanneer partner of dummy tijdens 4-vensterstests links, rechts of onderin zit.
+Besluit: Voltooide slag staat in aparte velden `completedTrick`/`completedTrickWinner` (`trick` wordt direct `[]` op `trick_won`) —
+Reden: server blijft leidend.
 
 ### UI-S433-3
 Status: actief
 Bron: sessie 433
-Besluit: `live-lang-switcher` leest opgeslagen taalvoorkeur pas op mount (`useEffect`) —
-Reden: voorkomt dat `localStorage` een expliciete SSR-`initieleTaal` overschrijft.
+Besluit: Alert-uitleg en `declarerHand` worden clientzijds strikt per rol afgeschermd —
+Reden: partner ziet geen alert-uitleg; tegenstanders zien geen leider-hand.
 <!-- END GENERATED DECISIONS -->
 
 

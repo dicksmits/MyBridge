@@ -1,5 +1,4 @@
 import type {
-  AuctionEntry,
   Role,
   Seat,
   SeatInfo,
@@ -7,6 +6,7 @@ import type {
   TablePhase,
   TrickCard,
 } from "./protocol";
+import type { AuctionEntry, PendingClaim } from "./clientTypes";
 
 export const SEAT_ORDER: readonly Seat[] = ["N", "O", "Z", "W"] as const;
 
@@ -526,9 +526,13 @@ export interface LiveTableState {
   turn: Seat | null;
   auction: AuctionEntry[];
   trick: TrickCard[];
+  completedTrick?: TrickCard[] | null;
+  completedTrickWinner?: Seat | null;
   tricksWon: { NS: number; EW: number };
   hand: string[];
   dummy: string[] | null;
+  declarerHand?: string[] | null;
+  pendingClaim?: PendingClaim | null;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -548,9 +552,13 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     turn: null,
     auction: [],
     trick: [],
+    completedTrick: null,
+    completedTrickWinner: null,
     tricksWon: { NS: 0, EW: 0 },
     hand: [],
     dummy: null,
+    declarerHand: null,
+    pendingClaim: null,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -632,6 +640,121 @@ export function isDummyRevealed(state: LiveTableState): boolean {
 }
 
 /**
+ * Geeft aan of een stoel een tegenstander is van `role`.
+ */
+export function isOpponentSeat(role: Role | null, seat: Seat): boolean {
+  if (!role || role === "spec") return false;
+  const roleIsNs = role === "N" || role === "Z";
+  const seatIsNs = seat === "N" || seat === "Z";
+  return roleIsNs !== seatIsNs;
+}
+
+/**
+ * Geeft de twee tegenstanders van een claimende stoel terug.
+ */
+export function getClaimOpponents(seat: Seat): [Seat, Seat] {
+  return seat === "N" || seat === "Z" ? ["O", "W"] : ["N", "Z"];
+}
+
+/**
+ * Geeft aan of de opengeklapte dummyhand als apart paneel getoond moet worden.
+ * De dummy zelf ziet uitsluitend de eigen hand (nooit een dubbele kopie).
+ */
+export function shouldShowDummyPanel(state: LiveTableState): boolean {
+  return (
+    isDummyRevealed(state) &&
+    !(state.role !== null && state.role !== "spec" && state.role === state.dummySeat)
+  );
+}
+
+/**
+ * Alleen de dummy mag de hand van de leider zien (tegenstanders nooit).
+ */
+export function shouldShowDeclarerHandToDummy(state: LiveTableState): boolean {
+  return (
+    isDummyRevealed(state) &&
+    state.role !== null &&
+    state.role !== "spec" &&
+    state.role === state.dummySeat &&
+    Array.isArray(state.declarerHand) &&
+    state.declarerHand.length > 0
+  );
+}
+
+/**
+ * Geeft aan of `role` de alert-uitleg van `bidderSeat` mag zien (tegenstander, speler zelf of kijker; nooit partner).
+ */
+export function canViewAlertText(role: Role | null, bidderSeat: Seat): boolean {
+  if (role === "spec") return true;
+  if (!role) return false;
+  return role === bidderSeat || isOpponentSeat(role, bidderSeat);
+}
+
+/**
+ * Aantal resterende slagen op basis van de huidige stand (0..13).
+ */
+export function getRemainingTricks(state: LiveTableState): number {
+  const played = state.tricksWon.NS + state.tricksWon.EW;
+  return Math.max(0, Math.min(13, 13 - played));
+}
+
+/**
+ * Formatteert een numerieke of tekstuele server-score (bijv. 400 -> "+400", -100 -> "-100", 0 -> "0").
+ */
+export function formatLiveScoreValue(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value > 0 ? `+${value}` : String(value);
+  }
+  if (typeof value === "string" && value.trim()) {
+    return value.trim();
+  }
+  return null;
+}
+
+/**
+ * Haalt uitsluitend de door de server meegeleverde bordscore op uit `lastBoardResult`.
+ * Geen eigen scoreberekening aan clientzijde.
+ */
+export function getLiveBoardScore(
+  state: LiveTableState
+): { value: string; side?: "NS" | "EW" } | null {
+  const result = state.lastBoardResult;
+  if (!result) return null;
+  const direct = formatLiveScoreValue(result.score);
+  if (direct !== null) return { value: direct };
+  const nsVal = formatLiveScoreValue(result.scoreNS ?? result.scoreNs ?? result.nsScore);
+  if (nsVal !== null) return { value: nsVal, side: "NS" };
+  const ewVal = formatLiveScoreValue(result.scoreEW ?? result.scoreEw ?? result.ewScore);
+  if (ewVal !== null) return { value: ewVal, side: "EW" };
+  return null;
+}
+
+/**
+ * Geeft aan of de huidige speler een claim mag indienen.
+ */
+export function canSubmitClaim(state: LiveTableState): boolean {
+  const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
+  const isPlayer = state.role !== null && state.role !== "spec";
+  return (
+    isPlayPhase &&
+    isPlayer &&
+    state.role !== state.dummySeat &&
+    !state.pendingClaim &&
+    getRemainingTricks(state) > 0
+  );
+}
+
+/**
+ * Geeft aan of de huidige speler nog mag reageren (accepteren/weigeren) op een openstaande claim.
+ */
+export function canRespondToClaim(state: LiveTableState): boolean {
+  const claim = state.pendingClaim;
+  if (!claim || !state.role || state.role === "spec") return false;
+  if (!isOpponentSeat(state.role, claim.by)) return false;
+  return claim.responses[state.role] === undefined;
+}
+
+/**
  * Visuele knopstatus: eigen handkaarten zijn alleen speelbaar in OPENING_LEAD/PLAYING (niet PAUSED)
  * wanneer de speler zelf aan de beurt is en niet als blinde speelt.
  */
@@ -641,6 +764,7 @@ export function canPlayOwnHandCards(state: LiveTableState): boolean {
   return (
     isPlayPhase &&
     isPlayer &&
+    !state.pendingClaim &&
     state.turn === state.role &&
     state.role !== state.dummySeat
   );
@@ -656,11 +780,66 @@ export function canPlayDummyCards(state: LiveTableState): boolean {
   return (
     isPlayPhase &&
     isPlayer &&
+    !state.pendingClaim &&
     isDummyRevealed(state) &&
     state.role === state.declarer &&
     state.dummySeat !== null &&
     state.turn === state.dummySeat
   );
+}
+
+/**
+ * Bepaalt of een gedwongen singleton in de gevraagde kleur automatisch bijgespeeld mag worden (Law 44C).
+ * Nooit bij het uitkomen, nooit bij renonce en nooit bij 2+ kaarten in de gevraagde kleur.
+ */
+export function findLiveAutoSingletonCard(
+  state: LiveTableState,
+  autoSingletonEnabled: boolean
+): { card: string; source: "own" | "dummy" } | null {
+  if (!autoSingletonEnabled) return null;
+  if (state.trick.length < 1 || state.trick.length >= 4) return null;
+  if (!state.turn || state.trick.some((t) => t.seat === state.turn)) return null;
+
+  const canOwn = canPlayOwnHandCards(state);
+  const canDummy = !canOwn && canPlayDummyCards(state);
+  if (!canOwn && !canDummy) return null;
+
+  const leadSuit = parseCardCode(state.trick[0].card).suit;
+  if (!leadSuit) return null;
+
+  const activeCards = canOwn ? state.hand : (state.dummy ?? []);
+  const matching = activeCards.filter((card) => parseCardCode(card).suit === leadSuit);
+  if (matching.length === 1) {
+    return { card: matching[0], source: canOwn ? "own" : "dummy" };
+  }
+  return null;
+}
+
+function normalizePendingClaim(val: unknown): PendingClaim | null {
+  if (!val || typeof val !== "object" || Array.isArray(val)) return null;
+  const obj = val as Record<string, unknown>;
+  if (!isSeat(obj.by)) return null;
+  const tricks =
+    typeof obj.tricks === "number" && Number.isFinite(obj.tricks)
+      ? Math.max(0, Math.min(13, Math.floor(obj.tricks)))
+      : 0;
+  const reason = typeof obj.reason === "string" ? obj.reason : "";
+  const claimId = typeof obj.claimId === "string" && obj.claimId.trim() ? obj.claimId.trim() : undefined;
+  const responses: Partial<Record<Seat, "accept" | "reject">> = {};
+  if (obj.responses && typeof obj.responses === "object" && !Array.isArray(obj.responses)) {
+    for (const [seatKey, respVal] of Object.entries(obj.responses as Record<string, unknown>)) {
+      if (isSeat(seatKey) && (respVal === "accept" || respVal === "reject")) {
+        responses[seatKey] = respVal;
+      }
+    }
+  }
+  return {
+    ...(claimId ? { claimId } : {}),
+    by: obj.by,
+    tricks,
+    reason,
+    responses,
+  };
 }
 
 /**
@@ -710,9 +889,15 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       turn: msg.turn,
       auction: [...msg.auction],
       trick: [...msg.trick],
+      completedTrick: null,
+      completedTrickWinner: null,
       tricksWon: { NS: msg.tricksWon.NS, EW: msg.tricksWon.EW },
       hand: [...msg.hand],
       dummy: Array.isArray(msg.dummy) ? [...msg.dummy] : null,
+      declarerHand: Array.isArray(msg.declarerHand) ? [...msg.declarerHand] : null,
+      pendingClaim: normalizePendingClaim(
+        (msg as typeof msg & { pendingClaim?: unknown }).pendingClaim
+      ),
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -768,8 +953,12 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           dummySeat: null,
           auction: [],
           trick: [],
+          completedTrick: null,
+          completedTrickWinner: null,
           tricksWon: { NS: 0, EW: 0 },
           dummy: null,
+          declarerHand: null,
+          pendingClaim: null,
           lastBoardResult: null,
           currentSeq: incomingSeq ?? base.currentSeq,
           lastSeq:
@@ -783,12 +972,17 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       }
 
       case "bid_made": {
+        const alertText =
+          typeof p.alertText === "string" && p.alertText.trim()
+            ? p.alertText.trim()
+            : undefined;
         const entry: AuctionEntry | null =
           isSeat(p.seat) && typeof p.call === "string"
             ? {
                 seat: p.seat,
                 call: p.call,
                 ...(typeof p.alert === "boolean" ? { alert: p.alert } : {}),
+                ...(alertText ? { alertText } : {}),
               }
             : null;
         return withSeq({
@@ -807,6 +1001,9 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           : isStringArray(p.cards)
             ? [...p.cards]
             : base.dummy;
+        const nextDeclarerHand = isStringArray(p.declarerHand)
+          ? [...p.declarerHand]
+          : base.declarerHand ?? null;
         const nextDeclarer = isSeat(p.declarer) ? p.declarer : base.declarer;
         const nextDummySeat = isSeat(p.dummySeat)
           ? p.dummySeat
@@ -814,6 +1011,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         return withSeq({
           ...base,
           dummy: dummyCards,
+          declarerHand: nextDeclarerHand,
           dummySeat: nextDummySeat,
           declarer: nextDeclarer,
           turn: resolveNextTurn(p, base.turn),
@@ -834,11 +1032,18 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           seat && card && base.dummy && seat === base.dummySeat
             ? base.dummy.filter((c) => c !== card)
             : base.dummy;
+        const nextDeclarerHand =
+          seat && card && base.declarerHand && seat === base.declarer
+            ? base.declarerHand.filter((c) => c !== card)
+            : base.declarerHand;
         return withSeq({
           ...base,
           trick: nextTrick,
+          completedTrick: null,
+          completedTrickWinner: null,
           hand: nextHand,
           dummy: nextDummy,
+          declarerHand: nextDeclarerHand,
           turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
         });
@@ -846,13 +1051,63 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
 
       case "trick_won": {
         const nextTurn = resolveNextTurn(p, isSeat(p.winner) ? p.winner : base.turn);
+        const winner = isSeat(p.winner) ? p.winner : null;
         return withSeq({
           ...base,
           trick: [],
+          completedTrick: base.trick.length > 0 ? [...base.trick] : null,
+          completedTrickWinner: winner,
           tricksWon: isTricksWon(p.tricksWon)
             ? { NS: p.tricksWon.NS, EW: p.tricksWon.EW }
             : base.tricksWon,
           turn: nextTurn,
+        });
+      }
+
+      case "claim_proposed": {
+        const normalized = normalizePendingClaim({
+          claimId: p.claimId,
+          by: p.by ?? p.seat ?? p.claimant,
+          tricks: p.tricks,
+          reason: typeof p.explanation === "string" ? p.explanation : p.reason,
+          responses: p.responses,
+        });
+        return withSeq({
+          ...base,
+          pendingClaim: normalized ?? base.pendingClaim ?? null,
+        });
+      }
+
+      case "claim_response": {
+        if (!base.pendingClaim || !isSeat(p.seat) || typeof p.accept !== "boolean") {
+          return withSeq(base);
+        }
+        return withSeq({
+          ...base,
+          pendingClaim: {
+            ...base.pendingClaim,
+            responses: {
+              ...base.pendingClaim.responses,
+              [p.seat]: p.accept ? "accept" : "reject",
+            },
+          },
+        });
+      }
+
+      case "claim_resolved": {
+        const accepted = p.accepted === true;
+        return withSeq({
+          ...base,
+          pendingClaim: null,
+          tricksWon: isTricksWon(p.tricksWon)
+            ? { NS: p.tricksWon.NS, EW: p.tricksWon.EW }
+            : base.tricksWon,
+          phase: typeof p.phase === "string"
+            ? (p.phase as TablePhase)
+            : accepted
+              ? "BOARD_FINISHED"
+              : base.phase,
+          ...(accepted ? { turn: null, lastBoardResult: { ...p } } : {}),
         });
       }
 
@@ -861,6 +1116,9 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           ...base,
           phase: "BOARD_FINISHED",
           turn: null,
+          completedTrick: null,
+          completedTrickWinner: null,
+          pendingClaim: null,
           tricksWon: isTricksWon(p.tricksWon)
             ? { NS: p.tricksWon.NS, EW: p.tricksWon.EW }
             : base.tricksWon,

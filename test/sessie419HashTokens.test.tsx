@@ -15,7 +15,7 @@ import { RemoteTableTransport } from '../src/network/RemoteTableTransport';
 import { NetworkPanel } from '../src/network/NetworkPanel';
 import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
 import { verzamelAlphaFeedbackContext } from '../src/ui/components/AlphaFeedbackModal';
-import type { ProtocolLogEntry } from '../src/network/protocol';
+import type { ProtocolLogEntry } from '../src/network/clientTypes';
 
 class MockWebSocket {
   static OPEN = 1;

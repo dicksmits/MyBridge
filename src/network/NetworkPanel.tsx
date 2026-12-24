@@ -12,7 +12,8 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
-import type { ConnectionStatus, ProtocolLogEntry, Role } from './protocol';
+import type { Role } from './protocol';
+import type { ConnectionStatus, ProtocolLogEntry } from './clientTypes';
 import {
   leesVerbindingsParamsUitUrl,
   redactProtocolPayload,

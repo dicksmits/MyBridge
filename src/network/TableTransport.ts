@@ -1,13 +1,12 @@
+import type { Role, TablePhase } from "./protocol";
 import type {
   ConnectionStatus,
   ErrorMessage,
   EventMessage,
   ProtocolLogEntry,
-  Role,
   SnapshotMessage,
-  TablePhase,
   WelcomeMessage,
-} from "./protocol";
+} from "./clientTypes";
 
 export interface RoundChangedMessage {
   type: "round_changed";
@@ -42,8 +41,10 @@ export interface TableTransport {
   reconnect(): void;
   disconnect(): void;
   startMockBoard(reqId?: string): void;
-  sendBid(call: string, alert?: boolean, reqId?: string): void;
+  sendBid(call: string, alert?: boolean, reqId?: string, alertText?: string): void;
   sendPlay(card: string, reqId?: string): void;
+  sendClaim?(tricks: number, explanation: string, reqId?: string): void;
+  sendClaimResponse?(accept: boolean, reqId?: string): void;
   getPhase(): TablePhase | null;
   getLastSeq(): number;
   getReadyState?(): number | null;

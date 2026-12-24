@@ -1,11 +1,10 @@
 import type {
   ClientMessage,
-  ConnectionStatus,
-  ProtocolLogEntry,
   Role,
   ServerMessage,
   TablePhase,
 } from "./protocol";
+import type { ConnectionStatus, ProtocolLogEntry } from "./clientTypes";
 import type {
   RoundChangedMessage,
   TableConnectOptions,
@@ -387,18 +386,39 @@ export class RemoteTableTransport implements TableTransport {
     this.send({ v: 1, type: "start_mock_board", ...(reqId !== undefined ? { reqId } : {}) });
   }
 
-  sendBid(call: string, alert?: boolean, reqId?: string): void {
+  sendBid(call: string, alert?: boolean, reqId?: string, alertText?: string): void {
+    const trimmedAlertText = alert && typeof alertText === "string" ? alertText.trim() : "";
     this.send({
       v: 1,
       type: "bid",
       call,
       ...(alert !== undefined ? { alert } : {}),
+      ...(trimmedAlertText ? { alertText: trimmedAlertText } : {}),
       ...(reqId !== undefined ? { reqId } : {}),
     });
   }
 
   sendPlay(card: string, reqId?: string): void {
     this.send({ v: 1, type: "play", card, ...(reqId !== undefined ? { reqId } : {}) });
+  }
+
+  sendClaim(tricks: number, explanation: string, reqId?: string): void {
+    this.send({
+      v: 1,
+      type: "claim",
+      tricks: Math.max(0, Math.min(13, Math.floor(tricks))),
+      explanation: explanation.trim(),
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
+  }
+
+  sendClaimResponse(accept: boolean, reqId?: string): void {
+    this.send({
+      v: 1,
+      type: "claim_response",
+      accept,
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
   }
 
   getPhase(): TablePhase | null {

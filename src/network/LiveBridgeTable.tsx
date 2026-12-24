@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Clock,
+  Flag,
   PauseCircle,
   Play,
   RefreshCw,
@@ -17,14 +18,13 @@ import {
   savePreferences,
   type PlayerPreferences,
 } from '../utils/playerPreferences';
+import type { Role, Seat } from './protocol';
 import type {
   ConnectionStatus,
-  ErrorCode,
-  ErrorMessage,
+  ExtendedErrorCode,
+  OptionalSeqErrorMessage,
   ProtocolLogEntry,
-  Role,
-  Seat,
-} from './protocol';
+} from './clientTypes';
 import {
   CLOSE_CODE_REPLACED,
   CLOSE_CODE_TABLE_EXPIRED,
@@ -38,16 +38,26 @@ import {
   buildAuctionRows,
   canPlayDummyCards,
   canPlayOwnHandCards,
+  canRespondToClaim,
+  canSubmitClaim,
+  canViewAlertText,
   createInitialLiveTableState,
   fetchPlayerSeat,
+  findLiveAutoSingletonCard,
   formatCardDisplay,
   formatLiveTableDocumentTitle,
+  getClaimOpponents,
+  getFullSeatName,
+  getLiveBoardScore,
+  getRemainingTricks,
   getRotatedSeatPositions,
   groupHandBySuit,
   hasPlayerSeatChanged,
   heeftDeprecatedQueryToken,
-  isDummyRevealed,
+  isOpponentSeat,
   migreerLegacyQueryTokensNaarHash,
+  shouldShowDeclarerHandToDummy,
+  shouldShowDummyPanel,
   type CurrentPlayerSeatSnapshot,
   type LiveTableState,
 } from './liveTableState';
@@ -55,6 +65,8 @@ import {
 const MAX_LOG_ENTRIES = 40;
 const ERROR_AUTO_DISMISS_MS = 6000;
 const PLAYER_SEAT_POLL_INTERVAL_MS = 4000;
+const LIVE_TRICK_HOLD_MS = 1800;
+const LIVE_AUTO_SINGLETON_DELAY_MS = 400;
 const BID_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const;
 const BID_SUITS = ['♣', '♦', '♥', '♠', 'SA'] as const;
 
@@ -79,7 +91,7 @@ export interface LiveBridgeTableProps {
   initialState?: LiveTableState;
   initialConnectionStatus?: ConnectionStatus;
   initialCloseNotice?: LiveCloseNotice | null;
-  initialError?: ErrorMessage | null;
+  initialError?: OptionalSeqErrorMessage | null;
   initialDebugOpen?: boolean;
   initialPlayerSeatStatus?: PlayerSeatViewStatus;
   initialPlayerSeatRound?: number | null;
@@ -120,7 +132,7 @@ function getDisplayCallLabel(call: string, lang: 'nl' | 'en' | 'fr'): string {
 }
 
 function getFriendlyErrorKey(
-  code: ErrorCode
+  code: ExtendedErrorCode
 ):
   | 'liveTable.foutWrongPhase'
   | 'liveTable.foutNotYourTurn'
@@ -250,9 +262,15 @@ export function LiveBridgeTable({
   const [tableState, setTableState] = useState<LiveTableState>(
     () => initialState ?? createInitialLiveTableState(urlParams.tableId ?? '')
   );
-  const [lastError, setLastError] = useState<ErrorMessage | null>(initialError);
+  const [lastError, setLastError] = useState<OptionalSeqErrorMessage | null>(initialError);
   const [messageLog, setMessageLog] = useState<ProtocolLogEntry[]>([]);
   const [alertChecked, setAlertChecked] = useState<boolean>(false);
+  const [alertText, setAlertText] = useState<string>('');
+  const [dismissedTrickKey, setDismissedTrickKey] = useState<string | null>(null);
+  const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
+  const [claimTricks, setClaimTricks] = useState<number>(0);
+  const [claimReason, setClaimReason] = useState<string>('');
+  const autoPlayedSingletonKeyRef = useRef<string | null>(null);
 
   const transportRef = useRef<RemoteTableTransport | null>(null);
   const reqCounterRef = useRef<number>(0);
@@ -616,15 +634,28 @@ export function LiveBridgeTable({
     [setTaal]
   );
 
+  const handleToggleAutoSingleton = useCallback((checked: boolean) => {
+    const latest = getStoredPreferences();
+    savePreferences({ ...latest, speelSingletonAutomatisch: checked });
+    setPlayerPrefs((prev) => ({ ...prev, speelSingletonAutomatisch: checked }));
+  }, []);
+
   const isPaused = tableState.phase === 'PAUSED';
   const isPlayer = tableState.role !== null && tableState.role !== 'spec';
   const isMyTurn = isPlayer && tableState.turn === tableState.role;
   const isBiddingPhase = tableState.phase === 'BIDDING';
+  const isPlayPhase = tableState.phase === 'PLAYING' || tableState.phase === 'OPENING_LEAD';
   const isWaitingForBoard =
     tableState.phase === 'WAITING_FOR_PLAYERS' || tableState.phase === 'READY_FOR_BOARD';
-  const dummyRevealed = isDummyRevealed(tableState);
+  const showDummyPanel = shouldShowDummyPanel(tableState);
+  const showDeclarerHand = shouldShowDeclarerHandToDummy(tableState);
+  const remainingTricks = getRemainingTricks(tableState);
+  const canClaimNow = !isPaused && canSubmitClaim(tableState);
+  const canRespondClaimNow = canRespondToClaim(tableState);
+  const autoSingletonEnabled = Boolean(playerPrefs.speelSingletonAutomatisch);
 
   const canStartBoard = !isPaused && status === 'open' && tableState.role !== 'spec';
+  const alertExplanationMissing = alertChecked && alertText.trim().length === 0;
   const canBidNow = !isPaused && isBiddingPhase && isMyTurn;
   const canPlayOwnHand = canPlayOwnHandCards(tableState);
   const canPlayDummy = canPlayDummyCards(tableState);
@@ -636,17 +667,99 @@ export function LiveBridgeTable({
   };
 
   const handleBid = (call: string) => {
-    if (!canBidNow) return;
+    if (!canBidNow || alertExplanationMissing) return;
     setLastError(null);
-    transportRef.current?.sendBid(call, alertChecked, nextReqId());
+    const trimmedAlert = alertChecked ? alertText.trim() : undefined;
+    transportRef.current?.sendBid(call, alertChecked, nextReqId(), trimmedAlert);
     setAlertChecked(false);
+    setAlertText('');
   };
 
-  const handlePlayCard = (card: string, source: 'own' | 'dummy') => {
-    if (source === 'own' ? !canPlayOwnHand : !canPlayDummy) return;
-    setLastError(null);
-    transportRef.current?.sendPlay(card, nextReqId());
+  const handlePlayCard = useCallback(
+    (card: string, source: 'own' | 'dummy') => {
+      if (source === 'own' ? !canPlayOwnHand : !canPlayDummy) return;
+      setLastError(null);
+      transportRef.current?.sendPlay(card, nextReqId());
+    },
+    [canPlayDummy, canPlayOwnHand, nextReqId]
+  );
+
+  const handleOpenClaimModal = () => {
+    if (!canClaimNow) return;
+    setClaimTricks(remainingTricks);
+    setClaimReason('');
+    setIsClaimModalOpen(true);
   };
+
+  const handleSubmitClaim = () => {
+    const trimmed = claimReason.trim();
+    if (!canClaimNow || !trimmed) return;
+    setLastError(null);
+    transportRef.current?.sendClaim?.(claimTricks, trimmed, nextReqId());
+    setIsClaimModalOpen(false);
+    setClaimReason('');
+  };
+
+  const handleClaimResponse = (accept: boolean) => {
+    if (!canRespondClaimNow || !tableState.pendingClaim) return;
+    setLastError(null);
+    transportRef.current?.sendClaimResponse?.(accept, nextReqId());
+  };
+
+  // Tijdelijke weergave van de voltooide slag met gouden rand op de winnende kaart
+  const completedTrickKey = useMemo(() => {
+    if (!tableState.completedTrick || tableState.completedTrick.length === 0) return null;
+    const cardsKey = tableState.completedTrick.map((t) => `${t.seat}:${t.card}`).join(',');
+    return `${tableState.boardNo ?? 0}:${tableState.tricksWon.NS}-${tableState.tricksWon.EW}:${cardsKey}`;
+  }, [
+    tableState.boardNo,
+    tableState.completedTrick,
+    tableState.tricksWon.EW,
+    tableState.tricksWon.NS,
+  ]);
+
+  useEffect(() => {
+    if (!completedTrickKey || tableState.trick.length > 0) return;
+    const timer = setTimeout(() => {
+      setDismissedTrickKey(completedTrickKey);
+    }, LIVE_TRICK_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [completedTrickKey, tableState.trick.length]);
+
+  // Automatisch bijspelen van een gedwongen singleton (Law 44C) op basis van spelervoorkeur
+  useEffect(() => {
+    if (isPaused || tableState.pendingClaim) return;
+    const candidate = findLiveAutoSingletonCard(tableState, autoSingletonEnabled);
+    if (!candidate) {
+      autoPlayedSingletonKeyRef.current = null;
+      return;
+    }
+    const playKey = `${tableState.boardNo ?? 0}:${tableState.tricksWon.NS + tableState.tricksWon.EW}:${tableState.turn}:${candidate.card}`;
+    if (autoPlayedSingletonKeyRef.current === playKey) return;
+    const timer = setTimeout(() => {
+      autoPlayedSingletonKeyRef.current = playKey;
+      handlePlayCard(candidate.card, candidate.source);
+    }, LIVE_AUTO_SINGLETON_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [
+    autoSingletonEnabled,
+    handlePlayCard,
+    isPaused,
+    tableState,
+  ]);
+
+  // Escape sluit de claim-dialoog
+  useEffect(() => {
+    if (!isClaimModalOpen || typeof window === 'undefined') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsClaimModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isClaimModalOpen]);
 
   const auctionRows = useMemo(
     () => buildAuctionRows(tableState.auction, tableState.dealer),
@@ -671,6 +784,11 @@ export function LiveBridgeTable({
   const dummyHandGroups = useMemo(
     () => (tableState.dummy ? groupHandBySuit(tableState.dummy) : []),
     [tableState.dummy]
+  );
+
+  const declarerHandGroups = useMemo(
+    () => (showDeclarerHand && tableState.declarerHand ? groupHandBySuit(tableState.declarerHand) : []),
+    [showDeclarerHand, tableState.declarerHand]
   );
 
   const seatPositions = useMemo(
@@ -705,13 +823,44 @@ export function LiveBridgeTable({
     };
   }, [headerIdentity]);
 
+  const showHeldCompletedTrick =
+    tableState.trick.length === 0 &&
+    Boolean(completedTrickKey) &&
+    dismissedTrickKey !== completedTrickKey &&
+    Array.isArray(tableState.completedTrick) &&
+    tableState.completedTrick.length > 0;
+
+  const displayedTrick = showHeldCompletedTrick
+    ? (tableState.completedTrick ?? [])
+    : tableState.trick;
+
+  const displayedTrickWinner: Seat | null = showHeldCompletedTrick
+    ? (tableState.completedTrickWinner ?? null)
+    : null;
+
   const trickBySeat = useMemo(() => {
     const map = new Map<Seat, string>();
-    for (const entry of tableState.trick) {
+    for (const entry of displayedTrick) {
       map.set(entry.seat, entry.card);
     }
     return map;
-  }, [tableState.trick]);
+  }, [displayedTrick]);
+
+  const boardScore = useMemo(() => getLiveBoardScore(tableState), [tableState]);
+
+  const latestOpponentAlert = useMemo(() => {
+    for (let i = tableState.auction.length - 1; i >= 0; i -= 1) {
+      const entry = tableState.auction[i];
+      if (
+        entry.alert &&
+        entry.alertText &&
+        isOpponentSeat(tableState.role, entry.seat)
+      ) {
+        return entry;
+      }
+    }
+    return null;
+  }, [tableState.auction, tableState.role]);
 
   const roleBadgeText =
     tableState.role === 'spec'
@@ -931,6 +1080,42 @@ export function LiveBridgeTable({
     );
   };
 
+  const renderDeclarerHandPanel = (slotPos: 'top' | 'left' | 'right' | 'bottom') => {
+    const isHorizontalSlot = slotPos === 'top' || slotPos === 'bottom';
+    return (
+      <div
+        data-testid="live-declarer-hand"
+        data-declarer-position={slotPos}
+        className={`rounded-xl bg-emerald-950/70 border border-amber-400/50 p-2 space-y-1.5 ${
+          isHorizontalSlot ? 'w-full max-w-3xl' : 'w-full'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 text-xs text-amber-100">
+          <span className="font-bold">
+            {t('liveTable.leiderHandLabel')} (
+            {tableState.declarer
+              ? getDisplaySeatLabel(tableState.declarer, taal)
+              : '—'}
+            )
+          </span>
+        </div>
+        <div
+          className={
+            isHorizontalSlot ? 'flex flex-wrap gap-3' : 'flex flex-col gap-1.5'
+          }
+        >
+          {declarerHandGroups.map((group) => (
+            <div key={`declarer-${group.suit}`} className="flex flex-wrap gap-1">
+              {group.cards.map((card) =>
+                renderCardButton(card, false, () => undefined, 'live-declarer')
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const renderCardButton = (
     card: string,
     clickable: boolean,
@@ -961,10 +1146,12 @@ export function LiveBridgeTable({
 
   const renderTrickSlot = (seat: Seat) => {
     const card = trickBySeat.get(seat);
+    const isWinner = displayedTrickWinner === seat && Boolean(card);
     if (!card) {
       return (
         <div
           data-testid={`live-trick-slot-${seat}`}
+          data-is-trick-winner="false"
           className="w-11 h-16 sm:w-12 sm:h-[70px] rounded-lg border border-dashed border-emerald-400/40 bg-emerald-950/30 flex items-center justify-center text-[10px] font-semibold text-emerald-200/60"
         >
           {getDisplaySeatLabel(seat, taal)}
@@ -975,9 +1162,12 @@ export function LiveBridgeTable({
     return (
       <div
         data-testid={`live-trick-slot-${seat}`}
-        className={`w-11 h-16 sm:w-12 sm:h-[70px] rounded-lg border border-slate-300 bg-white shadow-md flex flex-col items-center justify-center font-bold tabular-nums ${
-          isRed ? 'text-red-600' : 'text-slate-900'
-        }`}
+        data-is-trick-winner={isWinner ? 'true' : 'false'}
+        className={`w-11 h-16 sm:w-12 sm:h-[70px] rounded-lg border bg-white flex flex-col items-center justify-center font-bold tabular-nums transition-shadow ${
+          isWinner
+            ? 'border-[#D4AF37] ring-2 ring-[#D4AF37] shadow-lg shadow-amber-400/35'
+            : 'border-slate-300 shadow-md'
+        } ${isRed ? 'text-red-600' : 'text-slate-900'}`}
       >
         <span className="text-sm sm:text-base leading-none">{rankLabel}</span>
         <span className="text-base sm:text-lg leading-none mt-0.5">{suitSymbol}</span>
@@ -1363,6 +1553,78 @@ export function LiveBridgeTable({
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_328px] gap-3 items-start">
           {/* Groene speeltafel (geroteerd op eigen stoel; dummy op eigen windrichting) */}
           <div className="rounded-2xl bg-[#1E5631] border-4 border-[#143B21] shadow-lg p-3 sm:p-4 space-y-3">
+            {/* Openstaande claim-banner met accepteer/weiger voor beide tegenstanders */}
+            {tableState.pendingClaim && (
+              <div
+                data-testid="live-claim-banner"
+                role="alert"
+                className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100 p-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="font-bold flex items-center gap-1.5">
+                    <Flag className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                    <span>
+                      {t('liveTable.claimBannerTitel', {
+                        seat: getFullSeatName(tableState.pendingClaim.by, taal),
+                        tricks: String(tableState.pendingClaim.tricks),
+                      })}
+                    </span>
+                  </div>
+                  {tableState.pendingClaim.reason && (
+                    <div className="text-amber-900 dark:text-amber-200 italic">
+                      “{tableState.pendingClaim.reason}”
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
+                    {getClaimOpponents(tableState.pendingClaim.by).map((oppSeat) => {
+                      const resp = tableState.pendingClaim?.responses[oppSeat];
+                      const statusLabel =
+                        resp === 'accept'
+                          ? t('liveTable.claimGeaccepteerdStatus')
+                          : resp === 'reject'
+                            ? t('liveTable.claimGeweigerdStatus')
+                            : t('liveTable.claimWachtStatus');
+                      return (
+                        <span
+                          key={oppSeat}
+                          data-testid={`live-claim-status-${oppSeat}`}
+                          className={`px-1.5 py-0.5 rounded font-semibold ${
+                            resp === 'accept'
+                              ? 'bg-emerald-200 text-emerald-950'
+                              : resp === 'reject'
+                                ? 'bg-red-200 text-red-950'
+                                : 'bg-amber-200/80 text-amber-950'
+                          }`}
+                        >
+                          {getDisplaySeatLabel(oppSeat, taal)}: {statusLabel}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+                {canRespondClaimNow && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      data-testid="live-claim-accept-btn"
+                      onClick={() => handleClaimResponse(true)}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer"
+                    >
+                      {t('liveTable.claimAccepterenKnop')}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="live-claim-reject-btn"
+                      onClick={() => handleClaimResponse(false)}
+                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-semibold cursor-pointer"
+                    >
+                      {t('liveTable.claimWeigerenKnop')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Boven (partner) */}
             <div
               data-testid="live-seat-slot-top"
@@ -1370,9 +1632,12 @@ export function LiveBridgeTable({
               className="flex flex-col items-center gap-2"
             >
               {renderSeatCard(seatPositions.top)}
-              {dummyRevealed &&
+              {showDummyPanel &&
                 tableState.dummySeat === seatPositions.top &&
                 renderDummyHandPanel('top')}
+              {showDeclarerHand &&
+                tableState.declarer === seatPositions.top &&
+                renderDeclarerHandPanel('top')}
             </div>
 
             {/* Middenrij: Links — Slagarena — Rechts */}
@@ -1383,13 +1648,23 @@ export function LiveBridgeTable({
                 className="flex flex-col items-start gap-2 min-w-0"
               >
                 {renderSeatCard(seatPositions.left)}
-                {dummyRevealed &&
+                {showDummyPanel &&
                   tableState.dummySeat === seatPositions.left &&
                   renderDummyHandPanel('left')}
+                {showDeclarerHand &&
+                  tableState.declarer === seatPositions.left &&
+                  renderDeclarerHandPanel('left')}
               </div>
 
               {/* Centrale slag + bordinfo */}
-              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[180px]">
+              <div
+                onClick={() => {
+                  if (showHeldCompletedTrick && completedTrickKey) {
+                    setDismissedTrickKey(completedTrickKey);
+                  }
+                }}
+                className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[180px]"
+              >
                 <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-emerald-100">
                   <span>
                     {t('liveTable.bordLabel')} #{tableState.boardNo ?? '—'}
@@ -1407,8 +1682,27 @@ export function LiveBridgeTable({
                     <div className="text-[10px] text-emerald-200/80 uppercase font-semibold">
                       {t('liveTable.standLabel')}
                     </div>
-                    <div className="text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap">
+                    <div
+                      data-testid="live-tricks-counter"
+                      className="text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap"
+                    >
                       {nsPair} {tableState.tricksWon.NS} / {ewPair} {tableState.tricksWon.EW}
+                    </div>
+                    <div
+                      data-testid="live-center-score"
+                      className="text-[11px] font-mono font-semibold text-amber-200 tabular-nums whitespace-nowrap min-h-[16px]"
+                    >
+                      {boardScore
+                        ? `${t('liveTable.scoreLabel')}: ${
+                            boardScore.side === 'NS'
+                              ? `${nsPair} `
+                              : boardScore.side === 'EW'
+                                ? `${ewPair} `
+                                : ''
+                          }${boardScore.value}`
+                        : tableState.phase === 'BOARD_FINISHED'
+                          ? `${t('liveTable.scoreLabel')}: —`
+                          : '\u00A0'}
                     </div>
                   </div>
                   <div className="col-start-3 row-start-2">{renderTrickSlot(seatPositions.right)}</div>
@@ -1422,9 +1716,12 @@ export function LiveBridgeTable({
                 className="flex flex-col items-end gap-2 min-w-0"
               >
                 {renderSeatCard(seatPositions.right)}
-                {dummyRevealed &&
+                {showDummyPanel &&
                   tableState.dummySeat === seatPositions.right &&
                   renderDummyHandPanel('right')}
+                {showDeclarerHand &&
+                  tableState.declarer === seatPositions.right &&
+                  renderDeclarerHandPanel('right')}
               </div>
             </div>
 
@@ -1435,13 +1732,16 @@ export function LiveBridgeTable({
               className="flex flex-col items-center gap-2"
             >
               {renderSeatCard(seatPositions.bottom)}
-              {dummyRevealed &&
+              {showDummyPanel &&
                 tableState.dummySeat === seatPositions.bottom &&
                 renderDummyHandPanel('bottom')}
+              {showDeclarerHand &&
+                tableState.declarer === seatPositions.bottom &&
+                renderDeclarerHandPanel('bottom')}
             </div>
 
             {/* Fallback voor dummy wanneer dummySeat niet aan een geldige stoel is gekoppeld */}
-            {dummyRevealed &&
+            {showDummyPanel &&
               !tableState.dummySeat &&
               renderDummyHandPanel('top')}
 
@@ -1450,11 +1750,37 @@ export function LiveBridgeTable({
               data-testid="live-own-hand"
               className="rounded-xl bg-emerald-950/80 border border-emerald-600/60 p-2.5 space-y-1.5 min-h-[108px]"
             >
-              <div className="flex items-center justify-between gap-2 text-xs text-emerald-100">
-                <span className="font-bold">{t('liveTable.eigenHandLabel')}</span>
-                <span className="text-[11px] font-mono tabular-nums text-emerald-200/80">
-                  {tableState.hand.length}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold">{t('liveTable.eigenHandLabel')}</span>
+                  <span className="text-[11px] font-mono tabular-nums text-emerald-200/80">
+                    {tableState.hand.length}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-emerald-100/90 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      data-testid="live-auto-singleton-checkbox"
+                      checked={autoSingletonEnabled}
+                      onChange={(e) => handleToggleAutoSingleton(e.target.checked)}
+                      className="rounded border-emerald-500/70 accent-amber-400"
+                    />
+                    <span>{t('liveTable.autoSingletonLabel')}</span>
+                  </label>
+                  {isPlayPhase && tableState.role !== 'spec' && (
+                    <button
+                      type="button"
+                      data-testid="live-claim-btn"
+                      disabled={!canClaimNow}
+                      onClick={handleOpenClaimModal}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[11px] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <Flag className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>{t('liveTable.claimKnop')}</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {ownHandGroups.length > 0 ? (
@@ -1529,9 +1855,14 @@ export function LiveBridgeTable({
                             );
                           }
                           const isRedSuit = cell.call.includes('♥') || cell.call.includes('♦');
+                          const alertTooltip =
+                            cell.alert && cell.alertText && canViewAlertText(tableState.role, cell.seat)
+                              ? cell.alertText
+                              : t('networkPanel.alertLabel');
                           return (
                             <td
                               key={cIdx}
+                              title={cell.alert ? alertTooltip : undefined}
                               className={`py-1 font-mono font-semibold ${
                                 isRedSuit
                                   ? 'text-red-600 dark:text-red-400'
@@ -1542,7 +1873,7 @@ export function LiveBridgeTable({
                               {cell.alert ? (
                                 <span
                                   className="ml-0.5 text-amber-600 dark:text-amber-400 font-bold"
-                                  title={t('networkPanel.alertLabel')}
+                                  title={alertTooltip}
                                 >*</span>
                               ) : null}
                             </td>
@@ -1553,6 +1884,22 @@ export function LiveBridgeTable({
                   )}
                 </tbody>
               </table>
+
+              <div className="min-h-[28px]">
+                {latestOpponentAlert && (
+                  <div
+                    data-testid="live-opponent-alert-banner"
+                    role="status"
+                    className="px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-300/80 dark:border-amber-700/70 text-[11px] text-amber-950 dark:text-amber-100"
+                  >
+                    <span className="font-bold">
+                      {t('liveTable.alertMeldingLabel')} ({getDisplaySeatLabel(latestOpponentAlert.seat, taal)}{' '}
+                      {getDisplayCallLabel(latestOpponentAlert.call, taal)}):
+                    </span>{' '}
+                    <span>{latestOpponentAlert.alertText}</span>
+                  </div>
+                )}
+              </div>
             </section>
 
             {/* Biedbox (1♣ t/m 7SA, Pas, Dbl (K), Rdbl (RK) + Alert) in fase BIDDING */}
@@ -1571,11 +1918,40 @@ export function LiveBridgeTable({
                       data-testid="live-bid-alert-checkbox"
                       disabled={!canBidNow}
                       checked={alertChecked}
-                      onChange={(e) => setAlertChecked(e.target.checked)}
+                      onChange={(e) => {
+                        const nextChecked = e.target.checked;
+                        setAlertChecked(nextChecked);
+                        if (!nextChecked) setAlertText('');
+                      }}
                       className="rounded border-slate-300 disabled:opacity-50"
                     />
                     <span>{t('networkPanel.alertLabel')}</span>
                   </label>
+                </div>
+
+                {/* Vaste hoogte voor alert-uitlegveld (Zero Layout Shift) */}
+                <div className="min-h-[48px] space-y-0.5">
+                  <input
+                    type="text"
+                    data-testid="live-bid-alert-text"
+                    value={alertText}
+                    disabled={!canBidNow || !alertChecked}
+                    onChange={(e) => setAlertText(e.target.value)}
+                    placeholder={t('liveTable.alertUitlegPlaceholder')}
+                    aria-label={t('liveTable.alertUitlegPlaceholder')}
+                    className={`w-full px-2 py-1 rounded-md border text-xs bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-opacity ${
+                      alertChecked
+                        ? 'opacity-100 border-amber-400 dark:border-amber-600'
+                        : 'opacity-0 pointer-events-none border-slate-200'
+                    }`}
+                  />
+                  <div
+                    className={`text-[10px] text-amber-700 dark:text-amber-300 font-medium leading-tight ${
+                      alertExplanationMissing ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    {t('liveTable.alertUitlegVereistMelding')}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-5 gap-1">
@@ -1588,7 +1964,7 @@ export function LiveBridgeTable({
                           key={rawCall}
                           type="button"
                           data-testid={`live-bid-${rawCall}`}
-                          disabled={!canBidNow}
+                          disabled={!canBidNow || alertExplanationMissing}
                           onClick={() => handleBid(rawCall)}
                           className={`py-1.5 rounded-md border text-xs font-mono font-bold transition-colors tabular-nums ${
                             isRed
@@ -1609,7 +1985,7 @@ export function LiveBridgeTable({
                       key={special}
                       type="button"
                       data-testid={`live-bid-${special}`}
-                      disabled={!canBidNow}
+                      disabled={!canBidNow || alertExplanationMissing}
                       onClick={() => handleBid(special)}
                       className={`py-1.5 rounded-md text-xs font-bold text-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer ${
                         special === 'Pas'
@@ -1638,12 +2014,21 @@ export function LiveBridgeTable({
                 <div className="font-mono tabular-nums text-emerald-800 dark:text-emerald-100">
                   {nsPair} {tableState.tricksWon.NS} / {ewPair} {tableState.tricksWon.EW}
                 </div>
-                {tableState.lastBoardResult &&
-                  typeof tableState.lastBoardResult.score !== 'undefined' && (
-                    <div className="font-mono tabular-nums text-emerald-900 dark:text-emerald-200">
-                      {t('liveTable.scoreLabel')}: {String(tableState.lastBoardResult.score)}
-                    </div>
-                  )}
+                <div
+                  data-testid="live-board-finished-score"
+                  className="font-mono tabular-nums font-semibold text-emerald-900 dark:text-emerald-200"
+                >
+                  {t('liveTable.scoreLabel')}:{' '}
+                  {boardScore
+                    ? `${
+                        boardScore.side === 'NS'
+                          ? `${nsPair} `
+                          : boardScore.side === 'EW'
+                            ? `${ewPair} `
+                            : ''
+                      }${boardScore.value}`
+                    : '—'}
+                </div>
               </section>
             )}
           </aside>
@@ -1671,6 +2056,99 @@ export function LiveBridgeTable({
           onDisconnect={handleDisconnect}
           onClearLog={() => setMessageLog([])}
         />
+        {/* Claim-dialoog met verplicht tekstvak voor uitleg */}
+        {isClaimModalOpen && (
+          <div
+            data-testid="live-claim-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="live-claim-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsClaimModalOpen(false);
+            }}
+          >
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2
+                  id="live-claim-modal-title"
+                  className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"
+                >
+                  <Flag className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <span>{t('liveTable.claimModalTitel')}</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setIsClaimModalOpen(false)}
+                  aria-label={t('liveTable.claimAnnuleerKnop')}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="live-claim-tricks-input"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between"
+                >
+                  <span>{t('liveTable.claimSlagenLabel')}</span>
+                  <span className="font-mono tabular-nums text-amber-700 dark:text-amber-400 font-bold">
+                    {claimTricks} / {remainingTricks}
+                  </span>
+                </label>
+                <input
+                  id="live-claim-tricks-input"
+                  data-testid="live-claim-tricks-input"
+                  type="range"
+                  min={0}
+                  max={remainingTricks}
+                  value={Math.min(claimTricks, remainingTricks)}
+                  onChange={(e) => setClaimTricks(Number(e.target.value))}
+                  className="w-full accent-amber-500"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="live-claim-reason-input"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  {t('liveTable.claimRedenLabel')}
+                </label>
+                <textarea
+                  id="live-claim-reason-input"
+                  data-testid="live-claim-reason-input"
+                  rows={3}
+                  value={claimReason}
+                  onChange={(e) => setClaimReason(e.target.value)}
+                  placeholder={t('liveTable.claimRedenPlaceholder')}
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  data-testid="live-claim-cancel-btn"
+                  onClick={() => setIsClaimModalOpen(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {t('liveTable.claimAnnuleerKnop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="live-claim-submit-btn"
+                  disabled={!claimReason.trim() || !canClaimNow}
+                  onClick={handleSubmitClaim}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {t('liveTable.claimIndienenKnop')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

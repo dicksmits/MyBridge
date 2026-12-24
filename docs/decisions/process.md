@@ -667,6 +667,18 @@ Reden: sessie-administratie.
 ### PRC-S433-1
 Status: actief
 Bron: sessie 433
+Besluit: `src/network/protocol.ts` blijft ongewijzigd gelijk aan de backend; frontend-only types staan in `src/network/clientTypes.ts` —
+Reden: directe sync zonder drift.
+
+### PRC-S433-2
+Status: actief
+Bron: sessie 433
+Besluit: Claim-tests in `test/sessie433VervolgLiveTableUx.test.tsx` (B6) bijgewerkt naar `claim_proposed`, `explanation` en `claim_response` zonder `claimId` —
+Reden: exact backend-contract.
+
+### PRC-S433-3
+Status: actief
+Bron: sessie 433
 Besluit: `APP_SESSION = 433` (`2026-12-24`, B17) —
 Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->

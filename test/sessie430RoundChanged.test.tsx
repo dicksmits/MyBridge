@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { RemoteTableTransport } from '../src/network/RemoteTableTransport';
 import type { RoundChangedMessage } from '../src/network/TableTransport';
 import { hasPlayerSeatChanged } from '../src/network/liveTableState';
-import type { ConnectionStatus, ProtocolLogEntry } from '../src/network/protocol';
+import type { ConnectionStatus, ProtocolLogEntry } from '../src/network/clientTypes';
 
 interface MockWsInstance {
   url: string;
