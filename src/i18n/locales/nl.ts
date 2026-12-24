@@ -1825,12 +1825,13 @@ export const nlVertalingen = {
     spellenGeladenMelding: 'Opgeslagen spellen geladen:',
     analyseExportsTitel: 'DD-analyse & PBN-exports',
     analyseExportsUitleg:
-      'Haal de zittings-PBN op, bereken Double Dummy-resultaten lokaal (of plak JSON), stuur ze terug naar de server en download PBN-bestanden.',
+      'Haal de zittings-PBN op, bereken Double Dummy-resultaten lokaal (of plak JSON), stuur ze terug naar de server en download de bijgewerkte PBN.',
     haalSessiePbnKnop: 'Haal zittings-PBN op',
     berekenDdKnop: 'Bereken DD lokaal',
     uploadDdKnop: 'Upload DD-resultaten',
     downloadSessiePbnKnop: 'Download session.pbn',
     downloadPaarPbnKnop: 'Download PBN',
+    paarPbnUitleg: 'PBN per paar (hand-records / DD-overzichten, zonder gespeelde biedingen of kaarten):',
     ddBerekendMelding: 'Double Dummy berekend voor spellen:',
     ddGeuploadMelding: 'DD-resultaten opgeslagen op de server:',
     ddJsonInvoerSamenvatting: 'Optioneel: DD-resultaten als JSON inladen',
@@ -1840,6 +1841,15 @@ export const nlVertalingen = {
     foutGeenDd: 'Bereken of laad eerst DD-resultaten voordat je uploadt.',
     foutDdJsonOngeldig:
       'Ongeldige DD-JSON. Verwacht {"results":{"1":{"optimumResultTable":{...},"optimumScore":"0","engine":"..."}}} of een lijst met boardNo/tricks/parScoreNs.',
+    importeerPbnKnop: 'Importeer PBN',
+    pbnGeimporteerdMelding: 'Spellen geïmporteerd uit PBN:',
+    pbnImportOverschrijvenVraag:
+      'Er bestaan al spellen in dit toernooi (409). Wil je de bestaande spellen overschrijven met dit bestand?',
+    pbnImportOverschrijvenKnop: 'Overschrijf spellen',
+    foutPbnImportLeeg: 'Geen geldige spellen met [Deal]-tag gevonden in het gekozen PBN-bestand.',
+    foutPbnImportOngeldigeDeal:
+      'Ongeldige [Deal]-tag in het PBN-bestand. Gebruik uitsluitend standaard PBN-kaartaanduidingen (A, K, Q, J, T en 2–9).',
+    spellenAutoGegenereerdMelding: 'Spellen automatisch gegenereerd:',
     loginTitel: 'Inloggen als wedstrijdleider (TD)',
     loginUitleg:
       'Log in met je TD-account om een tijdelijk sessietoken op te halen bij de wedstrijdserver. Het token wordt uitsluitend in geheugen bewaard.',

@@ -20,32 +20,22 @@ describe('Sessie 415 — Netwerk-test achter dev-modus & release-notities Alpha 
     setDevBiddingTraceEnabled(false);
   });
 
-  describe('1. Netwerk-testknop en -paneel uitsluitend in developer-modus', () => {
-    it('verbergt de netwerk-testknop en blokkeert het netwerkpaneel wanneer developer-modus uitstaat', () => {
+  describe('1. (Sessie 432) Ontkoppelde netwerk-testknop en -modal verwijderd van hoofdscherm', () => {
+    it('toont de netwerk-testknop en losse modal nooit wanneer developer-modus uitstaat', () => {
       const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
       expect(geslotenHtml).not.toContain('data-testid="network-test-toggle-btn"');
       expect(geslotenHtml).not.toContain('Netwerk-test');
       expect(geslotenHtml).not.toContain('data-testid="network-panel"');
-
-      // Ook een directe opening via initieleNetworkPanelOpen mag niets tonen voor reguliere gebruikers
-      const geforceerdHtml = renderToStaticMarkup(
-        <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
-      );
-      expect(geforceerdHtml).not.toContain('data-testid="network-test-toggle-btn"');
-      expect(geforceerdHtml).not.toContain('data-testid="network-panel"');
+      expect(geslotenHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
     });
 
-    it('toont de netwerk-testknop en opent het netwerkpaneel wanneer developer-modus aanstaat', () => {
+    it('toont in developer-modus wel de TD-knop maar niet de ontkoppelde netwerk-testknop of modal', () => {
       setDevBiddingTraceEnabled(true);
-      const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
-      expect(geslotenHtml).toContain('data-testid="network-test-toggle-btn"');
-      expect(geslotenHtml).toContain('Netwerk-test');
-      expect(geslotenHtml).not.toContain('data-testid="network-panel"');
-
-      const openHtml = renderToStaticMarkup(
-        <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
-      );
-      expect(openHtml).toContain('data-testid="network-panel"');
+      const devHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
+      expect(devHtml).not.toContain('data-testid="network-test-toggle-btn"');
+      expect(devHtml).not.toContain('Netwerk-test');
+      expect(devHtml).not.toContain('data-testid="network-panel"');
+      expect(devHtml).toContain('data-testid="footer-td-dashboard-btn"');
     });
   });
 

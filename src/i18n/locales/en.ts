@@ -1831,12 +1831,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     spellenGeladenMelding: 'Stored boards loaded:',
     analyseExportsTitel: 'DD analysis & PBN exports',
     analyseExportsUitleg:
-      'Fetch the session PBN, compute Double Dummy results locally (or paste JSON), upload them to the server, and download PBN exports.',
+      'Fetch the session PBN, compute Double Dummy results locally (or paste JSON), upload them to the server, and download the updated PBN.',
     haalSessiePbnKnop: 'Fetch session PBN',
     berekenDdKnop: 'Compute DD locally',
     uploadDdKnop: 'Upload DD results',
     downloadSessiePbnKnop: 'Download session.pbn',
     downloadPaarPbnKnop: 'Download PBN',
+    paarPbnUitleg: 'PBN per pair (hand records / DD summaries, without played auctions or cards):',
     ddBerekendMelding: 'Double Dummy computed for boards:',
     ddGeuploadMelding: 'DD results saved to the server:',
     ddJsonInvoerSamenvatting: 'Optional: import DD results as JSON',
@@ -1846,6 +1847,15 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     foutGeenDd: 'Compute or load DD results before uploading.',
     foutDdJsonOngeldig:
       'Invalid DD JSON. Expected {"results":{"1":{"optimumResultTable":{...},"optimumScore":"0","engine":"..."}}} or a list with boardNo/tricks/parScoreNs.',
+    importeerPbnKnop: 'Import PBN',
+    pbnGeimporteerdMelding: 'Boards imported from PBN:',
+    pbnImportOverschrijvenVraag:
+      'Boards already exist in this tournament (409). Overwrite the existing boards with this file?',
+    pbnImportOverschrijvenKnop: 'Overwrite boards',
+    foutPbnImportLeeg: 'No valid boards with a [Deal] tag were found in the selected PBN file.',
+    foutPbnImportOngeldigeDeal:
+      'Invalid [Deal] tag in the PBN file. Use standard PBN card ranks only (A, K, Q, J, T and 2–9).',
+    spellenAutoGegenereerdMelding: 'Boards auto-generated:',
     loginTitel: 'Tournament Director (TD) sign in',
     loginUitleg:
       'Sign in with your TD account to obtain a temporary session token from the tournament server. The token is kept in memory only.',

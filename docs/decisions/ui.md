@@ -2553,6 +2553,24 @@ Status: actief
 Bron: sessie 431
 Besluit: Automatische uitlog naar het inlogscherm bij elke HTTP `401` —
 Reden: verlopen of ingetrokken TD-sessies worden direct en eenduidig afgehandeld.
+
+### UI-S432-1
+Status: actief
+Bron: sessie 432
+Besluit: Ontkoppelde netwerk-testknop en modal uit `src/App.tsx` verwijderd zonder `src/network/NetworkPanel.tsx` aan te raken —
+Reden: de modal in `App.tsx` had geen live WebSocket-koppeling en alle actieknoppen stonden permanent uit; `LiveBridgeTable` gebruikt `NetworkPanel` wel actief.
+
+### UI-S432-2
+Status: actief
+Bron: sessie 432
+Besluit: Per-paar PBN-exports expliciet gelabeld als hand-records / DD-overzichten zonder gespeelde biedingen of kaarten —
+Reden: voorkomt verkeerde verwachtingen bij de wedstrijdleider; de frontend geeft puur het Worker-exportbestand door.
+
+### UI-S432-3
+Status: actief
+Bron: sessie 432
+Besluit: Auto-`boards/generate` alleen bij ronde 1 met bevestigd `boardCount === 0` en PBN-import met inline `409`-bevestiging (`replace: false` → `replace: true`) —
+Reden: voorkomt overschrijven van bestaande deals/DD-data en vermijdt `window.confirm`.
 <!-- END GENERATED DECISIONS -->
 
 

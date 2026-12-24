@@ -449,5 +449,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 429 | "Sessie 429 (na Alpha 1.2.0) — Vaste spelerlinks (playerToken) & automatisch doorschuiven via /player-seat" | ui | 7 | – |
 | 430 | "Sessie 430 (na Alpha 1.2.0) — Automatisch doorschuiven op WebSocket-event round_changed" | ui | 4 | – |
 | 431 | "Sessie 431 (na Alpha 1.2.0) — TD-login (Bearer), ownerTdId, spelhash/audit, DD-analyse & PBN-exports" | ui | 13 | – |
+| 432 | "Sessie 432 (na Alpha 1.2.0) — DD cache-invalidatie, dode netwerk-modal weg & paar-PBN labels" | ui | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -240,23 +240,20 @@ describe('Sessie 406 (bijgewerkt Sessie 416) — Inklapbaar NetworkPanel & Remot
     expect(openHtml).not.toContain('network-bid-input');
   });
 
-  it('4. hangt subtiele Netwerk-test toggle uitsluitend in developer-modus zonder de Header te verstoren en opent NetworkPanel', () => {
+  it('4. (Sessie 432) toont geen losse ontkoppelde Netwerk-testknop of modal op het hoofdscherm; TD-knop blijft in developer-modus', () => {
     setDevBiddingTraceEnabled(false);
     const zonderDevHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
     expect(zonderDevHtml).not.toContain('data-testid="network-test-toggle-btn"');
     expect(zonderDevHtml).not.toContain('data-testid="network-panel"');
+    expect(zonderDevHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
 
     setDevBiddingTraceEnabled(true);
     try {
-      const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
-      expect(geslotenHtml).toContain('data-testid="network-test-toggle-btn"');
-      expect(geslotenHtml).toContain('Netwerk-test');
-      expect(geslotenHtml).not.toContain('data-testid="network-panel"');
-
-      const openHtml = renderToStaticMarkup(
-        <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
-      );
-      expect(openHtml).toContain('data-testid="network-panel"');
+      const devHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
+      expect(devHtml).not.toContain('data-testid="network-test-toggle-btn"');
+      expect(devHtml).not.toContain('Netwerk-test');
+      expect(devHtml).not.toContain('data-testid="network-panel"');
+      expect(devHtml).toContain('data-testid="footer-td-dashboard-btn"');
     } finally {
       setDevBiddingTraceEnabled(false);
     }

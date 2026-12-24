@@ -1835,12 +1835,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     spellenGeladenMelding: 'Donnes enregistrées chargées :',
     analyseExportsTitel: 'Analyse DD & exports PBN',
     analyseExportsUitleg:
-      'Récupérez le PBN de la session, calculez les résultats Double Dummy localement (ou collez du JSON), envoyez-les au serveur et téléchargez les fichiers PBN.',
+      'Récupérez le PBN de la session, calculez les résultats Double Dummy localement (ou collez du JSON), envoyez-les au serveur et téléchargez le PBN mis à jour.',
     haalSessiePbnKnop: 'Récupérer session.pbn',
     berekenDdKnop: 'Calculer DD localement',
     uploadDdKnop: 'Envoyer résultats DD',
     downloadSessiePbnKnop: 'Télécharger session.pbn',
     downloadPaarPbnKnop: 'Télécharger PBN',
+    paarPbnUitleg: 'PBN par paire (donnes / résumés DD, sans enchères ni cartes jouées) :',
     ddBerekendMelding: 'Double Dummy calculé pour les donnes :',
     ddGeuploadMelding: 'Résultats DD enregistrés sur le serveur :',
     ddJsonInvoerSamenvatting: 'Optionnel : importer des résultats DD en JSON',
@@ -1850,6 +1851,15 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     foutGeenDd: 'Calculez ou chargez d’abord les résultats DD avant l’envoi.',
     foutDdJsonOngeldig:
       'JSON DD invalide. Attendu : {"results":{"1":{"optimumResultTable":{...},"optimumScore":"0","engine":"..."}}} ou une liste avec boardNo/tricks/parScoreNs.',
+    importeerPbnKnop: 'Importer PBN',
+    pbnGeimporteerdMelding: 'Donnes importées depuis PBN :',
+    pbnImportOverschrijvenVraag:
+      'Des donnes existent déjà dans ce tournoi (409). Voulez-vous les écraser avec ce fichier ?',
+    pbnImportOverschrijvenKnop: 'Écraser les donnes',
+    foutPbnImportLeeg: 'Aucune donne valide avec la balise [Deal] trouvée dans le fichier PBN choisi.',
+    foutPbnImportOngeldigeDeal:
+      'Balise [Deal] invalide dans le fichier PBN. Utilisez uniquement les rangs PBN standard (A, K, Q, J, T et 2–9).',
+    spellenAutoGegenereerdMelding: 'Donnes générées automatiquement :',
     loginTitel: 'Connexion arbitre (TD)',
     loginUitleg:
       'Connectez-vous avec votre compte TD pour obtenir un jeton de session temporaire du serveur de tournoi. Le jeton reste uniquement en mémoire.',

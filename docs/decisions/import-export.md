@@ -207,5 +207,11 @@ Status: actief
 Bron: sessie 431
 Besluit: `buildBoardsDdUploadPayload` mapt `TdBoardDdPayload[]` naar `{ results: Record<string, { optimumResultTable?, optimumScore?, engine? }> }`; `parseDdJsonImport` accepteert zowel `{ results }` als legacy array/`{ boards }` —
 Reden: sluit aan op het Worker-contract (`src/tournamentObject.ts` in `MyBridge-tables`) zonder breuk voor bestaande importdata; lokale DD-berekening hergebruikt `src/engine/double-dummy.ts`.
+
+### IMP-S432-1
+Status: actief
+Bron: sessie 432
+Besluit: Na `POST /boards/dd` wordt `sessionPbnText` altijd geïnvalideerd en direct opnieuw opgehaald via `GET /exports/session.pbn` —
+Reden: voorkomt dat `Download session.pbn` de verouderde PBN van vóór de DD-upload teruggeeft, terwijl een mislukte refresh de cache alsnog leegt zodat een volgende download vers ophaalt.
 <!-- END GENERATED DECISIONS -->
 

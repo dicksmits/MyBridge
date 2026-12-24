@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactElement,
+} from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -36,6 +43,7 @@ import {
   berekenParScoreVanMatrix,
   parseDealFromPbn,
 } from '../engine/double-dummy';
+import { parsePBN } from '../engine/pbn';
 import type { Seat } from '../network/protocol';
 import { Kleur } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
@@ -126,6 +134,30 @@ export interface TdBoardDdWorkerEntry {
 
 export interface TdBoardsDdUploadPayload {
   results: Record<string, TdBoardDdWorkerEntry>;
+}
+
+export interface TdImportedBoardDd {
+  optimumResultTable?: Record<string, number>;
+  optimumScore?: string;
+  engine?: string;
+}
+
+export interface TdImportedBoardPayload {
+  boardNo: number;
+  dealer: 'N' | 'E' | 'S' | 'W';
+  vulnerable: 'None' | 'NS' | 'EW' | 'All';
+  deal: string;
+  dd?: TdImportedBoardDd;
+}
+
+export interface TdImportBoardsResult {
+  ok: boolean;
+  importRes: TdAdminRequestResult;
+  conflict: boolean;
+  unauthorized: boolean;
+  boards?: TdTournamentBoard[];
+  boardCount?: number;
+  refreshedPbnText: string | null;
 }
 
 export interface TournamentStatusSnapshot {
@@ -266,6 +298,7 @@ export interface TdDashboardProps {
   initialBoards?: TdTournamentBoard[];
   initialBoardCount?: number | null;
   initialDdCount?: number;
+  initialPendingImportBoards?: TdImportedBoardPayload[] | null;
   onExit?: () => void;
 }
 
@@ -1361,6 +1394,232 @@ export async function uploadBoardsDd(opts: {
   });
 }
 
+export interface UploadBoardsDdAndRefreshResult {
+  ok: boolean;
+  uploadRes: TdAdminRequestResult;
+  cacheInvalidated: boolean;
+  refreshedPbnText: string | null;
+  unauthorized: boolean;
+}
+
+/**
+ * Uploadt DD-resultaten naar POST /boards/dd en invalideert daarna direct
+ * de gecachete zittings-PBN door GET /exports/session.pbn opnieuw op te halen.
+ */
+export async function uploadBoardsDdAndRefreshPbn(opts: {
+  workerUrl: string;
+  tdToken: string;
+  tournamentId: string;
+  ddResults: TdBoardDdPayload[];
+  engine?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<UploadBoardsDdAndRefreshResult> {
+  const uploadRes = await uploadBoardsDd(opts);
+  if (!uploadRes.ok) {
+    return {
+      ok: false,
+      uploadRes,
+      cacheInvalidated: false,
+      refreshedPbnText: null,
+      unauthorized: uploadRes.status === 401,
+    };
+  }
+
+  const encodedId = encodeURIComponent(opts.tournamentId.trim());
+  const pbnRes = await fetchTdExportPbn({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/exports/session.pbn`,
+    tdToken: opts.tdToken,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  if (!pbnRes.ok) {
+    return {
+      ok: true,
+      uploadRes,
+      cacheInvalidated: true,
+      refreshedPbnText: null,
+      unauthorized: pbnRes.status === 401,
+    };
+  }
+
+  return {
+    ok: true,
+    uploadRes,
+    cacheInvalidated: true,
+    refreshedPbnText: pbnRes.text,
+    unauthorized: false,
+  };
+}
+
+function extractOptimumDdFromRawBlock(block: string): TdImportedBoardDd | undefined {
+  const scoreMatch = block.match(/\[OptimumScore\s+"([^"]+)"\]/i);
+  const optimumScore = scoreMatch?.[1]?.trim() || undefined;
+  const optimumResultTable: Record<string, number> = {};
+  const lines = block.replace(/\r\n/g, '\n').split('\n');
+  let inOptimumTable = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^\[OptimumResultTable\b/i.test(trimmed)) {
+      inOptimumTable = true;
+      continue;
+    }
+    if (!inOptimumTable) continue;
+    if (!trimmed || trimmed.startsWith('[')) {
+      inOptimumTable = false;
+      continue;
+    }
+    const rowMatch = trimmed.match(/^([NESW])\s+(NT|[CDHS])\s+(\d{1,2})$/i);
+    if (!rowMatch) continue;
+    const key = `${rowMatch[1].toUpperCase()}${rowMatch[2].toUpperCase()}`;
+    const tricks = Number.parseInt(rowMatch[3], 10);
+    if (VALID_OPTIMUM_KEYS.has(key) && Number.isFinite(tricks) && tricks >= 0 && tricks <= 13) {
+      optimumResultTable[key] = tricks;
+    }
+  }
+  const hasTable = Object.keys(optimumResultTable).length > 0;
+  if (!hasTable && !optimumScore) return undefined;
+  return {
+    ...(optimumScore ? { optimumScore } : {}),
+    ...(hasTable ? { optimumResultTable } : {}),
+    engine: 'PBN-import',
+  };
+}
+
+const STRICT_PBN_DEAL_REGEX =
+  /^[NESW]:[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*(?:\s+[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*){3}$/;
+
+/**
+ * Parset een lokaal .pbn-bestand via de bestaande PBN-parser naar het import-payloadformaat
+ * `{ boardNo, dealer, vulnerable, deal, dd? }`.
+ * Weigert [Deal]-tags met ongeldige rangtekens buiten A, K, Q, J, T en 2-9.
+ */
+export function parsePbnForImport(pbnText: string): TdImportedBoardPayload[] {
+  const trimmed = pbnText.trim();
+  if (!trimmed) return [];
+
+  const parsedDeals = parsePBN(trimmed);
+  if (parsedDeals.length === 0) return [];
+
+  const rawBlocks = trimmed
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter((block) => /\[(Deal|Board|North|South|East|West)\s+"/i.test(block));
+
+  const ddByBoardNo = new Map<number, TdImportedBoardDd>();
+  const ddByIndex = new Map<number, TdImportedBoardDd>();
+  rawBlocks.forEach((block, idx) => {
+    const dd = extractOptimumDdFromRawBlock(block);
+    if (!dd) return;
+    ddByIndex.set(idx, dd);
+    const boardMatch = block.match(/\[Board\s+"(\d+)"\]/i);
+    if (boardMatch) {
+      const boardNo = Number.parseInt(boardMatch[1], 10);
+      if (Number.isFinite(boardNo) && boardNo > 0) {
+        ddByBoardNo.set(boardNo, dd);
+      }
+    }
+  });
+
+  const out: TdImportedBoardPayload[] = [];
+  parsedDeals.forEach((dealObj, idx) => {
+    const dealTag = dealObj.tags.find((tag) => tag.name.toUpperCase() === 'DEAL')?.value?.trim();
+    const reconstructedDeal =
+      dealObj.hands.north &&
+      dealObj.hands.east &&
+      dealObj.hands.south &&
+      dealObj.hands.west
+        ? `N:${dealObj.hands.north} ${dealObj.hands.east} ${dealObj.hands.south} ${dealObj.hands.west}`
+        : '';
+    const dealStr = dealTag && dealTag !== '?' ? dealTag : reconstructedDeal;
+    if (!dealStr) return;
+
+    const boardNo =
+      typeof dealObj.board === 'number' && Number.isFinite(dealObj.board) && dealObj.board > 0
+        ? Math.floor(dealObj.board)
+        : out.length + 1;
+
+    if (!STRICT_PBN_DEAL_REGEX.test(dealStr)) {
+      throw new Error(
+        `Ongeldige PBN [Deal]-tag bij spel ${boardNo}: alleen A, K, Q, J, T en 2-9 zijn toegestaan.`
+      );
+    }
+    const dd = ddByBoardNo.get(boardNo) ?? ddByIndex.get(idx);
+
+    out.push({
+      boardNo,
+      dealer: dealObj.dealer ?? 'N',
+      vulnerable: dealObj.vulnerable ?? 'None',
+      deal: dealStr,
+      ...(dd ? { dd } : {}),
+    });
+  });
+
+  return out;
+}
+
+/**
+ * Importeert PBN-spellen via `POST /tournaments/:id/boards/import` en ververst bij succes
+ * zowel `GET /boards` als `GET /exports/session.pbn`. Geeft bij HTTP 409 `conflict: true` terug.
+ */
+export async function importBoardsFromPbn(opts: {
+  workerUrl: string;
+  tdToken: string;
+  tournamentId: string;
+  boards: TdImportedBoardPayload[];
+  replace: boolean;
+  fetchImpl?: typeof fetch;
+}): Promise<TdImportBoardsResult> {
+  const encodedId = encodeURIComponent(opts.tournamentId.trim());
+  const importRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/boards/import`,
+    method: 'POST',
+    tdToken: opts.tdToken,
+    body: {
+      boards: opts.boards,
+      replace: opts.replace,
+    },
+    fetchImpl: opts.fetchImpl,
+  });
+
+  if (!importRes.ok) {
+    return {
+      ok: false,
+      importRes,
+      conflict: importRes.status === 409,
+      unauthorized: importRes.status === 401,
+      refreshedPbnText: null,
+    };
+  }
+
+  const boardsRes = await tdAdminRequest({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/boards`,
+    method: 'GET',
+    tdToken: opts.tdToken,
+    fetchImpl: opts.fetchImpl,
+  });
+  const parsedBoards = boardsRes.ok ? parseTournamentBoardsResponse(boardsRes.data) : null;
+
+  const pbnRes = await fetchTdExportPbn({
+    workerUrl: opts.workerUrl,
+    path: `/tournaments/${encodedId}/exports/session.pbn`,
+    tdToken: opts.tdToken,
+    fetchImpl: opts.fetchImpl,
+  });
+
+  return {
+    ok: true,
+    importRes,
+    conflict: false,
+    unauthorized: boardsRes.status === 401 || pbnRes.status === 401,
+    ...(parsedBoards ? { boards: parsedBoards.boards, boardCount: parsedBoards.count } : {}),
+    refreshedPbnText: pbnRes.ok ? pbnRes.text : null,
+  };
+}
+
 function triggerBrowserTextDownload(
   filename: string,
   content: string,
@@ -1467,12 +1726,14 @@ export async function generateRoundAndRefresh(opts: {
   movement?: FlexibleMovementInput | null;
   localPairs?: readonly TdRegisteredPair[];
   taal?: 'nl' | 'en' | 'fr';
+  autoGenerateBoardsIfEmpty?: boolean;
   fetchImpl?: typeof fetch;
 }): Promise<{
   ok: boolean;
   genRes: TdAdminRequestResult;
   statusRes?: TdAdminRequestResult;
   pairsRes?: TdAdminRequestResult;
+  boardsRes?: TdAdminRequestResult;
   pairsSynced?: boolean;
   syncedPairCount?: number;
   placeholderPairs?: string[];
@@ -1486,6 +1747,9 @@ export async function generateRoundAndRefresh(opts: {
   tablesEmpty: boolean;
   missingPairKeys: string[];
   warnings: string[];
+  boardsAutoGenerated?: boolean;
+  boards?: TdTournamentBoard[];
+  boardCount?: number;
 }> {
   const cleanedId = opts.tournamentId.trim();
   const encodedId = encodeURIComponent(cleanedId);
@@ -1645,15 +1909,82 @@ export async function generateRoundAndRefresh(opts: {
       : undefined;
   const tableInvites = extractTokensByTable(genRes.data, tables, pairs);
   const { missingPairKeys, warnings } = parseGenerateRoundWarnings(genRes.data);
+  const parsedStatus = statusRes.ok ? parseTournamentStatus(statusRes.data) : null;
+  let boardsAutoGenerated: boolean | undefined;
+  let boards: TdTournamentBoard[] | undefined;
+  let boardCount: number | undefined;
+  let boardsRes: TdAdminRequestResult | undefined;
+
+  if (opts.autoGenerateBoardsIfEmpty) {
+    boardsAutoGenerated = false;
+    if (opts.round === 1 && statusRes.ok) {
+      let shouldGenerateBoards = parsedStatus?.boardCount === 0;
+      if (parsedStatus?.boardCount === undefined) {
+        const preBoardsRes = await tdAdminRequest({
+          workerUrl: opts.workerUrl,
+          path: `/tournaments/${encodedId}/boards`,
+          method: 'GET',
+          tdToken: opts.tdToken,
+          fetchImpl: opts.fetchImpl,
+        });
+        boardsRes = preBoardsRes;
+        if (preBoardsRes.ok) {
+          const preParsed = parseTournamentBoardsResponse(preBoardsRes.data);
+          if (preParsed.count > 0) {
+            boards = preParsed.boards;
+            boardCount = preParsed.count;
+            if (parsedStatus) {
+              parsedStatus.boardCount = preParsed.count;
+            }
+          } else {
+            shouldGenerateBoards = true;
+          }
+        }
+      }
+
+      if (shouldGenerateBoards) {
+        const genBoardsRes = await tdAdminRequest({
+          workerUrl: opts.workerUrl,
+          path: `/tournaments/${encodedId}/boards/generate`,
+          method: 'POST',
+          tdToken: opts.tdToken,
+          body: {},
+          fetchImpl: opts.fetchImpl,
+        });
+        boardsRes = genBoardsRes;
+        if (genBoardsRes.ok) {
+          boardsAutoGenerated = true;
+          const refreshBoardsRes = await tdAdminRequest({
+            workerUrl: opts.workerUrl,
+            path: `/tournaments/${encodedId}/boards`,
+            method: 'GET',
+            tdToken: opts.tdToken,
+            fetchImpl: opts.fetchImpl,
+          });
+          boardsRes = refreshBoardsRes;
+          if (refreshBoardsRes.ok) {
+            const parsedRefreshed = parseTournamentBoardsResponse(refreshBoardsRes.data);
+            boards = parsedRefreshed.boards;
+            boardCount = parsedRefreshed.count;
+            if (parsedStatus) {
+              parsedStatus.boardCount = parsedRefreshed.count;
+            }
+          }
+        }
+      }
+    }
+  }
+
   return {
     ok: true,
     genRes,
     statusRes,
     ...(pairsRes ? { pairsRes } : {}),
+    ...(boardsRes ? { boardsRes } : {}),
     pairsSynced,
     ...(syncedPairCount !== undefined ? { syncedPairCount } : {}),
     ...(placeholderPairs !== undefined ? { placeholderPairs } : {}),
-    ...(statusRes.ok ? { status: parseTournamentStatus(statusRes.data) } : {}),
+    ...(statusRes.ok ? { status: parsedStatus } : {}),
     ...(pairs.length > 0 ? { pairs } : {}),
     tables,
     ...(flags !== undefined ? { flags } : {}),
@@ -1661,6 +1992,9 @@ export async function generateRoundAndRefresh(opts: {
     tablesEmpty: tables.length === 0,
     missingPairKeys,
     warnings,
+    ...(boardsAutoGenerated !== undefined ? { boardsAutoGenerated } : {}),
+    ...(boards !== undefined ? { boards } : {}),
+    ...(boardCount !== undefined ? { boardCount } : {}),
   };
 }
 
@@ -2449,6 +2783,7 @@ export function TdDashboard({
   initialBoards = [],
   initialBoardCount = null,
   initialDdCount = 0,
+  initialPendingImportBoards = null,
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -2486,6 +2821,10 @@ export function TdDashboard({
   const [ddResults, setDdResults] = useState<TdBoardDdPayload[]>([]);
   const [ddCount, setDdCount] = useState<number>(initialDdCount);
   const [ddJsonInput, setDdJsonInput] = useState<string>('');
+  const [pendingImportBoards, setPendingImportBoards] = useState<
+    TdImportedBoardPayload[] | null
+  >(initialPendingImportBoards);
+  const pbnImportInputRef = useRef<HTMLInputElement | null>(null);
   const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [activeInvites, setActiveInvites] = useState<TdTableInvites | null>(initialInvites);
   const [tableInvites, setTableInvites] = useState<TdTableInvites[]>(initialTableInvites);
@@ -2954,19 +3293,31 @@ export function TdDashboard({
     setBusyAction('upload-dd');
     setFeedback(null);
     try {
-      const res = await uploadBoardsDd({
+      const res = await uploadBoardsDdAndRefreshPbn({
         workerUrl,
         tdToken,
         tournamentId: trimmedTournamentId,
         ddResults,
       });
-      setLastResponse(res.data ?? { status: res.status, errorCode: res.errorCode });
+      setLastResponse(
+        res.uploadRes.data ?? {
+          status: res.uploadRes.status,
+          errorCode: res.uploadRes.errorCode,
+        }
+      );
       if (!res.ok) {
-        if (res.status === 401) {
+        if (res.unauthorized) {
           handleAutoLogout401();
           return;
         }
-        setFeedback({ type: 'error', text: formatErrorText(res) });
+        setFeedback({ type: 'error', text: formatErrorText(res.uploadRes) });
+        return;
+      }
+      if (res.cacheInvalidated) {
+        setSessionPbnText(res.refreshedPbnText ?? '');
+      }
+      if (res.unauthorized) {
+        handleAutoLogout401();
         return;
       }
       setFeedback({
@@ -2976,6 +3327,98 @@ export function TdDashboard({
     } finally {
       setBusyAction(null);
     }
+  };
+
+  const runPbnImport = async (boardsToImport: TdImportedBoardPayload[], replace: boolean) => {
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    setBusyAction('import-pbn');
+    setFeedback(null);
+    try {
+      const res = await importBoardsFromPbn({
+        workerUrl,
+        tdToken,
+        tournamentId: trimmedTournamentId,
+        boards: boardsToImport,
+        replace,
+      });
+      setLastResponse(
+        res.importRes.data ?? {
+          status: res.importRes.status,
+          errorCode: res.importRes.errorCode,
+        }
+      );
+      if (!res.ok) {
+        if (res.unauthorized) {
+          setPendingImportBoards(null);
+          handleAutoLogout401();
+          return;
+        }
+        if (res.conflict) {
+          setPendingImportBoards(boardsToImport);
+          setFeedback({ type: 'error', text: t('tdDashboard.pbnImportOverschrijvenVraag') });
+          return;
+        }
+        setFeedback({ type: 'error', text: formatErrorText(res.importRes) });
+        return;
+      }
+
+      setPendingImportBoards(null);
+      if (res.boards !== undefined) {
+        setBoards(res.boards);
+      }
+      if (res.boardCount !== undefined) {
+        setBoardCount(res.boardCount);
+      }
+      setSessionPbnText(res.refreshedPbnText ?? '');
+      if (res.unauthorized) {
+        handleAutoLogout401();
+        return;
+      }
+      setFeedback({
+        type: 'ok',
+        text: `${t('tdDashboard.pbnGeimporteerdMelding')} ${res.boardCount ?? boardsToImport.length}`,
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handlePbnFileSelected = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!trimmedTournamentId) {
+      setFeedback({ type: 'error', text: t('tdDashboard.foutToernooiOntbreekt') });
+      return;
+    }
+    const text = await file.text();
+    let parsed: TdImportedBoardPayload[];
+    try {
+      parsed = parsePbnForImport(text);
+    } catch {
+      setPendingImportBoards(null);
+      setFeedback({ type: 'error', text: t('tdDashboard.foutPbnImportOngeldigeDeal') });
+      return;
+    }
+    if (parsed.length === 0) {
+      setPendingImportBoards(null);
+      setFeedback({ type: 'error', text: t('tdDashboard.foutPbnImportLeeg') });
+      return;
+    }
+    await runPbnImport(parsed, false);
+  };
+
+  const handleConfirmOverwriteImport = async () => {
+    if (!pendingImportBoards || pendingImportBoards.length === 0) return;
+    await runPbnImport(pendingImportBoards, true);
+  };
+
+  const handleCancelOverwriteImport = () => {
+    setPendingImportBoards(null);
+    setFeedback(null);
   };
 
   const handleDownloadSessionPbn = async () => {
@@ -3376,6 +3819,7 @@ export function TdDashboard({
         movement: movementData,
         localPairs: pairsDraft,
         taal,
+        autoGenerateBoardsIfEmpty: true,
       });
       setLastResponse(
         result.genRes.data ?? {
@@ -3433,12 +3877,26 @@ export function TdDashboard({
         return;
       }
 
+      if (result.boardsRes?.status === 401) {
+        handleAutoLogout401();
+        return;
+      }
+      if (result.boards !== undefined) {
+        setBoards(result.boards);
+      }
+      if (result.boardCount !== undefined) {
+        setBoardCount(result.boardCount);
+      }
+
       const syncSuffix = result.pairsSynced
         ? ` · ${t('tdDashboard.parenAutoGesynctMelding')} ${result.syncedPairCount ?? 0}`
         : '';
+      const autoBoardsSuffix = result.boardsAutoGenerated
+        ? ` · ${t('tdDashboard.spellenAutoGegenereerdMelding')} ${result.boardCount ?? 0}`
+        : '';
       setFeedback({
         type: 'ok',
-        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum} (${result.tables.length})${syncSuffix}`,
+        text: `${t('tdDashboard.rondeGegenereerd')} ${roundNum} (${result.tables.length})${syncSuffix}${autoBoardsSuffix}`,
       });
     } finally {
       setBusyAction(null);
@@ -5668,25 +6126,85 @@ export function TdDashboard({
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('tdDashboard.downloadSessiePbnKnop')}</span>
             </button>
+
+            <input
+              ref={pbnImportInputRef}
+              type="file"
+              accept=".pbn,text/plain"
+              data-testid="td-import-pbn-input"
+              onChange={(e) => void handlePbnFileSelected(e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              data-testid="td-import-pbn-btn"
+              disabled={isBusy || !trimmedTournamentId}
+              onClick={() => pbnImportInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-600/40 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-950/70 disabled:opacity-50 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('tdDashboard.importeerPbnKnop')}</span>
+            </button>
           </div>
 
-          {pairsDraft.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {pairsDraft.map((pair) => (
+          {pendingImportBoards && pendingImportBoards.length > 0 && (
+            <div
+              data-testid="td-overwrite-boards-prompt"
+              className="rounded-lg border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
+            >
+              <p className="text-xs font-medium text-amber-950 dark:text-amber-100 flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <span>{t('tdDashboard.pbnImportOverschrijvenVraag')}</span>
+              </p>
+              <div className="flex items-center gap-2 shrink-0">
                 <button
-                  key={pair.pairKey}
                   type="button"
-                  data-testid={`td-download-pair-pbn-${pair.pairKey}`}
-                  disabled={isBusy || !trimmedTournamentId}
-                  onClick={() => void handleDownloadPairPbn(pair.pairKey)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer tabular-nums"
+                  data-testid="td-confirm-overwrite-boards-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleConfirmOverwriteImport()}
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white disabled:opacity-50 cursor-pointer"
                 >
-                  <Download className="w-3 h-3" aria-hidden="true" />
-                  <span>
-                    {t('tdDashboard.downloadPaarPbnKnop')} {pair.pairKey}
-                  </span>
+                  {t('tdDashboard.pbnImportOverschrijvenKnop')}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  data-testid="td-cancel-overwrite-boards-btn"
+                  disabled={isBusy}
+                  onClick={handleCancelOverwriteImport}
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                >
+                  {t('tdDashboard.annuleerKnop')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {pairsDraft.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              <p
+                data-testid="td-pair-pbn-hint"
+                className="text-[11px] text-slate-500 dark:text-slate-400"
+              >
+                {t('tdDashboard.paarPbnUitleg')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {pairsDraft.map((pair) => (
+                  <button
+                    key={pair.pairKey}
+                    type="button"
+                    data-testid={`td-download-pair-pbn-${pair.pairKey}`}
+                    title={t('tdDashboard.paarPbnUitleg')}
+                    disabled={isBusy || !trimmedTournamentId}
+                    onClick={() => void handleDownloadPairPbn(pair.pairKey)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer tabular-nums"
+                  >
+                    <Download className="w-3 h-3" aria-hidden="true" />
+                    <span>
+                      {t('tdDashboard.downloadPaarPbnKnop')} {pair.pairKey}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

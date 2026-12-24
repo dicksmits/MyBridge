@@ -651,5 +651,17 @@ Status: actief
 Bron: sessie 431
 Besluit: Bewuste update van zeven bestaande TD-testbestanden (`sessie273`, `sessie421`, `sessie426`, `sessie428`, `sessie428PairsAutoSync`, `sessie429`, `sessie431TdAccessBoardsExports`, B6) van `adminKey`/`X-Admin-Key` naar `tdToken`/`Authorization: Bearer` met `initialTdToken` en typefoutcorrectie `AHBV` → `AHVB` (Aas-Heer-Vrouw-Boer) in `sessie431TdAuthAndBoards.test.tsx` —
 Reden: `X-Admin-Key` is bewust uit de frontend verwijderd; URL-stripping- en publieke `/player-seat`-checks bleven onaangetast.
+
+### PRC-S432-1
+Status: actief
+Bron: sessie 432
+Besluit: Bewuste update van `test/sessie406NetworkPanel.test.tsx` (test 4) en `test/sessie415DevNetwerkEnRelease120.test.tsx` (sectie 1, B6) —
+Reden: beide tests verwachtten nog de verwijderde `network-test-toggle-btn` en `initieleNetworkPanelOpen`-modal op het hoofdscherm.
+
+### PRC-S432-2
+Status: actief
+Bron: sessie 432
+Besluit: `APP_SESSION = 432` (`2026-12-23`, B17) —
+Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 
