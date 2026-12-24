@@ -1653,6 +1653,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     toernooiAfgelopenUitleg: 'Ce tournoi est terminé. Merci d’avoir participé !',
     spelerSeatFoutMelding: 'Impossible de récupérer votre attribution de table pour le moment.',
     rondeLabel: 'Tour',
+    geverKortLabel: 'D',
+    geverTitelLabel: 'Donneur',
+    taalKeuzeLabel: 'Langue',
   },
   tdDashboard: {
     titel: 'Tableau de bord Arbitre / Admin',

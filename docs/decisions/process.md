@@ -663,5 +663,11 @@ Status: actief
 Bron: sessie 432
 Besluit: `APP_SESSION = 432` (`2026-12-23`, B17) —
 Reden: sessie-administratie.
+
+### PRC-S433-1
+Status: actief
+Bron: sessie 433
+Besluit: `APP_SESSION = 433` (`2026-12-24`, B17) —
+Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

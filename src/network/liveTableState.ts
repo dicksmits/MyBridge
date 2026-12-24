@@ -10,13 +10,6 @@ import type {
 
 export const SEAT_ORDER: readonly Seat[] = ["N", "O", "Z", "W"] as const;
 
-const SUIT_ORDER: Record<string, number> = {
-  S: 0,
-  H: 1,
-  D: 2,
-  C: 3,
-};
-
 const RANK_ORDER: Record<string, number> = {
   A: 14,
   K: 13,
@@ -919,16 +912,139 @@ export function parseCardCode(card: string): { suit: string; rank: string } {
   };
 }
 
+export interface TableSeatPositions {
+  bottom: Seat;
+  left: Seat;
+  top: Seat;
+  right: Seat;
+}
+
+export interface HandSortPreferences {
+  sorteervolgorde?: 'standaard' | 'kleurlengte' | 'hcp';
+  kleurVolgorde?: 'shrk' | 'shkr' | 'khsr';
+  kaartRichting?: 'hoog_naar_laag' | 'laag_naar_hoog';
+}
+
+const SUIT_LIST_BY_PREFERENCE: Record<'shrk' | 'shkr' | 'khsr', readonly ('S' | 'H' | 'D' | 'C')[]> = {
+  shrk: ['S', 'H', 'D', 'C'],
+  shkr: ['S', 'H', 'C', 'D'],
+  khsr: ['C', 'H', 'S', 'D'],
+};
+
 /**
- * Sorteert kaarten voor weergave op ♠, ♥, ♦, ♣ en waarde A, H, V, B, 10..2.
+ * Roteert de 4 stoelen met de klok mee (N -> O -> Z -> W) zodat de eigen stoel
+ * altijd onderin staat en partner bovenin. Voor kijkers of onbekende rol is Z onderin.
  */
-export function sortHandCards(cards: readonly string[]): string[] {
+export function getRotatedSeatPositions(role: Role | null | undefined): TableSeatPositions {
+  const bottom: Seat =
+    role === 'N' || role === 'O' || role === 'Z' || role === 'W' ? role : 'Z';
+  const bottomIdx = SEAT_ORDER.indexOf(bottom);
+  return {
+    bottom,
+    left: SEAT_ORDER[(bottomIdx + 1) % 4],
+    top: SEAT_ORDER[(bottomIdx + 2) % 4],
+    right: SEAT_ORDER[(bottomIdx + 3) % 4],
+  };
+}
+
+/**
+ * Geeft de volledige gelokaliseerde windrichting voor headers en document.title.
+ */
+export function getFullSeatName(seat: Seat, lang: 'nl' | 'en' | 'fr' = 'nl'): string {
+  if (lang === 'en') {
+    if (seat === 'N') return 'North';
+    if (seat === 'O') return 'East';
+    if (seat === 'Z') return 'South';
+    return 'West';
+  }
+  if (lang === 'fr') {
+    if (seat === 'N') return 'Nord';
+    if (seat === 'O') return 'Est';
+    if (seat === 'Z') return 'Sud';
+    return 'Ouest';
+  }
+  if (seat === 'N') return 'Noord';
+  if (seat === 'O') return 'Oost';
+  if (seat === 'Z') return 'Zuid';
+  return 'West';
+}
+
+/**
+ * Bouwt een duidelijke venster-/tabtitel zoals "T1 - Noord (a)" voor multi-venstergebruik.
+ */
+export function formatLiveTableDocumentTitle(opts: {
+  tableId?: string | null;
+  role?: Role | null;
+  playerName?: string | null;
+  lang?: 'nl' | 'en' | 'fr';
+  spectatorLabel?: string;
+}): string {
+  const lang = opts.lang ?? 'nl';
+  const tableId = (opts.tableId ?? '').trim();
+  const playerName = (opts.playerName ?? '').trim();
+  const roleLabel =
+    opts.role === 'spec'
+      ? opts.spectatorLabel || (lang === 'en' ? 'Spectator' : lang === 'fr' ? 'Spectateur' : 'Kijker')
+      : opts.role
+        ? getFullSeatName(opts.role, lang)
+        : '';
+
+  const identity =
+    roleLabel && playerName
+      ? `${roleLabel} (${playerName})`
+      : roleLabel || playerName || '';
+
+  if (tableId && identity) return `${tableId} - ${identity}`;
+  if (identity) return identity;
+  if (tableId) return tableId;
+  return 'MyBridge';
+}
+
+/**
+ * Sorteert kaarten voor weergave; standaard ♠, ♥, ♦, ♣ en hoog naar laag (A, H, V, B, 10..2).
+ * Respecteert optionele spelervoorkeuren (kleurvolgorde, richting, kleurlengte, hcp).
+ */
+export function sortHandCards(
+  cards: readonly string[],
+  preferences?: HandSortPreferences
+): string[] {
+  const suitOrderList = SUIT_LIST_BY_PREFERENCE[preferences?.kleurVolgorde ?? 'shrk'];
+  const suitRankMap: Record<string, number> = {
+    [suitOrderList[0]]: 0,
+    [suitOrderList[1]]: 1,
+    [suitOrderList[2]]: 2,
+    [suitOrderList[3]]: 3,
+  };
+  const isAscending = preferences?.kaartRichting === 'laag_naar_hoog';
+  const sortMode = preferences?.sorteervolgorde ?? 'standaard';
+
+  const suitCounts: Record<string, number> = {};
+  if (sortMode === 'kleurlengte') {
+    for (const c of cards) {
+      const s = parseCardCode(c).suit;
+      suitCounts[s] = (suitCounts[s] ?? 0) + 1;
+    }
+  }
+
   return [...cards].sort((a, b) => {
     const pa = parseCardCode(a);
     const pb = parseCardCode(b);
-    const suitDiff = (SUIT_ORDER[pa.suit] ?? 9) - (SUIT_ORDER[pb.suit] ?? 9);
+
+    if (sortMode === 'hcp') {
+      const rankDiff = (RANK_ORDER[pb.rank] ?? 0) - (RANK_ORDER[pa.rank] ?? 0);
+      if (rankDiff !== 0) return isAscending ? -rankDiff : rankDiff;
+      return (suitRankMap[pa.suit] ?? 9) - (suitRankMap[pb.suit] ?? 9);
+    }
+
+    if (sortMode === 'kleurlengte') {
+      const lenDiff = (suitCounts[pb.suit] ?? 0) - (suitCounts[pa.suit] ?? 0);
+      if (lenDiff !== 0) return lenDiff;
+    }
+
+    const suitDiff = (suitRankMap[pa.suit] ?? 9) - (suitRankMap[pb.suit] ?? 9);
     if (suitDiff !== 0) return suitDiff;
-    return (RANK_ORDER[pb.rank] ?? 0) - (RANK_ORDER[pa.rank] ?? 0);
+    const rankDiff = (RANK_ORDER[pb.rank] ?? 0) - (RANK_ORDER[pa.rank] ?? 0);
+    return isAscending ? -rankDiff : rankDiff;
   });
 }
 
@@ -951,12 +1067,34 @@ export function formatCardDisplay(
 }
 
 /**
- * Groepeert een hand in 4 kleurgroepen (♠, ♥, ♦, ♣), elke groep gesorteerd van hoog naar laag.
+ * Groepeert een hand in kleurgroepen (standaard ♠, ♥, ♦, ♣, hoog naar laag).
+ * Respecteert optionele spelervoorkeuren voor kleurvolgorde, richting en sorteermodus.
  */
-export function groupHandBySuit(cards: readonly string[]): Array<{ suit: string; symbol: string; isRed: boolean; cards: string[] }> {
-  const sorted = sortHandCards(cards);
+export function groupHandBySuit(
+  cards: readonly string[],
+  preferences?: HandSortPreferences
+): Array<{ suit: string; symbol: string; isRed: boolean; cards: string[] }> {
+  const sorted = sortHandCards(cards, preferences);
+  if (sorted.length === 0) return [];
+
+  if (preferences?.sorteervolgorde === 'hcp') {
+    return [{ suit: 'ALL', symbol: '', isRed: false, cards: sorted }];
+  }
+
+  const baseSuitList = SUIT_LIST_BY_PREFERENCE[preferences?.kleurVolgorde ?? 'shrk'];
+  const suitCounts: Record<string, number> = {};
+  for (const c of sorted) {
+    const s = parseCardCode(c).suit;
+    suitCounts[s] = (suitCounts[s] ?? 0) + 1;
+  }
+
+  const orderedSuits =
+    preferences?.sorteervolgorde === 'kleurlengte'
+      ? [...baseSuitList].sort((a, b) => (suitCounts[b] ?? 0) - (suitCounts[a] ?? 0))
+      : baseSuitList;
+
   const groups: Array<{ suit: string; symbol: string; isRed: boolean; cards: string[] }> = [];
-  for (const suit of ["S", "H", "D", "C"] as const) {
+  for (const suit of orderedSuits) {
     const suitCards = sorted.filter((c) => parseCardCode(c).suit === suit);
     if (suitCards.length > 0) {
       groups.push({

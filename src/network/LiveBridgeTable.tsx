@@ -10,6 +10,13 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
+import {
+  getOpgeslagenTaalVoorkeur,
+  getStoredPreferences,
+  registreerVoorkeurListener,
+  savePreferences,
+  type PlayerPreferences,
+} from '../utils/playerPreferences';
 import type {
   ConnectionStatus,
   ErrorCode,
@@ -34,6 +41,8 @@ import {
   createInitialLiveTableState,
   fetchPlayerSeat,
   formatCardDisplay,
+  formatLiveTableDocumentTitle,
+  getRotatedSeatPositions,
   groupHandBySuit,
   hasPlayerSeatChanged,
   heeftDeprecatedQueryToken,
@@ -184,7 +193,8 @@ export function LiveBridgeTable({
   initialPlayerSeatError = null,
   onExit,
 }: LiveBridgeTableProps): ReactElement {
-  const { t, taal } = useTranslation();
+  const { t, taal, setTaal } = useTranslation();
+  const [playerPrefs, setPlayerPrefs] = useState<PlayerPreferences>(() => getStoredPreferences());
 
   const [urlParams] = useState(() => {
     const search =
@@ -578,6 +588,34 @@ export function LiveBridgeTable({
     return () => clearTimeout(timer);
   }, [lastError]);
 
+  // Synchroniseer spelervoorkeuren (kaartsortering & taal) zodra ze wijzigen
+  useEffect(() => {
+    return registreerVoorkeurListener((nextPrefs) => {
+      setPlayerPrefs(nextPrefs);
+    });
+  }, []);
+
+  // Pas opgeslagen taalvoorkeur toe bij openen in de browser (zonder SSR-taal te overschrijven)
+  useEffect(() => {
+    const opgeslagenTaal = getOpgeslagenTaalVoorkeur();
+    if (opgeslagenTaal === 'nl' || opgeslagenTaal === 'en' || opgeslagenTaal === 'fr') {
+      if (opgeslagenTaal !== taal) {
+        setTaal(opgeslagenTaal);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleLanguageChange = useCallback(
+    (nextLang: 'nl' | 'en' | 'fr') => {
+      setTaal(nextLang);
+      const latest = getStoredPreferences();
+      savePreferences({ ...latest, taal: nextLang });
+      setPlayerPrefs((prev) => ({ ...prev, taal: nextLang }));
+    },
+    [setTaal]
+  );
+
   const isPaused = tableState.phase === 'PAUSED';
   const isPlayer = tableState.role !== null && tableState.role !== 'spec';
   const isMyTurn = isPlayer && tableState.turn === tableState.role;
@@ -616,14 +654,56 @@ export function LiveBridgeTable({
   );
 
   const ownHandGroups = useMemo(
-    () => groupHandBySuit(tableState.hand),
-    [tableState.hand]
+    () =>
+      groupHandBySuit(tableState.hand, {
+        sorteervolgorde: playerPrefs.sorteervolgorde,
+        kleurVolgorde: playerPrefs.kleurVolgorde,
+        kaartRichting: playerPrefs.kaartRichting,
+      }),
+    [
+      playerPrefs.kaartRichting,
+      playerPrefs.kleurVolgorde,
+      playerPrefs.sorteervolgorde,
+      tableState.hand,
+    ]
   );
 
   const dummyHandGroups = useMemo(
     () => (tableState.dummy ? groupHandBySuit(tableState.dummy) : []),
     [tableState.dummy]
   );
+
+  const seatPositions = useMemo(
+    () => getRotatedSeatPositions(tableState.role),
+    [tableState.role]
+  );
+
+  const effectiveTableId = tableState.tableId || tableId || '';
+  const effectiveOwnSeatInfo =
+    tableState.role && tableState.role !== 'spec'
+      ? tableState.seats.find((s) => s.seat === tableState.role)
+      : undefined;
+  const effectiveOwnName = (effectiveOwnSeatInfo?.name || clientName || '').trim();
+  const headerIdentity = useMemo(
+    () =>
+      formatLiveTableDocumentTitle({
+        tableId: effectiveTableId,
+        role: tableState.role,
+        playerName: effectiveOwnName,
+        lang: taal,
+        spectatorLabel: t('liveTable.kijkerLabel'),
+      }),
+    [effectiveOwnName, effectiveTableId, t, taal, tableState.role]
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const prevTitle = document.title;
+    document.title = headerIdentity;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [headerIdentity]);
 
   const trickBySeat = useMemo(() => {
     const map = new Map<Seat, string>();
@@ -656,6 +736,7 @@ export function LiveBridgeTable({
       isRobot: false,
     };
     const isActiveTurn = !isPaused && tableState.turn === seat;
+    const isDealer = tableState.dealer === seat;
     const isDeclarer = tableState.declarer === seat;
     const isDummy = tableState.dummySeat === seat;
     const isMe = tableState.role === seat;
@@ -664,6 +745,8 @@ export function LiveBridgeTable({
       <div
         key={`strip-${seat}`}
         data-testid={`live-seat-strip-${seat}`}
+        data-is-turn={isActiveTurn ? 'true' : 'false'}
+        data-is-dealer={isDealer ? 'true' : 'false'}
         className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border bg-white dark:bg-slate-900 text-xs transition-colors min-w-0 ${
           isActiveTurn
             ? 'border-amber-400 ring-2 ring-amber-400/50'
@@ -694,6 +777,14 @@ export function LiveBridgeTable({
           <span className="sr-only">
             {info.connected ? t('liveTable.onlineLabel') : t('liveTable.offlineLabel')}
           </span>
+          {isDealer && (
+            <span
+              title={t('liveTable.geverTitelLabel')}
+              className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white text-[10px] font-bold"
+            >
+              {t('liveTable.geverKortLabel')}
+            </span>
+          )}
           {isMe && (
             <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 text-[10px] font-semibold">
               {t('liveTable.jijLabel')}
@@ -721,6 +812,7 @@ export function LiveBridgeTable({
       isRobot: false,
     };
     const isActiveTurn = !isPaused && tableState.turn === seat;
+    const isDealer = tableState.dealer === seat;
     const isDeclarer = tableState.declarer === seat;
     const isDummy = tableState.dummySeat === seat;
     const isMe = tableState.role === seat;
@@ -729,10 +821,14 @@ export function LiveBridgeTable({
       <div
         key={seat}
         data-testid={`live-seat-${seat}`}
-        className={`rounded-xl px-3 py-2 border bg-emerald-950/75 text-white transition-colors min-w-[128px] max-w-[200px] ${
+        data-is-turn={isActiveTurn ? 'true' : 'false'}
+        data-is-dealer={isDealer ? 'true' : 'false'}
+        className={`rounded-xl px-3 py-2 border transition-colors min-w-[136px] max-w-[216px] text-white ${
           isActiveTurn
-            ? 'border-amber-300 ring-2 ring-amber-400/80'
-            : 'border-emerald-700/70'
+            ? 'border-amber-300 ring-2 ring-amber-400/90 bg-emerald-900/95 shadow-lg shadow-amber-400/20'
+            : isDealer
+              ? 'border-slate-200/80 bg-emerald-950/85'
+              : 'border-emerald-700/70 bg-emerald-950/75'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -752,16 +848,27 @@ export function LiveBridgeTable({
               {getSeatDisplayName(info)}
             </span>
           </div>
-          {isMe && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-700 text-emerald-50 shrink-0">
-              {t('liveTable.jijLabel')}
-            </span>
-          )}
+          <div className="flex items-center gap-1 shrink-0">
+            {isDealer && (
+              <span
+                data-testid={`live-dealer-badge-${seat}`}
+                title={t('liveTable.geverTitelLabel')}
+                className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-900 shrink-0"
+              >
+                {t('liveTable.geverKortLabel')}
+              </span>
+            )}
+            {isMe && (
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-700 text-emerald-50 shrink-0">
+                {t('liveTable.jijLabel')}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="mt-1 min-h-[18px] flex flex-wrap items-center gap-1">
+        <div className="mt-1 min-h-[20px] flex flex-wrap items-center gap-1">
           {isActiveTurn && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-300 text-slate-950">
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-300 text-slate-950">
               {t('liveTable.aanBeurtLabel')}
             </span>
           )}
@@ -775,6 +882,50 @@ export function LiveBridgeTable({
               {t('liveTable.dummyLabel')}
             </span>
           )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderDummyHandPanel = (slotPos: 'top' | 'left' | 'right' | 'bottom') => {
+    const isHorizontalSlot = slotPos === 'top' || slotPos === 'bottom';
+    return (
+      <div
+        data-testid="live-dummy-hand"
+        data-dummy-position={slotPos}
+        className={`rounded-xl bg-emerald-950/70 border border-sky-400/50 p-2 space-y-1.5 ${
+          isHorizontalSlot ? 'w-full max-w-3xl' : 'w-full'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 text-xs text-sky-100">
+          <span className="font-bold">
+            {t('liveTable.dummyHandLabel')} (
+            {tableState.dummySeat
+              ? getDisplaySeatLabel(tableState.dummySeat, taal)
+              : '—'}
+            )
+          </span>
+          <span className="text-[11px] font-mono tabular-nums text-sky-200/80">
+            {canPlayDummy ? t('liveTable.dummyAanBeurtLabel') : ''}
+          </span>
+        </div>
+        <div
+          className={
+            isHorizontalSlot ? 'flex flex-wrap gap-3' : 'flex flex-col gap-1.5'
+          }
+        >
+          {dummyHandGroups.map((group) => (
+            <div key={`dummy-${group.suit}`} className="flex flex-wrap gap-1">
+              {group.cards.map((card) =>
+                renderCardButton(
+                  card,
+                  canPlayDummy,
+                  () => handlePlayCard(card, 'dummy'),
+                  'live-dummy'
+                )
+              )}
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -856,27 +1007,30 @@ export function LiveBridgeTable({
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
-              {t('liveTable.titel')}
+            <h1
+              data-testid="live-player-header-identity"
+              className="text-sm sm:text-base font-bold leading-tight truncate text-amber-200"
+            >
+              {headerIdentity}
             </h1>
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-emerald-100/85 tabular-nums">
+              <span>{t('liveTable.titel')}</span>
               {tournamentId && (
                 <>
+                  <span className="text-emerald-400/70">·</span>
                   <span data-testid="live-tournament-badge" className="truncate">
                     {tournamentId}
                   </span>
-                  <span className="text-emerald-400/70">·</span>
                 </>
               )}
               {playerSeatRound !== null && (
                 <>
+                  <span className="text-emerald-400/70">·</span>
                   <span data-testid="live-round-badge" className="truncate">
                     {t('liveTable.rondeLabel')} {playerSeatRound}
                   </span>
-                  <span className="text-emerald-400/70">·</span>
                 </>
               )}
-              <span className="truncate">{tableState.tableId || tableId || '—'}</span>
               <span className="text-emerald-400/70">·</span>
               <span
                 data-testid="live-role-badge"
@@ -892,6 +1046,30 @@ export function LiveBridgeTable({
         </div>
 
         <div className="flex items-center gap-2">
+          <div
+            data-testid="live-lang-switcher"
+            role="group"
+            aria-label={t('liveTable.taalKeuzeLabel')}
+            className="inline-flex items-center rounded-lg border border-emerald-600/60 bg-emerald-950/60 p-0.5 text-[11px] font-bold"
+          >
+            {(['nl', 'en', 'fr'] as const).map((langOpt) => (
+              <button
+                key={langOpt}
+                type="button"
+                data-testid={`live-lang-btn-${langOpt}`}
+                aria-pressed={taal === langOpt}
+                onClick={() => handleLanguageChange(langOpt)}
+                className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer uppercase ${
+                  taal === langOpt
+                    ? 'bg-amber-300 text-slate-950'
+                    : 'text-emerald-100/80 hover:text-white'
+                }`}
+              >
+                {langOpt}
+              </button>
+            ))}
+          </div>
+
           {tableState.role !== 'spec' && (
             <button
               type="button"
@@ -1183,14 +1361,32 @@ export function LiveBridgeTable({
 
         {/* Hoofdindeling: groene speeltafel + biedverloop/biedbox zijpaneel */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_328px] gap-3 items-start">
-          {/* Groene speeltafel */}
+          {/* Groene speeltafel (geroteerd op eigen stoel; dummy op eigen windrichting) */}
           <div className="rounded-2xl bg-[#1E5631] border-4 border-[#143B21] shadow-lg p-3 sm:p-4 space-y-3">
-            {/* Noord */}
-            <div className="flex justify-center">{renderSeatCard('N')}</div>
+            {/* Boven (partner) */}
+            <div
+              data-testid="live-seat-slot-top"
+              data-position="top"
+              className="flex flex-col items-center gap-2"
+            >
+              {renderSeatCard(seatPositions.top)}
+              {dummyRevealed &&
+                tableState.dummySeat === seatPositions.top &&
+                renderDummyHandPanel('top')}
+            </div>
 
-            {/* Middenrij: West — Slagarena — Oost */}
+            {/* Middenrij: Links — Slagarena — Rechts */}
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
-              <div className="flex justify-start">{renderSeatCard('W')}</div>
+              <div
+                data-testid="live-seat-slot-left"
+                data-position="left"
+                className="flex flex-col items-start gap-2 min-w-0"
+              >
+                {renderSeatCard(seatPositions.left)}
+                {dummyRevealed &&
+                  tableState.dummySeat === seatPositions.left &&
+                  renderDummyHandPanel('left')}
+              </div>
 
               {/* Centrale slag + bordinfo */}
               <div className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[180px]">
@@ -1205,8 +1401,8 @@ export function LiveBridgeTable({
                 </div>
 
                 <div className="grid grid-cols-3 grid-rows-3 gap-1 place-items-center">
-                  <div className="col-start-2 row-start-1">{renderTrickSlot('N')}</div>
-                  <div className="col-start-1 row-start-2">{renderTrickSlot('W')}</div>
+                  <div className="col-start-2 row-start-1">{renderTrickSlot(seatPositions.top)}</div>
+                  <div className="col-start-1 row-start-2">{renderTrickSlot(seatPositions.left)}</div>
                   <div className="col-start-2 row-start-2 text-center px-1">
                     <div className="text-[10px] text-emerald-200/80 uppercase font-semibold">
                       {t('liveTable.standLabel')}
@@ -1215,51 +1411,39 @@ export function LiveBridgeTable({
                       {nsPair} {tableState.tricksWon.NS} / {ewPair} {tableState.tricksWon.EW}
                     </div>
                   </div>
-                  <div className="col-start-3 row-start-2">{renderTrickSlot('O')}</div>
-                  <div className="col-start-2 row-start-3">{renderTrickSlot('Z')}</div>
+                  <div className="col-start-3 row-start-2">{renderTrickSlot(seatPositions.right)}</div>
+                  <div className="col-start-2 row-start-3">{renderTrickSlot(seatPositions.bottom)}</div>
                 </div>
               </div>
 
-              <div className="flex justify-end">{renderSeatCard('O')}</div>
+              <div
+                data-testid="live-seat-slot-right"
+                data-position="right"
+                className="flex flex-col items-end gap-2 min-w-0"
+              >
+                {renderSeatCard(seatPositions.right)}
+                {dummyRevealed &&
+                  tableState.dummySeat === seatPositions.right &&
+                  renderDummyHandPanel('right')}
+              </div>
             </div>
 
-            {/* Zuid */}
-            <div className="flex justify-center">{renderSeatCard('Z')}</div>
+            {/* Onder (eigen speler) */}
+            <div
+              data-testid="live-seat-slot-bottom"
+              data-position="bottom"
+              className="flex flex-col items-center gap-2"
+            >
+              {renderSeatCard(seatPositions.bottom)}
+              {dummyRevealed &&
+                tableState.dummySeat === seatPositions.bottom &&
+                renderDummyHandPanel('bottom')}
+            </div>
 
-            {/* Blinde open op tafel (alleen zodra dummyRevealed actief is) */}
-            {dummyRevealed && (
-              <div
-                data-testid="live-dummy-hand"
-                className="rounded-xl bg-emerald-950/65 border border-sky-400/40 p-2.5 space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs text-sky-100">
-                  <span className="font-bold">
-                    {t('liveTable.dummyHandLabel')} (
-                    {tableState.dummySeat
-                      ? getDisplaySeatLabel(tableState.dummySeat, taal)
-                      : '—'}
-                    )
-                  </span>
-                  <span className="text-[11px] font-mono tabular-nums text-sky-200/80">
-                    {canPlayDummy ? t('liveTable.dummyAanBeurtLabel') : ''}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  {dummyHandGroups.map((group) => (
-                    <div key={`dummy-${group.suit}`} className="flex flex-wrap gap-1">
-                      {group.cards.map((card) =>
-                        renderCardButton(
-                          card,
-                          canPlayDummy,
-                          () => handlePlayCard(card, 'dummy'),
-                          'live-dummy'
-                        )
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* Fallback voor dummy wanneer dummySeat niet aan een geldige stoel is gekoppeld */}
+            {dummyRevealed &&
+              !tableState.dummySeat &&
+              renderDummyHandPanel('top')}
 
             {/* Eigen hand onderaan (vaste min-hoogte) */}
             <div

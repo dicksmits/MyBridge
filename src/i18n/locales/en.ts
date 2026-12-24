@@ -1649,6 +1649,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     toernooiAfgelopenUitleg: 'This tournament has finished. Thank you for playing!',
     spelerSeatFoutMelding: 'Unable to retrieve your table assignment right now.',
     rondeLabel: 'Round',
+    geverKortLabel: 'D',
+    geverTitelLabel: 'Dealer',
+    taalKeuzeLabel: 'Language',
   },
   tdDashboard: {
     titel: 'TD & Admin Dashboard',

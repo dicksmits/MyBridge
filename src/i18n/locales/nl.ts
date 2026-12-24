@@ -1643,6 +1643,9 @@ export const nlVertalingen = {
     toernooiAfgelopenUitleg: 'Dit toernooi is afgerond. Bedankt voor het meespelen!',
     spelerSeatFoutMelding: 'Kan je tafelindeling momenteel niet ophalen.',
     rondeLabel: 'Ronde',
+    geverKortLabel: 'G',
+    geverTitelLabel: 'Gever',
+    taalKeuzeLabel: 'Taal',
   },
   tdDashboard: {
     titel: 'TD- & Beheerdersoverzicht',

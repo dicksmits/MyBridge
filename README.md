@@ -10,11 +10,7 @@ View your app in AI Studio: https://ai.studio/apps/c737ec99-5005-4cb4-95db-33d64
 
 ## Run Locally
 
-<<<<<<< HEAD
 **Prerequisites:**  Node.js
-=======
-In actieve ontwikkeling (`Alpha 1.2.0`). Momenteel voorzien van een volledig geteste core-engine, WASM-gebaseerde Double Dummy Solver (DDS), PBN- en RRS-ondersteuning, configureerbare JSON-biedsystemen, PWA-ondersteuning en een gelaagde AI-pipeline voor bieden en afspel.
->>>>>>> 95246e3 ((chore) README's bijgewerkt)
 
 
 1. Install dependencies:
