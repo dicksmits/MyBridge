@@ -18,7 +18,7 @@ import {
   savePreferences,
   type PlayerPreferences,
 } from '../utils/playerPreferences';
-import type { Role, Seat } from './protocol';
+import type { Role, Seat, Vulnerability } from './protocol';
 import type {
   ConnectionStatus,
   ExtendedErrorCode,
@@ -56,6 +56,7 @@ import {
   heeftDeprecatedQueryToken,
   isOpponentSeat,
   migreerLegacyQueryTokensNaarHash,
+  parseLiveBoardResult,
   shouldShowDeclarerHandToDummy,
   shouldShowDummyPanel,
   type CurrentPlayerSeatSnapshot,
@@ -847,6 +848,25 @@ export function LiveBridgeTable({
   }, [displayedTrick]);
 
   const boardScore = useMemo(() => getLiveBoardScore(tableState), [tableState]);
+  const boardResult = useMemo(
+    () => parseLiveBoardResult(tableState.lastBoardResult),
+    [tableState.lastBoardResult]
+  );
+  const effectiveVulnerability: Vulnerability | null =
+    tableState.vulnerable ?? boardResult?.vulnerable ?? null;
+
+  const formatVulnerabilityText = (v: Vulnerability): string => {
+    switch (v) {
+      case 'none':
+        return t('liveTable.kwetsbaarGeen');
+      case 'NS':
+        return t('liveTable.kwetsbaarNz');
+      case 'EW':
+        return t('liveTable.kwetsbaarOw');
+      case 'both':
+        return t('liveTable.kwetsbaarAllen');
+    }
+  };
 
   const latestOpponentAlert = useMemo(() => {
     for (let i = tableState.auction.length - 1; i >= 0; i -= 1) {
@@ -1665,14 +1685,31 @@ export function LiveBridgeTable({
                 }}
                 className="rounded-2xl bg-emerald-950/60 border border-emerald-700/60 px-3 py-2.5 flex flex-col items-center gap-2 min-w-[180px]"
               >
-                <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-emerald-100">
-                  <span>
-                    {t('liveTable.bordLabel')} #{tableState.boardNo ?? '—'}
-                  </span>
-                  <span className="text-emerald-400">·</span>
-                  <span className="font-semibold text-amber-200">
-                    {tableState.phase ?? t('liveTable.wachtenLabel')}
-                  </span>
+                <div className="flex flex-col items-center gap-0.5">
+                  <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-emerald-100">
+                    <span>
+                      {t('liveTable.bordLabel')} #{tableState.boardNo ?? '—'}
+                    </span>
+                    <span className="text-emerald-400">·</span>
+                    <span className="font-semibold text-amber-200">
+                      {tableState.phase ?? t('liveTable.wachtenLabel')}
+                    </span>
+                  </div>
+                  <div
+                    data-testid="live-vulnerability-badge"
+                    aria-hidden={effectiveVulnerability === null}
+                    className={`text-[10px] font-semibold tracking-wide min-h-[16px] leading-4 ${
+                      effectiveVulnerability === null
+                        ? 'invisible'
+                        : effectiveVulnerability === 'none'
+                          ? 'text-emerald-200/85'
+                          : 'text-rose-200'
+                    }`}
+                  >
+                    {effectiveVulnerability !== null
+                      ? `${t('liveTable.kwetsbaarheidLabel')}: ${formatVulnerabilityText(effectiveVulnerability)}`
+                      : '\u00A0'}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-3 grid-rows-3 gap-1 place-items-center">
@@ -2011,6 +2048,41 @@ export function LiveBridgeTable({
                 <h2 className="font-bold text-emerald-900 dark:text-emerald-200">
                   {t('liveTable.bordKlaarTitel')}
                 </h2>
+                {boardResult && boardResult.contract !== undefined && (
+                  <div
+                    data-testid="live-board-finished-contract"
+                    className="font-mono tabular-nums font-semibold text-emerald-900 dark:text-emerald-100 flex items-center gap-1.5 flex-wrap"
+                  >
+                    <span>
+                      {t('liveTable.contractLabel')}:{' '}
+                      {boardResult.contract === null
+                        ? t('liveTable.rondpasLabel')
+                        : `${getDisplayCallLabel(boardResult.contract, taal)}${
+                            boardResult.doubled ? ` ${boardResult.doubled}` : ''
+                          }${
+                            boardResult.declarer
+                              ? ` (${getDisplaySeatLabel(boardResult.declarer, taal)})`
+                              : ''
+                          }`}
+                    </span>
+                    {boardResult.source === 'claim' && (
+                      <span
+                        data-testid="live-board-finished-source"
+                        className="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
+                      >
+                        {t('liveTable.claimBronLabel')}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {effectiveVulnerability !== null && (
+                  <div
+                    data-testid="live-board-finished-vulnerability"
+                    className="text-[11px] font-medium text-emerald-800 dark:text-emerald-200"
+                  >
+                    {t('liveTable.kwetsbaarheidLabel')}: {formatVulnerabilityText(effectiveVulnerability)}
+                  </div>
+                )}
                 <div className="font-mono tabular-nums text-emerald-800 dark:text-emerald-100">
                   {nsPair} {tableState.tricksWon.NS} / {ewPair} {tableState.tricksWon.EW}
                 </div>

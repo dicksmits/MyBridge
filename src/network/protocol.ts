@@ -1,5 +1,6 @@
 export type Seat = "N" | "O" | "Z" | "W";
 export type Role = Seat | "spec";
+export type Vulnerability = "none" | "NS" | "EW" | "both";
 
 export type TablePhase =
   | "WAITING_FOR_PLAYERS"
@@ -36,6 +37,17 @@ export interface StoredEvent {
     | "claim_response"
     | "claim_resolved";
   payload: Record<string, unknown>;
+}
+
+export interface BoardResultPayload {
+  boardNo: number;
+  contract: string | null;       // bijv. "4♠", "3SA", of null (rondpas)
+  declarer: Seat | null;
+  doubled?: "X" | "XX";
+  tricksWon: { NS: number; EW: number };
+  vulnerable: Vulnerability;
+  scoreNS: number;               // + voor NZ, - voor OW
+  source: "tricks" | "claim";
 }
 
 // --- Client -> Server (commando's) ---
@@ -85,6 +97,7 @@ export type ServerMessage =
       hand: string[]; // alleen eigen kaarten
       dummy?: string[];
       declarerHand?: string[]; // pas zichtbaar zodra dummy open ligt
+      vulnerable?: Vulnerability;
     }
   | {
       v: 1;

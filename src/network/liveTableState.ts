@@ -1,10 +1,12 @@
 import type {
+  BoardResultPayload,
   Role,
   Seat,
   SeatInfo,
   ServerMessage,
   TablePhase,
   TrickCard,
+  Vulnerability,
 } from "./protocol";
 import type { AuctionEntry, PendingClaim } from "./clientTypes";
 
@@ -529,6 +531,7 @@ export interface LiveTableState {
   completedTrick?: TrickCard[] | null;
   completedTrickWinner?: Seat | null;
   tricksWon: { NS: number; EW: number };
+  vulnerable?: Vulnerability | null;
   hand: string[];
   dummy: string[] | null;
   declarerHand?: string[] | null;
@@ -555,6 +558,7 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     completedTrick: null,
     completedTrickWinner: null,
     tricksWon: { NS: 0, EW: 0 },
+    vulnerable: null,
     hand: [],
     dummy: null,
     declarerHand: null,
@@ -572,6 +576,10 @@ function isSeat(val: unknown): val is Seat {
 
 function isRole(val: unknown): val is Role {
   return isSeat(val) || val === "spec";
+}
+
+function isVulnerability(val: unknown): val is Vulnerability {
+  return val === "none" || val === "NS" || val === "EW" || val === "both";
 }
 
 function normalizeRoleParam(raw: string): Role | null {
@@ -727,6 +735,58 @@ export function getLiveBoardScore(
   const ewVal = formatLiveScoreValue(result.scoreEW ?? result.scoreEw ?? result.ewScore);
   if (ewVal !== null) return { value: ewVal, side: "EW" };
   return null;
+}
+
+/**
+ * Valideert en extraheert bekende velden uit een server `BoardResultPayload`.
+ */
+export function parseLiveBoardResult(
+  raw: Record<string, unknown> | null | undefined
+): Partial<BoardResultPayload> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const parsed: Partial<BoardResultPayload> = {};
+  let hasAnyField = false;
+
+  if (typeof raw.boardNo === "number" && Number.isFinite(raw.boardNo)) {
+    parsed.boardNo = Math.floor(raw.boardNo);
+    hasAnyField = true;
+  }
+  if (raw.contract === null) {
+    parsed.contract = null;
+    hasAnyField = true;
+  } else if (typeof raw.contract === "string" && raw.contract.trim()) {
+    parsed.contract = raw.contract.trim();
+    hasAnyField = true;
+  }
+  if (raw.declarer === null) {
+    parsed.declarer = null;
+    hasAnyField = true;
+  } else if (isSeat(raw.declarer)) {
+    parsed.declarer = raw.declarer;
+    hasAnyField = true;
+  }
+  if (raw.doubled === "X" || raw.doubled === "XX") {
+    parsed.doubled = raw.doubled;
+    hasAnyField = true;
+  }
+  if (isTricksWon(raw.tricksWon)) {
+    parsed.tricksWon = { NS: raw.tricksWon.NS, EW: raw.tricksWon.EW };
+    hasAnyField = true;
+  }
+  if (isVulnerability(raw.vulnerable)) {
+    parsed.vulnerable = raw.vulnerable;
+    hasAnyField = true;
+  }
+  if (typeof raw.scoreNS === "number" && Number.isFinite(raw.scoreNS)) {
+    parsed.scoreNS = raw.scoreNS;
+    hasAnyField = true;
+  }
+  if (raw.source === "tricks" || raw.source === "claim") {
+    parsed.source = raw.source;
+    hasAnyField = true;
+  }
+
+  return hasAnyField ? parsed : null;
 }
 
 /**
@@ -892,6 +952,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       completedTrick: null,
       completedTrickWinner: null,
       tricksWon: { NS: msg.tricksWon.NS, EW: msg.tricksWon.EW },
+      vulnerable: isVulnerability(msg.vulnerable) ? msg.vulnerable : null,
       hand: [...msg.hand],
       dummy: Array.isArray(msg.dummy) ? [...msg.dummy] : null,
       declarerHand: Array.isArray(msg.declarerHand) ? [...msg.declarerHand] : null,
@@ -956,6 +1017,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           completedTrick: null,
           completedTrickWinner: null,
           tricksWon: { NS: 0, EW: 0 },
+          vulnerable: isVulnerability(p.vulnerable) ? p.vulnerable : null,
           dummy: null,
           declarerHand: null,
           pendingClaim: null,
@@ -1107,7 +1169,13 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
             : accepted
               ? "BOARD_FINISHED"
               : base.phase,
-          ...(accepted ? { turn: null, lastBoardResult: { ...p } } : {}),
+          ...(accepted
+            ? {
+                turn: null,
+                ...(isVulnerability(p.vulnerable) ? { vulnerable: p.vulnerable } : {}),
+                lastBoardResult: { ...p },
+              }
+            : {}),
         });
       }
 
@@ -1122,6 +1190,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           tricksWon: isTricksWon(p.tricksWon)
             ? { NS: p.tricksWon.NS, EW: p.tricksWon.EW }
             : base.tricksWon,
+          vulnerable: isVulnerability(p.vulnerable) ? p.vulnerable : base.vulnerable ?? null,
           lastBoardResult: { ...p },
         });
       }

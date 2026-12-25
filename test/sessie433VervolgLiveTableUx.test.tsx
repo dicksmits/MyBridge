@@ -11,10 +11,12 @@ import {
   getClaimOpponents,
   getLiveBoardScore,
   getRemainingTricks,
+  parseLiveBoardResult,
   shouldShowDeclarerHandToDummy,
   shouldShowDummyPanel,
   type LiveTableState,
 } from '../src/network/liveTableState';
+import type { BoardResultPayload, Vulnerability } from '../src/network/protocol';
 import { RemoteTableTransport } from '../src/network/RemoteTableTransport';
 import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
 import { nlVertalingen } from '../src/i18n/locales/nl';
@@ -453,5 +455,145 @@ describe('Vervolg 433 — Gebruiksgemak live speeltafel (dummy, slagpauze, singl
     );
     expect(htmlWithoutScore).toContain('data-testid="live-center-score"');
     expect(htmlWithoutScore).toContain('Score: —');
+  });
+
+  it('8. verwerkt snapshot.vulnerable en board_started/board_finished kwetsbaarheid zonder lekkage naar volgend bord', () => {
+    let state: LiveTableState = createInitialLiveTableState('T1');
+    const vulnNs: Vulnerability = 'NS';
+
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 1,
+      type: 'snapshot',
+      boardNo: 2,
+      phase: 'BIDDING',
+      dealer: 'O',
+      declarer: null,
+      dummySeat: null,
+      turn: 'O',
+      auction: [],
+      trick: [],
+      tricksWon: { NS: 0, EW: 0 },
+      hand: ['♠A'],
+      vulnerable: vulnNs,
+    });
+    expect(state.vulnerable).toBe('NS');
+
+    const nlHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable initialState={state} initialConnectionStatus="open" />
+      </I18nProvider>
+    );
+    expect(nlHtml).toContain('data-testid="live-vulnerability-badge"');
+    expect(nlHtml).toContain('Kwetsbaar: NZ');
+
+    const enHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="en">
+        <LiveBridgeTable initialState={state} initialConnectionStatus="open" />
+      </I18nProvider>
+    );
+    expect(enHtml).toContain('Vulnerable: NS');
+
+    const frHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="fr">
+        <LiveBridgeTable initialState={state} initialConnectionStatus="open" />
+      </I18nProvider>
+    );
+    expect(frHtml).toContain('Vulnérabilité: NS');
+
+    // Nieuw bord zonder vulnerable reset naar null
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 1,
+      type: 'event',
+      eventType: 'board_started',
+      payload: { boardNo: 3, dealer: 'Z', nextTurn: 'Z', phase: 'BIDDING' },
+    });
+    expect(state.vulnerable).toBeNull();
+
+    // board_started mét vulnerable zet het direct
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 2,
+      type: 'event',
+      eventType: 'board_started',
+      payload: { boardNo: 4, dealer: 'W', nextTurn: 'W', phase: 'BIDDING', vulnerable: 'both' },
+    });
+    expect(state.vulnerable).toBe('both');
+  });
+
+  it('9. parseert BoardResultPayload (contract, declarer, doubled, vulnerable, scoreNS, source) en toont dit bij bord klaar', () => {
+    const payload: BoardResultPayload = {
+      boardNo: 5,
+      contract: '4♠',
+      declarer: 'Z',
+      doubled: 'X',
+      tricksWon: { NS: 10, EW: 3 },
+      vulnerable: 'EW',
+      scoreNS: 590,
+      source: 'claim',
+    };
+
+    expect(parseLiveBoardResult(payload as unknown as Record<string, unknown>)).toEqual(payload);
+    expect(parseLiveBoardResult(null)).toBeNull();
+    expect(parseLiveBoardResult({})).toBeNull();
+
+    let state: LiveTableState = {
+      ...createInitialLiveTableState('T1'),
+      role: 'Z',
+      boardNo: 5,
+      phase: 'PLAYING',
+      lastSeq: 10,
+    };
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 11,
+      type: 'event',
+      eventType: 'board_finished',
+      payload: payload as unknown as Record<string, unknown>,
+    });
+
+    expect(state.phase).toBe('BOARD_FINISHED');
+    expect(state.vulnerable).toBe('EW');
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable initialState={state} initialConnectionStatus="open" />
+      </I18nProvider>
+    );
+    expect(html).toContain('data-testid="live-board-finished-contract"');
+    expect(html).toContain('4♠ X');
+    expect(html).toContain('data-testid="live-board-finished-vulnerability"');
+    expect(html).toContain('Kwetsbaar: OW');
+    expect(html).toContain('data-testid="live-board-finished-source"');
+    expect(html).toContain('Claim');
+    expect(html).toContain('Score: NZ +590');
+
+    // Rondpas (contract: null)
+    const passOutPayload: BoardResultPayload = {
+      boardNo: 6,
+      contract: null,
+      declarer: null,
+      tricksWon: { NS: 0, EW: 0 },
+      vulnerable: 'none',
+      scoreNS: 0,
+      source: 'tricks',
+    };
+    const passOutHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialState={{
+            ...state,
+            boardNo: 6,
+            vulnerable: 'none',
+            lastBoardResult: passOutPayload as unknown as Record<string, unknown>,
+          }}
+          initialConnectionStatus="open"
+        />
+      </I18nProvider>
+    );
+    expect(passOutHtml).toContain('Rondpas');
+    expect(passOutHtml).toContain('Kwetsbaar: Geen');
+    expect(passOutHtml).not.toContain('data-testid="live-board-finished-source"');
   });
 });
