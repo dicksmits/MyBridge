@@ -456,6 +456,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 436 | "Sessie 436 (na Alpha 1.2.0) — Daily Challenge-ranglijst met datum, fieldSize, MP% en IMP" | ui | 6 | – |
 | 437 | "Sessie 437 (na Alpha 1.2.0) — Self-service 4p netwerktafels (lobby, aanmaken & join)" | ui | 11 | – |
 | 438 | "Sessie 438 (na Alpha 1.2.0) — Live tafel-info, robotstoelen en actingSeat" | tournaments | 8 | – |
-| 439 | "Sessie 439 (na Alpha 1.2.0) — Automatische bot-executor op netwerktafels" | tournaments | 5 | – |
+| 439 | "Sessie 439 (na Alpha 1.2.0) — Automatische bot-executor op netwerktafels" | tournaments | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

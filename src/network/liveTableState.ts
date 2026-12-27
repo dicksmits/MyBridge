@@ -1010,14 +1010,16 @@ export function canPlayExecutorHandCards(state: LiveTableState): boolean {
 export function canPlayDummyCards(state: LiveTableState): boolean {
   const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
   const isPlayer = state.role !== null && state.role !== "spec";
+  const effectiveDummySeat =
+    state.dummySeat ?? (state.declarer ? getPartnerSeat(state.declarer) : null);
   return (
     isPlayPhase &&
     isPlayer &&
     !state.pendingClaim &&
     isDummyRevealed(state) &&
     state.role === state.declarer &&
-    state.dummySeat !== null &&
-    state.turn === state.dummySeat
+    effectiveDummySeat !== null &&
+    state.turn === effectiveDummySeat
   );
 }
 
@@ -1129,13 +1131,22 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       msg.phase === "WAITING_FOR_PLAYERS"
         ? {}
         : normalizeExecutorHands(rawSnapshot.executorHands);
+    const nextDummy = Array.isArray(msg.dummy) ? [...msg.dummy] : null;
+    const nextDummySeat = isSeat(msg.dummySeat)
+      ? msg.dummySeat
+      : isSeat(msg.declarer) &&
+          (nextDummy && nextDummy.length > 0 ||
+            msg.phase === "OPENING_LEAD" ||
+            msg.phase === "PLAYING")
+        ? getPartnerSeat(msg.declarer)
+        : null;
     return {
       ...state,
       boardNo: msg.boardNo,
       phase: msg.phase,
       dealer: msg.dealer,
       declarer: msg.declarer,
-      dummySeat: msg.dummySeat,
+      dummySeat: nextDummySeat,
       turn: msg.turn,
       auction: [...msg.auction],
       trick: [...msg.trick],
@@ -1144,7 +1155,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       tricksWon: { NS: msg.tricksWon.NS, EW: msg.tricksWon.EW },
       vulnerable: isVulnerability(msg.vulnerable) ? msg.vulnerable : null,
       hand: [...msg.hand],
-      dummy: Array.isArray(msg.dummy) ? [...msg.dummy] : null,
+      dummy: nextDummy,
       declarerHand: Array.isArray(msg.declarerHand) ? [...msg.declarerHand] : null,
       seats: nextSeats,
       robotMeta: nextRobotMeta,
@@ -1256,13 +1267,23 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
                 ...(alertText ? { alertText } : {}),
               }
             : null;
+        const nextPhase = typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase;
+        const nextDeclarer =
+          isSeat(p.declarer) || p.declarer === null ? (p.declarer as Seat | null) : base.declarer;
+        const nextDummySeat =
+          isSeat(p.dummySeat) || p.dummySeat === null
+            ? (p.dummySeat as Seat | null)
+            : base.dummySeat ??
+              (nextDeclarer && (nextPhase === "OPENING_LEAD" || nextPhase === "PLAYING")
+                ? getPartnerSeat(nextDeclarer)
+                : null);
         return withSeq({
           ...base,
           auction: entry ? [...base.auction, entry] : base.auction,
           turn: resolveNextTurn(p, base.turn),
-          phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
-          declarer: isSeat(p.declarer) || p.declarer === null ? (p.declarer as Seat | null) : base.declarer,
-          dummySeat: isSeat(p.dummySeat) || p.dummySeat === null ? (p.dummySeat as Seat | null) : base.dummySeat,
+          phase: nextPhase,
+          declarer: nextDeclarer,
+          dummySeat: nextDummySeat,
           robotMeta: mergeRobotMeta(state.robotMeta, p.robotMeta),
         });
       }
@@ -1300,8 +1321,10 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           seat && card && seat === base.role
             ? base.hand.filter((c) => c !== card)
             : base.hand;
+        const effectiveDummySeat =
+          base.dummySeat ?? (base.declarer ? getPartnerSeat(base.declarer) : null);
         const nextDummy =
-          seat && card && base.dummy && seat === base.dummySeat
+          seat && card && base.dummy && seat === effectiveDummySeat
             ? base.dummy.filter((c) => c !== card)
             : base.dummy;
         const nextDeclarerHand =

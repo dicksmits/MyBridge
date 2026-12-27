@@ -441,7 +441,7 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
     expect(nextBoard.executorHands).toEqual({});
   });
 
-  it('7. toont robothand in LiveBridgeTable tijdens BIDDING (disabled) en PLAYING (speelbaar)', () => {
+  it('7. verbergt robothand (executorHands) in LiveBridgeTable tijdens BIDDING, PLAYING en WAITING_FOR_PLAYERS (Sessie 439)', () => {
     const baseState = {
       ...createInitialLiveTableState(TABLE_ID),
       role: 'N' as const,
@@ -468,11 +468,9 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
         />
       </I18nProvider>
     );
-    expect(biddingHtml).toContain('data-testid="live-executor-hand"');
-    expect(biddingHtml).toContain('data-executor-seat="O"');
-    expect(biddingHtml).toContain('data-testid="live-executor-card-♠A"');
-    expect(biddingHtml).toContain('data-testid="live-executor-card-♥H"');
-    expect(biddingHtml).toMatch(/data-testid="live-executor-card-♠A"[^>]*disabled=""/);
+    expect(biddingHtml).not.toContain('data-testid="live-executor-hand"');
+    expect(biddingHtml).not.toContain('data-testid="live-executor-card-♠A"');
+    expect(biddingHtml).not.toContain('data-testid="live-executor-card-♥H"');
 
     const playingHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
@@ -484,8 +482,8 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
         />
       </I18nProvider>
     );
-    expect(playingHtml).toContain('data-testid="live-executor-hand"');
-    expect(playingHtml).not.toMatch(/data-testid="live-executor-card-♠A"[^>]*disabled=""/);
+    expect(playingHtml).not.toContain('data-testid="live-executor-hand"');
+    expect(playingHtml).not.toContain('data-testid="live-executor-card-♠A"');
     expect(playingHtml).toMatch(/data-testid="live-own-card-♣A"[^>]*disabled=""/);
 
     const waitingHtml = renderToStaticMarkup(

@@ -2643,6 +2643,12 @@ Status: actief
 Bron: sessie 437
 Besluit: `?table=<tableId>` zonder token opent direct `CasualTableModal` in `join`-modus; host gebruikt `tokens.N` direct —
 Reden: naadloze uitnodigingsflow zonder extra `/join`.
+
+### UI-S439-1
+Status: actief
+Bron: sessie 439
+Besluit: Verwijdering van het `live-executor-hand`-paneel en bewuste aanpassing van `test/sessie438LiveRobotsAndInfo.test.tsx` (test 7, conform B6) —
+Reden: gebruiker verzocht expliciet om de handen van bots te verbergen nadat automatisch bieden werkt.
 <!-- END GENERATED DECISIONS -->
 
 

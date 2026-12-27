@@ -265,5 +265,11 @@ Status: actief
 Bron: sessie 439
 Besluit: Deduplicatie via `${boardNo}:${phase}:${turn}:${auction.length}:${trick.length}` en reset van `lastRobotActionKeyRef` bij `status !== 'open'` —
 Reden: voorkomt dubbele bot-zetten bij rerenders maar laat herstel na reconnect toe.
+
+### TRN-S439-3
+Status: actief
+Bron: sessie 439
+Besluit: Afleiding van `dummySeat = getPartnerSeat(declarer)` als fallback in `snapshot`, `bid_made`, `card_played` en `canPlayDummyCards` —
+Reden: voorkomt dat een leider (bijv. Z) geen dummy-kaarten (N) kan aanklikken wanneer de backend `dummySeat` leeg laat.
 <!-- END GENERATED DECISIONS -->
 

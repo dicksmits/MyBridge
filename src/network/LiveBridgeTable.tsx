@@ -50,7 +50,6 @@ import {
   applyRobotSeatUpdate,
   buildAuctionRows,
   canPlayDummyCards,
-  canPlayExecutorHandCards,
   canPlayOwnHandCards,
   canRespondToClaim,
   canSubmitClaim,
@@ -61,7 +60,6 @@ import {
   formatCardDisplay,
   formatLiveTableDocumentTitle,
   getActingSeatForTurn,
-  getActiveExecutorHand,
   getClaimOpponents,
   getFullSeatName,
   getLiveBoardScore,
@@ -706,7 +704,6 @@ export function LiveBridgeTable({
   const alertExplanationMissing = alertChecked && alertText.trim().length === 0;
   const canBidNow = !isPaused && isBiddingPhase && (isMyTurn || isActingForRobot);
   const canPlayOwnHand = canPlayOwnHandCards(tableState);
-  const canPlayExecutorHand = canPlayExecutorHandCards(tableState);
   const canPlayDummy = canPlayDummyCards(tableState);
   const canManageCasualBots =
     !isPlayerTokenMode &&
@@ -795,24 +792,13 @@ export function LiveBridgeTable({
   };
 
   const handlePlayCard = useCallback(
-    (card: string, source: 'own' | 'dummy' | 'executor') => {
+    (card: string, source: 'own' | 'dummy') => {
       if (source === 'own' && !canPlayOwnHand) return;
       if (source === 'dummy' && !canPlayDummy) return;
-      if (source === 'executor' && !canPlayExecutorHand) return;
       setLastError(null);
-      if (source === 'executor') {
-        const activeRobotTurn = resolveNetworkRobotTurn(tableStateRef.current);
-        if (activeRobotTurn) {
-          lastRobotActionKeyRef.current = activeRobotTurn.actionKey;
-        }
-      }
-      transportRef.current?.sendPlay(
-        card,
-        nextReqId(),
-        source === 'executor' ? actingSeatParam : undefined
-      );
+      transportRef.current?.sendPlay(card, nextReqId());
     },
-    [actingSeatParam, canPlayDummy, canPlayExecutorHand, canPlayOwnHand, nextReqId]
+    [canPlayDummy, canPlayOwnHand, nextReqId]
   );
 
   const handleOpenClaimModal = () => {
@@ -978,32 +964,6 @@ export function LiveBridgeTable({
     () => (showDeclarerHand && tableState.declarerHand ? groupHandBySuit(tableState.declarerHand) : []),
     [showDeclarerHand, tableState.declarerHand]
   );
-
-  const activeExecutorHand = useMemo(() => getActiveExecutorHand(tableState), [tableState]);
-
-  const executorHandGroups = useMemo(
-    () =>
-      activeExecutorHand
-        ? groupHandBySuit(activeExecutorHand.cards, {
-            sorteervolgorde: playerPrefs.sorteervolgorde,
-            kleurVolgorde: playerPrefs.kleurVolgorde,
-            kaartRichting: playerPrefs.kaartRichting,
-          })
-        : [],
-    [
-      activeExecutorHand,
-      playerPrefs.kaartRichting,
-      playerPrefs.kleurVolgorde,
-      playerPrefs.sorteervolgorde,
-    ]
-  );
-
-  const hasAssignedRobots =
-    isPlayer &&
-    tableState.phase !== 'WAITING_FOR_PLAYERS' &&
-    tableState.seats.some(
-      (s) => s.isRobot && tableState.robotMeta?.executors?.[s.seat] === tableState.role
-    );
 
   const seatPositions = useMemo(
     () => getRotatedSeatPositions(tableState.role),
@@ -2115,60 +2075,6 @@ export function LiveBridgeTable({
                 </div>
               )}
             </div>
-
-            {/* Robothand bij executor-beurt (vaste min-hoogte om layout shift te voorkomen) */}
-            {hasAssignedRobots && (
-              <div className="min-h-[108px]">
-                {activeExecutorHand ? (
-                  <div
-                    data-testid="live-executor-hand"
-                    data-executor-seat={activeExecutorHand.seat}
-                    className="rounded-xl bg-amber-950/45 border border-amber-400/70 p-2.5 space-y-1.5 min-h-[108px]"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold">
-                          {t('liveTable.namensRobotLabel', {
-                            seat: getDisplaySeatLabel(activeExecutorHand.seat, taal),
-                          })}
-                        </span>
-                        <span className="text-[11px] font-mono tabular-nums text-amber-200/85">
-                          {activeExecutorHand.cards.length}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-amber-200/90 min-h-[16px]">
-                        {canPlayExecutorHand ? t('liveTable.aanBeurtLabel') : '\u00A0'}
-                      </span>
-                    </div>
-
-                    {executorHandGroups.length > 0 ? (
-                      <div className="flex flex-wrap gap-3">
-                        {executorHandGroups.map((group) => (
-                          <div key={`exec-${group.suit}`} className="flex flex-wrap gap-1">
-                            {group.cards.map((card) =>
-                              renderCardButton(
-                                card,
-                                canPlayExecutorHand,
-                                () => handlePlayCard(card, 'executor'),
-                                'live-executor'
-                              )
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-xs text-amber-100/70 italic py-4 text-center">
-                        {t('liveTable.geenKaartenLabel')}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-transparent p-2.5 min-h-[108px] invisible" aria-hidden="true">
-                    &nbsp;
-                  </div>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Rechterkolom: compact biedverloop (N|O|Z|W) + biedpaneel */}
