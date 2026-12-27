@@ -2634,5 +2634,9 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     volgendBordKnop: 'Donne suivante (#{boardNo})',
     volgendBordLaden: 'Chargement donne #{boardNo}…',
     spelerIdHint: 'Par défaut votre nom dans Préférences ; sinon généré et mémorisé localement.',
+    veldGrootteLabel: 'Champ : {count}',
+    kolomDatum: 'Date',
+    kolomMpPct: 'MP%',
+    kolomImp: 'IMP',
   },
 };

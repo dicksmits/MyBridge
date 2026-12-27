@@ -2613,6 +2613,24 @@ Status: actief
 Bron: sessie 435
 Besluit: `enrichPbnWithDdResults` schrijft `[OptimumResultTable]` idempotent en behoudt het bestaande `buildBoardsDdUploadPayload`-contract (`optimumScore`) —
 Reden: volledige PBN 2.0/2.1-compatibiliteit zonder backend-regressie.
+
+### UI-S436-1
+Status: actief
+Bron: sessie 436
+Besluit: Nieuwe velden `fieldSize`, `mpPct` en `imp` worden optioneel geparsed en direct uit de backend-response getoond —
+Reden: achterwaartse compatibiliteit met oudere server-responses zonder foutmeldingen of lege rijen.
+
+### UI-S436-2
+Status: actief
+Bron: sessie 436
+Besluit: `formatChallengeDate` gebruikt UTC-componenten —
+Reden: deterministische weergave tussen browser-tijdzones en testomgevingen.
+
+### UI-S436-3
+Status: actief
+Bron: sessie 436
+Besluit: `resolveChallengeFieldSize` gebruikt `entries.length` uitsluitend als fallback wanneer noch top-level noch entry-`fieldSize` aanwezig is —
+Reden: server blijft source of truth zodra het veld meegeleverd wordt.
 <!-- END GENERATED DECISIONS -->
 
 

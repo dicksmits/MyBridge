@@ -453,5 +453,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 433 | "Sessie 433 (na Alpha 1.2.0) — Live speeltafel rotatie, dummy, highlights, sortering & taal" | ui | 15 | – |
 | 434 | "Sessie 434 (na Alpha 1.2.0) — Daylong / Challenge-modus (Z tegen lokale bots)" | ui | 7 | – |
 | 435 | "Sessie 435 (na Alpha 1.2.0) — TD spellen voorinvullen, online spelgroepsortering & PBN DD-matrix" | ui | 6 | – |
+| 436 | "Sessie 436 (na Alpha 1.2.0) — Daily Challenge-ranglijst met datum, fieldSize, MP% en IMP" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -2621,6 +2621,10 @@ export const nlVertalingen = {
     volgendBordKnop: 'Volgend bord (#{boardNo})',
     volgendBordLaden: 'Bord #{boardNo} laden…',
     spelerIdHint: 'Standaard je spelersnaam uit Voorkeuren; anders automatisch aangemaakt en lokaal opgeslagen.',
+    veldGrootteLabel: 'Veld: {count}',
+    kolomDatum: 'Datum',
+    kolomMpPct: 'MP%',
+    kolomImp: 'IMP',
   },
 } as const;
 

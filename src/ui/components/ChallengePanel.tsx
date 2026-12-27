@@ -4,10 +4,14 @@ import { useTranslation } from '../../i18n';
 import {
   fetchChallengeBoard,
   formatChallengeContractDisplay,
+  formatChallengeDate,
+  formatChallengeImp,
+  formatChallengeMpPct,
   formatChallengeScoreNs,
   formatChallengeSeatDisplay,
   getDefaultChallengeId,
   getOrCreateChallengePlayerId,
+  resolveChallengeFieldSize,
   resolveChallengeWorkerUrl,
   saveChallengePlayerId,
   type ChallengeBoard,
@@ -292,6 +296,7 @@ export interface ChallengeStandingsCardProps {
   submitErrorCode: ChallengeErrorCode | null;
   submitErrorMessage?: string;
   standings: readonly ChallengeStandingEntry[];
+  fieldSize?: number | null;
   standingsLoading: boolean;
   standingsErrorCode: ChallengeErrorCode | null;
   standingsErrorMessage?: string;
@@ -313,6 +318,7 @@ export function ChallengeStandingsCard({
   submitErrorCode,
   submitErrorMessage,
   standings,
+  fieldSize = null,
   standingsLoading,
   standingsErrorCode,
   standingsErrorMessage,
@@ -325,6 +331,7 @@ export function ChallengeStandingsCard({
   onExitChallenge,
 }: ChallengeStandingsCardProps): ReactElement {
   const { t, taal } = useTranslation();
+  const effectiveFieldSize = resolveChallengeFieldSize(standings, fieldSize ?? undefined);
 
   return (
     <section
@@ -340,6 +347,14 @@ export function ChallengeStandingsCard({
             </h3>
             <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums truncate">
               {challengeId} · {t('challenge.bordKortLabel', { boardNo })}
+              {effectiveFieldSize > 0 && (
+                <>
+                  {' · '}
+                  <span data-testid="challenge-field-size">
+                    {t('challenge.veldGrootteLabel', { count: effectiveFieldSize })}
+                  </span>
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -512,14 +527,18 @@ export function ChallengeStandingsCard({
               <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <th className="py-1.5 px-2 text-left">{t('challenge.kolomPositie')}</th>
                 <th className="py-1.5 px-2 text-left">{t('challenge.kolomSpeler')}</th>
+                <th className="py-1.5 px-2 text-left whitespace-nowrap">{t('challenge.kolomDatum')}</th>
                 <th className="py-1.5 px-2 text-left">{t('challenge.kolomContract')}</th>
                 <th className="py-1.5 px-2 text-right">{t('challenge.kolomSlagen')}</th>
                 <th className="py-1.5 px-2 text-right">{t('challenge.kolomScore')}</th>
+                <th className="py-1.5 px-2 text-right whitespace-nowrap">{t('challenge.kolomMpPct')}</th>
+                <th className="py-1.5 px-2 text-right whitespace-nowrap">{t('challenge.kolomImp')}</th>
               </tr>
             </thead>
             <tbody>
               {standings.map((entry, idx) => {
                 const isOwn = entry.playerId === playerId;
+                const impValue = typeof entry.imp === 'number' && Number.isFinite(entry.imp) ? entry.imp : null;
                 return (
                   <tr
                     key={`${entry.playerId}-${entry.submittedAt}-${idx}`}
@@ -543,6 +562,9 @@ export function ChallengeStandingsCard({
                         </span>
                       )}
                     </td>
+                    <td className="py-1.5 px-2 font-mono whitespace-nowrap text-slate-600 dark:text-slate-300">
+                      {formatChallengeDate(entry.submittedAt, taal)}
+                    </td>
                     <td className="py-1.5 px-2 font-mono whitespace-nowrap">
                       {formatChallengeContractDisplay(entry.contract, entry.doubled, taal)}{' '}
                       {formatChallengeSeatDisplay(entry.declarer, taal)}
@@ -563,6 +585,20 @@ export function ChallengeStandingsCard({
                       }`}
                     >
                       {formatChallengeScoreNs(entry.scoreNS)}
+                    </td>
+                    <td className="py-1.5 px-2 text-right font-mono whitespace-nowrap">
+                      {formatChallengeMpPct(entry.mpPct)}
+                    </td>
+                    <td
+                      className={`py-1.5 px-2 text-right font-mono whitespace-nowrap font-semibold ${
+                        impValue !== null && impValue > 0
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : impValue !== null && impValue < 0
+                            ? 'text-rose-700 dark:text-rose-400'
+                            : ''
+                      }`}
+                    >
+                      {formatChallengeImp(entry.imp)}
                     </td>
                   </tr>
                 );

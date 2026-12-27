@@ -834,6 +834,7 @@ export function App({
     message?: string;
   } | null>(null);
   const [challengeStandings, setChallengeStandings] = useState<ChallengeStandingEntry[]>([]);
+  const [challengeFieldSize, setChallengeFieldSize] = useState<number | null>(null);
   const [challengeStandingsLoading, setChallengeStandingsLoading] = useState<boolean>(false);
   const [challengeStandingsError, setChallengeStandingsError] = useState<{
     code: ChallengeErrorCode;
@@ -1079,6 +1080,7 @@ export function App({
     setChallengeServerScoreNs(null);
     setChallengeSubmitError(null);
     setChallengeStandings([]);
+    setChallengeFieldSize(null);
     setChallengeStandingsError(null);
     setChallengeNextBoardLoading(false);
     setChallengeNextBoardError(null);
@@ -1228,6 +1230,7 @@ export function App({
     setChallengeServerScoreNs(null);
     setChallengeSubmitError(null);
     setChallengeStandings([]);
+    setChallengeFieldSize(null);
     setChallengeStandingsError(null);
     setChallengeNextBoardLoading(false);
     setChallengeNextBoardError(null);
@@ -1464,6 +1467,7 @@ export function App({
         return;
       }
       setChallengeStandings(standingsRes.entries);
+      setChallengeFieldSize(standingsRes.fieldSize ?? null);
     },
     []
   );
@@ -1516,6 +1520,7 @@ export function App({
       setChallengeServerScoreNs(null);
       setChallengeSubmitError(null);
       setChallengeStandings([]);
+      setChallengeFieldSize(null);
       setChallengeStandingsError(null);
       lastChallengePayloadRef.current = null;
       challengeSubmitInFlightRef.current = false;
@@ -2172,6 +2177,7 @@ export function App({
                             submitErrorCode: challengeSubmitError?.code ?? null,
                             submitErrorMessage: challengeSubmitError?.message,
                             standings: challengeStandings,
+                            fieldSize: challengeFieldSize,
                             standingsLoading: challengeStandingsLoading,
                             standingsErrorCode: challengeStandingsError?.code ?? null,
                             standingsErrorMessage: challengeStandingsError?.message,

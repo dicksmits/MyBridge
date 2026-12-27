@@ -35,6 +35,9 @@ export interface ChallengeStandingEntry {
   tricksWon: { NS: number; EW: number };
   scoreNS: number;
   source: ChallengeSource;
+  mpPct?: number;
+  imp?: number;
+  fieldSize?: number;
 }
 
 export type ChallengeErrorCode =
@@ -56,7 +59,13 @@ export type SubmitChallengeResult =
   | { ok: false; status?: number; errorCode: ChallengeErrorCode; errorMessage?: string };
 
 export type FetchChallengeStandingsResult =
-  | { ok: true; challengeId: string; boardNo: number; entries: ChallengeStandingEntry[] }
+  | {
+      ok: true;
+      challengeId: string;
+      boardNo: number;
+      fieldSize?: number;
+      entries: ChallengeStandingEntry[];
+    }
   | { ok: false; status?: number; errorCode: ChallengeErrorCode; errorMessage?: string };
 
 export interface ChallengeRequestOptions {
@@ -297,6 +306,74 @@ export function formatChallengeScoreNs(scoreNS: number): string {
 }
 
 /**
+ * Formatteert een ISO-datumstring deterministisch in UTC (NL: DD-MM-YYYY, FR: DD/MM/YYYY, EN: YYYY-MM-DD).
+ * Geeft '—' terug als de waarde ontbreekt of ongeldig is.
+ */
+export function formatChallengeDate(
+  submittedAt: string,
+  lang: 'nl' | 'en' | 'fr' = 'nl'
+): string {
+  const trimmed = submittedAt.trim();
+  if (!trimmed) return '—';
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  const year = String(parsed.getUTCFullYear()).padStart(4, '0');
+  const month = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getUTCDate()).padStart(2, '0');
+  if (lang === 'en') return `${year}-${month}-${day}`;
+  if (lang === 'fr') return `${day}/${month}/${year}`;
+  return `${day}-${month}-${year}`;
+}
+
+/**
+ * Formatteert een Matchpoints-percentage (bijv. 100 -> '100%', 66.666 -> '66.7%').
+ * Geeft '—' terug als de waarde ontbreekt of niet eindig is.
+ */
+export function formatChallengeMpPct(mpPct: number | undefined): string {
+  if (typeof mpPct !== 'number' || !Number.isFinite(mpPct)) return '—';
+  const rounded = Math.round(mpPct * 10) / 10;
+  return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;
+}
+
+/**
+ * Formatteert een IMP-score met expliciet + / - teken ('+4', '-3', '0').
+ * Geeft '—' terug als de waarde ontbreekt of niet eindig is.
+ */
+export function formatChallengeImp(imp: number | undefined): string {
+  if (typeof imp !== 'number' || !Number.isFinite(imp)) return '—';
+  const rounded = Math.round(imp * 10) / 10;
+  if (rounded === 0) return '0';
+  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  return rounded > 0 ? `+${text}` : text;
+}
+
+/**
+ * Bepaalt de effectieve veldgrootte: eerst top-level fieldSize, daarna entry.fieldSize, anders entries.length.
+ */
+export function resolveChallengeFieldSize(
+  entries: readonly ChallengeStandingEntry[],
+  topLevelFieldSize?: number
+): number {
+  if (
+    typeof topLevelFieldSize === 'number' &&
+    Number.isInteger(topLevelFieldSize) &&
+    topLevelFieldSize >= 0
+  ) {
+    return topLevelFieldSize;
+  }
+  for (const entry of entries) {
+    if (
+      typeof entry.fieldSize === 'number' &&
+      Number.isInteger(entry.fieldSize) &&
+      entry.fieldSize >= 0
+    ) {
+      return entry.fieldSize;
+    }
+  }
+  return entries.length;
+}
+
+/**
  * Converteert een ChallengeBoard exact naar het lokale MyBridge deal-, gever- en kwetsbaarheidsformaat.
  */
 export function challengeBoardToLocalDeal(board: ChallengeBoard): {
@@ -356,6 +433,13 @@ function parseStandingEntry(raw: unknown): ChallengeStandingEntry | null {
   const scoreNS =
     typeof obj.scoreNS === 'number' && Number.isFinite(obj.scoreNS) ? obj.scoreNS : null;
   const source = obj.source;
+  const mpPct =
+    typeof obj.mpPct === 'number' && Number.isFinite(obj.mpPct) ? obj.mpPct : undefined;
+  const imp = typeof obj.imp === 'number' && Number.isFinite(obj.imp) ? obj.imp : undefined;
+  const fieldSize =
+    typeof obj.fieldSize === 'number' && Number.isInteger(obj.fieldSize) && obj.fieldSize >= 0
+      ? obj.fieldSize
+      : undefined;
 
   if (
     !playerId ||
@@ -377,6 +461,9 @@ function parseStandingEntry(raw: unknown): ChallengeStandingEntry | null {
     tricksWon: { NS: obj.tricksWon.NS, EW: obj.tricksWon.EW },
     scoreNS,
     source,
+    ...(mpPct !== undefined ? { mpPct } : {}),
+    ...(imp !== undefined ? { imp } : {}),
+    ...(fieldSize !== undefined ? { fieldSize } : {}),
   };
 }
 
@@ -621,6 +708,10 @@ export async function fetchChallengeStandings(
       .map(parseStandingEntry)
       .filter((entry): entry is ChallengeStandingEntry => entry !== null)
       .sort((a, b) => b.scoreNS - a.scoreNS);
+    const fieldSize =
+      typeof obj.fieldSize === 'number' && Number.isInteger(obj.fieldSize) && obj.fieldSize >= 0
+        ? obj.fieldSize
+        : undefined;
     return {
       ok: true,
       challengeId: typeof obj.challengeId === 'string' && obj.challengeId.trim()
@@ -629,6 +720,7 @@ export async function fetchChallengeStandings(
       boardNo: typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo)
         ? obj.boardNo
         : boardNo,
+      ...(fieldSize !== undefined ? { fieldSize } : {}),
       entries,
     };
   } catch (err) {

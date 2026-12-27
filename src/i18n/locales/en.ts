@@ -2628,5 +2628,9 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     volgendBordKnop: 'Next board (#{boardNo})',
     volgendBordLaden: 'Loading board #{boardNo}…',
     spelerIdHint: 'Defaults to your player name in Preferences; otherwise generated and saved locally.',
+    veldGrootteLabel: 'Field: {count}',
+    kolomDatum: 'Date',
+    kolomMpPct: 'MP%',
+    kolomImp: 'IMP',
   },
 };

@@ -267,6 +267,7 @@ export interface GameTableChallengeContext {
   submitErrorCode: ChallengeErrorCode | null;
   submitErrorMessage?: string;
   standings: readonly ChallengeStandingEntry[];
+  fieldSize?: number | null;
   standingsLoading: boolean;
   standingsErrorCode: ChallengeErrorCode | null;
   standingsErrorMessage?: string;
@@ -4395,6 +4396,7 @@ export function GameTable({
                               submitErrorCode={challengeContext.submitErrorCode}
                               submitErrorMessage={challengeContext.submitErrorMessage}
                               standings={challengeContext.standings}
+                              fieldSize={challengeContext.fieldSize}
                               standingsLoading={challengeContext.standingsLoading}
                               standingsErrorCode={challengeContext.standingsErrorCode}
                               standingsErrorMessage={challengeContext.standingsErrorMessage}
@@ -4512,6 +4514,7 @@ export function GameTable({
                         submitErrorCode={challengeContext.submitErrorCode}
                         submitErrorMessage={challengeContext.submitErrorMessage}
                         standings={challengeContext.standings}
+                        fieldSize={challengeContext.fieldSize}
                         standingsLoading={challengeContext.standingsLoading}
                         standingsErrorCode={challengeContext.standingsErrorCode}
                         standingsErrorMessage={challengeContext.standingsErrorMessage}
@@ -4859,6 +4862,7 @@ export function GameTable({
                 serverScoreNs={null}
                 submitErrorCode={null}
                 standings={challengeContext.standings}
+                fieldSize={challengeContext.fieldSize}
                 standingsLoading={challengeContext.standingsLoading}
                 standingsErrorCode={challengeContext.standingsErrorCode}
                 standingsErrorMessage={challengeContext.standingsErrorMessage}
