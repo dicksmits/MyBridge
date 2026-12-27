@@ -79,6 +79,12 @@ import {
   type CurrentPlayerSeatSnapshot,
   type LiveTableState,
 } from './liveTableState';
+import {
+  NETWORK_ROBOT_DELAY_MS,
+  computeNetworkRobotBid,
+  computeNetworkRobotPlay,
+  resolveNetworkRobotTurn,
+} from './networkRobotExecutor';
 
 const MAX_LOG_ENTRIES = 40;
 const ERROR_AUTO_DISMISS_MS = 6000;
@@ -285,6 +291,9 @@ export function LiveBridgeTable({
   const [inviteLinkCopied, setInviteLinkCopied] = useState<boolean>(false);
   const [botActionSeat, setBotActionSeat] = useState<Seat | null>(null);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
+  const lastRobotActionKeyRef = useRef<string | null>(null);
+  const tableStateRef = useRef<LiveTableState>(tableState);
+  tableStateRef.current = tableState;
 
   const transportRef = useRef<RemoteTableTransport | null>(null);
   const reqCounterRef = useRef<number>(0);
@@ -769,6 +778,10 @@ export function LiveBridgeTable({
   const handleBid = (call: string) => {
     if (!canBidNow || alertExplanationMissing) return;
     setLastError(null);
+    const activeRobotTurn = resolveNetworkRobotTurn(tableState);
+    if (activeRobotTurn) {
+      lastRobotActionKeyRef.current = activeRobotTurn.actionKey;
+    }
     const trimmedAlert = alertChecked ? alertText.trim() : undefined;
     transportRef.current?.sendBid(
       call,
@@ -787,6 +800,12 @@ export function LiveBridgeTable({
       if (source === 'dummy' && !canPlayDummy) return;
       if (source === 'executor' && !canPlayExecutorHand) return;
       setLastError(null);
+      if (source === 'executor') {
+        const activeRobotTurn = resolveNetworkRobotTurn(tableStateRef.current);
+        if (activeRobotTurn) {
+          lastRobotActionKeyRef.current = activeRobotTurn.actionKey;
+        }
+      }
       transportRef.current?.sendPlay(
         card,
         nextReqId(),
@@ -859,6 +878,63 @@ export function LiveBridgeTable({
     isPaused,
     tableState,
   ]);
+
+  // Automatische bot-executor voor casual netwerktafels (Sessie 439)
+  const robotTurnForEffect = resolveNetworkRobotTurn(tableState);
+  const robotTurnActionKey = robotTurnForEffect?.actionKey ?? null;
+  const robotMetaEpoch = tableState.robotMeta?.epoch ?? 0;
+
+  useEffect(() => {
+    if (status !== 'open') {
+      lastRobotActionKeyRef.current = null;
+      return;
+    }
+    if (isPaused || !robotTurnActionKey) return;
+    if (lastRobotActionKeyRef.current === robotTurnActionKey) return;
+
+    const currentTurn = resolveNetworkRobotTurn(tableStateRef.current);
+    if (!currentTurn || currentTurn.actionKey !== robotTurnActionKey) return;
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      const latestState = tableStateRef.current;
+      const latestTurn = resolveNetworkRobotTurn(latestState);
+      if (!latestTurn || latestTurn.actionKey !== robotTurnActionKey) return;
+      if (lastRobotActionKeyRef.current === latestTurn.actionKey) return;
+
+      lastRobotActionKeyRef.current = latestTurn.actionKey;
+      if (latestTurn.action === 'bid') {
+        const decision = computeNetworkRobotBid(
+          latestState,
+          latestTurn.robotSeat,
+          latestTurn.hand
+        );
+        transportRef.current?.sendBid(
+          decision.call,
+          decision.alert,
+          nextReqId(),
+          decision.alertText,
+          latestTurn.robotSeat
+        );
+        return;
+      }
+
+      void computeNetworkRobotPlay(
+        latestState,
+        latestTurn.robotSeat,
+        latestTurn.hand
+      ).then((card) => {
+        if (cancelled || !card) return;
+        transportRef.current?.sendPlay(card, nextReqId(), latestTurn.robotSeat);
+      });
+    }, NETWORK_ROBOT_DELAY_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isPaused, nextReqId, robotMetaEpoch, robotTurnActionKey, status]);
 
   // Escape sluit de claim-dialoog
   useEffect(() => {

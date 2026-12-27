@@ -253,5 +253,17 @@ Status: actief
 Bron: sessie 438
 Besluit: `applyLiveTableInfo` overschrijft geen nieuwere WebSocket-state (`currentSeq !== null`) of hogere `robotMeta.epoch` —
 Reden: vertraagde HTTP-`/info` kon `phase`, `seats` of `robotMeta.executors` terugdraaien waardoor de biedbox voor robot-executors inactief bleef.
+
+### TRN-S439-1
+Status: actief
+Bron: sessie 439
+Besluit: Automatische netwerkbots hergebruiken de bestaande bied- en speel-engine met `slaDdsTraceVerrijkingOver: true` —
+Reden: zelfde bied-/speelkwaliteit zonder extra dubbel onderhoud of zware DDS-pieken tijdens live spel.
+
+### TRN-S439-2
+Status: actief
+Bron: sessie 439
+Besluit: Deduplicatie via `${boardNo}:${phase}:${turn}:${auction.length}:${trick.length}` en reset van `lastRobotActionKeyRef` bij `status !== 'open'` —
+Reden: voorkomt dubbele bot-zetten bij rerenders maar laat herstel na reconnect toe.
 <!-- END GENERATED DECISIONS -->
 
