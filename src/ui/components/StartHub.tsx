@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactElement } from 'react';
-import { Play, Trophy, RotateCcw, History, FolderInput, Sliders } from 'lucide-react';
+import { Play, Trophy, RotateCcw, History, FolderInput, Sliders, Users } from 'lucide-react';
 import type { CompletedGame } from '../../types/gameHistory';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
 import { resolveBiedTekst } from '../../engine/biddingSchema';
@@ -12,6 +12,7 @@ export interface StartHubProps {
   onStartVrijSpel: () => void;
   onOpenToernooien: () => void;
   onOpenChallenge?: () => void;
+  onOpenCasualTables?: () => void;
   onOpenInspectorMetSpel?: (gameId?: string) => void;
   onOpenGeschiedenis?: () => void;
   aantalGeschiedenisSpellen?: number;
@@ -27,6 +28,7 @@ export function StartHub({
   onStartVrijSpel,
   onOpenToernooien,
   onOpenChallenge,
+  onOpenCasualTables,
   onOpenInspectorMetSpel,
   onOpenGeschiedenis,
   aantalGeschiedenisSpellen = 0,
@@ -155,17 +157,30 @@ export function StartHub({
             </button>
           </div>
 
-          {onImporteerSpel ? (
+          {Boolean(onImporteerSpel || onOpenCasualTables) ? (
             <div className="space-y-1.5 pt-1.5">
-              <button
-                type="button"
-                data-testid="start-hub-importeer-btn"
-                onClick={onImporteerSpel}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] dark:text-emerald-200 bg-[#1E5631]/8 dark:bg-emerald-950/60 hover:bg-[#1E5631]/14 dark:hover:bg-emerald-900/70 border border-[#1E5631]/20 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
-              >
-                <FolderInput className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
-                <span>{t('startHub.importeerSpelKnop')}</span>
-              </button>
+              {onImporteerSpel && (
+                <button
+                  type="button"
+                  data-testid="start-hub-importeer-btn"
+                  onClick={onImporteerSpel}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] dark:text-emerald-200 bg-[#1E5631]/8 dark:bg-emerald-950/60 hover:bg-[#1E5631]/14 dark:hover:bg-emerald-900/70 border border-[#1E5631]/20 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                >
+                  <FolderInput className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
+                  <span>{t('startHub.importeerSpelKnop')}</span>
+                </button>
+              )}
+              {onOpenCasualTables && (
+                <button
+                  type="button"
+                  data-testid="start-hub-casual-tables-btn"
+                  onClick={onOpenCasualTables}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] dark:text-emerald-200 bg-[#1E5631]/8 dark:bg-emerald-950/60 hover:bg-[#1E5631]/14 dark:hover:bg-emerald-900/70 border border-[#1E5631]/20 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                >
+                  <Users className="w-3.5 h-3.5 text-[#1E5631] dark:text-emerald-400 shrink-0" />
+                  <span>{t('casualTables.startHubKnop')}</span>
+                </button>
+              )}
             </div>
           ) : (
             <div aria-hidden="true" />

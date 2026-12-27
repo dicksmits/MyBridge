@@ -33,7 +33,15 @@ import { PWAInstallButton } from './ui/components/PWAInstallButton';
 import { WebUserNoticeModal } from './ui/components/WebUserNoticeModal';
 import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
 import { LiveBridgeTable } from './network/LiveBridgeTable';
-import { heeftLiveUrlParams } from './network/liveTableState';
+import { heeftLiveUrlParams, leesVerbindingsParamsUitUrl } from './network/liveTableState';
+import {
+  buildLiveSessionHash,
+  type LiveSessionLaunchParams,
+} from './network/casualTableClient';
+import {
+  CasualTableModal,
+  type CasualModalView,
+} from './ui/components/CasualTableModal';
 import { TdDashboard, heeftTdRoute } from './components/TdDashboard';
 import {
   ChallengeLaunchModal,
@@ -782,13 +790,33 @@ export function App({
       : typeof window !== 'undefined'
         ? window.location?.hash ?? ''
         : '';
+  const initialUrlParams = leesVerbindingsParamsUitUrl(effectiveUrlSearch, effectiveUrlHash);
+  const initialCasualJoinTableId =
+    !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
+    initialUrlParams.tableId &&
+    !initialUrlParams.token &&
+    !initialUrlParams.playerToken &&
+    !initialUrlParams.debug
+      ? initialUrlParams.tableId
+      : null;
   const [isTdMode, setIsTdMode] = useState<boolean>(() =>
     heeftTdRoute(effectiveUrlSearch, effectiveUrlHash)
   );
   const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
     () =>
       !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
+      !initialCasualJoinTableId &&
       heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
+  );
+  const [liveLaunchOverride, setLiveLaunchOverride] = useState<LiveSessionLaunchParams | null>(null);
+  const [isCasualModalOpen, setIsCasualModalOpen] = useState<boolean>(() =>
+    Boolean(initialCasualJoinTableId)
+  );
+  const [casualModalInitialView, setCasualModalInitialView] = useState<CasualModalView>(() =>
+    initialCasualJoinTableId ? 'join' : 'lobby'
+  );
+  const [casualModalTableId, setCasualModalTableId] = useState<string | null>(
+    initialCasualJoinTableId
   );
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
@@ -1907,14 +1935,29 @@ export function App({
   }
 
   if (isLiveTableMode) {
+    const launchHash = liveLaunchOverride
+      ? buildLiveSessionHash(liveLaunchOverride)
+      : effectiveUrlHash;
+    const launchSearch = liveLaunchOverride ? '' : effectiveUrlSearch;
+    const launchKey = liveLaunchOverride
+      ? `${liveLaunchOverride.tableId}-${liveLaunchOverride.seat}`
+      : 'url';
     return (
       <I18nProvider initieleTaal={initieleAppTaal}>
         <I18nPreferencesSync />
         <LiveBridgeTable
-          initialUrlSearch={effectiveUrlSearch}
-          initialUrlHash={effectiveUrlHash}
-          defaultClientName={userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || ''}
-          onExit={() => setIsLiveTableMode(false)}
+          key={launchKey}
+          initialUrlSearch={launchSearch}
+          initialUrlHash={launchHash}
+          defaultClientName={
+            liveLaunchOverride?.name ||
+            userPreferencesStore.haalVoorkeurenOp().playerName?.trim() ||
+            ''
+          }
+          onExit={() => {
+            setLiveLaunchOverride(null);
+            setIsLiveTableMode(false);
+          }}
         />
       </I18nProvider>
     );
@@ -2030,6 +2073,11 @@ export function App({
                   }}
                   onOpenChallenge={() => {
                     setIsChallengeModalOpen(true);
+                  }}
+                  onOpenCasualTables={() => {
+                    setCasualModalTableId(null);
+                    setCasualModalInitialView('lobby');
+                    setIsCasualModalOpen(true);
                   }}
                   onOpenHandwerkplaats={() => {
                     setActieveTab('analyse');
@@ -2381,6 +2429,22 @@ export function App({
           initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
           onClose={() => setIsChallengeModalOpen(false)}
           onStartBoard={handleStartChallengeBoard}
+        />
+        <CasualTableModal
+          isOpen={isCasualModalOpen}
+          initialView={casualModalInitialView}
+          initialTableId={casualModalTableId}
+          initialPlayerName={userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || ''}
+          onClose={() => {
+            setIsCasualModalOpen(false);
+            setCasualModalTableId(null);
+          }}
+          onEnterLiveTable={(params) => {
+            setIsCasualModalOpen(false);
+            setCasualModalTableId(null);
+            setLiveLaunchOverride(params);
+            setIsLiveTableMode(true);
+          }}
         />
       </div>
     </I18nProvider>

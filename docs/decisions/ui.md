@@ -2637,6 +2637,18 @@ Status: actief
 Bron: sessie 436
 Besluit: Compacte tablet/mobiel-overlay toont `ChallengeCompactOverlayHint` en hernoemt de drawer-knop naar `Tussenstand` bij een actieve Daily Challenge —
 Reden: spelers op kleine schermen zien direct waar de ranglijst staat zonder dat de tafel-overlay volloopt.
+
+### UI-S437-1
+Status: actief
+Bron: sessie 437
+Besluit: `?table=<tableId>` zonder token opent direct `CasualTableModal` in `join`-modus, terwijl bestaande `#table=...&token=...`-links rechtstreeks naar `LiveBridgeTable` blijven gaan —
+Reden: naadloze self-service uitnodigingsflow zonder regressie in bestaande toernooilinks.
+
+### UI-S437-2
+Status: actief
+Bron: sessie 437
+Besluit: Host gebruikt `tokens.N` direct via `buildLiveSessionHash` —
+Reden: de tafelaanmaker hoeft niet eerst opnieuw `/join` aan te roepen.
 <!-- END GENERATED DECISIONS -->
 
 

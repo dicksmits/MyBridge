@@ -1,0 +1,517 @@
+import { getStoredPreferences, normaliseerTdWorkerUrl } from '../utils/playerPreferences';
+
+export type CasualSeat = 'N' | 'O' | 'Z' | 'W';
+
+export const CASUAL_SEATS: readonly CasualSeat[] = ['N', 'O', 'Z', 'W'] as const;
+
+export interface CasualSeatState {
+  name?: string;
+  isRobot: boolean;
+  occupied: boolean;
+}
+
+export type CasualSeatsMap = Record<CasualSeat, CasualSeatState>;
+
+export interface CasualOpenTable {
+  tableId: string;
+  title: string;
+  isOpen: boolean;
+  boardNo: number;
+  seats: CasualSeatsMap;
+  updatedAt?: number;
+}
+
+export interface CasualTableDetail {
+  tableId: string;
+  title: string;
+  isOpen: boolean;
+  boardNo: number;
+  phase: string;
+  seats: CasualSeatsMap;
+}
+
+export interface CreateCasualTablePayload {
+  title: string;
+  isOpen: boolean;
+  startBoardNo: number;
+  seats: { N: { name: string } };
+}
+
+export interface CasualTableTokens {
+  N: string;
+  O: string;
+  Z: string;
+  W: string;
+  spec: string;
+}
+
+export interface JoinCasualTablePayload {
+  name: string;
+  seat?: CasualSeat;
+}
+
+export interface CasualRequestOptions {
+  workerUrl?: string;
+  fetchImpl?: typeof fetch;
+}
+
+export type FetchOpenCasualTablesResult =
+  | { ok: true; tables: CasualOpenTable[] }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export type CreateCasualTableResult =
+  | {
+      ok: true;
+      tableId: string;
+      tokens: CasualTableTokens;
+      title: string;
+      isOpen: boolean;
+      boardNo: number;
+    }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export type FetchCasualTableDetailResult =
+  | { ok: true; table: CasualTableDetail }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export type JoinCasualTableResult =
+  | {
+      ok: true;
+      tableId: string;
+      seat: CasualSeat;
+      token: string;
+      title: string;
+      isOpen: boolean;
+      boardNo: number;
+      seats: CasualSeatsMap;
+    }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export interface LiveSessionLaunchParams {
+  serverUrl: string;
+  tableId: string;
+  token: string;
+  seat: CasualSeat;
+  name: string;
+}
+
+/**
+ * Bepaalt de publieke Worker-URL voor casual netwerktafels.
+ * Volgorde: expliciete override -> VITE_TABLES_WORKER_URL -> opgeslagen tdWorkerUrl.
+ */
+export function resolveCasualWorkerUrl(explicitUrl?: string): string {
+  if (explicitUrl !== undefined) {
+    return normaliseerTdWorkerUrl(explicitUrl);
+  }
+  const env = (import.meta as { env?: Record<string, unknown> }).env;
+  const envVal = typeof env?.VITE_TABLES_WORKER_URL === 'string' ? env.VITE_TABLES_WORKER_URL : '';
+  const normalizedEnv = normaliseerTdWorkerUrl(envVal);
+  if (normalizedEnv) {
+    return normalizedEnv;
+  }
+  return normaliseerTdWorkerUrl(getStoredPreferences().tdWorkerUrl);
+}
+
+/**
+ * Bouwt de deelbare tafellink in het formaat `${origin}/?table=${tableId}`.
+ */
+export function buildCasualShareLink(origin: string, tableId: string): string {
+  const cleanOrigin = origin.trim().replace(/\/+$/, '');
+  return `${cleanOrigin}/?table=${encodeURIComponent(tableId.trim())}`;
+}
+
+/**
+ * Bouwt de veilige URL-hash waarmee LiveBridgeTable direct de WebSocket opent.
+ */
+export function buildLiveSessionHash(params: LiveSessionLaunchParams): string {
+  const hashParams = new URLSearchParams();
+  if (params.serverUrl.trim()) {
+    hashParams.set('server', params.serverUrl.trim());
+  }
+  hashParams.set('table', params.tableId.trim());
+  hashParams.set('token', params.token.trim());
+  hashParams.set('role', params.seat);
+  if (params.name.trim()) {
+    hashParams.set('name', params.name.trim());
+  }
+  return `#${hashParams.toString()}`;
+}
+
+/**
+ * Geeft de eerste vrije stoel terug in vaste volgorde (N, O, Z, W), of null als de tafel vol is.
+ */
+export function getFirstFreeCasualSeat(seats: CasualSeatsMap): CasualSeat | null {
+  for (const seat of CASUAL_SEATS) {
+    if (!seats[seat].occupied) {
+      return seat;
+    }
+  }
+  return null;
+}
+
+/**
+ * Formatteert een stoelletter volgens de actieve taal (NL: N/O/Z/W, EN: N/E/S/W, FR: N/E/S/O).
+ */
+export function formatCasualSeatLabel(seat: CasualSeat, lang: 'nl' | 'en' | 'fr' = 'nl'): string {
+  if (lang === 'en') {
+    if (seat === 'O') return 'E';
+    if (seat === 'Z') return 'S';
+    return seat;
+  }
+  if (lang === 'fr') {
+    if (seat === 'O') return 'E';
+    if (seat === 'Z') return 'S';
+    if (seat === 'W') return 'O';
+    return seat;
+  }
+  return seat;
+}
+
+function isCasualSeat(val: unknown): val is CasualSeat {
+  return val === 'N' || val === 'O' || val === 'Z' || val === 'W';
+}
+
+function parseSeatState(raw: unknown): CasualSeatState {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { isRobot: false, occupied: false };
+  }
+  const obj = raw as Record<string, unknown>;
+  const name = typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : undefined;
+  return {
+    ...(name ? { name } : {}),
+    isRobot: obj.isRobot === true,
+    occupied: obj.occupied === true,
+  };
+}
+
+function parseSeatsMap(raw: unknown): CasualSeatsMap {
+  const obj =
+    raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return {
+    N: parseSeatState(obj.N),
+    O: parseSeatState(obj.O),
+    Z: parseSeatState(obj.Z),
+    W: parseSeatState(obj.W),
+  };
+}
+
+function extractErrorInfo(rawBody: unknown, status: number): {
+  errorCode: string;
+  errorMessage?: string;
+} {
+  if (rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)) {
+    const obj = rawBody as Record<string, unknown>;
+    const code =
+      typeof obj.error === 'string' && obj.error.trim()
+        ? obj.error.trim()
+        : typeof obj.code === 'string' && obj.code.trim()
+          ? obj.code.trim()
+          : status === 404
+            ? 'TABLE_NOT_FOUND'
+            : `HTTP_${status}`;
+    const message =
+      typeof obj.message === 'string' && obj.message.trim() ? obj.message.trim() : undefined;
+    return { errorCode: code, ...(message ? { errorMessage: message } : {}) };
+  }
+  return {
+    errorCode: status === 404 ? 'TABLE_NOT_FOUND' : `HTTP_${status}`,
+    ...(typeof rawBody === 'string' && rawBody.trim() ? { errorMessage: rawBody.trim() } : {}),
+  };
+}
+
+async function readJsonOrText(res: Response): Promise<unknown> {
+  const contentType = res.headers.get('content-type') ?? '';
+  if (contentType.includes('application/json')) {
+    return res.json().catch(() => null);
+  }
+  const text = await res.text().catch(() => '');
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}
+
+function getFetcher(opts?: CasualRequestOptions): typeof fetch | undefined {
+  return opts?.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
+}
+
+/**
+ * 1. Haalt alle openbare 4-persoonstafels op (GET /tables/open).
+ */
+export async function fetchOpenCasualTables(
+  opts?: CasualRequestOptions
+): Promise<FetchOpenCasualTablesResult> {
+  const base = resolveCasualWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/open`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok !== true || !Array.isArray(obj.tables)) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const tables: CasualOpenTable[] = [];
+    for (const item of obj.tables) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const t = item as Record<string, unknown>;
+      const tableId = typeof t.tableId === 'string' ? t.tableId.trim() : '';
+      if (!tableId) continue;
+      const title = typeof t.title === 'string' && t.title.trim() ? t.title.trim() : tableId;
+      const boardNo =
+        typeof t.boardNo === 'number' && Number.isInteger(t.boardNo) && t.boardNo >= 1
+          ? t.boardNo
+          : 1;
+      const updatedAt =
+        typeof t.updatedAt === 'number' && Number.isFinite(t.updatedAt) ? t.updatedAt : undefined;
+      tables.push({
+        tableId,
+        title,
+        isOpen: t.isOpen !== false,
+        boardNo,
+        seats: parseSeatsMap(t.seats),
+        ...(updatedAt !== undefined ? { updatedAt } : {}),
+      });
+    }
+    return { ok: true, tables };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * 2. Maakt een nieuwe spontane 4-persoonstafel aan (POST /tables/casual).
+ */
+export async function createCasualTable(
+  payload: CreateCasualTablePayload,
+  opts?: CasualRequestOptions
+): Promise<CreateCasualTableResult> {
+  const base = resolveCasualWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanTitle = payload.title.trim().slice(0, 60);
+  const cleanHostName = payload.seats.N.name.trim();
+  if (!cleanTitle) {
+    return { ok: false, errorCode: 'MISSING_TITLE' };
+  }
+  if (!cleanHostName) {
+    return { ok: false, errorCode: 'MISSING_NAME' };
+  }
+  const startBoardNo =
+    Number.isInteger(payload.startBoardNo) && payload.startBoardNo >= 1
+      ? payload.startBoardNo
+      : 1;
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  const body: CreateCasualTablePayload = {
+    title: cleanTitle,
+    isOpen: payload.isOpen,
+    startBoardNo,
+    seats: { N: { name: cleanHostName } },
+  };
+  try {
+    const res = await fetcher(`${base}/tables/casual`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    const rawTokens =
+      obj?.tokens && typeof obj.tokens === 'object' && !Array.isArray(obj.tokens)
+        ? (obj.tokens as Record<string, unknown>)
+        : null;
+    const tableId = typeof obj?.tableId === 'string' ? obj.tableId.trim() : '';
+    const tokenN = typeof rawTokens?.N === 'string' ? rawTokens.N.trim() : '';
+    if (!obj || obj.ok !== true || !tableId || !rawTokens || !tokenN) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    return {
+      ok: true,
+      tableId,
+      tokens: {
+        N: tokenN,
+        O: typeof rawTokens.O === 'string' ? rawTokens.O.trim() : '',
+        Z: typeof rawTokens.Z === 'string' ? rawTokens.Z.trim() : '',
+        W: typeof rawTokens.W === 'string' ? rawTokens.W.trim() : '',
+        spec: typeof rawTokens.spec === 'string' ? rawTokens.spec.trim() : '',
+      },
+      title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : cleanTitle,
+      isOpen: obj.isOpen !== false,
+      boardNo:
+        typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
+          ? obj.boardNo
+          : startBoardNo,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * 3a. Haalt de publieke tafelstatus op zonder stoeltokens (GET /tables/:tableId).
+ */
+export async function fetchCasualTableDetail(
+  tableId: string,
+  opts?: CasualRequestOptions
+): Promise<FetchCasualTableDetailResult> {
+  const base = resolveCasualWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, errorCode: 'TABLE_NOT_FOUND' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok !== true) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
+    return {
+      ok: true,
+      table: {
+        tableId: resolvedId,
+        title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : resolvedId,
+        isOpen: obj.isOpen !== false,
+        boardNo:
+          typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
+            ? obj.boardNo
+            : 1,
+        phase: typeof obj.phase === 'string' && obj.phase.trim() ? obj.phase.trim() : 'WAITING_FOR_PLAYERS',
+        seats: parseSeatsMap(obj.seats),
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * 3b. Neemt een stoel in aan een bestaande tafel (POST /tables/:tableId/join).
+ * Laat `seat` weg om de server automatisch de eerste vrije stoel te laten kiezen.
+ */
+export async function joinCasualTable(
+  tableId: string,
+  payload: JoinCasualTablePayload,
+  opts?: CasualRequestOptions
+): Promise<JoinCasualTableResult> {
+  const base = resolveCasualWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  const cleanName = payload.name.trim();
+  if (!cleanId) {
+    return { ok: false, errorCode: 'TABLE_NOT_FOUND' };
+  }
+  if (!cleanName) {
+    return { ok: false, errorCode: 'MISSING_NAME' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  const body: JoinCasualTablePayload = payload.seat
+    ? { name: cleanName, seat: payload.seat }
+    : { name: cleanName };
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/join`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    const seat = obj?.seat;
+    const token = typeof obj?.token === 'string' ? obj.token.trim() : '';
+    if (!obj || obj.ok !== true || !isCasualSeat(seat) || !token) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
+    return {
+      ok: true,
+      tableId: resolvedId,
+      seat,
+      token,
+      title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : resolvedId,
+      isOpen: obj.isOpen !== false,
+      boardNo:
+        typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
+          ? obj.boardNo
+          : 1,
+      seats: parseSeatsMap(obj.seats),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
