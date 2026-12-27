@@ -2589,6 +2589,18 @@ Status: actief
 Bron: sessie 433
 Besluit: Alert-uitleg en `declarerHand` worden clientzijds strikt per rol afgeschermd —
 Reden: partner ziet geen alert-uitleg; tegenstanders zien geen leider-hand.
+
+### UI-S434-1
+Status: actief
+Bron: sessie 434
+Besluit: Daylong-knop staat in de 3e subgrid-rij van Kaart 2 in `StartHub` —
+Reden: directe vindbaarheid zonder extra kaart of hoogteverschuiving.
+
+### UI-S434-2
+Status: actief
+Bron: sessie 434
+Besluit: Rondgepast bord toont een duidelijke melding zonder ongeldig contract naar `/submit` te sturen —
+Reden: het API-contract vereist `contract` en `declarer`.
 <!-- END GENERATED DECISIONS -->
 
 

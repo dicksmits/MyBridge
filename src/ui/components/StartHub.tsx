@@ -11,6 +11,7 @@ import { MyBridgeIcon } from './MyBridgeLogo';
 export interface StartHubProps {
   onStartVrijSpel: () => void;
   onOpenToernooien: () => void;
+  onOpenChallenge?: () => void;
   onOpenInspectorMetSpel?: (gameId?: string) => void;
   onOpenGeschiedenis?: () => void;
   aantalGeschiedenisSpellen?: number;
@@ -25,6 +26,7 @@ export interface StartHubProps {
 export function StartHub({
   onStartVrijSpel,
   onOpenToernooien,
+  onOpenChallenge,
   onOpenInspectorMetSpel,
   onOpenGeschiedenis,
   aantalGeschiedenisSpellen = 0,
@@ -201,7 +203,21 @@ export function StartHub({
             </button>
           </div>
 
-          <div aria-hidden="true" />
+          {onOpenChallenge ? (
+            <div className="space-y-1.5 pt-1.5">
+              <button
+                type="button"
+                data-testid="start-hub-daylong-btn"
+                onClick={onOpenChallenge}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#8A6D14] dark:text-amber-200 bg-[#D4AF37]/12 dark:bg-amber-950/50 hover:bg-[#D4AF37]/22 dark:hover:bg-amber-900/60 border border-[#D4AF37]/40 dark:border-amber-700/70 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+              >
+                <Trophy className="w-3.5 h-3.5 shrink-0" />
+                <span>{t('challenge.startHubKnop')}</span>
+              </button>
+            </div>
+          ) : (
+            <div aria-hidden="true" />
+          )}
         </div>
 
         {/* Kaart 3: Verder, Geschiedenis & Spellen */}

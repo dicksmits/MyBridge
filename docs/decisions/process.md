@@ -681,5 +681,17 @@ Status: actief
 Bron: sessie 433
 Besluit: `APP_SESSION = 433` (`2026-12-24`, B17) —
 Reden: sessie-administratie.
+
+### PRC-S434-1
+Status: actief
+Bron: sessie 434
+Besluit: Challenge-endpoints worden uitsluitend via publieke `GET`/`POST` zonder `ADMIN_KEY` aangeroepen; `tdWorkerUrl` / `VITE_TABLES_WORKER_URL` is bron voor `<WORKER_URL>` —
+Reden: veiligheid en bestaande configuratie.
+
+### PRC-S434-2
+Status: actief
+Bron: sessie 434
+Besluit: `APP_SESSION = 434` (`2026-12-26`, B17) —
+Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

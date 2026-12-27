@@ -2,6 +2,9 @@ export type Seat = "N" | "O" | "Z" | "W";
 export type Role = Seat | "spec";
 export type Vulnerability = "none" | "NS" | "EW" | "both";
 
+// In snapshot / tafel-meta:
+export type RobotExecutorMap = Partial<Record<Seat, Seat>>; // robotSeat -> menselijke executorSeat
+
 export type TablePhase =
   | "WAITING_FOR_PLAYERS"
   | "READY_FOR_BOARD"
@@ -50,16 +53,21 @@ export interface BoardResultPayload {
   source: "tricks" | "claim";
 }
 
+export interface SnapshotRobotMeta {
+  executors: RobotExecutorMap; // bijv. { O: "N", W: "Z" }
+  epoch: number;                 // verhoogt bij elke herverdeling / failover
+}
+
 // --- Client -> Server (commando's) ---
 export type ClientMessage =
   | { v: 1; type: "hello"; token: string; lastSeq?: number; clientName?: string; reqId?: string }
   | { v: 1; type: "seat_claim"; seat: Role; reqId?: string }
   | { v: 1; type: "start_mock_board"; reqId?: string }
-  | { v: 1; type: "bid"; call: string; alert?: boolean; alertText?: string; reqId?: string }
-  | { v: 1; type: "play"; card: string; reqId?: string }
+  | { v: 1; type: "bid"; call: string; alert?: boolean; alertText?: string; actingSeat?: Seat; reqId?: string }
+  | { v: 1; type: "play"; card: string; actingSeat?: Seat; reqId?: string }
   | { v: 1; type: "ping"; reqId?: string }
-  | { v: 1; type: "claim"; tricks: number; explanation: string; reqId?: string }
-  | { v: 1; type: "claim_response"; accept: boolean; reqId?: string };
+  | { v: 1; type: "claim"; tricks: number; explanation: string; actingSeat?: Seat; reqId?: string }
+  | { v: 1; type: "claim_response"; accept: boolean; actingSeat?: Seat; reqId?: string };
 
 export type ErrorCode =
   | "BAD_JSON"
@@ -68,7 +76,8 @@ export type ErrorCode =
   | "NOT_YOUR_TURN"
   | "ILLEGAL_CARD"
   | "INVALID_TOKEN"
-  | "FORBIDDEN";
+  | "FORBIDDEN"
+  | "NOT_ROBOT_EXECUTOR";
 
 // --- Server -> Client (events & sync) ---
 export type ServerMessage =
@@ -98,6 +107,7 @@ export type ServerMessage =
       dummy?: string[];
       declarerHand?: string[]; // pas zichtbaar zodra dummy open ligt
       vulnerable?: Vulnerability;
+      robotMeta?: SnapshotRobotMeta;
     }
   | {
       v: 1;

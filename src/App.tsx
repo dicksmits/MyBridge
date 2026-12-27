@@ -35,6 +35,22 @@ import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
 import { LiveBridgeTable } from './network/LiveBridgeTable';
 import { heeftLiveUrlParams } from './network/liveTableState';
 import { TdDashboard, heeftTdRoute } from './components/TdDashboard';
+import {
+  ChallengeLaunchModal,
+  type ChallengeSubmitStatus,
+} from './ui/components/ChallengePanel';
+import {
+  challengeBoardToLocalDeal,
+  fetchChallengeBoard,
+  fetchChallengeStandings,
+  finalContractToChallengePayload,
+  submitChallengeResult,
+  type ChallengeBoard,
+  type ChallengeErrorCode,
+  type ChallengeStandingEntry,
+  type ChallengeSubmitPayload,
+} from './network/challengeClient';
+import type { FinalContract } from './types/bidding';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -804,6 +820,32 @@ export function App({
   } | null>(null);
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
+  const [isChallengeModalOpen, setIsChallengeModalOpen] = useState<boolean>(false);
+  const [activeChallengeSession, setActiveChallengeSession] = useState<{
+    board: ChallengeBoard;
+    workerUrl: string;
+    playerId: string;
+  } | null>(null);
+  const [challengeSubmitStatus, setChallengeSubmitStatus] =
+    useState<ChallengeSubmitStatus>('idle');
+  const [challengeServerScoreNs, setChallengeServerScoreNs] = useState<number | null>(null);
+  const [challengeSubmitError, setChallengeSubmitError] = useState<{
+    code: ChallengeErrorCode;
+    message?: string;
+  } | null>(null);
+  const [challengeStandings, setChallengeStandings] = useState<ChallengeStandingEntry[]>([]);
+  const [challengeStandingsLoading, setChallengeStandingsLoading] = useState<boolean>(false);
+  const [challengeStandingsError, setChallengeStandingsError] = useState<{
+    code: ChallengeErrorCode;
+    message?: string;
+  } | null>(null);
+  const [challengeNextBoardLoading, setChallengeNextBoardLoading] = useState<boolean>(false);
+  const [challengeNextBoardError, setChallengeNextBoardError] = useState<{
+    code: ChallengeErrorCode;
+    message?: string;
+  } | null>(null);
+  const challengeSubmitInFlightRef = useRef<boolean>(false);
+  const lastChallengePayloadRef = useRef<ChallengeSubmitPayload | null>(null);
   const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
   const [isDevRolInVoorkeuren, setIsDevRolInVoorkeuren] = useState<boolean>(() => {
     const prefs = userPreferencesStore.haalVoorkeurenOp();
@@ -1032,6 +1074,16 @@ export function App({
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
     setPbnSpeelReeks(null);
+    setActiveChallengeSession(null);
+    setChallengeSubmitStatus('idle');
+    setChallengeServerScoreNs(null);
+    setChallengeSubmitError(null);
+    setChallengeStandings([]);
+    setChallengeStandingsError(null);
+    setChallengeNextBoardLoading(false);
+    setChallengeNextBoardError(null);
+    lastChallengePayloadRef.current = null;
+    challengeSubmitInFlightRef.current = false;
   }, []);
 
   const handleGaTerug = useCallback(() => {
@@ -1171,6 +1223,16 @@ export function App({
     setActiveClubavondContext(null);
     setAnalyseToernooiBronContext(null);
     setPbnSpeelReeks(null);
+    setActiveChallengeSession(null);
+    setChallengeSubmitStatus('idle');
+    setChallengeServerScoreNs(null);
+    setChallengeSubmitError(null);
+    setChallengeStandings([]);
+    setChallengeStandingsError(null);
+    setChallengeNextBoardLoading(false);
+    setChallengeNextBoardError(null);
+    lastChallengePayloadRef.current = null;
+    challengeSubmitInFlightRef.current = false;
     setActueleSpelState(maakDefaultSpelState(volgendBord));
     setSpeelModus('tafel');
     setActieveTab('spelen');
@@ -1384,13 +1446,143 @@ export function App({
     setRefreshKey((prev) => prev + 1);
   };
 
+  const verversChallengeTussenstand = useCallback(
+    async (session: { board: ChallengeBoard; workerUrl: string; playerId: string }) => {
+      setChallengeStandingsLoading(true);
+      setChallengeStandingsError(null);
+      const standingsRes = await fetchChallengeStandings(
+        session.board.challengeId,
+        session.board.boardNo,
+        { workerUrl: session.workerUrl }
+      );
+      setChallengeStandingsLoading(false);
+      if (!standingsRes.ok) {
+        setChallengeStandingsError({
+          code: standingsRes.errorCode,
+          message: standingsRes.errorMessage,
+        });
+        return;
+      }
+      setChallengeStandings(standingsRes.entries);
+    },
+    []
+  );
+
+  const verstuurChallengeResultaat = useCallback(
+    async (
+      session: { board: ChallengeBoard; workerUrl: string; playerId: string },
+      payload: ChallengeSubmitPayload
+    ) => {
+      if (challengeSubmitInFlightRef.current) return;
+      challengeSubmitInFlightRef.current = true;
+      lastChallengePayloadRef.current = payload;
+      setChallengeSubmitStatus('submitting');
+      setChallengeSubmitError(null);
+      try {
+        const res = await submitChallengeResult(
+          session.board.challengeId,
+          session.board.boardNo,
+          payload,
+          { workerUrl: session.workerUrl }
+        );
+        if (!res.ok) {
+          setChallengeSubmitStatus('error');
+          setChallengeSubmitError({ code: res.errorCode, message: res.errorMessage });
+          return;
+        }
+        setChallengeServerScoreNs(res.entry.scoreNS);
+        setChallengeSubmitStatus(res.duplicate ? 'duplicate' : 'submitted');
+        await verversChallengeTussenstand(session);
+      } finally {
+        challengeSubmitInFlightRef.current = false;
+      }
+    },
+    [verversChallengeTussenstand]
+  );
+
+  const handleStartChallengeBoard = useCallback(
+    (payload: { board: ChallengeBoard; workerUrl: string; playerId: string }) => {
+      wisActieveBordContexten();
+      const prefs = userPreferencesStore.haalVoorkeurenOp();
+      if (prefs.tdWorkerUrl !== payload.workerUrl) {
+        userPreferencesStore.werkVoorkeurenBij({
+          ...prefs,
+          tdWorkerUrl: payload.workerUrl,
+        });
+      }
+      const { deal, dealer, vulnerability } = challengeBoardToLocalDeal(payload.board);
+      setActiveChallengeSession(payload);
+      setChallengeSubmitStatus('idle');
+      setChallengeServerScoreNs(null);
+      setChallengeSubmitError(null);
+      setChallengeStandings([]);
+      setChallengeStandingsError(null);
+      lastChallengePayloadRef.current = null;
+      challengeSubmitInFlightRef.current = false;
+      setActueleSpelState({
+        event: `Daylong ${payload.board.challengeId}`,
+        site: 'MyBridge App',
+        board: payload.board.boardNo,
+        dealer,
+        vulnerable: vulnerability,
+        deal,
+      });
+      setIsChallengeModalOpen(false);
+      setActieveTab('spelen');
+      setSpeelModus('tafel');
+      setRefreshKey((prev) => prev + 1);
+    },
+    [wisActieveBordContexten]
+  );
+
+  const handleNextChallengeBoard = useCallback(async () => {
+    if (!activeChallengeSession || challengeNextBoardLoading) return;
+    setChallengeNextBoardLoading(true);
+    setChallengeNextBoardError(null);
+    const nextBoardNo = activeChallengeSession.board.boardNo + 1;
+    const res = await fetchChallengeBoard(
+      activeChallengeSession.board.challengeId,
+      nextBoardNo,
+      { workerUrl: activeChallengeSession.workerUrl }
+    );
+    setChallengeNextBoardLoading(false);
+    if (!res.ok) {
+      setChallengeNextBoardError({ code: res.errorCode, message: res.errorMessage });
+      return;
+    }
+    handleStartChallengeBoard({
+      board: res.board,
+      workerUrl: activeChallengeSession.workerUrl,
+      playerId: activeChallengeSession.playerId,
+    });
+  }, [activeChallengeSession, challengeNextBoardLoading, handleStartChallengeBoard]);
+
   const handleSpelVoltooid = (result: {
     scoreNs: number;
     contract?: string;
     declarer?: 'N' | 'S' | 'E' | 'W';
     tricks?: number;
     openingLead?: string;
+    finalContract?: FinalContract | null;
+    tricksWon?: { NS: number; EW: number };
+    isClaim?: boolean;
   }) => {
+    if (activeChallengeSession) {
+      if (!result.finalContract || !result.tricksWon) {
+        setChallengeSubmitStatus('passed_out');
+        void verversChallengeTussenstand(activeChallengeSession);
+        return;
+      }
+      const submitPayload = finalContractToChallengePayload(
+        result.finalContract,
+        result.tricksWon,
+        activeChallengeSession.playerId,
+        activeChallengeSession.board.verificationHash,
+        result.isClaim ? 'claim' : 'tricks'
+      );
+      void verstuurChallengeResultaat(activeChallengeSession, submitPayload);
+      return;
+    }
     if (activeClubBordContext) {
       setLaatstGespeeldClubBordNummer(activeClubBordContext.boardNumber);
       setClubCompetitieState((prev) =>
@@ -1831,6 +2023,9 @@ export function App({
                   onOpenToernooien={() => {
                     setSpeelModus('toernooi');
                   }}
+                  onOpenChallenge={() => {
+                    setIsChallengeModalOpen(true);
+                  }}
                   onOpenHandwerkplaats={() => {
                     setActieveTab('analyse');
                     setAnalyseSubTab('composer');
@@ -1911,13 +2106,15 @@ export function App({
                           : 'Vrij spel'
                     }
                     toernooiNaam={
-                      activeClubBordContext !== null
-                        ? activeClubBordContext.toernooiTitel
-                        : activeClubavondContext !== null
-                          ? activeClubavondContext.toernooiTitel
-                          : activeTournamentBoard !== null
-                            ? importedTournament?.title
-                            : undefined
+                      activeChallengeSession
+                        ? `Daylong #${activeChallengeSession.board.boardNo}`
+                        : activeClubBordContext !== null
+                          ? activeClubBordContext.toernooiTitel
+                          : activeClubavondContext !== null
+                            ? activeClubavondContext.toernooiTitel
+                            : activeTournamentBoard !== null
+                              ? importedTournament?.title
+                              : undefined
                     }
                     closedRoomScoreNs={
                       activeTournamentBoard !== null &&
@@ -1942,18 +2139,20 @@ export function App({
                             : undefined
                     }
                     mensPositie={
-                      activeClubBordContext !== null
-                        ? activeClubBordContext.spelerPositieNl
-                        : activeClubavondContext !== null
-                          ? activeClubavondContext.spelerPositieNl
-                          : activeTournamentBoard !== null
-                            ? historischAlleenZuid
-                              ? 'Zuid'
-                              : haalSpelerPositieVoorBord(
-                                  tournamentStanding?.spelerPaarNummer,
-                                  activeTournamentBoard.boardNumber
-                                ).spelerPositieNl
-                            : 'Zuid'
+                      activeChallengeSession
+                        ? 'Zuid'
+                        : activeClubBordContext !== null
+                          ? activeClubBordContext.spelerPositieNl
+                          : activeClubavondContext !== null
+                            ? activeClubavondContext.spelerPositieNl
+                            : activeTournamentBoard !== null
+                              ? historischAlleenZuid
+                                ? 'Zuid'
+                                : haalSpelerPositieVoorBord(
+                                    tournamentStanding?.spelerPaarNummer,
+                                    activeTournamentBoard.boardNumber
+                                  ).spelerPositieNl
+                              : 'Zuid'
                     }
                     onTerugNaarToernooi={
                       activeTournamentBoard !== null || activeClubBordContext !== null
@@ -1962,6 +2161,46 @@ export function App({
                     }
                     terugDoel={terugDoel}
                     clubavondContext={activeClubavondContext}
+                    challengeContext={
+                      activeChallengeSession
+                        ? {
+                            challengeId: activeChallengeSession.board.challengeId,
+                            boardNo: activeChallengeSession.board.boardNo,
+                            playerId: activeChallengeSession.playerId,
+                            submitStatus: challengeSubmitStatus,
+                            serverScoreNs: challengeServerScoreNs,
+                            submitErrorCode: challengeSubmitError?.code ?? null,
+                            submitErrorMessage: challengeSubmitError?.message,
+                            standings: challengeStandings,
+                            standingsLoading: challengeStandingsLoading,
+                            standingsErrorCode: challengeStandingsError?.code ?? null,
+                            standingsErrorMessage: challengeStandingsError?.message,
+                            onRetrySubmit: () => {
+                              if (activeChallengeSession && lastChallengePayloadRef.current) {
+                                void verstuurChallengeResultaat(
+                                  activeChallengeSession,
+                                  lastChallengePayloadRef.current
+                                );
+                              }
+                            },
+                            onRefreshStandings: () => {
+                              if (activeChallengeSession) {
+                                void verversChallengeTussenstand(activeChallengeSession);
+                              }
+                            },
+                            onNextBoard: () => {
+                              void handleNextChallengeBoard();
+                            },
+                            nextBoardLoading: challengeNextBoardLoading,
+                            nextBoardErrorCode: challengeNextBoardError?.code ?? null,
+                            nextBoardErrorMessage: challengeNextBoardError?.message,
+                            onExitChallenge: () => {
+                              wisActieveBordContexten();
+                              setSpeelModus('hub');
+                            },
+                          }
+                        : null
+                    }
                     onTerugNaarOverzicht={handleGaTerug}
                     pbnReeks={
                       pbnSpeelReeks &&
@@ -2130,6 +2369,12 @@ export function App({
         <VoorkeurenOpgeslagenToast
           zichtbaar={voorkeurenOpgeslagenToastOpen}
           onSluiten={() => setVoorkeurenOpgeslagenToastOpen(false)}
+        />
+        <ChallengeLaunchModal
+          isOpen={isChallengeModalOpen}
+          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          onClose={() => setIsChallengeModalOpen(false)}
+          onStartBoard={handleStartChallengeBoard}
         />
       </div>
     </I18nProvider>
