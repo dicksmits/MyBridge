@@ -403,6 +403,35 @@ export function TdLoopschemaPanel({
                   onClick={() => {
                     if (bewegingType === 'geimporteerd') {
                       setSpellenPerGroep(s);
+                      if (actiefGeimporteerdSchema) {
+                        const bijgewerkt: LoopschemaData = {
+                          ...actiefGeimporteerdSchema,
+                          spellenPerRonde: s,
+                          ronden: actiefGeimporteerdSchema.ronden.map((ronde) => ({
+                            ...ronde,
+                            tafels: ronde.tafels.map((tafel) => {
+                              if (tafel.isDoorgeeftafel || tafel.spelSetNummer === null) {
+                                return tafel;
+                              }
+                              const start = (tafel.spelSetNummer - 1) * s + 1;
+                              const borden = Array.from({ length: s }, (_, idx) => start + idx);
+                              const groepLetter =
+                                tafel.serieLetter ?? String.fromCharCode(64 + tafel.spelSetNummer);
+                              const eind = start + s - 1;
+                              return {
+                                ...tafel,
+                                borden,
+                                spellenLabel:
+                                  start === eind
+                                    ? `Groep ${groepLetter} (spellen ${start})`
+                                    : `Groep ${groepLetter} (spellen ${start}–${eind})`,
+                              };
+                            }),
+                          })),
+                        };
+                        setCustomLoopschema(bijgewerkt);
+                        onSchemaChange?.(bijgewerkt);
+                      }
                     } else {
                       notifyPreset(bewegingType, aantalTafels, s);
                     }

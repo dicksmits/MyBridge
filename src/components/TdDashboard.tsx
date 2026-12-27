@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -55,6 +56,7 @@ import { getStoredPreferences } from '../utils/playerPreferences';
 import { TdLoopschemaPanel } from './TdLoopschemaPanel';
 import { TdQrCode } from './TdQrCode';
 import {
+  berekenAantalSpellenVoorLoopschema,
   buildGenerateRoundPath,
   buildGenerateRoundPayload,
   buildMovementRequestBody,
@@ -66,6 +68,7 @@ import {
   parsePairsFromStatus,
   parsePairsSaveFeedback,
   planParenSyncVoorRonde,
+  sorteerLoopschemaPerSpelgroepVoorOnline,
   type FlexibleMovementInput,
   type TdNormalizedMovementPayload,
   type TdRegisteredPair,
@@ -1199,6 +1202,104 @@ const VALID_OPTIMUM_KEYS = new Set<string>(
   DD_SEATS.flatMap((seat) => DD_DENOMINATIONS.map((denom) => `${seat}${denom}`))
 );
 
+/**
+ * Formatteert een par-score waarde als standaard PBN `[OptimumScore "..."]`-tag.
+ * - `"+100"` / `"100"` -> `[OptimumScore "NS 100"]`
+ * - `"-110"` -> `[OptimumScore "NS -110"]`
+ * - `"0"` -> `[OptimumScore "NS 0"]`
+ * - Reeds voorziene prefixen (`"NS ..."`, `"EW ..."`) blijven ongewijzigd.
+ */
+export function formatOptimumScorePbnTag(parScoreNs: string): string {
+  const cleaned = parScoreNs.trim();
+  if (!cleaned) return '';
+  if (/^(NS|EW)\s+[+-]?\d+$/i.test(cleaned)) {
+    return `[OptimumScore "${cleaned.replace(/\s+/, ' ').toUpperCase()}"]`;
+  }
+  const numMatch = cleaned.match(/^([+-]?)(\d+)$/);
+  if (numMatch) {
+    const sign = numMatch[1] === '-' ? '-' : '';
+    return `[OptimumScore "NS ${sign}${numMatch[2]}"]`;
+  }
+  return `[OptimumScore "${cleaned}"]`;
+}
+
+/**
+ * Formatteert een volledige 20-rij Double Dummy slagenmatrix in het vastgelegde
+ * PBN 2.0/2.1 `[OptimumResultTable "Declarer;Denomination\2R;Result\2R"]`-formaat.
+ */
+export function formatOptimumResultTablePbn(tricks: TdBoardDdPayload['tricks']): string {
+  const lines: string[] = ['[OptimumResultTable "Declarer;Denomination\\2R;Result\\2R"]'];
+  for (const seat of DD_SEATS) {
+    const seatTricks = tricks[seat];
+    for (const denom of DD_DENOMINATIONS) {
+      const val = seatTricks[denom];
+      const clamped = Number.isFinite(val) ? Math.max(0, Math.min(13, Math.trunc(val))) : 0;
+      lines.push(`${seat} ${denom.padStart(2, ' ')} ${String(clamped).padStart(2, ' ')}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+function stripExistingOptimumTagsFromPbnBlock(block: string): string[] {
+  const lines = block.split('\n');
+  const out: string[] = [];
+  let inOptimumTable = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^\[OptimumScore\b/i.test(trimmed)) {
+      continue;
+    }
+    if (/^\[OptimumResultTable\b/i.test(trimmed)) {
+      inOptimumTable = true;
+      continue;
+    }
+    if (inOptimumTable) {
+      if (/^[NESW]\s+(NT|[CDHS])\s+\d{1,2}$/i.test(trimmed)) {
+        continue;
+      }
+      inOptimumTable = false;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/**
+ * Verrijkt PBN-spellen idempotent met `[OptimumScore "..."]` en de volledige
+ * PBN `[OptimumResultTable "Declarer;Denomination\2R;Result\2R"]` DD-matrix.
+ */
+export function enrichPbnWithDdResults(
+  pbnText: string,
+  ddResults: readonly TdBoardDdPayload[]
+): string {
+  if (!pbnText.trim() || ddResults.length === 0) return pbnText;
+  const byBoardNo = new Map<number, TdBoardDdPayload>();
+  for (const item of ddResults) {
+    if (Number.isFinite(item.boardNo) && item.boardNo > 0) {
+      byBoardNo.set(Math.trunc(item.boardNo), item);
+    }
+  }
+  if (byBoardNo.size === 0) return pbnText;
+
+  const blocks = pbnText.replace(/\r\n/g, '\n').split(/\n{2,}/);
+  const enrichedBlocks = blocks.map((block) => {
+    const trimmedBlock = block.trim();
+    if (!trimmedBlock) return block;
+    const boardMatch = trimmedBlock.match(/\[Board\s+"(\d+)"\]/i);
+    if (!boardMatch) return trimmedBlock;
+    const boardNo = Number.parseInt(boardMatch[1], 10);
+    const dd = byBoardNo.get(boardNo);
+    if (!dd) return trimmedBlock;
+
+    const keptLines = stripExistingOptimumTagsFromPbnBlock(trimmedBlock);
+    const scoreTag = formatOptimumScorePbnTag(dd.parScoreNs);
+    const tableText = formatOptimumResultTablePbn(dd.tricks);
+    return [...keptLines, ...(scoreTag ? [scoreTag] : []), tableText].join('\n');
+  });
+
+  return enrichedBlocks.filter((b) => b.trim().length > 0).join('\n\n');
+}
+
 function createEmptyDdTricks(): TdBoardDdTricks {
   return { C: 0, D: 0, H: 0, S: 0, NT: 0 };
 }
@@ -1647,6 +1748,7 @@ export async function saveMovementAndRefresh(opts: {
   tdToken: string;
   tournamentId: string;
   movement: LoopschemaData;
+  mode?: TdTournamentMode;
   fetchImpl?: typeof fetch;
 }): Promise<{
   ok: boolean;
@@ -1662,9 +1764,14 @@ export async function saveMovementAndRefresh(opts: {
     return { ok: false, validationError: 'Toernooi-ID ontbreekt.' };
   }
 
+  const effectiveMovement =
+    opts.mode === 'online'
+      ? sorteerLoopschemaPerSpelgroepVoorOnline(opts.movement).schema
+      : opts.movement;
+
   let body: { movement: TdNormalizedMovementPayload };
   try {
-    body = buildMovementRequestBody(opts.movement);
+    body = buildMovementRequestBody(effectiveMovement);
   } catch (err) {
     return {
       ok: false,
@@ -2816,7 +2923,15 @@ export function TdDashboard({
   const [boardCount, setBoardCount] = useState<number | null>(
     initialBoardCount ?? initialStatus?.boardCount ?? (initialBoards.length > 0 ? initialBoards.length : null)
   );
-  const [boardsGenerateCount, setBoardsGenerateCount] = useState<string>('8');
+  const [movementData, setMovementData] = useState<LoopschemaData>(
+    () => initialMovement ?? converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4)
+  );
+  const [boardsGenerateCount, setBoardsGenerateCount] = useState<string>(() => {
+    const initialCount = berekenAantalSpellenVoorLoopschema(
+      initialMovement ?? converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4)
+    );
+    return String(initialCount ?? 8);
+  });
   const [sessionPbnText, setSessionPbnText] = useState<string>('');
   const [ddResults, setDdResults] = useState<TdBoardDdPayload[]>([]);
   const [ddCount, setDdCount] = useState<number>(initialDdCount);
@@ -2840,9 +2955,13 @@ export function TdDashboard({
   });
 
   // Sessie 426: loopschema, parenlijst & rondegeneratie
-  const [movementData, setMovementData] = useState<LoopschemaData>(
-    () => initialMovement ?? converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4)
-  );
+  const isOnlineTournamentMode = (statusData?.mode ?? createTournamentMode) === 'online';
+  const onlineMovementSort = useMemo(() => {
+    if (!isOnlineTournamentMode) {
+      return { schema: movementData, toegepast: false as const, conflictReason: undefined };
+    }
+    return sorteerLoopschemaPerSpelgroepVoorOnline(movementData);
+  }, [isOnlineTournamentMode, movementData]);
   const [pairsDraft, setPairsDraft] = useState<TdRegisteredPair[]>(initialPairs);
   const [generateRound, setGenerateRound] = useState<string>(initialGenerateRound);
   const [tablePrefix, setTablePrefix] = useState<string>(initialTablePrefix);
@@ -3255,9 +3374,10 @@ export function TdDashboard({
       }
       setDdResults(computed);
       setDdCount(computed.length);
+      setSessionPbnText(enrichPbnWithDdResults(sessionPbnText, computed));
       setFeedback({
         type: 'ok',
-        text: `${t('tdDashboard.ddBerekendMelding')} ${computed.length}`,
+        text: `${t('tdDashboard.ddBerekendMelding')} ${computed.length} · ${t('tdDashboard.pbnMatrixToegevoegdMelding')}`,
       });
     } catch (err) {
       setFeedback({
@@ -3314,7 +3434,15 @@ export function TdDashboard({
         return;
       }
       if (res.cacheInvalidated) {
-        setSessionPbnText(res.refreshedPbnText ?? '');
+        if (res.refreshedPbnText) {
+          setSessionPbnText(
+            /\[OptimumResultTable\b/i.test(res.refreshedPbnText)
+              ? res.refreshedPbnText
+              : enrichPbnWithDdResults(res.refreshedPbnText, ddResults)
+          );
+        } else {
+          setSessionPbnText('');
+        }
       }
       if (res.unauthorized) {
         handleAutoLogout401();
@@ -3636,6 +3764,10 @@ export function TdDashboard({
   const handleMovementChange = (nextSchema: LoopschemaData) => {
     setMovementData(nextSchema);
     setPairsDraft(genereerStandaardParenLijst(nextSchema.type, nextSchema.aantalTafels, taal));
+    const expectedBoards = berekenAantalSpellenVoorLoopschema(nextSchema);
+    if (expectedBoards !== null) {
+      setBoardsGenerateCount(String(expectedBoards));
+    }
   };
 
   const handleSaveMovement = async () => {
@@ -3652,6 +3784,7 @@ export function TdDashboard({
         tdToken,
         tournamentId: trimmedTournamentId,
         movement: movementData,
+        mode: isOnlineTournamentMode ? 'online' : 'physical',
       });
       if (result.saveRes) {
         setLastResponse(
@@ -4688,10 +4821,11 @@ export function TdDashboard({
                   type="number"
                   min={1}
                   max={64}
+                  data-testid="td-boards-generate-count-input"
                   value={boardsGenerateCount}
                   onChange={(e) => setBoardsGenerateCount(e.target.value)}
                   aria-label={t('tdDashboard.spellenAantalLabel')}
-                  className="w-16 px-2 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  className="w-16 px-2 py-1 text-xs font-mono tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -4839,9 +4973,25 @@ export function TdDashboard({
           </div>
 
           {/* Volledig Loopschema-beheer, import, loopbriefje & voorbeeldweergave (verhuisd uit TournamentView) */}
-          <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
+          <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
+            {isOnlineTournamentMode && onlineMovementSort.toegepast && (
+              <div
+                data-testid="td-online-movement-sorted-notice"
+                className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200"
+              >
+                {t('tdDashboard.onlineSchemaGesorteerdMelding')}
+              </div>
+            )}
+            {isOnlineTournamentMode && !onlineMovementSort.toegepast && onlineMovementSort.conflictReason && (
+              <div
+                data-testid="td-online-movement-conflict-notice"
+                className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-950 dark:text-amber-100"
+              >
+                {t('tdDashboard.onlineSchemaConflictMelding')}
+              </div>
+            )}
             <TdLoopschemaPanel
-              schema={movementData}
+              schema={onlineMovementSort.schema}
               tournamentId={trimmedTournamentId}
               pairs={pairsDraft}
               requireReady={true}
@@ -6206,6 +6356,20 @@ export function TdDashboard({
                 ))}
               </div>
             </div>
+          )}
+
+          {sessionPbnText.trim() && (
+            <details
+              data-testid="td-session-pbn-preview"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 px-3 py-2"
+            >
+              <summary className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                {t('tdDashboard.pbnVoorbeeldSamenvatting')}
+              </summary>
+              <pre className="mt-2 p-2.5 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre">
+                {sessionPbnText}
+              </pre>
+            </details>
           )}
 
           <details className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 px-3 py-2">

@@ -452,5 +452,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 432 | "Sessie 432 (na Alpha 1.2.0) — DD cache-invalidatie, dode netwerk-modal weg & paar-PBN labels" | ui | 10 | – |
 | 433 | "Sessie 433 (na Alpha 1.2.0) — Live speeltafel rotatie, dummy, highlights, sortering & taal" | ui | 15 | – |
 | 434 | "Sessie 434 (na Alpha 1.2.0) — Daylong / Challenge-modus (Z tegen lokale bots)" | ui | 7 | – |
+| 435 | "Sessie 435 (na Alpha 1.2.0) — TD spellen voorinvullen, online spelgroepsortering & PBN DD-matrix" | ui | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

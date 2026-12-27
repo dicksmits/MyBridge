@@ -2601,6 +2601,18 @@ Status: actief
 Bron: sessie 434
 Besluit: Rondgepast bord toont een duidelijke melding zonder ongeldig contract naar `/submit` te sturen —
 Reden: het API-contract vereist `contract` en `declarer`.
+
+### UI-S435-1
+Status: actief
+Bron: sessie 435
+Besluit: `boardsGenerateCount` wordt via `berekenAantalSpellenVoorLoopschema` vooringevuld maar blijft bewerkbaar —
+Reden: direct gemak voor de TD met behoud van handmatige controle.
+
+### UI-S435-2
+Status: actief
+Bron: sessie 435
+Besluit: `enrichPbnWithDdResults` schrijft `[OptimumResultTable]` idempotent en behoudt het bestaande `buildBoardsDdUploadPayload`-contract (`optimumScore`) —
+Reden: volledige PBN 2.0/2.1-compatibiliteit zonder backend-regressie.
 <!-- END GENERATED DECISIONS -->
 
 

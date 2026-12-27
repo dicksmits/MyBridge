@@ -205,5 +205,11 @@ Status: actief
 Bron: sessie 431
 Besluit: Weergave van `ownerTdId`, `verificationHash` en audit-info uit `/tournaments` en `/boards` —
 Reden: geeft de wedstrijdleider direct inzicht in eigenaarschap en spelintegriteit.
+
+### TRN-S435-1
+Status: actief
+Bron: sessie 435
+Besluit: `sorteerLoopschemaPerSpelgroepVoorOnline` wordt uitsluitend in `online`-modus toegepast en blokkeert nooit met een ongeldige ronde bij paarconflicten —
+Reden: fysieke toernooien vereisen tafelrotatie en een speler kan online niet aan twee tafels tegelijk zitten.
 <!-- END GENERATED DECISIONS -->
 

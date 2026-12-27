@@ -1875,6 +1875,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     ddGeuploadMelding: 'Résultats DD enregistrés sur le serveur :',
     ddJsonInvoerSamenvatting: 'Optionnel : importer des résultats DD en JSON',
     ddJsonInvoerKnop: 'Charger JSON',
+    onlineSchemaGesorteerdMelding:
+      'Mode en ligne : mouvement trié par groupe de donnes (toutes les tables jouent le groupe A au tour 1, le groupe B au tour 2, etc.).',
+    onlineSchemaConflictMelding:
+      'Mode en ligne : ce mouvement ne peut pas être regroupé sans conflit par groupe de donnes (une paire jouerait deux fois au même tour). L’ordre initial des tours est conservé ; privilégiez Multiplex NBB ’93 ou un Mitchell impair.',
+    pbnVoorbeeldSamenvatting: 'Aperçu du texte PBN (incl. matrice DD)',
+    pbnMatrixToegevoegdMelding: 'Matrice DD ([OptimumResultTable]) ajoutée au PBN.',
     pbnOpgehaaldMelding: 'PBN de session récupéré :',
     foutGeenPbn: 'Récupérez d’abord le PBN de session avant de calculer le DD.',
     foutGeenDd: 'Calculez ou chargez d’abord les résultats DD avant l’envoi.',

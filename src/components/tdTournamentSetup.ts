@@ -862,3 +862,215 @@ export function planParenSyncVoorRonde({
     mismatchWarning,
   };
 }
+
+/**
+ * Berekent het totaal aantal spellen dat nodig is voor een loopschema op basis
+ * van de unieke bordnummers in actieve (niet-doorgeef) tafels, of fallback via
+ * `aantalSpelgroepen * spellenPerRonde`.
+ */
+export function berekenAantalSpellenVoorLoopschema(
+  schema: LoopschemaData | null | undefined
+): number | null {
+  if (!schema || typeof schema !== 'object') return null;
+
+  const uniqueBoards = new Set<number>();
+  if (Array.isArray(schema.ronden)) {
+    for (const ronde of schema.ronden) {
+      if (!Array.isArray(ronde.tafels)) continue;
+      for (const tafel of ronde.tafels) {
+        const legacy = tafel as LegacyTafelInput;
+        if (Boolean(legacy.isDoorgeeftafel ?? legacy.isDoorgeefTafel)) continue;
+        if (!Array.isArray(tafel.borden)) continue;
+        for (const boardNo of tafel.borden) {
+          if (typeof boardNo === 'number' && Number.isInteger(boardNo) && boardNo >= 1) {
+            uniqueBoards.add(boardNo);
+          }
+        }
+      }
+    }
+  }
+
+  if (uniqueBoards.size > 0) {
+    return uniqueBoards.size;
+  }
+
+  if (
+    typeof schema.aantalSpelgroepen === 'number' &&
+    Number.isInteger(schema.aantalSpelgroepen) &&
+    schema.aantalSpelgroepen > 0 &&
+    typeof schema.spellenPerRonde === 'number' &&
+    Number.isInteger(schema.spellenPerRonde) &&
+    schema.spellenPerRonde > 0
+  ) {
+    return schema.aantalSpelgroepen * schema.spellenPerRonde;
+  }
+
+  return null;
+}
+
+export interface OnlineSpelgroepSortResult {
+  schema: LoopschemaData;
+  toegepast: boolean;
+  conflictReason?: string;
+}
+
+/**
+ * Sorteert een loopschema voor online toernooien zodat alle paren die dezelfde
+ * spelgroep spelen (bijv. A [1–4]) in ronde 1 spelen, spelgroep B in ronde 2, enz.
+ *
+ * Controleert strikt op conflicten: als hetzelfde paar tweemaal in dezelfde
+ * spelgroep voorkomt (bijv. klassiek even Mitchell of Howell met minder tafels
+ * dan spelsets), wordt het originele schema ongewijzigd teruggegeven zodat nooit
+ * een onmogelijke ronde wordt aangemaakt.
+ */
+export function sorteerLoopschemaPerSpelgroepVoorOnline(
+  schema: LoopschemaData
+): OnlineSpelgroepSortResult {
+  if (!Array.isArray(schema.ronden) || schema.ronden.length === 0) {
+    return { schema, toegepast: false, conflictReason: 'Geen rondes in loopschema.' };
+  }
+
+  interface VerzameldeMatch {
+    tafel: LoopschemaTafel;
+    origRonde: number;
+    origTafel: number;
+    groepSort: number;
+    groepKey: string;
+  }
+
+  const groepen = new Map<string, { sortOrder: number; matches: VerzameldeMatch[] }>();
+  let heeftActieveTafels = false;
+
+  for (const ronde of schema.ronden) {
+    for (const tafel of ronde.tafels) {
+      const legacy = tafel as LegacyTafelInput;
+      const isDoorgeef = Boolean(legacy.isDoorgeeftafel ?? legacy.isDoorgeefTafel);
+      if (isDoorgeef) continue;
+      const hasPairs =
+        tafel.nsPaar !== null ||
+        tafel.ewPaar !== null ||
+        Boolean(legacy.nsPairKey?.trim()) ||
+        Boolean(legacy.ewPairKey?.trim());
+      if (!hasPairs) continue;
+
+      heeftActieveTafels = true;
+      const setNr =
+        typeof tafel.spelSetNummer === 'number' &&
+        Number.isInteger(tafel.spelSetNummer) &&
+        tafel.spelSetNummer >= 1
+          ? tafel.spelSetNummer
+          : null;
+      const sortedBorden = [...tafel.borden].sort((a, b) => a - b);
+      const groepSort = setNr ?? (sortedBorden.length > 0 ? sortedBorden[0] : Number.MAX_SAFE_INTEGER);
+      const groepKey =
+        setNr !== null
+          ? `set:${setNr}`
+          : sortedBorden.length > 0
+            ? `boards:${sortedBorden.join(',')}`
+            : `label:${tafel.serieLetter ?? tafel.spellenLabel ?? 'unknown'}`;
+
+      let bucket = groepen.get(groepKey);
+      if (!bucket) {
+        bucket = { sortOrder: groepSort, matches: [] };
+        groepen.set(groepKey, bucket);
+      }
+      bucket.matches.push({
+        tafel,
+        origRonde: ronde.rondeNummer,
+        origTafel: tafel.tafelNummer,
+        groepSort,
+        groepKey,
+      });
+    }
+  }
+
+  if (!heeftActieveTafels || groepen.size === 0) {
+    return { schema, toegepast: false, conflictReason: 'Geen actieve tafels in loopschema.' };
+  }
+
+  const gesorteerdeGroepen = Array.from(groepen.entries()).sort(
+    (a, b) => a[1].sortOrder - b[1].sortOrder || a[0].localeCompare(b[0])
+  );
+
+  const nieuweRonden: LoopschemaRonde[] = [];
+  for (let i = 0; i < gesorteerdeGroepen.length; i++) {
+    const [groepKey, bucket] = gesorteerdeGroepen[i];
+    if (bucket.matches.length > schema.aantalTafels) {
+      return {
+        schema,
+        toegepast: false,
+        conflictReason: `Spelgroep ${groepKey} heeft ${bucket.matches.length} wedstrijden maar maximaal ${schema.aantalTafels} tafels.`,
+      };
+    }
+
+    const gezienePairKeys = new Set<string>();
+    for (const match of bucket.matches) {
+      const legacy = match.tafel as LegacyTafelInput;
+      const nsKey = bepaalPaarSleutelVoorTafel(
+        schema.type,
+        legacy.nsPairKey,
+        match.tafel.nsPaar,
+        'NZ'
+      );
+      const ewKey = bepaalPaarSleutelVoorTafel(
+        schema.type,
+        legacy.ewPairKey,
+        match.tafel.ewPaar,
+        'OW'
+      );
+      if (nsKey) {
+        const norm = nsKey.toUpperCase();
+        if (gezienePairKeys.has(norm)) {
+          return {
+            schema,
+            toegepast: false,
+            conflictReason: `Paar ${nsKey} speelt meerdere keren in spelgroep ${groepKey}.`,
+          };
+        }
+        gezienePairKeys.add(norm);
+      }
+      if (ewKey) {
+        const norm = ewKey.toUpperCase();
+        if (gezienePairKeys.has(norm)) {
+          return {
+            schema,
+            toegepast: false,
+            conflictReason: `Paar ${ewKey} speelt meerdere keren in spelgroep ${groepKey}.`,
+          };
+        }
+        gezienePairKeys.add(norm);
+      }
+    }
+
+    const gesorteerdeMatches = [...bucket.matches].sort(
+      (a, b) => a.origRonde - b.origRonde || a.origTafel - b.origTafel
+    );
+    const tafels: LoopschemaTafel[] = gesorteerdeMatches.map((match, idx) => {
+      const legacy = match.tafel as LegacyTafelInput;
+      return {
+        ...match.tafel,
+        tafelNummer: idx + 1,
+        borden: [...match.tafel.borden],
+        isDoorgeeftafel: false,
+        ...(legacy.nsPairKey !== undefined ? { nsPairKey: legacy.nsPairKey } : {}),
+        ...(legacy.ewPairKey !== undefined ? { ewPairKey: legacy.ewPairKey } : {}),
+      } as LoopschemaTafel;
+    });
+
+    nieuweRonden.push({
+      rondeNummer: i + 1,
+      tafels,
+    });
+  }
+
+  return {
+    schema: {
+      ...schema,
+      aantalRonden: nieuweRonden.length,
+      aantalSpelgroepen: gesorteerdeGroepen.length,
+      ronden: nieuweRonden,
+    },
+    toegepast: true,
+  };
+}
+

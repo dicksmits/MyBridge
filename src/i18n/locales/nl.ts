@@ -1865,6 +1865,12 @@ export const nlVertalingen = {
     ddGeuploadMelding: 'DD-resultaten opgeslagen op de server:',
     ddJsonInvoerSamenvatting: 'Optioneel: DD-resultaten als JSON inladen',
     ddJsonInvoerKnop: 'JSON inladen',
+    onlineSchemaGesorteerdMelding:
+      'Online modus: loopschema gesorteerd per spelgroep (alle tafels spelen in ronde 1 groep A, in ronde 2 groep B, enz.).',
+    onlineSchemaConflictMelding:
+      'Online modus: dit loopschema kan niet conflictvrij per spelgroep worden gegroepeerd (een paar zou tweemaal in dezelfde ronde spelen). De oorspronkelijke ronde-indeling blijft behouden; kies bij voorkeur Multiplex NBB ’93 of een oneven Mitchell.',
+    pbnVoorbeeldSamenvatting: 'Bekijk PBN-tekst (incl. DD-matrix)',
+    pbnMatrixToegevoegdMelding: 'DD-matrix ([OptimumResultTable]) opgenomen in PBN.',
     pbnOpgehaaldMelding: 'Zittings-PBN opgehaald:',
     foutGeenPbn: 'Haal eerst de zittings-PBN op voordat je DD berekent.',
     foutGeenDd: 'Bereken of laad eerst DD-resultaten voordat je uploadt.',

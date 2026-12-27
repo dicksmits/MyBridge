@@ -1871,6 +1871,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     ddGeuploadMelding: 'DD results saved to the server:',
     ddJsonInvoerSamenvatting: 'Optional: import DD results as JSON',
     ddJsonInvoerKnop: 'Load JSON',
+    onlineSchemaGesorteerdMelding:
+      'Online mode: movement sorted by board group (all tables play group A in round 1, group B in round 2, etc.).',
+    onlineSchemaConflictMelding:
+      'Online mode: this movement cannot be grouped conflict-free by board group (a pair would play twice in the same round). The original round order is kept; consider Multiplex NBB ’93 or an odd Mitchell movement.',
+    pbnVoorbeeldSamenvatting: 'Preview PBN text (incl. DD matrix)',
+    pbnMatrixToegevoegdMelding: 'DD matrix ([OptimumResultTable]) added to PBN.',
     pbnOpgehaaldMelding: 'Session PBN fetched:',
     foutGeenPbn: 'Fetch the session PBN before computing DD.',
     foutGeenDd: 'Compute or load DD results before uploading.',

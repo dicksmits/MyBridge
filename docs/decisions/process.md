@@ -693,5 +693,11 @@ Status: actief
 Bron: sessie 434
 Besluit: `APP_SESSION = 434` (`2026-12-26`, B17) —
 Reden: sessie-administratie.
+
+### PRC-S435-1
+Status: actief
+Bron: sessie 435
+Besluit: `APP_SESSION = 435` (`2026-12-27`, B17) —
+Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 
