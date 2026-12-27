@@ -211,5 +211,17 @@ Status: actief
 Bron: sessie 435
 Besluit: `sorteerLoopschemaPerSpelgroepVoorOnline` wordt uitsluitend in `online`-modus toegepast en blokkeert nooit met een ongeldige ronde bij paarconflicten —
 Reden: fysieke toernooien vereisen tafelrotatie en een speler kan online niet aan twee tafels tegelijk zitten.
+
+### TRN-S437-1
+Status: actief
+Bron: sessie 437
+Besluit: Eén gedeelde `resolveWorkerUrl` met directe Vite env-toegang en vaste prioriteit (`override → VITE_TABLES_WORKER_URL → tdWorkerUrl`) —
+Reden: voorkomt drift tussen modules en build-time stripping.
+
+### TRN-S437-2
+Status: actief
+Bron: sessie 437
+Besluit: Actieve stoeltokens worden lokaal per `tableId` bewaard (`24u` TTL) en automatisch gewist bij `404`/`INVALID_TOKEN`/`4004` —
+Reden: betrouwbare terugkeer naar eigen stoel en F5-herstel.
 <!-- END GENERATED DECISIONS -->
 

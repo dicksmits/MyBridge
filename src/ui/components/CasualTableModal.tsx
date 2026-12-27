@@ -20,13 +20,18 @@ import {
   formatCasualSeatLabel,
   getFirstFreeCasualSeat,
   joinCasualTable,
-  resolveCasualWorkerUrl,
+  loadCasualSeatTokens,
+  removeCasualSeatToken,
+  resolveCasualShareOrigin,
+  resolveWorkerUrl,
   type CasualOpenTable,
   type CasualSeat,
   type CasualSeatsMap,
   type CasualTableDetail,
   type CreateCasualTableResult,
   type LiveSessionLaunchParams,
+  type StoredCasualSeatToken,
+  type StoredCasualSeatTokensMap,
 } from '../../network/casualTableClient';
 
 export type CasualModalView = 'lobby' | 'create' | 'join';
@@ -100,8 +105,10 @@ export interface CasualLobbyPanelProps {
   isLoading: boolean;
   errorCode: string | null;
   errorMessage?: string;
+  savedTokens?: StoredCasualSeatTokensMap;
   onRefresh: () => void;
   onSelectTable: (tableId: string) => void;
+  onReturnToSeat?: (table: CasualOpenTable, saved: StoredCasualSeatToken) => void;
 }
 
 export function CasualLobbyPanel({
@@ -109,8 +116,10 @@ export function CasualLobbyPanel({
   isLoading,
   errorCode,
   errorMessage,
+  savedTokens,
   onRefresh,
   onSelectTable,
+  onReturnToSeat,
 }: CasualLobbyPanelProps): ReactElement {
   const { t, taal } = useTranslation();
 
@@ -153,25 +162,54 @@ export function CasualLobbyPanel({
         </p>
       ) : (
         <div className="space-y-2.5 max-h-[52vh] overflow-y-auto pr-0.5">
-          {tables.map((table) => (
-            <button
-              key={table.tableId}
-              type="button"
-              data-testid={`casual-lobby-table-${table.tableId}`}
-              onClick={() => onSelectTable(table.tableId)}
-              className="w-full text-left rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#1E5631] dark:hover:border-emerald-500 p-3 space-y-2 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                  {table.title}
-                </span>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
-                  {t('casualTables.bordLabel', { boardNo: table.boardNo })}
-                </span>
+          {tables.map((table) => {
+            const saved = savedTokens?.[table.tableId];
+            return (
+              <div
+                key={table.tableId}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#1E5631] dark:hover:border-emerald-500 p-3 space-y-2 transition-colors"
+              >
+                <button
+                  type="button"
+                  data-testid={`casual-lobby-table-${table.tableId}`}
+                  onClick={() => onSelectTable(table.tableId)}
+                  className="w-full text-left space-y-2 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                      {table.title}
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                      {t('casualTables.bordLabel', { boardNo: table.boardNo })}
+                    </span>
+                  </div>
+                  <SeatStatusGrid seats={table.seats} taal={taal} />
+                </button>
+                {saved && onReturnToSeat && (
+                  <div className="pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
+                      {t('casualTables.opgeslagenStoelHint', {
+                        seat: formatCasualSeatLabel(saved.seat, taal),
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid={`casual-return-seat-btn-${table.tableId}`}
+                      onClick={() => onReturnToSeat(table, saved)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <Users className="w-3 h-3" />
+                      <span>
+                        {t('casualTables.terugNaarStoelKnop', {
+                          seat: formatCasualSeatLabel(saved.seat, taal),
+                        })}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
-              <SeatStatusGrid seats={table.seats} taal={taal} />
-            </button>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -409,9 +447,12 @@ export interface CasualJoinPanelProps {
   errorCode: string | null;
   errorMessage?: string;
   initialPlayerName: string;
+  savedToken?: StoredCasualSeatToken | null;
   onBackToLobby?: () => void;
   onRefresh?: () => void;
   onJoin: (payload: { name: string; seat?: CasualSeat }) => void;
+  onReturnToSeat?: (saved: StoredCasualSeatToken) => void;
+  onLeaveStoredSeat?: () => void;
 }
 
 export function CasualJoinPanel({
@@ -422,9 +463,12 @@ export function CasualJoinPanel({
   errorCode,
   errorMessage,
   initialPlayerName,
+  savedToken = null,
   onBackToLobby,
   onRefresh,
   onJoin,
+  onReturnToSeat,
+  onLeaveStoredSeat,
 }: CasualJoinPanelProps): ReactElement {
   const { t, taal } = useTranslation();
   const [name, setName] = useState<string>(initialPlayerName);
@@ -485,6 +529,44 @@ export function CasualJoinPanel({
         >
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{resolveCasualErrorText(errorCode, t, errorMessage)}</span>
+        </div>
+      )}
+
+      {savedToken && onReturnToSeat && (
+        <div
+          data-testid="casual-saved-seat-banner"
+          className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-3 space-y-2.5"
+        >
+          <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+            {t('casualTables.opgeslagenStoelHint', {
+              seat: formatCasualSeatLabel(savedToken.seat, taal),
+            })}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="casual-join-return-seat-btn"
+              onClick={() => onReturnToSeat(savedToken)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E5631] hover:bg-[#163E23] text-white text-xs font-bold cursor-pointer"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>
+                {t('casualTables.terugNaarStoelKnop', {
+                  seat: formatCasualSeatLabel(savedToken.seat, taal),
+                })}
+              </span>
+            </button>
+            {onLeaveStoredSeat && (
+              <button
+                type="button"
+                data-testid="casual-leave-seat-btn"
+                onClick={onLeaveStoredSeat}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                {t('casualTables.stoelVerlatenKnop')}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -626,12 +708,16 @@ export function CasualTableModal({
   const [joinLoading, setJoinLoading] = useState<boolean>(false);
   const [joinSubmitting, setJoinSubmitting] = useState<boolean>(false);
   const [joinError, setJoinError] = useState<{ code: string; message?: string } | null>(null);
+  const [savedTokens, setSavedTokens] = useState<StoredCasualSeatTokensMap>(() =>
+    loadCasualSeatTokens()
+  );
 
-  const workerUrl = resolveCasualWorkerUrl(initialWorkerUrl);
-  const shareOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+  const workerUrl = resolveWorkerUrl(initialWorkerUrl);
+  const shareOrigin = resolveCasualShareOrigin();
 
   useEffect(() => {
     if (!isOpen) return;
+    setSavedTokens(loadCasualSeatTokens());
     if (initialTableId) {
       setActiveTableId(initialTableId);
       setView('join');
@@ -671,6 +757,10 @@ export function CasualTableModal({
       try {
         const res = await fetchCasualTableDetail(tableId, { workerUrl });
         if (!res.ok) {
+          if (res.status === 404 || res.errorCode === 'TABLE_NOT_FOUND') {
+            removeCasualSeatToken(tableId);
+            setSavedTokens(loadCasualSeatTokens());
+          }
           setJoinError({ code: res.errorCode, message: res.errorMessage });
           return;
         }
@@ -788,10 +878,24 @@ export function CasualTableModal({
               isLoading={lobbyLoading}
               errorCode={lobbyError?.code ?? null}
               errorMessage={lobbyError?.message}
-              onRefresh={() => void loadLobby()}
+              savedTokens={savedTokens}
+              onRefresh={() => {
+                setSavedTokens(loadCasualSeatTokens());
+                void loadLobby();
+              }}
               onSelectTable={(id) => {
+                setSavedTokens(loadCasualSeatTokens());
                 setActiveTableId(id);
                 setView('join');
+              }}
+              onReturnToSeat={(table, saved) => {
+                onEnterLiveTable({
+                  serverUrl: workerUrl,
+                  tableId: table.tableId,
+                  token: saved.token,
+                  seat: saved.seat,
+                  name: saved.name || initialPlayerName,
+                });
               }}
             />
           ) : view === 'create' ? (
@@ -799,6 +903,7 @@ export function CasualTableModal({
               initialPlayerName={initialPlayerName}
               workerUrl={workerUrl}
               shareOrigin={shareOrigin}
+              onCreated={() => setSavedTokens(loadCasualSeatTokens())}
               onEnterAsHost={onEnterLiveTable}
             />
           ) : (
@@ -810,9 +915,28 @@ export function CasualTableModal({
               errorCode={joinError?.code ?? null}
               errorMessage={joinError?.message}
               initialPlayerName={initialPlayerName}
-              onBackToLobby={() => setView('lobby')}
+              savedToken={activeTableId ? savedTokens[activeTableId] ?? null : null}
+              onBackToLobby={() => {
+                setSavedTokens(loadCasualSeatTokens());
+                setView('lobby');
+              }}
               onRefresh={activeTableId ? () => void loadTableDetail(activeTableId) : undefined}
               onJoin={(payload) => void handleJoinConfirm(payload)}
+              onReturnToSeat={(saved) => {
+                if (!activeTableId) return;
+                onEnterLiveTable({
+                  serverUrl: workerUrl,
+                  tableId: activeTableId,
+                  token: saved.token,
+                  seat: saved.seat,
+                  name: saved.name || initialPlayerName,
+                });
+              }}
+              onLeaveStoredSeat={() => {
+                if (!activeTableId) return;
+                removeCasualSeatToken(activeTableId);
+                setSavedTokens(loadCasualSeatTokens());
+              }}
             />
           )}
         </div>

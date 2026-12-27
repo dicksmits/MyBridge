@@ -31,6 +31,7 @@ import {
   RemoteTableTransport,
   formatWsTargetHost,
 } from './RemoteTableTransport';
+import { removeCasualSeatToken, resolveWorkerUrl } from './casualTableClient';
 import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
 import {
   SEAT_ORDER,
@@ -171,12 +172,6 @@ const PERSISTENT_ERROR_CODES = new Set<string>([
   'SEAT_TAKEN',
 ]);
 
-function getConfiguredWorkerUrl(): string {
-  const env = (import.meta as { env?: Record<string, unknown> }).env;
-  const val = typeof env?.VITE_TABLES_WORKER_URL === 'string' ? env.VITE_TABLES_WORKER_URL : '';
-  return val.trim();
-}
-
 function formatReadyState(readyState: number | null): string {
   switch (readyState) {
     case 0:
@@ -226,7 +221,7 @@ export function LiveBridgeTable({
   });
 
   const [serverUrl, setServerUrl] = useState<string>(
-    () => urlParams.serverUrl || getConfiguredWorkerUrl()
+    () => urlParams.serverUrl || resolveWorkerUrl()
   );
   const [tableId, setTableId] = useState<string>(urlParams.tableId ?? '');
   const [token, setToken] = useState<string>(urlParams.token ?? '');
@@ -335,6 +330,9 @@ export function LiveBridgeTable({
         },
         onCloseNotice: (code, reason) => {
           setCloseNotice({ code, reason });
+          if (code === CLOSE_CODE_TABLE_EXPIRED) {
+            removeCasualSeatToken(tId);
+          }
           if (
             isPlayerTokenMode &&
             !intentionalDisconnectRef.current &&
@@ -373,6 +371,9 @@ export function LiveBridgeTable({
           }
         },
         onError: (msg) => {
+          if (msg.code === 'INVALID_TOKEN') {
+            removeCasualSeatToken(tId);
+          }
           setLastError(msg);
           setTableState((prev) => applyLiveServerMessage(prev, msg));
         },
@@ -413,7 +414,7 @@ export function LiveBridgeTable({
 
   const lookupPlayerSeat = useCallback(async () => {
     if (!isPlayerTokenMode || lookupInFlightRef.current) return;
-    const effectiveServerUrl = serverUrl.trim() || getConfiguredWorkerUrl();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
     if (!effectiveServerUrl || !tournamentId.trim() || !playerToken.trim()) return;
 
     lookupInFlightRef.current = true;
@@ -544,7 +545,7 @@ export function LiveBridgeTable({
   // Automatisch verbinden bij openen via URL-parameters (tafel-token of vaste playerToken)
   useEffect(() => {
     if (autoConnectedRef.current || initialState || initialPlayerSeatStatus) return;
-    const effectiveServerUrl = urlParams.serverUrl || getConfiguredWorkerUrl();
+    const effectiveServerUrl = urlParams.serverUrl || resolveWorkerUrl();
     if (isPlayerTokenMode && effectiveServerUrl) {
       autoConnectedRef.current = true;
       void lookupPlayerSeat();

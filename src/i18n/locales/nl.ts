@@ -2671,6 +2671,9 @@ export const nlVertalingen = {
     foutNaamVerplicht: 'Vul eerst je naam in.',
     foutTitelVerplicht: 'Vul een tafelnaam in.',
     foutInvalidUrl: 'Ongeldige backend-URL.',
+    terugNaarStoelKnop: 'Terug naar stoel {seat}',
+    stoelVerlatenKnop: 'Stoel verlaten / opnieuw kiezen',
+    opgeslagenStoelHint: 'Opgeslagen sessie gevonden voor stoel {seat}.',
   },
 } as const;
 

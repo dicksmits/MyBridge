@@ -2678,5 +2678,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     foutNaamVerplicht: 'Please enter your name first.',
     foutTitelVerplicht: 'Please enter a table name.',
     foutInvalidUrl: 'Invalid backend URL.',
+    terugNaarStoelKnop: 'Back to seat {seat}',
+    stoelVerlatenKnop: 'Leave seat / choose again',
+    opgeslagenStoelHint: 'Saved session found for seat {seat}.',
   },
 };

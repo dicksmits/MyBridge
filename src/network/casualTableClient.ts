@@ -95,21 +95,191 @@ export interface LiveSessionLaunchParams {
   name: string;
 }
 
+export const CASUAL_SEAT_TOKENS_STORAGE_KEY = 'mybridge_casual_seat_tokens';
+export const CASUAL_SEAT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+export interface StoredCasualSeatToken {
+  seat: CasualSeat;
+  token: string;
+  name: string;
+  updatedAt: number;
+}
+
+export type StoredCasualSeatTokensMap = Record<string, StoredCasualSeatToken>;
+
+function getSafeLocalStorage(): Storage | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+    if (typeof localStorage !== 'undefined') {
+      return localStorage;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function pruneCasualSeatTokens(
+  rawMap: unknown,
+  now: number
+): { map: StoredCasualSeatTokensMap; changed: boolean } {
+  const map: StoredCasualSeatTokensMap = {};
+  let changed = false;
+  if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) {
+    return { map, changed: rawMap !== null && rawMap !== undefined };
+  }
+  const obj = rawMap as Record<string, unknown>;
+  for (const [tableId, value] of Object.entries(obj)) {
+    const cleanId = tableId.trim();
+    if (!cleanId || !value || typeof value !== 'object' || Array.isArray(value)) {
+      changed = true;
+      continue;
+    }
+    const entry = value as Record<string, unknown>;
+    const seat = entry.seat;
+    const token = typeof entry.token === 'string' ? entry.token.trim() : '';
+    const name = typeof entry.name === 'string' ? entry.name.trim() : '';
+    const updatedAt =
+      typeof entry.updatedAt === 'number' && Number.isFinite(entry.updatedAt)
+        ? entry.updatedAt
+        : null;
+    if (!isCasualSeat(seat) || !token || updatedAt === null) {
+      changed = true;
+      continue;
+    }
+    if (now - updatedAt > CASUAL_SEAT_TOKEN_TTL_MS) {
+      changed = true;
+      continue;
+    }
+    map[cleanId] = { seat, token, name, updatedAt };
+  }
+  return { map, changed };
+}
+
 /**
- * Bepaalt de publieke Worker-URL voor casual netwerktafels.
- * Volgorde: expliciete override -> VITE_TABLES_WORKER_URL -> opgeslagen tdWorkerUrl.
+ * Laadt opgeslagen stoeltokens uit localStorage en ruimt entries ouder dan 24 uur op.
  */
-export function resolveCasualWorkerUrl(explicitUrl?: string): string {
+export function loadCasualSeatTokens(now: number = Date.now()): StoredCasualSeatTokensMap {
+  const storage = getSafeLocalStorage();
+  if (!storage) return {};
+  try {
+    const raw = storage.getItem(CASUAL_SEAT_TOKENS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    const { map, changed } = pruneCasualSeatTokens(parsed, now);
+    if (changed) {
+      if (Object.keys(map).length === 0) {
+        storage.removeItem(CASUAL_SEAT_TOKENS_STORAGE_KEY);
+      } else {
+        storage.setItem(CASUAL_SEAT_TOKENS_STORAGE_KEY, JSON.stringify(map));
+      }
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Geeft het opgeslagen stoeltoken voor één tafel terug, of null als niet aanwezig/verlopen.
+ */
+export function getStoredCasualSeatToken(
+  tableId: string,
+  now: number = Date.now()
+): StoredCasualSeatToken | null {
+  const cleanId = tableId.trim();
+  if (!cleanId) return null;
+  return loadCasualSeatTokens(now)[cleanId] ?? null;
+}
+
+/**
+ * Slaat een stoeltoken per tableId op in localStorage en ruimt verlopen entries op.
+ */
+export function saveCasualSeatToken(
+  tableId: string,
+  entry: Omit<StoredCasualSeatToken, 'updatedAt'>,
+  now: number = Date.now()
+): void {
+  const cleanId = tableId.trim();
+  const cleanToken = entry.token.trim();
+  if (!cleanId || !cleanToken || !isCasualSeat(entry.seat)) return;
+  const storage = getSafeLocalStorage();
+  if (!storage) return;
+  try {
+    const current = loadCasualSeatTokens(now);
+    current[cleanId] = {
+      seat: entry.seat,
+      token: cleanToken,
+      name: entry.name.trim(),
+      updatedAt: now,
+    };
+    storage.setItem(CASUAL_SEAT_TOKENS_STORAGE_KEY, JSON.stringify(current));
+  } catch {
+    // Negeer storage-quota of sandbox-fouten.
+  }
+}
+
+/**
+ * Verwijdert het opgeslagen stoeltoken voor één specifieke tafel.
+ */
+export function removeCasualSeatToken(tableId: string): void {
+  const cleanId = tableId.trim();
+  if (!cleanId) return;
+  const storage = getSafeLocalStorage();
+  if (!storage) return;
+  try {
+    const raw = storage.getItem(CASUAL_SEAT_TOKENS_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as unknown;
+    const { map } = pruneCasualSeatTokens(parsed, Date.now());
+    if (!(cleanId in map)) return;
+    delete map[cleanId];
+    if (Object.keys(map).length === 0) {
+      storage.removeItem(CASUAL_SEAT_TOKENS_STORAGE_KEY);
+    } else {
+      storage.setItem(CASUAL_SEAT_TOKENS_STORAGE_KEY, JSON.stringify(map));
+    }
+  } catch {
+    // Negeer storage-fouten.
+  }
+}
+
+/**
+ * Centrale Worker-URL-resolver met vaste prioriteit:
+ * 1. Expliciete override (parameter of URL-param server)
+ * 2. import.meta.env.VITE_TABLES_WORKER_URL (directe Vite static replacement)
+ * 3. Opgeslagen tdWorkerUrl in localStorage (Voorkeuren)
+ */
+export function resolveWorkerUrl(explicitUrl?: string): string {
   if (explicitUrl !== undefined) {
     return normaliseerTdWorkerUrl(explicitUrl);
   }
-  const env = (import.meta as { env?: Record<string, unknown> }).env;
-  const envVal = typeof env?.VITE_TABLES_WORKER_URL === 'string' ? env.VITE_TABLES_WORKER_URL : '';
+  const envVal = import.meta.env.VITE_TABLES_WORKER_URL ?? '';
   const normalizedEnv = normaliseerTdWorkerUrl(envVal);
   if (normalizedEnv) {
     return normalizedEnv;
   }
   return normaliseerTdWorkerUrl(getStoredPreferences().tdWorkerUrl);
+}
+
+/** Alias voor bestaande casual-tafel-imports. */
+export const resolveCasualWorkerUrl = resolveWorkerUrl;
+
+/**
+ * Bepaalt de origin voor deelbare tafellinks:
+ * VITE_PUBLIC_APP_URL (zonder trailing slash) -> fallbackOrigin / window.location.origin.
+ */
+export function resolveCasualShareOrigin(fallbackOrigin?: string): string {
+  const publicAppUrl = (import.meta.env.VITE_PUBLIC_APP_URL ?? '').trim().replace(/\/+$/, '');
+  if (publicAppUrl) {
+    return publicAppUrl;
+  }
+  if (fallbackOrigin !== undefined) {
+    return fallbackOrigin.trim().replace(/\/+$/, '');
+  }
+  return typeof window !== 'undefined' ? window.location.origin.trim().replace(/\/+$/, '') : '';
 }
 
 /**
@@ -358,6 +528,7 @@ export async function createCasualTable(
     if (!obj || obj.ok !== true || !tableId || !rawTokens || !tokenN) {
       return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
     }
+    saveCasualSeatToken(tableId, { seat: 'N', token: tokenN, name: cleanHostName });
     return {
       ok: true,
       tableId,
@@ -410,7 +581,11 @@ export async function fetchCasualTableDetail(
     });
     const rawBody = await readJsonOrText(res);
     if (!res.ok) {
-      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+      const errInfo = extractErrorInfo(rawBody, res.status);
+      if (res.status === 404 || errInfo.errorCode === 'TABLE_NOT_FOUND') {
+        removeCasualSeatToken(cleanId);
+      }
+      return { ok: false, status: res.status, ...errInfo };
     }
     const obj =
       rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
@@ -494,6 +669,7 @@ export async function joinCasualTable(
       return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
     }
     const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
+    saveCasualSeatToken(resolvedId, { seat, token, name: cleanName });
     return {
       ok: true,
       tableId: resolvedId,

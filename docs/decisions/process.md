@@ -709,7 +709,13 @@ Reden: sessie-administratie.
 ### PRC-S437-1
 Status: actief
 Bron: sessie 437
+Besluit: `test/sessie426TdSetup.test.tsx` isoleert `VITE_TABLES_WORKER_URL` met `vi.stubEnv('', ...)` in de missing-worker-URL-test (B6) —
+Reden: door directe `import.meta.env`-toegang laadt Vitest nu lokaal `.env.local` in, wat de ontbrekende-URL-situatie anders maskeert.
+
+### PRC-S437-2
+Status: actief
+Bron: sessie 437
 Besluit: `APP_SESSION = 437` (`2026-12-27`, B17) —
-Reden: sessie-administratie.
+Reden: vervolg binnen dezelfde sessie.
 <!-- END GENERATED DECISIONS -->
 

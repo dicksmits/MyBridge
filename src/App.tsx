@@ -1535,13 +1535,6 @@ export function App({
   const handleStartChallengeBoard = useCallback(
     (payload: { board: ChallengeBoard; workerUrl: string; playerId: string }) => {
       wisActieveBordContexten();
-      const prefs = userPreferencesStore.haalVoorkeurenOp();
-      if (prefs.tdWorkerUrl !== payload.workerUrl) {
-        userPreferencesStore.werkVoorkeurenBij({
-          ...prefs,
-          tdWorkerUrl: payload.workerUrl,
-        });
-      }
       const { deal, dealer, vulnerability } = challengeBoardToLocalDeal(payload.board);
       setActiveChallengeSession(payload);
       setChallengeSubmitStatus('idle');
@@ -1955,6 +1948,13 @@ export function App({
             ''
           }
           onExit={() => {
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              try {
+                window.history.replaceState(window.history.state, '', window.location.pathname);
+              } catch {
+                // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+              }
+            }
             setLiveLaunchOverride(null);
             setIsLiveTableMode(false);
           }}
@@ -2440,6 +2440,17 @@ export function App({
             setCasualModalTableId(null);
           }}
           onEnterLiveTable={(params) => {
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              try {
+                window.history.replaceState(
+                  window.history.state,
+                  '',
+                  `${window.location.pathname}${buildLiveSessionHash(params)}`
+                );
+              } catch {
+                // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+              }
+            }
             setIsCasualModalOpen(false);
             setCasualModalTableId(null);
             setLiveLaunchOverride(params);

@@ -2,16 +2,26 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  CASUAL_SEAT_TOKENS_STORAGE_KEY,
+  CASUAL_SEAT_TOKEN_TTL_MS,
   buildCasualShareLink,
   buildLiveSessionHash,
   createCasualTable,
   fetchCasualTableDetail,
   fetchOpenCasualTables,
   getFirstFreeCasualSeat,
+  getStoredCasualSeatToken,
   joinCasualTable,
+  loadCasualSeatTokens,
+  removeCasualSeatToken,
+  resolveCasualShareOrigin,
+  resolveCasualWorkerUrl,
+  resolveWorkerUrl,
+  saveCasualSeatToken,
   type CasualOpenTable,
   type CasualTableDetail,
 } from '../src/network/casualTableClient';
+import { resolveChallengeWorkerUrl } from '../src/network/challengeClient';
 import {
   CasualCreatePanel,
   CasualJoinPanel,
@@ -40,8 +50,40 @@ const FULL_SEATS = {
   W: { name: 'Miep', isRobot: false, occupied: true },
 };
 
+function installMemoryLocalStorage(): Map<string, string> {
+  const store = new Map<string, string>();
+  const mockStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+  vi.stubGlobal('window', {
+    localStorage: mockStorage,
+    location: { origin: 'https://local.test', search: '', hash: '', pathname: '/' },
+  });
+  vi.stubGlobal('localStorage', mockStorage);
+  return store;
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   stelActieveTaalIn('nl');
 });
 
@@ -358,5 +400,219 @@ describe('Sessie 437 — Self-service 4p netwerktafels (lobby, create, join)', (
     const modalSrc = readFileSync('src/ui/components/CasualTableModal.tsx', 'utf8');
     expect(clientSrc).not.toMatch(/ADMIN_KEY|X-Admin-Key/i);
     expect(modalSrc).not.toMatch(/ADMIN_KEY|X-Admin-Key/i);
+  });
+
+  it('7. bewaart en ruimt actieve stoeltokens op in localStorage (incl. auto-save bij create/join en auto-remove bij 404)', async () => {
+    const store = installMemoryLocalStorage();
+    const baseNow = 1_800_000_000_000;
+
+    saveCasualSeatToken(
+      'old-table',
+      { seat: 'W', token: 'tok_W_old', name: 'Oud' },
+      baseNow - CASUAL_SEAT_TOKEN_TTL_MS - 1
+    );
+    saveCasualSeatToken(
+      TABLE_ID,
+      { seat: 'N', token: 'tok_N_saved', name: 'Dick K' },
+      baseNow
+    );
+
+    const raw = JSON.parse(store.get(CASUAL_SEAT_TOKENS_STORAGE_KEY) ?? '{}') as Record<
+      string,
+      unknown
+    >;
+    expect(raw['old-table']).toBeUndefined();
+    expect(raw[TABLE_ID]).toEqual({
+      seat: 'N',
+      token: 'tok_N_saved',
+      name: 'Dick K',
+      updatedAt: baseNow,
+    });
+    expect(getStoredCasualSeatToken(TABLE_ID, baseNow + 1000)?.token).toBe('tok_N_saved');
+    expect(loadCasualSeatTokens(baseNow + CASUAL_SEAT_TOKEN_TTL_MS + 100)).toEqual({});
+
+    // Auto-save bij createCasualTable en joinCasualTable, auto-remove bij 404
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            tableId: 'created-id',
+            tokens: { N: 'tok_N_new', O: 'o', Z: 'z', W: 'w', spec: 's' },
+            title: 'Testtafel',
+            isOpen: true,
+            boardNo: 1,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            tableId: 'joined-id',
+            seat: 'Z',
+            token: 'tok_Z_new',
+            title: 'Testtafel 2',
+            isOpen: true,
+            boardNo: 1,
+            seats: SAMPLE_SEATS,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: false, error: 'TABLE_NOT_FOUND' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    await createCasualTable(
+      { title: 'Testtafel', isOpen: true, startBoardNo: 1, seats: { N: { name: 'Dick' } } },
+      { workerUrl: WORKER }
+    );
+    expect(getStoredCasualSeatToken('created-id')).toMatchObject({
+      seat: 'N',
+      token: 'tok_N_new',
+      name: 'Dick',
+    });
+
+    await joinCasualTable('joined-id', { name: 'Jan', seat: 'Z' }, { workerUrl: WORKER });
+    expect(getStoredCasualSeatToken('joined-id')).toMatchObject({
+      seat: 'Z',
+      token: 'tok_Z_new',
+      name: 'Jan',
+    });
+
+    await fetchCasualTableDetail('joined-id', { workerUrl: WORKER });
+    expect(getStoredCasualSeatToken('joined-id')).toBeNull();
+
+    removeCasualSeatToken('created-id');
+    expect(getStoredCasualSeatToken('created-id')).toBeNull();
+  });
+
+  it('8. gebruikt één centrale Worker-URL-resolver met prioriteit override -> VITE_TABLES_WORKER_URL -> tdWorkerUrl en ondersteunt VITE_PUBLIC_APP_URL', () => {
+    const store = installMemoryLocalStorage();
+    store.set(
+      'mybridge_player_preferences',
+      JSON.stringify({ tdWorkerUrl: 'https://stored.example.workers.dev' })
+    );
+
+    vi.stubEnv('VITE_TABLES_WORKER_URL', 'https://env.example.workers.dev/');
+    expect(resolveWorkerUrl('https://override.example.workers.dev/')).toBe(
+      'https://override.example.workers.dev'
+    );
+    expect(resolveWorkerUrl()).toBe('https://env.example.workers.dev');
+    expect(resolveCasualWorkerUrl()).toBe('https://env.example.workers.dev');
+    expect(resolveChallengeWorkerUrl()).toBe('https://env.example.workers.dev');
+
+    vi.stubEnv('VITE_TABLES_WORKER_URL', '');
+    expect(resolveWorkerUrl()).toBe('https://stored.example.workers.dev');
+    expect(resolveChallengeWorkerUrl()).toBe('https://stored.example.workers.dev');
+
+    vi.stubEnv('VITE_PUBLIC_APP_URL', 'https://play.mybridge.app///');
+    expect(resolveCasualShareOrigin('http://localhost:5173')).toBe('https://play.mybridge.app');
+    vi.stubEnv('VITE_PUBLIC_APP_URL', '');
+    expect(resolveCasualShareOrigin('http://localhost:5173')).toBe('http://localhost:5173');
+  });
+
+  it('9. toont "Terug naar stoel {seat}" in lobby en join-scherm plus "Stoel verlaten / opnieuw kiezen"', () => {
+    const tables: CasualOpenTable[] = [
+      {
+        tableId: TABLE_ID,
+        title: 'Zondagmiddag 4p',
+        isOpen: true,
+        boardNo: 1,
+        seats: SAMPLE_SEATS,
+      },
+    ];
+    const saved = {
+      seat: 'N' as const,
+      token: 'tok_N_saved',
+      name: 'Dick K',
+      updatedAt: 1798384871251,
+    };
+
+    const lobbyHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <CasualLobbyPanel
+          tables={tables}
+          isLoading={false}
+          errorCode={null}
+          savedTokens={{ [TABLE_ID]: saved }}
+          onRefresh={() => {}}
+          onSelectTable={() => {}}
+          onReturnToSeat={() => {}}
+        />
+      </I18nProvider>
+    );
+    expect(lobbyHtml).toContain(`data-testid="casual-return-seat-btn-${TABLE_ID}"`);
+    expect(lobbyHtml).toContain('Terug naar stoel N');
+
+    const detail: CasualTableDetail = {
+      tableId: TABLE_ID,
+      title: 'Zondagmiddag 4p',
+      isOpen: true,
+      boardNo: 1,
+      phase: 'WAITING_FOR_PLAYERS',
+      seats: SAMPLE_SEATS,
+    };
+    const joinHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <CasualJoinPanel
+          tableId={TABLE_ID}
+          detail={detail}
+          isLoading={false}
+          isJoining={false}
+          errorCode={null}
+          initialPlayerName="Dick K"
+          savedToken={saved}
+          onJoin={() => {}}
+          onReturnToSeat={() => {}}
+          onLeaveStoredSeat={() => {}}
+        />
+      </I18nProvider>
+    );
+    expect(joinHtml).toContain('data-testid="casual-join-return-seat-btn"');
+    expect(joinHtml).toContain('Terug naar stoel N');
+    expect(joinHtml).toContain('data-testid="casual-leave-seat-btn"');
+    expect(joinHtml).toContain('Stoel verlaten / opnieuw kiezen');
+  });
+
+  it('10. houdt directe env-toegang, centrale resolver, token-opschoning bij INVALID_TOKEN en F5 hash-sync aan in broncode', () => {
+    const clientSrc = readFileSync('src/network/casualTableClient.ts', 'utf8');
+    const challengeSrc = readFileSync('src/network/challengeClient.ts', 'utf8');
+    const liveSrc = readFileSync('src/network/LiveBridgeTable.tsx', 'utf8');
+    const appSrc = readFileSync('src/App.tsx', 'utf8');
+
+    expect(clientSrc).toContain('import.meta.env.VITE_TABLES_WORKER_URL');
+    expect(clientSrc).toContain('import.meta.env.VITE_PUBLIC_APP_URL');
+    expect(clientSrc).not.toMatch(/import\.meta\s+as\s+\{/);
+
+    expect(challengeSrc).toContain('resolveWorkerUrl');
+    expect(challengeSrc).not.toMatch(/import\.meta\s+as\s+\{/);
+
+    expect(liveSrc).toContain('resolveWorkerUrl');
+    expect(liveSrc).toContain('removeCasualSeatToken');
+    expect(liveSrc).not.toContain('function getConfiguredWorkerUrl');
+    expect(liveSrc).not.toMatch(/import\.meta\s+as\s+\{/);
+
+    const handleStartMatch = appSrc.match(
+      /const handleStartChallengeBoard = useCallback\([\s\S]*?\n  \);/
+    );
+    expect(handleStartMatch?.[0]).toBeTruthy();
+    expect(handleStartMatch?.[0]).not.toContain('werkVoorkeurenBij');
+    expect(appSrc).toContain('replaceState');
+
+    expect(nlVertalingen.casualTables.terugNaarStoelKnop).toBeTruthy();
+    expect(enVertalingen.casualTables?.terugNaarStoelKnop).toBeTruthy();
+    expect(frVertalingen.casualTables?.terugNaarStoelKnop).toBeTruthy();
+    expect(nlVertalingen.casualTables.stoelVerlatenKnop).toBeTruthy();
+    expect(enVertalingen.casualTables?.stoelVerlatenKnop).toBeTruthy();
+    expect(frVertalingen.casualTables?.stoelVerlatenKnop).toBeTruthy();
+    expect(nlVertalingen.casualTables.opgeslagenStoelHint).toBeTruthy();
+    expect(enVertalingen.casualTables?.opgeslagenStoelHint).toBeTruthy();
+    expect(frVertalingen.casualTables?.opgeslagenStoelHint).toBeTruthy();
   });
 });

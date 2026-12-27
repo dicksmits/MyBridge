@@ -2641,14 +2641,8 @@ Reden: spelers op kleine schermen zien direct waar de ranglijst staat zonder dat
 ### UI-S437-1
 Status: actief
 Bron: sessie 437
-Besluit: `?table=<tableId>` zonder token opent direct `CasualTableModal` in `join`-modus, terwijl bestaande `#table=...&token=...`-links rechtstreeks naar `LiveBridgeTable` blijven gaan —
-Reden: naadloze self-service uitnodigingsflow zonder regressie in bestaande toernooilinks.
-
-### UI-S437-2
-Status: actief
-Bron: sessie 437
-Besluit: Host gebruikt `tokens.N` direct via `buildLiveSessionHash` —
-Reden: de tafelaanmaker hoeft niet eerst opnieuw `/join` aan te roepen.
+Besluit: `?table=<tableId>` zonder token opent direct `CasualTableModal` in `join`-modus; host gebruikt `tokens.N` direct —
+Reden: naadloze uitnodigingsflow zonder extra `/join`.
 <!-- END GENERATED DECISIONS -->
 
 

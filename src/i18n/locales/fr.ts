@@ -2684,5 +2684,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     foutNaamVerplicht: 'Veuillez d’abord saisir votre nom.',
     foutTitelVerplicht: 'Veuillez saisir un nom de table.',
     foutInvalidUrl: 'URL backend invalide.',
+    terugNaarStoelKnop: 'Retour à la place {seat}',
+    stoelVerlatenKnop: 'Quitter la place / rechoisir',
+    opgeslagenStoelHint: 'Session enregistrée trouvée pour la place {seat}.',
   },
 };

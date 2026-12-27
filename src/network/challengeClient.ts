@@ -1,7 +1,8 @@
 import { Kleur, Rang, type Deal, type Kaart } from '../types/cards';
 import type { BodKleur, FinalContract, Speler } from '../types/bidding';
 import type { Dealer, Vulnerability } from '../types/dealer';
-import { getStoredPreferences, normaliseerTdWorkerUrl } from '../utils/playerPreferences';
+import { getStoredPreferences } from '../utils/playerPreferences';
+import { resolveWorkerUrl } from './casualTableClient';
 
 export type ChallengeSeat = 'N' | 'O' | 'Z' | 'W';
 export type ChallengeVulnerability = 'none' | 'NS' | 'EW' | 'all';
@@ -169,16 +170,7 @@ function isTricksWon(val: unknown): val is { NS: number; EW: number } {
  * Resolves and normalizes the public backend Worker URL (no localhost fallback, no credentials).
  */
 export function resolveChallengeWorkerUrl(explicitUrl?: string): string {
-  if (explicitUrl !== undefined) {
-    return normaliseerTdWorkerUrl(explicitUrl);
-  }
-  const stored = normaliseerTdWorkerUrl(getStoredPreferences().tdWorkerUrl);
-  if (stored) {
-    return stored;
-  }
-  const env = (import.meta as { env?: Record<string, unknown> }).env;
-  const envVal = typeof env?.VITE_TABLES_WORKER_URL === 'string' ? env.VITE_TABLES_WORKER_URL : '';
-  return normaliseerTdWorkerUrl(envVal);
+  return resolveWorkerUrl(explicitUrl);
 }
 
 export function getDefaultChallengeId(now: Date = new Date()): string {
