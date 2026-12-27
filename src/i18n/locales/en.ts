@@ -2632,5 +2632,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     kolomDatum: 'Date',
     kolomMpPct: 'MP%',
     kolomImp: 'IMP',
+    tussenstandKnop: 'Standings',
+    tussenstandMobielHint: 'Tap Standings for date, field, MP% and IMP.',
   },
 };

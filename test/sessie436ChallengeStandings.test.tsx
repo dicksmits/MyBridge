@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
@@ -8,7 +9,10 @@ import {
   resolveChallengeFieldSize,
   type ChallengeStandingEntry,
 } from '../src/network/challengeClient';
-import { ChallengeStandingsCard } from '../src/ui/components/ChallengePanel';
+import {
+  ChallengeCompactOverlayHint,
+  ChallengeStandingsCard,
+} from '../src/ui/components/ChallengePanel';
 import { nlVertalingen } from '../src/i18n/locales/nl';
 import { enVertalingen } from '../src/i18n/locales/en';
 import { frVertalingen } from '../src/i18n/locales/fr';
@@ -201,8 +205,46 @@ describe('Sessie 436 — Daily Challenge-ranglijst uitbreiding (datum, fieldSize
     expect(html).toContain('data-testid="challenge-own-player-badge"');
   });
 
-  it('heeft NL, EN en FR vertalingen voor alle nieuwe standings-kolommen en veldgrootte', () => {
-    const keys = ['veldGrootteLabel', 'kolomDatum', 'kolomMpPct', 'kolomImp'] as const;
+  it('toont op tablet/mobiel een duidelijke aanduiding met server-score en hoe de tussenstand te openen', () => {
+    stelActieveTaalIn('nl');
+    const submittedHtml = renderToStaticMarkup(
+      <ChallengeCompactOverlayHint
+        submitStatus="submitted"
+        serverScoreNs={430}
+        fieldSize={12}
+        standings={[]}
+      />
+    );
+    expect(submittedHtml).toContain('data-testid="eindscore-challenge-hint"');
+    expect(submittedHtml).toContain('data-testid="eindscore-challenge-server-score"');
+    expect(submittedHtml).toContain('+430');
+    expect(submittedHtml).toContain('Veld: 12');
+    expect(submittedHtml).toContain('Tussenstand');
+
+    const submittingHtml = renderToStaticMarkup(
+      <ChallengeCompactOverlayHint
+        submitStatus="submitting"
+        serverScoreNs={null}
+        fieldSize={null}
+        standings={[]}
+      />
+    );
+    expect(submittingHtml).toContain('Resultaat insturen');
+
+    const gameTableSource = readFileSync('src/ui/components/GameTable.tsx', 'utf8');
+    expect(gameTableSource).toContain('<ChallengeCompactOverlayHint');
+    expect(gameTableSource).toContain("t('challenge.tussenstandKnop')");
+  });
+
+  it('heeft NL, EN en FR vertalingen voor alle nieuwe standings-kolommen, veldgrootte en mobiele hint', () => {
+    const keys = [
+      'veldGrootteLabel',
+      'kolomDatum',
+      'kolomMpPct',
+      'kolomImp',
+      'tussenstandKnop',
+      'tussenstandMobielHint',
+    ] as const;
     for (const k of keys) {
       expect(nlVertalingen.challenge?.[k]).toBeTruthy();
       expect(enVertalingen.challenge?.[k]).toBeTruthy();

@@ -2618,19 +2618,25 @@ Reden: volledige PBN 2.0/2.1-compatibiliteit zonder backend-regressie.
 Status: actief
 Bron: sessie 436
 Besluit: Nieuwe velden `fieldSize`, `mpPct` en `imp` worden optioneel geparsed en direct uit de backend-response getoond —
-Reden: achterwaartse compatibiliteit met oudere server-responses zonder foutmeldingen of lege rijen.
+Reden: achterwaartse compatibiliteit met oudere server-responses.
 
 ### UI-S436-2
 Status: actief
 Bron: sessie 436
 Besluit: `formatChallengeDate` gebruikt UTC-componenten —
-Reden: deterministische weergave tussen browser-tijdzones en testomgevingen.
+Reden: deterministische datumweergave in alle tijdzones en tests.
 
 ### UI-S436-3
 Status: actief
 Bron: sessie 436
-Besluit: `resolveChallengeFieldSize` gebruikt `entries.length` uitsluitend als fallback wanneer noch top-level noch entry-`fieldSize` aanwezig is —
-Reden: server blijft source of truth zodra het veld meegeleverd wordt.
+Besluit: `resolveChallengeFieldSize` gebruikt `entries.length` alleen als fallback —
+Reden: server blijft source of truth zodra `fieldSize` meegeleverd wordt.
+
+### UI-S436-4
+Status: actief
+Bron: sessie 436
+Besluit: Compacte tablet/mobiel-overlay toont `ChallengeCompactOverlayHint` en hernoemt de drawer-knop naar `Tussenstand` bij een actieve Daily Challenge —
+Reden: spelers op kleine schermen zien direct waar de ranglijst staat zonder dat de tafel-overlay volloopt.
 <!-- END GENERATED DECISIONS -->
 
 

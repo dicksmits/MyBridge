@@ -2625,6 +2625,8 @@ export const nlVertalingen = {
     kolomDatum: 'Datum',
     kolomMpPct: 'MP%',
     kolomImp: 'IMP',
+    tussenstandKnop: 'Tussenstand',
+    tussenstandMobielHint: 'Tik op Tussenstand voor datum, veld, MP% en IMP.',
   },
 } as const;
 

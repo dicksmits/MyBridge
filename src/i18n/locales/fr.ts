@@ -2638,5 +2638,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     kolomDatum: 'Date',
     kolomMpPct: 'MP%',
     kolomImp: 'IMP',
+    tussenstandKnop: 'Classement',
+    tussenstandMobielHint: 'Touchez Classement pour la date, le champ, MP% et IMP.',
   },
 };

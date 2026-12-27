@@ -610,3 +610,61 @@ export function ChallengeStandingsCard({
     </section>
   );
 }
+
+export interface ChallengeCompactOverlayHintProps {
+  submitStatus: ChallengeSubmitStatus;
+  serverScoreNs: number | null;
+  fieldSize?: number | null;
+  standings: readonly ChallengeStandingEntry[];
+}
+
+export function ChallengeCompactOverlayHint({
+  submitStatus,
+  serverScoreNs,
+  fieldSize = null,
+  standings,
+}: ChallengeCompactOverlayHintProps): ReactElement {
+  const { t } = useTranslation();
+  const effectiveFieldSize = resolveChallengeFieldSize(standings, fieldSize ?? undefined);
+
+  return (
+    <div
+      data-testid="eindscore-challenge-hint"
+      className="min-h-[24px] px-2 py-1 rounded-lg bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-[11px] text-amber-950 dark:text-amber-100 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 tabular-nums"
+    >
+      {submitStatus === 'submitting' ? (
+        <>
+          <Loader2 className="w-3 h-3 animate-spin text-amber-700 dark:text-amber-300 shrink-0" />
+          <span className="font-medium">{t('challenge.insturenBezig')}</span>
+        </>
+      ) : (
+        <>
+          <Trophy className="w-3 h-3 text-[#8A6D14] dark:text-amber-300 shrink-0" />
+          {serverScoreNs !== null && (
+            <span className="inline-flex items-baseline gap-1 font-semibold">
+              <span>{t('challenge.serverScoreLabel')}:</span>
+              <span
+                data-testid="eindscore-challenge-server-score"
+                className={`font-mono font-bold ${
+                  serverScoreNs > 0
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : serverScoreNs < 0
+                      ? 'text-rose-700 dark:text-rose-400'
+                      : ''
+                }`}
+              >
+                {formatChallengeScoreNs(serverScoreNs)}
+              </span>
+            </span>
+          )}
+          {effectiveFieldSize > 0 && (
+            <span className="font-mono text-amber-800 dark:text-amber-200">
+              {t('challenge.veldGrootteLabel', { count: effectiveFieldSize })}
+            </span>
+          )}
+          <span className="font-medium">{t('challenge.tussenstandMobielHint')}</span>
+        </>
+      )}
+    </div>
+  );
+}
