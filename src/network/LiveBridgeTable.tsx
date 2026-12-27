@@ -919,7 +919,8 @@ export function LiveBridgeTable({
           lastRobotActionKeyRef.current = latestTurn.actionKey;
           transportRef.current?.sendPlay(card, nextReqId(), latestTurn.robotSeat);
         })
-        .catch(() => {
+        .catch((err) => {
+          console.warn('[networkRobotExecutor] Fout bij berekenen bot-kaart:', err);
           if (!cancelled && lastRobotActionKeyRef.current === latestTurn.actionKey) {
             lastRobotActionKeyRef.current = null;
           }

@@ -60,8 +60,8 @@ describe('Sessie 439 — Automatische bot-executor op netwerktafels', () => {
     expect(turn?.robotSeat).toBe('O');
     expect(turn?.action).toBe('bid');
     expect(turn?.hand).toHaveLength(13);
-    expect(turn?.actionKey).toBe('1:BIDDING:O:1:0');
-    expect(buildRobotActionKey(biddingState)).toBe('1:BIDDING:O:1:0');
+    expect(turn?.actionKey).toBe('1:BIDDING:O:1:0:0');
+    expect(buildRobotActionKey(biddingState)).toBe('1:BIDDING:O:1:0:0');
     expect(NETWORK_ROBOT_DELAY_MS).toBeGreaterThanOrEqual(500);
     expect(NETWORK_ROBOT_DELAY_MS).toBeLessThanOrEqual(700);
 
@@ -97,7 +97,7 @@ describe('Sessie 439 — Automatische bot-executor op netwerktafels', () => {
       robotSeat: 'O',
       action: 'play',
       hand: ['♠H', '♥2'],
-      actionKey: '1:PLAYING:O:1:0',
+      actionKey: '1:PLAYING:O:1:0:0',
     });
   });
 
@@ -253,5 +253,36 @@ describe('Sessie 439 — Automatische bot-executor op netwerktafels', () => {
       robotTurn!.hand
     );
     expect(['♦4', '♦9']).toContain(chosenWithoutDummy);
+  });
+
+  it('7. onderscheidt slag 2 en slag 3 in actionKey (tricksWon) en speelt met ♦H/♦8 legaal bij op ♦9', async () => {
+    const trick2 = createBaseRobotState({
+      role: 'N',
+      phase: 'PLAYING',
+      declarer: 'N',
+      dummySeat: 'Z',
+      turn: 'O',
+      auction: [
+        { seat: 'N', call: '1SA' },
+        { seat: 'O', call: 'Pas' },
+        { seat: 'Z', call: 'Pas' },
+        { seat: 'W', call: 'Pas' },
+      ],
+      trick: [{ seat: 'N', card: '♦7' }],
+      tricksWon: { NS: 1, EW: 0 },
+      robotMeta: { executors: { O: 'N', W: 'Z' }, epoch: 2 },
+      executorHands: { O: ['♦H', '♦8', '♦5'] },
+    });
+    const trick3: LiveTableState = {
+      ...trick2,
+      trick: [{ seat: 'N', card: '♦9' }],
+      tricksWon: { NS: 2, EW: 0 },
+      executorHands: { O: ['♦H', '♦8'] },
+    };
+
+    expect(buildRobotActionKey(trick3)).not.toBe(buildRobotActionKey(trick2));
+
+    const chosen = await computeNetworkRobotPlay(trick3, 'O', ['♦H', '♦8']);
+    expect(['♦H', '♦8']).toContain(chosen);
   });
 });

@@ -2648,7 +2648,7 @@ Reden: naadloze uitnodigingsflow zonder extra `/join`.
 Status: actief
 Bron: sessie 439
 Besluit: `live-executor-hand` verwijderd en `test/sessie438LiveRobotsAndInfo.test.tsx` (test 7, B6) aangepast —
-Reden: robothanden moeten verborgen blijven zodra automatisch bieden werkt.
+Reden: robothanden blijven verborgen zodra automatisch bieden werkt.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -119,7 +119,8 @@ function vulnerabilityToEngine(
 }
 
 export function buildRobotActionKey(state: LiveTableState): string {
-  return `${state.boardNo ?? 0}:${state.phase ?? ''}:${state.turn ?? ''}:${state.auction.length}:${state.trick.length}`;
+  const tricksPlayed = state.tricksWon.NS + state.tricksWon.EW;
+  return `${state.boardNo ?? 0}:${state.phase ?? ''}:${state.turn ?? ''}:${state.auction.length}:${tricksPlayed}:${state.trick.length}`;
 }
 
 export function parseNetworkCardToEngineKaart(
