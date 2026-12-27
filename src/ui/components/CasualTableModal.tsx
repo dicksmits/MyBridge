@@ -105,6 +105,7 @@ export interface CasualLobbyPanelProps {
   isLoading: boolean;
   errorCode: string | null;
   errorMessage?: string;
+  shareOrigin?: string;
   savedTokens?: StoredCasualSeatTokensMap;
   onRefresh: () => void;
   onSelectTable: (tableId: string) => void;
@@ -116,12 +117,28 @@ export function CasualLobbyPanel({
   isLoading,
   errorCode,
   errorMessage,
+  shareOrigin,
   savedTokens,
   onRefresh,
   onSelectTable,
   onReturnToSeat,
 }: CasualLobbyPanelProps): ReactElement {
   const { t, taal } = useTranslation();
+  const [copiedTableId, setCopiedTableId] = useState<string | null>(null);
+  const effectiveShareOrigin = shareOrigin ?? resolveCasualShareOrigin();
+
+  const handleCopyTableLink = async (tableId: string) => {
+    const link = buildCasualShareLink(effectiveShareOrigin, tableId);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedTableId(tableId);
+      window.setTimeout(() => {
+        setCopiedTableId((prev) => (prev === tableId ? null : prev));
+      }, 2000);
+    } catch {
+      setCopiedTableId(null);
+    }
+  };
 
   return (
     <div className="space-y-3" data-testid="casual-lobby-panel">
@@ -185,28 +202,47 @@ export function CasualLobbyPanel({
                   </div>
                   <SeatStatusGrid seats={table.seats} taal={taal} />
                 </button>
-                {saved && onReturnToSeat && (
-                  <div className="pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
-                      {t('casualTables.opgeslagenStoelHint', {
-                        seat: formatCasualSeatLabel(saved.seat, taal),
-                      })}
+                <div className="pt-1 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    data-testid={`casual-lobby-copy-link-btn-${table.tableId}`}
+                    onClick={() => void handleCopyTableLink(table.tableId)}
+                    className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-w-[104px] rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {copiedTableId === table.tableId ? (
+                      <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Copy className="w-3 h-3 shrink-0" />
+                    )}
+                    <span>
+                      {copiedTableId === table.tableId
+                        ? t('casualTables.gekopieerdLabel')
+                        : t('casualTables.kopieerLinkKnop')}
                     </span>
-                    <button
-                      type="button"
-                      data-testid={`casual-return-seat-btn-${table.tableId}`}
-                      onClick={() => onReturnToSeat(table, saved)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <Users className="w-3 h-3" />
-                      <span>
-                        {t('casualTables.terugNaarStoelKnop', {
+                  </button>
+                  {saved && onReturnToSeat && (
+                    <div className="flex items-center gap-2 min-w-0 ml-auto">
+                      <span className="hidden sm:inline text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
+                        {t('casualTables.opgeslagenStoelHint', {
                           seat: formatCasualSeatLabel(saved.seat, taal),
                         })}
                       </span>
-                    </button>
-                  </div>
-                )}
+                      <button
+                        type="button"
+                        data-testid={`casual-return-seat-btn-${table.tableId}`}
+                        onClick={() => onReturnToSeat(table, saved)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <Users className="w-3 h-3" />
+                        <span>
+                          {t('casualTables.terugNaarStoelKnop', {
+                            seat: formatCasualSeatLabel(saved.seat, taal),
+                          })}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -447,6 +483,7 @@ export interface CasualJoinPanelProps {
   errorCode: string | null;
   errorMessage?: string;
   initialPlayerName: string;
+  shareOrigin?: string;
   savedToken?: StoredCasualSeatToken | null;
   onBackToLobby?: () => void;
   onRefresh?: () => void;
@@ -463,6 +500,7 @@ export function CasualJoinPanel({
   errorCode,
   errorMessage,
   initialPlayerName,
+  shareOrigin,
   savedToken = null,
   onBackToLobby,
   onRefresh,
@@ -473,6 +511,20 @@ export function CasualJoinPanel({
   const { t, taal } = useTranslation();
   const [name, setName] = useState<string>(initialPlayerName);
   const [selectedSeat, setSelectedSeat] = useState<CasualSeat | 'auto'>('auto');
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const effectiveShareOrigin = shareOrigin ?? resolveCasualShareOrigin();
+
+  const handleCopyLink = async () => {
+    if (!tableId.trim()) return;
+    const link = buildCasualShareLink(effectiveShareOrigin, tableId);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setCopiedLink(false);
+    }
+  };
 
   const isFull = detail ? getFirstFreeCasualSeat(detail.seats) === null : false;
 
@@ -501,17 +553,38 @@ export function CasualJoinPanel({
         ) : (
           <span className="text-[11px] font-mono text-slate-500 truncate">{tableId}</span>
         )}
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>{t('casualTables.vernieuwenKnop')}</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5">
+          {tableId.trim() && (
+            <button
+              type="button"
+              data-testid="casual-join-copy-link-btn"
+              onClick={() => void handleCopyLink()}
+              className="inline-flex items-center justify-center gap-1 px-2 py-1 min-w-[100px] rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            >
+              {copiedLink ? (
+                <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+              ) : (
+                <Copy className="w-3 h-3 shrink-0" />
+              )}
+              <span>
+                {copiedLink
+                  ? t('casualTables.gekopieerdLabel')
+                  : t('casualTables.kopieerLinkKnop')}
+              </span>
+            </button>
+          )}
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isLoading}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>{t('casualTables.vernieuwenKnop')}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {isLoading && !detail ? (
@@ -878,6 +951,7 @@ export function CasualTableModal({
               isLoading={lobbyLoading}
               errorCode={lobbyError?.code ?? null}
               errorMessage={lobbyError?.message}
+              shareOrigin={shareOrigin}
               savedTokens={savedTokens}
               onRefresh={() => {
                 setSavedTokens(loadCasualSeatTokens());
@@ -915,6 +989,7 @@ export function CasualTableModal({
               errorCode={joinError?.code ?? null}
               errorMessage={joinError?.message}
               initialPlayerName={initialPlayerName}
+              shareOrigin={shareOrigin}
               savedToken={activeTableId ? savedTokens[activeTableId] ?? null : null}
               onBackToLobby={() => {
                 setSavedTokens(loadCasualSeatTokens());

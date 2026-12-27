@@ -28,6 +28,7 @@ import {
   CasualLobbyPanel,
 } from '../src/ui/components/CasualTableModal';
 import { StartHub } from '../src/ui/components/StartHub';
+import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
 import { I18nProvider, stelActieveTaalIn } from '../src/i18n';
 import { nlVertalingen } from '../src/i18n/locales/nl';
 import { enVertalingen } from '../src/i18n/locales/en';
@@ -614,5 +615,74 @@ describe('Sessie 437 — Self-service 4p netwerktafels (lobby, create, join)', (
     expect(nlVertalingen.casualTables.opgeslagenStoelHint).toBeTruthy();
     expect(enVertalingen.casualTables?.opgeslagenStoelHint).toBeTruthy();
     expect(frVertalingen.casualTables?.opgeslagenStoelHint).toBeTruthy();
+  });
+
+  it('11. maakt de deelbare uitnodigingslink altijd terugvindbaar vanuit lobby, join-scherm en casual LiveBridgeTable (niet bij toernooitafels)', () => {
+    const tables: CasualOpenTable[] = [
+      {
+        tableId: TABLE_ID,
+        title: 'Zondagmiddag 4p',
+        isOpen: true,
+        boardNo: 1,
+        seats: SAMPLE_SEATS,
+      },
+    ];
+    const lobbyHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <CasualLobbyPanel
+          tables={tables}
+          isLoading={false}
+          errorCode={null}
+          shareOrigin="https://play.mybridge.app"
+          onRefresh={() => {}}
+          onSelectTable={() => {}}
+        />
+      </I18nProvider>
+    );
+    expect(lobbyHtml).toContain(`data-testid="casual-lobby-copy-link-btn-${TABLE_ID}"`);
+
+    const detail: CasualTableDetail = {
+      tableId: TABLE_ID,
+      title: 'Zondagmiddag 4p',
+      isOpen: true,
+      boardNo: 1,
+      phase: 'WAITING_FOR_PLAYERS',
+      seats: SAMPLE_SEATS,
+    };
+    const joinHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <CasualJoinPanel
+          tableId={TABLE_ID}
+          detail={detail}
+          isLoading={false}
+          isJoining={false}
+          errorCode={null}
+          initialPlayerName="Dick"
+          shareOrigin="https://play.mybridge.app"
+          onJoin={() => {}}
+        />
+      </I18nProvider>
+    );
+    expect(joinHtml).toContain('data-testid="casual-join-copy-link-btn"');
+
+    const casualLiveHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash={`#server=${encodeURIComponent(WORKER)}&table=${TABLE_ID}&token=tok_N_host&role=N&name=Dick`}
+        />
+      </I18nProvider>
+    );
+    expect(casualLiveHtml).toContain('data-testid="live-copy-invite-link-btn"');
+
+    const tournamentLiveHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash={`#server=${encodeURIComponent(WORKER)}&tournament=tour-1&table=${TABLE_ID}&token=tok_N_t&role=N&name=Dick`}
+        />
+      </I18nProvider>
+    );
+    expect(tournamentLiveHtml).not.toContain('data-testid="live-copy-invite-link-btn"');
   });
 });

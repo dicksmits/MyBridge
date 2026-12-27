@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   Clock,
+  Copy,
   Flag,
   PauseCircle,
   Play,
@@ -31,7 +33,12 @@ import {
   RemoteTableTransport,
   formatWsTargetHost,
 } from './RemoteTableTransport';
-import { removeCasualSeatToken, resolveWorkerUrl } from './casualTableClient';
+import {
+  buildCasualShareLink,
+  removeCasualSeatToken,
+  resolveCasualShareOrigin,
+  resolveWorkerUrl,
+} from './casualTableClient';
 import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
 import {
   SEAT_ORDER,
@@ -266,6 +273,7 @@ export function LiveBridgeTable({
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
   const [claimTricks, setClaimTricks] = useState<number>(0);
   const [claimReason, setClaimReason] = useState<string>('');
+  const [inviteLinkCopied, setInviteLinkCopied] = useState<boolean>(false);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
 
   const transportRef = useRef<RemoteTableTransport | null>(null);
@@ -1256,7 +1264,42 @@ export function LiveBridgeTable({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {!isPlayerTokenMode &&
+            !tournamentId.trim() &&
+            Boolean(tableId.trim() || tableState.tableId.trim()) && (
+              <button
+                type="button"
+                data-testid="live-copy-invite-link-btn"
+                onClick={() => {
+                  const activeId = (tableId || tableState.tableId).trim();
+                  if (!activeId) return;
+                  const link = buildCasualShareLink(resolveCasualShareOrigin(), activeId);
+                  void navigator.clipboard
+                    .writeText(link)
+                    .then(() => {
+                      setInviteLinkCopied(true);
+                      window.setTimeout(() => setInviteLinkCopied(false), 2000);
+                    })
+                    .catch(() => {
+                      setInviteLinkCopied(false);
+                    });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-w-[112px] rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white whitespace-nowrap cursor-pointer"
+              >
+                {inviteLinkCopied ? (
+                  <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {inviteLinkCopied
+                    ? t('casualTables.gekopieerdLabel')
+                    : t('casualTables.kopieerLinkKnop')}
+                </span>
+              </button>
+            )}
+
           <div
             data-testid="live-lang-switcher"
             role="group"
