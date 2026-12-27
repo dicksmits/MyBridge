@@ -606,8 +606,23 @@ function normalizeExecutorHands(raw: unknown): Partial<Record<Seat, string[]>> {
   return result;
 }
 
+function mergeRobotMeta(
+  current: SnapshotRobotMeta | null | undefined,
+  incoming: unknown
+): SnapshotRobotMeta | null {
+  if (incoming === undefined) return current ?? null;
+  const normalized = normalizeRobotMeta(incoming);
+  if (!normalized) return current ?? null;
+  if (current && normalized.epoch < current.epoch) {
+    return current;
+  }
+  return normalized;
+}
+
 /**
  * Past publieke info van GET /tables/:tableId/info toe op de lokale live-tafelstate.
+ * Voorkomt dat een vertraagde HTTP-response nieuwere WebSocket-state (currentSeq !== null)
+ * of een hogere robotMeta.epoch terugdraait.
  */
 export function applyLiveTableInfo(
   state: LiveTableState,
@@ -619,13 +634,26 @@ export function applyLiveTableInfo(
     robotMeta?: SnapshotRobotMeta | null;
   }
 ): LiveTableState {
+  const hasWsSync = state.currentSeq !== null;
+  const nextRobotMeta =
+    hasWsSync && state.robotMeta && info.robotMeta !== undefined
+      ? mergeRobotMeta(state.robotMeta, info.robotMeta)
+      : info.robotMeta !== undefined
+        ? normalizeRobotMeta(info.robotMeta)
+        : state.robotMeta;
   return {
     ...state,
     tableId: info.tableId ? info.tableId : state.tableId,
-    boardNo: info.boardNo !== undefined ? info.boardNo : state.boardNo,
-    phase: info.phase !== undefined ? info.phase : state.phase,
-    seats: Array.isArray(info.seats) ? ensureAllSeats(info.seats) : state.seats,
-    robotMeta: info.robotMeta !== undefined ? normalizeRobotMeta(info.robotMeta) : state.robotMeta,
+    boardNo:
+      !hasWsSync && info.boardNo !== undefined
+        ? info.boardNo
+        : state.boardNo ?? info.boardNo ?? null,
+    phase:
+      !hasWsSync && info.phase !== undefined
+        ? info.phase
+        : state.phase ?? info.phase ?? null,
+    seats: !hasWsSync && Array.isArray(info.seats) ? ensureAllSeats(info.seats) : state.seats,
+    robotMeta: nextRobotMeta,
   };
 }
 
@@ -659,7 +687,7 @@ export function applyRobotSeatUpdate(
     ...state,
     boardNo: update.boardNo !== undefined ? update.boardNo : state.boardNo,
     seats: nextSeats,
-    robotMeta: update.robotMeta !== undefined ? normalizeRobotMeta(update.robotMeta) : state.robotMeta,
+    robotMeta: mergeRobotMeta(state.robotMeta, update.robotMeta),
   };
 }
 
@@ -1235,6 +1263,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
           declarer: isSeat(p.declarer) || p.declarer === null ? (p.declarer as Seat | null) : base.declarer,
           dummySeat: isSeat(p.dummySeat) || p.dummySeat === null ? (p.dummySeat as Seat | null) : base.dummySeat,
+          robotMeta: mergeRobotMeta(state.robotMeta, p.robotMeta),
         });
       }
 

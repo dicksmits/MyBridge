@@ -247,5 +247,11 @@ Status: actief
 Bron: sessie 438
 Besluit: `executorHands` wordt uitsluitend getoond voor toegewezen robotstoelen bij `phase !== "WAITING_FOR_PLAYERS"` met vaste hoogte (`min-h-[108px]`) —
 Reden: nul layout shift en veilige bediening namens bots.
+
+### TRN-S438-5
+Status: actief
+Bron: sessie 438
+Besluit: `applyLiveTableInfo` overschrijft geen nieuwere WebSocket-state (`currentSeq !== null`) of hogere `robotMeta.epoch` —
+Reden: vertraagde HTTP-`/info` kon `phase`, `seats` of `robotMeta.executors` terugdraaien waardoor de biedbox voor robot-executors inactief bleef.
 <!-- END GENERATED DECISIONS -->
 

@@ -500,4 +500,78 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
     );
     expect(waitingHtml).not.toContain('data-testid="live-executor-hand"');
   });
+
+  it('8. activeert biedbox na bid_made nextTurn=O en laat verouderde /info response WS-state/robotMeta niet overschrijven', () => {
+    let state: LiveTableState = {
+      ...createInitialLiveTableState(TABLE_ID),
+      role: 'N',
+    };
+
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 2,
+      type: 'snapshot',
+      boardNo: 1,
+      phase: 'BIDDING',
+      dealer: 'N',
+      declarer: null,
+      dummySeat: null,
+      turn: 'N',
+      auction: [],
+      trick: [],
+      tricksWon: { NS: 0, EW: 0 },
+      hand: ['♣A'],
+      seats: [
+        { seat: 'N', connected: true, name: 'Dick', isRobot: false },
+        { seat: 'O', connected: false, name: 'Bot O', isRobot: true },
+        { seat: 'Z', connected: true, name: 'Bob', isRobot: false },
+        { seat: 'W', connected: false, name: 'Bot W', isRobot: true },
+      ],
+      robotMeta: { executors: { O: 'N', W: 'Z' }, epoch: 2 },
+      executorHands: { O: ['♠A', '♥H'] },
+    });
+
+    // Late HTTP GET /tables/:id/info mag nieuwere WS-snapshot en hogere robotMeta.epoch niet terugdraaien
+    state = applyLiveTableInfo(state, {
+      tableId: TABLE_ID,
+      boardNo: 1,
+      phase: 'WAITING_FOR_PLAYERS',
+      seats: [
+        { seat: 'N', connected: true, name: 'Dick', isRobot: false },
+        { seat: 'O', connected: false, isRobot: false },
+        { seat: 'Z', connected: false, isRobot: false },
+        { seat: 'W', connected: false, isRobot: false },
+      ],
+      robotMeta: { executors: {}, epoch: 0 },
+    });
+    expect(state.phase).toBe('BIDDING');
+    expect(state.seats.find((s) => s.seat === 'O')?.isRobot).toBe(true);
+    expect(state.robotMeta).toEqual({ executors: { O: 'N', W: 'Z' }, epoch: 2 });
+
+    // Event bid_made zet turn via payload.nextTurn naar O -> N handelt namens O
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 3,
+      type: 'event',
+      eventType: 'bid_made',
+      payload: { seat: 'N', call: '1♥', nextTurn: 'O' },
+    });
+    expect(state.turn).toBe('O');
+    expect(getActingSeatForTurn(state)).toBe('O');
+    expect(isActingAsRobotExecutor(state)).toBe(true);
+
+    const html = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlSearch=""
+          initialUrlHash={`#server=${encodeURIComponent(WORKER)}&table=${TABLE_ID}&token=tok_N&role=N&name=Dick`}
+          initialState={state}
+          initialConnectionStatus="open"
+        />
+      </I18nProvider>
+    );
+    expect(html).toContain('data-testid="live-acting-robot-indicator"');
+    expect(html).not.toMatch(/data-testid="live-bid-1♠"[^>]*disabled=""/);
+    expect(html).not.toMatch(/data-testid="live-bid-Pas"[^>]*disabled=""/);
+  });
 });
