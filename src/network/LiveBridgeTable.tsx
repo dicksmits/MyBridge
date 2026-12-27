@@ -63,6 +63,7 @@ import {
   getClaimOpponents,
   getFullSeatName,
   getLiveBoardScore,
+  getPlayActingSeat,
   getRemainingTricks,
   isActingAsRobotExecutor,
   getRotatedSeatPositions,
@@ -796,7 +797,8 @@ export function LiveBridgeTable({
       if (source === 'own' && !canPlayOwnHand) return;
       if (source === 'dummy' && !canPlayDummy) return;
       setLastError(null);
-      transportRef.current?.sendPlay(card, nextReqId());
+      const actingSeat = getPlayActingSeat(tableStateRef.current, source);
+      transportRef.current?.sendPlay(card, nextReqId(), actingSeat);
     },
     [canPlayDummy, canPlayOwnHand, nextReqId]
   );
@@ -889,8 +891,8 @@ export function LiveBridgeTable({
       if (!latestTurn || latestTurn.actionKey !== robotTurnActionKey) return;
       if (lastRobotActionKeyRef.current === latestTurn.actionKey) return;
 
-      lastRobotActionKeyRef.current = latestTurn.actionKey;
       if (latestTurn.action === 'bid') {
+        lastRobotActionKeyRef.current = latestTurn.actionKey;
         const decision = computeNetworkRobotBid(
           latestState,
           latestTurn.robotSeat,
@@ -910,10 +912,18 @@ export function LiveBridgeTable({
         latestState,
         latestTurn.robotSeat,
         latestTurn.hand
-      ).then((card) => {
-        if (cancelled || !card) return;
-        transportRef.current?.sendPlay(card, nextReqId(), latestTurn.robotSeat);
-      });
+      )
+        .then((card) => {
+          if (cancelled || !card) return;
+          if (lastRobotActionKeyRef.current === latestTurn.actionKey) return;
+          lastRobotActionKeyRef.current = latestTurn.actionKey;
+          transportRef.current?.sendPlay(card, nextReqId(), latestTurn.robotSeat);
+        })
+        .catch(() => {
+          if (!cancelled && lastRobotActionKeyRef.current === latestTurn.actionKey) {
+            lastRobotActionKeyRef.current = null;
+          }
+        });
     }, NETWORK_ROBOT_DELAY_MS);
 
     return () => {

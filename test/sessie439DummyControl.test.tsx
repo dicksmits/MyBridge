@@ -5,6 +5,7 @@ import {
   applyLiveServerMessage,
   canPlayDummyCards,
   createInitialLiveTableState,
+  getPlayActingSeat,
   type LiveTableState,
 } from '../src/network/liveTableState';
 import { LiveBridgeTable } from '../src/network/LiveBridgeTable';
@@ -69,5 +70,53 @@ describe('Sessie 439 vervolg — Leider Z klikt dummy N aan na uitkomst bot W', 
     expect(html).toContain('data-testid="live-dummy-card-♠4"');
     expect(html).not.toMatch(/data-testid="live-dummy-card-♠4"[^>]*disabled=""/);
     expect(html).not.toContain('data-testid="live-executor-hand"');
+  });
+
+  it('stuurt actingSeat=dummySeat mee wanneer leider Z een kaart uit de open dummy N speelt (trace 22:22:17)', () => {
+    let state: LiveTableState = {
+      ...createInitialLiveTableState('78bbc5fa-4acb-4b90-89e3-43a00b5f3a03'),
+      role: 'Z',
+      seats: [
+        { seat: 'N', connected: true, name: 'NNrrDD', isRobot: false },
+        { seat: 'O', connected: false, name: 'Bot O', isRobot: true },
+        { seat: 'Z', connected: true, name: 'ZZDD', isRobot: false },
+        { seat: 'W', connected: false, name: 'Bot W', isRobot: true },
+      ],
+      robotMeta: { executors: { O: 'N', W: 'Z' }, epoch: 2 },
+    };
+
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 11,
+      type: 'event',
+      eventType: 'bid_made',
+      payload: {
+        seat: 'O',
+        call: 'Pas',
+        alert: false,
+        phase: 'OPENING_LEAD',
+        declarer: 'Z',
+        nextTurn: 'W',
+      },
+    });
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 12,
+      type: 'event',
+      eventType: 'card_played',
+      payload: { seat: 'W', card: '♠10', trickLen: 1, nextTurn: 'N', phase: 'PLAYING' },
+    });
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 13,
+      type: 'event',
+      eventType: 'dummy_shown',
+      payload: { dummySeat: 'N', cards: ['♠6', '♥2', '♠7', '♠9', '♠5'] },
+    });
+
+    expect(canPlayDummyCards(state)).toBe(true);
+    expect(getPlayActingSeat(state, 'dummy')).toBe('N');
+    expect(getPlayActingSeat(state, 'own')).toBeUndefined();
+    expect(getPlayActingSeat({ ...state, dummySeat: null }, 'dummy')).toBe('N');
   });
 });

@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createInitialLiveTableState, type LiveTableState } from '../src/network/liveTableState';
+import {
+  applyLiveServerMessage,
+  canPlayOwnHandCards,
+  createInitialLiveTableState,
+  type LiveTableState,
+} from '../src/network/liveTableState';
 import {
   buildRobotActionKey,
   computeNetworkRobotBid,
@@ -176,5 +181,77 @@ describe('Sessie 439 — Automatische bot-executor op netwerktafels', () => {
     expect(src).toContain('computeNetworkRobotPlay');
     expect(src).toContain('lastRobotActionKeyRef');
     expect(src).toContain('clearTimeout');
+  });
+
+  it('6. blokkeert bot O niet wanneer menselijke executor Z zelf dummy is (N leider, ♦10 uit, nextTurn O) en bewaart executorHands op snapshot zonder veld', async () => {
+    let state = createBaseRobotState({
+      role: 'Z',
+      phase: 'PLAYING',
+      dealer: 'N',
+      declarer: 'N',
+      dummySeat: 'Z',
+      turn: 'N',
+      auction: [
+        { seat: 'N', call: '1SA' },
+        { seat: 'O', call: 'Pas' },
+        { seat: 'Z', call: 'Pas' },
+        { seat: 'W', call: 'Pas' },
+      ],
+      hand: ['♠A', '♠5', '♥6', '♦7', '♣9'],
+      dummy: ['♠A', '♠5', '♥6', '♦7', '♣9'],
+      robotMeta: { executors: { O: 'Z', W: 'N' }, epoch: 2 },
+      executorHands: {
+        O: ['♠H', '♥A', '♦4', '♦9', '♣2'],
+      },
+      currentSeq: 10,
+      lastSeq: 10,
+    });
+
+    // Tussentijdse snapshot op hetzelfde bord zonder executorHands mag executorHands.O niet wissen
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 11,
+      type: 'snapshot',
+      boardNo: 1,
+      phase: 'PLAYING',
+      dealer: 'N',
+      declarer: 'N',
+      dummySeat: 'Z',
+      turn: 'N',
+      auction: state.auction,
+      trick: [],
+      tricksWon: { NS: 0, EW: 0 },
+      hand: state.hand,
+      dummy: state.dummy ?? [],
+    });
+    expect(state.executorHands?.O).toEqual(['♠H', '♥A', '♦4', '♦9', '♣2']);
+
+    // N komt uit met ♦10 -> nextTurn: O (bot waarvan dummy Z executor is)
+    state = applyLiveServerMessage(state, {
+      v: 1,
+      seq: 12,
+      type: 'event',
+      eventType: 'card_played',
+      payload: { seat: 'N', card: '♦10', trickLen: 1, nextTurn: 'O', phase: 'PLAYING' },
+    });
+
+    // Dummy Z mag zelf geen eigen kaarten klikken, maar bot-executor voor O blijft actief
+    expect(canPlayOwnHandCards(state)).toBe(false);
+    const robotTurn = resolveNetworkRobotTurn(state);
+    expect(robotTurn).not.toBeNull();
+    expect(robotTurn?.robotSeat).toBe('O');
+    expect(robotTurn?.action).toBe('play');
+    expect(robotTurn?.hand).toEqual(['♠H', '♥A', '♦4', '♦9', '♣2']);
+
+    const chosenWithDummy = await computeNetworkRobotPlay(state, 'O', robotTurn!.hand);
+    expect(['♦4', '♦9']).toContain(chosenWithDummy);
+
+    // Ook zonder zichtbare dummy-array moet computeNetworkRobotPlay een legale ruitenkaart kiezen
+    const chosenWithoutDummy = await computeNetworkRobotPlay(
+      { ...state, dummy: null },
+      'O',
+      robotTurn!.hand
+    );
+    expect(['♦4', '♦9']).toContain(chosenWithoutDummy);
   });
 });

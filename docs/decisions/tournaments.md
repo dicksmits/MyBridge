@@ -257,19 +257,31 @@ Reden: vertraagde HTTP-`/info` kon `phase`, `seats` of `robotMeta.executors` ter
 ### TRN-S439-1
 Status: actief
 Bron: sessie 439
-Besluit: Automatische netwerkbots hergebruiken de bestaande bied- en speel-engine met `slaDdsTraceVerrijkingOver: true` —
-Reden: zelfde bied-/speelkwaliteit zonder extra dubbel onderhoud of zware DDS-pieken tijdens live spel.
+Besluit: Bots hergebruiken de bestaande bied-/speel-engine met `slaDdsTraceVerrijkingOver: true` —
+Reden: zelfde kwaliteit zonder dubbel onderhoud of zware DDS-pieken.
 
 ### TRN-S439-2
 Status: actief
 Bron: sessie 439
-Besluit: Deduplicatie via `${boardNo}:${phase}:${turn}:${auction.length}:${trick.length}` en reset van `lastRobotActionKeyRef` bij `status !== 'open'` —
-Reden: voorkomt dubbele bot-zetten bij rerenders maar laat herstel na reconnect toe.
+Besluit: Dedupe via `${boardNo}:${phase}:${turn}:${auction.length}:${trick.length}` en reset bij `status !== 'open'` —
+Reden: voorkomt dubbele bot-zetten maar laat herstel na reconnect toe.
 
 ### TRN-S439-3
 Status: actief
 Bron: sessie 439
-Besluit: Afleiding van `dummySeat = getPartnerSeat(declarer)` als fallback in `snapshot`, `bid_made`, `card_played` en `canPlayDummyCards` —
-Reden: voorkomt dat een leider (bijv. Z) geen dummy-kaarten (N) kan aanklikken wanneer de backend `dummySeat` leeg laat.
+Besluit: `dummySeat = getPartnerSeat(declarer)` als fallback —
+Reden: leider kan dummy ook aanklikken als de backend `dummySeat` weglaat.
+
+### TRN-S439-4
+Status: actief
+Bron: sessie 439
+Besluit: Dummy-spel stuurt `actingSeat: dummySeat` via `getPlayActingSeat` —
+Reden: zonder `actingSeat` gaf de backend `NOT_YOUR_TURN ("Niet aan de beurt (N)")`.
+
+### TRN-S439-5
+Status: actief
+Bron: sessie 439
+Besluit: `executorHands` behouden bij partiële `snapshot` op hetzelfde bord en `lastRobotActionKeyRef` pas vlak vóór `sendPlay` zetten —
+Reden: voorkomt stilvallende bot-executor (ook wanneer executor zelf dummy is).
 <!-- END GENERATED DECISIONS -->
 

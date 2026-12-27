@@ -1024,6 +1024,21 @@ export function canPlayDummyCards(state: LiveTableState): boolean {
 }
 
 /**
+ * Geeft de actingSeat terug voor een handmatige kaartkeuze via WS `play`.
+ * Wanneer de leider een kaart uit de open dummy speelt, moet `actingSeat` op de dummy-stoel
+ * staan zodat de server de beurtcheck (`turn === dummySeat`) niet met NOT_YOUR_TURN afwijst.
+ */
+export function getPlayActingSeat(
+  state: LiveTableState,
+  source: "own" | "dummy"
+): Seat | undefined {
+  if (source !== "dummy") return undefined;
+  const effectiveDummySeat =
+    state.dummySeat ?? (state.declarer ? getPartnerSeat(state.declarer) : null);
+  return effectiveDummySeat ?? undefined;
+}
+
+/**
  * Bepaalt of een gedwongen singleton in de gevraagde kleur automatisch bijgespeeld mag worden (Law 44C).
  * Nooit bij het uitkomen, nooit bij renonce en nooit bij 2+ kaarten in de gevraagde kleur.
  */
@@ -1130,7 +1145,11 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
     const nextExecutorHands =
       msg.phase === "WAITING_FOR_PLAYERS"
         ? {}
-        : normalizeExecutorHands(rawSnapshot.executorHands);
+        : rawSnapshot.executorHands !== undefined
+          ? normalizeExecutorHands(rawSnapshot.executorHands)
+          : msg.boardNo === state.boardNo && state.executorHands
+            ? { ...state.executorHands }
+            : {};
     const nextDummy = Array.isArray(msg.dummy) ? [...msg.dummy] : null;
     const nextDummySeat = isSeat(msg.dummySeat)
       ? msg.dummySeat
