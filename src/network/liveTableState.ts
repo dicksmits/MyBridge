@@ -4,6 +4,7 @@ import type {
   Seat,
   SeatInfo,
   ServerMessage,
+  SnapshotRobotMeta,
   TablePhase,
   TrickCard,
   Vulnerability,
@@ -536,6 +537,8 @@ export interface LiveTableState {
   dummy: string[] | null;
   declarerHand?: string[] | null;
   pendingClaim?: PendingClaim | null;
+  robotMeta?: SnapshotRobotMeta | null;
+  executorHands?: Partial<Record<Seat, string[]>>;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -563,11 +566,138 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     dummy: null,
     declarerHand: null,
     pendingClaim: null,
+    robotMeta: null,
+    executorHands: {},
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
     lastBoardResult: null,
   };
+}
+
+function normalizeRobotMeta(raw: unknown): SnapshotRobotMeta | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const rawExecutors =
+    obj.executors && typeof obj.executors === "object" && !Array.isArray(obj.executors)
+      ? (obj.executors as Record<string, unknown>)
+      : {};
+  const executors: Partial<Record<Seat, Seat>> = {};
+  for (const seat of SEAT_ORDER) {
+    const val = rawExecutors[seat];
+    if (isSeat(val)) {
+      executors[seat] = val;
+    }
+  }
+  const epoch = typeof obj.epoch === "number" && Number.isFinite(obj.epoch) ? obj.epoch : 0;
+  return { executors, epoch };
+}
+
+function normalizeExecutorHands(raw: unknown): Partial<Record<Seat, string[]>> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const obj = raw as Record<string, unknown>;
+  const result: Partial<Record<Seat, string[]>> = {};
+  for (const seat of SEAT_ORDER) {
+    const cards = obj[seat];
+    if (isStringArray(cards)) {
+      result[seat] = [...cards];
+    }
+  }
+  return result;
+}
+
+/**
+ * Past publieke info van GET /tables/:tableId/info toe op de lokale live-tafelstate.
+ */
+export function applyLiveTableInfo(
+  state: LiveTableState,
+  info: {
+    tableId?: string;
+    boardNo?: number;
+    phase?: TablePhase;
+    seats?: SeatInfo[];
+    robotMeta?: SnapshotRobotMeta | null;
+  }
+): LiveTableState {
+  return {
+    ...state,
+    tableId: info.tableId ? info.tableId : state.tableId,
+    boardNo: info.boardNo !== undefined ? info.boardNo : state.boardNo,
+    phase: info.phase !== undefined ? info.phase : state.phase,
+    seats: Array.isArray(info.seats) ? ensureAllSeats(info.seats) : state.seats,
+    robotMeta: info.robotMeta !== undefined ? normalizeRobotMeta(info.robotMeta) : state.robotMeta,
+  };
+}
+
+/**
+ * Past het antwoord van POST/DELETE /tables/:tableId/seats/:seat/robot toe op de tafelstate.
+ */
+export function applyRobotSeatUpdate(
+  state: LiveTableState,
+  update: {
+    seat: Seat;
+    isRobot: boolean;
+    name?: string;
+    boardNo?: number;
+    robotMeta?: SnapshotRobotMeta | null;
+  }
+): LiveTableState {
+  const cleanName = typeof update.name === "string" && update.name.trim() ? update.name.trim() : undefined;
+  const nextSeats = state.seats.map((s) => {
+    if (s.seat !== update.seat) return s;
+    if (!update.isRobot && !cleanName) {
+      return { seat: s.seat, connected: false, isRobot: false };
+    }
+    return {
+      seat: s.seat,
+      connected: update.isRobot ? false : s.connected,
+      isRobot: update.isRobot,
+      ...(cleanName ? { name: cleanName } : {}),
+    };
+  });
+  return {
+    ...state,
+    boardNo: update.boardNo !== undefined ? update.boardNo : state.boardNo,
+    seats: nextSeats,
+    robotMeta: update.robotMeta !== undefined ? normalizeRobotMeta(update.robotMeta) : state.robotMeta,
+  };
+}
+
+/**
+ * Geeft de stoel terug namens welke de ingelogde speler NU mag handelen (eigen stoel of robot-executor),
+ * of null wanneer de speler niet aan zet is.
+ */
+export function getActingSeatForTurn(state: LiveTableState): Seat | null {
+  if (!state.role || state.role === "spec" || !state.turn) return null;
+  if (state.turn === state.role) return state.role;
+  const executor = state.robotMeta?.executors?.[state.turn];
+  if (executor === state.role) return state.turn;
+  return null;
+}
+
+/**
+ * Geeft true terug wanneer de huidige beurt een robotstoel is die door de eigen speler wordt bediend.
+ */
+export function isActingAsRobotExecutor(state: LiveTableState): boolean {
+  const actingSeat = getActingSeatForTurn(state);
+  return actingSeat !== null && actingSeat !== state.role;
+}
+
+/**
+ * Geeft de actieve robothand terug wanneer phase !== WAITING_FOR_PLAYERS, de beurt een
+ * robotstoel is (isRobot === true), robotMeta.executors[turn] === eigenStoel en
+ * snapshot.executorHands[turn] aanwezig is.
+ */
+export function getActiveExecutorHand(state: LiveTableState): { seat: Seat; cards: string[] } | null {
+  if (!state.phase || state.phase === "WAITING_FOR_PLAYERS") return null;
+  if (!isActingAsRobotExecutor(state)) return null;
+  const turnSeat = getActingSeatForTurn(state);
+  if (!turnSeat) return null;
+  const seatInfo = state.seats.find((s) => s.seat === turnSeat);
+  if (!seatInfo?.isRobot) return null;
+  const cards = state.executorHands?.[turnSeat];
+  if (!Array.isArray(cards)) return null;
+  return { seat: turnSeat, cards: [...cards] };
 }
 
 function isSeat(val: unknown): val is Seat {
@@ -831,6 +961,21 @@ export function canPlayOwnHandCards(state: LiveTableState): boolean {
 }
 
 /**
+ * Visuele knopstatus: kaarten van een toegewezen robotstoel zijn alleen speelbaar in
+ * OPENING_LEAD/PLAYING wanneer de eigen speler als executor voor die robot aan zet is.
+ */
+export function canPlayExecutorHandCards(state: LiveTableState): boolean {
+  const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
+  const isPlayer = state.role !== null && state.role !== "spec";
+  return (
+    isPlayPhase &&
+    isPlayer &&
+    !state.pendingClaim &&
+    getActiveExecutorHand(state) !== null
+  );
+}
+
+/**
  * Visuele knopstatus: dummy-kaarten zijn alleen klikbaar voor de leider wanneer de dummy open ligt,
  * de leider aan zet is via de dummy, en de tafel niet gepauzeerd is.
  */
@@ -939,6 +1084,23 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
   }
 
   if (msg.type === "snapshot") {
+    const rawSnapshot = msg as typeof msg & {
+      pendingClaim?: unknown;
+      seats?: unknown;
+      robotMeta?: unknown;
+      executorHands?: unknown;
+    };
+    const nextSeats = isSeatInfoArray(rawSnapshot.seats)
+      ? ensureAllSeats(rawSnapshot.seats)
+      : state.seats;
+    const nextRobotMeta =
+      rawSnapshot.robotMeta !== undefined
+        ? normalizeRobotMeta(rawSnapshot.robotMeta)
+        : state.robotMeta;
+    const nextExecutorHands =
+      msg.phase === "WAITING_FOR_PLAYERS"
+        ? {}
+        : normalizeExecutorHands(rawSnapshot.executorHands);
     return {
       ...state,
       boardNo: msg.boardNo,
@@ -956,9 +1118,10 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       hand: [...msg.hand],
       dummy: Array.isArray(msg.dummy) ? [...msg.dummy] : null,
       declarerHand: Array.isArray(msg.declarerHand) ? [...msg.declarerHand] : null,
-      pendingClaim: normalizePendingClaim(
-        (msg as typeof msg & { pendingClaim?: unknown }).pendingClaim
-      ),
+      seats: nextSeats,
+      robotMeta: nextRobotMeta,
+      executorHands: nextExecutorHands,
+      pendingClaim: normalizePendingClaim(rawSnapshot.pendingClaim),
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -984,23 +1147,40 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
 
     switch (msg.eventType) {
       case "seat_changed": {
+        const nextRobotMeta =
+          p.robotMeta !== undefined ? normalizeRobotMeta(p.robotMeta) : state.robotMeta;
         if (isSeatInfoArray(p.seats)) {
-          return withSeq({ ...base, seats: ensureAllSeats(p.seats) });
+          return withSeq({ ...base, seats: ensureAllSeats(p.seats), robotMeta: nextRobotMeta });
         }
         if (isSeat(p.seat)) {
-          const nextSeats = state.seats.map((s) =>
-            s.seat === p.seat
-              ? {
-                  seat: s.seat,
-                  connected: typeof p.connected === "boolean" ? p.connected : s.connected,
-                  name: typeof p.name === "string" ? p.name : s.name,
-                  isRobot: typeof p.isRobot === "boolean" ? p.isRobot : s.isRobot,
-                }
-              : s
-          );
-          return withSeq({ ...base, seats: nextSeats });
+          const nextSeats = state.seats.map((s) => {
+            if (s.seat !== p.seat) return s;
+            const nextIsRobot = typeof p.isRobot === "boolean" ? p.isRobot : s.isRobot;
+            const hasStringName = typeof p.name === "string" && p.name.trim().length > 0;
+            const clearedByServer =
+              nextIsRobot === false &&
+              (p.name === undefined || p.name === null || (typeof p.name === "string" && !p.name.trim()));
+            const nextName = hasStringName
+              ? (p.name as string).trim()
+              : clearedByServer
+                ? undefined
+                : s.name;
+            const nextConnected =
+              typeof p.connected === "boolean"
+                ? p.connected
+                : clearedByServer
+                  ? false
+                  : s.connected;
+            return {
+              seat: s.seat,
+              connected: nextConnected,
+              isRobot: nextIsRobot,
+              ...(nextName !== undefined ? { name: nextName } : {}),
+            };
+          });
+          return withSeq({ ...base, seats: nextSeats, robotMeta: nextRobotMeta });
         }
-        return withSeq(base);
+        return withSeq({ ...base, robotMeta: nextRobotMeta });
       }
 
       case "board_started": {
@@ -1020,6 +1200,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           vulnerable: isVulnerability(p.vulnerable) ? p.vulnerable : null,
           dummy: null,
           declarerHand: null,
+          executorHands: {},
           pendingClaim: null,
           lastBoardResult: null,
           currentSeq: incomingSeq ?? base.currentSeq,
@@ -1098,6 +1279,13 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           seat && card && base.declarerHand && seat === base.declarer
             ? base.declarerHand.filter((c) => c !== card)
             : base.declarerHand;
+        const nextExecutorHands =
+          seat && card && base.executorHands && Array.isArray(base.executorHands[seat])
+            ? {
+                ...base.executorHands,
+                [seat]: base.executorHands[seat]!.filter((c) => c !== card),
+              }
+            : base.executorHands;
         return withSeq({
           ...base,
           trick: nextTrick,
@@ -1106,6 +1294,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           hand: nextHand,
           dummy: nextDummy,
           declarerHand: nextDeclarerHand,
+          executorHands: nextExecutorHands,
           turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
         });

@@ -107,7 +107,9 @@ export type ServerMessage =
       dummy?: string[];
       declarerHand?: string[]; // pas zichtbaar zodra dummy open ligt
       vulnerable?: Vulnerability;
+      seats?: SeatInfo[];
       robotMeta?: SnapshotRobotMeta;
+      executorHands?: Partial<Record<Seat, string[]>>; // handen van toegewezen robotstoel(en) bij phase !== WAITING_FOR_PLAYERS
     }
   | {
       v: 1;

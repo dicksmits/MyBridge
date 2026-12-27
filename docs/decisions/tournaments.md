@@ -223,5 +223,29 @@ Status: actief
 Bron: sessie 437
 Besluit: Actieve stoeltokens worden lokaal per `tableId` bewaard (`24u` TTL) en automatisch gewist bij `404`/`INVALID_TOKEN`/`4004` —
 Reden: betrouwbare terugkeer naar eigen stoel en F5-herstel.
+
+### TRN-S438-1
+Status: actief
+Bron: sessie 438
+Besluit: `GET /tables/:tableId/info` normaliseert zowel `SeatInfo[]` als stoel-map —
+Reden: robuuste sync met backend-responses tijdens overgang en refresh.
+
+### TRN-S438-2
+Status: actief
+Bron: sessie 438
+Besluit: `seat_changed` met `isRobot: false` zonder `name` wist de oude stoelnaam —
+Reden: verwijderde bots of vertrokken spelers maken de stoel weer echt vrij.
+
+### TRN-S438-3
+Status: actief
+Bron: sessie 438
+Besluit: Bot-knoppen worden alleen getoond bij casual self-service 4p-tafels (zonder `tournamentId`) —
+Reden: toernooitafels blijven exclusief onder TD-beheer.
+
+### TRN-S438-4
+Status: actief
+Bron: sessie 438
+Besluit: `executorHands` wordt uitsluitend getoond voor toegewezen robotstoelen bij `phase !== "WAITING_FOR_PLAYERS"` met vaste hoogte (`min-h-[108px]`) —
+Reden: nul layout shift en veilige bediening namens bots.
 <!-- END GENERATED DECISIONS -->
 

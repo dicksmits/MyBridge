@@ -1,4 +1,5 @@
 import { getStoredPreferences, normaliseerTdWorkerUrl } from '../utils/playerPreferences';
+import type { SeatInfo, SnapshotRobotMeta, TablePhase } from './protocol';
 
 export type CasualSeat = 'N' | 'O' | 'Z' | 'W';
 
@@ -682,6 +683,292 @@ export async function joinCasualTable(
           ? obj.boardNo
           : 1,
       seats: parseSeatsMap(obj.seats),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+export interface LiveTableInfoSnapshot {
+  tableId: string;
+  boardNo?: number;
+  phase?: TablePhase;
+  seats: SeatInfo[];
+  robotMeta?: SnapshotRobotMeta | null;
+}
+
+export type FetchLiveTableInfoResult =
+  | { ok: true; info: LiveTableInfoSnapshot }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export interface RobotSeatUpdateResultPayload {
+  seat: CasualSeat;
+  isRobot: boolean;
+  name?: string;
+  boardNo?: number;
+  robotMeta?: SnapshotRobotMeta | null;
+}
+
+export type RobotSeatUpdateResult =
+  | { ok: true; update: RobotSeatUpdateResultPayload }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+function parseRobotMeta(raw: unknown): SnapshotRobotMeta | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const rawExecutors =
+    obj.executors && typeof obj.executors === 'object' && !Array.isArray(obj.executors)
+      ? (obj.executors as Record<string, unknown>)
+      : {};
+  const executors: Partial<Record<CasualSeat, CasualSeat>> = {};
+  for (const seat of CASUAL_SEATS) {
+    const val = rawExecutors[seat];
+    if (isCasualSeat(val)) {
+      executors[seat] = val;
+    }
+  }
+  const epoch =
+    typeof obj.epoch === 'number' && Number.isFinite(obj.epoch) ? obj.epoch : 0;
+  return { executors, epoch };
+}
+
+function parseSeatInfoList(raw: unknown): SeatInfo[] {
+  if (Array.isArray(raw)) {
+    const map = new Map<CasualSeat, SeatInfo>();
+    for (const seat of CASUAL_SEATS) {
+      map.set(seat, { seat, connected: false, isRobot: false });
+    }
+    for (const item of raw) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const obj = item as Record<string, unknown>;
+      if (!isCasualSeat(obj.seat)) continue;
+      const name = typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : undefined;
+      map.set(obj.seat, {
+        seat: obj.seat,
+        connected: obj.connected === true,
+        isRobot: obj.isRobot === true,
+        ...(name ? { name } : {}),
+      });
+    }
+    return CASUAL_SEATS.map((seat) => map.get(seat)!);
+  }
+
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>;
+    return CASUAL_SEATS.map((seat) => {
+      const entry =
+        obj[seat] && typeof obj[seat] === 'object' && !Array.isArray(obj[seat])
+          ? (obj[seat] as Record<string, unknown>)
+          : {};
+      const name = typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : undefined;
+      const connected =
+        typeof entry.connected === 'boolean'
+          ? entry.connected
+          : entry.occupied === true;
+      return {
+        seat,
+        connected,
+        isRobot: entry.isRobot === true,
+        ...(name ? { name } : {}),
+      };
+    });
+  }
+
+  return CASUAL_SEATS.map((seat) => ({ seat, connected: false, isRobot: false }));
+}
+
+/**
+ * 4. Haalt actuele tafelstatus op voor live tafels (GET /tables/:tableId/info).
+ */
+export async function fetchLiveTableInfo(
+  tableId: string,
+  opts?: CasualRequestOptions
+): Promise<FetchLiveTableInfoResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, errorCode: 'TABLE_NOT_FOUND' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/info`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const boardNo =
+      typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
+        ? obj.boardNo
+        : undefined;
+    const phase =
+      typeof obj.phase === 'string' && obj.phase.trim()
+        ? (obj.phase.trim() as TablePhase)
+        : undefined;
+    const robotMeta = obj.robotMeta !== undefined ? parseRobotMeta(obj.robotMeta) : undefined;
+    return {
+      ok: true,
+      info: {
+        tableId: typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId,
+        ...(boardNo !== undefined ? { boardNo } : {}),
+        ...(phase !== undefined ? { phase } : {}),
+        seats: parseSeatInfoList(obj.seats),
+        ...(robotMeta !== undefined ? { robotMeta } : {}),
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * 5a. Plaatst een robot op een vrije stoel (POST /tables/:tableId/seats/:seat/robot).
+ */
+export async function addCasualSeatRobot(
+  tableId: string,
+  seat: CasualSeat,
+  name?: string,
+  opts?: CasualRequestOptions
+): Promise<RobotSeatUpdateResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, errorCode: 'TABLE_NOT_FOUND' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  const botName = (name ?? '').trim() || `Bot ${seat}`;
+  try {
+    const res = await fetcher(
+      `${base}/tables/${encodeURIComponent(cleanId)}/seats/${seat}/robot`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ name: botName }),
+      }
+    );
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const resolvedSeat = isCasualSeat(obj.seat) ? obj.seat : seat;
+    const resolvedName =
+      typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : botName;
+    const boardNo =
+      typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
+        ? obj.boardNo
+        : undefined;
+    const robotMeta = obj.robotMeta !== undefined ? parseRobotMeta(obj.robotMeta) : undefined;
+    return {
+      ok: true,
+      update: {
+        seat: resolvedSeat,
+        isRobot: obj.isRobot !== false,
+        name: resolvedName,
+        ...(boardNo !== undefined ? { boardNo } : {}),
+        ...(robotMeta !== undefined ? { robotMeta } : {}),
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * 5b. Verwijdert een robot van een stoel (DELETE /tables/:tableId/seats/:seat/robot).
+ */
+export async function removeCasualSeatRobot(
+  tableId: string,
+  seat: CasualSeat,
+  opts?: CasualRequestOptions
+): Promise<RobotSeatUpdateResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, errorCode: 'TABLE_NOT_FOUND' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(
+      `${base}/tables/${encodeURIComponent(cleanId)}/seats/${seat}/robot`,
+      {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      }
+    );
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const resolvedSeat = isCasualSeat(obj.seat) ? obj.seat : seat;
+    const boardNo =
+      typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
+        ? obj.boardNo
+        : undefined;
+    const robotMeta = obj.robotMeta !== undefined ? parseRobotMeta(obj.robotMeta) : undefined;
+    return {
+      ok: true,
+      update: {
+        seat: resolvedSeat,
+        isRobot: obj.isRobot === true,
+        ...(boardNo !== undefined ? { boardNo } : {}),
+        ...(robotMeta !== undefined ? { robotMeta } : {}),
+      },
     };
   } catch (err) {
     return {

@@ -1682,6 +1682,11 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     contractLabel: 'Contrat',
     rondpasLabel: 'Passe général',
     claimBronLabel: 'Tablé',
+    botPlaatsenKnop: 'Ajouter bot',
+    botVerwijderenKnop: 'Retirer bot',
+    botActieFoutBezet: 'Cette place est déjà occupée par un joueur.',
+    botActieFoutAlgemeen: 'Action bot échouée. Veuillez réessayer.',
+    namensRobotLabel: 'Au nom de {seat} (bot)',
   },
   tdDashboard: {
     titel: 'Tableau de bord Arbitre / Admin',

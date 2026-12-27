@@ -1672,6 +1672,11 @@ export const nlVertalingen = {
     contractLabel: 'Contract',
     rondpasLabel: 'Rondpas',
     claimBronLabel: 'Claim',
+    botPlaatsenKnop: 'Bot plaatsen',
+    botVerwijderenKnop: 'Bot verwijderen',
+    botActieFoutBezet: 'Deze stoel is inmiddels bezet door een speler.',
+    botActieFoutAlgemeen: 'Bot-actie mislukt. Probeer het opnieuw.',
+    namensRobotLabel: 'Namens {seat} (bot)',
   },
   tdDashboard: {
     titel: 'TD- & Beheerdersoverzicht',

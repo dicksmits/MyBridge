@@ -717,5 +717,11 @@ Status: actief
 Bron: sessie 437
 Besluit: `APP_SESSION = 437` (`2026-12-27`, B17) —
 Reden: vervolg binnen dezelfde sessie.
+
+### PRC-S438-1
+Status: actief
+Bron: sessie 438
+Besluit: `APP_SESSION = 438` (`2026-12-27`, B17) —
+Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

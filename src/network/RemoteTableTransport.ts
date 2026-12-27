@@ -1,6 +1,7 @@
 import type {
   ClientMessage,
   Role,
+  Seat,
   ServerMessage,
   TablePhase,
 } from "./protocol";
@@ -386,7 +387,13 @@ export class RemoteTableTransport implements TableTransport {
     this.send({ v: 1, type: "start_mock_board", ...(reqId !== undefined ? { reqId } : {}) });
   }
 
-  sendBid(call: string, alert?: boolean, reqId?: string, alertText?: string): void {
+  sendBid(
+    call: string,
+    alert?: boolean,
+    reqId?: string,
+    alertText?: string,
+    actingSeat?: Seat
+  ): void {
     const trimmedAlertText = alert && typeof alertText === "string" ? alertText.trim() : "";
     this.send({
       v: 1,
@@ -394,29 +401,38 @@ export class RemoteTableTransport implements TableTransport {
       call,
       ...(alert !== undefined ? { alert } : {}),
       ...(trimmedAlertText ? { alertText: trimmedAlertText } : {}),
+      ...(actingSeat !== undefined ? { actingSeat } : {}),
       ...(reqId !== undefined ? { reqId } : {}),
     });
   }
 
-  sendPlay(card: string, reqId?: string): void {
-    this.send({ v: 1, type: "play", card, ...(reqId !== undefined ? { reqId } : {}) });
+  sendPlay(card: string, reqId?: string, actingSeat?: Seat): void {
+    this.send({
+      v: 1,
+      type: "play",
+      card,
+      ...(actingSeat !== undefined ? { actingSeat } : {}),
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
   }
 
-  sendClaim(tricks: number, explanation: string, reqId?: string): void {
+  sendClaim(tricks: number, explanation: string, reqId?: string, actingSeat?: Seat): void {
     this.send({
       v: 1,
       type: "claim",
       tricks: Math.max(0, Math.min(13, Math.floor(tricks))),
       explanation: explanation.trim(),
+      ...(actingSeat !== undefined ? { actingSeat } : {}),
       ...(reqId !== undefined ? { reqId } : {}),
     });
   }
 
-  sendClaimResponse(accept: boolean, reqId?: string): void {
+  sendClaimResponse(accept: boolean, reqId?: string, actingSeat?: Seat): void {
     this.send({
       v: 1,
       type: "claim_response",
       accept,
+      ...(actingSeat !== undefined ? { actingSeat } : {}),
       ...(reqId !== undefined ? { reqId } : {}),
     });
   }

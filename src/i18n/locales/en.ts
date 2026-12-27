@@ -1678,6 +1678,11 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     contractLabel: 'Contract',
     rondpasLabel: 'Passed out',
     claimBronLabel: 'Claim',
+    botPlaatsenKnop: 'Add bot',
+    botVerwijderenKnop: 'Remove bot',
+    botActieFoutBezet: 'This seat is already occupied by a player.',
+    botActieFoutAlgemeen: 'Bot action failed. Please try again.',
+    namensRobotLabel: 'Acting for {seat} (bot)',
   },
   tdDashboard: {
     titel: 'TD & Admin Dashboard',
