@@ -40,7 +40,7 @@ export interface TableTransport {
   connect(opts: TableConnectOptions): void;
   reconnect(): void;
   disconnect(): void;
-  startMockBoard(reqId?: string): void;
+  startMockBoard(reqId?: string, opts?: { boardNo?: number; boardIndex?: number }): void;
   sendBid(call: string, alert?: boolean, reqId?: string, alertText?: string): void;
   sendPlay(card: string, reqId?: string): void;
   sendClaim?(tricks: number, explanation: string, reqId?: string): void;

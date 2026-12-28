@@ -379,5 +379,17 @@ Status: actief
 Bron: sessie 447
 Besluit: `src/network/protocol.ts` met `DUPLICATE_REQUEST` ongewijzigd gelaten —
 Reden: valt buiten scope van deze bugfix.
+
+### TRN-S448-1
+Status: actief
+Bron: sessie 448
+Besluit: OW-borden worden 90° tegen de klok in naar NZ gedraaid via bestaande `roteerSpelerTegenKlok` (`W -> Z`, `O -> N`, `N -> W`, `Z -> O`) —
+Reden: behoudt de exacte volgorde met de klok mee en laat het gekozen paar consistent als Noord/Zuid spelen.
+
+### TRN-S448-2
+Status: actief
+Bron: sessie 448
+Besluit: `PBN laden`, `Kies bord` en `PBN wissen` worden uitsluitend getoond voor zittende menselijke spelers op casual tafels (`!isManagedByTournament && isPlayer`) —
+Reden: backend weigert toeschouwers en toernooitafels.
 <!-- END GENERATED DECISIONS -->
 

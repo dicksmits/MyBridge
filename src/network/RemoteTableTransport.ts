@@ -387,8 +387,14 @@ export class RemoteTableTransport implements TableTransport {
     }
   }
 
-  startMockBoard(reqId?: string): void {
-    this.send({ v: 1, type: "start_mock_board", ...(reqId !== undefined ? { reqId } : {}) });
+  startMockBoard(reqId?: string, opts?: { boardNo?: number; boardIndex?: number }): void {
+    this.send({
+      v: 1,
+      type: "start_mock_board",
+      ...(opts?.boardNo !== undefined ? { boardNo: opts.boardNo } : {}),
+      ...(opts?.boardIndex !== undefined ? { boardIndex: opts.boardIndex } : {}),
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
   }
 
   sendBid(

@@ -1,6 +1,7 @@
 import type {
   BoardResultPayload,
   ChatMessage,
+  PbnMeta,
   Role,
   Seat,
   SeatInfo,
@@ -574,6 +575,7 @@ export interface LiveTableState {
   timeoutWarning?: { seat: Seat; deadlineAt?: number; remainingMs?: number } | null;
   timeoutNotice?: { seat: Seat; action?: string } | null;
   chat?: ChatMessage[];
+  pbnMeta?: PbnMeta | null;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -611,6 +613,7 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     timeoutWarning: null,
     timeoutNotice: null,
     chat: [],
+    pbnMeta: null,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -662,6 +665,31 @@ function mergeChatMessages(
   return merged.length > MAX_CHAT_MESSAGES
     ? merged.slice(merged.length - MAX_CHAT_MESSAGES)
     : merged;
+}
+
+function normalizePbnMeta(raw: unknown): PbnMeta | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const boardNumbers = Array.isArray(obj.boardNumbers)
+    ? obj.boardNumbers.filter((n): n is number => typeof n === "number" && Number.isFinite(n))
+    : [];
+  const totalBoards =
+    typeof obj.totalBoards === "number" && Number.isFinite(obj.totalBoards) && obj.totalBoards >= 0
+      ? Math.floor(obj.totalBoards)
+      : boardNumbers.length;
+  if (totalBoards <= 0) return null;
+  const rawIdx =
+    typeof obj.currentBoardIndex === "number" && Number.isFinite(obj.currentBoardIndex)
+      ? Math.floor(obj.currentBoardIndex)
+      : 0;
+  const currentBoardIndex = Math.max(0, Math.min(totalBoards - 1, rawIdx));
+  const label = typeof obj.label === "string" && obj.label.trim() ? obj.label.trim() : undefined;
+  return {
+    ...(label ? { label } : {}),
+    totalBoards,
+    currentBoardIndex,
+    boardNumbers,
+  };
 }
 
 function normalizeRobotMeta(raw: unknown): SnapshotRobotMeta | null {
@@ -1383,6 +1411,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       chat: Array.isArray(msg.chat)
         ? mergeChatMessages([], msg.chat)
         : state.chat ?? [],
+      pbnMeta: msg.pbnMeta !== undefined ? normalizePbnMeta(msg.pbnMeta) : null,
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -1501,6 +1530,24 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           timeoutWarning: null,
           timeoutNotice: null,
           lastBoardResult: null,
+          pbnMeta:
+            p.pbnMeta !== undefined
+              ? normalizePbnMeta(p.pbnMeta)
+              : base.pbnMeta
+                ? {
+                    ...base.pbnMeta,
+                    currentBoardIndex:
+                      typeof p.boardIndex === "number" &&
+                      Number.isInteger(p.boardIndex) &&
+                      p.boardIndex >= 0 &&
+                      p.boardIndex < base.pbnMeta.totalBoards
+                        ? p.boardIndex
+                        : typeof p.boardNo === "number" &&
+                            base.pbnMeta.boardNumbers.includes(p.boardNo)
+                          ? base.pbnMeta.boardNumbers.indexOf(p.boardNo)
+                          : base.pbnMeta.currentBoardIndex,
+                  }
+                : null,
           currentSeq: incomingSeq ?? base.currentSeq,
           lastSeq:
             isNewBoardStarted && incomingSeq !== null
@@ -1825,6 +1872,21 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         return withSeq({
           ...base,
           chat: nextChat,
+        });
+      }
+
+      case "pbn_loaded": {
+        const nextMeta = normalizePbnMeta(p.pbnMeta ?? p);
+        return withSeq({
+          ...base,
+          pbnMeta: nextMeta,
+        });
+      }
+
+      case "pbn_cleared": {
+        return withSeq({
+          ...base,
+          pbnMeta: null,
         });
       }
 

@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   Copy,
+  FileUp,
   Flag,
   Globe,
   Lock,
@@ -14,6 +15,7 @@ import {
   Play,
   RefreshCw,
   Send,
+  Trash2,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -43,6 +45,8 @@ import {
 import {
   addCasualSeatRobot,
   buildCasualShareLink,
+  buildRotatedPbnBoardsForPair,
+  clearCasualTablePbn,
   fetchLiveTableInfo,
   leaveCasualTable,
   releaseCasualSeat,
@@ -51,7 +55,14 @@ import {
   resolveCasualShareOrigin,
   resolveWorkerUrl,
   updateCasualTableVisibility,
+  uploadCasualTablePbn,
 } from './casualTableClient';
+import { createHistoricalTournamentFromPbn } from '../engine/tournament/historicalTournament';
+import {
+  extraheerClubavondOverzicht,
+  filterClubavondParenOpLijn,
+  type ClubavondOverzicht,
+} from '../engine/tournament/clubavondReplay';
 import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
 import {
   SEAT_ORDER,
@@ -341,6 +352,13 @@ export function LiveBridgeTable({
   const [chatDraft, setChatDraft] = useState<string>('');
   const [lastSeenChatId, setLastSeenChatId] = useState<string | null>(null);
   const [snapshotVersion, setSnapshotVersion] = useState<number>(0);
+  const [pbnModalOpen, setPbnModalOpen] = useState<boolean>(false);
+  const [pbnOverview, setPbnOverview] = useState<ClubavondOverzicht | null>(null);
+  const [pbnLabel, setPbnLabel] = useState<string>('');
+  const [pbnSelectedLijn, setPbnSelectedLijn] = useState<string | null>(null);
+  const [pbnSelectedPaarId, setPbnSelectedPaarId] = useState<string>('');
+  const [pbnBusy, setPbnBusy] = useState<boolean>(false);
+  const pbnFileInputRef = useRef<HTMLInputElement | null>(null);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
   const lastRobotActionKeyRef = useRef<string | null>(null);
   const tableStateRef = useRef<LiveTableState>(tableState);
@@ -820,11 +838,146 @@ export function LiveBridgeTable({
   const isCallerConnected =
     status === 'open' && (!mySeatInfo || mySeatInfo.connected !== false);
   const canReleaseDisconnectedSeat = canManageCasualBots && isCallerConnected;
+  const canManageCasualPbn =
+    !isManagedByTournament &&
+    isPlayer &&
+    requestedRole !== 'spec' &&
+    Boolean((tableId || tableState.tableId).trim()) &&
+    Boolean(token.trim());
 
   const handleStartBoard = () => {
     if (!canStartBoard) return;
     setLastError(null);
     transportRef.current?.startMockBoard(nextReqId());
+  };
+
+  const resolvePbnErrorMessage = (errorCode: string): string => {
+    if (errorCode === 'INVALID_PBN') return t('liveTable.pbnFoutInvalid');
+    if (errorCode === 'SPECTATOR_FORBIDDEN') return t('liveTable.pbnFoutSpectatorForbidden');
+    if (errorCode === 'TOURNAMENT_TABLE_FORBIDDEN') return t('liveTable.pbnFoutTournamentForbidden');
+    return t('liveTable.pbnFoutAlgemeen');
+  };
+
+  const handlePbnFileChange = async (file: File | null) => {
+    if (!file || !canManageCasualPbn) return;
+    setLastError(null);
+    try {
+      const text = await file.text();
+      const baseTitle = file.name.replace(/\.pbn$/i, '').trim() || 'Clubzitting';
+      const tournament = createHistoricalTournamentFromPbn(text, 'casual-pbn', baseTitle);
+      const overview = extraheerClubavondOverzicht(tournament);
+      if (overview.paren.length === 0) {
+        throw new Error('NO_PAIRS');
+      }
+      const initialLijn = overview.lijnen.length > 0 ? overview.lijnen[0] : null;
+      const visiblePairs = filterClubavondParenOpLijn(overview.paren, initialLijn);
+      setPbnLabel(tournament.title || baseTitle);
+      setPbnOverview(overview);
+      setPbnSelectedLijn(initialLijn);
+      setPbnSelectedPaarId(visiblePairs[0]?.id ?? overview.paren[0].id);
+      setPbnModalOpen(true);
+    } catch {
+      setLastError({
+        v: 1,
+        type: 'error',
+        code: 'FORBIDDEN',
+        message: t('liveTable.pbnFoutInvalid'),
+      });
+    } finally {
+      if (pbnFileInputRef.current) {
+        pbnFileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleConfirmPbnUpload = async () => {
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
+    const seatToken = token.trim();
+    if (!canManageCasualPbn || !pbnOverview || !activeTableId || !effectiveServerUrl || !seatToken || pbnBusy) {
+      return;
+    }
+    const visiblePairs = filterClubavondParenOpLijn(pbnOverview.paren, pbnSelectedLijn);
+    const chosenPair =
+      visiblePairs.find((p) => p.id === pbnSelectedPaarId) ??
+      pbnOverview.paren.find((p) => p.id === pbnSelectedPaarId) ??
+      visiblePairs[0];
+    if (!chosenPair || chosenPair.borden.length === 0) {
+      setLastError({
+        v: 1,
+        type: 'error',
+        code: 'FORBIDDEN',
+        message: t('liveTable.pbnFoutInvalid'),
+      });
+      return;
+    }
+    setPbnBusy(true);
+    setLastError(null);
+    try {
+      const boards = buildRotatedPbnBoardsForPair(chosenPair);
+      const res = await uploadCasualTablePbn(
+        activeTableId,
+        { label: pbnLabel, boards },
+        seatToken,
+        { workerUrl: effectiveServerUrl }
+      );
+      if (!res.ok) {
+        setLastError({
+          v: 1,
+          type: 'error',
+          code: res.status === 401 ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message: resolvePbnErrorMessage(res.errorCode),
+        });
+        return;
+      }
+      if (res.pbnMeta) {
+        setTableState((prev) => ({ ...prev, pbnMeta: res.pbnMeta }));
+      }
+      setPbnModalOpen(false);
+      setPbnOverview(null);
+    } finally {
+      setPbnBusy(false);
+    }
+  };
+
+  const handleClearPbn = async () => {
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
+    const seatToken = token.trim();
+    if (!canManageCasualPbn || !activeTableId || !effectiveServerUrl || !seatToken || pbnBusy) {
+      return;
+    }
+    setPbnBusy(true);
+    setLastError(null);
+    try {
+      const res = await clearCasualTablePbn(activeTableId, seatToken, {
+        workerUrl: effectiveServerUrl,
+      });
+      if (!res.ok) {
+        setLastError({
+          v: 1,
+          type: 'error',
+          code: res.status === 401 ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message: resolvePbnErrorMessage(res.errorCode),
+        });
+        return;
+      }
+      setTableState((prev) => ({ ...prev, pbnMeta: null }));
+    } finally {
+      setPbnBusy(false);
+    }
+  };
+
+  const handleJumpToPbnBoard = (boardIndex: number) => {
+    const meta = tableState.pbnMeta;
+    if (!meta || !canStartBoard || !canManageCasualPbn) return;
+    if (boardIndex < 0 || boardIndex >= meta.totalBoards) return;
+    const targetBoardNo = meta.boardNumbers[boardIndex];
+    setLastError(null);
+    transportRef.current?.startMockBoard(nextReqId(), {
+      boardIndex,
+      ...(typeof targetBoardNo === 'number' ? { boardNo: targetBoardNo } : {}),
+    });
   };
 
   const handleAddBot = async (seat: Seat) => {
@@ -1980,6 +2133,32 @@ export function LiveBridgeTable({
             ))}
           </div>
 
+          {canManageCasualPbn && (
+            <>
+              <input
+                ref={pbnFileInputRef}
+                type="file"
+                accept=".pbn,.PBN,text/plain"
+                data-testid="live-pbn-file-input"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  void handlePbnFileChange(file);
+                }}
+              />
+              <button
+                type="button"
+                data-testid="live-pbn-load-btn"
+                disabled={pbnBusy}
+                onClick={() => pbnFileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white whitespace-nowrap cursor-pointer disabled:opacity-50"
+              >
+                <FileUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('liveTable.pbnLadenKnop')}</span>
+              </button>
+            </>
+          )}
+
           {tableState.role !== 'spec' && (
             <button
               type="button"
@@ -2042,6 +2221,56 @@ export function LiveBridgeTable({
             </span>
           </span>
         </section>
+        )}
+
+        {tableState.pbnMeta && !isManagedByTournament && (
+          <section
+            data-testid="live-pbn-status"
+            className="px-3 py-2 min-h-[38px] rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <div className="flex items-center gap-2 min-w-0 font-semibold tabular-nums">
+              <span className="truncate">
+                {tableState.pbnMeta.label ? `${tableState.pbnMeta.label} • ` : ''}
+                {t('liveTable.pbnStatusRegel', {
+                  board: tableState.pbnMeta.currentBoardIndex + 1,
+                  total: tableState.pbnMeta.totalBoards,
+                })}
+              </span>
+            </div>
+            {canManageCasualPbn && (
+              <div className="flex items-center gap-2 shrink-0">
+                <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+                  <span>{t('liveTable.pbnKiesBordLabel')}</span>
+                  <select
+                    data-testid="live-pbn-board-select"
+                    value={tableState.pbnMeta.currentBoardIndex}
+                    disabled={!canStartBoard || pbnBusy}
+                    onChange={(e) => handleJumpToPbnBoard(Number(e.target.value))}
+                    className="rounded-md border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                  >
+                    {Array.from({ length: tableState.pbnMeta.totalBoards }, (_, idx) => {
+                      const bNo = tableState.pbnMeta!.boardNumbers[idx] ?? idx + 1;
+                      return (
+                        <option key={idx} value={idx}>
+                          {t('liveTable.pbnBordOptie', { boardNo: bNo })}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  data-testid="live-pbn-clear-btn"
+                  disabled={pbnBusy}
+                  onClick={() => void handleClearPbn()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/60 text-[11px] font-semibold text-red-700 dark:text-red-300 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  <Trash2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{t('liveTable.pbnWissenKnop')}</span>
+                </button>
+              </div>
+            )}
+          </section>
         )}
 
         {!serverUrl.trim() &&
@@ -3337,6 +3566,129 @@ export function LiveBridgeTable({
                   className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
                 >
                   {t('liveTable.stoelVrijgevenBevestigKnop')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Paarselectie-dialoog voor clubzitting-PBN op casual tafels */}
+        {pbnModalOpen && pbnOverview && (
+          <div
+            data-testid="live-pbn-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="live-pbn-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !pbnBusy) {
+                setPbnModalOpen(false);
+                setPbnOverview(null);
+              }
+            }}
+          >
+            <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 sm:p-5 space-y-3 text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between gap-2">
+                <h2
+                  id="live-pbn-modal-title"
+                  className="text-sm font-bold text-slate-900 dark:text-white"
+                >
+                  {t('liveTable.pbnModalTitel')}
+                </h2>
+                <button
+                  type="button"
+                  aria-label={t('liveTable.pbnAnnuleerKnop')}
+                  disabled={pbnBusy}
+                  onClick={() => {
+                    setPbnModalOpen(false);
+                    setPbnOverview(null);
+                  }}
+                  className="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                {t('liveTable.pbnRotatieHint')}
+              </p>
+
+              {pbnOverview.lijnen.length > 0 && (
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {t('liveTable.pbnLijnLabel')}
+                  </label>
+                  <select
+                    data-testid="live-pbn-lijn-select"
+                    value={pbnSelectedLijn ?? ''}
+                    onChange={(e) => {
+                      const nextLijn = e.target.value || null;
+                      setPbnSelectedLijn(nextLijn);
+                      const nextPairs = filterClubavondParenOpLijn(pbnOverview.paren, nextLijn);
+                      if (nextPairs[0]) setPbnSelectedPaarId(nextPairs[0].id);
+                    }}
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+                  >
+                    <option value="">{t('liveTable.pbnAlleLijnen')}</option>
+                    {pbnOverview.lijnen.map((lijn) => (
+                      <option key={lijn} value={lijn}>
+                        {lijn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="live-pbn-pair-select"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  {t('liveTable.pbnKiesPaarLabel')}
+                </label>
+                <select
+                  id="live-pbn-pair-select"
+                  data-testid="live-pbn-pair-select"
+                  value={pbnSelectedPaarId}
+                  onChange={(e) => setPbnSelectedPaarId(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs tabular-nums"
+                >
+                  {filterClubavondParenOpLijn(pbnOverview.paren, pbnSelectedLijn).map((paar) => (
+                    <option key={paar.id} value={paar.id}>
+                      {paar.lijn ? `${paar.lijn} · ` : ''}
+                      {t('liveTable.pbnPaarPrefix')} {paar.paarLabel}
+                      {paar.namen ? ` (${paar.namen})` : ''} —{' '}
+                      {t('liveTable.pbnPaarSamenvatting', {
+                        total: paar.borden.length,
+                        ns: paar.aantalNz,
+                        ew: paar.aantalOw,
+                      })}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  data-testid="live-pbn-cancel-btn"
+                  disabled={pbnBusy}
+                  onClick={() => {
+                    setPbnModalOpen(false);
+                    setPbnOverview(null);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {t('liveTable.pbnAnnuleerKnop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="live-pbn-confirm-btn"
+                  disabled={pbnBusy || !pbnSelectedPaarId}
+                  onClick={() => void handleConfirmPbnUpload()}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold disabled:opacity-45 cursor-pointer"
+                >
+                  {t('liveTable.pbnBevestigKnop')}
                 </button>
               </div>
             </div>

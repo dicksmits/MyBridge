@@ -41,6 +41,24 @@ export interface InactivityTimeoutConfig {
   action?: "bot_takeover";
 }
 
+export interface PbnBoard {
+  boardNo: number;
+  dealer: Seat;
+  vulnerable: Vulnerability;
+  hands: Record<Seat, string[]>;
+  originalOrientation?: "NS" | "EW";
+  originalContract?: string;
+  originalDeclarer?: Seat;
+  originalResult?: string;
+}
+
+export interface PbnMeta {
+  label?: string;
+  totalBoards: number;
+  currentBoardIndex: number; // 0-based
+  boardNumbers: number[];
+}
+
 export interface StoredEvent {
   seq: number;
   eventType:
@@ -58,7 +76,9 @@ export interface StoredEvent {
     | "bid_explanation"
     | "turn_timeout_warning"
     | "turn_timeout"
-    | "chat_message";
+    | "chat_message"
+    | "pbn_loaded"
+    | "pbn_cleared";
   payload: Record<string, unknown>;
 }
 
@@ -82,7 +102,8 @@ export interface SnapshotRobotMeta {
 export type ClientMessage =
   | { v: 1; type: "hello"; token: string; lastSeq?: number; clientName?: string; reqId?: string }
   | { v: 1; type: "seat_claim"; seat: Role; reqId?: string }
-  | { v: 1; type: "start_mock_board"; reqId?: string }
+  | { v: 1; type: "start_mock_board"; boardNo?: number; boardIndex?: number; reqId?: string }
+  | { v: 1; type: "start_board"; boardNo?: number; boardIndex?: number; reqId?: string }
   | { v: 1; type: "bid"; call: string; alert?: boolean; alertText?: string; actingSeat?: Seat; reqId?: string }
   | { v: 1; type: "play"; card: string; actingSeat?: Seat; reqId?: string }
   | { v: 1; type: "ping"; reqId?: string }
@@ -141,6 +162,7 @@ export type ServerMessage =
       turnStartedAt?: number | null;
       turnTimeoutAt?: number | null;
       chat?: ChatMessage[];
+      pbnMeta?: PbnMeta;
     }
   | {
       v: 1;

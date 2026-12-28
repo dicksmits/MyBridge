@@ -1,6 +1,16 @@
 import { getWorkerBaseUrl } from '../config/network';
+import { roteerSpelerTegenKlok } from '../engine/rotation';
+import type { ClubavondPaarOptie } from '../engine/tournament/clubavondReplay';
+import { Kleur, Rang, type Kaart } from '../types/cards';
 import { normaliseerTdWorkerUrl } from '../utils/playerPreferences';
-import type { SeatInfo, SnapshotRobotMeta, TablePhase } from './protocol';
+import type {
+  PbnBoard,
+  PbnMeta,
+  SeatInfo,
+  SnapshotRobotMeta,
+  TablePhase,
+  Vulnerability,
+} from './protocol';
 
 export type CasualSeat = 'N' | 'O' | 'Z' | 'W';
 export type CasualJoinRole = CasualSeat | 'spec';
@@ -1259,4 +1269,244 @@ export async function releaseCasualSeat(
     };
   }
 }
+
+export interface UploadCasualPbnPayload {
+  label?: string;
+  boards: PbnBoard[];
+}
+
+export type UploadCasualPbnResult =
+  | { ok: true; pbnMeta?: PbnMeta | null }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export type ClearCasualPbnResult =
+  | { ok: true }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+const PBN_SUIT_TO_CODE: Record<Kleur, string> = {
+  [Kleur.Schoppen]: 'S',
+  [Kleur.Harten]: 'H',
+  [Kleur.Ruiten]: 'D',
+  [Kleur.Klaveren]: 'C',
+};
+
+function formatKaartToBackendCode(kaart: Kaart): string {
+  const suit = PBN_SUIT_TO_CODE[kaart.kleur];
+  const rank = kaart.rang === Rang.Tien ? 'T' : kaart.rang;
+  return `${suit}${rank}`;
+}
+
+function mapEnglishSeatToProtocol(seat: 'N' | 'E' | 'S' | 'W'): CasualSeat {
+  if (seat === 'E') return 'O';
+  if (seat === 'S') return 'Z';
+  return seat;
+}
+
+function mapHistoricalVulnToProtocol(vuln: 'None' | 'NS' | 'EW' | 'All'): Vulnerability {
+  if (vuln === 'None') return 'none';
+  if (vuln === 'All') return 'both';
+  return vuln;
+}
+
+function swapVulnerability(vuln: Vulnerability): Vulnerability {
+  if (vuln === 'NS') return 'EW';
+  if (vuln === 'EW') return 'NS';
+  return vuln;
+}
+
+function parsePbnMetaPayload(raw: unknown): PbnMeta | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const boardNumbers = Array.isArray(obj.boardNumbers)
+    ? obj.boardNumbers.filter((n): n is number => typeof n === 'number' && Number.isFinite(n))
+    : [];
+  const totalBoards =
+    typeof obj.totalBoards === 'number' && Number.isFinite(obj.totalBoards) && obj.totalBoards >= 0
+      ? Math.floor(obj.totalBoards)
+      : boardNumbers.length;
+  if (totalBoards <= 0) return null;
+  const currentBoardIndex =
+    typeof obj.currentBoardIndex === 'number' && Number.isFinite(obj.currentBoardIndex)
+      ? Math.max(0, Math.min(totalBoards - 1, Math.floor(obj.currentBoardIndex)))
+      : 0;
+  const label = typeof obj.label === 'string' && obj.label.trim() ? obj.label.trim() : undefined;
+  return {
+    ...(label ? { label } : {}),
+    totalBoards,
+    currentBoardIndex,
+    boardNumbers,
+  };
+}
+
+/**
+ * Converteert alle borden van een gekozen clubavond-paar naar het backend `PbnBoard[]`-formaat.
+ * Als het paar op een bord oorspronkelijk OW zat, wordt dat bord 90° tegen de klok in naar NZ
+ * geroteerd (O->N, W->Z, N->W, Z->O) met consistente rotatie van `hands`, `dealer`, `vulnerable`
+ * (NS <-> EW) en `originalDeclarer`.
+ */
+export function buildRotatedPbnBoardsForPair(paar: ClubavondPaarOptie): PbnBoard[] {
+  return paar.borden.map((toewijzing) => {
+    const { board, richting, origineelResultaat } = toewijzing;
+    const rawHands: Record<CasualSeat, string[]> = {
+      N: board.deal.north.map(formatKaartToBackendCode),
+      O: board.deal.east.map(formatKaartToBackendCode),
+      Z: board.deal.south.map(formatKaartToBackendCode),
+      W: board.deal.west.map(formatKaartToBackendCode),
+    };
+    const baseDealer = mapEnglishSeatToProtocol(board.dealer);
+    const baseVuln = mapHistoricalVulnToProtocol(board.vulnerability);
+    const baseContract = origineelResultaat?.contract ?? board.contract;
+    const baseDeclarer = origineelResultaat?.declarer ?? board.declarer;
+    const baseDeclarerSeat = baseDeclarer ? mapEnglishSeatToProtocol(baseDeclarer) : undefined;
+    const rawTricks = origineelResultaat?.tricksMade ?? board.tricksMade;
+    const originalResult =
+      rawTricks !== undefined && Number.isFinite(rawTricks) ? String(rawTricks) : undefined;
+
+    if (richting === 'EW') {
+      return {
+        boardNo: board.boardNumber,
+        dealer: roteerSpelerTegenKlok(baseDealer),
+        vulnerable: swapVulnerability(baseVuln),
+        hands: {
+          N: rawHands.O,
+          Z: rawHands.W,
+          W: rawHands.N,
+          O: rawHands.Z,
+        },
+        originalOrientation: 'EW',
+        ...(baseContract ? { originalContract: baseContract } : {}),
+        ...(baseDeclarerSeat ? { originalDeclarer: roteerSpelerTegenKlok(baseDeclarerSeat) } : {}),
+        ...(originalResult !== undefined ? { originalResult } : {}),
+      };
+    }
+
+    return {
+      boardNo: board.boardNumber,
+      dealer: baseDealer,
+      vulnerable: baseVuln,
+      hands: rawHands,
+      originalOrientation: 'NS',
+      ...(baseContract ? { originalContract: baseContract } : {}),
+      ...(baseDeclarerSeat ? { originalDeclarer: baseDeclarerSeat } : {}),
+      ...(originalResult !== undefined ? { originalResult } : {}),
+    };
+  });
+}
+
+/**
+ * 9a. Stuurt een (naar NZ geroteerde) PBN-bordreeks naar een casual tafel (POST /tables/:tableId/pbn).
+ */
+export async function uploadCasualTablePbn(
+  tableId: string,
+  payload: UploadCasualPbnPayload,
+  seatToken: string,
+  opts?: CasualRequestOptions
+): Promise<UploadCasualPbnResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, status: 404, errorCode: 'NOT_FOUND' };
+  }
+  const cleanToken = seatToken.trim();
+  if (!cleanToken) {
+    return { ok: false, status: 401, errorCode: 'INVALID_TOKEN' };
+  }
+  if (!Array.isArray(payload.boards) || payload.boards.length === 0) {
+    return { ok: false, status: 400, errorCode: 'INVALID_PBN' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const cleanLabel = payload.label?.trim();
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/pbn`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Seat-Token': cleanToken,
+      },
+      body: JSON.stringify({
+        ...(cleanLabel ? { label: cleanLabel } : {}),
+        boards: payload.boards,
+      }),
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    return { ok: true, pbnMeta: parsePbnMetaPayload(obj.pbnMeta) };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+/**
+ * 9b. Wist een geladen PBN-reeks van een casual tafel (DELETE /tables/:tableId/pbn).
+ */
+export async function clearCasualTablePbn(
+  tableId: string,
+  seatToken: string,
+  opts?: CasualRequestOptions
+): Promise<ClearCasualPbnResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, status: 404, errorCode: 'NOT_FOUND' };
+  }
+  const cleanToken = seatToken.trim();
+  if (!cleanToken) {
+    return { ok: false, status: 401, errorCode: 'INVALID_TOKEN' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/pbn`, {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        'X-Seat-Token': cleanToken,
+      },
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
 
