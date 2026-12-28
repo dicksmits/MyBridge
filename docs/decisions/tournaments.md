@@ -367,5 +367,17 @@ Status: actief
 Bron: sessie 446
 Besluit: `buildRobotExecutorKey` koppelt `robotMeta.epoch` los van `buildRobotActionKey` —
 Reden: voorkomt blokkade na `/release` terwijl de Sessie 439-test op `actionKey` intact blijft.
+
+### TRN-S447-1
+Status: actief
+Bron: sessie 447
+Besluit: Bot-driver en auto-singleton worden uitsluitend tijdens het afspel uitgeschakeld voor `declarer` en `dummySeat` wanneer `seats[declarer].isRobot === true && role === dummySeat` —
+Reden: tijdens bieden blijft de bot zelfstandig bieden en verdediger-bots blijven normaal doorspelen.
+
+### TRN-S447-2
+Status: actief
+Bron: sessie 447
+Besluit: `src/network/protocol.ts` met `DUPLICATE_REQUEST` ongewijzigd gelaten —
+Reden: valt buiten scope van deze bugfix.
 <!-- END GENERATED DECISIONS -->
 

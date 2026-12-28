@@ -104,7 +104,8 @@ export type ErrorCode =
   | "CHAT_DISABLED"
   | "SPECTATOR_CANNOT_CHAT"
   | "EMPTY_CHAT_MESSAGE"
-  | "RATE_LIMITED";
+  | "RATE_LIMITED"
+  | "DUPLICATE_REQUEST";
 
 // --- Server -> Client (events & sync) ---
 export type ServerMessage =

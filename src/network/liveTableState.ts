@@ -1112,8 +1112,21 @@ export function canRespondToClaim(state: LiveTableState): boolean {
 }
 
 /**
+ * Geeft true terug wanneer de leider een robot is en de ingelogde speler de menselijke dummy is.
+ * In dat geval schakelt auto-play/bot-driver uit voor leider en dummy, zodat de mens beide handen speelt.
+ */
+export function isHumanDummyForRobotDeclarer(state: LiveTableState): boolean {
+  if (!state.role || state.role === "spec" || !state.declarer) return false;
+  const effectiveDummySeat = state.dummySeat ?? getPartnerSeat(state.declarer);
+  if (state.role !== effectiveDummySeat) return false;
+  const declarerSeat = state.seats.find((s) => s.seat === state.declarer);
+  return declarerSeat?.isRobot === true;
+}
+
+/**
  * Visuele knopstatus: eigen handkaarten zijn alleen speelbaar in OPENING_LEAD/PLAYING (niet PAUSED)
- * wanneer de speler zelf aan de beurt is en niet als blinde speelt.
+ * wanneer de speler zelf aan de beurt is en niet als blinde speelt — behalve wanneer een robot
+ * leider is en de menselijke dummy beide handen handmatig speelt.
  */
 export function canPlayOwnHandCards(state: LiveTableState): boolean {
   const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
@@ -1123,7 +1136,24 @@ export function canPlayOwnHandCards(state: LiveTableState): boolean {
     isPlayer &&
     !state.pendingClaim &&
     state.turn === state.role &&
-    state.role !== state.dummySeat
+    (state.role !== state.dummySeat ||
+      (isDummyRevealed(state) && isHumanDummyForRobotDeclarer(state)))
+  );
+}
+
+/**
+ * Visuele knopstatus: kaarten van een robot-leider zijn handmatig klikbaar voor de menselijke dummy
+ * zodra de dummy open ligt en de robot-leider aan de beurt is.
+ */
+export function canPlayDeclarerHandCards(state: LiveTableState): boolean {
+  const isPlayPhase = state.phase === "PLAYING" || state.phase === "OPENING_LEAD";
+  return (
+    isPlayPhase &&
+    !state.pendingClaim &&
+    isDummyRevealed(state) &&
+    isHumanDummyForRobotDeclarer(state) &&
+    state.declarer !== null &&
+    state.turn === state.declarer
   );
 }
 
@@ -1169,8 +1199,11 @@ export function canPlayDummyCards(state: LiveTableState): boolean {
  */
 export function getPlayActingSeat(
   state: LiveTableState,
-  source: "own" | "dummy"
+  source: "own" | "dummy" | "declarer"
 ): Seat | undefined {
+  if (source === "declarer") {
+    return state.declarer ?? undefined;
+  }
   if (source !== "dummy") return undefined;
   const effectiveDummySeat =
     state.dummySeat ?? (state.declarer ? getPartnerSeat(state.declarer) : null);
@@ -1179,13 +1212,15 @@ export function getPlayActingSeat(
 
 /**
  * Bepaalt of een gedwongen singleton in de gevraagde kleur automatisch bijgespeeld mag worden (Law 44C).
- * Nooit bij het uitkomen, nooit bij renonce en nooit bij 2+ kaarten in de gevraagde kleur.
+ * Nooit bij het uitkomen, nooit bij renonce, nooit bij 2+ kaarten en nooit wanneer een menselijke dummy
+ * voor een robot-leider handmatig beide handen speelt.
  */
 export function findLiveAutoSingletonCard(
   state: LiveTableState,
   autoSingletonEnabled: boolean
 ): { card: string; source: "own" | "dummy" } | null {
   if (!autoSingletonEnabled) return null;
+  if (isHumanDummyForRobotDeclarer(state)) return null;
   if (state.trick.length < 1 || state.trick.length >= 4) return null;
   if (!state.turn || state.trick.some((t) => t.seat === state.turn)) return null;
 

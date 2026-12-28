@@ -21,7 +21,9 @@ import { evalueerSpeelKaartMetTrace } from '../engine/ai/playPipeline';
 import type { AuctionEntry } from './clientTypes';
 import type { Seat, Vulnerability } from './protocol';
 import {
+  getPartnerSeat,
   isDummyRevealed,
+  isHumanDummyForRobotDeclarer,
   parseCardCode,
   type LiveTableState,
 } from './liveTableState';
@@ -211,6 +213,16 @@ export function resolveNetworkRobotTurn(state: LiveTableState): NetworkRobotTurn
   const seatInfo = state.seats.find((s) => s.seat === robotSeat);
   if (!seatInfo?.isRobot) return null;
   if (state.robotMeta?.executors?.[robotSeat] !== state.role) return null;
+
+  const effectiveDummySeat =
+    state.dummySeat ?? (state.declarer ? getPartnerSeat(state.declarer) : null);
+  if (
+    isPlay &&
+    isHumanDummyForRobotDeclarer(state) &&
+    (robotSeat === state.declarer || robotSeat === effectiveDummySeat)
+  ) {
+    return null;
+  }
 
   const executorHand = state.executorHands?.[robotSeat];
   const dummyCards =

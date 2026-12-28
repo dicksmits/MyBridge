@@ -464,5 +464,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 444 | "Sessie 444 (na Alpha 1.2.0) — Alerts & uitleg fixes, POST /leave en timeout-banners" | tournaments | 5 | – |
 | 445 | "Sessie 445 (na Alpha 1.2.0) — Tafelchat op casual netwerktafels" | tournaments | 4 | – |
 | 446 | "Sessie 446 (na Alpha 1.2.0) — Losgekoppelde stoel vrijgeven (POST /release)" | tournaments | 6 | – |
+| 447 | "Sessie 447 (na Alpha 1.2.0) — Menselijke dummy speelt beide handen bij robot-leider" | tournaments | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

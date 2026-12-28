@@ -61,6 +61,7 @@ import {
   applyTableVisibilityUpdate,
   buildAuctionRows,
   canExplainBid,
+  canPlayDeclarerHandCards,
   canPlayDummyCards,
   canPlayOwnHandCards,
   canRequestBidExplanation,
@@ -794,6 +795,7 @@ export function LiveBridgeTable({
   const canBidNow = !isPaused && isBiddingPhase && (isMyTurn || isActingForRobot);
   const canPlayOwnHand = canPlayOwnHandCards(tableState);
   const canPlayDummy = canPlayDummyCards(tableState);
+  const canPlayDeclarerHand = canPlayDeclarerHandCards(tableState);
   const isManagedByTournament =
     tableState.managedByTournament === true || Boolean(tournamentId.trim()) || isPlayerTokenMode;
   const canManageCasualBots =
@@ -1125,14 +1127,15 @@ export function LiveBridgeTable({
   };
 
   const handlePlayCard = useCallback(
-    (card: string, source: 'own' | 'dummy') => {
+    (card: string, source: 'own' | 'dummy' | 'declarer') => {
       if (source === 'own' && !canPlayOwnHand) return;
       if (source === 'dummy' && !canPlayDummy) return;
+      if (source === 'declarer' && !canPlayDeclarerHand) return;
       setLastError(null);
       const actingSeat = getPlayActingSeat(tableStateRef.current, source);
       transportRef.current?.sendPlay(card, nextReqId(), actingSeat);
     },
-    [canPlayDummy, canPlayOwnHand, nextReqId]
+    [canPlayDeclarerHand, canPlayDummy, canPlayOwnHand, nextReqId]
   );
 
   const handleOpenClaimModal = () => {
@@ -1737,7 +1740,12 @@ export function LiveBridgeTable({
           {declarerHandGroups.map((group) => (
             <div key={`declarer-${group.suit}`} className="flex flex-wrap gap-1">
               {group.cards.map((card) =>
-                renderCardButton(card, false, () => undefined, 'live-declarer')
+                renderCardButton(
+                  card,
+                  canPlayDeclarerHand,
+                  () => handlePlayCard(card, 'declarer'),
+                  'live-declarer'
+                )
               )}
             </div>
           ))}
