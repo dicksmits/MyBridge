@@ -1643,6 +1643,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     foutForbidden: 'Vous n’avez pas l’autorisation pour cette action.',
     foutInvalidToken: 'Jeton invalide ou expiré. La place n’a pas pu être prise.',
     foutSeatTaken: 'Cette place est déjà prise ou refusée par le serveur.',
+    foutMeekijkenStoelToegewezen: 'Mode spectateur refusé : le serveur a attribué une place de joueur au lieu de spectateur.',
     verbindingGeslotenMelding: 'Connexion fermée (code {code}).',
     workerUrlOntbreektMelding: 'Aucune URL Worker/WS dans ce lien. Saisissez l’URL du serveur dans Paramètres de connexion (pas de repli vers Vite localhost).',
     openVerbindingKnop: 'Paramètres de connexion',
@@ -2707,5 +2708,6 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     toernooiTafelBadge: 'Tournoi',
     foutOngeldigeZichtbaarheid: 'Valeur de visibilité invalide (Ouvert/Privé).',
     foutNietGeautoriseerd: 'Votre jeton de place n’est pas autorisé pour cette action.',
+    foutMeekijkenStoelToegewezen: 'Impossible de regarder : le serveur a attribué une place de joueur au lieu de spectateur.',
   },
 };

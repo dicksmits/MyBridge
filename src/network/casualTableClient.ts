@@ -684,6 +684,9 @@ export async function joinCasualTable(
     if (!obj || obj.ok !== true || !isValidRole || !token) {
       return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
     }
+    if (payload.seat === 'spec' && seat !== 'spec') {
+      return { ok: false, status: res.status, errorCode: 'SPECTATOR_SEAT_ASSIGNED' };
+    }
     const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
     if (seat !== 'spec') {
       saveCasualSeatToken(resolvedId, { seat, token, name: cleanName });

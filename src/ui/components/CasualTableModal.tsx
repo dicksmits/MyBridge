@@ -68,6 +68,8 @@ function resolveCasualErrorText(
     case 'UNAUTHORIZED':
     case 'HTTP_401':
       return t('casualTables.foutNietGeautoriseerd');
+    case 'SPECTATOR_SEAT_ASSIGNED':
+      return t('casualTables.foutMeekijkenStoelToegewezen');
     case 'NETWORK_ERROR':
       return t('casualTables.foutNetwerk');
     case 'INVALID_RESPONSE':
@@ -978,6 +980,15 @@ export function CasualTableModal({
       );
       if (!res.ok) {
         const errObj = { code: res.errorCode, message: res.errorMessage };
+        if (view === 'lobby') {
+          setLobbyError(errObj);
+        } else {
+          setJoinError(errObj);
+        }
+        return;
+      }
+      if (res.seat !== 'spec') {
+        const errObj = { code: 'SPECTATOR_SEAT_ASSIGNED' };
         if (view === 'lobby') {
           setLobbyError(errObj);
         } else {

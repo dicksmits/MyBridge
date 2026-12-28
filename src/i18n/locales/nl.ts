@@ -1633,6 +1633,7 @@ export const nlVertalingen = {
     foutForbidden: 'U heeft geen toestemming voor deze actie.',
     foutInvalidToken: 'Ongeldig of verlopen token. De stoel kon niet worden ingenomen.',
     foutSeatTaken: 'Deze stoel is al ingenomen of geweigerd door de server.',
+    foutMeekijkenStoelToegewezen: 'Meekijken geweigerd: de server wees een spelerstoel toe in plaats van toeschouwer.',
     verbindingGeslotenMelding: 'Verbinding gesloten (code {code}).',
     workerUrlOntbreektMelding: 'Geen Worker/WS-URL in deze uitnodigingslink. Vul de server-URL in via Verbinding instellen (valt niet terug op Vite localhost).',
     openVerbindingKnop: 'Verbinding instellen',
@@ -2694,6 +2695,7 @@ export const nlVertalingen = {
     toernooiTafelBadge: 'Toernooi',
     foutOngeldigeZichtbaarheid: 'Ongeldige zichtbaarheidswaarde (Open/Privé).',
     foutNietGeautoriseerd: 'Je stoeltoken is niet geldig voor deze actie.',
+    foutMeekijkenStoelToegewezen: 'Meekijken lukt niet: de server wees een spelerstoel toe in plaats van toeschouwer.',
   },
 } as const;
 

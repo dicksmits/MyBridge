@@ -168,6 +168,7 @@ function getFriendlyErrorKey(
   | 'liveTable.foutForbidden'
   | 'liveTable.foutInvalidToken'
   | 'liveTable.foutSeatTaken'
+  | 'liveTable.foutMeekijkenStoelToegewezen'
   | null {
   switch (code) {
     case 'WRONG_PHASE':
@@ -185,6 +186,8 @@ function getFriendlyErrorKey(
       return 'liveTable.foutInvalidToken';
     case 'SEAT_TAKEN':
       return 'liveTable.foutSeatTaken';
+    case 'SPECTATOR_SEAT_ASSIGNED':
+      return 'liveTable.foutMeekijkenStoelToegewezen';
     default:
       return null;
   }
@@ -196,6 +199,7 @@ const PERSISTENT_ERROR_CODES = new Set<string>([
   'AUTH_FAILED',
   'UNAUTHORIZED',
   'SEAT_TAKEN',
+  'SPECTATOR_SEAT_ASSIGNED',
 ]);
 
 function formatReadyState(readyState: number | null): string {
@@ -394,6 +398,29 @@ export function LiveBridgeTable({
           void lookupSeatRef.current();
         },
         onWelcome: (msg) => {
+          const rawWelcome = msg as typeof msg & { mySeat?: unknown };
+          const assignedRole = rawWelcome.role ?? rawWelcome.mySeat;
+          if (
+            nextRole === 'spec' &&
+            (assignedRole === 'N' ||
+              assignedRole === 'O' ||
+              assignedRole === 'Z' ||
+              assignedRole === 'W')
+          ) {
+            intentionalDisconnectRef.current = true;
+            transport.disconnect();
+            setLastError({
+              v: 1,
+              type: 'error',
+              code: 'SPECTATOR_SEAT_ASSIGNED',
+              message: '',
+            });
+            setTableState((prev) => ({
+              ...prev,
+              role: 'spec',
+            }));
+            return;
+          }
           setTableState((prev) => applyLiveServerMessage(prev, msg));
         },
         onSnapshot: (msg) => {

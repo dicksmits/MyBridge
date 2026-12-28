@@ -509,4 +509,72 @@ describe('Sessie 442 — Toeschouwer (spec) in lobby, Open/Privé-toggle en sche
     });
     expect(specDenied).toMatchObject({ ok: false, status: 401, errorCode: 'UNAUTHORIZED' });
   });
+
+  it('f) weigert spec-join wanneer de server toch een spelerstoel (bijv. O) teruggeeft en slaat geen stoeltoken op', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          tableId: TABLE_OPEN_FULL,
+          seat: 'O',
+          token: 'tok_unexpected_east_442',
+          title: 'Tafel met bezette N',
+          isOpen: true,
+          managedByTournament: false,
+          boardNo: 1,
+          seats: {
+            N: { name: 'Dick', isRobot: false, occupied: true },
+            O: { name: 'Dick', isRobot: false, occupied: true },
+            Z: { isRobot: false, occupied: false },
+            W: { isRobot: false, occupied: false },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const res = await joinCasualTable(
+      TABLE_OPEN_FULL,
+      { name: 'Dick', seat: 'spec' },
+      { workerUrl: WORKER, fetchImpl: fetchMock }
+    );
+
+    expect(res).toMatchObject({
+      ok: false,
+      status: 200,
+      errorCode: 'SPECTATOR_SEAT_ASSIGNED',
+    });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      name: 'Dick',
+      seat: 'spec',
+    });
+    if (typeof localStorage !== 'undefined') {
+      expect(localStorage.getItem('mybridge_casual_seat_tokens')).toBeNull();
+    }
+
+    // Foutmelding in LiveBridgeTable wanneer server bij role=spec alsnog een spelerstoel zou terugsturen
+    const liveErrorHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlHash={`#server=${WORKER}&table=${TABLE_OPEN_FULL}&token=tok_spec_442&role=spec&name=Dick`}
+          initialState={{
+            ...createInitialLiveTableState(TABLE_OPEN_FULL),
+            role: 'spec',
+            phase: 'WAITING_FOR_PLAYERS',
+            isOpen: true,
+            managedByTournament: false,
+          }}
+          initialConnectionStatus="closed"
+          initialError={{
+            v: 1,
+            type: 'error',
+            code: 'SPECTATOR_SEAT_ASSIGNED',
+            message: '',
+          }}
+        />
+      </I18nProvider>
+    );
+    expect(liveErrorHtml).toContain('SPECTATOR_SEAT_ASSIGNED');
+    expect(liveErrorHtml).toContain('toeschouwer');
+  });
 });

@@ -36,6 +36,7 @@ export type WelcomeMessage = Extract<ServerMessage, { type: "welcome" }>;
 export type SnapshotMessage = Extract<ServerMessage, { type: "snapshot" }>;
 export type EventMessage = Extract<ServerMessage, { type: "event" }>;
 export type ErrorMessage = Extract<ServerMessage, { type: "error" }>;
-export type OptionalSeqErrorMessage = Omit<ErrorMessage, "seq"> & {
+export type OptionalSeqErrorMessage = Omit<ErrorMessage, "seq" | "code"> & {
   seq?: number;
+  code: ExtendedErrorCode;
 };

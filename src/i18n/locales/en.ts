@@ -1639,6 +1639,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     foutForbidden: 'You do not have permission for this action.',
     foutInvalidToken: 'Invalid or expired token. The seat could not be claimed.',
     foutSeatTaken: 'This seat is already taken or rejected by the server.',
+    foutMeekijkenStoelToegewezen: 'Spectator join rejected: the server assigned a player seat instead of spectator.',
     verbindingGeslotenMelding: 'Connection closed (code {code}).',
     workerUrlOntbreektMelding: 'No Worker/WS URL found in this invite link. Enter the server URL under Connection settings (never falls back to Vite localhost).',
     openVerbindingKnop: 'Connection settings',
@@ -2701,5 +2702,6 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     toernooiTafelBadge: 'Tournament',
     foutOngeldigeZichtbaarheid: 'Invalid visibility value (Open/Private).',
     foutNietGeautoriseerd: 'Your seat token is not authorized for this action.',
+    foutMeekijkenStoelToegewezen: 'Unable to watch: the server assigned a player seat instead of spectator.',
   },
 };
