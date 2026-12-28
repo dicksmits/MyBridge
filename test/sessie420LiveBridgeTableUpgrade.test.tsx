@@ -212,7 +212,24 @@ describe('Sessie 420 — UI-upgrade van LiveBridgeTable.tsx (PAUSED, 4001/4004, 
     expect(specHtml).toContain('Vrije stoel');
     expect(specHtml).toContain('NZ 3 / OW 2');
     expect(specHtml).toContain('>*<');
-    expect(specHtml).toContain('Dbl (K)');
-    expect(specHtml).toContain('Rdbl (RK)');
+    expect(specHtml).not.toContain('data-testid="live-bidding-box"');
+
+    const playerBiddingHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialState={{
+            ...createInitialLiveTableState('t-player'),
+            role: 'N',
+            phase: 'BIDDING',
+            boardNo: 4,
+            dealer: 'N',
+            turn: 'N',
+          }}
+          initialConnectionStatus="open"
+        />
+      </I18nProvider>
+    );
+    expect(playerBiddingHtml).toContain('Dbl (K)');
+    expect(playerBiddingHtml).toContain('Rdbl (RK)');
   });
 });

@@ -319,5 +319,17 @@ Status: actief
 Bron: sessie 441
 Besluit: `formatLiveTableDocumentTitle` bewust ongewijzigd gelaten —
 Reden: gebruikersgerichte tabtitel, geen debugdump.
+
+### TRN-S442-1
+Status: actief
+Bron: sessie 442
+Besluit: Open/Privé-toggle pas zichtbaar zodra `typeof tableState.isOpen === 'boolean'` —
+Reden: voorkomt verkeerde beginstand vóór backendbevestiging uit `/info`.
+
+### TRN-S442-2
+Status: actief
+Bron: sessie 442
+Besluit: `spec`-join gebruikt `POST /tables/:tableId/join` met `seat: 'spec'` en slaat het token niet op in `mybridge_casual_seat_tokens` —
+Reden: voorkomt dat een kijkertoken per ongeluk als speler-stoeltoken hergebruikt wordt.
 <!-- END GENERATED DECISIONS -->
 

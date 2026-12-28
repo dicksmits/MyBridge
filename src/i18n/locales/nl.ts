@@ -1677,6 +1677,14 @@ export const nlVertalingen = {
     botActieFoutBezet: 'Deze stoel is inmiddels bezet door een speler.',
     botActieFoutAlgemeen: 'Bot-actie mislukt. Probeer het opnieuw.',
     namensRobotLabel: 'Namens {seat} (bot)',
+    tafelOpenLabel: 'Open',
+    tafelPriveLabel: 'Privé',
+    zichtbaarheidToggleLabel: 'Tafelzichtbaarheid',
+    zichtbaarheidFoutOngeldig: 'Ongeldige zichtbaarheidsstatus (Open/Privé).',
+    zichtbaarheidFoutGeenRechten: 'Geen rechten om de zichtbaarheid te wijzigen (ongeldig stoeltoken).',
+    zichtbaarheidFoutToernooi: 'De zichtbaarheid van een toernooitafel kan niet worden gewijzigd.',
+    zichtbaarheidFoutNietGevonden: 'Tafel niet gevonden (404).',
+    zichtbaarheidFoutAlgemeen: 'Wijzigen van Open/Privé mislukt. Probeer het opnieuw.',
   },
   tdDashboard: {
     titel: 'TD- & Beheerdersoverzicht',
@@ -2680,6 +2688,11 @@ export const nlVertalingen = {
     terugNaarStoelKnop: 'Terug naar stoel {seat}',
     stoelVerlatenKnop: 'Stoel verlaten / opnieuw kiezen',
     opgeslagenStoelHint: 'Opgeslagen sessie gevonden voor stoel {seat}.',
+    kijkenKnop: 'Meekijken',
+    kijkenBezig: 'Openen…',
+    toernooiTafelBadge: 'Toernooi',
+    foutOngeldigeZichtbaarheid: 'Ongeldige zichtbaarheidswaarde (Open/Privé).',
+    foutNietGeautoriseerd: 'Je stoeltoken is niet geldig voor deze actie.',
   },
 } as const;
 

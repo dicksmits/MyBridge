@@ -3,6 +3,7 @@ import { normaliseerTdWorkerUrl } from '../utils/playerPreferences';
 import type { SeatInfo, SnapshotRobotMeta, TablePhase } from './protocol';
 
 export type CasualSeat = 'N' | 'O' | 'Z' | 'W';
+export type CasualJoinRole = CasualSeat | 'spec';
 
 export const CASUAL_SEATS: readonly CasualSeat[] = ['N', 'O', 'Z', 'W'] as const;
 
@@ -18,6 +19,7 @@ export interface CasualOpenTable {
   tableId: string;
   title: string;
   isOpen: boolean;
+  managedByTournament?: boolean;
   boardNo: number;
   seats: CasualSeatsMap;
   updatedAt?: number;
@@ -27,6 +29,7 @@ export interface CasualTableDetail {
   tableId: string;
   title: string;
   isOpen: boolean;
+  managedByTournament?: boolean;
   boardNo: number;
   phase: string;
   seats: CasualSeatsMap;
@@ -49,7 +52,7 @@ export interface CasualTableTokens {
 
 export interface JoinCasualTablePayload {
   name: string;
-  seat?: CasualSeat;
+  seat?: CasualJoinRole;
 }
 
 export interface CasualRequestOptions {
@@ -82,10 +85,11 @@ export type JoinCasualTableResult =
   | {
       ok: true;
       tableId: string;
-      seat: CasualSeat;
+      seat: CasualJoinRole;
       token: string;
       title: string;
       isOpen: boolean;
+      managedByTournament: boolean;
       boardNo: number;
       seats: CasualSeatsMap;
     }
@@ -95,7 +99,7 @@ export interface LiveSessionLaunchParams {
   serverUrl: string;
   tableId: string;
   token: string;
-  seat: CasualSeat;
+  seat: CasualJoinRole;
   name: string;
 }
 
@@ -378,13 +382,22 @@ function extractErrorInfo(rawBody: unknown, status: number): {
             ? 'TABLE_NOT_FOUND'
             : status === 403
               ? 'FORBIDDEN'
-              : `HTTP_${status}`;
+              : status === 401
+                ? 'UNAUTHORIZED'
+                : `HTTP_${status}`;
     const message =
       typeof obj.message === 'string' && obj.message.trim() ? obj.message.trim() : undefined;
     return { errorCode: code, ...(message ? { errorMessage: message } : {}) };
   }
   return {
-    errorCode: status === 404 ? 'TABLE_NOT_FOUND' : status === 403 ? 'FORBIDDEN' : `HTTP_${status}`,
+    errorCode:
+      status === 404
+        ? 'TABLE_NOT_FOUND'
+        : status === 403
+          ? 'FORBIDDEN'
+          : status === 401
+            ? 'UNAUTHORIZED'
+            : `HTTP_${status}`,
     ...(typeof rawBody === 'string' && rawBody.trim() ? { errorMessage: rawBody.trim() } : {}),
   };
 }
@@ -454,6 +467,7 @@ export async function fetchOpenCasualTables(
         tableId,
         title,
         isOpen: t.isOpen !== false,
+        managedByTournament: t.managedByTournament === true,
         boardNo,
         seats: parseSeatsMap(t.seats),
         ...(updatedAt !== undefined ? { updatedAt } : {}),
@@ -601,6 +615,7 @@ export async function fetchCasualTableDetail(
         tableId: resolvedId,
         title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : resolvedId,
         isOpen: obj.isOpen !== false,
+        managedByTournament: obj.managedByTournament === true,
         boardNo:
           typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
             ? obj.boardNo
@@ -664,12 +679,15 @@ export async function joinCasualTable(
         ? (rawBody as Record<string, unknown>)
         : null;
     const seat = obj?.seat;
+    const isValidRole = isCasualSeat(seat) || seat === 'spec';
     const token = typeof obj?.token === 'string' ? obj.token.trim() : '';
-    if (!obj || obj.ok !== true || !isCasualSeat(seat) || !token) {
+    if (!obj || obj.ok !== true || !isValidRole || !token) {
       return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
     }
     const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
-    saveCasualSeatToken(resolvedId, { seat, token, name: cleanName });
+    if (seat !== 'spec') {
+      saveCasualSeatToken(resolvedId, { seat, token, name: cleanName });
+    }
     return {
       ok: true,
       tableId: resolvedId,
@@ -677,6 +695,7 @@ export async function joinCasualTable(
       token,
       title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : resolvedId,
       isOpen: obj.isOpen !== false,
+      managedByTournament: obj.managedByTournament === true,
       boardNo:
         typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
           ? obj.boardNo
@@ -694,6 +713,8 @@ export async function joinCasualTable(
 
 export interface LiveTableInfoSnapshot {
   tableId: string;
+  isOpen?: boolean;
+  managedByTournament?: boolean;
   boardNo?: number;
   phase?: TablePhase;
   seats: SeatInfo[];
@@ -702,6 +723,17 @@ export interface LiveTableInfoSnapshot {
 
 export type FetchLiveTableInfoResult =
   | { ok: true; info: LiveTableInfoSnapshot }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+export interface TableVisibilityUpdatePayload {
+  tableId: string;
+  isOpen: boolean;
+  managedByTournament: boolean;
+  seats?: SeatInfo[];
+}
+
+export type UpdateTableVisibilityResult =
+  | { ok: true; update: TableVisibilityUpdatePayload }
   | { ok: false; status?: number; errorCode: string; errorMessage?: string };
 
 export interface RobotSeatUpdateResultPayload {
@@ -824,10 +856,15 @@ export async function fetchLiveTableInfo(
         ? (obj.phase.trim() as TablePhase)
         : undefined;
     const robotMeta = obj.robotMeta !== undefined ? parseRobotMeta(obj.robotMeta) : undefined;
+    const isOpen = typeof obj.isOpen === 'boolean' ? obj.isOpen : undefined;
+    const managedByTournament =
+      typeof obj.managedByTournament === 'boolean' ? obj.managedByTournament : undefined;
     return {
       ok: true,
       info: {
         tableId: typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId,
+        ...(isOpen !== undefined ? { isOpen } : {}),
+        ...(managedByTournament !== undefined ? { managedByTournament } : {}),
         ...(boardNo !== undefined ? { boardNo } : {}),
         ...(phase !== undefined ? { phase } : {}),
         seats: parseSeatInfoList(obj.seats),
@@ -985,3 +1022,69 @@ export async function removeCasualSeatRobot(
     };
   }
 }
+
+/**
+ * 6. Wijzigt Open/Privé-zichtbaarheid van een casual tafel (PATCH /tables/:tableId/visibility).
+ * Vereist een geldig speler-stoeltoken (`X-Seat-Token`); spec- en toernooitafels worden geweigerd.
+ */
+export async function updateCasualTableVisibility(
+  tableId: string,
+  isOpen: boolean,
+  seatToken: string,
+  opts?: CasualRequestOptions
+): Promise<UpdateTableVisibilityResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, status: 404, errorCode: 'NOT_FOUND' };
+  }
+  const cleanToken = seatToken.trim();
+  if (!cleanToken) {
+    return { ok: false, status: 401, errorCode: 'UNAUTHORIZED' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/visibility`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Seat-Token': cleanToken,
+      },
+      body: JSON.stringify({ isOpen }),
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false || typeof obj.isOpen !== 'boolean') {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    return {
+      ok: true,
+      update: {
+        tableId: typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId,
+        isOpen: obj.isOpen,
+        managedByTournament: obj.managedByTournament === true,
+        ...(obj.seats !== undefined ? { seats: parseSeatInfoList(obj.seats) } : {}),
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+

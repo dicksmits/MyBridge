@@ -459,5 +459,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 439 | "Sessie 439 (na Alpha 1.2.0) — Automatische bot-executor op netwerktafels" | tournaments | 9 | – |
 | 440 | "Sessie 440 (na Alpha 1.2.0) — Centrale Worker-URL configuratie" | tournaments | 5 | – |
 | 441 | "Sessie 441 (na Alpha 1.2.0) — Privacy, auth-grenzen en build-time debug flag" | tournaments | 5 | – |
+| 442 | "Sessie 442 (na Alpha 1.2.0) — Toeschouwer in lobby, Open/Privé-toggle en casual/toernooi-scheiding" | tournaments | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

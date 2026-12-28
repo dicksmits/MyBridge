@@ -6,6 +6,8 @@ import {
   Clock,
   Copy,
   Flag,
+  Globe,
+  Lock,
   PauseCircle,
   Play,
   RefreshCw,
@@ -42,6 +44,7 @@ import {
   removeCasualSeatToken,
   resolveCasualShareOrigin,
   resolveWorkerUrl,
+  updateCasualTableVisibility,
 } from './casualTableClient';
 import { NetworkPanel, leesVerbindingsParamsUitUrl } from './NetworkPanel';
 import {
@@ -49,6 +52,7 @@ import {
   applyLiveServerMessage,
   applyLiveTableInfo,
   applyRobotSeatUpdate,
+  applyTableVisibilityUpdate,
   buildAuctionRows,
   canPlayDummyCards,
   canPlayOwnHandCards,
@@ -295,6 +299,7 @@ export function LiveBridgeTable({
   const [claimReason, setClaimReason] = useState<string>('');
   const [inviteLinkCopied, setInviteLinkCopied] = useState<boolean>(false);
   const [botActionSeat, setBotActionSeat] = useState<Seat | null>(null);
+  const [visibilityUpdating, setVisibilityUpdating] = useState<boolean>(false);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
   const lastRobotActionKeyRef = useRef<string | null>(null);
   const tableStateRef = useRef<LiveTableState>(tableState);
@@ -716,12 +721,20 @@ export function LiveBridgeTable({
   const canBidNow = !isPaused && isBiddingPhase && (isMyTurn || isActingForRobot);
   const canPlayOwnHand = canPlayOwnHandCards(tableState);
   const canPlayDummy = canPlayDummyCards(tableState);
+  const isManagedByTournament =
+    tableState.managedByTournament === true || Boolean(tournamentId.trim()) || isPlayerTokenMode;
   const canManageCasualBots =
-    !isPlayerTokenMode &&
-    !tournamentId.trim() &&
+    !isManagedByTournament &&
     isPlayer &&
     Boolean((tableId || tableState.tableId).trim()) &&
     Boolean(serverUrl.trim());
+  const canToggleVisibility =
+    !isManagedByTournament &&
+    isPlayer &&
+    typeof tableState.isOpen === 'boolean' &&
+    Boolean((tableId || tableState.tableId).trim()) &&
+    Boolean(serverUrl.trim() || resolveWorkerUrl()) &&
+    Boolean(token.trim());
 
   const handleStartBoard = () => {
     if (!canStartBoard) return;
@@ -782,6 +795,62 @@ export function LiveBridgeTable({
       setTableState((prev) => applyRobotSeatUpdate(prev, res.update));
     } finally {
       setBotActionSeat(null);
+    }
+  };
+
+  const handleToggleVisibility = async () => {
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
+    const seatToken = token.trim();
+    if (
+      !canToggleVisibility ||
+      !activeTableId ||
+      !effectiveServerUrl ||
+      !seatToken ||
+      visibilityUpdating ||
+      typeof tableState.isOpen !== 'boolean'
+    ) {
+      return;
+    }
+    const nextIsOpen = !tableState.isOpen;
+    setVisibilityUpdating(true);
+    setLastError(null);
+    try {
+      const res = await updateCasualTableVisibility(activeTableId, nextIsOpen, seatToken, {
+        workerUrl: effectiveServerUrl,
+      });
+      if (!res.ok) {
+        let message: string;
+        if (res.status === 400 || res.errorCode === 'INVALID_IS_OPEN') {
+          message = t('liveTable.zichtbaarheidFoutOngeldig');
+        } else if (res.status === 401 || res.errorCode === 'UNAUTHORIZED') {
+          message = t('liveTable.zichtbaarheidFoutGeenRechten');
+        } else if (
+          res.status === 403 ||
+          res.errorCode === 'TOURNAMENT_TABLE_FORBIDDEN' ||
+          res.errorCode === 'FORBIDDEN'
+        ) {
+          message = t('liveTable.zichtbaarheidFoutToernooi');
+        } else if (
+          res.status === 404 ||
+          res.errorCode === 'NOT_FOUND' ||
+          res.errorCode === 'TABLE_NOT_FOUND'
+        ) {
+          message = t('liveTable.zichtbaarheidFoutNietGevonden');
+        } else {
+          message = t('liveTable.zichtbaarheidFoutAlgemeen');
+        }
+        setLastError({
+          v: 1,
+          type: 'error',
+          code: res.status === 401 ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message,
+        });
+        return;
+      }
+      setTableState((prev) => applyTableVisibilityUpdate(prev, res.update));
+    } finally {
+      setVisibilityUpdating(false);
     }
   };
 
@@ -1478,8 +1547,35 @@ export function LiveBridgeTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {!isPlayerTokenMode &&
-            !tournamentId.trim() &&
+          {canToggleVisibility && typeof tableState.isOpen === 'boolean' && (
+            <button
+              type="button"
+              data-testid="live-visibility-toggle-btn"
+              aria-pressed={tableState.isOpen}
+              aria-label={t('liveTable.zichtbaarheidToggleLabel')}
+              disabled={visibilityUpdating}
+              onClick={() => void handleToggleVisibility()}
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-w-[84px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+                tableState.isOpen
+                  ? 'bg-emerald-800/80 border-emerald-400/70 text-emerald-50 hover:bg-emerald-700'
+                  : 'bg-slate-800/80 border-slate-500/70 text-slate-100 hover:bg-slate-700'
+              }`}
+            >
+              {tableState.isOpen ? (
+                <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                {tableState.isOpen
+                  ? t('liveTable.tafelOpenLabel')
+                  : t('liveTable.tafelPriveLabel')}
+              </span>
+            </button>
+          )}
+
+          {!isManagedByTournament &&
+            tableState.role !== 'spec' &&
             Boolean(tableId.trim() || tableState.tableId.trim()) && (
               <button
                 type="button"
@@ -2043,65 +2139,67 @@ export function LiveBridgeTable({
               !tableState.dummySeat &&
               renderDummyHandPanel('top')}
 
-            {/* Eigen hand onderaan (vaste min-hoogte) */}
-            <div
-              data-testid="live-own-hand"
-              className="rounded-xl bg-emerald-950/80 border border-emerald-600/60 p-2.5 space-y-1.5 min-h-[108px]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold">{t('liveTable.eigenHandLabel')}</span>
-                  <span className="text-[11px] font-mono tabular-nums text-emerald-200/80">
-                    {tableState.hand.length}
-                  </span>
+            {/* Eigen hand onderaan (vaste min-hoogte; verborgen voor toeschouwers) */}
+            {isPlayer && (
+              <div
+                data-testid="live-own-hand"
+                className="rounded-xl bg-emerald-950/80 border border-emerald-600/60 p-2.5 space-y-1.5 min-h-[108px]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold">{t('liveTable.eigenHandLabel')}</span>
+                    <span className="text-[11px] font-mono tabular-nums text-emerald-200/80">
+                      {tableState.hand.length}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-emerald-100/90 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        data-testid="live-auto-singleton-checkbox"
+                        checked={autoSingletonEnabled}
+                        onChange={(e) => handleToggleAutoSingleton(e.target.checked)}
+                        className="rounded border-emerald-500/70 accent-amber-400"
+                      />
+                      <span>{t('liveTable.autoSingletonLabel')}</span>
+                    </label>
+                    {isPlayPhase && (
+                      <button
+                        type="button"
+                        data-testid="live-claim-btn"
+                        disabled={!canClaimNow}
+                        onClick={handleOpenClaimModal}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[11px] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <Flag className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>{t('liveTable.claimKnop')}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-emerald-100/90 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      data-testid="live-auto-singleton-checkbox"
-                      checked={autoSingletonEnabled}
-                      onChange={(e) => handleToggleAutoSingleton(e.target.checked)}
-                      className="rounded border-emerald-500/70 accent-amber-400"
-                    />
-                    <span>{t('liveTable.autoSingletonLabel')}</span>
-                  </label>
-                  {isPlayPhase && tableState.role !== 'spec' && (
-                    <button
-                      type="button"
-                      data-testid="live-claim-btn"
-                      disabled={!canClaimNow}
-                      onClick={handleOpenClaimModal}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[11px] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      <Flag className="w-3 h-3 shrink-0" aria-hidden="true" />
-                      <span>{t('liveTable.claimKnop')}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
 
-              {ownHandGroups.length > 0 ? (
-                <div className="flex flex-wrap gap-3">
-                  {ownHandGroups.map((group) => (
-                    <div key={`own-${group.suit}`} className="flex flex-wrap gap-1">
-                      {group.cards.map((card) =>
-                        renderCardButton(
-                          card,
-                          canPlayOwnHand,
-                          () => handlePlayCard(card, 'own'),
-                          'live-own'
-                        )
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-xs text-emerald-200/70 italic py-4 text-center">
-                  {t('liveTable.geenKaartenLabel')}
-                </div>
-              )}
-            </div>
+                {ownHandGroups.length > 0 ? (
+                  <div className="flex flex-wrap gap-3">
+                    {ownHandGroups.map((group) => (
+                      <div key={`own-${group.suit}`} className="flex flex-wrap gap-1">
+                        {group.cards.map((card) =>
+                          renderCardButton(
+                            card,
+                            canPlayOwnHand,
+                            () => handlePlayCard(card, 'own'),
+                            'live-own'
+                          )
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-xs text-emerald-200/70 italic py-4 text-center">
+                    {t('liveTable.geenKaartenLabel')}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Rechterkolom: compact biedverloop (N|O|Z|W) + biedpaneel */}
@@ -2200,8 +2298,8 @@ export function LiveBridgeTable({
               </div>
             </section>
 
-            {/* Biedbox (1♣ t/m 7SA, Pas, Dbl (K), Rdbl (RK) + Alert) in fase BIDDING */}
-            {isBiddingPhase && (
+            {/* Biedbox (1♣ t/m 7SA, Pas, Dbl (K), Rdbl (RK) + Alert) in fase BIDDING (nooit voor spec) */}
+            {isBiddingPhase && isPlayer && (
               <section
                 data-testid="live-bidding-box"
                 className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm space-y-2"

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Eye,
   Loader2,
   Plus,
   RefreshCw,
@@ -62,6 +63,11 @@ function resolveCasualErrorText(
     case 'FORBIDDEN':
     case 'HTTP_403':
       return t('casualTables.foutToernooiTafel');
+    case 'INVALID_IS_OPEN':
+      return t('casualTables.foutOngeldigeZichtbaarheid');
+    case 'UNAUTHORIZED':
+    case 'HTTP_401':
+      return t('casualTables.foutNietGeautoriseerd');
     case 'NETWORK_ERROR':
       return t('casualTables.foutNetwerk');
     case 'INVALID_RESPONSE':
@@ -111,8 +117,10 @@ export interface CasualLobbyPanelProps {
   errorMessage?: string;
   shareOrigin?: string;
   savedTokens?: StoredCasualSeatTokensMap;
+  watchingTableId?: string | null;
   onRefresh: () => void;
   onSelectTable: (tableId: string) => void;
+  onWatchTable?: (table: CasualOpenTable) => void;
   onReturnToSeat?: (table: CasualOpenTable, saved: StoredCasualSeatToken) => void;
 }
 
@@ -123,8 +131,10 @@ export function CasualLobbyPanel({
   errorMessage,
   shareOrigin,
   savedTokens,
+  watchingTableId = null,
   onRefresh,
   onSelectTable,
+  onWatchTable,
   onReturnToSeat,
 }: CasualLobbyPanelProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -185,68 +195,114 @@ export function CasualLobbyPanel({
         <div className="space-y-2.5 max-h-[52vh] overflow-y-auto pr-0.5">
           {tables.map((table) => {
             const saved = savedTokens?.[table.tableId];
+            const isTournament = table.managedByTournament === true;
+            const canWatch = table.isOpen === true && !isTournament && Boolean(onWatchTable);
+            const isWatching = watchingTableId === table.tableId;
             return (
               <div
                 key={table.tableId}
                 className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#1E5631] dark:hover:border-emerald-500 p-3 space-y-2 transition-colors"
               >
-                <button
-                  type="button"
-                  data-testid={`casual-lobby-table-${table.tableId}`}
-                  onClick={() => onSelectTable(table.tableId)}
-                  className="w-full text-left space-y-2 cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                      {table.title}
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
-                      {t('casualTables.bordLabel', { boardNo: table.boardNo })}
-                    </span>
+                {isTournament ? (
+                  <div className="w-full text-left space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {table.title}
+                      </span>
+                      <span className="flex items-center gap-2 shrink-0">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70">
+                          {t('casualTables.toernooiTafelBadge')}
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                          {t('casualTables.bordLabel', { boardNo: table.boardNo })}
+                        </span>
+                      </span>
+                    </div>
+                    <SeatStatusGrid seats={table.seats} taal={taal} />
                   </div>
-                  <SeatStatusGrid seats={table.seats} taal={taal} />
-                </button>
-                <div className="pt-1 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                ) : (
                   <button
                     type="button"
-                    data-testid={`casual-lobby-copy-link-btn-${table.tableId}`}
-                    onClick={() => void handleCopyTableLink(table.tableId)}
-                    className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-w-[104px] rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+                    data-testid={`casual-lobby-table-${table.tableId}`}
+                    onClick={() => onSelectTable(table.tableId)}
+                    className="w-full text-left space-y-2 cursor-pointer"
                   >
-                    {copiedTableId === table.tableId ? (
-                      <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                    ) : (
-                      <Copy className="w-3 h-3 shrink-0" />
-                    )}
-                    <span>
-                      {copiedTableId === table.tableId
-                        ? t('casualTables.gekopieerdLabel')
-                        : t('casualTables.kopieerLinkKnop')}
-                    </span>
-                  </button>
-                  {saved && onReturnToSeat && (
-                    <div className="flex items-center gap-2 min-w-0 ml-auto">
-                      <span className="hidden sm:inline text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
-                        {t('casualTables.opgeslagenStoelHint', {
-                          seat: formatCasualSeatLabel(saved.seat, taal),
-                        })}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {table.title}
                       </span>
+                      <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                        {t('casualTables.bordLabel', { boardNo: table.boardNo })}
+                      </span>
+                    </div>
+                    <SeatStatusGrid seats={table.seats} taal={taal} />
+                  </button>
+                )}
+                {!isTournament && (
+                  <div className="pt-1 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
-                        data-testid={`casual-return-seat-btn-${table.tableId}`}
-                        onClick={() => onReturnToSeat(table, saved)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+                        data-testid={`casual-lobby-copy-link-btn-${table.tableId}`}
+                        onClick={() => void handleCopyTableLink(table.tableId)}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-w-[104px] rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
                       >
-                        <Users className="w-3 h-3" />
+                        {copiedTableId === table.tableId ? (
+                          <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        ) : (
+                          <Copy className="w-3 h-3 shrink-0" />
+                        )}
                         <span>
-                          {t('casualTables.terugNaarStoelKnop', {
+                          {copiedTableId === table.tableId
+                            ? t('casualTables.gekopieerdLabel')
+                            : t('casualTables.kopieerLinkKnop')}
+                        </span>
+                      </button>
+                      {canWatch && onWatchTable && (
+                        <button
+                          type="button"
+                          data-testid={`casual-lobby-watch-btn-${table.tableId}`}
+                          disabled={watchingTableId !== null}
+                          onClick={() => onWatchTable(table)}
+                          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/50 text-[11px] font-semibold text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                        >
+                          {isWatching ? (
+                            <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                          ) : (
+                            <Eye className="w-3 h-3 shrink-0" />
+                          )}
+                          <span>
+                            {isWatching
+                              ? t('casualTables.kijkenBezig')
+                              : t('casualTables.kijkenKnop')}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                    {saved && onReturnToSeat && (
+                      <div className="flex items-center gap-2 min-w-0 ml-auto">
+                        <span className="hidden sm:inline text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
+                          {t('casualTables.opgeslagenStoelHint', {
                             seat: formatCasualSeatLabel(saved.seat, taal),
                           })}
                         </span>
-                      </button>
-                    </div>
-                  )}
-                </div>
+                        <button
+                          type="button"
+                          data-testid={`casual-return-seat-btn-${table.tableId}`}
+                          onClick={() => onReturnToSeat(table, saved)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E5631] hover:bg-[#163E23] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <Users className="w-3 h-3" />
+                          <span>
+                            {t('casualTables.terugNaarStoelKnop', {
+                              seat: formatCasualSeatLabel(saved.seat, taal),
+                            })}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -492,6 +548,7 @@ export interface CasualJoinPanelProps {
   onBackToLobby?: () => void;
   onRefresh?: () => void;
   onJoin: (payload: { name: string; seat?: CasualSeat }) => void;
+  onWatch?: () => void;
   onReturnToSeat?: (saved: StoredCasualSeatToken) => void;
   onLeaveStoredSeat?: () => void;
 }
@@ -509,6 +566,7 @@ export function CasualJoinPanel({
   onBackToLobby,
   onRefresh,
   onJoin,
+  onWatch,
   onReturnToSeat,
   onLeaveStoredSeat,
 }: CasualJoinPanelProps): ReactElement {
@@ -661,14 +719,37 @@ export function CasualJoinPanel({
             <SeatStatusGrid seats={detail.seats} taal={taal} />
           </div>
 
-          {isFull ? (
+          {detail.managedByTournament === true ? (
             <div
               role="alert"
-              data-testid="casual-table-full-alert"
+              data-testid="casual-tournament-table-notice"
               className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-3 py-2 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-center gap-2"
             >
               <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{t('casualTables.foutTafelVol')}</span>
+              <span>{t('casualTables.foutToernooiTafel')}</span>
+            </div>
+          ) : isFull ? (
+            <div className="space-y-2.5">
+              <div
+                role="alert"
+                data-testid="casual-table-full-alert"
+                className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-3 py-2 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-center gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{t('casualTables.foutTafelVol')}</span>
+              </div>
+              {detail.isOpen === true && onWatch && (
+                <button
+                  type="button"
+                  data-testid="casual-join-watch-btn"
+                  disabled={isJoining}
+                  onClick={onWatch}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/50 text-xs font-bold text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 cursor-pointer disabled:opacity-60"
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('casualTables.kijkenKnop')}</span>
+                </button>
+              )}
             </div>
           ) : (
             <>
@@ -785,6 +866,7 @@ export function CasualTableModal({
   const [joinLoading, setJoinLoading] = useState<boolean>(false);
   const [joinSubmitting, setJoinSubmitting] = useState<boolean>(false);
   const [joinError, setJoinError] = useState<{ code: string; message?: string } | null>(null);
+  const [watchingTableId, setWatchingTableId] = useState<string | null>(null);
   const [savedTokens, setSavedTokens] = useState<StoredCasualSeatTokensMap>(() =>
     loadCasualSeatTokens()
   );
@@ -882,6 +964,39 @@ export function CasualTableModal({
     }
   };
 
+  const handleWatchTable = async (targetTableId: string) => {
+    if (!targetTableId || watchingTableId) return;
+    setWatchingTableId(targetTableId);
+    setLobbyError(null);
+    setJoinError(null);
+    try {
+      const viewerName = initialPlayerName.trim() || t('liveTable.kijkerLabel');
+      const res = await joinCasualTable(
+        targetTableId,
+        { name: viewerName, seat: 'spec' },
+        { workerUrl }
+      );
+      if (!res.ok) {
+        const errObj = { code: res.errorCode, message: res.errorMessage };
+        if (view === 'lobby') {
+          setLobbyError(errObj);
+        } else {
+          setJoinError(errObj);
+        }
+        return;
+      }
+      onEnterLiveTable({
+        serverUrl: workerUrl,
+        tableId: res.tableId,
+        token: res.token,
+        seat: 'spec',
+        name: viewerName,
+      });
+    } finally {
+      setWatchingTableId(null);
+    }
+  };
+
   return (
     <div
       data-testid="casual-table-modal"
@@ -957,6 +1072,7 @@ export function CasualTableModal({
               errorMessage={lobbyError?.message}
               shareOrigin={shareOrigin}
               savedTokens={savedTokens}
+              watchingTableId={watchingTableId}
               onRefresh={() => {
                 setSavedTokens(loadCasualSeatTokens());
                 void loadLobby();
@@ -965,6 +1081,9 @@ export function CasualTableModal({
                 setSavedTokens(loadCasualSeatTokens());
                 setActiveTableId(id);
                 setView('join');
+              }}
+              onWatchTable={(table) => {
+                void handleWatchTable(table.tableId);
               }}
               onReturnToSeat={(table, saved) => {
                 onEnterLiveTable({
@@ -1001,6 +1120,7 @@ export function CasualTableModal({
               }}
               onRefresh={activeTableId ? () => void loadTableDetail(activeTableId) : undefined}
               onJoin={(payload) => void handleJoinConfirm(payload)}
+              onWatch={activeTableId ? () => void handleWatchTable(activeTableId) : undefined}
               onReturnToSeat={(saved) => {
                 if (!activeTableId) return;
                 onEnterLiveTable({

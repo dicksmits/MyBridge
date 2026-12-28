@@ -560,6 +560,8 @@ export interface LiveTableState {
   pendingClaim?: PendingClaim | null;
   robotMeta?: SnapshotRobotMeta | null;
   executorHands?: Partial<Record<Seat, string[]>>;
+  isOpen?: boolean | null;
+  managedByTournament?: boolean;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -589,6 +591,8 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     pendingClaim: null,
     robotMeta: null,
     executorHands: {},
+    isOpen: null,
+    managedByTournament: false,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -649,6 +653,8 @@ export function applyLiveTableInfo(
   state: LiveTableState,
   info: {
     tableId?: string;
+    isOpen?: boolean;
+    managedByTournament?: boolean;
     boardNo?: number;
     phase?: TablePhase;
     seats?: SeatInfo[];
@@ -665,6 +671,11 @@ export function applyLiveTableInfo(
   return {
     ...state,
     tableId: info.tableId ? info.tableId : state.tableId,
+    isOpen: typeof info.isOpen === "boolean" ? info.isOpen : state.isOpen ?? null,
+    managedByTournament:
+      typeof info.managedByTournament === "boolean"
+        ? info.managedByTournament
+        : state.managedByTournament ?? false,
     boardNo:
       !hasWsSync && info.boardNo !== undefined
         ? info.boardNo
@@ -675,6 +686,29 @@ export function applyLiveTableInfo(
         : state.phase ?? info.phase ?? null,
     seats: !hasWsSync && Array.isArray(info.seats) ? ensureAllSeats(info.seats) : state.seats,
     robotMeta: nextRobotMeta,
+  };
+}
+
+/**
+ * Past de 200 OK-response van PATCH /tables/:tableId/visibility direct toe op de tafelstate.
+ */
+export function applyTableVisibilityUpdate(
+  state: LiveTableState,
+  update: {
+    isOpen: boolean;
+    managedByTournament?: boolean;
+    seats?: SeatInfo[];
+  }
+): LiveTableState {
+  const hasWsSync = state.currentSeq !== null;
+  return {
+    ...state,
+    isOpen: update.isOpen,
+    managedByTournament:
+      typeof update.managedByTournament === "boolean"
+        ? update.managedByTournament
+        : state.managedByTournament ?? false,
+    seats: !hasWsSync && Array.isArray(update.seats) ? ensureAllSeats(update.seats) : state.seats,
   };
 }
 
