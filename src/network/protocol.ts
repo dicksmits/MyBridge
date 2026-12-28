@@ -26,6 +26,13 @@ export interface TrickCard {
   card: string;
 }
 
+export interface InactivityTimeoutConfig {
+  enabled: boolean;
+  timeoutSeconds: number;
+  warnSeconds?: number;
+  action?: "bot_takeover";
+}
+
 export interface StoredEvent {
   seq: number;
   eventType:
@@ -40,7 +47,9 @@ export interface StoredEvent {
     | "claim_response"
     | "claim_resolved"
     | "explanation_requested"
-    | "bid_explanation";
+    | "bid_explanation"
+    | "turn_timeout_warning"
+    | "turn_timeout";
   payload: Record<string, unknown>;
 }
 
@@ -114,6 +123,8 @@ export type ServerMessage =
       seats?: SeatInfo[];
       robotMeta?: SnapshotRobotMeta;
       executorHands?: Partial<Record<Seat, string[]>>; // handen van toegewezen robotstoel(en) bij phase !== WAITING_FOR_PLAYERS
+      turnStartedAt?: number | null;
+      turnTimeoutAt?: number | null;
     }
   | {
       v: 1;

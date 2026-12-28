@@ -565,6 +565,10 @@ export interface LiveTableState {
   executorHands?: Partial<Record<Seat, string[]>>;
   isOpen?: boolean | null;
   managedByTournament?: boolean;
+  turnStartedAt?: number | null;
+  turnTimeoutAt?: number | null;
+  timeoutWarning?: { seat: Seat; deadlineAt?: number; remainingMs?: number } | null;
+  timeoutNotice?: { seat: Seat; action?: string } | null;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -597,6 +601,10 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     executorHands: {},
     isOpen: null,
     managedByTournament: false,
+    turnStartedAt: null,
+    turnTimeoutAt: null,
+    timeoutWarning: null,
+    timeoutNotice: null,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -1268,6 +1276,23 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
               (req) => !msg.auction[req.bidIndex]?.explanation
             )
           : [],
+      turnStartedAt:
+        typeof msg.turnStartedAt === "number" || msg.turnStartedAt === null
+          ? msg.turnStartedAt
+          : state.turnStartedAt ?? null,
+      turnTimeoutAt:
+        typeof msg.turnTimeoutAt === "number" || msg.turnTimeoutAt === null
+          ? msg.turnTimeoutAt
+          : state.turnTimeoutAt ?? null,
+      timeoutWarning:
+        msg.turn !== state.turn ||
+        (msg.phase !== "BIDDING" && msg.phase !== "OPENING_LEAD" && msg.phase !== "PLAYING")
+          ? null
+          : state.timeoutWarning ?? null,
+      timeoutNotice:
+        msg.boardNo !== state.boardNo || msg.phase === "BOARD_FINISHED"
+          ? null
+          : state.timeoutNotice ?? null,
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -1281,8 +1306,22 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       typeof p.boardNo === "number" &&
       p.boardNo !== state.boardNo;
 
-    // Idempotent: negeer events die al verwerkt zijn, behalve bij nieuw bord (server seq-reset).
-    if (!isNewBoardStarted && incomingSeq !== null && incomingSeq <= state.lastSeq) {
+    const isTargetedBidEnrichment =
+      msg.eventType === "bid_made" &&
+      typeof p.bidIndex === "number" &&
+      Number.isInteger(p.bidIndex) &&
+      p.bidIndex >= 0 &&
+      p.bidIndex < state.auction.length &&
+      (typeof p.alertText === "string" || typeof p.explanation === "string");
+
+    // Idempotent: negeer events die al verwerkt zijn, behalve bij nieuw bord (server seq-reset)
+    // of een gericht tweede bid_made-event dat alertText/explanation bijwerkt voor een bestaand bod.
+    if (
+      !isNewBoardStarted &&
+      !isTargetedBidEnrichment &&
+      incomingSeq !== null &&
+      incomingSeq <= state.lastSeq
+    ) {
       return state;
     }
 
@@ -1295,8 +1334,20 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       case "seat_changed": {
         const nextRobotMeta =
           p.robotMeta !== undefined ? normalizeRobotMeta(p.robotMeta) : state.robotMeta;
+        const leftSeat = p.left === true && isSeat(p.seat) ? p.seat : null;
+        const nextTimeoutNotice =
+          leftSeat && p.reason === "timeout"
+            ? { seat: leftSeat, action: "bot_takeover" }
+            : isSeat(p.seat) && p.isRobot === false && state.timeoutNotice?.seat === p.seat
+              ? null
+              : state.timeoutNotice ?? null;
         if (isSeatInfoArray(p.seats)) {
-          return withSeq({ ...base, seats: ensureAllSeats(p.seats), robotMeta: nextRobotMeta });
+          return withSeq({
+            ...base,
+            seats: ensureAllSeats(p.seats),
+            robotMeta: nextRobotMeta,
+            timeoutNotice: nextTimeoutNotice,
+          });
         }
         if (isSeat(p.seat)) {
           const nextSeats = state.seats.map((s) => {
@@ -1305,7 +1356,10 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
             const hasStringName = typeof p.name === "string" && p.name.trim().length > 0;
             const clearedByServer =
               nextIsRobot === false &&
-              (p.name === undefined || p.name === null || (typeof p.name === "string" && !p.name.trim()));
+              (p.left === true ||
+                p.name === undefined ||
+                p.name === null ||
+                (typeof p.name === "string" && !p.name.trim()));
             const nextName = hasStringName
               ? (p.name as string).trim()
               : clearedByServer
@@ -1324,9 +1378,14 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
               ...(nextName !== undefined ? { name: nextName } : {}),
             };
           });
-          return withSeq({ ...base, seats: nextSeats, robotMeta: nextRobotMeta });
+          return withSeq({
+            ...base,
+            seats: nextSeats,
+            robotMeta: nextRobotMeta,
+            timeoutNotice: nextTimeoutNotice,
+          });
         }
-        return withSeq({ ...base, robotMeta: nextRobotMeta });
+        return withSeq({ ...base, robotMeta: nextRobotMeta, timeoutNotice: nextTimeoutNotice });
       }
 
       case "board_started": {
@@ -1349,6 +1408,8 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           executorHands: {},
           pendingClaim: null,
           pendingExplanationRequests: [],
+          timeoutWarning: null,
+          timeoutNotice: null,
           lastBoardResult: null,
           currentSeq: incomingSeq ?? base.currentSeq,
           lastSeq:
@@ -1413,6 +1474,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           phase: nextPhase,
           declarer: nextDeclarer,
           dummySeat: nextDummySeat,
+          timeoutWarning: null,
           robotMeta: mergeRobotMeta(state.robotMeta, p.robotMeta),
         });
       }
@@ -1422,7 +1484,13 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           typeof p.bidIndex === "number" && Number.isInteger(p.bidIndex) && p.bidIndex >= 0
             ? p.bidIndex
             : null;
-        const by = isSeat(p.by) ? p.by : isSeat(p.seat) ? p.seat : null;
+        const by = isSeat(p.requestedBy)
+          ? p.requestedBy
+          : isSeat(p.by)
+            ? p.by
+            : isSeat(p.seat)
+              ? p.seat
+              : null;
         if (bidIndex === null || !by) {
           return withSeq(base);
         }
@@ -1533,6 +1601,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           dummy: nextDummy,
           declarerHand: nextDeclarerHand,
           executorHands: nextExecutorHands,
+          timeoutWarning: null,
           turn: resolveNextTurn(p, base.turn),
           phase: typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase,
         });
@@ -1615,11 +1684,49 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           completedTrickWinner: null,
           pendingClaim: null,
           pendingExplanationRequests: [],
+          timeoutWarning: null,
+          timeoutNotice: null,
           tricksWon: isTricksWon(p.tricksWon)
             ? { NS: p.tricksWon.NS, EW: p.tricksWon.EW }
             : base.tricksWon,
           vulnerable: isVulnerability(p.vulnerable) ? p.vulnerable : base.vulnerable ?? null,
           lastBoardResult: { ...p },
+        });
+      }
+
+      case "turn_timeout_warning": {
+        if (!isSeat(p.seat)) {
+          return withSeq(base);
+        }
+        const deadlineAt =
+          typeof p.deadlineAt === "number" && Number.isFinite(p.deadlineAt)
+            ? p.deadlineAt
+            : undefined;
+        const remainingMs =
+          typeof p.remainingMs === "number" && Number.isFinite(p.remainingMs)
+            ? Math.max(0, p.remainingMs)
+            : undefined;
+        return withSeq({
+          ...base,
+          timeoutWarning: {
+            seat: p.seat,
+            ...(deadlineAt !== undefined ? { deadlineAt } : {}),
+            ...(remainingMs !== undefined ? { remainingMs } : {}),
+          },
+        });
+      }
+
+      case "turn_timeout": {
+        if (!isSeat(p.seat)) {
+          return withSeq(base);
+        }
+        return withSeq({
+          ...base,
+          timeoutWarning: null,
+          timeoutNotice: {
+            seat: p.seat,
+            ...(typeof p.action === "string" ? { action: p.action } : {}),
+          },
         });
       }
 

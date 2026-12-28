@@ -8,6 +8,7 @@ import {
   Flag,
   Globe,
   Lock,
+  LogOut,
   PauseCircle,
   Play,
   RefreshCw,
@@ -31,6 +32,7 @@ import type {
   ProtocolLogEntry,
 } from './clientTypes';
 import {
+  CLOSE_CODE_LEFT,
   CLOSE_CODE_REPLACED,
   CLOSE_CODE_TABLE_EXPIRED,
   RemoteTableTransport,
@@ -40,6 +42,7 @@ import {
   addCasualSeatRobot,
   buildCasualShareLink,
   fetchLiveTableInfo,
+  leaveCasualTable,
   removeCasualSeatRobot,
   removeCasualSeatToken,
   resolveCasualShareOrigin,
@@ -312,6 +315,8 @@ export function LiveBridgeTable({
   const [inviteLinkCopied, setInviteLinkCopied] = useState<boolean>(false);
   const [botActionSeat, setBotActionSeat] = useState<Seat | null>(null);
   const [visibilityUpdating, setVisibilityUpdating] = useState<boolean>(false);
+  const [leavingTable, setLeavingTable] = useState<boolean>(false);
+  const [timeoutTickNow, setTimeoutTickNow] = useState<number>(() => Date.now());
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
   const lastRobotActionKeyRef = useRef<string | null>(null);
   const tableStateRef = useRef<LiveTableState>(tableState);
@@ -383,13 +388,19 @@ export function LiveBridgeTable({
         },
         onCloseNotice: (code, reason) => {
           setCloseNotice({ code, reason });
-          if (code === CLOSE_CODE_TABLE_EXPIRED) {
+          if (code === CLOSE_CODE_LEFT) {
+            intentionalDisconnectRef.current = true;
+            if (tableStateRef.current.role !== 'spec') {
+              removeCasualSeatToken(tId);
+            }
+          } else if (code === CLOSE_CODE_TABLE_EXPIRED) {
             removeCasualSeatToken(tId);
           }
           if (
             isPlayerTokenMode &&
             !intentionalDisconnectRef.current &&
-            code !== CLOSE_CODE_REPLACED
+            code !== CLOSE_CODE_REPLACED &&
+            code !== CLOSE_CODE_LEFT
           ) {
             void lookupSeatRef.current();
           }
@@ -899,6 +910,50 @@ export function LiveBridgeTable({
     }
   };
 
+  useEffect(() => {
+    if (!tableState.timeoutWarning) return;
+    setTimeoutTickNow(Date.now());
+    const id = window.setInterval(() => setTimeoutTickNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [tableState.timeoutWarning]);
+
+  const handleLeaveTable = async () => {
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
+    const seatToken = token.trim();
+    if (
+      isManagedByTournament ||
+      !activeTableId ||
+      !effectiveServerUrl ||
+      !seatToken ||
+      leavingTable
+    ) {
+      return;
+    }
+    setLeavingTable(true);
+    setLastError(null);
+    try {
+      const res = await leaveCasualTable(activeTableId, seatToken, {
+        workerUrl: effectiveServerUrl,
+      });
+      if (!res.ok) {
+        setLastError({
+          v: 1,
+          type: 'error',
+          code: res.status === 401 ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message: t('liveTable.stoelVerlatenFout'),
+        });
+        return;
+      }
+      intentionalDisconnectRef.current = true;
+      transportRef.current?.disconnect();
+      setCloseNotice({ code: CLOSE_CODE_LEFT, reason: 'LEFT' });
+      onExit?.();
+    } finally {
+      setLeavingTable(false);
+    }
+  };
+
   const handleBid = (call: string) => {
     if (!canBidNow) return;
     setLastError(null);
@@ -1234,6 +1289,18 @@ export function LiveBridgeTable({
     () =>
       (tableState.pendingExplanationRequests ?? []).filter((req) =>
         canExplainBid(tableState, req.bidIndex)
+      ),
+    [tableState]
+  );
+
+  const waitingExplanationRequests = useMemo(
+    () =>
+      (tableState.pendingExplanationRequests ?? []).filter(
+        (req) =>
+          tableState.role !== 'spec' &&
+          tableState.role !== null &&
+          req.by === tableState.role &&
+          !canExplainBid(tableState, req.bidIndex)
       ),
     [tableState]
   );
@@ -1672,6 +1739,25 @@ export function LiveBridgeTable({
           )}
 
           {!isManagedByTournament &&
+            Boolean((tableId || tableState.tableId).trim()) &&
+            Boolean(token.trim()) && (
+              <button
+                type="button"
+                data-testid="live-leave-table-btn"
+                disabled={leavingTable}
+                onClick={() => void handleLeaveTable()}
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-300/40 bg-red-950/60 hover:bg-red-900/80 text-xs font-semibold text-red-50 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {leavingTable
+                    ? t('liveTable.stoelVerlatenBezig')
+                    : t('liveTable.stoelVerlatenKnop')}
+                </span>
+              </button>
+            )}
+
+          {!isManagedByTournament &&
             tableState.role !== 'spec' &&
             requestedRole !== 'spec' &&
             Boolean(tableId.trim() || tableState.tableId.trim()) && (
@@ -1937,6 +2023,15 @@ export function LiveBridgeTable({
                 <span>{t('networkPanel.reconnectKnop')}</span>
               </button>
             </div>
+          ) : effectiveCloseCode === CLOSE_CODE_LEFT ? (
+            <div
+              data-testid="live-close-notice-4002"
+              role="status"
+              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100 flex items-center gap-2 text-xs font-medium"
+            >
+              <LogOut className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.verlatenMelding4002')}</span>
+            </div>
           ) : status === 'auth_failed' ? (
             <div
               data-testid="live-auth-failed-banner"
@@ -2020,6 +2115,60 @@ export function LiveBridgeTable({
             >
               <PauseCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
               <span>{t('liveTable.gepauzeerdMelding')}</span>
+            </div>
+          ) : tableState.timeoutWarning ? (
+            (() => {
+              const warning = tableState.timeoutWarning;
+              const isOwnWarning = tableState.role === warning.seat;
+              const remainingSeconds =
+                typeof warning.deadlineAt === 'number'
+                  ? Math.max(0, Math.ceil((warning.deadlineAt - timeoutTickNow) / 1000))
+                  : typeof warning.remainingMs === 'number'
+                    ? Math.max(0, Math.ceil(warning.remainingMs / 1000))
+                    : 0;
+              return (
+                <div
+                  data-testid="live-timeout-warning-banner"
+                  role={isOwnWarning ? 'alert' : 'status'}
+                  className={`px-3 py-2 rounded-lg border flex items-center gap-2 text-xs tabular-nums ${
+                    isOwnWarning
+                      ? 'border-amber-400 bg-amber-100 dark:bg-amber-950/70 text-amber-950 dark:text-amber-100 font-semibold'
+                      : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-medium'
+                  }`}
+                >
+                  <Clock
+                    className={`w-4 h-4 shrink-0 ${
+                      isOwnWarning
+                        ? 'text-amber-700 dark:text-amber-300'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {isOwnWarning
+                      ? t('liveTable.timeoutWaarschuwingEigen', {
+                          seconds: String(remainingSeconds),
+                        })
+                      : t('liveTable.timeoutWaarschuwingAnder', {
+                          seat: getFullSeatName(warning.seat, taal),
+                          seconds: String(remainingSeconds),
+                        })}
+                  </span>
+                </div>
+              );
+            })()
+          ) : tableState.timeoutNotice ? (
+            <div
+              data-testid="live-timeout-banner"
+              role="status"
+              className="px-3 py-2 rounded-lg border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/50 text-sky-950 dark:text-sky-100 flex items-center gap-2 text-xs font-medium"
+            >
+              <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              <span>
+                {t('liveTable.timeoutBotOvername', {
+                  seat: getFullSeatName(tableState.timeoutNotice.seat, taal),
+                })}
+              </span>
             </div>
           ) : null}
         </div>
@@ -2548,6 +2697,17 @@ export function LiveBridgeTable({
                     </div>
                   );
                 })}
+
+                {waitingExplanationRequests.map((req) => (
+                  <div
+                    key={`wait-${req.bidIndex}`}
+                    data-testid={`live-explanation-waiting-${req.bidIndex}`}
+                    className="px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5"
+                  >
+                    <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>{t('liveTable.uitlegGevraagdWachtLabel')}</span>
+                  </div>
+                ))}
               </div>
             </section>
 

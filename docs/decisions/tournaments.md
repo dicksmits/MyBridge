@@ -337,5 +337,17 @@ Status: actief
 Bron: sessie 443
 Besluit: `canViewAlertText` voor `spec` gewijzigd van `true` naar `false` —
 Reden: sluit exact aan op backend-privacy (`alertText`/`explanation` alleen voor bieder en tegenstanders; partner en `spec` zien uitsluitend `alert: true`).
+
+### TRN-S444-1
+Status: actief
+Bron: sessie 444
+Besluit: `bid_made`-verrijking met `bidIndex` en `alertText`/`explanation` passeert de `seq <= lastSeq`-guard zonder nieuw bod toe te voegen —
+Reden: het gerichte tweede `bid_made`-event kan dezelfde `seq` delen als de brede broadcast.
+
+### TRN-S444-2
+Status: actief
+Bron: sessie 444
+Besluit: Bij `CLOSE_CODE_LEFT` (`4002`) wordt geen reconnect gestart en wordt het lokale token alleen gewist voor spelers (`role !== 'spec'`) —
+Reden: voorkomt dat een vertrekkende toeschouwer per ongeluk een spelerstoken in hetzelfde browserprofiel verwijdert.
 <!-- END GENERATED DECISIONS -->
 

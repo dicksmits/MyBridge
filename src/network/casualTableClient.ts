@@ -1097,3 +1097,73 @@ export async function updateCasualTableVisibility(
   }
 }
 
+export type LeaveCasualTableMode = 'replaced_by_bot' | 'vacated' | 'noop';
+
+export type LeaveCasualTableResult =
+  | {
+      ok: true;
+      mode: LeaveCasualTableMode;
+    }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+/**
+ * 7. Verlaat een casual tafel of geeft een stoel op (POST /tables/:tableId/leave).
+ * Vereist `X-Seat-Token` (speler- of spec-token). Wist het opgeslagen stoeltoken bij 200 OK (tenzij `mode === 'noop'`).
+ */
+export async function leaveCasualTable(
+  tableId: string,
+  seatToken: string,
+  opts?: CasualRequestOptions
+): Promise<LeaveCasualTableResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, status: 404, errorCode: 'NOT_FOUND' };
+  }
+  const cleanToken = seatToken.trim();
+  if (!cleanToken) {
+    return { ok: false, status: 401, errorCode: 'UNAUTHORIZED' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/leave`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'X-Seat-Token': cleanToken,
+      },
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const rawMode = obj.mode;
+    const mode: LeaveCasualTableMode =
+      rawMode === 'replaced_by_bot' || rawMode === 'vacated' || rawMode === 'noop'
+        ? rawMode
+        : 'vacated';
+    if (mode !== 'noop') {
+      removeCasualSeatToken(cleanId);
+    }
+    return { ok: true, mode };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}

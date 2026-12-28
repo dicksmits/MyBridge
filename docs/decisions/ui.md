@@ -2667,6 +2667,12 @@ Status: actief
 Bron: sessie 443
 Besluit: Neutrale alert-vlag in biedverloop blijft `*` binnen een amber badge —
 Reden: behoudt compatibiliteit met bestaande regressietests zonder visuele drukte (Sessie 420).
+
+### UI-S444-1
+Status: actief
+Bron: sessie 444
+Besluit: Timeout-meldingen gebruiken het bestaande `min-h-[44px]`-meldingsslot met `tabular-nums` —
+Reden: waarborgt Zero Layout Shift conform `docs/ui-standaard.md`.
 <!-- END GENERATED DECISIONS -->
 
 

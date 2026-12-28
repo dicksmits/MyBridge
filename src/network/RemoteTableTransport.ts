@@ -29,6 +29,7 @@ const AUTH_REJECT_ERROR_CODES = new Set([
 ]);
 
 export const CLOSE_CODE_REPLACED = 4001;
+export const CLOSE_CODE_LEFT = 4002;
 export const CLOSE_CODE_TABLE_EXPIRED = 4004;
 export const CLOSE_CODE_AUTH_FAILED = 4008;
 const RECONNECT_DELAY_MS = 1000;
@@ -137,7 +138,7 @@ export class RemoteTableTransport implements TableTransport {
   private boardNo: number | null = null;
   private lastSeq = 0;
   private manualClose = false;
-  private stopReason: "none" | "replaced" | "auth_failed" | "expired" = "none";
+  private stopReason: "none" | "replaced" | "auth_failed" | "expired" | "left" = "none";
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private currentOpts: TableConnectOptions | null = null;
   private logCounter = 0;
@@ -336,6 +337,9 @@ export class RemoteTableTransport implements TableTransport {
       if (closeCode === CLOSE_CODE_REPLACED) {
         this.stopReason = "replaced";
         this.events.onCloseNotice?.(CLOSE_CODE_REPLACED, closeReason || "REPLACED");
+      } else if (closeCode === CLOSE_CODE_LEFT) {
+        this.stopReason = "left";
+        this.events.onCloseNotice?.(CLOSE_CODE_LEFT, closeReason || "LEFT");
       } else if (closeCode === CLOSE_CODE_TABLE_EXPIRED) {
         this.stopReason = "expired";
         this.events.onCloseNotice?.(CLOSE_CODE_TABLE_EXPIRED, closeReason || "TABLE_EXPIRED");
