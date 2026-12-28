@@ -355,5 +355,11 @@ Status: actief
 Bron: sessie 445
 Besluit: Chatberichten worden in memory als ringbuffer van max. 50 unieke `id`-entries bijgehouden en nooit in `localStorage` bewaard —
 Reden: sluit exact aan op backend-ringbuffer en Sessie 441-privacy.
+
+### TRN-S446-1
+Status: actief
+Bron: sessie 446
+Besluit: `canReleaseDisconnectedSeat` vereist `status === 'open'` én dat de eigen stoel niet als `connected === false` in `seats` staat —
+Reden: voorkomt vrijgeven door een losgekoppelde speler.
 <!-- END GENERATED DECISIONS -->
 

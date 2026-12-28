@@ -2679,6 +2679,12 @@ Status: actief
 Bron: sessie 445
 Besluit: Chatpaneel is standaard ingeklapt met een ongelezen-teller (`tabular-nums`) en gebruikt een vaste `h-[180px]`-scrollcontainer wanneer open —
 Reden: stoort de biedbox/kaarten niet en houdt de layout rustig (Zero Layout Shift).
+
+### UI-S446-1
+Status: actief
+Bron: sessie 446
+Besluit: In-app bevestigingsdialoog (`role="dialog"`) gebruikt i.p.v. `window.confirm` —
+Reden: werkt betrouwbaar in iframe-omgevingen en sluit visueel aan op de bestaande claim-dialoog.
 <!-- END GENERATED DECISIONS -->
 
 

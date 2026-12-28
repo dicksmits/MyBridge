@@ -45,6 +45,7 @@ import {
   buildCasualShareLink,
   fetchLiveTableInfo,
   leaveCasualTable,
+  releaseCasualSeat,
   removeCasualSeatRobot,
   removeCasualSeatToken,
   resolveCasualShareOrigin,
@@ -330,6 +331,7 @@ export function LiveBridgeTable({
   const [claimReason, setClaimReason] = useState<string>('');
   const [inviteLinkCopied, setInviteLinkCopied] = useState<boolean>(false);
   const [botActionSeat, setBotActionSeat] = useState<Seat | null>(null);
+  const [releaseConfirmSeat, setReleaseConfirmSeat] = useState<Seat | null>(null);
   const [visibilityUpdating, setVisibilityUpdating] = useState<boolean>(false);
   const [leavingTable, setLeavingTable] = useState<boolean>(false);
   const [timeoutTickNow, setTimeoutTickNow] = useState<number>(() => Date.now());
@@ -802,6 +804,13 @@ export function LiveBridgeTable({
     Boolean((tableId || tableState.tableId).trim()) &&
     Boolean(serverUrl.trim() || resolveWorkerUrl()) &&
     Boolean(token.trim());
+  const mySeatInfo =
+    isPlayer && tableState.role && tableState.role !== 'spec'
+      ? tableState.seats.find((s) => s.seat === tableState.role)
+      : undefined;
+  const isCallerConnected =
+    status === 'open' && (!mySeatInfo || mySeatInfo.connected !== false);
+  const canReleaseDisconnectedSeat = canManageCasualBots && isCallerConnected;
 
   const handleStartBoard = () => {
     if (!canStartBoard) return;
@@ -868,6 +877,61 @@ export function LiveBridgeTable({
         return;
       }
       setTableState((prev) => applyRobotSeatUpdate(prev, res.update));
+    } finally {
+      setBotActionSeat(null);
+    }
+  };
+
+  const handleReleaseSeat = async (seat: Seat) => {
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
+    const seatToken = token.trim();
+    setReleaseConfirmSeat(null);
+    if (
+      !canReleaseDisconnectedSeat ||
+      !activeTableId ||
+      !effectiveServerUrl ||
+      !seatToken ||
+      botActionSeat
+    ) {
+      return;
+    }
+    setBotActionSeat(seat);
+    setLastError(null);
+    try {
+      const res = await releaseCasualSeat(activeTableId, seat, seatToken, {
+        workerUrl: effectiveServerUrl,
+      });
+      if (!res.ok) {
+        let message: string;
+        if (res.errorCode === 'INVALID_TOKEN' || res.status === 401) {
+          message = t('liveTable.releaseFoutInvalidToken');
+        } else if (res.errorCode === 'SPECTATOR_FORBIDDEN') {
+          message = t('liveTable.releaseFoutSpectatorForbidden');
+        } else if (res.errorCode === 'TOURNAMENT_TABLE_FORBIDDEN') {
+          message = t('liveTable.releaseFoutTournamentForbidden');
+        } else if (res.errorCode === 'CALLER_NOT_CONNECTED') {
+          message = t('liveTable.releaseFoutCallerNotConnected');
+        } else if (res.errorCode === 'CANNOT_RELEASE_SELF') {
+          message = t('liveTable.releaseFoutCannotReleaseSelf');
+        } else if (res.errorCode === 'SEAT_NOT_OCCUPIED') {
+          message = t('liveTable.releaseFoutSeatNotOccupied');
+        } else if (res.errorCode === 'SEAT_STILL_CONNECTED' || res.status === 409) {
+          message = t('liveTable.releaseFoutSeatStillConnected');
+        } else {
+          message = t('liveTable.releaseFoutAlgemeen');
+        }
+        setLastError({
+          v: 1,
+          type: 'error',
+          code: res.status === 401 ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message,
+        });
+        return;
+      }
+      if (res.update) {
+        setTableState((prev) => applyRobotSeatUpdate(prev, res.update!));
+      }
     } finally {
       setBotActionSeat(null);
     }
@@ -1559,6 +1623,19 @@ export function LiveBridgeTable({
                 className="text-[10px] font-semibold px-2 py-0.5 rounded border border-emerald-400/60 bg-emerald-800/80 text-emerald-50 hover:bg-emerald-700 disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
                 {t('liveTable.botPlaatsenKnop')}
+              </button>
+            ) : canReleaseDisconnectedSeat &&
+              !info.connected &&
+              !info.isRobot &&
+              Boolean(info.name?.trim()) ? (
+              <button
+                type="button"
+                data-testid={`live-seat-release-${seat}`}
+                disabled={botActionSeat !== null}
+                onClick={() => setReleaseConfirmSeat(seat)}
+                className="text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-300/60 bg-amber-950/60 text-amber-100 hover:bg-amber-900/80 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              >
+                {t('liveTable.stoelVrijgevenKnop')}
               </button>
             ) : null}
           </div>
@@ -3174,6 +3251,62 @@ export function LiveBridgeTable({
                   className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {t('liveTable.claimIndienenKnop')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bevestigingsdialoog voor vrijgeven van een niet-verbonden menselijke stoel */}
+        {releaseConfirmSeat && (
+          <div
+            data-testid="live-release-seat-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="live-release-seat-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setReleaseConfirmSeat(null);
+            }}
+          >
+            <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 space-y-3 text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between gap-2">
+                <h2
+                  id="live-release-seat-modal-title"
+                  className="text-sm font-bold text-slate-900 dark:text-white"
+                >
+                  {t('liveTable.stoelVrijgevenTitel')}
+                </h2>
+                <button
+                  type="button"
+                  aria-label={t('liveTable.stoelVrijgevenAnnuleerKnop')}
+                  onClick={() => setReleaseConfirmSeat(null)}
+                  className="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {t('liveTable.stoelVrijgevenBevestiging', {
+                  seat: getFullSeatName(releaseConfirmSeat, taal),
+                })}
+              </p>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  data-testid="live-release-seat-cancel-btn"
+                  onClick={() => setReleaseConfirmSeat(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {t('liveTable.stoelVrijgevenAnnuleerKnop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="live-release-seat-confirm-btn"
+                  onClick={() => void handleReleaseSeat(releaseConfirmSeat)}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
+                >
+                  {t('liveTable.stoelVrijgevenBevestigKnop')}
                 </button>
               </div>
             </div>

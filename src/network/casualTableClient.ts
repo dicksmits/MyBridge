@@ -1167,3 +1167,96 @@ export async function leaveCasualTable(
     };
   }
 }
+
+export type ReleaseCasualSeatMode = 'replaced_by_bot' | 'vacated';
+
+export type ReleaseCasualSeatResult =
+  | {
+      ok: true;
+      mode: ReleaseCasualSeatMode;
+      seat: CasualSeat;
+      update?: RobotSeatUpdateResultPayload;
+    }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+/**
+ * 8. Geeft een niet-verbonden menselijke stoel vrij of vervangt deze door een bot
+ * tijdens een actief bord (POST /tables/:tableId/seats/:seat/release).
+ * Vereist een geldig eigen speler-token (`X-Seat-Token`, geen spec-token).
+ */
+export async function releaseCasualSeat(
+  tableId: string,
+  seat: CasualSeat,
+  seatToken: string,
+  opts?: CasualRequestOptions
+): Promise<ReleaseCasualSeatResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, status: 404, errorCode: 'NOT_FOUND' };
+  }
+  const cleanToken = seatToken.trim();
+  if (!cleanToken) {
+    return { ok: false, status: 401, errorCode: 'INVALID_TOKEN' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(
+      `${base}/tables/${encodeURIComponent(cleanId)}/seats/${encodeURIComponent(seat)}/release`,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'X-Seat-Token': cleanToken,
+        },
+      }
+    );
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const rawMode = obj.mode;
+    const isRobot = obj.isRobot === true || rawMode === 'replaced_by_bot';
+    const mode: ReleaseCasualSeatMode =
+      rawMode === 'replaced_by_bot' || isRobot ? 'replaced_by_bot' : 'vacated';
+    const resolvedSeat =
+      obj.seat === 'N' || obj.seat === 'O' || obj.seat === 'Z' || obj.seat === 'W'
+        ? obj.seat
+        : seat;
+    const name =
+      typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : undefined;
+    const boardNo =
+      typeof obj.boardNo === 'number' && Number.isFinite(obj.boardNo)
+        ? obj.boardNo
+        : undefined;
+    const robotMeta = parseRobotMeta(obj.robotMeta);
+    const update: RobotSeatUpdateResultPayload = {
+      seat: resolvedSeat,
+      isRobot: mode === 'replaced_by_bot',
+      ...(mode === 'replaced_by_bot' && name ? { name } : {}),
+      ...(boardNo !== undefined ? { boardNo } : {}),
+      ...(robotMeta ? { robotMeta } : {}),
+    };
+    return { ok: true, mode, seat: resolvedSeat, update };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+

@@ -463,5 +463,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 443 | "Sessie 443 (na Alpha 1.2.0) — Sync protocol.ts + Alerts & uitleg in de UI" | tournaments | 4 | – |
 | 444 | "Sessie 444 (na Alpha 1.2.0) — Alerts & uitleg fixes, POST /leave en timeout-banners" | tournaments | 5 | – |
 | 445 | "Sessie 445 (na Alpha 1.2.0) — Tafelchat op casual netwerktafels" | tournaments | 4 | – |
+| 446 | "Sessie 446 (na Alpha 1.2.0) — Losgekoppelde stoel vrijgeven (POST /release)" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 
