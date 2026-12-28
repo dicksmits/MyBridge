@@ -1675,6 +1675,7 @@ export const nlVertalingen = {
     botPlaatsenKnop: 'Bot plaatsen',
     botVerwijderenKnop: 'Bot verwijderen',
     botActieFoutBezet: 'Deze stoel is inmiddels bezet door een speler.',
+    botActieFoutGeenRechten: 'Geen rechten om bots te beheren (geldig speler-stoeltoken vereist).',
     botActieFoutAlgemeen: 'Bot-actie mislukt. Probeer het opnieuw.',
     namensRobotLabel: 'Namens {seat} (bot)',
     tafelOpenLabel: 'Open',

@@ -1685,6 +1685,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     botPlaatsenKnop: 'Ajouter bot',
     botVerwijderenKnop: 'Retirer bot',
     botActieFoutBezet: 'Cette place est déjà occupée par un joueur.',
+    botActieFoutGeenRechten: 'Non autorisé à gérer les bots (jeton de place joueur valide requis).',
     botActieFoutAlgemeen: 'Action bot échouée. Veuillez réessayer.',
     namensRobotLabel: 'Au nom de {seat} (bot)',
     tafelOpenLabel: 'Ouvert',

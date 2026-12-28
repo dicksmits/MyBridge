@@ -903,10 +903,13 @@ export async function addCasualSeatRobot(
   }
   const botName = (name ?? '').trim() || `Bot ${seat}`;
   const seatToken = opts?.seatToken?.trim() ?? '';
+  if (!seatToken) {
+    return { ok: false, status: 401, errorCode: 'UNAUTHORIZED' };
+  }
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
-    ...(seatToken ? { 'X-Seat-Token': seatToken } : {}),
+    'X-Seat-Token': seatToken,
   };
   try {
     const res = await fetcher(
@@ -976,9 +979,12 @@ export async function removeCasualSeatRobot(
     return { ok: false, errorCode: 'NO_FETCH' };
   }
   const seatToken = opts?.seatToken?.trim() ?? '';
+  if (!seatToken) {
+    return { ok: false, status: 401, errorCode: 'UNAUTHORIZED' };
+  }
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    ...(seatToken ? { 'X-Seat-Token': seatToken } : {}),
+    'X-Seat-Token': seatToken,
   };
   try {
     const res = await fetcher(

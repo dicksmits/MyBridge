@@ -726,11 +726,14 @@ export function LiveBridgeTable({
   const canManageCasualBots =
     !isManagedByTournament &&
     isPlayer &&
+    requestedRole !== 'spec' &&
+    Boolean(token.trim()) &&
     Boolean((tableId || tableState.tableId).trim()) &&
     Boolean(serverUrl.trim());
   const canToggleVisibility =
     !isManagedByTournament &&
     isPlayer &&
+    requestedRole !== 'spec' &&
     typeof tableState.isOpen === 'boolean' &&
     Boolean((tableId || tableState.tableId).trim()) &&
     Boolean(serverUrl.trim() || resolveWorkerUrl()) &&
@@ -745,24 +748,28 @@ export function LiveBridgeTable({
   const handleAddBot = async (seat: Seat) => {
     const activeTableId = (tableState.tableId || tableId).trim();
     const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
-    if (!canManageCasualBots || !activeTableId || !effectiveServerUrl || botActionSeat) return;
+    const seatToken = token.trim();
+    if (!canManageCasualBots || !activeTableId || !effectiveServerUrl || !seatToken || botActionSeat) return;
     setBotActionSeat(seat);
     setLastError(null);
     try {
       const displaySeat = getDisplaySeatLabel(seat, taal);
       const res = await addCasualSeatRobot(activeTableId, seat, `Bot ${displaySeat}`, {
         workerUrl: effectiveServerUrl,
-        seatToken: token.trim() || undefined,
+        seatToken,
       });
       if (!res.ok) {
+        const isUnauthorized = res.status === 401 || res.errorCode === 'UNAUTHORIZED';
         const isOccupied = res.status === 409 || res.errorCode === 'SEAT_OCCUPIED';
         setLastError({
           v: 1,
           type: 'error',
-          code: 'FORBIDDEN',
-          message: isOccupied
-            ? t('liveTable.botActieFoutBezet')
-            : t('liveTable.botActieFoutAlgemeen'),
+          code: isUnauthorized ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message: isUnauthorized
+            ? t('liveTable.botActieFoutGeenRechten')
+            : isOccupied
+              ? t('liveTable.botActieFoutBezet')
+              : t('liveTable.botActieFoutAlgemeen'),
         });
         return;
       }
@@ -775,20 +782,24 @@ export function LiveBridgeTable({
   const handleRemoveBot = async (seat: Seat) => {
     const activeTableId = (tableState.tableId || tableId).trim();
     const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
-    if (!canManageCasualBots || !activeTableId || !effectiveServerUrl || botActionSeat) return;
+    const seatToken = token.trim();
+    if (!canManageCasualBots || !activeTableId || !effectiveServerUrl || !seatToken || botActionSeat) return;
     setBotActionSeat(seat);
     setLastError(null);
     try {
       const res = await removeCasualSeatRobot(activeTableId, seat, {
         workerUrl: effectiveServerUrl,
-        seatToken: token.trim() || undefined,
+        seatToken,
       });
       if (!res.ok) {
+        const isUnauthorized = res.status === 401 || res.errorCode === 'UNAUTHORIZED';
         setLastError({
           v: 1,
           type: 'error',
-          code: 'FORBIDDEN',
-          message: t('liveTable.botActieFoutAlgemeen'),
+          code: isUnauthorized ? 'INVALID_TOKEN' : 'FORBIDDEN',
+          message: isUnauthorized
+            ? t('liveTable.botActieFoutGeenRechten')
+            : t('liveTable.botActieFoutAlgemeen'),
         });
         return;
       }
@@ -1173,7 +1184,8 @@ export function LiveBridgeTable({
     const isDealer = tableState.dealer === seat;
     const isDeclarer = tableState.declarer === seat;
     const isDummy = tableState.dummySeat === seat;
-    const isMe = tableState.role === seat;
+    const isMe =
+      tableState.role !== null && tableState.role !== 'spec' && tableState.role === seat;
 
     return (
       <div
@@ -1249,7 +1261,8 @@ export function LiveBridgeTable({
     const isDealer = tableState.dealer === seat;
     const isDeclarer = tableState.declarer === seat;
     const isDummy = tableState.dummySeat === seat;
-    const isMe = tableState.role === seat;
+    const isMe =
+      tableState.role !== null && tableState.role !== 'spec' && tableState.role === seat;
 
     return (
       <div
@@ -1576,6 +1589,7 @@ export function LiveBridgeTable({
 
           {!isManagedByTournament &&
             tableState.role !== 'spec' &&
+            requestedRole !== 'spec' &&
             Boolean(tableId.trim() || tableState.tableId.trim()) && (
               <button
                 type="button"

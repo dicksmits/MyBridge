@@ -129,11 +129,17 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
         })
       );
 
-    const addRes = await addCasualSeatRobot(TABLE_ID, 'W', 'Bot W', { workerUrl: WORKER });
+    const addRes = await addCasualSeatRobot(TABLE_ID, 'W', 'Bot W', {
+      workerUrl: WORKER,
+      seatToken: 'tok_seat_N_438',
+    });
     expect(addRes.ok).toBe(true);
     if (!addRes.ok) return;
     expect(fetchMock.mock.calls[0][0]).toBe(`${WORKER}/tables/${TABLE_ID}/seats/W/robot`);
     expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>)['X-Seat-Token']).toBe(
+      'tok_seat_N_438'
+    );
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ name: 'Bot W' });
 
     let state = applyRobotSeatUpdate(createInitialLiveTableState(TABLE_ID), addRes.update);
@@ -144,11 +150,17 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
     });
     expect(state.robotMeta).toEqual({ executors: { W: 'N' }, epoch: 1 });
 
-    const delRes = await removeCasualSeatRobot(TABLE_ID, 'W', { workerUrl: WORKER });
+    const delRes = await removeCasualSeatRobot(TABLE_ID, 'W', {
+      workerUrl: WORKER,
+      seatToken: 'tok_seat_N_438',
+    });
     expect(delRes.ok).toBe(true);
     if (!delRes.ok) return;
     expect(fetchMock.mock.calls[1][0]).toBe(`${WORKER}/tables/${TABLE_ID}/seats/W/robot`);
     expect(fetchMock.mock.calls[1][1]?.method).toBe('DELETE');
+    expect((fetchMock.mock.calls[1][1]?.headers as Record<string, string>)['X-Seat-Token']).toBe(
+      'tok_seat_N_438'
+    );
 
     state = applyRobotSeatUpdate(state, delRes.update);
     const seatW = state.seats.find((s) => s.seat === 'W');
@@ -157,7 +169,10 @@ describe('Sessie 438 — Table info, seat bots en robot-executor actingSeat', ()
     expect(seatW?.connected).toBe(false);
     expect(state.robotMeta).toEqual({ executors: {}, epoch: 2 });
 
-    const conflict = await addCasualSeatRobot(TABLE_ID, 'N', 'Bot N', { workerUrl: WORKER });
+    const conflict = await addCasualSeatRobot(TABLE_ID, 'N', 'Bot N', {
+      workerUrl: WORKER,
+      seatToken: 'tok_seat_N_438',
+    });
     expect(conflict.ok).toBe(false);
     if (!conflict.ok) {
       expect(conflict.status).toBe(409);

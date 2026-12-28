@@ -329,7 +329,7 @@ Reden: voorkomt verkeerde beginstand vóór backendbevestiging uit `/info`.
 ### TRN-S442-2
 Status: actief
 Bron: sessie 442
-Besluit: `spec`-join gebruikt `POST /tables/:tableId/join` met `seat: 'spec'` en slaat het token niet op in `mybridge_casual_seat_tokens` —
-Reden: voorkomt dat een kijkertoken per ongeluk als speler-stoeltoken hergebruikt wordt.
+Besluit: `X-Seat-Token` verplicht op `POST|DELETE /tables/:tableId/seats/:seat/robot` en op `PATCH /visibility`; `spec`-join slaat geen speler-token op —
+Reden: sluit 1-op-1 aan op backend-auth zonder lekkage tussen speler- en kijkersessies.
 <!-- END GENERATED DECISIONS -->
 

@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nProvider } from '../src/i18n';
 import {
+  addCasualSeatRobot,
   fetchLiveTableInfo,
   fetchOpenCasualTables,
   joinCasualTable,
+  removeCasualSeatRobot,
   updateCasualTableVisibility,
   type CasualOpenTable,
   type CasualSeatsMap,
@@ -358,5 +360,153 @@ describe('Sessie 442 — Toeschouwer (spec) in lobby, Open/Privé-toggle en sche
     );
     expect(tournPlayerHtml).not.toContain('data-testid="live-visibility-toggle-btn"');
     expect(tournPlayerHtml).not.toContain('data-testid="live-seat-add-bot-O"');
+  });
+
+  it('d) spec met exact dezelfde naam als speler N (incl. localStorage) krijgt nooit "jij", bot-knoppen of Open/Privé-toggle', () => {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(
+        'mybridge_casual_seat_tokens',
+        JSON.stringify({
+          [TABLE_OPEN_FULL]: {
+            seat: 'N',
+            token: 'tok_saved_N_same_name',
+            name: 'Dick',
+            updatedAt: Date.now(),
+          },
+        })
+      );
+    }
+
+    const specSameNameHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlHash={`#server=${WORKER}&table=${TABLE_OPEN_FULL}&token=tok_spec_442&role=spec&name=Dick`}
+          defaultClientName="Dick"
+          initialState={{
+            ...createInitialLiveTableState(TABLE_OPEN_FULL),
+            role: 'spec',
+            phase: 'WAITING_FOR_PLAYERS',
+            isOpen: true,
+            managedByTournament: false,
+            seats: [
+              { seat: 'N', connected: true, name: 'Dick', isRobot: false },
+              { seat: 'O', connected: false, isRobot: false },
+              { seat: 'Z', connected: false, isRobot: false },
+              { seat: 'W', connected: false, name: 'Bot W', isRobot: true },
+            ],
+          }}
+          initialConnectionStatus="open"
+        />
+      </I18nProvider>
+    );
+
+    expect(specSameNameHtml).toContain('Dick');
+    expect(specSameNameHtml).not.toContain('>jij<');
+    expect(specSameNameHtml).not.toContain('data-testid="live-visibility-toggle-btn"');
+    expect(specSameNameHtml).not.toContain('data-testid="live-seat-add-bot-O"');
+    expect(specSameNameHtml).not.toContain('data-testid="live-seat-remove-bot-W"');
+    expect(specSameNameHtml).not.toContain('data-testid="live-copy-invite-link-btn"');
+
+    // Speler zonder geldig stoeltoken ziet ook geen bot-knoppen
+    const noTokenPlayerHtml = renderToStaticMarkup(
+      <I18nProvider initieleTaal="nl">
+        <LiveBridgeTable
+          initialUrlHash={`#server=${WORKER}&table=${TABLE_OPEN_FULL}&role=N&name=Dick`}
+          initialState={{
+            ...createInitialLiveTableState(TABLE_OPEN_FULL),
+            role: 'N',
+            phase: 'WAITING_FOR_PLAYERS',
+            isOpen: true,
+            managedByTournament: false,
+            seats: [
+              { seat: 'N', connected: true, name: 'Dick', isRobot: false },
+              { seat: 'O', connected: false, isRobot: false },
+              { seat: 'Z', connected: false, isRobot: false },
+              { seat: 'W', connected: false, name: 'Bot W', isRobot: true },
+            ],
+          }}
+          initialConnectionStatus="open"
+        />
+      </I18nProvider>
+    );
+    expect(noTokenPlayerHtml).not.toContain('data-testid="live-seat-add-bot-O"');
+    expect(noTokenPlayerHtml).not.toContain('data-testid="live-seat-remove-bot-W"');
+    expect(noTokenPlayerHtml).not.toContain('data-testid="live-visibility-toggle-btn"');
+  });
+
+  it('e) POST en DELETE /tables/:tableId/seats/:seat/robot vereisen en sturen altijd X-Seat-Token en vangen 401 af', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            seat: 'W',
+            isRobot: true,
+            name: 'Bot W',
+            robotMeta: { executors: { W: 'N' }, epoch: 1 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            seat: 'W',
+            isRobot: false,
+            robotMeta: { executors: {}, epoch: 2 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: false, error: 'UNAUTHORIZED' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    // Zonder speler-stoeltoken direct 401 UNAUTHORIZED zonder fetch-call
+    const addNoToken = await addCasualSeatRobot(TABLE_OPEN_FULL, 'W', 'Bot W', {
+      workerUrl: WORKER,
+      fetchImpl: fetchMock,
+    });
+    expect(addNoToken).toMatchObject({ ok: false, status: 401, errorCode: 'UNAUTHORIZED' });
+    const delNoToken = await removeCasualSeatRobot(TABLE_OPEN_FULL, 'W', {
+      workerUrl: WORKER,
+      fetchImpl: fetchMock,
+    });
+    expect(delNoToken).toMatchObject({ ok: false, status: 401, errorCode: 'UNAUTHORIZED' });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Met geldig speler-token: POST en DELETE sturen beide X-Seat-Token
+    const addOk = await addCasualSeatRobot(TABLE_OPEN_FULL, 'W', 'Bot W', {
+      workerUrl: WORKER,
+      seatToken: 'tok_seat_N_442',
+      fetchImpl: fetchMock,
+    });
+    expect(addOk.ok).toBe(true);
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>)['X-Seat-Token']).toBe(
+      'tok_seat_N_442'
+    );
+
+    const delOk = await removeCasualSeatRobot(TABLE_OPEN_FULL, 'W', {
+      workerUrl: WORKER,
+      seatToken: 'tok_seat_N_442',
+      fetchImpl: fetchMock,
+    });
+    expect(delOk.ok).toBe(true);
+    expect((fetchMock.mock.calls[1][1]?.headers as Record<string, string>)['X-Seat-Token']).toBe(
+      'tok_seat_N_442'
+    );
+
+    // 401 UNAUTHORIZED van server (bijv. spec-token)
+    const specDenied = await addCasualSeatRobot(TABLE_OPEN_FULL, 'W', 'Bot W', {
+      workerUrl: WORKER,
+      seatToken: 'tok_spec_442',
+      fetchImpl: fetchMock,
+    });
+    expect(specDenied).toMatchObject({ ok: false, status: 401, errorCode: 'UNAUTHORIZED' });
   });
 });

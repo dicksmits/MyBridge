@@ -1681,6 +1681,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     botPlaatsenKnop: 'Add bot',
     botVerwijderenKnop: 'Remove bot',
     botActieFoutBezet: 'This seat is already occupied by a player.',
+    botActieFoutGeenRechten: 'Not authorized to manage bots (valid player seat token required).',
     botActieFoutAlgemeen: 'Bot action failed. Please try again.',
     namensRobotLabel: 'Acting for {seat} (bot)',
     tafelOpenLabel: 'Open',

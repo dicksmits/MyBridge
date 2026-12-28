@@ -242,10 +242,11 @@ describe('Sessie 441 — Privacy, auth-grenzen en build-time debug flag', () => 
 
     await removeCasualSeatRobot(TABLE_ID, 'W', {
       workerUrl: WORKER,
+      seatToken: 'tok_seat_N_441',
       fetchImpl: fetchMock,
     });
     const deleteHeaders = fetchMock.mock.calls[2][1]?.headers as Record<string, string>;
-    expect(deleteHeaders['X-Seat-Token']).toBeUndefined();
+    expect(deleteHeaders['X-Seat-Token']).toBe('tok_seat_N_441');
 
     // CasualTableModal importeert en rendert zonder fouten
     const modalHtml = renderToStaticMarkup(

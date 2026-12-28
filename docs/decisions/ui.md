@@ -2653,14 +2653,8 @@ Reden: robothanden blijven verborgen zodra automatisch bieden werkt.
 ### UI-S442-1
 Status: actief
 Bron: sessie 442
-Besluit: Biedbox en eigen hand volledig verborgen voor `spec` —
-Reden: strikt alleen-lezen weergave voor toeschouwers.
-
-### UI-S442-2
-Status: actief
-Bron: sessie 442
-Besluit: Verouderde assertie in `test/sessie420LiveBridgeTableUpgrade.test.tsx` bewust bijgewerkt (B6): `Dbl (K)` / `Rdbl (RK)` worden nu geverifieerd op een spelerweergave (`role: 'N'`), terwijl `specHtml` controleert dat `live-bidding-box` afwezig is —
-Reden: volgt direct uit de strikte `spec`-privacy-eis van Sessie 442.
+Besluit: Verouderde asserties bewust bijgewerkt (B6) in `test/sessie420LiveBridgeTableUpgrade.test.tsx` (`Dbl`/`Rdbl` op spelerweergave i.p.v. `spec`), `test/sessie438LiveRobotsAndInfo.test.tsx` en `test/sessie441PrivacyAuthAndDebug.test.tsx` (`seatToken` meegegeven op robot-routes) —
+Reden: volgt direct uit het aangescherpte `spec`- en auth-contract.
 <!-- END GENERATED DECISIONS -->
 
 
