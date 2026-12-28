@@ -1323,11 +1323,11 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     expect(statusHtml).toContain('WRONG_PHASE');
 
     // Zonder server= en zonder geconfigureerde VITE_TABLES_WORKER_URL valt de client
-    // NOOIT terug op localhost:5173 maar waarschuwt duidelijk (geïsoleerd van lokale .env.local).
+    // terug op DEFAULT_TABLES_WORKER_URL (nooit op localhost:5173) zonder het token te lekken.
     vi.stubEnv('VITE_TABLES_WORKER_URL', '');
-    let missingServerHtml = '';
+    let defaultServerHtml = '';
     try {
-      missingServerHtml = renderToStaticMarkup(
+      defaultServerHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
           <LiveBridgeTable
             initialUrlSearch=""
@@ -1338,8 +1338,8 @@ describe('Sessie 426 — TdDashboard koppeling aan /pairs, /movement en /rounds/
     } finally {
       vi.unstubAllEnvs();
     }
-    expect(missingServerHtml).toContain('data-testid="live-missing-worker-url-warning"');
-    expect(missingServerHtml).not.toContain('ws://localhost:5173');
-    expect(missingServerHtml).not.toContain('tok_O_nosever');
+    expect(defaultServerHtml).toContain('wss://tables.my-bridge.workers.dev/tables/T1/ws?tournament=test-106');
+    expect(defaultServerHtml).not.toContain('ws://localhost:5173');
+    expect(defaultServerHtml).not.toContain('tok_O_nosever');
   });
 });

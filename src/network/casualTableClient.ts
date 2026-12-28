@@ -1,4 +1,5 @@
-import { getStoredPreferences, normaliseerTdWorkerUrl } from '../utils/playerPreferences';
+import { getWorkerBaseUrl } from '../config/network';
+import { normaliseerTdWorkerUrl } from '../utils/playerPreferences';
 import type { SeatInfo, SnapshotRobotMeta, TablePhase } from './protocol';
 
 export type CasualSeat = 'N' | 'O' | 'Z' | 'W';
@@ -248,21 +249,15 @@ export function removeCasualSeatToken(tableId: string): void {
 }
 
 /**
- * Centrale Worker-URL-resolver met vaste prioriteit:
- * 1. Expliciete override (parameter of URL-param server)
- * 2. import.meta.env.VITE_TABLES_WORKER_URL (directe Vite static replacement)
- * 3. Opgeslagen tdWorkerUrl in localStorage (Voorkeuren)
+ * Centrale Worker-URL-resolver via `src/config/network.ts`:
+ * 1. Expliciete override (argument)
+ * 2. `getWorkerBaseUrl()` (`?worker=` -> localStorage `mybridge_tables_worker_url` -> `VITE_TABLES_WORKER_URL` -> default)
  */
 export function resolveWorkerUrl(explicitUrl?: string): string {
   if (explicitUrl !== undefined) {
     return normaliseerTdWorkerUrl(explicitUrl);
   }
-  const envVal = import.meta.env.VITE_TABLES_WORKER_URL ?? '';
-  const normalizedEnv = normaliseerTdWorkerUrl(envVal);
-  if (normalizedEnv) {
-    return normalizedEnv;
-  }
-  return normaliseerTdWorkerUrl(getStoredPreferences().tdWorkerUrl);
+  return getWorkerBaseUrl();
 }
 
 /** Alias voor bestaande casual-tafel-imports. */

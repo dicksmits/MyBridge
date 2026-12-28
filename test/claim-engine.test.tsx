@@ -3,12 +3,15 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { Kleur, Rang, type Deal } from '../src/types/cards';
 import {
   evalueerClaim,
   detecteerRobotClaim,
   type ClaimVerzoek,
 } from '../src/engine/bridge/claimEngine';
+import { ClaimModal } from '../src/ui/components/ClaimModal';
+import { PlayTable } from '../src/ui/components/PlayTable';
 
 describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
   // Test deal met 3 resterende slagen
@@ -166,10 +169,7 @@ describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
   });
 
   describe('4) UI Integratie: ClaimModal & Claim-knop op PlayTable', () => {
-    it('a) ClaimModal toont automatische controle en de knop Claim indienen', async () => {
-      const { renderToStaticMarkup } = await import('react-dom/server');
-      const { ClaimModal } = await import('../src/ui/components/ClaimModal');
-
+    it('a) ClaimModal toont automatische controle en de knop Claim indienen', () => {
       const html = renderToStaticMarkup(
         <ClaimModal
           isOpen={true}
@@ -185,10 +185,7 @@ describe('Sessie 88 — Claim-Engine & DDS-Adjudicatie (WBF Law 68-71)', () => {
       expect(html).toContain('data-testid="dien-claim-in-btn"');
     });
 
-    it('b) PlayTable toont de Claim knop in de actiebalk tijdens afspel', async () => {
-      const { renderToStaticMarkup } = await import('react-dom/server');
-      const { PlayTable } = await import('../src/ui/components/PlayTable');
-
+    it('b) PlayTable toont de Claim knop in de actiebalk tijdens afspel', () => {
       const html = renderToStaticMarkup(
         <PlayTable
           huidigeSlag={[]}

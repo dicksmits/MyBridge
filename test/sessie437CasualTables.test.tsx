@@ -493,24 +493,25 @@ describe('Sessie 437 — Self-service 4p netwerktafels (lobby, create, join)', (
     expect(getStoredCasualSeatToken('created-id')).toBeNull();
   });
 
-  it('8. gebruikt één centrale Worker-URL-resolver met prioriteit override -> VITE_TABLES_WORKER_URL -> tdWorkerUrl en ondersteunt VITE_PUBLIC_APP_URL', () => {
+  it('8. gebruikt één centrale Worker-URL-resolver via src/config/network.ts en ondersteunt VITE_PUBLIC_APP_URL', () => {
     const store = installMemoryLocalStorage();
-    store.set(
-      'mybridge_player_preferences',
-      JSON.stringify({ tdWorkerUrl: 'https://stored.example.workers.dev' })
-    );
+    store.set('mybridge_tables_worker_url', 'https://stored.example.workers.dev');
 
     vi.stubEnv('VITE_TABLES_WORKER_URL', 'https://env.example.workers.dev/');
     expect(resolveWorkerUrl('https://override.example.workers.dev/')).toBe(
       'https://override.example.workers.dev'
     );
+    expect(resolveWorkerUrl()).toBe('https://stored.example.workers.dev');
+    expect(resolveCasualWorkerUrl()).toBe('https://stored.example.workers.dev');
+    expect(resolveChallengeWorkerUrl()).toBe('https://stored.example.workers.dev');
+
+    store.delete('mybridge_tables_worker_url');
     expect(resolveWorkerUrl()).toBe('https://env.example.workers.dev');
-    expect(resolveCasualWorkerUrl()).toBe('https://env.example.workers.dev');
     expect(resolveChallengeWorkerUrl()).toBe('https://env.example.workers.dev');
 
     vi.stubEnv('VITE_TABLES_WORKER_URL', '');
-    expect(resolveWorkerUrl()).toBe('https://stored.example.workers.dev');
-    expect(resolveChallengeWorkerUrl()).toBe('https://stored.example.workers.dev');
+    expect(resolveWorkerUrl()).toBe('https://tables.my-bridge.workers.dev');
+    expect(resolveChallengeWorkerUrl()).toBe('https://tables.my-bridge.workers.dev');
 
     vi.stubEnv('VITE_PUBLIC_APP_URL', 'https://play.mybridge.app///');
     expect(resolveCasualShareOrigin('http://localhost:5173')).toBe('https://play.mybridge.app');
@@ -582,12 +583,14 @@ describe('Sessie 437 — Self-service 4p netwerktafels (lobby, create, join)', (
   });
 
   it('10. houdt directe env-toegang, centrale resolver, token-opschoning bij INVALID_TOKEN en F5 hash-sync aan in broncode', () => {
+    const networkConfigSrc = readFileSync('src/config/network.ts', 'utf8');
     const clientSrc = readFileSync('src/network/casualTableClient.ts', 'utf8');
     const challengeSrc = readFileSync('src/network/challengeClient.ts', 'utf8');
     const liveSrc = readFileSync('src/network/LiveBridgeTable.tsx', 'utf8');
     const appSrc = readFileSync('src/App.tsx', 'utf8');
 
-    expect(clientSrc).toContain('import.meta.env.VITE_TABLES_WORKER_URL');
+    expect(networkConfigSrc).toContain('import.meta.env.VITE_TABLES_WORKER_URL');
+    expect(clientSrc).toContain('getWorkerBaseUrl');
     expect(clientSrc).toContain('import.meta.env.VITE_PUBLIC_APP_URL');
     expect(clientSrc).not.toMatch(/import\.meta\s+as\s+\{/);
 

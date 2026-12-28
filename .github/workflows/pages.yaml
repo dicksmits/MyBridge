@@ -35,6 +35,8 @@ jobs:
         run: npm run check
 
       - name: Build production bundle
+        env:
+          VITE_TABLES_WORKER_URL: ${{ vars.VITE_TABLES_WORKER_URL }}
         run: npm run build
 
       - name: Upload Pages artifact

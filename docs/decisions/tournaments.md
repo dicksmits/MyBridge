@@ -277,5 +277,23 @@ Status: actief
 Bron: sessie 439
 Besluit: `executorHands` behouden bij partiële `snapshot` op hetzelfde bord en `lastRobotActionKeyRef` pas vlak vóór `sendPlay` zetten met `console.warn` in `.catch` —
 Reden: voorkomt stilvallende bot-executor.
+
+### TRN-S440-1
+Status: actief
+Bron: sessie 440
+Besluit: Eén centrale Worker-URL-resolver in `src/config/network.ts` met vaste default `https://tables.my-bridge.workers.dev` —
+Reden: lokaal ontwikkelen (`.env.local`), GitHub Pages (zonder `.env.local`) en forks werken zonder extra configuratie of dubbele env-reads.
+
+### TRN-S440-2
+Status: actief
+Bron: sessie 440
+Besluit: Verouderde asserties bewust bijgewerkt (B6) in `test/sessie437CasualTables.test.tsx` (tests 8 en 10: `mybridge_tables_worker_url` + `DEFAULT_TABLES_WORKER_URL` + env-read in `src/config/network.ts`) en `test/sessie426TdSetup.test.tsx` (test 19: fallback op `wss://tables.my-bridge.workers.dev` i.p.v. lege URL) —
+Reden: volgt direct uit het nieuwe centrale contract.
+
+### TRN-S440-3
+Status: actief
+Bron: sessie 440
+Besluit: Input-placeholders met `example.workers.dev` in `TdDashboard.tsx` en taalbestanden bewust ongewijzigd gelaten —
+Reden: alleen weergavevoorbeelden, geen runtime-URL's.
 <!-- END GENERATED DECISIONS -->
 
