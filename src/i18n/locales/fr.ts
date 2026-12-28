@@ -2684,6 +2684,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     foutNietGevonden: 'Cette table est introuvable (404) ou fermée.',
     foutTafelVol: 'Les 4 places de cette table sont déjà occupées.',
     foutStoelBezet: 'Cette place vient d’être prise. Choisissez une autre place libre.',
+    foutToernooiTafel: 'Ceci est une table de tournoi. Utilisez votre lien d’invitation personnel du tournoi pour prendre place.',
     foutNetwerk: 'Impossible de joindre le serveur. Veuillez réessayer.',
     foutOngeldigAntwoord: 'Réponse inattendue du serveur.',
     foutNaamVerplicht: 'Veuillez d’abord saisir votre nom.',

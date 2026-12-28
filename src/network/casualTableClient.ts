@@ -55,6 +55,8 @@ export interface JoinCasualTablePayload {
 export interface CasualRequestOptions {
   workerUrl?: string;
   fetchImpl?: typeof fetch;
+  /** Optionele stoel-token voor beveiligde robot-routes (`X-Seat-Token`). */
+  seatToken?: string;
 }
 
 export type FetchOpenCasualTablesResult =
@@ -374,13 +376,15 @@ function extractErrorInfo(rawBody: unknown, status: number): {
           ? obj.code.trim()
           : status === 404
             ? 'TABLE_NOT_FOUND'
-            : `HTTP_${status}`;
+            : status === 403
+              ? 'FORBIDDEN'
+              : `HTTP_${status}`;
     const message =
       typeof obj.message === 'string' && obj.message.trim() ? obj.message.trim() : undefined;
     return { errorCode: code, ...(message ? { errorMessage: message } : {}) };
   }
   return {
-    errorCode: status === 404 ? 'TABLE_NOT_FOUND' : `HTTP_${status}`,
+    errorCode: status === 404 ? 'TABLE_NOT_FOUND' : status === 403 ? 'FORBIDDEN' : `HTTP_${status}`,
     ...(typeof rawBody === 'string' && rawBody.trim() ? { errorMessage: rawBody.trim() } : {}),
   };
 }
@@ -861,15 +865,18 @@ export async function addCasualSeatRobot(
     return { ok: false, errorCode: 'NO_FETCH' };
   }
   const botName = (name ?? '').trim() || `Bot ${seat}`;
+  const seatToken = opts?.seatToken?.trim() ?? '';
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    ...(seatToken ? { 'X-Seat-Token': seatToken } : {}),
+  };
   try {
     const res = await fetcher(
       `${base}/tables/${encodeURIComponent(cleanId)}/seats/${seat}/robot`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers,
         body: JSON.stringify({ name: botName }),
       }
     );
@@ -931,12 +938,17 @@ export async function removeCasualSeatRobot(
   if (!fetcher) {
     return { ok: false, errorCode: 'NO_FETCH' };
   }
+  const seatToken = opts?.seatToken?.trim() ?? '';
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...(seatToken ? { 'X-Seat-Token': seatToken } : {}),
+  };
   try {
     const res = await fetcher(
       `${base}/tables/${encodeURIComponent(cleanId)}/seats/${seat}/robot`,
       {
         method: 'DELETE',
-        headers: { Accept: 'application/json' },
+        headers,
       }
     );
     const rawBody = await readJsonOrText(res);

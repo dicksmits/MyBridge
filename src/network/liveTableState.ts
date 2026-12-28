@@ -486,8 +486,29 @@ export async function fetchPlayerSeat(opts: {
   }
 }
 
+const REDACTED_TOKEN_KEYS = new Set([
+  "token",
+  "playertoken",
+  "tabletoken",
+  "player1token",
+  "player2token",
+  "seattoken",
+  "tdtoken",
+  "admintoken",
+  "x-seat-token",
+  "x-admin-key",
+]);
+
+const STRIPPED_TRACE_KEYS = new Set([
+  "executorhands",
+  "hands",
+  "declarerhand",
+  "alerttext",
+]);
+
 /**
- * Redacteert gevoelige `token`-velden uit protocol-payloads voor debug-logs en overlays.
+ * Redacteert gevoelige `token`-velden en verwijdert vertrouwelijke hand-/alert-velden
+ * uit protocol-payloads voor debug-logs en overlays.
  * Muteert het originele berichtobject nooit (zodat `ws.send` het echte token behoudt).
  */
 export function redactProtocolPayload(payload: unknown): unknown {
@@ -500,12 +521,12 @@ export function redactProtocolPayload(payload: unknown): unknown {
   const source = payload as Record<string, unknown>;
   const clone: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(source)) {
+    const lowerKey = key.toLowerCase();
+    if (STRIPPED_TRACE_KEYS.has(lowerKey)) {
+      continue;
+    }
     if (
-      (key.toLowerCase() === "token" ||
-        key.toLowerCase() === "playertoken" ||
-        key.toLowerCase() === "tabletoken" ||
-        key.toLowerCase() === "player1token" ||
-        key.toLowerCase() === "player2token") &&
+      REDACTED_TOKEN_KEYS.has(lowerKey) &&
       typeof value === "string" &&
       value.length > 0
     ) {
@@ -1142,12 +1163,14 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       rawSnapshot.robotMeta !== undefined
         ? normalizeRobotMeta(rawSnapshot.robotMeta)
         : state.robotMeta;
+    const prevEpoch = state.robotMeta?.epoch ?? 0;
+    const epochChanged = nextRobotMeta !== null && nextRobotMeta !== undefined && nextRobotMeta.epoch !== prevEpoch;
     const nextExecutorHands =
       msg.phase === "WAITING_FOR_PLAYERS"
         ? {}
         : rawSnapshot.executorHands !== undefined
           ? normalizeExecutorHands(rawSnapshot.executorHands)
-          : msg.boardNo === state.boardNo && state.executorHands
+          : !epochChanged && msg.boardNo === state.boardNo && state.executorHands
             ? { ...state.executorHands }
             : {};
     const nextDummy = Array.isArray(msg.dummy) ? [...msg.dummy] : null;

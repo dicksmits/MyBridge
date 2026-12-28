@@ -295,5 +295,29 @@ Status: actief
 Bron: sessie 440
 Besluit: Input-placeholders met `example.workers.dev` in `TdDashboard.tsx` en taalbestanden bewust ongewijzigd gelaten —
 Reden: alleen weergavevoorbeelden, geen runtime-URL's.
+
+### TRN-S441-1
+Status: actief
+Bron: sessie 441
+Besluit: Build-time flag `isNetworkDebugEnabled()` zonder runtime-bypass in productie —
+Reden: voorkomt dat spelers via `?debug=1` of `localStorage` WS-traces, `tableId`-dumps of verbindingsinfo openen in productiebuilds.
+
+### TRN-S441-2
+Status: actief
+Bron: sessie 441
+Besluit: `redactProtocolPayload` verwijdert `executorHands`, `hands`, `declarerHand` en `alertText` volledig i.p.v. maskeren —
+Reden: vertrouwelijke spelinhoud hoort niet in debugtraces.
+
+### TRN-S441-3
+Status: actief
+Bron: sessie 441
+Besluit: `X-Seat-Token` voorbereid als optionele header op casual robot-routes —
+Reden: compatibel met huidige backend én klaar voor strengere auth-eis later.
+
+### TRN-S441-4
+Status: actief
+Bron: sessie 441
+Besluit: `formatLiveTableDocumentTitle` bewust ongewijzigd gelaten —
+Reden: gebruikersgerichte tabtitel, geen debugdump.
 <!-- END GENERATED DECISIONS -->
 

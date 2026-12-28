@@ -128,3 +128,13 @@ export function setWorkerUrlOverride(url: string | null): void {
     // Negeer storage-fouten in beperkte omgevingen.
   }
 }
+
+/**
+ * Build-time debug flag voor netwerktraces, tableId-dumps en het debugpaneel (Sessie 441).
+ * Alleen actief in Vite DEV of wanneer tijdens de build `VITE_DEBUG_PANEL === "true"` is gezet.
+ * Bewust géén runtime-toggle, localStorage-schakelaar of query-param bypass in productie.
+ */
+export function isNetworkDebugEnabled(): boolean {
+  return import.meta.env.DEV === true || import.meta.env.VITE_DEBUG_PANEL === 'true';
+}
+

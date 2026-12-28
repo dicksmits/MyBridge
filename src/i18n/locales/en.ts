@@ -2678,6 +2678,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     foutNietGevonden: 'This table was not found (404) or has closed.',
     foutTafelVol: 'All 4 seats at this table are already taken.',
     foutStoelBezet: 'That seat was just taken. Please pick another open seat.',
+    foutToernooiTafel: 'This is a tournament table. Please use your personal tournament invite link to take a seat.',
     foutNetwerk: 'Could not reach the server. Please try again.',
     foutOngeldigAntwoord: 'Unexpected response from the server.',
     foutNaamVerplicht: 'Please enter your name first.',

@@ -58,6 +58,10 @@ function resolveCasualErrorText(
     case 'SEAT_TAKEN':
     case 'SEAT_OCCUPIED':
       return t('casualTables.foutStoelBezet');
+    case 'TOURNAMENT_TABLE_FORBIDDEN':
+    case 'FORBIDDEN':
+    case 'HTTP_403':
+      return t('casualTables.foutToernooiTafel');
     case 'NETWORK_ERROR':
       return t('casualTables.foutNetwerk');
     case 'INVALID_RESPONSE':

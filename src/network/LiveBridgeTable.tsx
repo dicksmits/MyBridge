@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
+import { isNetworkDebugEnabled } from '../config/network';
 import {
   getOpgeslagenTaalVoorkeur,
   getStoredPreferences,
@@ -268,8 +269,13 @@ export function LiveBridgeTable({
   const [playerSeatError, setPlayerSeatError] = useState<string | null>(initialPlayerSeatError);
   const [isCheckingPlayerSeat, setIsCheckingPlayerSeat] = useState<boolean>(false);
 
+  const debugEnabled = isNetworkDebugEnabled();
   const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
-    initialDebugOpen !== undefined ? initialDebugOpen : Boolean(urlParams.debug)
+    debugEnabled
+      ? initialDebugOpen !== undefined
+        ? initialDebugOpen
+        : Boolean(urlParams.debug)
+      : false
   );
   const [status, setStatus] = useState<ConnectionStatus>(initialConnectionStatus);
   const [wsReadyState, setWsReadyState] = useState<number>(() =>
@@ -314,9 +320,13 @@ export function LiveBridgeTable({
     return `client-${reqCounterRef.current}`;
   }, []);
 
-  const appendLog = useCallback((entry: ProtocolLogEntry) => {
-    setMessageLog((prev) => [entry, ...prev].slice(0, MAX_LOG_ENTRIES));
-  }, []);
+  const appendLog = useCallback(
+    (entry: ProtocolLogEntry) => {
+      if (!debugEnabled) return;
+      setMessageLog((prev) => [entry, ...prev].slice(0, MAX_LOG_ENTRIES));
+    },
+    [debugEnabled]
+  );
 
   const connectWith = useCallback(
     (
@@ -729,6 +739,7 @@ export function LiveBridgeTable({
       const displaySeat = getDisplaySeatLabel(seat, taal);
       const res = await addCasualSeatRobot(activeTableId, seat, `Bot ${displaySeat}`, {
         workerUrl: effectiveServerUrl,
+        seatToken: token.trim() || undefined,
       });
       if (!res.ok) {
         const isOccupied = res.status === 409 || res.errorCode === 'SEAT_OCCUPIED';
@@ -757,6 +768,7 @@ export function LiveBridgeTable({
     try {
       const res = await removeCasualSeatRobot(activeTableId, seat, {
         workerUrl: effectiveServerUrl,
+        seatToken: token.trim() || undefined,
       });
       if (!res.ok) {
         setLastError({
@@ -1545,7 +1557,8 @@ export function LiveBridgeTable({
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto p-2.5 sm:p-4 space-y-3">
-        {/* Compacte verbindingsstatus (doel-WS-host zonder token, readyState, lastError, mySeat) */}
+        {/* Compacte verbindingsstatus — alleen in DEV / VITE_DEBUG_PANEL=true */}
+        {debugEnabled && (
         <section
           data-testid="live-connection-status"
           className="px-3 py-1.5 min-h-[32px] rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-200"
@@ -1586,6 +1599,7 @@ export function LiveBridgeTable({
             </span>
           </span>
         </section>
+        )}
 
         {!serverUrl.trim() &&
           (Boolean(tableId.trim() && token.trim()) || isPlayerTokenMode) && (
@@ -1598,14 +1612,16 @@ export function LiveBridgeTable({
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
               <span>{t('liveTable.workerUrlOntbreektMelding')}</span>
             </span>
-            <button
-              type="button"
-              data-testid="live-open-connection-panel-btn"
-              onClick={() => setIsDebugOpen(true)}
-              className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer shrink-0"
-            >
-              {t('liveTable.openVerbindingKnop')}
-            </button>
+            {debugEnabled && (
+              <button
+                type="button"
+                data-testid="live-open-connection-panel-btn"
+                onClick={() => setIsDebugOpen(true)}
+                className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer shrink-0"
+              >
+                {t('liveTable.openVerbindingKnop')}
+              </button>
+            )}
           </div>
         )}
 
@@ -2363,28 +2379,30 @@ export function LiveBridgeTable({
           </aside>
         </div>
 
-        {/* Inklapbare debug- en verbindingslaag (standaard ingeklapt, open bij ?debug=1) */}
-        <NetworkPanel
-          isOpen={isDebugOpen}
-          onToggleOpen={() => setIsDebugOpen((prev) => !prev)}
-          status={status}
-          serverUrl={serverUrl}
-          tableId={tableId}
-          token={token}
-          clientName={clientName}
-          role={tableState.role}
-          currentSeq={tableState.currentSeq}
-          lastSeq={tableState.lastSeq}
-          messageLog={messageLog}
-          onServerUrlChange={setServerUrl}
-          onTableIdChange={setTableId}
-          onTokenChange={setToken}
-          onClientNameChange={setClientName}
-          onConnect={handleConnect}
-          onReconnect={handleReconnect}
-          onDisconnect={handleDisconnect}
-          onClearLog={() => setMessageLog([])}
-        />
+        {/* Inklapbare debug- en verbindingslaag — alleen in DEV / VITE_DEBUG_PANEL=true */}
+        {debugEnabled && (
+          <NetworkPanel
+            isOpen={isDebugOpen}
+            onToggleOpen={() => setIsDebugOpen((prev) => !prev)}
+            status={status}
+            serverUrl={serverUrl}
+            tableId={tableId}
+            token={token}
+            clientName={clientName}
+            role={tableState.role}
+            currentSeq={tableState.currentSeq}
+            lastSeq={tableState.lastSeq}
+            messageLog={messageLog}
+            onServerUrlChange={setServerUrl}
+            onTableIdChange={setTableId}
+            onTokenChange={setToken}
+            onClientNameChange={setClientName}
+            onConnect={handleConnect}
+            onReconnect={handleReconnect}
+            onDisconnect={handleDisconnect}
+            onClearLog={() => setMessageLog([])}
+          />
+        )}
         {/* Claim-dialoog met verplicht tekstvak voor uitleg */}
         {isClaimModalOpen && (
           <div

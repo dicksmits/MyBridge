@@ -2671,6 +2671,7 @@ export const nlVertalingen = {
     foutNietGevonden: 'Deze tafel bestaat niet (404) of is inmiddels gesloten.',
     foutTafelVol: 'Alle 4 stoelen aan deze tafel zijn al bezet.',
     foutStoelBezet: 'Deze stoel is net bezet. Kies een andere vrije stoel.',
+    foutToernooiTafel: 'Dit is een toernooitafel. Gebruik de persoonlijke uitnodigingslink van het toernooi om plaats te nemen.',
     foutNetwerk: 'Geen verbinding met de server. Probeer het opnieuw.',
     foutOngeldigAntwoord: 'Onverwacht antwoord van de server.',
     foutNaamVerplicht: 'Vul eerst je naam in.',
