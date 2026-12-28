@@ -1,5 +1,6 @@
 import type {
   BoardResultPayload,
+  ChatMessage,
   Role,
   Seat,
   SeatInfo,
@@ -12,6 +13,8 @@ import type {
 import type { AuctionEntry, PendingClaim, PendingExplanationRequest } from "./clientTypes";
 
 export const SEAT_ORDER: readonly Seat[] = ["N", "O", "Z", "W"] as const;
+export const MAX_CHAT_MESSAGES = 50;
+export const MAX_CHAT_TEXT_LENGTH = 240;
 
 const RANK_ORDER: Record<string, number> = {
   A: 14,
@@ -506,6 +509,7 @@ const STRIPPED_TRACE_KEYS = new Set([
   "alerttext",
   "explanation",
   "question",
+  "chat",
 ]);
 
 /**
@@ -569,6 +573,7 @@ export interface LiveTableState {
   turnTimeoutAt?: number | null;
   timeoutWarning?: { seat: Seat; deadlineAt?: number; remainingMs?: number } | null;
   timeoutNotice?: { seat: Seat; action?: string } | null;
+  chat?: ChatMessage[];
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -605,11 +610,58 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     turnTimeoutAt: null,
     timeoutWarning: null,
     timeoutNotice: null,
+    chat: [],
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
     lastBoardResult: null,
   };
+}
+
+function normalizeChatMessage(raw: unknown): ChatMessage | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const id = typeof obj.id === "string" && obj.id.trim() ? obj.id.trim() : null;
+  const seat = isSeat(obj.seat) ? obj.seat : null;
+  const text =
+    typeof obj.text === "string"
+      ? obj.text.trim().slice(0, MAX_CHAT_TEXT_LENGTH)
+      : "";
+  const ts =
+    typeof obj.ts === "number" && Number.isFinite(obj.ts) ? obj.ts : Date.now();
+  if (!id || !seat || !text) return null;
+  const rawName = typeof obj.name === "string" ? obj.name.trim() : "";
+  return {
+    id,
+    seat,
+    name: rawName || seat,
+    text,
+    ts,
+  };
+}
+
+function mergeChatMessages(
+  existing: readonly ChatMessage[],
+  incoming: readonly unknown[]
+): ChatMessage[] {
+  const seen = new Set<string>();
+  const merged: ChatMessage[] = [];
+  for (const item of existing) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      merged.push(item);
+    }
+  }
+  for (const raw of incoming) {
+    const normalized = normalizeChatMessage(raw);
+    if (normalized && !seen.has(normalized.id)) {
+      seen.add(normalized.id);
+      merged.push(normalized);
+    }
+  }
+  return merged.length > MAX_CHAT_MESSAGES
+    ? merged.slice(merged.length - MAX_CHAT_MESSAGES)
+    : merged;
 }
 
 function normalizeRobotMeta(raw: unknown): SnapshotRobotMeta | null {
@@ -1293,6 +1345,9 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         msg.boardNo !== state.boardNo || msg.phase === "BOARD_FINISHED"
           ? null
           : state.timeoutNotice ?? null,
+      chat: Array.isArray(msg.chat)
+        ? mergeChatMessages([], msg.chat)
+        : state.chat ?? [],
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -1727,6 +1782,14 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
             seat: p.seat,
             ...(typeof p.action === "string" ? { action: p.action } : {}),
           },
+        });
+      }
+
+      case "chat_message": {
+        const nextChat = mergeChatMessages(base.chat ?? [], [p]);
+        return withSeq({
+          ...base,
+          chat: nextChat,
         });
       }
 

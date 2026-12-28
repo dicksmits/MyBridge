@@ -2673,6 +2673,12 @@ Status: actief
 Bron: sessie 444
 Besluit: Timeout-meldingen gebruiken het bestaande `min-h-[44px]`-meldingsslot met `tabular-nums` —
 Reden: waarborgt Zero Layout Shift conform `docs/ui-standaard.md`.
+
+### UI-S445-1
+Status: actief
+Bron: sessie 445
+Besluit: Chatpaneel is standaard ingeklapt met een ongelezen-teller (`tabular-nums`) en gebruikt een vaste `h-[180px]`-scrollcontainer wanneer open —
+Reden: stoort de biedbox/kaarten niet en houdt de layout rustig (Zero Layout Shift).
 <!-- END GENERATED DECISIONS -->
 
 

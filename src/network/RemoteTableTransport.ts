@@ -478,6 +478,17 @@ export class RemoteTableTransport implements TableTransport {
     });
   }
 
+  sendChatMessage(text: string, reqId?: string): void {
+    const trimmedText = text.trim().slice(0, 240);
+    if (!trimmedText) return;
+    this.send({
+      v: 1,
+      type: "chat_message",
+      text: trimmedText,
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
+  }
+
   getPhase(): TablePhase | null {
     return this.phase;
   }

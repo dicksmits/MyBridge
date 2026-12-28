@@ -759,5 +759,11 @@ Status: actief
 Bron: sessie 444
 Besluit: `APP_SESSION = 444` (`2026-12-28`, B17) —
 Reden: sessie-administratie.
+
+### PRC-S445-1
+Status: actief
+Bron: sessie 445
+Besluit: `APP_SESSION = 445` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
 <!-- END GENERATED DECISIONS -->
 

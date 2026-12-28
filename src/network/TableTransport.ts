@@ -47,6 +47,7 @@ export interface TableTransport {
   sendClaimResponse?(accept: boolean, reqId?: string): void;
   sendRequestExplanation?(bidIndex: number, question?: string, reqId?: string): void;
   sendExplainBid?(bidIndex: number, explanation: string, reqId?: string): void;
+  sendChatMessage?(text: string, reqId?: string): void;
   getPhase(): TablePhase | null;
   getLastSeq(): number;
   getReadyState?(): number | null;

@@ -26,6 +26,14 @@ export interface TrickCard {
   card: string;
 }
 
+export interface ChatMessage {
+  id: string;
+  seat: Seat;
+  name: string;
+  text: string;
+  ts: number;
+}
+
 export interface InactivityTimeoutConfig {
   enabled: boolean;
   timeoutSeconds: number;
@@ -49,7 +57,8 @@ export interface StoredEvent {
     | "explanation_requested"
     | "bid_explanation"
     | "turn_timeout_warning"
-    | "turn_timeout";
+    | "turn_timeout"
+    | "chat_message";
   payload: Record<string, unknown>;
 }
 
@@ -80,7 +89,8 @@ export type ClientMessage =
   | { v: 1; type: "claim"; tricks: number; explanation: string; actingSeat?: Seat; reqId?: string }
   | { v: 1; type: "claim_response"; accept: boolean; actingSeat?: Seat; reqId?: string }
   | { v: 1; type: "request_explanation"; bidIndex: number; question?: string; actingSeat?: Seat; reqId?: string }
-  | { v: 1; type: "explain_bid"; bidIndex: number; explanation: string; actingSeat?: Seat; reqId?: string };
+  | { v: 1; type: "explain_bid"; bidIndex: number; explanation: string; actingSeat?: Seat; reqId?: string }
+  | { v: 1; type: "chat_message"; text: string; reqId?: string };
 
 export type ErrorCode =
   | "BAD_JSON"
@@ -90,7 +100,11 @@ export type ErrorCode =
   | "ILLEGAL_CARD"
   | "INVALID_TOKEN"
   | "FORBIDDEN"
-  | "NOT_ROBOT_EXECUTOR";
+  | "NOT_ROBOT_EXECUTOR"
+  | "CHAT_DISABLED"
+  | "SPECTATOR_CANNOT_CHAT"
+  | "EMPTY_CHAT_MESSAGE"
+  | "RATE_LIMITED";
 
 // --- Server -> Client (events & sync) ---
 export type ServerMessage =
@@ -125,6 +139,7 @@ export type ServerMessage =
       executorHands?: Partial<Record<Seat, string[]>>; // handen van toegewezen robotstoel(en) bij phase !== WAITING_FOR_PLAYERS
       turnStartedAt?: number | null;
       turnTimeoutAt?: number | null;
+      chat?: ChatMessage[];
     }
   | {
       v: 1;

@@ -9,9 +9,11 @@ import {
   Globe,
   Lock,
   LogOut,
+  MessageSquare,
   PauseCircle,
   Play,
   RefreshCw,
+  Send,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -126,6 +128,7 @@ export interface LiveBridgeTableProps {
   initialCloseNotice?: LiveCloseNotice | null;
   initialError?: OptionalSeqErrorMessage | null;
   initialDebugOpen?: boolean;
+  initialChatOpen?: boolean;
   initialPlayerSeatStatus?: PlayerSeatViewStatus;
   initialPlayerSeatRound?: number | null;
   initialPlayerSeatError?: string | null;
@@ -176,6 +179,10 @@ function getFriendlyErrorKey(
   | 'liveTable.foutInvalidToken'
   | 'liveTable.foutSeatTaken'
   | 'liveTable.foutMeekijkenStoelToegewezen'
+  | 'liveTable.foutChatDisabled'
+  | 'liveTable.foutSpectatorCannotChat'
+  | 'liveTable.foutEmptyChatMessage'
+  | 'liveTable.foutRateLimited'
   | null {
   switch (code) {
     case 'WRONG_PHASE':
@@ -195,6 +202,14 @@ function getFriendlyErrorKey(
       return 'liveTable.foutSeatTaken';
     case 'SPECTATOR_SEAT_ASSIGNED':
       return 'liveTable.foutMeekijkenStoelToegewezen';
+    case 'CHAT_DISABLED':
+      return 'liveTable.foutChatDisabled';
+    case 'SPECTATOR_CANNOT_CHAT':
+      return 'liveTable.foutSpectatorCannotChat';
+    case 'EMPTY_CHAT_MESSAGE':
+      return 'liveTable.foutEmptyChatMessage';
+    case 'RATE_LIMITED':
+      return 'liveTable.foutRateLimited';
     default:
       return null;
   }
@@ -233,6 +248,7 @@ export function LiveBridgeTable({
   initialCloseNotice = null,
   initialError = null,
   initialDebugOpen,
+  initialChatOpen = false,
   initialPlayerSeatStatus,
   initialPlayerSeatRound = null,
   initialPlayerSeatError = null,
@@ -317,6 +333,9 @@ export function LiveBridgeTable({
   const [visibilityUpdating, setVisibilityUpdating] = useState<boolean>(false);
   const [leavingTable, setLeavingTable] = useState<boolean>(false);
   const [timeoutTickNow, setTimeoutTickNow] = useState<number>(() => Date.now());
+  const [chatOpen, setChatOpen] = useState<boolean>(initialChatOpen);
+  const [chatDraft, setChatDraft] = useState<string>('');
+  const [lastSeenChatId, setLastSeenChatId] = useState<string | null>(null);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
   const lastRobotActionKeyRef = useRef<string | null>(null);
   const tableStateRef = useRef<LiveTableState>(tableState);
@@ -995,6 +1014,43 @@ export function LiveBridgeTable({
       delete next[bidIndex];
       return next;
     });
+  };
+
+  const chatMessages = tableState.chat ?? [];
+  const lastChatId = chatMessages.length > 0 ? chatMessages[chatMessages.length - 1].id : null;
+
+  useEffect(() => {
+    if (chatOpen && lastChatId) {
+      setLastSeenChatId(lastChatId);
+    }
+  }, [chatOpen, lastChatId]);
+
+  const unreadChatCount = useMemo(() => {
+    if (chatOpen || chatMessages.length === 0) return 0;
+    if (!lastSeenChatId) return chatMessages.length;
+    const idx = chatMessages.findIndex((msg) => msg.id === lastSeenChatId);
+    if (idx === -1) return chatMessages.length;
+    return Math.max(0, chatMessages.length - 1 - idx);
+  }, [chatMessages, chatOpen, lastSeenChatId]);
+
+  const isChatVisible = !isManagedByTournament && (isPlayer || tableState.role === 'spec');
+  const canSendChat = !isManagedByTournament && isPlayer;
+
+  const handleSendChat = () => {
+    if (!canSendChat) return;
+    const trimmed = chatDraft.trim().slice(0, 240);
+    if (!trimmed) return;
+    transportRef.current?.sendChatMessage?.(trimmed, nextReqId());
+    setChatDraft('');
+  };
+
+  const formatChatTime = (ts: number): string => {
+    if (!Number.isFinite(ts)) return '';
+    const date = new Date(ts);
+    if (Number.isNaN(date.getTime())) return '';
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
   };
 
   const handlePlayCard = useCallback(
@@ -2889,6 +2945,118 @@ export function LiveBridgeTable({
                       }${boardScore.value}`
                     : '—'}
                 </div>
+              </section>
+            )}
+
+            {/* Compacte, inklapbare tafelchat (alleen casual netwerktafels; read-only voor spec) */}
+            {isChatVisible && (
+              <section
+                aria-label={t('liveTable.chatTitel')}
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden"
+              >
+                <button
+                  type="button"
+                  data-testid="live-chat-toggle-btn"
+                  aria-expanded={chatOpen}
+                  onClick={() => setChatOpen((prev) => !prev)}
+                  className="w-full px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t('liveTable.chatTitel')}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span
+                      data-testid="live-chat-unread-badge"
+                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-mono font-bold tabular-nums bg-amber-500 text-slate-950 ${
+                        !chatOpen && unreadChatCount > 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                      }`}
+                    >
+                      {unreadChatCount > 0 ? unreadChatCount : 0}
+                    </span>
+                  </span>
+                </button>
+
+                {chatOpen && (
+                  <div
+                    data-testid="live-chat-panel"
+                    className="border-t border-slate-200 dark:border-slate-800 p-2.5 space-y-2"
+                  >
+                    <div
+                      data-testid="live-chat-messages"
+                      className="h-[180px] overflow-y-auto space-y-1.5 pr-1 text-xs"
+                    >
+                      {chatMessages.length === 0 ? (
+                        <div className="h-full flex items-center justify-center text-slate-400 italic text-[11px]">
+                          {t('liveTable.chatLeeg')}
+                        </div>
+                      ) : (
+                        chatMessages.map((msg) => (
+                          <div
+                            key={msg.id}
+                            data-testid={`live-chat-message-${msg.id}`}
+                            className="rounded-md bg-slate-50 dark:bg-slate-800/60 px-2 py-1 space-y-0.5"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-[10px]">
+                              <span className="inline-flex items-center gap-1 min-w-0">
+                                <span className="px-1 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 font-mono font-bold shrink-0">
+                                  {getDisplaySeatLabel(msg.seat, taal)}
+                                </span>
+                                <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">
+                                  {msg.name}
+                                </span>
+                              </span>
+                              <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                                {formatChatTime(msg.ts)}
+                              </span>
+                            </div>
+                            <p className="text-[11px] leading-snug text-slate-800 dark:text-slate-100 break-words whitespace-pre-wrap">
+                              {msg.text}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {canSendChat ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleSendChat();
+                        }}
+                        className="flex items-center gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          maxLength={240}
+                          data-testid="live-chat-input"
+                          value={chatDraft}
+                          onChange={(e) => setChatDraft(e.target.value)}
+                          placeholder={t('liveTable.chatPlaceholder')}
+                          aria-label={t('liveTable.chatPlaceholder')}
+                          className="flex-1 min-w-0 px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100"
+                        />
+                        <button
+                          type="submit"
+                          data-testid="live-chat-send-btn"
+                          disabled={!chatDraft.trim()}
+                          aria-label={t('liveTable.chatVersturenKnop')}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <Send className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>{t('liveTable.chatVersturenKnop')}</span>
+                        </button>
+                      </form>
+                    ) : (
+                      <div
+                        data-testid="live-chat-readonly-notice"
+                        className="text-[11px] text-slate-500 dark:text-slate-400 italic text-center py-1"
+                      >
+                        {t('liveTable.chatAlleenLezen')}
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
             )}
           </aside>

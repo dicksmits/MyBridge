@@ -349,5 +349,11 @@ Status: actief
 Bron: sessie 444
 Besluit: Bij `CLOSE_CODE_LEFT` (`4002`) wordt geen reconnect gestart en wordt het lokale token alleen gewist voor spelers (`role !== 'spec'`) —
 Reden: voorkomt dat een vertrekkende toeschouwer per ongeluk een spelerstoken in hetzelfde browserprofiel verwijdert.
+
+### TRN-S445-1
+Status: actief
+Bron: sessie 445
+Besluit: Chatberichten worden in memory als ringbuffer van max. 50 unieke `id`-entries bijgehouden en nooit in `localStorage` bewaard —
+Reden: sluit exact aan op backend-ringbuffer en Sessie 441-privacy.
 <!-- END GENERATED DECISIONS -->
 
