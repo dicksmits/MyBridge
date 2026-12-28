@@ -361,5 +361,11 @@ Status: actief
 Bron: sessie 446
 Besluit: `canReleaseDisconnectedSeat` vereist `status === 'open'` én dat de eigen stoel niet als `connected === false` in `seats` staat —
 Reden: voorkomt vrijgeven door een losgekoppelde speler.
+
+### TRN-S446-2
+Status: actief
+Bron: sessie 446
+Besluit: `buildRobotExecutorKey` koppelt `robotMeta.epoch` los van `buildRobotActionKey` —
+Reden: voorkomt blokkade na `/release` terwijl de Sessie 439-test op `actionKey` intact blijft.
 <!-- END GENERATED DECISIONS -->
 

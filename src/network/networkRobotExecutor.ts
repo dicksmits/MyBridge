@@ -123,6 +123,11 @@ export function buildRobotActionKey(state: LiveTableState): string {
   return `${state.boardNo ?? 0}:${state.phase ?? ''}:${state.turn ?? ''}:${state.auction.length}:${tricksPlayed}:${state.trick.length}`;
 }
 
+export function buildRobotExecutorKey(state: LiveTableState): string {
+  const epoch = state.robotMeta?.epoch ?? 0;
+  return `${buildRobotActionKey(state)}:e${epoch}`;
+}
+
 export function parseNetworkCardToEngineKaart(
   card: string
 ): { kaart: Kaart; raw: string } | null {

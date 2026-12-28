@@ -93,6 +93,7 @@ import {
 } from './liveTableState';
 import {
   NETWORK_ROBOT_DELAY_MS,
+  buildRobotExecutorKey,
   computeNetworkRobotBid,
   computeNetworkRobotPlay,
   resolveNetworkRobotTurn,
@@ -338,6 +339,7 @@ export function LiveBridgeTable({
   const [chatOpen, setChatOpen] = useState<boolean>(initialChatOpen);
   const [chatDraft, setChatDraft] = useState<string>('');
   const [lastSeenChatId, setLastSeenChatId] = useState<string | null>(null);
+  const [snapshotVersion, setSnapshotVersion] = useState<number>(0);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
   const lastRobotActionKeyRef = useRef<string | null>(null);
   const tableStateRef = useRef<LiveTableState>(tableState);
@@ -464,6 +466,8 @@ export function LiveBridgeTable({
           setTableState((prev) => applyLiveServerMessage(prev, msg));
         },
         onSnapshot: (msg) => {
+          lastRobotActionKeyRef.current = null;
+          setSnapshotVersion((prev) => prev + 1);
           setTableState((prev) => applyLiveServerMessage(prev, msg));
         },
         onEvent: (msg) => {
@@ -481,6 +485,9 @@ export function LiveBridgeTable({
         onError: (msg) => {
           if (msg.code === 'INVALID_TOKEN') {
             removeCasualSeatToken(tId);
+          }
+          if (msg.code === 'NOT_ROBOT_EXECUTOR' || msg.code === 'WRONG_PHASE') {
+            lastRobotActionKeyRef.current = null;
           }
           setLastError(msg);
           setTableState((prev) => applyLiveServerMessage(prev, msg));
@@ -1042,7 +1049,7 @@ export function LiveBridgeTable({
     setLastError(null);
     const activeRobotTurn = resolveNetworkRobotTurn(tableState);
     if (activeRobotTurn) {
-      lastRobotActionKeyRef.current = activeRobotTurn.actionKey;
+      lastRobotActionKeyRef.current = buildRobotExecutorKey(tableState);
     }
     const trimmedAlert = alertChecked ? alertText.trim().slice(0, 140) : '';
     transportRef.current?.sendBid(
@@ -1192,9 +1199,12 @@ export function LiveBridgeTable({
     tableState,
   ]);
 
-  // Automatische bot-executor voor casual netwerktafels (Sessie 439)
+  // Automatische bot-executor voor casual netwerktafels (Sessie 439, bugfix Sessie 446)
   const robotTurnForEffect = resolveNetworkRobotTurn(tableState);
-  const robotTurnActionKey = robotTurnForEffect?.actionKey ?? null;
+  const robotTurnExecutorKey = robotTurnForEffect
+    ? buildRobotExecutorKey(tableState)
+    : null;
+  const robotTurnHandSignature = robotTurnForEffect?.hand.join(',') ?? '';
   const robotMetaEpoch = tableState.robotMeta?.epoch ?? 0;
 
   useEffect(() => {
@@ -1202,22 +1212,26 @@ export function LiveBridgeTable({
       lastRobotActionKeyRef.current = null;
       return;
     }
-    if (isPaused || !robotTurnActionKey) return;
-    if (lastRobotActionKeyRef.current === robotTurnActionKey) return;
+    if (isPaused || !robotTurnExecutorKey) return;
+    if (lastRobotActionKeyRef.current === robotTurnExecutorKey) return;
 
     const currentTurn = resolveNetworkRobotTurn(tableStateRef.current);
-    if (!currentTurn || currentTurn.actionKey !== robotTurnActionKey) return;
+    const currentKey = currentTurn
+      ? buildRobotExecutorKey(tableStateRef.current)
+      : null;
+    if (!currentTurn || currentKey !== robotTurnExecutorKey) return;
 
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (cancelled) return;
       const latestState = tableStateRef.current;
       const latestTurn = resolveNetworkRobotTurn(latestState);
-      if (!latestTurn || latestTurn.actionKey !== robotTurnActionKey) return;
-      if (lastRobotActionKeyRef.current === latestTurn.actionKey) return;
+      const latestKey = latestTurn ? buildRobotExecutorKey(latestState) : null;
+      if (!latestTurn || latestKey !== robotTurnExecutorKey) return;
+      if (lastRobotActionKeyRef.current === latestKey) return;
 
       if (latestTurn.action === 'bid') {
-        lastRobotActionKeyRef.current = latestTurn.actionKey;
+        lastRobotActionKeyRef.current = latestKey;
         const decision = computeNetworkRobotBid(
           latestState,
           latestTurn.robotSeat,
@@ -1240,13 +1254,13 @@ export function LiveBridgeTable({
       )
         .then((card) => {
           if (cancelled || !card) return;
-          if (lastRobotActionKeyRef.current === latestTurn.actionKey) return;
-          lastRobotActionKeyRef.current = latestTurn.actionKey;
+          if (lastRobotActionKeyRef.current === latestKey) return;
+          lastRobotActionKeyRef.current = latestKey;
           transportRef.current?.sendPlay(card, nextReqId(), latestTurn.robotSeat);
         })
         .catch((err) => {
           console.warn('[networkRobotExecutor] Fout bij berekenen bot-kaart:', err);
-          if (!cancelled && lastRobotActionKeyRef.current === latestTurn.actionKey) {
+          if (!cancelled && lastRobotActionKeyRef.current === latestKey) {
             lastRobotActionKeyRef.current = null;
           }
         });
@@ -1256,7 +1270,15 @@ export function LiveBridgeTable({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [isPaused, nextReqId, robotMetaEpoch, robotTurnActionKey, status]);
+  }, [
+    isPaused,
+    nextReqId,
+    robotMetaEpoch,
+    robotTurnExecutorKey,
+    robotTurnHandSignature,
+    snapshotVersion,
+    status,
+  ]);
 
   // Escape sluit de claim-dialoog
   useEffect(() => {
