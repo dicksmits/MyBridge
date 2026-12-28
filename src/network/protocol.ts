@@ -69,6 +69,19 @@ export interface PbnMeta {
   boardNumbers: number[];
 }
 
+export interface CompletedBoardSummary {
+  boardNo: number;
+  dealer: "N" | "O" | "Z" | "W";
+  vulnerable: "none" | "NS" | "EW" | "both";
+  contract: string | null; // null bij rondpas
+  declarer: "N" | "O" | "Z" | "W" | null;
+  tricksWon: { NS: number; EW: number };
+  result: string; // bijv. "=", "+1", "-2", of "Rondpas"
+  nsScore: number; // vanuit NZ-perspectief
+  finishedAt: number;
+  pbnBoardResult?: PbnBoardResult;
+}
+
 export interface StoredEvent {
   seq: number;
   eventType:

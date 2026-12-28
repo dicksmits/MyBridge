@@ -695,7 +695,7 @@ function normalizePbnMeta(raw: unknown): PbnMeta | null {
   };
 }
 
-function normalizePbnBoardResult(raw: unknown): PbnBoardResult | null {
+export function normalizePbnBoardResult(raw: unknown): PbnBoardResult | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   if (typeof obj.boardNo !== "number" || !Number.isFinite(obj.boardNo)) return null;
@@ -767,7 +767,8 @@ export function formatPbnBoardResultText(
         : "";
   const body = [mainText, orientationText].filter(Boolean).join(" ");
   if (!body) return null;
-  return `${labels.sessionLabel}: ${body}`;
+  const label = labels.sessionLabel.trim();
+  return label ? `${label}: ${body}` : body;
 }
 
 function normalizeRobotMeta(raw: unknown): SnapshotRobotMeta | null {

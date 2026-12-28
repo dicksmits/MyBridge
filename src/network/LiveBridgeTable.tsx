@@ -8,6 +8,7 @@ import {
   FileUp,
   Flag,
   Globe,
+  ListOrdered,
   Lock,
   LogOut,
   MessageSquare,
@@ -47,6 +48,7 @@ import {
   buildCasualShareLink,
   buildRotatedPbnBoardsForPair,
   clearCasualTablePbn,
+  fetchCasualTableSummary,
   fetchLiveTableInfo,
   leaveCasualTable,
   releaseCasualSeat,
@@ -56,6 +58,7 @@ import {
   resolveWorkerUrl,
   updateCasualTableVisibility,
   uploadCasualTablePbn,
+  type CasualTableSummary,
 } from './casualTableClient';
 import { createHistoricalTournamentFromPbn } from '../engine/tournament/historicalTournament';
 import {
@@ -147,6 +150,8 @@ export interface LiveBridgeTableProps {
   initialPlayerSeatStatus?: PlayerSeatViewStatus;
   initialPlayerSeatRound?: number | null;
   initialPlayerSeatError?: string | null;
+  initialSummaryOpen?: boolean;
+  initialSummaryData?: CasualTableSummary | null;
   onExit?: () => void;
 }
 
@@ -267,6 +272,8 @@ export function LiveBridgeTable({
   initialPlayerSeatStatus,
   initialPlayerSeatRound = null,
   initialPlayerSeatError = null,
+  initialSummaryOpen = false,
+  initialSummaryData = null,
   onExit,
 }: LiveBridgeTableProps): ReactElement {
   const { t, taal, setTaal } = useTranslation();
@@ -359,6 +366,10 @@ export function LiveBridgeTable({
   const [pbnSelectedLijn, setPbnSelectedLijn] = useState<string | null>(null);
   const [pbnSelectedPaarId, setPbnSelectedPaarId] = useState<string>('');
   const [pbnBusy, setPbnBusy] = useState<boolean>(false);
+  const [summaryModalOpen, setSummaryModalOpen] = useState<boolean>(initialSummaryOpen);
+  const [summaryData, setSummaryData] = useState<CasualTableSummary | null>(initialSummaryData);
+  const [summaryLoading, setSummaryLoading] = useState<boolean>(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const pbnFileInputRef = useRef<HTMLInputElement | null>(null);
   const autoPlayedSingletonKeyRef = useRef<string | null>(null);
   const lastRobotActionKeyRef = useRef<string | null>(null);
@@ -845,6 +856,33 @@ export function LiveBridgeTable({
     requestedRole !== 'spec' &&
     Boolean((tableId || tableState.tableId).trim()) &&
     Boolean(token.trim());
+  const canViewCasualSummary =
+    !isManagedByTournament &&
+    (isPlayer || tableState.role === 'spec') &&
+    Boolean((tableId || tableState.tableId).trim()) &&
+    Boolean(token.trim());
+
+  const handleOpenSummary = async () => {
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const effectiveServerUrl = serverUrl.trim() || resolveWorkerUrl();
+    const seatToken = token.trim();
+    if (!canViewCasualSummary || !activeTableId || !effectiveServerUrl || !seatToken) return;
+    setSummaryModalOpen(true);
+    setSummaryLoading(true);
+    setSummaryError(null);
+    try {
+      const res = await fetchCasualTableSummary(activeTableId, seatToken, {
+        workerUrl: effectiveServerUrl,
+      });
+      if (!res.ok) {
+        setSummaryError(t('liveTable.overzichtFoutAlgemeen'));
+        return;
+      }
+      setSummaryData(res.summary);
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
 
   const handleStartBoard = () => {
     if (!canStartBoard) return;
@@ -1449,6 +1487,19 @@ export function LiveBridgeTable({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isClaimModalOpen]);
+
+  // Escape sluit de sessieoverzicht-modal
+  useEffect(() => {
+    if (!summaryModalOpen || typeof window === 'undefined') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSummaryModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [summaryModalOpen]);
 
   const auctionRows = useMemo(
     () => buildAuctionRows(tableState.auction, tableState.dealer),
@@ -2133,6 +2184,18 @@ export function LiveBridgeTable({
               </button>
             ))}
           </div>
+
+          {canViewCasualSummary && (
+            <button
+              type="button"
+              data-testid="live-summary-btn"
+              onClick={() => void handleOpenSummary()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white whitespace-nowrap cursor-pointer"
+            >
+              <ListOrdered className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.overzichtKnop')}</span>
+            </button>
+          )}
 
           {canManageCasualPbn && (
             <>
@@ -3710,6 +3773,180 @@ export function LiveBridgeTable({
                 >
                   {t('liveTable.pbnBevestigKnop')}
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Sessieoverzicht-modal voor casual netwerktafels */}
+        {summaryModalOpen && (
+          <div
+            data-testid="live-summary-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="live-summary-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSummaryModalOpen(false);
+            }}
+          >
+            <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <div className="min-w-0">
+                  <h2
+                    id="live-summary-modal-title"
+                    className="text-sm font-bold text-slate-900 dark:text-white truncate"
+                  >
+                    {t('liveTable.overzichtTitel')}
+                  </h2>
+                  {summaryData?.pbnLabel && (
+                    <p
+                      data-testid="live-summary-pbn-label"
+                      className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate"
+                    >
+                      {summaryData.pbnLabel}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  data-testid="live-summary-close-btn"
+                  aria-label={t('liveTable.overzichtSluitKnop')}
+                  onClick={() => setSummaryModalOpen(false)}
+                  className="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {summaryData && (
+                <div className="px-4 py-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums shrink-0">
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    {t('liveTable.overzichtAantalBorden', {
+                      count: summaryData.totalBoardsPlayed,
+                    })}
+                  </span>
+                  <span
+                    data-testid="live-summary-total-score"
+                    className="font-mono font-bold text-slate-900 dark:text-white"
+                  >
+                    {t('liveTable.overzichtTotaalLabel')}:{' '}
+                    {summaryData.totalNsScore > 0
+                      ? `+${summaryData.totalNsScore}`
+                      : String(summaryData.totalNsScore)}
+                  </span>
+                </div>
+              )}
+
+              <div className="p-4 overflow-auto flex-1">
+                {summaryLoading && !summaryData && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-6">
+                    {t('liveTable.overzichtLaden')}
+                  </p>
+                )}
+                {summaryError && (
+                  <p className="text-xs text-red-700 dark:text-red-400 text-center py-4">
+                    {summaryError}
+                  </p>
+                )}
+                {summaryData && summaryData.boards.length === 0 && (
+                  <p
+                    data-testid="live-summary-empty"
+                    className="text-xs text-slate-500 dark:text-slate-400 italic text-center py-8"
+                  >
+                    {t('liveTable.overzichtGeenBorden')}
+                  </p>
+                )}
+                {summaryData &&
+                  summaryData.boards.length > 0 &&
+                  (() => {
+                    const hasPbnResults = summaryData.boards.some((b) => Boolean(b.pbnBoardResult));
+                    const formatSignedScore = (score: number): string =>
+                      score > 0 ? `+${score}` : String(score);
+                    return (
+                      <table className="w-full text-xs border-collapse tabular-nums">
+                        <thead>
+                          <tr className="border-b border-slate-200 dark:border-slate-700 text-left text-slate-600 dark:text-slate-300">
+                            <th className="py-1.5 pr-2 font-bold">{t('liveTable.overzichtBordKolom')}</th>
+                            <th className="py-1.5 pr-2 font-bold">{t('liveTable.overzichtContractKolom')}</th>
+                            <th className="py-1.5 pr-2 font-bold">{t('liveTable.overzichtDoorKolom')}</th>
+                            <th className="py-1.5 pr-2 font-bold">{t('liveTable.overzichtResultaatKolom')}</th>
+                            <th className="py-1.5 pr-2 font-bold text-right">
+                              {t('liveTable.overzichtScoreNsKolom')}
+                            </th>
+                            {hasPbnResults && (
+                              <th
+                                data-testid="live-summary-col-pbn"
+                                className="py-1.5 pl-2 font-bold"
+                              >
+                                {t('liveTable.overzichtClubzittingKolom')}
+                              </th>
+                            )}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {summaryData.boards.map((board) => {
+                            const isPassedOut =
+                              board.contract === null || board.result === 'Rondpas';
+                            const pbnText = hasPbnResults
+                              ? formatPbnBoardResultText(board.pbnBoardResult, {
+                                  sessionLabel: '',
+                                  byLabel: t('liveTable.pbnResultaatDoor'),
+                                  origEwLabel: t('liveTable.pbnResultaatOorsprOw'),
+                                  origNsLabel: t('liveTable.pbnResultaatOorsprNz'),
+                                  formatSeat: (seat) => getDisplaySeatLabel(seat, taal),
+                                  formatContract: (contract) => getDisplayCallLabel(contract, taal),
+                                })
+                              : null;
+                            return (
+                              <tr
+                                key={`${board.boardNo}-${board.finishedAt}`}
+                                className="border-b border-slate-100 dark:border-slate-800/80"
+                              >
+                                <td className="py-1.5 pr-2 font-mono font-semibold">
+                                  {board.boardNo}
+                                </td>
+                                <td className="py-1.5 pr-2 font-mono">
+                                  {board.contract === null
+                                    ? t('liveTable.overzichtRondpas')
+                                    : getDisplayCallLabel(board.contract, taal)}
+                                </td>
+                                <td className="py-1.5 pr-2">
+                                  {board.declarer
+                                    ? getDisplaySeatLabel(board.declarer, taal)
+                                    : '—'}
+                                </td>
+                                <td className="py-1.5 pr-2 font-mono">
+                                  {isPassedOut
+                                    ? t('liveTable.overzichtRondpas')
+                                    : board.result || '—'}
+                                </td>
+                                <td className="py-1.5 pr-2 font-mono font-semibold text-right">
+                                  {formatSignedScore(board.nsScore)}
+                                </td>
+                                {hasPbnResults && (
+                                  <td className="py-1.5 pl-2 text-[11px] text-slate-600 dark:text-slate-300">
+                                    {pbnText ?? '—'}
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                        <tfoot>
+                          <tr className="border-t-2 border-slate-200 dark:border-slate-700 font-bold">
+                            <td colSpan={4} className="py-2 pr-2">
+                              {t('liveTable.overzichtTotaalLabel')}
+                            </td>
+                            <td className="py-2 pr-2 font-mono text-right">
+                              {formatSignedScore(summaryData.totalNsScore)}
+                            </td>
+                            {hasPbnResults && <td className="py-2 pl-2" />}
+                          </tr>
+                        </tfoot>
+                      </table>
+                    );
+                  })()}
               </div>
             </div>
           </div>

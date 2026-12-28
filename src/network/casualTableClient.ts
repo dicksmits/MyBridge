@@ -3,8 +3,9 @@ import { roteerSpelerTegenKlok } from '../engine/rotation';
 import type { ClubavondPaarOptie } from '../engine/tournament/clubavondReplay';
 import { Kleur, Rang, type Kaart } from '../types/cards';
 import { normaliseerTdWorkerUrl } from '../utils/playerPreferences';
-import { formatCardCodeToBackend } from './liveTableState';
+import { formatCardCodeToBackend, normalizePbnBoardResult } from './liveTableState';
 import type {
+  CompletedBoardSummary,
   PbnBoard,
   PbnMeta,
   SeatInfo,
@@ -1529,6 +1530,144 @@ export async function clearCasualTablePbn(
       return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
     }
     return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'NETWORK_ERROR',
+      errorMessage: err instanceof Error ? err.message : undefined,
+    };
+  }
+}
+
+export interface CasualTableSummary {
+  tableId: string;
+  pbnLabel?: string;
+  totalBoardsPlayed: number;
+  totalNsScore: number;
+  boards: CompletedBoardSummary[];
+}
+
+export type FetchCasualTableSummaryResult =
+  | { ok: true; summary: CasualTableSummary }
+  | { ok: false; status?: number; errorCode: string; errorMessage?: string };
+
+function parseCompletedBoardSummary(raw: unknown): CompletedBoardSummary | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.boardNo !== 'number' || !Number.isFinite(obj.boardNo)) return null;
+  const dealer: CasualSeat = isCasualSeat(obj.dealer) ? obj.dealer : 'N';
+  const vulnerable: Vulnerability =
+    obj.vulnerable === 'none' ||
+    obj.vulnerable === 'NS' ||
+    obj.vulnerable === 'EW' ||
+    obj.vulnerable === 'both'
+      ? obj.vulnerable
+      : 'none';
+  const contract =
+    obj.contract === null
+      ? null
+      : typeof obj.contract === 'string' && obj.contract.trim()
+        ? obj.contract.trim()
+        : null;
+  const declarer: CasualSeat | null = isCasualSeat(obj.declarer) ? obj.declarer : null;
+  const rawTricks =
+    obj.tricksWon && typeof obj.tricksWon === 'object' && !Array.isArray(obj.tricksWon)
+      ? (obj.tricksWon as Record<string, unknown>)
+      : {};
+  const tricksNs =
+    typeof rawTricks.NS === 'number' && Number.isFinite(rawTricks.NS) ? rawTricks.NS : 0;
+  const tricksEw =
+    typeof rawTricks.EW === 'number' && Number.isFinite(rawTricks.EW) ? rawTricks.EW : 0;
+  const result = typeof obj.result === 'string' && obj.result.trim() ? obj.result.trim() : '';
+  const nsScore =
+    typeof obj.nsScore === 'number' && Number.isFinite(obj.nsScore) ? obj.nsScore : 0;
+  const finishedAt =
+    typeof obj.finishedAt === 'number' && Number.isFinite(obj.finishedAt) ? obj.finishedAt : 0;
+  const pbnBoardResult =
+    obj.pbnBoardResult !== undefined ? normalizePbnBoardResult(obj.pbnBoardResult) : null;
+  return {
+    boardNo: obj.boardNo,
+    dealer,
+    vulnerable,
+    contract,
+    declarer,
+    tricksWon: { NS: tricksNs, EW: tricksEw },
+    result,
+    nsScore,
+    finishedAt,
+    ...(pbnBoardResult ? { pbnBoardResult } : {}),
+  };
+}
+
+/**
+ * 10. Haalt het sessieoverzicht van afgeronde borden op voor een casual tafel
+ * (GET /tables/:tableId/summary). Vereist `X-Seat-Token` (spelers én spec toegestaan).
+ */
+export async function fetchCasualTableSummary(
+  tableId: string,
+  seatToken: string,
+  opts?: CasualRequestOptions
+): Promise<FetchCasualTableSummaryResult> {
+  const base = resolveWorkerUrl(opts?.workerUrl);
+  if (!base) {
+    return { ok: false, errorCode: 'INVALID_URL' };
+  }
+  const cleanId = tableId.trim();
+  if (!cleanId) {
+    return { ok: false, status: 404, errorCode: 'NOT_FOUND' };
+  }
+  const cleanToken = seatToken.trim();
+  if (!cleanToken) {
+    return { ok: false, status: 401, errorCode: 'INVALID_TOKEN' };
+  }
+  const fetcher = getFetcher(opts);
+  if (!fetcher) {
+    return { ok: false, errorCode: 'NO_FETCH' };
+  }
+  try {
+    const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/summary`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'X-Seat-Token': cleanToken,
+      },
+    });
+    const rawBody = await readJsonOrText(res);
+    if (!res.ok) {
+      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+    }
+    const obj =
+      rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
+        ? (rawBody as Record<string, unknown>)
+        : null;
+    if (!obj || obj.ok === false) {
+      return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
+    }
+    const boards = Array.isArray(obj.boards)
+      ? obj.boards
+          .map(parseCompletedBoardSummary)
+          .filter((item): item is CompletedBoardSummary => item !== null)
+      : [];
+    const totalBoardsPlayed =
+      typeof obj.totalBoardsPlayed === 'number' && Number.isFinite(obj.totalBoardsPlayed)
+        ? obj.totalBoardsPlayed
+        : boards.length;
+    const totalNsScore =
+      typeof obj.totalNsScore === 'number' && Number.isFinite(obj.totalNsScore)
+        ? obj.totalNsScore
+        : boards.reduce((sum, board) => sum + board.nsScore, 0);
+    const pbnLabel =
+      typeof obj.pbnLabel === 'string' && obj.pbnLabel.trim() ? obj.pbnLabel.trim() : undefined;
+    return {
+      ok: true,
+      summary: {
+        tableId: typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId,
+        ...(pbnLabel ? { pbnLabel } : {}),
+        totalBoardsPlayed,
+        totalNsScore,
+        boards,
+      },
+    };
   } catch (err) {
     return {
       ok: false,

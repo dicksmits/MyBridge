@@ -466,5 +466,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 446 | "Sessie 446 (na Alpha 1.2.0) — Losgekoppelde stoel vrijgeven (POST /release)" | tournaments | 6 | – |
 | 447 | "Sessie 447 (na Alpha 1.2.0) — Menselijke dummy speelt beide handen bij robot-leider" | tournaments | 3 | – |
 | 448 | "Sessie 448 (na Alpha 1.2.0) — Clubzitting-PBN's met paarselectie en rotatie naar NZ op casual tafels" | tournaments | 12 | – |
+| 449 | "Sessie 449 (na Alpha 1.2.0) — Sessieoverzicht-modal voor casual netwerktafels" | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

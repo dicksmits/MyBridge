@@ -2685,6 +2685,18 @@ Status: actief
 Bron: sessie 446
 Besluit: In-app bevestigingsdialoog (`role="dialog"`) gebruikt i.p.v. `window.confirm` —
 Reden: werkt betrouwbaar in iframe-omgevingen en sluit visueel aan op de bestaande claim-dialoog.
+
+### UI-S449-1
+Status: actief
+Bron: sessie 449
+Besluit: De knop **Overzicht** is beschikbaar voor zowel spelers als toeschouwers (`spec`) op casual tafels (`!isManagedByTournament`), maar verborgen op toernooitafels —
+Reden: backend staat `GET /tables/:tableId/summary` met speler- én spec-token toe voor casual tafels.
+
+### UI-S449-2
+Status: actief
+Bron: sessie 449
+Besluit: De kolom **Clubzitting** wordt alleen gerenderd wanneer minstens één bord `pbnBoardResult` heeft en hergebruikt `formatPbnBoardResultText` zonder dubbel prefix —
+Reden: houdt het overzicht compact en consistent met `BOARD_FINISHED`.
 <!-- END GENERATED DECISIONS -->
 
 
