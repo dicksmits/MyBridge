@@ -576,5 +576,11 @@ Status: actief
 Bron: sessie 399
 Besluit: Leider-toewijzing bij claims in zowel `detecteerRobotClaim` als `bepaalRobotClaimWeergaveSpeler` (WBF Law 68A / Law 42 & 43) —
 Reden: garandeert dat claimteksten nooit de dummy noemen.
+
+### ENG-S448-1
+Status: actief
+Bron: sessie 448
+Besluit: In `PLAYING` bepaalt `robotMeta.executors[declarer]` wie de dummy van een bot-leider speelt; `dummyPlayState` in `test/sessie439NetworkRobotExecutor.test.ts` is aangepast naar `{ W: 'N' }` (B6) —
+Reden: backend laat dummy uit `executors`.
 <!-- END GENERATED DECISIONS -->
 

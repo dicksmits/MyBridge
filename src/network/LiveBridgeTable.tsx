@@ -84,6 +84,7 @@ import {
   findLiveAutoSingletonCard,
   formatCardDisplay,
   formatLiveTableDocumentTitle,
+  formatPbnBoardResultText,
   getActingSeatForTurn,
   getClaimOpponents,
   getFullSeatName,
@@ -3281,6 +3282,25 @@ export function LiveBridgeTable({
                       }${boardScore.value}`
                     : '—'}
                 </div>
+                {(() => {
+                  const pbnLine = formatPbnBoardResultText(tableState.pbnBoardResult, {
+                    sessionLabel: t('liveTable.pbnResultaatLabel'),
+                    byLabel: t('liveTable.pbnResultaatDoor'),
+                    origEwLabel: t('liveTable.pbnResultaatOorsprOw'),
+                    origNsLabel: t('liveTable.pbnResultaatOorsprNz'),
+                    formatSeat: (seat) => getDisplaySeatLabel(seat, taal),
+                    formatContract: (contract) => getDisplayCallLabel(contract, taal),
+                  });
+                  if (!pbnLine) return null;
+                  return (
+                    <div
+                      data-testid="live-board-finished-pbn-result"
+                      className="pt-1 border-t border-emerald-200 dark:border-emerald-800 text-[11px] font-medium tabular-nums text-emerald-800 dark:text-emerald-200"
+                    >
+                      {pbnLine}
+                    </div>
+                  );
+                })()}
               </section>
             )}
 

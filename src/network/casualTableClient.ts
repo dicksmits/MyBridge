@@ -3,6 +3,7 @@ import { roteerSpelerTegenKlok } from '../engine/rotation';
 import type { ClubavondPaarOptie } from '../engine/tournament/clubavondReplay';
 import { Kleur, Rang, type Kaart } from '../types/cards';
 import { normaliseerTdWorkerUrl } from '../utils/playerPreferences';
+import { formatCardCodeToBackend } from './liveTableState';
 import type {
   PbnBoard,
   PbnMeta,
@@ -1292,8 +1293,8 @@ const PBN_SUIT_TO_CODE: Record<Kleur, string> = {
 
 function formatKaartToBackendCode(kaart: Kaart): string {
   const suit = PBN_SUIT_TO_CODE[kaart.kleur];
-  const rank = kaart.rang === Rang.Tien ? 'T' : kaart.rang;
-  return `${suit}${rank}`;
+  const rank = kaart.rang === Rang.Tien ? '10' : kaart.rang;
+  return formatCardCodeToBackend(`${suit}${rank}`);
 }
 
 function mapEnglishSeatToProtocol(seat: 'N' | 'E' | 'S' | 'W'): CasualSeat {
@@ -1361,6 +1362,23 @@ export function buildRotatedPbnBoardsForPair(paar: ClubavondPaarOptie): PbnBoard
     const rawTricks = origineelResultaat?.tricksMade ?? board.tricksMade;
     const originalResult =
       rawTricks !== undefined && Number.isFinite(rawTricks) ? String(rawTricks) : undefined;
+    const rawScoreNs =
+      typeof origineelResultaat?.scoreNs === 'number' && Number.isFinite(origineelResultaat.scoreNs)
+        ? origineelResultaat.scoreNs
+        : typeof board.scoreNs === 'number' && Number.isFinite(board.scoreNs)
+          ? board.scoreNs
+          : undefined;
+    const rawOriginalScore =
+      typeof origineelResultaat?.eigenScore === 'number' &&
+      Number.isFinite(origineelResultaat.eigenScore)
+        ? origineelResultaat.eigenScore
+        : rawScoreNs !== undefined
+          ? richting === 'EW'
+            ? -rawScoreNs
+            : rawScoreNs
+          : undefined;
+    const originalScore =
+      rawOriginalScore !== undefined ? (rawOriginalScore === 0 ? 0 : rawOriginalScore) : undefined;
 
     if (richting === 'EW') {
       return {
@@ -1377,6 +1395,7 @@ export function buildRotatedPbnBoardsForPair(paar: ClubavondPaarOptie): PbnBoard
         ...(baseContract ? { originalContract: baseContract } : {}),
         ...(baseDeclarerSeat ? { originalDeclarer: roteerSpelerTegenKlok(baseDeclarerSeat) } : {}),
         ...(originalResult !== undefined ? { originalResult } : {}),
+        ...(originalScore !== undefined ? { originalScore } : {}),
       };
     }
 
@@ -1389,6 +1408,7 @@ export function buildRotatedPbnBoardsForPair(paar: ClubavondPaarOptie): PbnBoard
       ...(baseContract ? { originalContract: baseContract } : {}),
       ...(baseDeclarerSeat ? { originalDeclarer: baseDeclarerSeat } : {}),
       ...(originalResult !== undefined ? { originalResult } : {}),
+      ...(originalScore !== undefined ? { originalScore } : {}),
     };
   });
 }
@@ -1423,6 +1443,15 @@ export async function uploadCasualTablePbn(
   }
   try {
     const cleanLabel = payload.label?.trim();
+    const normalizedBoards: PbnBoard[] = payload.boards.map((board) => ({
+      ...board,
+      hands: {
+        N: board.hands.N.map(formatCardCodeToBackend),
+        O: board.hands.O.map(formatCardCodeToBackend),
+        Z: board.hands.Z.map(formatCardCodeToBackend),
+        W: board.hands.W.map(formatCardCodeToBackend),
+      },
+    }));
     const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/pbn`, {
       method: 'POST',
       headers: {
@@ -1432,7 +1461,7 @@ export async function uploadCasualTablePbn(
       },
       body: JSON.stringify({
         ...(cleanLabel ? { label: cleanLabel } : {}),
-        boards: payload.boards,
+        boards: normalizedBoards,
       }),
     });
     const rawBody = await readJsonOrText(res);

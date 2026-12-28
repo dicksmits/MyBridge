@@ -50,6 +50,16 @@ export interface PbnBoard {
   originalContract?: string;
   originalDeclarer?: Seat;
   originalResult?: string;
+  originalScore?: number;
+}
+
+export interface PbnBoardResult {
+  boardNo: number;
+  originalOrientation?: "NS" | "EW";
+  originalContract?: string;
+  originalDeclarer?: Seat;
+  originalResult?: string;
+  originalScore?: number;
 }
 
 export interface PbnMeta {
@@ -126,7 +136,8 @@ export type ErrorCode =
   | "SPECTATOR_CANNOT_CHAT"
   | "EMPTY_CHAT_MESSAGE"
   | "RATE_LIMITED"
-  | "DUPLICATE_REQUEST";
+  | "DUPLICATE_REQUEST"
+  | "INTERNAL_ERROR";
 
 // --- Server -> Client (events & sync) ---
 export type ServerMessage =
@@ -163,6 +174,7 @@ export type ServerMessage =
       turnTimeoutAt?: number | null;
       chat?: ChatMessage[];
       pbnMeta?: PbnMeta;
+      pbnBoardResult?: PbnBoardResult;
     }
   | {
       v: 1;

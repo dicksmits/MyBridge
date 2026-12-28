@@ -383,13 +383,25 @@ Reden: valt buiten scope van deze bugfix.
 ### TRN-S448-1
 Status: actief
 Bron: sessie 448
-Besluit: OW-borden worden 90° tegen de klok in naar NZ gedraaid via bestaande `roteerSpelerTegenKlok` (`W -> Z`, `O -> N`, `N -> W`, `Z -> O`) —
-Reden: behoudt de exacte volgorde met de klok mee en laat het gekozen paar consistent als Noord/Zuid spelen.
+Besluit: OW-borden worden 90° CCW naar NZ gedraaid via `roteerSpelerTegenKlok` —
+Reden: behoudt tafelvolgorde zodat het gekozen paar NZ speelt.
 
 ### TRN-S448-2
 Status: actief
 Bron: sessie 448
-Besluit: `PBN laden`, `Kies bord` en `PBN wissen` worden uitsluitend getoond voor zittende menselijke spelers op casual tafels (`!isManagedByTournament && isPlayer`) —
+Besluit: PBN-bediening is alleen zichtbaar voor spelers op casual tafels —
 Reden: backend weigert toeschouwers en toernooitafels.
+
+### TRN-S448-3
+Status: actief
+Bron: sessie 448
+Besluit: Kaartcodes voor `POST /tables/:tableId/pbn` lopen via `formatCardCodeToBackend`; oude ASCII-asserties in `test/sessie448CasualPbnReplay.test.tsx` zijn aangepast (B6) —
+Reden: backend weigert `"SJ"` met `INVALID_PBN`.
+
+### TRN-S448-4
+Status: actief
+Bron: sessie 448
+Besluit: `originalScore` gebruikt `eigenScore` (of `scoreNs` gespiegeld bij OW) —
+Reden: sluit aan op de naar NZ geroteerde tafelweergave.
 <!-- END GENERATED DECISIONS -->
 

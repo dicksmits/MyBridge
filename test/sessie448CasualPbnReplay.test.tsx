@@ -71,11 +71,11 @@ describe('Sessie 448 — Clubzitting-PBN met paarselectie en rotatie naar NZ op 
     expect(b.originalDeclarer).toBe('N'); // E/O -> N
     expect(b.originalResult).toBe('10');
 
-    // Handen consistent geroteerd:
-    expect(b.hands.N).toEqual(['S5', 'S4', 'S3', 'H5', 'H4', 'H3', 'DA', 'DK', 'DQ', 'CA', 'C4']); // oud O
-    expect(b.hands.Z).toEqual(['SJ', 'ST', 'S6', 'HA', 'HJ', 'HT', 'DJ', 'DT', 'D6', 'CJ', 'C9']); // oud W
-    expect(b.hands.W).toEqual(['SA', 'SK', 'SQ', 'S2', 'HK', 'HQ', 'H2', 'D3', 'D2', 'C3', 'C2']); // oud N
-    expect(b.hands.O).toEqual(['S9', 'S8', 'S7', 'H9', 'H8', 'H7', 'D9', 'D8', 'D7', 'CK', 'CQ']); // oud Z
+    // Handen consistent geroteerd in backend-formaat (♠/♥/♦/♣ + A/H/V/B/10..2):
+    expect(b.hands.N).toEqual(['♠5', '♠4', '♠3', '♥5', '♥4', '♥3', '♦A', '♦H', '♦V', '♣A', '♣4']); // oud O
+    expect(b.hands.Z).toEqual(['♠B', '♠10', '♠6', '♥A', '♥B', '♥10', '♦B', '♦10', '♦6', '♣B', '♣9']); // oud W
+    expect(b.hands.W).toEqual(['♠A', '♠H', '♠V', '♠2', '♥H', '♥V', '♥2', '♦3', '♦2', '♣3', '♣2']); // oud N
+    expect(b.hands.O).toEqual(['♠9', '♠8', '♠7', '♥9', '♥8', '♥7', '♦9', '♦8', '♦7', '♣H', '♣V']); // oud Z
 
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       expect(url).toBe('https://worker.example.com/tables/t-42/pbn');
@@ -259,5 +259,51 @@ describe('Sessie 448 — Clubzitting-PBN met paarselectie en rotatie naar NZ op 
     } finally {
       stelActieveTaalIn('nl');
     }
+  });
+
+  it('converteert SJ, HK, DQ en CT naar ♠B, ♥H, ♦V en ♣10 bij POST /tables/:tableId/pbn', async () => {
+    const capturedBodies: Array<{ boards: Array<{ hands: Record<'N' | 'O' | 'Z' | 'W', string[]> }> }> = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(url).toBe('https://worker.example.com/tables/t-99/pbn');
+      expect(init?.method).toBe('POST');
+      capturedBodies.push(JSON.parse(String(init?.body)) as (typeof capturedBodies)[number]);
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          pbnMeta: { totalBoards: 1, currentBoardIndex: 0, boardNumbers: [1] },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    const res = await uploadCasualTablePbn(
+      't-99',
+      {
+        boards: [
+          {
+            boardNo: 1,
+            dealer: 'N',
+            vulnerable: 'none',
+            hands: {
+              N: ['SJ', 'HK', 'DQ', 'CT'],
+              O: ['SA', '♠B'],
+              Z: ['H2', '♥H'],
+              W: ['C10', '♦V'],
+            },
+          },
+        ],
+      },
+      'tok-n',
+      { workerUrl: 'https://worker.example.com', fetchImpl: fetchMock as typeof fetch }
+    );
+
+    expect(res.ok).toBe(true);
+    expect(capturedBodies).toHaveLength(1);
+    expect(capturedBodies[0].boards[0].hands).toEqual({
+      N: ['♠B', '♥H', '♦V', '♣10'],
+      O: ['♠A', '♠B'],
+      Z: ['♥2', '♥H'],
+      W: ['♣10', '♦V'],
+    });
   });
 });

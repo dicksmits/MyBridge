@@ -210,10 +210,6 @@ export function resolveNetworkRobotTurn(state: LiveTableState): NetworkRobotTurn
   if (!state.turn) return null;
 
   const robotSeat = state.turn;
-  const seatInfo = state.seats.find((s) => s.seat === robotSeat);
-  if (!seatInfo?.isRobot) return null;
-  if (state.robotMeta?.executors?.[robotSeat] !== state.role) return null;
-
   const effectiveDummySeat =
     state.dummySeat ?? (state.declarer ? getPartnerSeat(state.declarer) : null);
   if (
@@ -224,14 +220,35 @@ export function resolveNetworkRobotTurn(state: LiveTableState): NetworkRobotTurn
     return null;
   }
 
+  const declarerSeat = state.declarer;
+  const declarerIsRobot =
+    declarerSeat !== null &&
+    state.seats.find((s) => s.seat === declarerSeat)?.isRobot === true;
+  const isDummyTurnWithRobotDeclarer =
+    state.phase === 'PLAYING' &&
+    effectiveDummySeat !== null &&
+    robotSeat === effectiveDummySeat &&
+    declarerIsRobot;
+
+  const executorLookupSeat = isDummyTurnWithRobotDeclarer ? declarerSeat : robotSeat;
+  const seatInfo = state.seats.find((s) => s.seat === executorLookupSeat);
+  if (!seatInfo?.isRobot) return null;
+  const isMyExecutorTurn = state.robotMeta?.executors?.[executorLookupSeat] === state.role;
+  if (!isMyExecutorTurn) return null;
+
   const executorHand = state.executorHands?.[robotSeat];
   const dummyCards =
-    isPlay && robotSeat === state.dummySeat && isDummyRevealed(state)
+    isPlay && robotSeat === effectiveDummySeat && isDummyRevealed(state)
       ? state.dummy
       : null;
 
-  const hand =
-    Array.isArray(executorHand) && executorHand.length > 0
+  const hand = isDummyTurnWithRobotDeclarer
+    ? Array.isArray(dummyCards) && dummyCards.length > 0
+      ? dummyCards
+      : Array.isArray(executorHand) && executorHand.length > 0
+        ? executorHand
+        : null
+    : Array.isArray(executorHand) && executorHand.length > 0
       ? executorHand
       : Array.isArray(dummyCards) && dummyCards.length > 0
         ? dummyCards

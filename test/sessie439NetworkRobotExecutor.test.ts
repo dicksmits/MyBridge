@@ -83,12 +83,13 @@ describe('Sessie 439 — Automatische bot-executor op netwerktafels', () => {
       )
     ).toBeNull();
 
-    // In PLAYING mag ook uit state.dummy gespeeld worden als de robot dummy is en dummy open ligt
+    // In PLAYING mag uit state.dummy gespeeld worden door de executor van bot-leider W (O staat niet in executors)
     const dummyPlayState = createBaseRobotState({
       phase: 'PLAYING',
       declarer: 'W',
       dummySeat: 'O',
       turn: 'O',
+      robotMeta: { executors: { W: 'N' }, epoch: 1 },
       executorHands: {},
       dummy: ['♠H', '♥2'],
     });

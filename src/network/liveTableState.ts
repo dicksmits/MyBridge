@@ -1,6 +1,7 @@
 import type {
   BoardResultPayload,
   ChatMessage,
+  PbnBoardResult,
   PbnMeta,
   Role,
   Seat,
@@ -576,6 +577,7 @@ export interface LiveTableState {
   timeoutNotice?: { seat: Seat; action?: string } | null;
   chat?: ChatMessage[];
   pbnMeta?: PbnMeta | null;
+  pbnBoardResult?: PbnBoardResult | null;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -614,6 +616,7 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     timeoutNotice: null,
     chat: [],
     pbnMeta: null,
+    pbnBoardResult: null,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -690,6 +693,81 @@ function normalizePbnMeta(raw: unknown): PbnMeta | null {
     currentBoardIndex,
     boardNumbers,
   };
+}
+
+function normalizePbnBoardResult(raw: unknown): PbnBoardResult | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.boardNo !== "number" || !Number.isFinite(obj.boardNo)) return null;
+  const originalOrientation =
+    obj.originalOrientation === "NS" || obj.originalOrientation === "EW"
+      ? obj.originalOrientation
+      : undefined;
+  const originalContract =
+    typeof obj.originalContract === "string" && obj.originalContract.trim()
+      ? obj.originalContract.trim()
+      : undefined;
+  const originalDeclarer = isSeat(obj.originalDeclarer) ? obj.originalDeclarer : undefined;
+  const originalResult =
+    typeof obj.originalResult === "string" && obj.originalResult.trim()
+      ? obj.originalResult.trim()
+      : undefined;
+  const originalScore =
+    typeof obj.originalScore === "number" && Number.isFinite(obj.originalScore)
+      ? obj.originalScore
+      : undefined;
+  return {
+    boardNo: obj.boardNo,
+    ...(originalOrientation ? { originalOrientation } : {}),
+    ...(originalContract ? { originalContract } : {}),
+    ...(originalDeclarer ? { originalDeclarer } : {}),
+    ...(originalResult ? { originalResult } : {}),
+    ...(originalScore !== undefined ? { originalScore } : {}),
+  };
+}
+
+export interface PbnBoardResultFormatLabels {
+  sessionLabel: string;
+  byLabel: string;
+  origEwLabel: string;
+  origNsLabel: string;
+  formatSeat: (seat: Seat) => string;
+  formatContract: (contract: string) => string;
+}
+
+/**
+ * Formatteert pbnBoardResult als compacte vergelijkingsregel zonder undefined of lege haakjes.
+ */
+export function formatPbnBoardResultText(
+  result: PbnBoardResult | null | undefined,
+  labels: PbnBoardResultFormatLabels
+): string | null {
+  if (!result) return null;
+  const contractText = result.originalContract?.trim()
+    ? labels.formatContract(result.originalContract.trim())
+    : "";
+  const declarerText = result.originalDeclarer
+    ? `${labels.byLabel} ${labels.formatSeat(result.originalDeclarer)}`
+    : "";
+  const contractDeclarer = [contractText, declarerText].filter(Boolean).join(" ");
+
+  const resultText = result.originalResult?.trim() ?? "";
+  const scoreText =
+    typeof result.originalScore === "number" && Number.isFinite(result.originalScore)
+      ? `(${result.originalScore > 0 ? `+${result.originalScore}` : String(result.originalScore)})`
+      : "";
+  const resultScore = [resultText, scoreText].filter(Boolean).join(" ");
+
+  const mainText = [contractDeclarer, resultScore].filter(Boolean).join(", ");
+  const orientationText =
+    result.originalOrientation === "EW"
+      ? `(${labels.origEwLabel})`
+      : result.originalOrientation === "NS"
+        ? `(${labels.origNsLabel})`
+        : "";
+  const body = [mainText, orientationText].filter(Boolean).join(" ");
+  if (!body) return null;
+  return `${labels.sessionLabel}: ${body}`;
 }
 
 function normalizeRobotMeta(raw: unknown): SnapshotRobotMeta | null {
@@ -1412,6 +1490,14 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         ? mergeChatMessages([], msg.chat)
         : state.chat ?? [],
       pbnMeta: msg.pbnMeta !== undefined ? normalizePbnMeta(msg.pbnMeta) : null,
+      pbnBoardResult:
+        msg.phase === "BOARD_FINISHED"
+          ? msg.pbnBoardResult !== undefined
+            ? normalizePbnBoardResult(msg.pbnBoardResult)
+            : msg.boardNo === state.boardNo
+              ? state.pbnBoardResult ?? null
+              : null
+          : null,
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -1530,6 +1616,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           timeoutWarning: null,
           timeoutNotice: null,
           lastBoardResult: null,
+          pbnBoardResult: null,
           pbnMeta:
             p.pbnMeta !== undefined
               ? normalizePbnMeta(p.pbnMeta)
@@ -1828,6 +1915,10 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
             : base.tricksWon,
           vulnerable: isVulnerability(p.vulnerable) ? p.vulnerable : base.vulnerable ?? null,
           lastBoardResult: { ...p },
+          pbnBoardResult:
+            p.pbnBoardResult !== undefined
+              ? normalizePbnBoardResult(p.pbnBoardResult)
+              : base.pbnBoardResult ?? null,
         });
       }
 
@@ -1887,6 +1978,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         return withSeq({
           ...base,
           pbnMeta: null,
+          pbnBoardResult: null,
         });
       }
 
@@ -1932,6 +2024,17 @@ export function parseCardCode(card: string): { suit: string; rank: string } {
     suit: SUIT_ALIASES[rawSuit] ?? rawSuit,
     rank: RANK_ALIASES[rawRank] ?? rawRank,
   };
+}
+
+/**
+ * Converteert een kaartcode (zoals "SJ", "HK", "DQ", "CT" of al "♠B")
+ * naar het interne backend-formaat ("♠B", "♥H", "♦V", "♣10").
+ */
+export function formatCardCodeToBackend(card: string): string {
+  const { suit, rank } = parseCardCode(card);
+  const symbol = SUIT_SYMBOLS[suit] ?? suit;
+  const nlRank = RANK_LABELS_BY_LANG.nl[rank] ?? rank;
+  return `${symbol}${nlRank}`;
 }
 
 export interface TableSeatPositions {
