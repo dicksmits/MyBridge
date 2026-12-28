@@ -460,5 +460,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 440 | "Sessie 440 (na Alpha 1.2.0) — Centrale Worker-URL configuratie" | tournaments | 5 | – |
 | 441 | "Sessie 441 (na Alpha 1.2.0) — Privacy, auth-grenzen en build-time debug flag" | tournaments | 5 | – |
 | 442 | "Sessie 442 (na Alpha 1.2.0) — Toeschouwer in lobby, Open/Privé-toggle en X-Seat-Token" | tournaments | 6 | – |
+| 443 | "Sessie 443 (na Alpha 1.2.0) — Sync protocol.ts + Alerts & uitleg in de UI" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

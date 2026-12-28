@@ -2653,8 +2653,20 @@ Reden: robothanden blijven verborgen zodra automatisch bieden werkt.
 ### UI-S442-1
 Status: actief
 Bron: sessie 442
-Besluit: Verouderde asserties bewust bijgewerkt (B6) in `test/sessie420LiveBridgeTableUpgrade.test.tsx` (`Dbl`/`Rdbl` op spelerweergave i.p.v. `spec`), `test/sessie438LiveRobotsAndInfo.test.tsx` en `test/sessie441PrivacyAuthAndDebug.test.tsx` (`seatToken` meegegeven op robot-routes) —
-Reden: volgt direct uit het aangescherpte `spec`- en auth-contract.
+Besluit: Verouderde asserties bewust bijgewerkt (B6) in `test/sessie420LiveBridgeTableUpgrade.test.tsx` (`X`/`XX` op spelerweergave i.p.v. `Dbl (K)`/`Rdbl (RK)` en niet op `spec`), `test/sessie438LiveRobotsAndInfo.test.tsx` en `test/sessie441PrivacyAuthAndDebug.test.tsx` (`seatToken` meegegeven op robot-routes) —
+Reden: volgt direct uit het aangescherpte `spec`- en auth-contract en gelijktrekken met `BiddingBox`.
+
+### UI-S443-1
+Status: actief
+Bron: sessie 443
+Besluit: Alert-uitlegveld in de biedbox is optioneel (`maxLength={140}`) i.p.v. blokkerend —
+Reden: spelers kunnen nu snel alerteren zonder verplicht typen, of optioneel tot 140 tekens uitleg meesturen.
+
+### UI-S443-2
+Status: actief
+Bron: sessie 443
+Besluit: Neutrale alert-vlag in biedverloop blijft `*` binnen een amber badge —
+Reden: behoudt compatibiliteit met bestaande regressietests zonder visuele drukte (Sessie 420).
 <!-- END GENERATED DECISIONS -->
 
 

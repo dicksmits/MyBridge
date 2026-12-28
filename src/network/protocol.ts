@@ -38,7 +38,9 @@ export interface StoredEvent {
     | "board_finished"
     | "claim_proposed"
     | "claim_response"
-    | "claim_resolved";
+    | "claim_resolved"
+    | "explanation_requested"
+    | "bid_explanation";
   payload: Record<string, unknown>;
 }
 
@@ -67,7 +69,9 @@ export type ClientMessage =
   | { v: 1; type: "play"; card: string; actingSeat?: Seat; reqId?: string }
   | { v: 1; type: "ping"; reqId?: string }
   | { v: 1; type: "claim"; tricks: number; explanation: string; actingSeat?: Seat; reqId?: string }
-  | { v: 1; type: "claim_response"; accept: boolean; actingSeat?: Seat; reqId?: string };
+  | { v: 1; type: "claim_response"; accept: boolean; actingSeat?: Seat; reqId?: string }
+  | { v: 1; type: "request_explanation"; bidIndex: number; question?: string; actingSeat?: Seat; reqId?: string }
+  | { v: 1; type: "explain_bid"; bidIndex: number; explanation: string; actingSeat?: Seat; reqId?: string };
 
 export type ErrorCode =
   | "BAD_JSON"
@@ -100,7 +104,7 @@ export type ServerMessage =
       declarer: Seat | null;
       dummySeat: Seat | null;
       turn: Seat | null;
-      auction: Array<{ seat: Seat; call: string; alert?: boolean }>;
+      auction: Array<{ seat: Seat; call: string; alert?: boolean; alertText?: string; explanation?: string }>;
       trick: TrickCard[];
       tricksWon: { NS: number; EW: number };
       hand: string[]; // alleen eigen kaarten

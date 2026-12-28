@@ -45,6 +45,8 @@ export interface TableTransport {
   sendPlay(card: string, reqId?: string): void;
   sendClaim?(tricks: number, explanation: string, reqId?: string): void;
   sendClaimResponse?(accept: boolean, reqId?: string): void;
+  sendRequestExplanation?(bidIndex: number, question?: string, reqId?: string): void;
+  sendExplainBid?(bidIndex: number, explanation: string, reqId?: string): void;
   getPhase(): TablePhase | null;
   getLastSeq(): number;
   getReadyState?(): number | null;

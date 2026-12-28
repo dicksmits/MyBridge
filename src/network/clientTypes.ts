@@ -20,6 +20,13 @@ export interface AuctionEntry {
   call: string;
   alert?: boolean;
   alertText?: string;
+  explanation?: string;
+}
+
+export interface PendingExplanationRequest {
+  bidIndex: number;
+  by: Seat;
+  question?: string;
 }
 
 export interface PendingClaim {

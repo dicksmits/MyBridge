@@ -394,7 +394,8 @@ export class RemoteTableTransport implements TableTransport {
     alertText?: string,
     actingSeat?: Seat
   ): void {
-    const trimmedAlertText = alert && typeof alertText === "string" ? alertText.trim() : "";
+    const trimmedAlertText =
+      alert && typeof alertText === "string" ? alertText.trim().slice(0, 140) : "";
     this.send({
       v: 1,
       type: "bid",
@@ -432,6 +433,42 @@ export class RemoteTableTransport implements TableTransport {
       v: 1,
       type: "claim_response",
       accept,
+      ...(actingSeat !== undefined ? { actingSeat } : {}),
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
+  }
+
+  sendRequestExplanation(
+    bidIndex: number,
+    question?: string,
+    reqId?: string,
+    actingSeat?: Seat
+  ): void {
+    const trimmedQuestion =
+      typeof question === "string" ? question.trim().slice(0, 140) : "";
+    this.send({
+      v: 1,
+      type: "request_explanation",
+      bidIndex: Math.max(0, Math.floor(bidIndex)),
+      ...(trimmedQuestion ? { question: trimmedQuestion } : {}),
+      ...(actingSeat !== undefined ? { actingSeat } : {}),
+      ...(reqId !== undefined ? { reqId } : {}),
+    });
+  }
+
+  sendExplainBid(
+    bidIndex: number,
+    explanation: string,
+    reqId?: string,
+    actingSeat?: Seat
+  ): void {
+    const trimmedExplanation = explanation.trim().slice(0, 140);
+    if (!trimmedExplanation) return;
+    this.send({
+      v: 1,
+      type: "explain_bid",
+      bidIndex: Math.max(0, Math.floor(bidIndex)),
+      explanation: trimmedExplanation,
       ...(actingSeat !== undefined ? { actingSeat } : {}),
       ...(reqId !== undefined ? { reqId } : {}),
     });

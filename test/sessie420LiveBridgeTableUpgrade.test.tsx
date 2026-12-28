@@ -229,7 +229,9 @@ describe('Sessie 420 — UI-upgrade van LiveBridgeTable.tsx (PAUSED, 4001/4004, 
         />
       </I18nProvider>
     );
-    expect(playerBiddingHtml).toContain('Dbl (K)');
-    expect(playerBiddingHtml).toContain('Rdbl (RK)');
+    expect(playerBiddingHtml).toContain('>X<');
+    expect(playerBiddingHtml).toContain('>XX<');
+    expect(playerBiddingHtml).not.toContain('Dbl (K)');
+    expect(playerBiddingHtml).not.toContain('Rdbl (RK)');
   });
 });

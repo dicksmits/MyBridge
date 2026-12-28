@@ -9,7 +9,7 @@ import type {
   TrickCard,
   Vulnerability,
 } from "./protocol";
-import type { AuctionEntry, PendingClaim } from "./clientTypes";
+import type { AuctionEntry, PendingClaim, PendingExplanationRequest } from "./clientTypes";
 
 export const SEAT_ORDER: readonly Seat[] = ["N", "O", "Z", "W"] as const;
 
@@ -504,6 +504,8 @@ const STRIPPED_TRACE_KEYS = new Set([
   "hands",
   "declarerhand",
   "alerttext",
+  "explanation",
+  "question",
 ]);
 
 /**
@@ -558,6 +560,7 @@ export interface LiveTableState {
   dummy: string[] | null;
   declarerHand?: string[] | null;
   pendingClaim?: PendingClaim | null;
+  pendingExplanationRequests?: PendingExplanationRequest[];
   robotMeta?: SnapshotRobotMeta | null;
   executorHands?: Partial<Record<Seat, string[]>>;
   isOpen?: boolean | null;
@@ -589,6 +592,7 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     dummy: null,
     declarerHand: null,
     pendingClaim: null,
+    pendingExplanationRequests: [],
     robotMeta: null,
     executorHands: {},
     isOpen: null,
@@ -903,12 +907,32 @@ export function shouldShowDeclarerHandToDummy(state: LiveTableState): boolean {
 }
 
 /**
- * Geeft aan of `role` de alert-uitleg van `bidderSeat` mag zien (tegenstander, speler zelf of kijker; nooit partner).
+ * Geeft aan of `role` de alert-uitleg van `bidderSeat` mag zien (uitsluitend bieder en tegenstanders; nooit partner of spec).
  */
 export function canViewAlertText(role: Role | null, bidderSeat: Seat): boolean {
-  if (role === "spec") return true;
-  if (!role) return false;
+  if (!role || role === "spec") return false;
   return role === bidderSeat || isOpponentSeat(role, bidderSeat);
+}
+
+/**
+ * Geeft aan of de speler uitleg mag vragen bij een bod (tegenstander, tijdens bieden of vóór de uitkomst, nooit spec).
+ */
+export function canRequestBidExplanation(state: LiveTableState, bidIndex: number): boolean {
+  if (!state.role || state.role === "spec") return false;
+  if (state.phase !== "BIDDING" && state.phase !== "OPENING_LEAD") return false;
+  const entry = state.auction[bidIndex];
+  if (!entry) return false;
+  return isOpponentSeat(state.role, entry.seat);
+}
+
+/**
+ * Geeft aan of de speler uitleg mag geven bij een bod (bieder of partner, nooit spec).
+ */
+export function canExplainBid(state: LiveTableState, bidIndex: number): boolean {
+  if (!state.role || state.role === "spec") return false;
+  const entry = state.auction[bidIndex];
+  if (!entry) return false;
+  return state.role === entry.seat || state.role === getPartnerSeat(entry.seat);
 }
 
 /**
@@ -1224,7 +1248,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       declarer: msg.declarer,
       dummySeat: nextDummySeat,
       turn: msg.turn,
-      auction: [...msg.auction],
+      auction: msg.auction.map((entry) => ({ ...entry })),
       trick: [...msg.trick],
       completedTrick: null,
       completedTrickWinner: null,
@@ -1237,6 +1261,13 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       robotMeta: nextRobotMeta,
       executorHands: nextExecutorHands,
       pendingClaim: normalizePendingClaim(rawSnapshot.pendingClaim),
+      pendingExplanationRequests:
+        msg.boardNo === state.boardNo &&
+        (msg.phase === "BIDDING" || msg.phase === "OPENING_LEAD")
+          ? (state.pendingExplanationRequests ?? []).filter(
+              (req) => !msg.auction[req.bidIndex]?.explanation
+            )
+          : [],
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -1317,6 +1348,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           declarerHand: null,
           executorHands: {},
           pendingClaim: null,
+          pendingExplanationRequests: [],
           lastBoardResult: null,
           currentSeq: incomingSeq ?? base.currentSeq,
           lastSeq:
@@ -1332,7 +1364,11 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
       case "bid_made": {
         const alertText =
           typeof p.alertText === "string" && p.alertText.trim()
-            ? p.alertText.trim()
+            ? p.alertText.trim().slice(0, 140)
+            : undefined;
+        const explanation =
+          typeof p.explanation === "string" && p.explanation.trim()
+            ? p.explanation.trim().slice(0, 140)
             : undefined;
         const entry: AuctionEntry | null =
           isSeat(p.seat) && typeof p.call === "string"
@@ -1341,8 +1377,25 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
                 call: p.call,
                 ...(typeof p.alert === "boolean" ? { alert: p.alert } : {}),
                 ...(alertText ? { alertText } : {}),
+                ...(explanation ? { explanation } : {}),
               }
             : null;
+        let nextAuction = base.auction;
+        if (entry) {
+          const explicitIdx =
+            typeof p.bidIndex === "number" &&
+            Number.isInteger(p.bidIndex) &&
+            p.bidIndex >= 0
+              ? p.bidIndex
+              : null;
+          if (explicitIdx !== null && explicitIdx < base.auction.length) {
+            nextAuction = base.auction.map((item, idx) =>
+              idx === explicitIdx ? { ...item, ...entry } : item
+            );
+          } else {
+            nextAuction = [...base.auction, entry];
+          }
+        }
         const nextPhase = typeof p.phase === "string" ? (p.phase as TablePhase) : base.phase;
         const nextDeclarer =
           isSeat(p.declarer) || p.declarer === null ? (p.declarer as Seat | null) : base.declarer;
@@ -1355,12 +1408,69 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
                 : null);
         return withSeq({
           ...base,
-          auction: entry ? [...base.auction, entry] : base.auction,
+          auction: nextAuction,
           turn: resolveNextTurn(p, base.turn),
           phase: nextPhase,
           declarer: nextDeclarer,
           dummySeat: nextDummySeat,
           robotMeta: mergeRobotMeta(state.robotMeta, p.robotMeta),
+        });
+      }
+
+      case "explanation_requested": {
+        const bidIndex =
+          typeof p.bidIndex === "number" && Number.isInteger(p.bidIndex) && p.bidIndex >= 0
+            ? p.bidIndex
+            : null;
+        const by = isSeat(p.by) ? p.by : isSeat(p.seat) ? p.seat : null;
+        if (bidIndex === null || !by) {
+          return withSeq(base);
+        }
+        const question =
+          typeof p.question === "string" && p.question.trim()
+            ? p.question.trim().slice(0, 140)
+            : undefined;
+        const nextReq: PendingExplanationRequest = {
+          bidIndex,
+          by,
+          ...(question ? { question } : {}),
+        };
+        const currentReqs = base.pendingExplanationRequests ?? [];
+        const nextReqs = [
+          ...currentReqs.filter((item) => item.bidIndex !== bidIndex),
+          nextReq,
+        ];
+        return withSeq({
+          ...base,
+          pendingExplanationRequests: nextReqs,
+        });
+      }
+
+      case "bid_explanation": {
+        const bidIndex =
+          typeof p.bidIndex === "number" && Number.isInteger(p.bidIndex) && p.bidIndex >= 0
+            ? p.bidIndex
+            : null;
+        const explanation =
+          typeof p.explanation === "string" && p.explanation.trim()
+            ? p.explanation.trim().slice(0, 140)
+            : null;
+        if (bidIndex === null || !explanation) {
+          return withSeq(base);
+        }
+        const nextAuction =
+          bidIndex < base.auction.length
+            ? base.auction.map((item, idx) =>
+                idx === bidIndex ? { ...item, explanation } : item
+              )
+            : base.auction;
+        const nextReqs = (base.pendingExplanationRequests ?? []).filter(
+          (item) => item.bidIndex !== bidIndex
+        );
+        return withSeq({
+          ...base,
+          auction: nextAuction,
+          pendingExplanationRequests: nextReqs,
         });
       }
 
@@ -1504,6 +1614,7 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           completedTrick: null,
           completedTrickWinner: null,
           pendingClaim: null,
+          pendingExplanationRequests: [],
           tricksWon: isTricksWon(p.tricksWon)
             ? { NS: p.tricksWon.NS, EW: p.tricksWon.EW }
             : base.tricksWon,

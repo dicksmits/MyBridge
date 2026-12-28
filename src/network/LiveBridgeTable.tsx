@@ -54,8 +54,10 @@ import {
   applyRobotSeatUpdate,
   applyTableVisibilityUpdate,
   buildAuctionRows,
+  canExplainBid,
   canPlayDummyCards,
   canPlayOwnHandCards,
+  canRequestBidExplanation,
   canRespondToClaim,
   canSubmitClaim,
   canViewAlertText,
@@ -146,7 +148,9 @@ function getDisplayCallLabel(call: string, lang: 'nl' | 'en' | 'fr'): string {
   if (lang === 'en') {
     return call
       .replace(/SA$/i, 'NT')
-      .replace(/^Pas$/i, 'Pass');
+      .replace(/^Pas$/i, 'Pass')
+      .replace(/^Dbl$/i, 'X')
+      .replace(/^Rdbl$/i, 'XX');
   }
   if (lang === 'fr') {
     return call
@@ -154,9 +158,9 @@ function getDisplayCallLabel(call: string, lang: 'nl' | 'en' | 'fr'): string {
       .replace(/^Dbl$/i, 'X')
       .replace(/^Rdbl$/i, 'XX');
   }
-  if (call === 'Dbl') return 'Dbl (K)';
-  if (call === 'Rdbl') return 'Rdbl (RK)';
-  return call;
+  return call
+    .replace(/^Dbl$/i, 'X')
+    .replace(/^Rdbl$/i, 'XX');
 }
 
 function getFriendlyErrorKey(
@@ -297,6 +301,10 @@ export function LiveBridgeTable({
   const [messageLog, setMessageLog] = useState<ProtocolLogEntry[]>([]);
   const [alertChecked, setAlertChecked] = useState<boolean>(false);
   const [alertText, setAlertText] = useState<string>('');
+  const [selectedBidIndex, setSelectedBidIndex] = useState<number | null>(null);
+  const [askQuestionOpen, setAskQuestionOpen] = useState<boolean>(false);
+  const [askQuestionText, setAskQuestionText] = useState<string>('');
+  const [explainDraftByBid, setExplainDraftByBid] = useState<Record<number, string>>({});
   const [dismissedTrickKey, setDismissedTrickKey] = useState<string | null>(null);
   const [isClaimModalOpen, setIsClaimModalOpen] = useState<boolean>(false);
   const [claimTricks, setClaimTricks] = useState<number>(0);
@@ -744,7 +752,6 @@ export function LiveBridgeTable({
   const autoSingletonEnabled = Boolean(playerPrefs.speelSingletonAutomatisch);
 
   const canStartBoard = !isPaused && status === 'open' && tableState.role !== 'spec';
-  const alertExplanationMissing = alertChecked && alertText.trim().length === 0;
   const canBidNow = !isPaused && isBiddingPhase && (isMyTurn || isActingForRobot);
   const canPlayOwnHand = canPlayOwnHandCards(tableState);
   const canPlayDummy = canPlayDummyCards(tableState);
@@ -893,22 +900,46 @@ export function LiveBridgeTable({
   };
 
   const handleBid = (call: string) => {
-    if (!canBidNow || alertExplanationMissing) return;
+    if (!canBidNow) return;
     setLastError(null);
     const activeRobotTurn = resolveNetworkRobotTurn(tableState);
     if (activeRobotTurn) {
       lastRobotActionKeyRef.current = activeRobotTurn.actionKey;
     }
-    const trimmedAlert = alertChecked ? alertText.trim() : undefined;
+    const trimmedAlert = alertChecked ? alertText.trim().slice(0, 140) : '';
     transportRef.current?.sendBid(
       call,
       alertChecked,
       nextReqId(),
-      trimmedAlert,
+      trimmedAlert || undefined,
       actingSeatParam
     );
     setAlertChecked(false);
     setAlertText('');
+  };
+
+  const handleRequestExplanation = (bidIndex: number) => {
+    if (!canRequestBidExplanation(tableState, bidIndex)) return;
+    const trimmedQuestion = askQuestionText.trim().slice(0, 140);
+    transportRef.current?.sendRequestExplanation(
+      bidIndex,
+      trimmedQuestion || undefined,
+      nextReqId()
+    );
+    setAskQuestionText('');
+    setAskQuestionOpen(false);
+  };
+
+  const handleSendExplanation = (bidIndex: number) => {
+    if (!canExplainBid(tableState, bidIndex)) return;
+    const draft = (explainDraftByBid[bidIndex] ?? '').trim().slice(0, 140);
+    if (!draft) return;
+    transportRef.current?.sendExplainBid(bidIndex, draft, nextReqId());
+    setExplainDraftByBid((prev) => {
+      const next = { ...prev };
+      delete next[bidIndex];
+      return next;
+    });
   };
 
   const handlePlayCard = useCallback(
@@ -1171,19 +1202,45 @@ export function LiveBridgeTable({
     }
   };
 
-  const latestOpponentAlert = useMemo(() => {
+  const latestVisibleAlert = useMemo(() => {
     for (let i = tableState.auction.length - 1; i >= 0; i -= 1) {
       const entry = tableState.auction[i];
       if (
-        entry.alert &&
-        entry.alertText &&
-        isOpponentSeat(tableState.role, entry.seat)
+        (entry.alertText || entry.explanation) &&
+        canViewAlertText(tableState.role, entry.seat)
       ) {
-        return entry;
+        return { ...entry, bidIndex: i };
       }
     }
     return null;
   }, [tableState.auction, tableState.role]);
+
+  const askableOpponentBidIndex = useMemo(() => {
+    if (
+      selectedBidIndex !== null &&
+      canRequestBidExplanation(tableState, selectedBidIndex)
+    ) {
+      return selectedBidIndex;
+    }
+    for (let i = tableState.auction.length - 1; i >= 0; i -= 1) {
+      if (canRequestBidExplanation(tableState, i)) {
+        return i;
+      }
+    }
+    return null;
+  }, [selectedBidIndex, tableState]);
+
+  const visibleExplanationRequests = useMemo(
+    () =>
+      (tableState.pendingExplanationRequests ?? []).filter((req) =>
+        canExplainBid(tableState, req.bidIndex)
+      ),
+    [tableState]
+  );
+
+  const auctionStartOffset = tableState.dealer
+    ? Math.max(0, SEAT_ORDER.indexOf(tableState.dealer))
+    : 0;
 
   const roleBadgeText =
     tableState.role === 'spec'
@@ -2291,28 +2348,64 @@ export function LiveBridgeTable({
                               </td>
                             );
                           }
+                          const bidIndex = rIdx * 4 + cIdx - auctionStartOffset;
                           const isRedSuit = cell.call.includes('♥') || cell.call.includes('♦');
+                          const canSeeDetails = canViewAlertText(tableState.role, cell.seat);
+                          const detailParts = canSeeDetails
+                            ? [cell.alertText, cell.explanation].filter(
+                                (v): v is string => Boolean(v && v.trim())
+                              )
+                            : [];
                           const alertTooltip =
-                            cell.alert && cell.alertText && canViewAlertText(tableState.role, cell.seat)
-                              ? cell.alertText
-                              : t('networkPanel.alertLabel');
+                            detailParts.length > 0 ? detailParts.join(' — ') : undefined;
+                          const isSelected = selectedBidIndex === bidIndex;
+                          const canInteract =
+                            detailParts.length > 0 || canRequestBidExplanation(tableState, bidIndex);
                           return (
                             <td
                               key={cIdx}
-                              title={cell.alert ? alertTooltip : undefined}
+                              title={alertTooltip}
                               className={`py-1 font-mono font-semibold ${
                                 isRedSuit
                                   ? 'text-red-600 dark:text-red-400'
                                   : 'text-slate-900 dark:text-slate-100'
                               }`}
                             >
-                              <span>{getDisplayCallLabel(cell.call, taal)}</span>
-                              {cell.alert ? (
-                                <span
-                                  className="ml-0.5 text-amber-600 dark:text-amber-400 font-bold"
-                                  title={alertTooltip}
-                                >*</span>
-                              ) : null}
+                              {canInteract ? (
+                                <button
+                                  type="button"
+                                  data-testid={`live-auction-bid-${bidIndex}`}
+                                  onClick={() => {
+                                    setSelectedBidIndex((prev) =>
+                                      prev === bidIndex ? null : bidIndex
+                                    );
+                                    setAskQuestionOpen(false);
+                                  }}
+                                  className={`px-1 py-0.5 rounded transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? 'ring-2 ring-amber-400 bg-amber-50 dark:bg-amber-950/50'
+                                      : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  <span>{getDisplayCallLabel(cell.call, taal)}</span>
+                                  {cell.alert ? (
+                                    <span
+                                      aria-label={t('liveTable.gealerteerdBodLabel')}
+                                      className="ml-0.5 px-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold"
+                                    >*</span>
+                                  ) : null}
+                                </button>
+                              ) : (
+                                <span>
+                                  <span>{getDisplayCallLabel(cell.call, taal)}</span>
+                                  {cell.alert ? (
+                                    <span
+                                      aria-label={t('liveTable.gealerteerdBodLabel')}
+                                      className="ml-0.5 px-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold"
+                                    >*</span>
+                                  ) : null}
+                                </span>
+                              )}
                             </td>
                           );
                         })}
@@ -2322,24 +2415,143 @@ export function LiveBridgeTable({
                 </tbody>
               </table>
 
-              <div className="min-h-[28px]">
-                {latestOpponentAlert && (
-                  <div
-                    data-testid="live-opponent-alert-banner"
-                    role="status"
-                    className="px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-300/80 dark:border-amber-700/70 text-[11px] text-amber-950 dark:text-amber-100"
-                  >
-                    <span className="font-bold">
-                      {t('liveTable.alertMeldingLabel')} ({getDisplaySeatLabel(latestOpponentAlert.seat, taal)}{' '}
-                      {getDisplayCallLabel(latestOpponentAlert.call, taal)}):
-                    </span>{' '}
-                    <span>{latestOpponentAlert.alertText}</span>
+              <div className="min-h-[28px] space-y-1.5">
+                {(() => {
+                  const selectedEntry =
+                    selectedBidIndex !== null ? tableState.auction[selectedBidIndex] : null;
+                  const activeDetail =
+                    selectedEntry &&
+                    selectedBidIndex !== null &&
+                    canViewAlertText(tableState.role, selectedEntry.seat) &&
+                    (selectedEntry.alertText || selectedEntry.explanation)
+                      ? { ...selectedEntry, bidIndex: selectedBidIndex }
+                      : latestVisibleAlert;
+                  if (!activeDetail) return null;
+                  const isOpponent = isOpponentSeat(tableState.role, activeDetail.seat);
+                  return (
+                    <div
+                      data-testid={
+                        isOpponent
+                          ? 'live-opponent-alert-banner'
+                          : 'live-bidder-alert-banner'
+                      }
+                      role="status"
+                      className="px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-300/80 dark:border-amber-700/70 text-[11px] text-amber-950 dark:text-amber-100 space-y-0.5"
+                    >
+                      <div>
+                        <span className="font-bold">
+                          {t('liveTable.alertMeldingLabel')} (
+                          {getDisplaySeatLabel(activeDetail.seat, taal)}{' '}
+                          {getDisplayCallLabel(activeDetail.call, taal)}):
+                        </span>{' '}
+                        {activeDetail.alertText && <span>{activeDetail.alertText}</span>}
+                      </div>
+                      {activeDetail.explanation && (
+                        <div>
+                          <span className="font-bold">{t('liveTable.uitlegLabel')}:</span>{' '}
+                          <span>{activeDetail.explanation}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {askableOpponentBidIndex !== null && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        data-testid={`live-request-explanation-btn-${askableOpponentBidIndex}`}
+                        onClick={() => {
+                          if (!askQuestionOpen) {
+                            setAskQuestionOpen(true);
+                          } else {
+                            handleRequestExplanation(askableOpponentBidIndex);
+                          }
+                        }}
+                        className="px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      >
+                        {t('liveTable.uitlegVragenKnop')}
+                      </button>
+                    </div>
+                    {askQuestionOpen && (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          maxLength={140}
+                          data-testid={`live-request-explanation-input-${askableOpponentBidIndex}`}
+                          value={askQuestionText}
+                          onChange={(e) => setAskQuestionText(e.target.value)}
+                          placeholder={t('liveTable.uitlegVraagPlaceholder')}
+                          aria-label={t('liveTable.uitlegVraagPlaceholder')}
+                          className="flex-1 min-w-0 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-[11px] text-slate-900 dark:text-slate-100"
+                        />
+                        <button
+                          type="button"
+                          data-testid={`live-request-explanation-submit-${askableOpponentBidIndex}`}
+                          onClick={() => handleRequestExplanation(askableOpponentBidIndex)}
+                          className="px-2 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                        >
+                          {t('liveTable.uitlegVragenKnop')}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
+
+                {visibleExplanationRequests.map((req) => {
+                  const targetBid = tableState.auction[req.bidIndex];
+                  const draft = explainDraftByBid[req.bidIndex] ?? '';
+                  return (
+                    <div
+                      key={req.bidIndex}
+                      data-testid={`live-explain-bid-panel-${req.bidIndex}`}
+                      className="p-2 rounded-md border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-[11px] space-y-1.5"
+                    >
+                      <div className="font-semibold text-sky-950 dark:text-sky-100">
+                        {t('liveTable.uitlegAanvraagTitel', {
+                          seat: targetBid ? getDisplaySeatLabel(targetBid.seat, taal) : '—',
+                          call: targetBid ? getDisplayCallLabel(targetBid.call, taal) : '—',
+                        })}
+                        {req.question ? (
+                          <span className="block font-normal text-sky-900 dark:text-sky-200">
+                            “{req.question}”
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          maxLength={140}
+                          data-testid={`live-explain-bid-input-${req.bidIndex}`}
+                          value={draft}
+                          onChange={(e) =>
+                            setExplainDraftByBid((prev) => ({
+                              ...prev,
+                              [req.bidIndex]: e.target.value,
+                            }))
+                          }
+                          placeholder={t('liveTable.uitlegAntwoordPlaceholder')}
+                          aria-label={t('liveTable.uitlegAntwoordPlaceholder')}
+                          className="flex-1 min-w-0 px-2 py-1 rounded-md border border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-950 text-[11px] text-slate-900 dark:text-slate-100"
+                        />
+                        <button
+                          type="button"
+                          data-testid={`live-explain-bid-submit-${req.bidIndex}`}
+                          disabled={!draft.trim()}
+                          onClick={() => handleSendExplanation(req.bidIndex)}
+                          className="px-2 py-1 rounded-md bg-sky-700 hover:bg-sky-800 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                        >
+                          {t('liveTable.uitlegVersturenKnop')}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
 
-            {/* Biedbox (1♣ t/m 7SA, Pas, Dbl (K), Rdbl (RK) + Alert) in fase BIDDING (nooit voor spec) */}
+            {/* Biedbox (1♣ t/m 7SA, Pas, X, XX + Alert) in fase BIDDING (nooit voor spec) */}
             {isBiddingPhase && isPlayer && (
               <section
                 data-testid="live-bidding-box"
@@ -2378,10 +2590,11 @@ export function LiveBridgeTable({
                   </label>
                 </div>
 
-                {/* Vaste hoogte voor alert-uitlegveld (Zero Layout Shift) */}
-                <div className="min-h-[48px] space-y-0.5">
+                {/* Vaste hoogte voor optioneel alert-uitlegveld (Zero Layout Shift) */}
+                <div className="min-h-[34px]">
                   <input
                     type="text"
+                    maxLength={140}
                     data-testid="live-bid-alert-text"
                     value={alertText}
                     disabled={!canBidNow || !alertChecked}
@@ -2394,13 +2607,6 @@ export function LiveBridgeTable({
                         : 'opacity-0 pointer-events-none border-slate-200'
                     }`}
                   />
-                  <div
-                    className={`text-[10px] text-amber-700 dark:text-amber-300 font-medium leading-tight ${
-                      alertExplanationMissing ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  >
-                    {t('liveTable.alertUitlegVereistMelding')}
-                  </div>
                 </div>
 
                 <div className="grid grid-cols-5 gap-1">
@@ -2413,7 +2619,7 @@ export function LiveBridgeTable({
                           key={rawCall}
                           type="button"
                           data-testid={`live-bid-${rawCall}`}
-                          disabled={!canBidNow || alertExplanationMissing}
+                          disabled={!canBidNow}
                           onClick={() => handleBid(rawCall)}
                           className={`py-1.5 rounded-md border text-xs font-mono font-bold transition-colors tabular-nums ${
                             isRed
@@ -2429,24 +2635,34 @@ export function LiveBridgeTable({
                 </div>
 
                 <div className="grid grid-cols-3 gap-1.5 pt-1">
-                  {(['Pas', 'Dbl', 'Rdbl'] as const).map((special) => (
-                    <button
-                      key={special}
-                      type="button"
-                      data-testid={`live-bid-${special}`}
-                      disabled={!canBidNow || alertExplanationMissing}
-                      onClick={() => handleBid(special)}
-                      className={`py-1.5 rounded-md text-xs font-bold text-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer ${
-                        special === 'Pas'
-                          ? 'bg-emerald-700 hover:bg-emerald-800'
-                          : special === 'Dbl'
-                            ? 'bg-red-700 hover:bg-red-800'
-                            : 'bg-blue-700 hover:bg-blue-800'
-                      }`}
-                    >
-                      {getDisplayCallLabel(special, taal)}
-                    </button>
-                  ))}
+                  {(['Pas', 'Dbl', 'Rdbl'] as const).map((special) => {
+                    const tooltip =
+                      special === 'Dbl'
+                        ? t('biddingBox.doubletTooltip')
+                        : special === 'Rdbl'
+                          ? t('biddingBox.redoubletTooltip')
+                          : undefined;
+                    return (
+                      <button
+                        key={special}
+                        type="button"
+                        data-testid={`live-bid-${special}`}
+                        title={tooltip}
+                        aria-label={tooltip}
+                        disabled={!canBidNow}
+                        onClick={() => handleBid(special)}
+                        className={`py-1.5 rounded-md text-xs font-bold text-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer ${
+                          special === 'Pas'
+                            ? 'bg-emerald-700 hover:bg-emerald-800'
+                            : special === 'Dbl'
+                              ? 'bg-red-700 hover:bg-red-800'
+                              : 'bg-blue-700 hover:bg-blue-800'
+                        }`}
+                      >
+                        {getDisplayCallLabel(special, taal)}
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             )}

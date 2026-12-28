@@ -331,5 +331,11 @@ Status: actief
 Bron: sessie 442
 Besluit: `X-Seat-Token` verplicht op `POST|DELETE /tables/:tableId/seats/:seat/robot` en op `PATCH /visibility`; `spec`-join slaat geen speler-token op —
 Reden: sluit 1-op-1 aan op backend-auth zonder lekkage tussen speler- en kijkersessies.
+
+### TRN-S443-1
+Status: actief
+Bron: sessie 443
+Besluit: `canViewAlertText` voor `spec` gewijzigd van `true` naar `false` —
+Reden: sluit exact aan op backend-privacy (`alertText`/`explanation` alleen voor bieder en tegenstanders; partner en `spec` zien uitsluitend `alert: true`).
 <!-- END GENERATED DECISIONS -->
 
