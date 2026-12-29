@@ -4,42 +4,64 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   FileJson,
+  Flag,
   Layers,
   Link2,
   MessageCircle,
+  Pause,
   Play,
   RefreshCw,
+  RotateCcw,
   Shield,
   Sparkles,
   Trash2,
   Upload,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import {
   OnlineTournamentApiError,
+  addTournamentToCompetition,
+  advanceOnlineRound,
+  buildOnlinePairResultUrl,
   buildOnlineSeatingSlots,
   buildOnlineTournamentShareUrl,
   buildWhatsAppShareUrl,
+  createOnlineCompetition,
+  createOnlineFlag,
   deleteTournamentRegistration,
+  fetchOnlineCompetition,
+  fetchOnlinePairResult,
   fetchOnlineTournamentDetail,
+  finalizeOnlineTournament,
+  formatEuropeanDateTime,
   getOnlineTournamentErrorKey,
   isoToEuropeanDateAndTime,
   parseCustomMovementJson,
   parseEuropeanDateTimeToIso,
+  pauseOnlineRuntime,
+  resetOnlineTable,
+  resolveOnlineFlag,
+  resumeOnlineRuntime,
   saveOnlineTournamentBoards,
   saveOnlineTournamentMovement,
   saveOnlineTournamentSeating,
   startOnlineTournament,
+  substituteOnlineSeat,
   updateOnlineTournament,
   updateTournamentRegistration,
   type OnlineAdmissionMode,
+  type OnlineCompetitionSummary,
   type OnlineMovementSummary,
   type OnlineMovementType,
   type OnlineRegistration,
   type OnlineRegistrationStatus,
+  type OnlineRuntimeTable,
+  type OnlineSeatCode,
   type OnlineSeatingAssignment,
   type OnlineTournamentDetail,
   type OnlineTournamentFormat,
@@ -172,6 +194,33 @@ export function TdOnlineTournamentPanel({
       initialDetail?.movement?.pairCount ?? initialApproved.length
     );
   });
+
+  // Stap 5: Live tafelbeheer, flags & ronde-overgang
+  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
+  const [subSeat, setSubSeat] = useState<OnlineSeatCode>('N');
+  const [subNewName, setSubNewName] = useState<string>('');
+  const [confirmingResetTableId, setConfirmingResetTableId] = useState<string | null>(null);
+  const [flagReason, setFlagReason] = useState<string>('');
+  const [flagBoardNo, setFlagBoardNo] = useState<string>('');
+  const [confirmingAdvance, setConfirmingAdvance] = useState<boolean>(false);
+
+  // Stap 6: Competitiekoppeling
+  const [newCompName, setNewCompName] = useState<string>('');
+  const [existingCompId, setExistingCompId] = useState<string>('');
+  const [linkedComp, setLinkedComp] = useState<OnlineCompetitionSummary | null>(null);
+
+  const triggerPbnDownload = (filename: string, content: string): void => {
+    if (typeof document === 'undefined' || typeof Blob === 'undefined') return;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const translateErr = useCallback(
     (err: unknown): string => {
@@ -1547,91 +1596,831 @@ export function TdOnlineTournamentPanel({
         </div>
       )}
 
-      {/* STAP 5: Spelen (Deel 2/3) */}
-      {activeStep === 5 && (
-        <div
-          data-testid="td-step-panel-5"
-          className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs"
-        >
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-4 flex flex-wrap items-center justify-between gap-3 tabular-nums">
-            <div className="space-y-1">
-              <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                {t('onlineTournaments.step5Label')}
-              </div>
-              <div className="text-slate-600 dark:text-slate-300">
-                {t('onlineTournaments.rondeStatusLabel')
-                  .replace('{current}', String(detail?.currentRound ?? (status === 'RUNNING' ? 1 : 0)))
-                  .replace('{total}', String(detail?.rounds ?? rounds))}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveStep(6)}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 font-semibold cursor-pointer"
-            >
-              {t('onlineTournaments.step6Label')}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* STAP 5: Spelen — ronde na ronde (RUNNING, geen losse QR-codes) */}
+      {activeStep === 5 && (() => {
+        const currentRoundNum = detail?.currentRound ?? (status === 'RUNNING' ? 1 : 0);
+        const totalRoundsNum = detail?.rounds ?? (Number(rounds) || 1);
+        const runtimeTables: OnlineRuntimeTable[] = detail?.tables ?? [];
+        const flags = detail?.flags ?? [];
+        const selectedTable = runtimeTables.find((tb) => tb.tableId === selectedTableId) ?? null;
+        const allFinished =
+          runtimeTables.length > 0 && runtimeTables.every((tb) => tb.status === 'FINISHED');
 
-      {/* STAP 6: Afsluiten & Stand (Deel 3/3) */}
-      {activeStep === 6 && (
-        <div
-          data-testid="td-step-panel-6"
-          className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs"
-        >
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                {t('onlineTournaments.step6Label')}
-              </div>
-              <div className="text-slate-600 dark:text-slate-300">
-                {statusHelpFor(status)}
-              </div>
-            </div>
-            <button
-              type="button"
-              data-testid="td-step6-finish-btn"
-              disabled={isBusy || status === 'FINISHED'}
-              onClick={() => void handleImmediateStatusChange('FINISHED')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold cursor-pointer disabled:opacity-50"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t('onlineTournaments.definitiefAfrondenKnop')}</span>
-            </button>
-          </div>
-        </div>
-      )}
+        const handleRoomPause = async (paused: boolean, tableId?: string): Promise<void> => {
+          setIsBusy(true);
+          setErrorMsg(null);
+          setNoticeMsg(null);
+          try {
+            if (paused) {
+              await pauseOnlineRuntime(tournamentId, tdToken, { ...opts, tableId });
+            } else {
+              await resumeOnlineRuntime(tournamentId, tdToken, { ...opts, tableId });
+            }
+            await loadDetail();
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
 
-      {/* STAP 7: Resultaten */}
-      {activeStep === 7 && (
-        <div
-          data-testid="td-step-panel-7"
-          className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs"
-        >
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-4 space-y-2 tabular-nums">
-            <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
-              {t('onlineTournaments.step7Label')}
+        const handleSubstitute = async (tableId: string): Promise<void> => {
+          if (!subNewName.trim()) return;
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            await substituteOnlineSeat(
+              tournamentId,
+              { tableId, seat: subSeat, newName: subNewName.trim() },
+              tdToken,
+              opts
+            );
+            setSubNewName('');
+            await loadDetail();
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleResetTable = async (tableId: string): Promise<void> => {
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            await resetOnlineTable(tournamentId, tableId, tdToken, opts);
+            setConfirmingResetTableId(null);
+            await loadDetail();
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleAddFlag = async (tableId?: string): Promise<void> => {
+          if (!flagReason.trim()) return;
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            const parsedBoard = flagBoardNo.trim() ? Number(flagBoardNo) : undefined;
+            const created = await createOnlineFlag(
+              tournamentId,
+              {
+                ...(tableId ? { tableId } : {}),
+                ...(parsedBoard && Number.isFinite(parsedBoard) ? { boardNo: parsedBoard } : {}),
+                reason: flagReason.trim(),
+              },
+              tdToken,
+              opts
+            );
+            setDetail((prev) =>
+              prev ? { ...prev, flags: [...(prev.flags ?? []), created] } : prev
+            );
+            setFlagReason('');
+            setFlagBoardNo('');
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleResolveFlag = async (flagId: string): Promise<void> => {
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            await resolveOnlineFlag(tournamentId, flagId, { status: 'RESOLVED' }, tdToken, opts);
+            setDetail((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    flags: (prev.flags ?? []).map((f) =>
+                      f.flagId === flagId ? { ...f, status: 'RESOLVED' } : f
+                    ),
+                  }
+                : prev
+            );
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleAdvance = async (force = false): Promise<void> => {
+          if (!force && !allFinished && runtimeTables.length > 0) {
+            setConfirmingAdvance(true);
+            return;
+          }
+          setIsBusy(true);
+          setErrorMsg(null);
+          setNoticeMsg(null);
+          setConfirmingAdvance(false);
+          try {
+            const res = await advanceOnlineRound(tournamentId, currentRoundNum || 1, tdToken, opts);
+            setDetail((prev) =>
+              prev ? { ...prev, currentRound: res.currentRound, status: res.status } : prev
+            );
+            await loadDetail();
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        return (
+          <div
+            data-testid="td-step-panel-5"
+            className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-bold text-sm text-slate-900 dark:text-slate-100 tabular-nums">
+                {t('onlineTournaments.rondeVanLabel')
+                  .replace('{current}', String(currentRoundNum))
+                  .replace('{total}', String(totalRoundsNum))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="td-room-pause-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleRoomPause(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.pauzeerZaalKnop')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-room-resume-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleRoomPause(false)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.hervatZaalKnop')}</span>
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-4 text-slate-700 dark:text-slate-300">
-              <span>{statusLabelFor(status)}</span>
-              <span>{detail?.format ?? format}</span>
-              <span>
+
+            {/* Compacte tafel-tabel (zonder losse QR-codes) */}
+            <div
+              data-testid="td-runtime-tables"
+              className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800"
+            >
+              {runtimeTables.length === 0 ? (
+                <div className="p-3 text-slate-500 dark:text-slate-400">
+                  {t('onlineTournaments.geenTafelsMelding')}
+                </div>
+              ) : (
+                <table className="w-full text-left border-collapse tabular-nums">
+                  <thead className="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-600 dark:text-slate-300">
+                    <tr>
+                      <th className="px-3 py-2 font-semibold">Tafel</th>
+                      <th className="px-3 py-2 font-semibold">N-Z</th>
+                      <th className="px-3 py-2 font-semibold">O-W</th>
+                      <th className="px-3 py-2 font-semibold">Status</th>
+                      <th className="px-3 py-2 text-right font-semibold">{t('onlineTournaments.tafelActiesKnop')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {runtimeTables.map((tb) => {
+                      const badgeCls =
+                        tb.status === 'FINISHED'
+                          ? 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700'
+                          : tb.status === 'PAUSED'
+                            ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700'
+                            : tb.status === 'PLAYING'
+                              ? 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-700'
+                              : 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600';
+                      return (
+                        <tr key={tb.tableId} data-testid={`td-runtime-row-${tb.tableId}`}>
+                          <td className="px-3 py-2 font-mono font-bold">{tb.tableId}</td>
+                          <td className="px-3 py-2">{tb.nsPair}</td>
+                          <td className="px-3 py-2">{tb.ewPair}</td>
+                          <td className="px-3 py-2">
+                            <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${badgeCls}`}>
+                              {tb.status}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <button
+                              type="button"
+                              data-testid={`td-table-actions-btn-${tb.tableId}`}
+                              onClick={() =>
+                                setSelectedTableId((prev) =>
+                                  prev === tb.tableId ? null : tb.tableId
+                                )
+                              }
+                              className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer"
+                            >
+                              {t('onlineTournaments.tafelActiesKnop')}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {/* Compact zijpaneel/modal voor geselecteerde tafel */}
+            {selectedTable && (
+              <div
+                data-testid="td-table-action-modal"
+                className="rounded-lg border border-emerald-300 dark:border-emerald-700 bg-slate-50/80 dark:bg-slate-950/60 p-3 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold font-mono">
+                    {selectedTable.tableId} — {selectedTable.nsPair} vs {selectedTable.ewPair}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTableId(null)}
+                    className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="td-table-pause-btn"
+                    disabled={isBusy}
+                    onClick={() => void handleRoomPause(true, selectedTable.tableId)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 font-semibold cursor-pointer"
+                  >
+                    <Pause className="w-3 h-3" aria-hidden="true" />
+                    <span>{t('onlineTournaments.pauzeerTafelKnop')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="td-table-resume-btn"
+                    disabled={isBusy}
+                    onClick={() => void handleRoomPause(false, selectedTable.tableId)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 font-semibold cursor-pointer"
+                  >
+                    <Play className="w-3 h-3" aria-hidden="true" />
+                    <span>{t('onlineTournaments.hervatTafelKnop')}</span>
+                  </button>
+                  {confirmingResetTableId === selectedTable.tableId ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="text-red-800 dark:text-red-300 font-medium">
+                        {t('onlineTournaments.resetTafelBevestigTekst')}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="td-table-reset-confirm-btn"
+                        disabled={isBusy}
+                        onClick={() => void handleResetTable(selectedTable.tableId)}
+                        className="px-2 py-1 rounded bg-red-700 text-white font-semibold cursor-pointer"
+                      >
+                        {t('onlineTournaments.resetTafelKnop')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingResetTableId(null)}
+                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-600 cursor-pointer"
+                      >
+                        {t('onlineTournaments.annulerenKnop')}
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="td-table-reset-btn"
+                      disabled={isBusy}
+                      onClick={() => setConfirmingResetTableId(selectedTable.tableId)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-red-300 dark:border-red-800 text-red-800 dark:text-red-300 font-semibold cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                      <span>{t('onlineTournaments.resetTafelKnop')}</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Stoel vervangen */}
+                <div className="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300 w-full">
+                    <UserCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                    <span>{t('onlineTournaments.stoelVervangenTitel')}</span>
+                  </span>
+                  <select
+                    value={subSeat}
+                    onChange={(e) => setSubSeat(e.target.value as OnlineSeatCode)}
+                    className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                  >
+                    <option value="N">N</option>
+                    <option value="E">E</option>
+                    <option value="S">S</option>
+                    <option value="W">W</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={subNewName}
+                    onChange={(e) => setSubNewName(e.target.value)}
+                    placeholder={t('onlineTournaments.nieuweNaamLabel')}
+                    className="flex-1 min-w-[160px] px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  />
+                  <button
+                    type="button"
+                    data-testid="td-substitute-submit-btn"
+                    disabled={isBusy || !subNewName.trim()}
+                    onClick={() => void handleSubstitute(selectedTable.tableId)}
+                    className="px-3 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {t('onlineTournaments.vervangenKnop')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Review-flags */}
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+              <div className="font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5">
+                <Flag className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                <span>
+                  {t('onlineTournaments.flagsTitel')} ({flags.filter((f) => f.status !== 'RESOLVED').length})
+                </span>
+              </div>
+              {flags.length > 0 && (
+                <ul className="space-y-1.5">
+                  {flags.map((flag) => (
+                    <li
+                      key={flag.flagId}
+                      className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"
+                    >
+                      <span>
+                        {flag.tableId ? `[${flag.tableId}] ` : ''}
+                        {flag.boardNo ? `#${flag.boardNo} ` : ''}
+                        {flag.reason}
+                      </span>
+                      {flag.status === 'RESOLVED' ? (
+                        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                          {flag.status}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          data-testid={`td-flag-resolve-${flag.flagId}`}
+                          disabled={isBusy}
+                          onClick={() => void handleResolveFlag(flag.flagId)}
+                          className="px-2 py-0.5 rounded bg-emerald-700 text-white font-semibold cursor-pointer"
+                        >
+                          {t('onlineTournaments.flagOplossenKnop')}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  value={flagBoardNo}
+                  onChange={(e) => setFlagBoardNo(e.target.value)}
+                  placeholder="#"
+                  className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                />
+                <input
+                  type="text"
+                  value={flagReason}
+                  onChange={(e) => setFlagReason(e.target.value)}
+                  placeholder={t('onlineTournaments.nieuweFlagPlaceholder')}
+                  className="flex-1 min-w-[180px] px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <button
+                  type="button"
+                  data-testid="td-flag-create-btn"
+                  disabled={isBusy || !flagReason.trim()}
+                  onClick={() => void handleAddFlag(selectedTableId ?? undefined)}
+                  className="px-3 py-1 rounded border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {t('onlineTournaments.flagMeldenKnop')}
+                </button>
+              </div>
+            </div>
+
+            {/* Volgende ronde starten + inline bevestiging */}
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {confirmingAdvance ? (
+                <div
+                  data-testid="td-advance-confirm-dialog"
+                  className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40"
+                >
+                  <span className="text-amber-950 dark:text-amber-100 font-medium">
+                    {t('onlineTournaments.volgendeRondeBevestigTekst')}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="td-advance-confirm-btn"
+                    disabled={isBusy}
+                    onClick={() => void handleAdvance(true)}
+                    className="px-3 py-1 rounded bg-emerald-700 text-white font-bold cursor-pointer"
+                  >
+                    {t('onlineTournaments.doorgaanKnop')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingAdvance(false)}
+                    className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 cursor-pointer"
+                  >
+                    {t('onlineTournaments.annulerenKnop')}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  data-testid="td-advance-round-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleAdvance(false)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-50"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.volgendeRondeKnop')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* STAP 6: Afsluiten & Stand opslaan (FINISHED) */}
+      {activeStep === 6 && (() => {
+        const standings = detail?.standings ?? [];
+
+        const handleFinalize = async (): Promise<void> => {
+          setIsBusy(true);
+          setErrorMsg(null);
+          setNoticeMsg(null);
+          try {
+            const res = await finalizeOnlineTournament(tournamentId, tdToken, opts);
+            setStatus(res.status);
+            setDetail((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: res.status,
+                    ...(res.expiresAt ? { expiresAt: res.expiresAt } : {}),
+                    standings: res.standings.length > 0 ? res.standings : prev.standings,
+                    ...(res.sessionPbn ? { sessionPbn: res.sessionPbn } : {}),
+                  }
+                : prev
+            );
+            onStatusChange?.(res.status, {
+              ...(detail ?? {
+                id: tournamentId,
+                title,
+                format,
+                rounds: Number(rounds) || 4,
+                boardsPerRound: Number(boardsPerRound) || 4,
+                admissionMode,
+                requiresJoinCode: false,
+                status: res.status,
+                approvedCount: 0,
+              }),
+              status: res.status,
+            });
+            setNoticeMsg(t('onlineTournaments.statusUitlegFinished'));
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleCreateCompetition = async (): Promise<void> => {
+          if (!newCompName.trim()) return;
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            const comp = await createOnlineCompetition(newCompName.trim(), tdToken, opts);
+            const attached = await addTournamentToCompetition(comp.id, tournamentId, tdToken, opts);
+            setLinkedComp(attached);
+            setExistingCompId(comp.id);
+            setNewCompName('');
+            setNoticeMsg(
+              t('onlineTournaments.competitieGekoppeldMelding').replace('{name}', attached.name)
+            );
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleAttachCompetition = async (): Promise<void> => {
+          if (!existingCompId.trim()) return;
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            const attached = await addTournamentToCompetition(
+              existingCompId.trim(),
+              tournamentId,
+              tdToken,
+              opts
+            );
+            setLinkedComp(attached);
+            setNoticeMsg(
+              t('onlineTournaments.competitieGekoppeldMelding').replace('{name}', attached.name)
+            );
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        const handleViewCompetition = async (): Promise<void> => {
+          const targetId = linkedComp?.id ?? existingCompId.trim();
+          if (!targetId) return;
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            const comp = await fetchOnlineCompetition(targetId, opts);
+            setLinkedComp(comp);
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        return (
+          <div
+            data-testid="td-step-panel-6"
+            className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs"
+          >
+            {/* Eindstand */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                  {t('onlineTournaments.eindstandTitel')} ({detail?.format ?? format})
+                </h4>
+                {detail?.expiresAt && (
+                  <span
+                    data-testid="td-expires-at"
+                    className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums"
+                  >
+                    {t('onlineTournaments.vervaltOpLabel').replace(
+                      '{date}',
+                      formatEuropeanDateTime(detail.expiresAt)
+                    )}
+                  </span>
+                )}
+              </div>
+
+              <div
+                data-testid="td-standings-table"
+                className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800"
+              >
+                {standings.length === 0 ? (
+                  <div className="p-3 text-slate-500 dark:text-slate-400">
+                    {t('onlineTournaments.geenStandMelding')}
+                  </div>
+                ) : (
+                  <table className="w-full text-left border-collapse tabular-nums">
+                    <thead className="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-600 dark:text-slate-300">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">#</th>
+                        <th className="px-3 py-2 font-semibold">Paar</th>
+                        <th className="px-3 py-2 text-right font-semibold">{detail?.format ?? format}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {standings.map((row) => (
+                        <tr key={row.pairId}>
+                          <td className="px-3 py-2 font-mono font-bold">{row.rank}</td>
+                          <td className="px-3 py-2 font-semibold">{row.pairLabel}</td>
+                          <td className="px-3 py-2 text-right font-mono">
+                            {row.percentage !== undefined
+                              ? `${row.percentage.toFixed(1)}%`
+                              : row.imps !== undefined
+                                ? `${row.imps} IMP`
+                                : row.score ?? '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+
+            {/* Definitief afronden & PBN download */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                data-testid="td-download-session-pbn-btn"
+                disabled={!detail?.sessionPbn}
+                onClick={() => {
+                  if (detail?.sessionPbn) {
+                    triggerPbnDownload(`${tournamentId}.pbn`, detail.sessionPbn);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('onlineTournaments.downloadZittingsPbnKnop')}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="td-finalize-btn"
+                disabled={isBusy}
+                onClick={() => void handleFinalize()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold cursor-pointer disabled:opacity-50"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('onlineTournaments.toernooiDefinitiefAfrondenKnop')}</span>
+              </button>
+            </div>
+
+            {/* Toevoegen aan lopende competitie */}
+            <div
+              data-testid="td-competition-block"
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3 space-y-2.5"
+            >
+              <div className="font-semibold text-slate-800 dark:text-slate-100">
+                {t('onlineTournaments.competitieBlokTitel')}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newCompName}
+                    onChange={(e) => setNewCompName(e.target.value)}
+                    placeholder={t('onlineTournaments.competitieNieuwPlaceholder')}
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                  <button
+                    type="button"
+                    data-testid="td-comp-create-btn"
+                    disabled={isBusy || !newCompName.trim()}
+                    onClick={() => void handleCreateCompetition()}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {t('onlineTournaments.competitieAanmakenKnop')}
+                  </button>
+                </div>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={existingCompId}
+                    onChange={(e) => setExistingCompId(e.target.value)}
+                    placeholder={t('onlineTournaments.competitieBestaandPlaceholder')}
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                  />
+                  <button
+                    type="button"
+                    data-testid="td-comp-attach-btn"
+                    disabled={isBusy || !existingCompId.trim()}
+                    onClick={() => void handleAttachCompetition()}
+                    className="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 dark:text-emerald-200 font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {t('onlineTournaments.competitieToevoegenKnop')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="td-comp-view-btn"
+                    disabled={isBusy || !existingCompId.trim()}
+                    onClick={() => void handleViewCompetition()}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {t('onlineTournaments.competitieLadenKnop')}
+                  </button>
+                </div>
+              </div>
+              {linkedComp && (
+                <div className="text-[11px] font-mono text-emerald-800 dark:text-emerald-300">
+                  {linkedComp.name} ({linkedComp.id})
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* STAP 7: Individuele resultaten uitgeven */}
+      {activeStep === 7 && (() => {
+        const resultRows =
+          detail?.standings && detail.standings.length > 0
+            ? detail.standings
+            : approvedRegistrations.map((r, idx) => ({
+                rank: idx + 1,
+                pairId: r.pairId,
+                pairLabel: r.partnerName ? `${r.playerName} & ${r.partnerName}` : r.playerName,
+                percentage: undefined,
+                imps: undefined,
+                score: undefined,
+              }));
+
+        const handleDownloadPairPbn = async (pairId: string): Promise<void> => {
+          setIsBusy(true);
+          setErrorMsg(null);
+          try {
+            const res = await fetchOnlinePairResult(tournamentId, pairId, tdToken, opts);
+            if (res.pbn) {
+              triggerPbnDownload(`${tournamentId}-${pairId}.pbn`, res.pbn);
+            }
+          } catch (err) {
+            setErrorMsg(translateErr(err));
+          } finally {
+            setIsBusy(false);
+          }
+        };
+
+        return (
+          <div
+            data-testid="td-step-panel-7"
+            className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                {t('onlineTournaments.step7Label')}
+              </div>
+              <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                {detail?.format ?? format} ·{' '}
                 {t('onlineTournaments.rondenEnSpellen')
                   .replace('{rounds}', String(detail?.rounds ?? rounds))
                   .replace('{boards}', String(detail?.boardsPerRound ?? boardsPerRound))}
               </span>
-              <span>
-                {t('onlineTournaments.parenTeller').replace(
-                  '{count}',
-                  String(approvedRegistrations.length)
-                )}
-              </span>
             </div>
+
+            {resultRows.length === 0 ? (
+              <p className="text-slate-500 dark:text-slate-400">
+                {t('onlineTournaments.tdGeenDeelnemers')}
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums">
+                {resultRows.map((row) => {
+                  const resUrl = buildOnlinePairResultUrl(tournamentId, row.pairId, playerBaseUrl);
+                  const copyKey = `result-link-${row.pairId}`;
+                  return (
+                    <div
+                      key={row.pairId}
+                      data-testid={`td-result-row-${row.pairId}`}
+                      className="px-3 py-2 flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono font-bold text-slate-500 dark:text-slate-400 w-6">
+                          #{row.rank}
+                        </span>
+                        <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          {row.pairLabel}
+                        </span>
+                        {row.percentage !== undefined && (
+                          <span className="font-mono text-emerald-800 dark:text-emerald-300">
+                            {row.percentage.toFixed(1)}%
+                          </span>
+                        )}
+                        {row.imps !== undefined && (
+                          <span className="font-mono text-emerald-800 dark:text-emerald-300">
+                            {row.imps} IMP
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-testid={`td-copy-result-link-${row.pairId}`}
+                          onClick={() => void handleCopyText(resUrl, copyKey)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer"
+                        >
+                          {copiedKey === copyKey ? (
+                            <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
+                          ) : (
+                            <Link2 className="w-3 h-3" />
+                          )}
+                          <span>
+                            {copiedKey === copyKey
+                              ? t('onlineTournaments.gekopieerdLabel')
+                              : t('onlineTournaments.kopieerResultatenlinkKnop')}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`td-download-pair-pbn-${row.pairId}`}
+                          disabled={isBusy}
+                          onClick={() => void handleDownloadPairPbn(row.pairId)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          <Download className="w-3 h-3" aria-hidden="true" />
+                          <span>{t('onlineTournaments.downloadPaarPbnKnop')}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
     </section>
   );
 }

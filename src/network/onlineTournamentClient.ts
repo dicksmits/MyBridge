@@ -77,6 +77,54 @@ export interface OnlineTournamentBoardSummary {
   parScoreNs?: string;
 }
 
+export type OnlineRuntimeTableStatus = 'READY' | 'PLAYING' | 'PAUSED' | 'FINISHED';
+export type OnlineSeatCode = 'N' | 'E' | 'S' | 'W';
+
+export interface OnlineRuntimeTable {
+  tableId: string;
+  nsPair: string;
+  ewPair: string;
+  status: OnlineRuntimeTableStatus;
+  boardProgress?: string;
+}
+
+export interface OnlineTournamentFlag {
+  flagId: string;
+  tableId?: string;
+  boardNo?: number;
+  reason: string;
+  status: 'OPEN' | 'RESOLVED' | string;
+  resolution?: string;
+  createdAt?: number;
+}
+
+export interface OnlineStandingRow {
+  rank: number;
+  pairId: string;
+  pairLabel: string;
+  score?: number;
+  percentage?: number;
+  imps?: number;
+  boardsPlayed?: number;
+}
+
+export interface OnlineCompetitionSummary {
+  id: string;
+  name: string;
+  tournamentIds?: string[];
+  url?: string;
+}
+
+export interface OnlinePairResultDetail {
+  pairId: string;
+  pairLabel?: string;
+  rank?: number;
+  score?: number;
+  percentage?: number;
+  imps?: number;
+  pbn?: string;
+}
+
 export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   registrations: OnlineRegistration[];
   pendingCount?: number;
@@ -89,6 +137,11 @@ export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   boards?: OnlineTournamentBoardSummary[];
   seating?: OnlineSeatingAssignment[];
   currentRound?: number;
+  tables?: OnlineRuntimeTable[];
+  flags?: OnlineTournamentFlag[];
+  standings?: OnlineStandingRow[];
+  expiresAt?: string;
+  sessionPbn?: string;
 }
 
 export interface CreateOnlineTournamentInput {
@@ -669,6 +722,11 @@ export async function fetchOnlineTournamentDetail(
   const seating = normalizeSeating(data.seating);
   const myResult = normalizeParticipantResult(data.myResult);
   const currentRound = asFiniteNumber(data.currentRound);
+  const tables = normalizeRuntimeTables(data.tables);
+  const flags = normalizeTournamentFlags(data.flags);
+  const standings = normalizeStandings(data.standings);
+  const expiresAt = asNonEmptyString(data.expiresAt);
+  const sessionPbn = asNonEmptyString(data.sessionPbn);
 
   return {
     ...summary,
@@ -683,6 +741,11 @@ export async function fetchOnlineTournamentDetail(
     ...(boards.length > 0 ? { boards } : {}),
     ...(seating.length > 0 ? { seating } : {}),
     ...(currentRound !== undefined ? { currentRound } : {}),
+    ...(tables.length > 0 ? { tables } : {}),
+    ...(flags.length > 0 ? { flags } : {}),
+    ...(standings.length > 0 ? { standings } : {}),
+    ...(expiresAt ? { expiresAt } : {}),
+    ...(sessionPbn ? { sessionPbn } : {}),
   };
 }
 
@@ -1232,4 +1295,445 @@ export function buildOnlineTournamentShareUrl(
  */
 export function buildWhatsAppShareUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+function normalizeTableStatus(value: unknown): OnlineRuntimeTableStatus {
+  const upper = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  if (upper === 'PLAYING' || upper === 'PAUSED' || upper === 'FINISHED') {
+    return upper;
+  }
+  return 'READY';
+}
+
+function normalizeRuntimeTables(raw: unknown): OnlineRuntimeTable[] {
+  if (!Array.isArray(raw)) return [];
+  const out: OnlineRuntimeTable[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const tableId = asNonEmptyString(obj.tableId) ?? asNonEmptyString(obj.id);
+    if (!tableId) continue;
+    const nsPair = asNonEmptyString(obj.nsPair) ?? asNonEmptyString(obj.ns) ?? '—';
+    const ewPair = asNonEmptyString(obj.ewPair) ?? asNonEmptyString(obj.ew) ?? '—';
+    const boardProgress = asNonEmptyString(obj.boardProgress);
+    out.push({
+      tableId,
+      nsPair,
+      ewPair,
+      status: normalizeTableStatus(obj.status),
+      ...(boardProgress ? { boardProgress } : {}),
+    });
+  }
+  return out;
+}
+
+function normalizeTournamentFlags(raw: unknown): OnlineTournamentFlag[] {
+  if (!Array.isArray(raw)) return [];
+  const out: OnlineTournamentFlag[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const flagId = asNonEmptyString(obj.flagId) ?? asNonEmptyString(obj.id);
+    const reason = asNonEmptyString(obj.reason);
+    if (!flagId || !reason) continue;
+    const tableId = asNonEmptyString(obj.tableId);
+    const boardNo = asFiniteNumber(obj.boardNo);
+    const resolution = asNonEmptyString(obj.resolution);
+    const createdAt = asFiniteNumber(obj.createdAt);
+    const status = asNonEmptyString(obj.status)?.toUpperCase() ?? 'OPEN';
+    out.push({
+      flagId,
+      ...(tableId ? { tableId } : {}),
+      ...(boardNo !== undefined ? { boardNo } : {}),
+      reason,
+      status,
+      ...(resolution ? { resolution } : {}),
+      ...(createdAt !== undefined ? { createdAt } : {}),
+    });
+  }
+  return out;
+}
+
+function normalizeStandings(raw: unknown): OnlineStandingRow[] {
+  if (!Array.isArray(raw)) return [];
+  const out: OnlineStandingRow[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const pairId = asNonEmptyString(obj.pairId) ?? asNonEmptyString(obj.id) ?? `pair-${i + 1}`;
+    const pairLabel = asNonEmptyString(obj.pairLabel) ?? asNonEmptyString(obj.name) ?? pairId;
+    const rank = asFiniteNumber(obj.rank) ?? i + 1;
+    const score = asFiniteNumber(obj.score);
+    const percentage = asFiniteNumber(obj.percentage) ?? asFiniteNumber(obj.pct);
+    const imps = asFiniteNumber(obj.imps);
+    const boardsPlayed = asFiniteNumber(obj.boardsPlayed);
+    out.push({
+      rank,
+      pairId,
+      pairLabel,
+      ...(score !== undefined ? { score } : {}),
+      ...(percentage !== undefined ? { percentage } : {}),
+      ...(imps !== undefined ? { imps } : {}),
+      ...(boardsPlayed !== undefined ? { boardsPlayed } : {}),
+    });
+  }
+  return out;
+}
+
+function normalizeCompetition(raw: unknown): OnlineCompetitionSummary {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const id = asNonEmptyString(obj.id) ?? asNonEmptyString(obj.competitionId) ?? '';
+  const name = asNonEmptyString(obj.name) ?? asNonEmptyString(obj.title) ?? id;
+  const tournamentIds = Array.isArray(obj.tournamentIds)
+    ? obj.tournamentIds.filter((v): v is string => typeof v === 'string')
+    : undefined;
+  const url = asNonEmptyString(obj.url);
+  return {
+    id,
+    name,
+    ...(tournamentIds ? { tournamentIds } : {}),
+    ...(url ? { url } : {}),
+  };
+}
+
+/**
+ * Pauzeert de hele zaal of één tafel via POST /tournaments/:id/runtime/pause.
+ */
+export async function pauseOnlineRuntime(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions & { tableId?: string }
+): Promise<void> {
+  const baseUrl = resolveBaseUrl(opts);
+  const body = opts?.tableId ? { tableId: opts.tableId } : {};
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/pause`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify(body),
+    },
+    opts
+  );
+}
+
+/**
+ * Hervat de hele zaal of één tafel via POST /tournaments/:id/runtime/resume.
+ */
+export async function resumeOnlineRuntime(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions & { tableId?: string }
+): Promise<void> {
+  const baseUrl = resolveBaseUrl(opts);
+  const body = opts?.tableId ? { tableId: opts.tableId } : {};
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/resume`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify(body),
+    },
+    opts
+  );
+}
+
+/**
+ * Vervangt een speler op een tafelstoel via POST /tournaments/:id/runtime/substitute.
+ */
+export async function substituteOnlineSeat(
+  tournamentId: string,
+  input: { tableId: string; seat: OnlineSeatCode; newName: string },
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const baseUrl = resolveBaseUrl(opts);
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/substitute`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({
+        tableId: input.tableId,
+        seat: input.seat,
+        newName: input.newName.trim(),
+      }),
+    },
+    opts
+  );
+}
+
+/**
+ * Reset een tafel via POST /tournaments/:id/runtime/reset-table.
+ */
+export async function resetOnlineTable(
+  tournamentId: string,
+  tableId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const baseUrl = resolveBaseUrl(opts);
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/reset-table`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({ tableId }),
+    },
+    opts
+  );
+}
+
+/**
+ * Maakt een scheidsrechters-/review-flag aan via POST /tournaments/:id/flags.
+ */
+export async function createOnlineFlag(
+  tournamentId: string,
+  input: { tableId?: string; boardNo?: number; reason: string },
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineTournamentFlag> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/flags`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({
+        ...(input.tableId ? { tableId: input.tableId } : {}),
+        ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
+        reason: input.reason.trim(),
+      }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const flagObj = (data.flag ?? data) as Record<string, unknown>;
+  return {
+    flagId: asNonEmptyString(flagObj.flagId) ?? asNonEmptyString(flagObj.id) ?? '',
+    ...(input.tableId ? { tableId: input.tableId } : {}),
+    ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
+    reason: input.reason.trim(),
+    status: asNonEmptyString(flagObj.status)?.toUpperCase() ?? 'OPEN',
+  };
+}
+
+/**
+ * Werkt een review-flag bij of lost deze op via PATCH /tournaments/:id/flags/:flagId.
+ */
+export async function resolveOnlineFlag(
+  tournamentId: string,
+  flagId: string,
+  input: { status?: string; resolution?: string },
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const baseUrl = resolveBaseUrl(opts);
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/flags/${encodeURIComponent(flagId)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({
+        ...(input.status ? { status: input.status } : { status: 'RESOLVED' }),
+        ...(input.resolution?.trim() ? { resolution: input.resolution.trim() } : {}),
+      }),
+    },
+    opts
+  );
+}
+
+/**
+ * Start de volgende ronde via POST /tournaments/:id/rounds/:n/advance.
+ */
+export async function advanceOnlineRound(
+  tournamentId: string,
+  currentRound: number,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ currentRound: number; status: OnlineTournamentStatus }> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/rounds/${encodeURIComponent(String(currentRound))}/advance`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({}),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return {
+    currentRound: asFiniteNumber(data.currentRound) ?? currentRound + 1,
+    status: normalizeStatus(data.status ?? 'RUNNING'),
+  };
+}
+
+/**
+ * Rondt het toernooi definitief af via POST /tournaments/:id/finalize.
+ */
+export async function finalizeOnlineTournament(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{
+  status: OnlineTournamentStatus;
+  expiresAt?: string;
+  standings: OnlineStandingRow[];
+  sessionPbn?: string;
+}> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/finalize`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({}),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const expiresAt = asNonEmptyString(data.expiresAt);
+  const sessionPbn = asNonEmptyString(data.sessionPbn);
+  return {
+    status: normalizeStatus(data.status ?? 'FINISHED'),
+    ...(expiresAt ? { expiresAt } : {}),
+    standings: normalizeStandings(data.standings),
+    ...(sessionPbn ? { sessionPbn } : {}),
+  };
+}
+
+/**
+ * Maakt een lopende competitie aan via POST /competitions.
+ */
+export async function createOnlineCompetition(
+  name: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineCompetitionSummary> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/competitions`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({ name: name.trim() }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return normalizeCompetition(data.competition ?? data);
+}
+
+/**
+ * Voegt een afgerond toernooi toe aan een competitie via POST /competitions/:id/tournaments.
+ */
+export async function addTournamentToCompetition(
+  competitionId: string,
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineCompetitionSummary> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}/tournaments`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({ tournamentId }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return normalizeCompetition(data.competition ?? data);
+}
+
+/**
+ * Haalt een competitie op via GET /competitions/:id.
+ */
+export async function fetchOnlineCompetition(
+  competitionId: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineCompetitionSummary> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}`,
+    { method: 'GET' },
+    opts
+  )) as Record<string, unknown>;
+  return normalizeCompetition(data.competition ?? data);
+}
+
+/**
+ * Haalt individueel paarresultaat en PBN op via GET /tournaments/:id/results/:pairId.
+ */
+export async function fetchOnlinePairResult(
+  tournamentId: string,
+  pairId: string,
+  tdToken?: string | null,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlinePairResultDetail> {
+  const baseUrl = resolveBaseUrl(opts);
+  const headers: Record<string, string> = {};
+  if (tdToken?.trim()) {
+    headers['X-TD-Token'] = tdToken.trim();
+  }
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/results/${encodeURIComponent(pairId)}`,
+    { method: 'GET', headers },
+    opts
+  )) as Record<string, unknown>;
+  const pairLabel = asNonEmptyString(data.pairLabel);
+  const rank = asFiniteNumber(data.rank);
+  const score = asFiniteNumber(data.score);
+  const percentage = asFiniteNumber(data.percentage);
+  const imps = asFiniteNumber(data.imps);
+  const pbn = asNonEmptyString(data.pbn);
+  return {
+    pairId: asNonEmptyString(data.pairId) ?? pairId,
+    ...(pairLabel ? { pairLabel } : {}),
+    ...(rank !== undefined ? { rank } : {}),
+    ...(score !== undefined ? { score } : {}),
+    ...(percentage !== undefined ? { percentage } : {}),
+    ...(imps !== undefined ? { imps } : {}),
+    ...(pbn ? { pbn } : {}),
+  };
+}
+
+/**
+ * Bouwt een directe deellink naar het individuele paarresultaat.
+ */
+export function buildOnlinePairResultUrl(
+  tournamentId: string,
+  pairId: string,
+  baseUrl?: string
+): string {
+  const base = buildOnlineTournamentShareUrl(tournamentId, baseUrl);
+  return `${base}&pairResult=${encodeURIComponent(pairId.trim())}`;
 }

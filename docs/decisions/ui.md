@@ -2745,6 +2745,12 @@ Status: actief
 Bron: sessie 452
 Besluit: Stappen 5 t/m 7 zijn bewust compact gehouden als statuspanelen (inclusief `Definitief afronden` in Stap 6) —
 Reden: scope van Deel 1/3; live rondebeheer en uitgebreide uitslagen volgen in Deel 2/3 en 3/3.
+
+### UI-S453-1
+Status: actief
+Bron: sessie 453
+Besluit: Destructieve of risicovolle TD-acties (`Reset tafel` en `Volgende ronde starten` bij onvoltooide tafels) gebruiken inline bevestigingen in plaats van `window.confirm` —
+Reden: consistent met sandbox-iframe restricties en zero layout clutter.
 <!-- END GENERATED DECISIONS -->
 
 

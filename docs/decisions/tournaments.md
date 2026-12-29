@@ -439,5 +439,17 @@ Status: actief
 Bron: sessie 452
 Besluit: `buildOnlineSeatingSlots` voegt bij oneven aantallen paren expliciet een `BYE`-slot (`pairId: null`) toe —
 Reden: sluit aan op het backend-contract van `PUT /tournaments/:id/seating`.
+
+### TRN-S453-1
+Status: actief
+Bron: sessie 453
+Besluit: In Online-modus toont Stap 5 bewust geen QR-codes per ronde —
+Reden: spelers gebruiken hun vaste deelnemerslink / `Ga naar mijn tafel`.
+
+### TRN-S453-2
+Status: actief
+Bron: sessie 453
+Besluit: Individuele resultaten in Stap 7 bieden zowel een kopieerbare deellink (`pairResult=...`) als een directe `.pbn`-download vanuit `GET /tournaments/:id/results/:pairId` —
+Reden: e-mailvrij delen via bijv. Signal en archivering per paar.
 <!-- END GENERATED DECISIONS -->
 
