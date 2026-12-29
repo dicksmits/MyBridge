@@ -2733,6 +2733,18 @@ Status: actief
 Bron: sessie 451
 Besluit: Kalender- en 24-uurs tijdhulp op zowel aanmaak- als wijzigingsformulier uitgevoerd als `EuropeanDateTimePicker` —
 Reden: geeft een visuele kalender in Europees `dd-mm-jjjj` / 24u-formaat zonder US AM/PM-weergave.
+
+### UI-S452-1
+Status: actief
+Bron: sessie 452
+Besluit: In `TdDashboard.tsx` zijn `td-worker-url-input`, `td-player-base-url-input` en `td-last-response-json` verplaatst naar één standaard dichtgeklapt `<details data-testid="td-debug-panel">` —
+Reden: ruimt de technische rommel visueel op terwijl bestaande SSR-checks en inspectiemogelijkheden intact blijven.
+
+### UI-S452-2
+Status: actief
+Bron: sessie 452
+Besluit: Stappen 5 t/m 7 zijn bewust compact gehouden als statuspanelen (inclusief `Definitief afronden` in Stap 6) —
+Reden: scope van Deel 1/3; live rondebeheer en uitgebreide uitslagen volgen in Deel 2/3 en 3/3.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -4479,23 +4479,46 @@ export function TdDashboard({
       data-testid="td-dashboard"
       className="min-h-screen bg-[#F9F7F2] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col"
     >
-      <header className="px-4 sm:px-6 py-3 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="px-4 sm:px-6 py-2.5 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           {onExit && (
             <button
               type="button"
+              data-testid="td-back-to-overview-btn"
               onClick={onExit}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t('tdDashboard.terugKnop')}</span>
+              <span>
+                {isOnlineTournamentMode
+                  ? t('onlineTournaments.terugNaarOverzichtKnop')
+                  : t('tdDashboard.terugKnop')}
+              </span>
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-base font-bold flex items-center gap-2 truncate">
+            <div className="flex items-center gap-2 min-w-0">
               <Shield className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-              <span>{t('tdDashboard.titel')}</span>
-            </h1>
+              <h1 className="text-sm sm:text-base font-bold truncate">
+                {statusData?.title || trimmedTournamentId || t('tdDashboard.titel')}
+              </h1>
+              <span
+                data-testid="td-header-mode-badge"
+                className="px-2 py-0.5 rounded bg-white/15 text-[11px] font-bold uppercase tracking-wide shrink-0"
+              >
+                {isOnlineTournamentMode
+                  ? t('onlineTournaments.modusOnlineBadge')
+                  : t('onlineTournaments.modusFysiekBadge')}
+              </span>
+              {statusData?.status && (
+                <span
+                  data-testid="td-header-status-badge"
+                  className="px-2 py-0.5 rounded bg-emerald-950/60 border border-white/20 text-[11px] font-mono font-bold uppercase shrink-0"
+                >
+                  {statusData.status}
+                </span>
+              )}
+            </div>
             <p className="text-[11px] text-emerald-100/80 truncate">
               {formatLocalizedCardLegend(taal)}
             </p>
@@ -4503,8 +4526,7 @@ export function TdDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-emerald-100/90 font-mono truncate max-w-[220px]">
-            {t('tdDashboard.ingelogdAlsLabel')}:{' '}
+          <span className="text-[11px] text-emerald-100/90 font-mono truncate max-w-[200px]">
             {tdSession?.displayName || tdSession?.email || tdSession?.tdId || 'TD'}
           </span>
           <button
@@ -4521,23 +4543,42 @@ export function TdDashboard({
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
-        {/* 1. Verbindings- & toernooibalk */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr_auto] gap-3 items-end">
-            <label className="block space-y-1">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {t('tdDashboard.workerUrlLabel')}
-              </span>
-              <input
-                type="url"
-                data-testid="td-worker-url-input"
-                value={workerUrl}
-                onChange={(e) => setWorkerUrl(e.target.value)}
-                placeholder="https://mybridge-tables.example.workers.dev"
-                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-              />
-            </label>
+        {trimmedTournamentId && tdToken && isOnlineTournamentMode && (
+          <TdOnlineTournamentPanel
+            workerUrl={workerUrl}
+            tournamentId={trimmedTournamentId}
+            tdToken={getStoredTdToken(trimmedTournamentId) || tdToken}
+            createdRecoveryCode={createdTdRecoveryCode}
+            playerBaseUrl={playerBaseUrl}
+            refreshKey={onlinePanelRefreshKey}
+            onStatusChange={(nextStatus, updated) => {
+              setStatusData((prev) => ({
+                ...(prev ?? {}),
+                status: nextStatus,
+                mode: 'online',
+                ...(updated.title ? { title: updated.title } : {}),
+              }));
+              setTournaments((prev) =>
+                prev.map((item) =>
+                  item.tournamentId === trimmedTournamentId
+                    ? { ...item, status: nextStatus }
+                    : item
+                )
+              );
+              onOnlineTournamentStatusChanged?.();
+            }}
+          />
+        )}
 
+        {/* Fysieke zaal-secties (verborgen in de online 7-stappen flowchart) */}
+        <div
+          className={
+            trimmedTournamentId && tdToken && isOnlineTournamentMode ? 'hidden' : 'space-y-4'
+          }
+        >
+        {/* 1. Verbindings- & toernooibalk (fysieke modus en algemeen beheer) */}
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end">
             <label className="block space-y-1">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {t('tdDashboard.toernooiIdLabel')}
@@ -4566,21 +4607,6 @@ export function TdDashboard({
               <span>{t('tdDashboard.verversStatusKnop')}</span>
             </button>
           </div>
-
-          <label className="block space-y-1">
-            <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
-              <Link2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-              <span>{t('tdDashboard.spelersUrlLabel')}</span>
-            </span>
-            <input
-              type="url"
-              data-testid="td-player-base-url-input"
-              value={playerBaseUrl}
-              onChange={(e) => setPlayerBaseUrl(e.target.value)}
-              placeholder={t('tdDashboard.spelersUrlPlaceholder')}
-              className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-            />
-          </label>
 
           {/* Toernooien ophalen & selecteren (Sessie 424) */}
           <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
@@ -4786,33 +4812,6 @@ export function TdDashboard({
               </div>
             </div>
           </div>
-
-          {trimmedTournamentId && tdToken && isOnlineTournamentMode && (
-            <TdOnlineTournamentPanel
-              workerUrl={workerUrl}
-              tournamentId={trimmedTournamentId}
-              tdToken={getStoredTdToken(trimmedTournamentId) || tdToken}
-              createdRecoveryCode={createdTdRecoveryCode}
-              playerBaseUrl={playerBaseUrl}
-              refreshKey={onlinePanelRefreshKey}
-              onStatusChange={(nextStatus, updated) => {
-                setStatusData((prev) => ({
-                  ...(prev ?? {}),
-                  status: nextStatus,
-                  mode: 'online',
-                  ...(updated.title ? { title: updated.title } : {}),
-                }));
-                setTournaments((prev) =>
-                  prev.map((item) =>
-                    item.tournamentId === trimmedTournamentId
-                      ? { ...item, status: nextStatus }
-                      : item
-                  )
-                );
-                onOnlineTournamentStatusChanged?.();
-              }}
-            />
-          )}
 
           {/* Statussamenvatting */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-1 tabular-nums">
@@ -6484,20 +6483,60 @@ export function TdDashboard({
             </div>
           </details>
         </section>
+        </div>
 
-        {/* 4. Inklapbare laatste serverrespons (<details>) — tokens altijd gemaskeerd */}
-        <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm">
+        {/* 4. Standaard dichtgeklapt paneel Geavanceerd / Debug (URL's & gemaskeerde respons) */}
+        <details
+          data-testid="td-debug-panel"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm"
+        >
           <summary className="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-            {t('tdDashboard.laatsteResponsTitel')}
+            ⚙ {t('onlineTournaments.geavanceerdDebugTitel')}
           </summary>
-          <pre
-            data-testid="td-last-response-json"
-            className="mt-2 p-3 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-60"
-          >
-            {lastResponse !== null
-              ? JSON.stringify(redactTdResponse(lastResponse), null, 2)
-              : t('tdDashboard.geenResponsLabel')}
-          </pre>
+          <div className="mt-3 space-y-3">
+            <label className="block space-y-1">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                {t('tdDashboard.workerUrlLabel')}
+              </span>
+              <input
+                type="url"
+                data-testid="td-worker-url-input"
+                value={workerUrl}
+                onChange={(e) => setWorkerUrl(e.target.value)}
+                placeholder="https://mybridge-tables.example.workers.dev"
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                <Link2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                <span>{t('tdDashboard.spelersUrlLabel')}</span>
+              </span>
+              <input
+                type="url"
+                data-testid="td-player-base-url-input"
+                value={playerBaseUrl}
+                onChange={(e) => setPlayerBaseUrl(e.target.value)}
+                placeholder={t('tdDashboard.spelersUrlPlaceholder')}
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                {t('tdDashboard.laatsteResponsTitel')}
+              </div>
+              <pre
+                data-testid="td-last-response-json"
+                className="p-3 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-60"
+              >
+                {lastResponse !== null
+                  ? JSON.stringify(redactTdResponse(lastResponse), null, 2)
+                  : t('tdDashboard.geenResponsLabel')}
+              </pre>
+            </div>
+          </div>
         </details>
       </main>
     </div>

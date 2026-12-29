@@ -427,5 +427,17 @@ Status: actief
 Bron: sessie 451
 Besluit: Statusknoppen en **Definitief afronden** bij online toernooien sturen direct `PATCH /tournaments/:id` (`{ status }`) met `X-TD-Token` en triggeren een refresh in zowel het TD-paneel als `OnlineTournamentsView` —
 Reden: voorkomt dat een online toernooi lokaal of op `OPEN` blijft hangen.
+
+### TRN-S452-1
+Status: actief
+Bron: sessie 452
+Besluit: `fetchOnlineTournamentDetail` retourneert bij `role === 'public'` altijd `registrations: []` —
+Reden: voorkomt dat bezoekers zonder token deelnemerslijsten kunnen inzien.
+
+### TRN-S452-2
+Status: actief
+Bron: sessie 452
+Besluit: `buildOnlineSeatingSlots` voegt bij oneven aantallen paren expliciet een `BYE`-slot (`pairId: null`) toe —
+Reden: sluit aan op het backend-contract van `PUT /tournaments/:id/seating`.
 <!-- END GENERATED DECISIONS -->
 

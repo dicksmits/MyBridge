@@ -40,9 +40,55 @@ export interface OnlineRegistration {
   updatedAt?: number;
 }
 
+export type OnlineTournamentViewerRole = 'public' | 'participant' | 'td';
+export type OnlineMovementType = 'HOWELL' | 'MITCHELL' | 'MULTIPLEX' | 'CUSTOM_JSON';
+
+export interface OnlineParticipantResult {
+  rank?: number;
+  score?: number;
+  percentage?: number;
+  imps?: number;
+  summary?: string;
+}
+
+export interface OnlineMovementSummary {
+  type: OnlineMovementType;
+  pairCount: number;
+  hasBye: boolean;
+  rounds: number;
+  boardsPerRound: number;
+  tableCount?: number;
+  name?: string;
+  raw?: unknown;
+}
+
+export interface OnlineSeatingAssignment {
+  pairNo: number;
+  pairId: string | null;
+  label?: string;
+}
+
+export interface OnlineTournamentBoardSummary {
+  boardNo: number;
+  dealer?: string;
+  vulnerable?: string;
+  deal?: string;
+  hasDd?: boolean;
+  parScoreNs?: string;
+}
+
 export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   registrations: OnlineRegistration[];
   pendingCount?: number;
+  role?: OnlineTournamentViewerRole;
+  myRegistration?: OnlineRegistration | null;
+  approvedRegistrations?: OnlineRegistration[];
+  myResult?: OnlineParticipantResult | null;
+  movement?: OnlineMovementSummary | null;
+  boardsCount?: number;
+  boards?: OnlineTournamentBoardSummary[];
+  seating?: OnlineSeatingAssignment[];
+  currentRound?: number;
 }
 
 export interface CreateOnlineTournamentInput {
@@ -439,14 +485,142 @@ export async function createOnlineTournament(
   return { tournament, tdToken, tdRecoveryCode };
 }
 
+function normalizeViewerRole(
+  value: unknown,
+  hasTdToken: boolean,
+  hasParticipantToken: boolean
+): OnlineTournamentViewerRole {
+  if (typeof value === 'string') {
+    const lower = value.trim().toLowerCase();
+    if (lower === 'td') return 'td';
+    if (lower === 'participant' || lower === 'player') return 'participant';
+    if (lower === 'public' || lower === 'visitor' || lower === 'guest') return 'public';
+  }
+  if (hasTdToken) return 'td';
+  if (hasParticipantToken) return 'participant';
+  return 'public';
+}
+
+function normalizeMovementType(value: unknown): OnlineMovementType {
+  const upper = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  if (upper === 'HOWELL' || upper === 'MITCHELL' || upper === 'MULTIPLEX') {
+    return upper;
+  }
+  return 'CUSTOM_JSON';
+}
+
+function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const pairCount =
+    asFiniteNumber(obj.pairCount) ?? asFiniteNumber(obj.aantalParen) ?? 0;
+  const rounds =
+    asFiniteNumber(obj.rounds) ??
+    asFiniteNumber(obj.aantalRonden) ??
+    (Array.isArray(obj.ronden) ? obj.ronden.length : 0);
+  const boardsPerRound =
+    asFiniteNumber(obj.boardsPerRound) ?? asFiniteNumber(obj.spellenPerRonde) ?? 0;
+  const tableCount =
+    asFiniteNumber(obj.tableCount) ?? asFiniteNumber(obj.aantalTafels);
+  const hasByeRaw = obj.hasBye ?? obj.oddPairs ?? obj.stilzit;
+  const hasBye =
+    typeof hasByeRaw === 'boolean'
+      ? hasByeRaw
+      : pairCount > 0
+        ? pairCount % 2 === 1
+        : false;
+  const name = asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam);
+  if (pairCount <= 0 && rounds <= 0 && !name) return null;
+  return {
+    type: normalizeMovementType(obj.type ?? obj.movementType),
+    pairCount,
+    hasBye,
+    rounds,
+    boardsPerRound,
+    ...(tableCount !== undefined ? { tableCount } : {}),
+    ...(name ? { name } : {}),
+  };
+}
+
+function normalizeSeating(raw: unknown): OnlineSeatingAssignment[] {
+  if (!Array.isArray(raw)) return [];
+  const out: OnlineSeatingAssignment[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const pairNo = asFiniteNumber(obj.pairNo) ?? asFiniteNumber(obj.pairNumber) ?? out.length + 1;
+    const rawPairId = obj.pairId;
+    const pairId =
+      rawPairId === null || rawPairId === undefined || rawPairId === 'BYE'
+        ? null
+        : asNonEmptyString(rawPairId) ?? null;
+    const label = asNonEmptyString(obj.label);
+    out.push({ pairNo, pairId, ...(label ? { label } : {}) });
+  }
+  return out;
+}
+
+function normalizeParticipantResult(raw: unknown): OnlineParticipantResult | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const rank = asFiniteNumber(obj.rank) ?? asFiniteNumber(obj.position);
+  const score = asFiniteNumber(obj.score);
+  const percentage = asFiniteNumber(obj.percentage) ?? asFiniteNumber(obj.pct);
+  const imps = asFiniteNumber(obj.imps);
+  const summary = asNonEmptyString(obj.summary);
+  if (
+    rank === undefined &&
+    score === undefined &&
+    percentage === undefined &&
+    imps === undefined &&
+    !summary
+  ) {
+    return null;
+  }
+  return {
+    ...(rank !== undefined ? { rank } : {}),
+    ...(score !== undefined ? { score } : {}),
+    ...(percentage !== undefined ? { percentage } : {}),
+    ...(imps !== undefined ? { imps } : {}),
+    ...(summary ? { summary } : {}),
+  };
+}
+
+function normalizeBoardSummary(raw: unknown): OnlineTournamentBoardSummary | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const boardNo = asFiniteNumber(obj.boardNo) ?? asFiniteNumber(obj.board);
+  if (boardNo === undefined) return null;
+  const dealer = asNonEmptyString(obj.dealer);
+  const vulnerable = asNonEmptyString(obj.vulnerable) ?? asNonEmptyString(obj.vulnerability);
+  const deal = asNonEmptyString(obj.deal);
+  const hasDd = typeof obj.hasDd === 'boolean' ? obj.hasDd : Boolean(obj.dd);
+  const parScoreNs = asNonEmptyString(obj.parScoreNs);
+  return {
+    boardNo,
+    ...(dealer ? { dealer } : {}),
+    ...(vulnerable ? { vulnerable } : {}),
+    ...(deal ? { deal } : {}),
+    hasDd,
+    ...(parScoreNs ? { parScoreNs } : {}),
+  };
+}
+
 export async function fetchOnlineTournamentDetail(
   tournamentId: string,
-  opts?: OnlineTournamentClientOptions & { tdToken?: string | null }
+  opts?: OnlineTournamentClientOptions & {
+    tdToken?: string | null;
+    participantToken?: string | null;
+  }
 ): Promise<OnlineTournamentDetail> {
   const baseUrl = resolveBaseUrl(opts);
   const headers: Record<string, string> = {};
-  if (opts?.tdToken?.trim()) {
-    headers['X-TD-Token'] = opts.tdToken.trim();
+  const tdTok = opts?.tdToken?.trim() ?? '';
+  const partTok = opts?.participantToken?.trim() ?? '';
+  if (tdTok) {
+    headers['X-TD-Token'] = tdTok;
+  } else if (partTok) {
+    headers['X-Participant-Token'] = partTok;
   }
   const data = (await requestJson(
     `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}`,
@@ -455,20 +629,283 @@ export async function fetchOnlineTournamentDetail(
   )) as Record<string, unknown>;
 
   const summary = normalizeOnlineTournamentSummary(data.tournament ?? data);
-  const rawRegs = Array.isArray(data.registrations)
-    ? data.registrations
-    : Array.isArray(data.pairs)
-      ? data.pairs
-      : data.tournament && typeof data.tournament === 'object' && Array.isArray((data.tournament as Record<string, unknown>).registrations)
-        ? ((data.tournament as Record<string, unknown>).registrations as unknown[])
-        : [];
+  const role = normalizeViewerRole(data.role, Boolean(tdTok), Boolean(partTok));
+
+  const rawMyReg = data.myRegistration;
+  const myRegistration =
+    rawMyReg && typeof rawMyReg === 'object' ? normalizeOnlineRegistration(rawMyReg) : null;
+
+  const rawApproved = Array.isArray(data.approvedRegistrations) ? data.approvedRegistrations : [];
+  const approvedRegistrations = rawApproved.map(normalizeOnlineRegistration);
+
+  // Rol-afscherming: bezoekers (public) krijgen nooit een deelnemerslijst te zien
+  const rawRegs =
+    role === 'public'
+      ? []
+      : Array.isArray(data.registrations)
+        ? data.registrations
+        : Array.isArray(data.pairs)
+          ? data.pairs
+          : data.tournament &&
+              typeof data.tournament === 'object' &&
+              Array.isArray((data.tournament as Record<string, unknown>).registrations)
+            ? ((data.tournament as Record<string, unknown>).registrations as unknown[])
+            : role === 'participant'
+              ? approvedRegistrations
+              : [];
   const registrations = rawRegs.map(normalizeOnlineRegistration);
-  const pendingCount = asFiniteNumber(data.pendingCount) ?? summary.pendingCount;
+
+  const pendingCount =
+    role === 'td' ? asFiniteNumber(data.pendingCount) ?? summary.pendingCount : undefined;
+  const movement = normalizeMovementSummary(data.movement);
+  const rawBoards = Array.isArray(data.boards) ? data.boards : [];
+  const boards = rawBoards
+    .map(normalizeBoardSummary)
+    .filter((b): b is OnlineTournamentBoardSummary => b !== null);
+  const boardsCount =
+    asFiniteNumber(data.boardsCount) ??
+    asFiniteNumber(data.boardCount) ??
+    (boards.length > 0 ? boards.length : undefined);
+  const seating = normalizeSeating(data.seating);
+  const myResult = normalizeParticipantResult(data.myResult);
+  const currentRound = asFiniteNumber(data.currentRound);
 
   return {
     ...summary,
+    role,
     registrations,
     ...(pendingCount !== undefined ? { pendingCount } : {}),
+    ...(myRegistration !== null ? { myRegistration } : {}),
+    ...(approvedRegistrations.length > 0 ? { approvedRegistrations } : {}),
+    ...(myResult !== null ? { myResult } : {}),
+    ...(movement !== null ? { movement } : {}),
+    ...(boardsCount !== undefined ? { boardsCount } : {}),
+    ...(boards.length > 0 ? { boards } : {}),
+    ...(seating.length > 0 ? { seating } : {}),
+    ...(currentRound !== undefined ? { currentRound } : {}),
+  };
+}
+
+/**
+ * Valideert en normaliseert een geplakt CUSTOM_JSON loopschema.
+ */
+export function parseCustomMovementJson(rawText: string): OnlineMovementSummary {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    throw new Error('EMPTY_MOVEMENT_JSON');
+  }
+  const parsed: unknown = JSON.parse(trimmed);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('INVALID_MOVEMENT_JSON');
+  }
+  const obj = parsed as Record<string, unknown>;
+  const pairCount =
+    asFiniteNumber(obj.pairCount) ??
+    asFiniteNumber(obj.aantalParen) ??
+    (Array.isArray(obj.pairs) ? obj.pairs.length : 0);
+  const rounds =
+    asFiniteNumber(obj.rounds) ??
+    asFiniteNumber(obj.aantalRonden) ??
+    (Array.isArray(obj.rounds) ? obj.rounds.length : 0) ??
+    (Array.isArray(obj.ronden) ? obj.ronden.length : 0);
+  const boardsPerRound =
+    asFiniteNumber(obj.boardsPerRound) ?? asFiniteNumber(obj.spellenPerRonde) ?? 0;
+  const tableCount = asFiniteNumber(obj.tableCount) ?? asFiniteNumber(obj.aantalTafels);
+  const hasByeRaw = obj.hasBye ?? obj.oddPairs ?? obj.stilzit;
+  const hasBye =
+    typeof hasByeRaw === 'boolean'
+      ? hasByeRaw
+      : pairCount > 0
+        ? pairCount % 2 === 1
+        : false;
+  if (pairCount < 2 || rounds < 1) {
+    throw new Error('INVALID_MOVEMENT_JSON');
+  }
+  return {
+    type: normalizeMovementType(obj.type ?? 'CUSTOM_JSON'),
+    pairCount,
+    hasBye,
+    rounds,
+    boardsPerRound: boardsPerRound > 0 ? boardsPerRound : 4,
+    ...(tableCount !== undefined ? { tableCount } : {}),
+    ...(asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam)
+      ? { name: asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam) }
+      : {}),
+    raw: parsed,
+  };
+}
+
+/**
+ * Slaat het gekozen of geïmporteerde schema op via PUT /tournaments/:id/movement.
+ */
+export async function saveOnlineTournamentMovement(
+  tournamentId: string,
+  movement: OnlineMovementSummary,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineMovementSummary> {
+  const baseUrl = resolveBaseUrl(opts);
+  const bodyPayload: Record<string, unknown> = {
+    type: movement.type,
+    pairCount: movement.pairCount,
+    hasBye: movement.hasBye,
+    rounds: movement.rounds,
+    boardsPerRound: movement.boardsPerRound,
+    ...(movement.tableCount !== undefined ? { tableCount: movement.tableCount } : {}),
+    ...(movement.name ? { name: movement.name } : {}),
+    ...(movement.raw !== undefined ? { customSchema: movement.raw } : {}),
+  };
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/movement`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify(bodyPayload),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return normalizeMovementSummary(data.movement ?? data) ?? movement;
+}
+
+export interface SaveOnlineBoardsInput {
+  mode: 'generate' | 'pbn';
+  count?: number;
+  pbn?: string;
+  boards?: Array<{
+    boardNo: number;
+    deal: string;
+    dealer?: string;
+    vulnerable?: string;
+    dd?: Record<string, unknown>;
+  }>;
+}
+
+/**
+ * Genereert of importeert spellen voor een online toernooi via PUT /tournaments/:id/boards.
+ */
+export async function saveOnlineTournamentBoards(
+  tournamentId: string,
+  input: SaveOnlineBoardsInput,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ boardsCount: number; boards: OnlineTournamentBoardSummary[] }> {
+  const baseUrl = resolveBaseUrl(opts);
+  const payload: Record<string, unknown> =
+    input.mode === 'generate'
+      ? { mode: 'generate', count: Math.max(1, Number(input.count) || 1) }
+      : {
+          mode: 'pbn',
+          ...(input.pbn ? { pbn: input.pbn } : {}),
+          ...(input.boards ? { boards: input.boards } : {}),
+        };
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/boards`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify(payload),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const rawBoards = Array.isArray(data.boards) ? data.boards : [];
+  const boards = rawBoards
+    .map(normalizeBoardSummary)
+    .filter((b): b is OnlineTournamentBoardSummary => b !== null);
+  const boardsCount =
+    asFiniteNumber(data.boardsCount) ??
+    asFiniteNumber(data.boardCount) ??
+    asFiniteNumber(data.count) ??
+    (boards.length > 0 ? boards.length : input.boards?.length ?? input.count ?? 0);
+  return { boardsCount, boards };
+}
+
+/**
+ * Bouwt opeenvolgende paarnummers 1..targetCount met expliciet BYE-slot (pairId: null) bij oneven aantal.
+ */
+export function buildOnlineSeatingSlots(
+  approvedRegistrations: readonly OnlineRegistration[],
+  requestedPairCount?: number
+): OnlineSeatingAssignment[] {
+  const count = Math.max(
+    approvedRegistrations.length,
+    requestedPairCount ?? 0,
+    approvedRegistrations.length % 2 === 1 ? approvedRegistrations.length + 1 : approvedRegistrations.length
+  );
+  const slots: OnlineSeatingAssignment[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const reg = approvedRegistrations[i];
+    slots.push({
+      pairNo: i + 1,
+      pairId: reg ? reg.pairId : null,
+      ...(reg
+        ? { label: reg.partnerName ? `${reg.playerName} & ${reg.partnerName}` : reg.playerName }
+        : { label: 'BYE' }),
+    });
+  }
+  return slots;
+}
+
+/**
+ * Slaat de definitieve paarindeling (incl. eventuele BYE/stilzit) op via PUT /tournaments/:id/seating.
+ */
+export async function saveOnlineTournamentSeating(
+  tournamentId: string,
+  seating: readonly OnlineSeatingAssignment[],
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineSeatingAssignment[]> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/seating`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({
+        seating: seating.map((s) => ({
+          pairNo: s.pairNo,
+          pairId: s.pairId,
+        })),
+      }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const normalized = normalizeSeating(data.seating);
+  return normalized.length > 0 ? normalized : [...seating];
+}
+
+/**
+ * Start het online toernooi (Ronde 1) via POST /tournaments/:id/start.
+ */
+export async function startOnlineTournament(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ status: OnlineTournamentStatus; currentRound: number }> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/start`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify({ round: 1 }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return {
+    status: normalizeStatus(data.status ?? 'RUNNING'),
+    currentRound: asFiniteNumber(data.currentRound) ?? 1,
   };
 }
 

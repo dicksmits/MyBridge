@@ -32,6 +32,7 @@ import {
   registerForOnlineTournament,
   updateTournamentRegistration,
   type OnlineAdmissionMode,
+  type OnlineParticipantResult,
   type OnlineRecoveryRole,
   type OnlineRegistration,
   type OnlineTournamentFormat,
@@ -142,6 +143,8 @@ export function OnlineTournamentsView({
   const [regJoinCode, setRegJoinCode] = useState<string>('');
   const [regPairId, setRegPairId] = useState<string | null>(null);
   const [regStatus, setRegStatus] = useState<OnlineRegistration['status'] | null>(null);
+  const [regApprovedList, setRegApprovedList] = useState<OnlineRegistration[]>([]);
+  const [regMyResult, setRegMyResult] = useState<OnlineParticipantResult | null>(null);
   const [regError, setRegError] = useState<string | null>(null);
   const [regNotice, setRegNotice] = useState<string | null>(null);
   const [isRegBusy, setIsRegBusy] = useState<boolean>(false);
@@ -355,6 +358,8 @@ export function OnlineTournamentsView({
 
     const existingToken = getStoredParticipantToken(tournament.id);
     const existingPairId = getStoredParticipantPairId(tournament.id);
+    setRegApprovedList([]);
+    setRegMyResult(null);
     if (existingToken) {
       setRegMode('manage');
       setRegPairId(existingPairId);
@@ -362,16 +367,26 @@ export function OnlineTournamentsView({
       setRegPartnerName('');
       setRegStatus(null);
       try {
-        const detail = await fetchOnlineTournamentDetail(tournament.id, clientOpts);
-        const match = existingPairId
-          ? detail.registrations.find((r) => r.pairId === existingPairId)
-          : undefined;
+        const detail = await fetchOnlineTournamentDetail(tournament.id, {
+          ...clientOpts,
+          participantToken: existingToken,
+        });
+        const match =
+          detail.myRegistration ??
+          (existingPairId
+            ? detail.registrations.find((r) => r.pairId === existingPairId)
+            : undefined);
         if (match) {
           setRegPlayerName(match.playerName);
           setRegPartnerName(match.partnerName ?? '');
           setRegStatus(match.status);
           setRegPairId(match.pairId);
         }
+        setRegApprovedList(
+          detail.approvedRegistrations ??
+            detail.registrations.filter((r) => r.status === 'APPROVED')
+        );
+        setRegMyResult(detail.myResult ?? null);
       } catch {
         // Detail niet kritisch bij openen van beheer-modal
       }
@@ -709,11 +724,6 @@ export function OnlineTournamentsView({
                       <Users className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                       <span>{pairsText}</span>
                     </span>
-                    {item.tdName && (
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {t('onlineTournaments.tdNaamLabel').replace('{name}', item.tdName)}
-                      </span>
-                    )}
                   </div>
                 </div>
 
@@ -1145,6 +1155,27 @@ export function OnlineTournamentsView({
                     <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>
                   </button>
                 )}
+                {regMode === 'manage' &&
+                  activeRegisterTournament.status === 'FINISHED' &&
+                  regMyResult && (
+                    <div
+                      data-testid="online-participant-result-card"
+                      className="rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2.5 space-y-1 tabular-nums"
+                    >
+                      <div className="font-bold text-emerald-950 dark:text-emerald-100">
+                        {t('onlineTournaments.mijnResultaatTitel')}
+                      </div>
+                      <div className="flex flex-wrap gap-3 text-emerald-900 dark:text-emerald-200 font-semibold">
+                        {regMyResult.rank !== undefined && <span>#{regMyResult.rank}</span>}
+                        {regMyResult.percentage !== undefined && (
+                          <span>{regMyResult.percentage.toFixed(1)}%</span>
+                        )}
+                        {regMyResult.imps !== undefined && <span>{regMyResult.imps} IMP</span>}
+                        {regMyResult.score !== undefined && <span>{regMyResult.score}</span>}
+                        {regMyResult.summary && <span>{regMyResult.summary}</span>}
+                      </div>
+                    </div>
+                  )}
                 {activeRegisterTournament.status !== 'OPEN' && (
                   <div
                     data-testid="online-registration-closed-banner"
@@ -1272,6 +1303,29 @@ export function OnlineTournamentsView({
                     )}
                   </div>
                 </div>
+
+                {regMode === 'manage' && regApprovedList.length > 0 && (
+                  <div
+                    data-testid="online-approved-pairs-list"
+                    className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5"
+                  >
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 tabular-nums">
+                      {t('onlineTournaments.goedgekeurdeParenTitel')} ({regApprovedList.length})
+                    </div>
+                    <ul className="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800">
+                      {regApprovedList.map((pair) => (
+                        <li
+                          key={pair.pairId}
+                          className="px-2.5 py-1.5 text-[11px] text-slate-700 dark:text-slate-200"
+                        >
+                          {pair.partnerName
+                            ? `${pair.playerName} & ${pair.partnerName}`
+                            : pair.playerName}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
           </div>

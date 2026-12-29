@@ -469,5 +469,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 449 | "Sessie 449 (na Alpha 1.2.0) — Sessieoverzicht-modal voor casual netwerktafels" | ui | 4 | – |
 | 450 | "Sessie 450 (na Alpha 1.2.0) — Online toernooien, inschrijvingen, herstelcodes & TD-koppeling" | ui | 5 | – |
 | 451 | "Sessie 451 (na Alpha 1.2.0) — Online toernooien fixes, echt statusbeheer, QR-modus & spelerslinks" | ui | 5 | – |
+| 452 | "Sessie 452 (na Alpha 1.2.0) — 7-stappen TD-flowchart, rol-afscherming & voorbereiding (Deel 1/3)" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 
