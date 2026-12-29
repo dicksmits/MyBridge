@@ -2971,9 +2971,11 @@ export function TdDashboard({
   const activeTournamentSummary = tournaments.find(
     (item) => item.tournamentId === tournamentId.trim()
   );
-  const isOnlineTournamentMode =
-    (statusData?.mode ?? activeTournamentSummary?.mode ?? initialMode ?? createTournamentMode) ===
-    'online';
+  const explicitTournamentMode = statusData?.mode ?? activeTournamentSummary?.mode ?? initialMode;
+  const isOnlineTournamentMode = (explicitTournamentMode ?? createTournamentMode) === 'online';
+  const isOnlineFlowchartActive =
+    Boolean(tournamentId.trim()) && Boolean(tdToken) && initialMode === 'online';
+  const showPhysicalQrPanels = explicitTournamentMode !== 'online';
   const onlineMovementSort = useMemo(() => {
     if (!isOnlineTournamentMode) {
       return { schema: movementData, toegepast: false as const, conflictReason: undefined };
@@ -4570,12 +4572,9 @@ export function TdDashboard({
           />
         )}
 
-        {/* Fysieke zaal-secties (verborgen in de online 7-stappen flowchart) */}
-        <div
-          className={
-            trimmedTournamentId && tdToken && isOnlineTournamentMode ? 'hidden' : 'space-y-4'
-          }
-        >
+        {/* Fysieke zaal-secties (worden in de online 7-stappen flowchart volledig weggelaten uit de DOM) */}
+        {!isOnlineFlowchartActive && (
+        <div className="space-y-4">
         {/* 1. Verbindings- & toernooibalk (fysieke modus en algemeen beheer) */}
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end">
@@ -5787,8 +5786,8 @@ export function TdDashboard({
           </section>
         </div>
 
-        {/* Tijdelijk paneel: uitnodigingslinks & QR-codes per stoel (Sessie 423) */}
-        {activeInvites && Object.keys(activeInvites.invites).length > 0 && (() => {
+        {/* Tijdelijk paneel: uitnodigingslinks & QR-codes per stoel (uitsluitend fysieke zaalmodus) */}
+        {showPhysicalQrPanels && activeInvites && Object.keys(activeInvites.invites).length > 0 && (() => {
           const seatInvites = TD_SEATS.map((s) => activeInvites.invites[s]).filter(
             (inv): inv is TdSeatInvite => Boolean(inv)
           );
@@ -5935,8 +5934,8 @@ export function TdDashboard({
           );
         })()}
 
-        {/* Tijdelijk paneel: uitnodigingslinks & QR-codes per tafel uit tokensByTable */}
-        {tableInvites.length > 0 && (
+        {/* Tijdelijk paneel: uitnodigingslinks & QR-codes per tafel uit tokensByTable (uitsluitend fysieke zaalmodus) */}
+        {showPhysicalQrPanels && tableInvites.length > 0 && (
           <section
             data-testid="td-invites-by-table-panel"
             className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30 p-4 shadow-sm space-y-4"
@@ -6484,6 +6483,7 @@ export function TdDashboard({
           </details>
         </section>
         </div>
+        )}
 
         {/* 4. Standaard dichtgeklapt paneel Geavanceerd / Debug (URL's & gemaskeerde respons) */}
         <details

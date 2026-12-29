@@ -2751,6 +2751,18 @@ Status: actief
 Bron: sessie 453
 Besluit: Destructieve of risicovolle TD-acties (`Reset tafel` en `Volgende ronde starten` bij onvoltooide tafels) gebruiken inline bevestigingen in plaats van `window.confirm` —
 Reden: consistent met sandbox-iframe restricties en zero layout clutter.
+
+### UI-S454-1
+Status: actief
+Bron: sessie 454
+Besluit: In `TdDashboard.tsx` wordt de oude zaalsectie bij `isOnlineFlowchartActive` niet langer via CSS `hidden` verborgen maar volledig uit de DOM weggelaten —
+Reden: voorkomt dubbele samenvattingen, losse spellenbalken en achterliggende QR-markup in online toernooien terwijl bestaande unit tests zonder `initialMode` groen blijven.
+
+### UI-S454-2
+Status: actief
+Bron: sessie 454
+Besluit: QR-panelen (`td-invites-panel` en `td-invites-by-table-panel`) worden expliciet gegate op `explicitTournamentMode !== 'online'` —
+Reden: garandeert dat QR-cards per tafel/windrichting nooit zichtbaar zijn bij online toernooien.
 <!-- END GENERATED DECISIONS -->
 
 
