@@ -216,6 +216,8 @@ export interface TournamentViewProps {
   initialBoardTab?: 'spelen' | 'resultaten';
   onOpenTdDashboard?: () => void;
   onOpenOnlineTd?: (tournamentId: string, tdToken: string) => void;
+  onlineTournamentsRefreshKey?: number;
+  onGoToPlayerTable?: () => void;
   tdSession?: TdSession | null;
   onTdLoginSuccess?: (session: TdSession) => void;
   onTdLogout?: () => void;
@@ -260,6 +262,8 @@ export function TournamentView({
   initialBoardTab,
   onOpenTdDashboard,
   onOpenOnlineTd,
+  onlineTournamentsRefreshKey = 0,
+  onGoToPlayerTable,
   tdSession,
   onTdLoginSuccess,
   onTdLogout,
@@ -901,10 +905,12 @@ export function TournamentView({
         />
       ) : activeSubTab === 'online' ? (
         <OnlineTournamentsView
+          refreshKey={onlineTournamentsRefreshKey}
           tdSession={tdSession}
           onTdLoginSuccess={onTdLoginSuccess}
           onTdLogout={onTdLogout}
           onOpenTdForTournament={onOpenOnlineTd}
+          onGoToPlayerTable={onGoToPlayerTable ? () => onGoToPlayerTable() : undefined}
         />
       ) : (
         <div

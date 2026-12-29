@@ -787,7 +787,9 @@ export function App({
   const [tdLaunchTarget, setTdLaunchTarget] = useState<{
     tournamentId: string;
     tdToken: string;
+    mode?: 'online' | 'physical';
   } | null>(null);
+  const [onlineTournamentsRefreshKey, setOnlineTournamentsRefreshKey] = useState<number>(0);
   // TD-sessie (Bearer token) uitsluitend in React-geheugen; nooit in opslag of back-up.
   const [activeTdSession, setActiveTdSession] = useState<TdSession | null>(null);
   const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
@@ -1902,11 +1904,14 @@ export function App({
           initialTournamentId={tdLaunchTarget?.tournamentId ?? ''}
           initialTdToken={tdLaunchTarget?.tdToken ?? activeTdSession?.tdToken ?? ''}
           initialTdSession={activeTdSession}
+          initialMode={tdLaunchTarget?.mode}
           initialMovement={importedLoopschema}
           onTdSessionChange={setActiveTdSession}
+          onOnlineTournamentStatusChanged={() => setOnlineTournamentsRefreshKey((k) => k + 1)}
           onExit={() => {
             setIsTdMode(false);
             setTdLaunchTarget(null);
+            setOnlineTournamentsRefreshKey((k) => k + 1);
           }}
         />
       </I18nProvider>
@@ -2319,8 +2324,13 @@ export function App({
                     onTdLoginSuccess={setActiveTdSession}
                     onTdLogout={() => setActiveTdSession(null)}
                     onOpenOnlineTd={(tournamentId, tdToken) => {
-                      setTdLaunchTarget({ tournamentId, tdToken });
+                      setTdLaunchTarget({ tournamentId, tdToken, mode: 'online' });
                       setIsTdMode(true);
+                    }}
+                    onlineTournamentsRefreshKey={onlineTournamentsRefreshKey}
+                    onGoToPlayerTable={() => {
+                      setCasualModalInitialView('join');
+                      setIsCasualModalOpen(true);
                     }}
                   />
                 </div>

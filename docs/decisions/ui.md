@@ -2715,6 +2715,24 @@ Status: actief
 Bron: sessie 450
 Besluit: TD-beheer voor online toernooien ondergebracht in `TdOnlineTournamentPanel` en gekoppeld in `TdDashboard` —
 Reden: houdt `TdDashboard.tsx` overzichtelijk en maakt het paneel zelfstandig testbaar.
+
+### UI-S451-1
+Status: actief
+Bron: sessie 451
+Besluit: `TdOnlineTournamentPanel` is strikt beperkt tot `isOnlineTournamentMode` —
+Reden: behoudt de bestaande fysieke "in de zaal"-modus met QR-codes ongewijzigd.
+
+### UI-S451-2
+Status: actief
+Bron: sessie 451
+Besluit: Delen van spelerslinks gebeurt met kopieerbare URL's en standaard `<a href="https://wa.me/...">`-links zonder `window.open` of e-mailopslag —
+Reden: blijft privacyvriendelijk en compatibel met sandbox-iframes.
+
+### UI-S451-3
+Status: actief
+Bron: sessie 451
+Besluit: Kalender- en 24-uurs tijdhulp op zowel aanmaak- als wijzigingsformulier uitgevoerd als `EuropeanDateTimePicker` —
+Reden: geeft een visuele kalender in Europees `dd-mm-jjjj` / 24u-formaat zonder US AM/PM-weergave.
 <!-- END GENERATED DECISIONS -->
 
 

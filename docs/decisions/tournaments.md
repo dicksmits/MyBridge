@@ -415,5 +415,17 @@ Status: actief
 Bron: sessie 450
 Besluit: `+ Nieuw toernooi` en `POST /tournaments` zijn beveiligd met de bestaande TD-inlog (`POST /td/login`, `Authorization: Bearer <tdToken>`) uitsluitend in React-geheugen; lijst, inschrijven en herstelcodes blijven open voor iedereen —
 Reden: alleen geautoriseerde TD's mogen nieuwe toernooien aanmaken.
+
+### TRN-S451-1
+Status: actief
+Bron: sessie 451
+Besluit: Lege `player2Name` wordt weggelaten bij `PATCH /tournaments/:id/registrations/:pairId` en bij partner-bewerking door de TD wordt `player1Name` altijd meegestuurd —
+Reden: sluit exact aan op het backend-contract en voorkomt `INVALID_PLAYER_NAME`.
+
+### TRN-S451-2
+Status: actief
+Bron: sessie 451
+Besluit: Statusknoppen en **Definitief afronden** bij online toernooien sturen direct `PATCH /tournaments/:id` (`{ status }`) met `X-TD-Token` en triggeren een refresh in zowel het TD-paneel als `OnlineTournamentsView` —
+Reden: voorkomt dat een online toernooi lokaal of op `OPEN` blijft hangen.
 <!-- END GENERATED DECISIONS -->
 

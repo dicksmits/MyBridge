@@ -4,7 +4,9 @@ import {
   Check,
   Copy,
   KeyRound,
+  Link2,
   Lock,
+  Play,
   Plus,
   RefreshCw,
   Shield,
@@ -14,6 +16,7 @@ import {
 import { useTranslation } from '../../i18n';
 import {
   OnlineTournamentApiError,
+  buildOnlineTournamentShareUrl,
   createOnlineTournament,
   deleteTournamentRegistration,
   fetchOnlineTournamentDetail,
@@ -41,6 +44,7 @@ import {
   tdLogoutRequest,
   type TdSession,
 } from '../../components/TdDashboard';
+import { EuropeanDateTimePicker } from './EuropeanDateTimePicker';
 
 export type OnlineTournamentFilter = 'open' | 'running' | 'finished';
 
@@ -49,10 +53,12 @@ export interface OnlineTournamentsViewProps {
   fetchImpl?: typeof fetch;
   initialTournaments?: readonly OnlineTournamentSummary[];
   initialFilter?: OnlineTournamentFilter;
+  refreshKey?: number;
   tdSession?: TdSession | null;
   onTdLoginSuccess?: (session: TdSession) => void;
   onTdLogout?: () => void;
   onOpenTdForTournament?: (tournamentId: string, tdToken: string) => void;
+  onGoToPlayerTable?: (tournament: OnlineTournamentSummary) => void;
 }
 
 function formatStatusBadgeClass(status: OnlineTournamentStatus): string {
@@ -83,10 +89,12 @@ export function OnlineTournamentsView({
   fetchImpl,
   initialTournaments,
   initialFilter = 'open',
+  refreshKey = 0,
   tdSession = null,
   onTdLoginSuccess,
   onTdLogout,
   onOpenTdForTournament,
+  onGoToPlayerTable,
 }: OnlineTournamentsViewProps): ReactElement {
   const { t } = useTranslation();
   const effectiveWorkerUrl = (workerUrl ?? getWorkerBaseUrl()).trim();
@@ -205,9 +213,9 @@ export function OnlineTournamentsView({
   }, [workerUrl, fetchImpl, translateApiError]);
 
   useEffect(() => {
-    if (initialTournaments) return;
+    if (initialTournaments && refreshKey === 0) return;
     void loadTournaments();
-  }, [initialTournaments, loadTournaments]);
+  }, [initialTournaments, refreshKey, loadTournaments]);
 
   const handleCopyCode = async (code: string, key: string): Promise<void> => {
     try {
@@ -423,12 +431,13 @@ export function OnlineTournamentsView({
     setRegError(null);
     setRegNotice(null);
     try {
+      const trimmedPartner = regPartnerName.trim();
       const updated = await updateTournamentRegistration(
         activeRegisterTournament.id,
         regPairId,
         {
           playerName: regPlayerName.trim(),
-          partnerName: regPartnerName.trim(),
+          ...(trimmedPartner ? { partnerName: trimmedPartner } : {}),
         },
         token,
         'participant',
@@ -710,6 +719,17 @@ export function OnlineTournamentsView({
 
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
+                    {hasParticipantToken && item.status === 'RUNNING' && (
+                      <button
+                        type="button"
+                        data-testid={`online-go-to-table-btn-${item.id}`}
+                        onClick={() => onGoToPlayerTable?.(item)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       data-testid={`online-register-btn-${item.id}`}
@@ -843,37 +863,16 @@ export function OnlineTournamentsView({
                   />
                 </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <label className="block space-y-1">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
-                      {t('onlineTournaments.veldDatum')}
-                    </span>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={10}
-                      data-testid="online-create-date"
-                      value={createDate}
-                      onChange={(e) => setCreateDate(e.target.value)}
-                      placeholder={t('onlineTournaments.veldDatumPlaceholder')}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono tabular-nums"
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
-                      {t('onlineTournaments.veldTijd')}
-                    </span>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={5}
-                      data-testid="online-create-time"
-                      value={createTime}
-                      onChange={(e) => setCreateTime(e.target.value)}
-                      placeholder={t('onlineTournaments.veldTijdPlaceholder')}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono tabular-nums"
-                    />
-                  </label>
+                <div className="space-y-3">
+                  <EuropeanDateTimePicker
+                    dateValue={createDate}
+                    timeValue={createTime}
+                    onDateChange={setCreateDate}
+                    onTimeChange={setCreateTime}
+                    dateTestId="online-create-date"
+                    timeTestId="online-create-time"
+                    calendarButtonTestId="online-create-date-calendar-btn"
+                  />
                   <label className="block space-y-1">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
                       {t('onlineTournaments.veldVorm')}
@@ -1082,6 +1081,43 @@ export function OnlineTournamentsView({
                     )}
                   </button>
                 </div>
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t('onlineTournaments.toernooiLinkLabel')}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      data-testid="online-player-tournament-link"
+                      value={buildOnlineTournamentShareUrl(activeRegisterTournament.id)}
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] font-mono text-slate-700 dark:text-slate-200"
+                    />
+                    <button
+                      type="button"
+                      data-testid="online-player-link-copy-btn"
+                      onClick={() =>
+                        void handleCopyCode(
+                          buildOnlineTournamentShareUrl(activeRegisterTournament.id),
+                          'player-link'
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                    >
+                      {copiedCodeKey === 'player-link' ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                          <span>{t('onlineTournaments.gekopieerdLabel')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>{t('onlineTournaments.kopieerLinkKnop')}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
                 <div className="flex justify-end">
                   <button
                     type="button"
@@ -1094,6 +1130,21 @@ export function OnlineTournamentsView({
               </div>
             ) : (
               <div className="p-4 space-y-3 text-xs">
+                {regMode === 'manage' && activeRegisterTournament.status === 'RUNNING' && (
+                  <button
+                    type="button"
+                    data-testid="online-modal-go-to-table-btn"
+                    onClick={() => {
+                      const target = activeRegisterTournament;
+                      setActiveRegisterTournament(null);
+                      onGoToPlayerTable?.(target);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>
+                  </button>
+                )}
                 {activeRegisterTournament.status !== 'OPEN' && (
                   <div
                     data-testid="online-registration-closed-banner"

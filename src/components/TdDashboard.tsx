@@ -54,6 +54,10 @@ import {
 } from '../utils/importers/loopschemaImporter';
 import { getStoredPreferences } from '../utils/playerPreferences';
 import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
+import {
+  getStoredTdToken,
+  updateOnlineTournament,
+} from '../network/onlineTournamentClient';
 import { TdLoopschemaPanel } from './TdLoopschemaPanel';
 import { TdQrCode } from './TdQrCode';
 import {
@@ -303,6 +307,8 @@ export interface TdDashboardProps {
   initialBoardCount?: number | null;
   initialDdCount?: number;
   initialPendingImportBoards?: TdImportedBoardPayload[] | null;
+  initialMode?: TdTournamentMode;
+  onOnlineTournamentStatusChanged?: () => void;
   onTdSessionChange?: (session: TdSession | null) => void;
   onExit?: () => void;
 }
@@ -2893,6 +2899,8 @@ export function TdDashboard({
   initialBoardCount = null,
   initialDdCount = 0,
   initialPendingImportBoards = null,
+  initialMode,
+  onOnlineTournamentStatusChanged,
   onTdSessionChange,
   onExit,
 }: TdDashboardProps): ReactElement {
@@ -2922,6 +2930,7 @@ export function TdDashboard({
   const [createTournamentRounds, setCreateTournamentRounds] = useState<string>('6');
   const [createTournamentMode, setCreateTournamentMode] = useState<TdTournamentMode>('online');
   const [createdTdRecoveryCode, setCreatedTdRecoveryCode] = useState<string | null>(null);
+  const [onlinePanelRefreshKey, setOnlinePanelRefreshKey] = useState<number>(0);
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
   const [boards, setBoards] = useState<TdTournamentBoard[]>(initialBoards);
   const [boardCount, setBoardCount] = useState<number | null>(
@@ -2958,8 +2967,13 @@ export function TdDashboard({
     W: '',
   });
 
-  // Sessie 426: loopschema, parenlijst & rondegeneratie
-  const isOnlineTournamentMode = (statusData?.mode ?? createTournamentMode) === 'online';
+  // Sessie 426/451: loopschema, parenlijst & rondegeneratie; fysieke zaalmodus blijft onaangetast
+  const activeTournamentSummary = tournaments.find(
+    (item) => item.tournamentId === tournamentId.trim()
+  );
+  const isOnlineTournamentMode =
+    (statusData?.mode ?? activeTournamentSummary?.mode ?? initialMode ?? createTournamentMode) ===
+    'online';
   const onlineMovementSort = useMemo(() => {
     if (!isOnlineTournamentMode) {
       return { schema: movementData, toegepast: false as const, conflictReason: undefined };
@@ -3664,6 +3678,38 @@ export function TdDashboard({
     setBusyAction('finish');
     setFeedback(null);
     try {
+      if (isOnlineTournamentMode) {
+        const onlineTdTok = getStoredTdToken(trimmedTournamentId) || tdToken;
+        if (onlineTdTok) {
+          try {
+            const updated = await updateOnlineTournament(
+              trimmedTournamentId,
+              { status: 'FINISHED' },
+              onlineTdTok,
+              { workerUrl }
+            );
+            setLastResponse(updated);
+            setConfirmingFinish(false);
+            setStatusData((prev) => ({ ...(prev ?? {}), status: 'FINISHED', mode: 'online' }));
+            setTournaments((prev) =>
+              prev.map((item) =>
+                item.tournamentId === trimmedTournamentId
+                  ? { ...item, status: 'FINISHED' }
+                  : item
+              )
+            );
+            setOnlinePanelRefreshKey((k) => k + 1);
+            onOnlineTournamentStatusChanged?.();
+            setFeedback({ type: 'ok', text: t('tdDashboard.toernooiAfgerond') });
+            return;
+          } catch (err) {
+            const message = err instanceof Error ? err.message : t('onlineTournaments.errorGeneric');
+            setFeedback({ type: 'error', text: message });
+            return;
+          }
+        }
+      }
+
       const finishRes = await tdAdminRequest({
         workerUrl,
         path: `/tournaments/${encodedTournamentId}/finish`,
@@ -3683,6 +3729,7 @@ export function TdDashboard({
       setConfirmingFinish(false);
       setStatusData((prev) => ({ ...(prev ?? {}), status: 'finished' }));
       setTournaments((prev) => applyFinishedTournamentStatus(prev, trimmedTournamentId));
+      onOnlineTournamentStatusChanged?.();
 
       // Ververs zowel de registry-lijst als de actuele toernooistatus
       const [listRes, statusRes] = await Promise.all([
@@ -4596,7 +4643,7 @@ export function TdDashboard({
                     <button
                       type="button"
                       data-testid="td-finish-tournament-btn"
-                      disabled={isBusy || statusData?.status === 'finished'}
+                      disabled={isBusy || statusData?.status?.toLowerCase() === 'finished'}
                       onClick={() => setConfirmingFinish(true)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-950/70 disabled:opacity-50 cursor-pointer"
                     >
@@ -4740,12 +4787,30 @@ export function TdDashboard({
             </div>
           </div>
 
-          {trimmedTournamentId && tdToken && (
+          {trimmedTournamentId && tdToken && isOnlineTournamentMode && (
             <TdOnlineTournamentPanel
               workerUrl={workerUrl}
               tournamentId={trimmedTournamentId}
-              tdToken={tdToken}
+              tdToken={getStoredTdToken(trimmedTournamentId) || tdToken}
               createdRecoveryCode={createdTdRecoveryCode}
+              playerBaseUrl={playerBaseUrl}
+              refreshKey={onlinePanelRefreshKey}
+              onStatusChange={(nextStatus, updated) => {
+                setStatusData((prev) => ({
+                  ...(prev ?? {}),
+                  status: nextStatus,
+                  mode: 'online',
+                  ...(updated.title ? { title: updated.title } : {}),
+                }));
+                setTournaments((prev) =>
+                  prev.map((item) =>
+                    item.tournamentId === trimmedTournamentId
+                      ? { ...item, status: nextStatus }
+                      : item
+                  )
+                );
+                onOnlineTournamentStatusChanged?.();
+              }}
             />
           )}
 

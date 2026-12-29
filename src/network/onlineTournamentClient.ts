@@ -574,8 +574,6 @@ export async function updateTournamentRegistration(
     const trimmedPartner = input.partnerName.trim();
     if (trimmedPartner) {
       payload.player2Name = trimmedPartner;
-    } else {
-      payload.player2Name = '';
     }
   }
   if (input.status !== undefined) {
@@ -758,3 +756,43 @@ export function formatEuropeanDateTime(raw?: string): string {
   return `${pad(parsed.getDate())}-${pad(parsed.getMonth() + 1)}-${parsed.getFullYear()} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
 }
 
+/**
+ * Converteert een ISO-datumstring (of datumstring) naar losse Europese velden (dd-mm-jjjj en uu:mm).
+ */
+export function isoToEuropeanDateAndTime(raw?: string): { date: string; time: string } {
+  if (!raw || !raw.trim()) {
+    return { date: '', time: '19:30' };
+  }
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    return { date: '', time: '19:30' };
+  }
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return {
+    date: `${pad(parsed.getDate())}-${pad(parsed.getMonth() + 1)}-${parsed.getFullYear()}`,
+    time: `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`,
+  };
+}
+
+/**
+ * Bouwt een directe, e-mailvrije deellink naar een online toernooi.
+ */
+export function buildOnlineTournamentShareUrl(
+  tournamentId: string,
+  baseUrl?: string
+): string {
+  const fallback =
+    typeof window !== 'undefined' && window.location?.origin
+      ? `${window.location.origin}${window.location.pathname || '/'}`
+      : 'https://mybridge.app/';
+  const rawBase = (baseUrl?.trim() || fallback).split('#')[0].split('?')[0];
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  return `${normalizedBase}?onlineTournament=${encodeURIComponent(tournamentId.trim())}`;
+}
+
+/**
+ * Bouwt een veilige WhatsApp-deellink zonder window.open of e-mailopslag.
+ */
+export function buildWhatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
