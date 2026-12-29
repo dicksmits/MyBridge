@@ -53,6 +53,7 @@ import {
   type LoopschemaData,
 } from '../utils/importers/loopschemaImporter';
 import { getStoredPreferences } from '../utils/playerPreferences';
+import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
 import { TdLoopschemaPanel } from './TdLoopschemaPanel';
 import { TdQrCode } from './TdQrCode';
 import {
@@ -302,6 +303,7 @@ export interface TdDashboardProps {
   initialBoardCount?: number | null;
   initialDdCount?: number;
   initialPendingImportBoards?: TdImportedBoardPayload[] | null;
+  onTdSessionChange?: (session: TdSession | null) => void;
   onExit?: () => void;
 }
 
@@ -2891,6 +2893,7 @@ export function TdDashboard({
   initialBoardCount = null,
   initialDdCount = 0,
   initialPendingImportBoards = null,
+  onTdSessionChange,
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -2918,6 +2921,7 @@ export function TdDashboard({
   const [createTournamentTitle, setCreateTournamentTitle] = useState<string>('');
   const [createTournamentRounds, setCreateTournamentRounds] = useState<string>('6');
   const [createTournamentMode, setCreateTournamentMode] = useState<TdTournamentMode>('online');
+  const [createdTdRecoveryCode, setCreatedTdRecoveryCode] = useState<string | null>(null);
   const [statusData, setStatusData] = useState<TournamentStatusSnapshot | null>(initialStatus);
   const [boards, setBoards] = useState<TdTournamentBoard[]>(initialBoards);
   const [boardCount, setBoardCount] = useState<number | null>(
@@ -3001,10 +3005,11 @@ export function TdDashboard({
   const clearLocalSession = useCallback(() => {
     setTdToken('');
     setTdSession(null);
+    onTdSessionChange?.(null);
     setActiveInvites(null);
     setTableInvites([]);
     setReplacedToken(null);
-  }, []);
+  }, [onTdSessionChange]);
 
   const handleAutoLogout401 = useCallback(() => {
     clearLocalSession();
@@ -3061,13 +3066,14 @@ export function TdDashboard({
       }
       setTdToken(res.session.tdToken);
       setTdSession(res.session);
+      onTdSessionChange?.(res.session);
       setLoginPassword('');
       setLoginPasswordVisible(false);
       setFeedback({ type: 'ok', text: t('tdDashboard.verbindingOkMelding') });
     } finally {
       setBusyAction(null);
     }
-  }, [loginEmail, loginPassword, t, workerUrl]);
+  }, [loginEmail, loginPassword, onTdSessionChange, t, workerUrl]);
 
   const handleLogout = useCallback(async () => {
     setBusyAction('logout');
@@ -3228,6 +3234,15 @@ export function TdDashboard({
         return;
       }
 
+      const rawCreateData =
+        result.createRes.data && typeof result.createRes.data === 'object'
+          ? (result.createRes.data as Record<string, unknown>)
+          : null;
+      const recoveryCode =
+        rawCreateData && typeof rawCreateData.tdRecoveryCode === 'string'
+          ? rawCreateData.tdRecoveryCode
+          : null;
+      setCreatedTdRecoveryCode(recoveryCode);
       setTournamentId(result.tournamentId);
       setConfirmingFinish(false);
       setConfirmingNextRound(false);
@@ -4724,6 +4739,15 @@ export function TdDashboard({
               </div>
             </div>
           </div>
+
+          {trimmedTournamentId && tdToken && (
+            <TdOnlineTournamentPanel
+              workerUrl={workerUrl}
+              tournamentId={trimmedTournamentId}
+              tdToken={tdToken}
+              createdRecoveryCode={createdTdRecoveryCode}
+            />
+          )}
 
           {/* Statussamenvatting */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-1 tabular-nums">

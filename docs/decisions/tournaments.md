@@ -403,5 +403,17 @@ Status: actief
 Bron: sessie 448
 Besluit: `originalScore` gebruikt `eigenScore` (of `scoreNs` gespiegeld bij OW) —
 Reden: sluit aan op de naar NZ geroteerde tafelweergave.
+
+### TRN-S450-1
+Status: actief
+Bron: sessie 450
+Besluit: `tdToken` en `participantToken` worden alleen lokaal per `tournamentId` in `localStorage` opgeslagen zonder gebruikersdatabase of console-logging —
+Reden: sluit aan bij het stateless hash-model van MyBridge-tables.
+
+### TRN-S450-2
+Status: actief
+Bron: sessie 450
+Besluit: `+ Nieuw toernooi` en `POST /tournaments` zijn beveiligd met de bestaande TD-inlog (`POST /td/login`, `Authorization: Bearer <tdToken>`) uitsluitend in React-geheugen; lijst, inschrijven en herstelcodes blijven open voor iedereen —
+Reden: alleen geautoriseerde TD's mogen nieuwe toernooien aanmaken.
 <!-- END GENERATED DECISIONS -->
 

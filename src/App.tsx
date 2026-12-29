@@ -42,7 +42,7 @@ import {
   CasualTableModal,
   type CasualModalView,
 } from './ui/components/CasualTableModal';
-import { TdDashboard, heeftTdRoute } from './components/TdDashboard';
+import { TdDashboard, heeftTdRoute, type TdSession } from './components/TdDashboard';
 import {
   ChallengeLaunchModal,
   type ChallengeSubmitStatus,
@@ -101,7 +101,6 @@ import {
   bepaalVrijSpelBordConfiguratie,
 } from './utils/playerPreferences';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
-import { useDevBiddingTraceEnabled } from './utils/devMode';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 import {
   handHistoryRecordToSpelState,
@@ -609,14 +608,10 @@ function OverMyBridgeView({
 function AppFooterContent({
   onOpenOver,
   onOpenFeedback,
-  onOpenTdDashboard,
-  showNetworkToggle = false,
   compact = false,
 }: {
   onOpenOver: () => void;
   onOpenFeedback: () => void;
-  onOpenTdDashboard?: () => void;
-  showNetworkToggle?: boolean;
   compact?: boolean;
 }): ReactElement {
   const { t } = useTranslation();
@@ -654,19 +649,6 @@ function AppFooterContent({
             <Info className="w-3.5 h-3.5 shrink-0" />
             <span>{t('header.overEnSpelregels')}</span>
           </button>
-
-          {showNetworkToggle && onOpenTdDashboard && (
-            <button
-              type="button"
-              data-testid="footer-td-dashboard-btn"
-              onClick={onOpenTdDashboard}
-              className={`inline-flex items-center gap-1 px-2.5 ${
-                compact ? 'py-1' : 'py-1.5'
-              } rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap`}
-            >
-              <span>TD</span>
-            </button>
-          )}
 
           <button
             type="button"
@@ -802,6 +784,12 @@ export function App({
   const [isTdMode, setIsTdMode] = useState<boolean>(() =>
     heeftTdRoute(effectiveUrlSearch, effectiveUrlHash)
   );
+  const [tdLaunchTarget, setTdLaunchTarget] = useState<{
+    tournamentId: string;
+    tdToken: string;
+  } | null>(null);
+  // TD-sessie (Bearer token) uitsluitend in React-geheugen; nooit in opslag of back-up.
+  const [activeTdSession, setActiveTdSession] = useState<TdSession | null>(null);
   const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
     () =>
       !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
@@ -875,12 +863,6 @@ export function App({
   } | null>(null);
   const challengeSubmitInFlightRef = useRef<boolean>(false);
   const lastChallengePayloadRef = useRef<ChallengeSubmitPayload | null>(null);
-  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
-  const [isDevRolInVoorkeuren, setIsDevRolInVoorkeuren] = useState<boolean>(() => {
-    const prefs = userPreferencesStore.haalVoorkeurenOp();
-    return prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer';
-  });
-  const isDeveloperModus = devBiddingTraceEnabled || isDevRolInVoorkeuren;
 
   const { games, activeGameId } = useGameHistory();
   const persistedHistory = usePersistentHandHistory();
@@ -890,9 +872,6 @@ export function App({
     const pasHuidigeThemaToe = () => {
       const prefs = userPreferencesStore.haalVoorkeurenOp();
       pasThemaToeOpRoot(prefs.theme);
-      setIsDevRolInVoorkeuren(
-        prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer'
-      );
     };
 
     pasHuidigeThemaToe();
@@ -1920,8 +1899,15 @@ export function App({
         <I18nPreferencesSync />
         <TdDashboard
           initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          initialTournamentId={tdLaunchTarget?.tournamentId ?? ''}
+          initialTdToken={tdLaunchTarget?.tdToken ?? activeTdSession?.tdToken ?? ''}
+          initialTdSession={activeTdSession}
           initialMovement={importedLoopschema}
-          onExit={() => setIsTdMode(false)}
+          onTdSessionChange={setActiveTdSession}
+          onExit={() => {
+            setIsTdMode(false);
+            setTdLaunchTarget(null);
+          }}
         />
       </I18nProvider>
     );
@@ -2069,6 +2055,11 @@ export function App({
                     setIsPbnModalOpen(true);
                   }}
                   onOpenToernooien={() => {
+                    setActiveTournamentSubTab((prev) => (prev === 'online' ? 'training' : prev));
+                    setSpeelModus('toernooi');
+                  }}
+                  onOpenOnlineTournaments={() => {
+                    setActiveTournamentSubTab('online');
                     setSpeelModus('toernooi');
                   }}
                   onOpenChallenge={() => {
@@ -2324,6 +2315,13 @@ export function App({
                     onReplayClubBordInAnalysetafel={handleReplayClubBordInAnalysetafel}
                     onReplayClubavondBordInAnalysetafel={handleReplayClubavondBordInAnalysetafel}
                     onOpenTdDashboard={() => setIsTdMode(true)}
+                    tdSession={activeTdSession}
+                    onTdLoginSuccess={setActiveTdSession}
+                    onTdLogout={() => setActiveTdSession(null)}
+                    onOpenOnlineTd={(tournamentId, tdToken) => {
+                      setTdLaunchTarget({ tournamentId, tdToken });
+                      setIsTdMode(true);
+                    }}
                   />
                 </div>
               )}
@@ -2415,8 +2413,6 @@ export function App({
               compact={isSpeeltafelActief}
               onOpenOver={() => handleTabWissel('over')}
               onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-              showNetworkToggle={isDeveloperModus}
-              onOpenTdDashboard={() => setIsTdMode(true)}
             />
           </div>
         </AppShell>

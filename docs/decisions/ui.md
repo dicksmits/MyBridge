@@ -2697,6 +2697,24 @@ Status: actief
 Bron: sessie 449
 Besluit: De kolom **Clubzitting** wordt alleen gerenderd wanneer minstens één bord `pbnBoardResult` heeft en hergebruikt `formatPbnBoardResultText` zonder dubbel prefix —
 Reden: houdt het overzicht compact en consistent met `BOARD_FINISHED`.
+
+### UI-S450-1
+Status: actief
+Bron: sessie 450
+Besluit: Footer-TD-knop (`footer-td-dashboard-btn`) volledig verwijderd uit `App.tsx` en TD-toegang verplaatst naar de `TD`-knop per online toernooi —
+Reden: expliciete opdracht dat de huidige TD-knop in de footer helemaal vervalt.
+
+### UI-S450-2
+Status: actief
+Bron: sessie 450
+Besluit: Knop `Online toernooien` verplaatst van de `TournamentView`-subtabbalk naar het middelste vak (`start-hub-card-toernooi`) op de hoofdpagina; offline subtabbalk blijft verborgen bij `activeSubTab === 'online'` —
+Reden: online toernooien horen direct op de hoofdpagina naast Toernooien en Daylong.
+
+### UI-S450-3
+Status: actief
+Bron: sessie 450
+Besluit: TD-beheer voor online toernooien ondergebracht in `TdOnlineTournamentPanel` en gekoppeld in `TdDashboard` —
+Reden: houdt `TdDashboard.tsx` overzichtelijk en maakt het paneel zelfstandig testbaar.
 <!-- END GENERATED DECISIONS -->
 
 

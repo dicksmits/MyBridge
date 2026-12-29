@@ -145,7 +145,7 @@ describe('Sessie 432 — DD cache-invalidatie, dode netwerk-modal weg & paar-PBN
     expect(unauthRefreshRes.unauthorized).toBe(true);
   });
 
-  it('3. verwijdert de losse netwerk-testknop en dode modal op het hoofdscherm maar behoudt de TD-knop in developer-modus', () => {
+  it('3. verwijdert de losse netwerk-testknop, dode modal en footer TD-knop (Sessie 450) op het hoofdscherm', () => {
     setDevBiddingTraceEnabled(false);
     const regularHtml = renderToStaticMarkup(createElement<AppProps>(App, { initieleTab: 'spelen' }));
     expect(regularHtml).not.toContain('data-testid="network-test-toggle-btn"');
@@ -157,7 +157,7 @@ describe('Sessie 432 — DD cache-invalidatie, dode netwerk-modal weg & paar-PBN
     expect(devHtml).not.toContain('data-testid="network-test-toggle-btn"');
     expect(devHtml).not.toContain('Netwerk-test');
     expect(devHtml).not.toContain('data-testid="network-panel"');
-    expect(devHtml).toContain('data-testid="footer-td-dashboard-btn"');
+    expect(devHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
   });
 
   it('4. verduidelijkt per-paar PBN-labels in NL, EN en FR zonder markdown-asterisks', () => {

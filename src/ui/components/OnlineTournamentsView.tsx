@@ -1,0 +1,1398 @@
+import { useState, useEffect, useCallback, type ReactElement } from 'react';
+import {
+  CalendarClock,
+  Check,
+  Copy,
+  KeyRound,
+  Lock,
+  Plus,
+  RefreshCw,
+  Shield,
+  Users,
+  X,
+} from 'lucide-react';
+import { useTranslation } from '../../i18n';
+import {
+  OnlineTournamentApiError,
+  createOnlineTournament,
+  deleteTournamentRegistration,
+  fetchOnlineTournamentDetail,
+  fetchOnlineTournaments,
+  formatEuropeanDateTime,
+  generateJoinCode,
+  getOnlineTournamentErrorKey,
+  getStoredParticipantPairId,
+  getStoredParticipantToken,
+  getStoredTdToken,
+  parseEuropeanDateTimeToIso,
+  recoverTournamentToken,
+  registerForOnlineTournament,
+  updateTournamentRegistration,
+  type OnlineAdmissionMode,
+  type OnlineRecoveryRole,
+  type OnlineRegistration,
+  type OnlineTournamentFormat,
+  type OnlineTournamentStatus,
+  type OnlineTournamentSummary,
+} from '../../network/onlineTournamentClient';
+import { getWorkerBaseUrl } from '../../config/network';
+import {
+  tdLoginRequest,
+  tdLogoutRequest,
+  type TdSession,
+} from '../../components/TdDashboard';
+
+export type OnlineTournamentFilter = 'open' | 'running' | 'finished';
+
+export interface OnlineTournamentsViewProps {
+  workerUrl?: string;
+  fetchImpl?: typeof fetch;
+  initialTournaments?: readonly OnlineTournamentSummary[];
+  initialFilter?: OnlineTournamentFilter;
+  tdSession?: TdSession | null;
+  onTdLoginSuccess?: (session: TdSession) => void;
+  onTdLogout?: () => void;
+  onOpenTdForTournament?: (tournamentId: string, tdToken: string) => void;
+}
+
+function formatStatusBadgeClass(status: OnlineTournamentStatus): string {
+  switch (status) {
+    case 'OPEN':
+      return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700';
+    case 'CLOSED':
+      return 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700';
+    case 'RUNNING':
+      return 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-700';
+    case 'FINISHED':
+      return 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+  }
+}
+
+function matchesFilter(status: OnlineTournamentStatus, filter: OnlineTournamentFilter): boolean {
+  if (filter === 'open') return status === 'OPEN' || status === 'CLOSED';
+  if (filter === 'running') return status === 'RUNNING';
+  return status === 'FINISHED';
+}
+
+function formatScheduledLabel(raw?: string): string {
+  return formatEuropeanDateTime(raw);
+}
+
+export function OnlineTournamentsView({
+  workerUrl,
+  fetchImpl,
+  initialTournaments,
+  initialFilter = 'open',
+  tdSession = null,
+  onTdLoginSuccess,
+  onTdLogout,
+  onOpenTdForTournament,
+}: OnlineTournamentsViewProps): ReactElement {
+  const { t } = useTranslation();
+  const effectiveWorkerUrl = (workerUrl ?? getWorkerBaseUrl()).trim();
+  const clientOpts = {
+    ...(workerUrl ? { workerUrl } : {}),
+    ...(fetchImpl ? { fetchImpl } : {}),
+  };
+  const [localTdSession, setLocalTdSession] = useState<TdSession | null>(tdSession);
+  const activeTdSession = tdSession ?? localTdSession;
+  const isTdAuthorized = Boolean(activeTdSession?.tdToken?.trim());
+
+  const [tournaments, setTournaments] = useState<OnlineTournamentSummary[]>(
+    () => (initialTournaments ? [...initialTournaments] : [])
+  );
+  const [filter, setFilter] = useState<OnlineTournamentFilter>(initialFilter);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialTournaments);
+  const [listError, setListError] = useState<string | null>(null);
+
+  // Nieuw toernooi modal
+  const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
+  const [createTitle, setCreateTitle] = useState<string>('');
+  const [createDate, setCreateDate] = useState<string>('');
+  const [createTime, setCreateTime] = useState<string>('19:30');
+  const [createFormat, setCreateFormat] = useState<OnlineTournamentFormat>('MP');
+  const [createRounds, setCreateRounds] = useState<string>('4');
+  const [createBoards, setCreateBoards] = useState<string>('4');
+  const [createMaxPairs, setCreateMaxPairs] = useState<string>('');
+  const [createTdName, setCreateTdName] = useState<string>('');
+  const [createAdmission, setCreateAdmission] = useState<OnlineAdmissionMode>('open');
+  const [createJoinCode, setCreateJoinCode] = useState<string>('');
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [createdResult, setCreatedResult] = useState<{
+    tournament: OnlineTournamentSummary;
+    tdToken: string;
+    tdRecoveryCode: string;
+  } | null>(null);
+
+  // Inschrijven / Mijn inschrijving modal
+  const [activeRegisterTournament, setActiveRegisterTournament] =
+    useState<OnlineTournamentSummary | null>(null);
+  const [regMode, setRegMode] = useState<'create' | 'manage'>('create');
+  const [regPlayerName, setRegPlayerName] = useState<string>('');
+  const [regPartnerName, setRegPartnerName] = useState<string>('');
+  const [regJoinCode, setRegJoinCode] = useState<string>('');
+  const [regPairId, setRegPairId] = useState<string | null>(null);
+  const [regStatus, setRegStatus] = useState<OnlineRegistration['status'] | null>(null);
+  const [regError, setRegError] = useState<string | null>(null);
+  const [regNotice, setRegNotice] = useState<string | null>(null);
+  const [isRegBusy, setIsRegBusy] = useState<boolean>(false);
+  const [regRecoveryCode, setRegRecoveryCode] = useState<string | null>(null);
+
+  // Herstelcode modal (participant of td)
+  const [recoveryTarget, setRecoveryTarget] = useState<{
+    tournament: OnlineTournamentSummary;
+    role: OnlineRecoveryRole;
+  } | null>(null);
+  const [recoveryInput, setRecoveryInput] = useState<string>('');
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
+  const [isRecovering, setIsRecovering] = useState<boolean>(false);
+
+  // TD-inlog modal (voor "+ Nieuw toernooi")
+  const [isTdLoginOpen, setIsTdLoginOpen] = useState<boolean>(false);
+  const [tdLoginEmail, setTdLoginEmail] = useState<string>('');
+  const [tdLoginPassword, setTdLoginPassword] = useState<string>('');
+  const [tdLoginError, setTdLoginError] = useState<string | null>(null);
+  const [isTdLoggingIn, setIsTdLoggingIn] = useState<boolean>(false);
+
+  // Kopieer-feedback
+  const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
+
+  const translateApiError = useCallback(
+    (err: unknown): string => {
+      if (err instanceof OnlineTournamentApiError) {
+        const key = getOnlineTournamentErrorKey(err.code);
+        const base = t(`onlineTournaments.${key}` as Parameters<typeof t>[0]);
+        if (key === 'errorGeneric' && err.code) {
+          return err.message && err.message !== err.code
+            ? `${base} (${err.code}: ${err.message})`
+            : `${base} (${err.code})`;
+        }
+        return base;
+      }
+      if (err instanceof Error && err.message) {
+        return err.message;
+      }
+      return t('onlineTournaments.errorGeneric');
+    },
+    [t]
+  );
+
+  const statusLabel = (status: OnlineTournamentStatus): string => {
+    switch (status) {
+      case 'OPEN':
+        return t('onlineTournaments.statusOpen');
+      case 'CLOSED':
+        return t('onlineTournaments.statusClosed');
+      case 'RUNNING':
+        return t('onlineTournaments.statusRunning');
+      case 'FINISHED':
+        return t('onlineTournaments.statusFinished');
+    }
+  };
+
+  const loadTournaments = useCallback(async () => {
+    setIsLoading(true);
+    setListError(null);
+    try {
+      const list = await fetchOnlineTournaments(clientOpts);
+      setTournaments(list);
+    } catch (err) {
+      setListError(translateApiError(err));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [workerUrl, fetchImpl, translateApiError]);
+
+  useEffect(() => {
+    if (initialTournaments) return;
+    void loadTournaments();
+  }, [initialTournaments, loadTournaments]);
+
+  const handleCopyCode = async (code: string, key: string): Promise<void> => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+      }
+    } catch {
+      // Kopieerfout negeren in beperkte iframe-omgeving
+    }
+    setCopiedCodeKey(key);
+    setTimeout(() => {
+      setCopiedCodeKey((prev) => (prev === key ? null : prev));
+    }, 2000);
+  };
+
+  const resetCreateForm = () => {
+    setCreateTitle('');
+    setCreateDate('');
+    setCreateTime('19:30');
+    setCreateFormat('MP');
+    setCreateRounds('4');
+    setCreateBoards('4');
+    setCreateMaxPairs('');
+    setCreateTdName('');
+    setCreateAdmission('open');
+    setCreateJoinCode('');
+    setCreateError(null);
+    setCreatedResult(null);
+  };
+
+  const handleTdLoginSubmit = async (): Promise<void> => {
+    if (!tdLoginEmail.trim() || !tdLoginPassword) {
+      setTdLoginError(t('onlineTournaments.tdLoginFoutOngeldig'));
+      return;
+    }
+    setIsTdLoggingIn(true);
+    setTdLoginError(null);
+    try {
+      const res = await tdLoginRequest({
+        workerUrl: effectiveWorkerUrl,
+        email: tdLoginEmail.trim(),
+        password: tdLoginPassword,
+        ...(fetchImpl ? { fetchImpl } : {}),
+      });
+      if (!res.ok || !res.session) {
+        setTdLoginError(t('onlineTournaments.tdLoginFoutOngeldig'));
+        return;
+      }
+      setLocalTdSession(res.session);
+      onTdLoginSuccess?.(res.session);
+      setTdLoginPassword('');
+      setIsTdLoginOpen(false);
+    } finally {
+      setIsTdLoggingIn(false);
+    }
+  };
+
+  const handleTdLogoutClick = async (): Promise<void> => {
+    const token = activeTdSession?.tdToken?.trim();
+    if (token) {
+      await tdLogoutRequest({
+        workerUrl: effectiveWorkerUrl,
+        tdToken: token,
+        ...(fetchImpl ? { fetchImpl } : {}),
+      });
+    }
+    setLocalTdSession(null);
+    setIsCreateOpen(false);
+    onTdLogout?.();
+  };
+
+  const handleCreateSubmit = async (): Promise<void> => {
+    const tdAuthToken = activeTdSession?.tdToken?.trim() ?? '';
+    if (!tdAuthToken) {
+      setCreateError(t('onlineTournaments.errorTdAuthRequired'));
+      setIsCreateOpen(false);
+      setIsTdLoginOpen(true);
+      return;
+    }
+    if (!createTitle.trim()) {
+      setCreateError(t('onlineTournaments.foutTitelVerplicht'));
+      return;
+    }
+    let scheduledIso: string | undefined;
+    if (createDate.trim()) {
+      const parsedIso = parseEuropeanDateTimeToIso(createDate, createTime || '19:30');
+      if (!parsedIso) {
+        setCreateError(t('onlineTournaments.foutOngeldigeDatumTijd'));
+        return;
+      }
+      scheduledIso = parsedIso;
+    }
+    setIsCreating(true);
+    setCreateError(null);
+    try {
+      const maxPairsNum = createMaxPairs.trim() ? Number(createMaxPairs) : undefined;
+      const res = await createOnlineTournament(
+        {
+          title: createTitle.trim(),
+          ...(scheduledIso ? { scheduledAt: scheduledIso } : {}),
+          format: createFormat,
+          rounds: Math.max(1, Number(createRounds) || 1),
+          boardsPerRound: Math.max(1, Number(createBoards) || 1),
+          ...(maxPairsNum && Number.isFinite(maxPairsNum) && maxPairsNum > 0
+            ? { maxPairs: maxPairsNum }
+            : {}),
+          ...(createTdName.trim() ? { tdName: createTdName.trim() } : {}),
+          admissionMode: createAdmission,
+          ...(createJoinCode.trim() ? { joinCode: createJoinCode.trim() } : {}),
+        },
+        { ...clientOpts, tdAuthToken }
+      );
+      setCreatedResult(res);
+      setTournaments((prev) => [res.tournament, ...prev.filter((item) => item.id !== res.tournament.id)]);
+    } catch (err) {
+      if (
+        err instanceof OnlineTournamentApiError &&
+        (err.status === 401 || err.status === 403 || err.code === 'UNAUTHORIZED')
+      ) {
+        setLocalTdSession(null);
+        onTdLogout?.();
+        setCreateError(t('onlineTournaments.errorTdAuthRequired'));
+      } else {
+        setCreateError(translateApiError(err));
+      }
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const openRegisterModal = async (tournament: OnlineTournamentSummary): Promise<void> => {
+    setActiveRegisterTournament(tournament);
+    setRegError(null);
+    setRegNotice(null);
+    setRegRecoveryCode(null);
+    setRegJoinCode('');
+
+    const existingToken = getStoredParticipantToken(tournament.id);
+    const existingPairId = getStoredParticipantPairId(tournament.id);
+    if (existingToken) {
+      setRegMode('manage');
+      setRegPairId(existingPairId);
+      setRegPlayerName('');
+      setRegPartnerName('');
+      setRegStatus(null);
+      try {
+        const detail = await fetchOnlineTournamentDetail(tournament.id, clientOpts);
+        const match = existingPairId
+          ? detail.registrations.find((r) => r.pairId === existingPairId)
+          : undefined;
+        if (match) {
+          setRegPlayerName(match.playerName);
+          setRegPartnerName(match.partnerName ?? '');
+          setRegStatus(match.status);
+          setRegPairId(match.pairId);
+        }
+      } catch {
+        // Detail niet kritisch bij openen van beheer-modal
+      }
+    } else {
+      setRegMode('create');
+      setRegPairId(null);
+      setRegPlayerName('');
+      setRegPartnerName('');
+      setRegStatus(null);
+    }
+  };
+
+  const handleRegisterSubmit = async (): Promise<void> => {
+    if (!activeRegisterTournament) return;
+    if (!regPlayerName.trim()) {
+      setRegError(t('onlineTournaments.foutNaamVerplicht'));
+      return;
+    }
+    if (activeRegisterTournament.requiresJoinCode && !regJoinCode.trim()) {
+      setRegError(t('onlineTournaments.foutJoinCodeVerplicht'));
+      return;
+    }
+    setIsRegBusy(true);
+    setRegError(null);
+    setRegNotice(null);
+    try {
+      const res = await registerForOnlineTournament(
+        activeRegisterTournament.id,
+        {
+          playerName: regPlayerName.trim(),
+          ...(regPartnerName.trim() ? { partnerName: regPartnerName.trim() } : {}),
+          ...(regJoinCode.trim() ? { joinCode: regJoinCode.trim() } : {}),
+        },
+        clientOpts
+      );
+      setRegPairId(res.registration.pairId);
+      setRegStatus(res.registration.status);
+      setRegRecoveryCode(res.recoveryCode);
+      setRegMode('manage');
+      void loadTournaments();
+    } catch (err) {
+      setRegError(translateApiError(err));
+    } finally {
+      setIsRegBusy(false);
+    }
+  };
+
+  const handleUpdateRegistration = async (): Promise<void> => {
+    if (!activeRegisterTournament || !regPairId) return;
+    const token = getStoredParticipantToken(activeRegisterTournament.id);
+    if (!token) return;
+    if (!regPlayerName.trim()) {
+      setRegError(t('onlineTournaments.foutNaamVerplicht'));
+      return;
+    }
+    setIsRegBusy(true);
+    setRegError(null);
+    setRegNotice(null);
+    try {
+      const updated = await updateTournamentRegistration(
+        activeRegisterTournament.id,
+        regPairId,
+        {
+          playerName: regPlayerName.trim(),
+          partnerName: regPartnerName.trim(),
+        },
+        token,
+        'participant',
+        clientOpts
+      );
+      setRegStatus(updated.status);
+      setRegNotice(t('onlineTournaments.opgeslagenMelding'));
+      void loadTournaments();
+    } catch (err) {
+      setRegError(translateApiError(err));
+    } finally {
+      setIsRegBusy(false);
+    }
+  };
+
+  const handleWithdrawRegistration = async (): Promise<void> => {
+    if (!activeRegisterTournament || !regPairId) return;
+    const token = getStoredParticipantToken(activeRegisterTournament.id);
+    if (!token) return;
+    setIsRegBusy(true);
+    setRegError(null);
+    setRegNotice(null);
+    try {
+      await deleteTournamentRegistration(
+        activeRegisterTournament.id,
+        regPairId,
+        token,
+        'participant',
+        clientOpts
+      );
+      setActiveRegisterTournament(null);
+      void loadTournaments();
+    } catch (err) {
+      setRegError(translateApiError(err));
+    } finally {
+      setIsRegBusy(false);
+    }
+  };
+
+  const handleOpenTd = (tournament: OnlineTournamentSummary): void => {
+    const tdToken = getStoredTdToken(tournament.id);
+    if (tdToken) {
+      onOpenTdForTournament?.(tournament.id, tdToken);
+      return;
+    }
+    setRecoveryTarget({ tournament, role: 'td' });
+    setRecoveryInput('');
+    setRecoveryError(null);
+  };
+
+  const handleRecoverySubmit = async (): Promise<void> => {
+    if (!recoveryTarget) return;
+    if (!recoveryInput.trim()) {
+      setRecoveryError(t('onlineTournaments.foutHerstelcodeVerplicht'));
+      return;
+    }
+    setIsRecovering(true);
+    setRecoveryError(null);
+    try {
+      const res = await recoverTournamentToken(
+        recoveryTarget.tournament.id,
+        recoveryTarget.role,
+        recoveryInput.trim(),
+        clientOpts
+      );
+      const targetTournament = recoveryTarget.tournament;
+      const role = recoveryTarget.role;
+      setRecoveryTarget(null);
+      setRecoveryInput('');
+      if (role === 'td') {
+        onOpenTdForTournament?.(targetTournament.id, res.token);
+      } else {
+        await openRegisterModal(targetTournament);
+      }
+    } catch (err) {
+      setRecoveryError(translateApiError(err));
+    } finally {
+      setIsRecovering(false);
+    }
+  };
+
+  const filtered = tournaments.filter((item) => matchesFilter(item.status, filter));
+
+  return (
+    <div data-testid="online-tournaments-view" className="space-y-4">
+      {/* Kop & primaire acties */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            {t('onlineTournaments.titel')}
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            {t('onlineTournaments.ondertitel')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="online-tournaments-refresh-btn"
+            onClick={() => void loadTournaments()}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>{t('onlineTournaments.verversenKnop')}</span>
+          </button>
+          {isTdAuthorized ? (
+            <>
+              <span
+                data-testid="online-td-session-badge"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200"
+              >
+                <Shield className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {t('onlineTournaments.tdIngelogdAls').replace(
+                    '{name}',
+                    activeTdSession?.displayName || activeTdSession?.email || activeTdSession?.tdId || 'TD'
+                  )}
+                </span>
+              </span>
+              <button
+                type="button"
+                data-testid="online-td-logout-btn"
+                onClick={() => void handleTdLogoutClick()}
+                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                {t('onlineTournaments.tdUitlogKnop')}
+              </button>
+              <button
+                type="button"
+                data-testid="online-tournaments-new-btn"
+                onClick={() => {
+                  resetCreateForm();
+                  setIsCreateOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{t('onlineTournaments.nieuwToernooiKnop').replace(/^\+\s*/, '')}</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              data-testid="online-td-login-btn"
+              onClick={() => {
+                setTdLoginError(null);
+                setIsTdLoginOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 cursor-pointer whitespace-nowrap"
+            >
+              <Shield className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('onlineTournaments.tdLoginKnop')}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 3 Statusfilters */}
+      <div
+        role="tablist"
+        aria-label={t('onlineTournaments.titel')}
+        className="inline-flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700"
+      >
+        {(
+          [
+            ['open', t('onlineTournaments.filterOpen')],
+            ['running', t('onlineTournaments.filterLopend')],
+            ['finished', t('onlineTournaments.filterAfgerond')],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={filter === value}
+            data-testid={`online-filter-${value}`}
+            onClick={() => setFilter(value)}
+            className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
+              filter === value
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Foutmelding */}
+      <div className="min-h-[20px]">
+        {listError && (
+          <div
+            data-testid="online-tournaments-error"
+            className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-xs text-red-900 dark:text-red-200"
+          >
+            {listError}
+          </div>
+        )}
+      </div>
+
+      {/* Lijst */}
+      {isLoading ? (
+        <div className="min-h-[120px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-500 dark:text-slate-400">
+          {t('onlineTournaments.laden')}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div
+          data-testid="online-tournaments-empty"
+          className="min-h-[120px] flex items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 text-xs text-slate-500 dark:text-slate-400"
+        >
+          {t('onlineTournaments.leegFilter')}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {filtered.map((item) => {
+            const hasParticipantToken = Boolean(getStoredParticipantToken(item.id));
+            const pairsText =
+              item.maxPairs && item.maxPairs > 0
+                ? t('onlineTournaments.parenTellerMetMax')
+                    .replace('{count}', String(item.approvedCount))
+                    .replace('{max}', String(item.maxPairs))
+                : t('onlineTournaments.parenTeller').replace('{count}', String(item.approvedCount));
+            const roundsText = t('onlineTournaments.rondenEnSpellen')
+              .replace('{rounds}', String(item.rounds))
+              .replace('{boards}', String(item.boardsPerRound));
+            return (
+              <article
+                key={item.id}
+                data-testid={`online-tournament-card-${item.id}`}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-xs flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {item.title}
+                      </h3>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                        <span className="tabular-nums">{formatScheduledLabel(item.scheduledAt ?? item.date)}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {item.requiresJoinCode && (
+                        <span
+                          title={t('onlineTournaments.codeVereistLabel')}
+                          aria-label={t('onlineTournaments.codeVereistLabel')}
+                          data-testid={`online-tournament-lock-${item.id}`}
+                          className="inline-flex items-center justify-center w-6 h-6 rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                      <span
+                        className={`px-2 py-0.5 rounded border text-[11px] font-bold ${formatStatusBadgeClass(item.status)}`}
+                      >
+                        {statusLabel(item.status)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                    <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                      {item.format}
+                    </span>
+                    <span>{roundsText}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                      <span>{pairsText}</span>
+                    </span>
+                    {item.tdName && (
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {t('onlineTournaments.tdNaamLabel').replace('{name}', item.tdName)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid={`online-register-btn-${item.id}`}
+                      onClick={() => void openRegisterModal(item)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
+                    >
+                      {hasParticipantToken
+                        ? t('onlineTournaments.mijnInschrijvingKnop')
+                        : t('onlineTournaments.inschrijvenKnop')}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`online-recover-link-${item.id}`}
+                      onClick={() => {
+                        setRecoveryTarget({ tournament: item, role: 'participant' });
+                        setRecoveryInput('');
+                        setRecoveryError(null);
+                      }}
+                      className="text-[11px] font-medium text-emerald-800 dark:text-emerald-300 hover:underline cursor-pointer"
+                    >
+                      {t('onlineTournaments.herstelcodeLink')}
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid={`online-td-btn-${item.id}`}
+                    onClick={() => handleOpenTd(item)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                  >
+                    <Shield className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t('onlineTournaments.tdKnop')}</span>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Modal: Nieuw toernooi */}
+      {isCreateOpen && (
+        <div
+          data-testid="online-create-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {createdResult
+                  ? t('onlineTournaments.tdHerstelTitel')
+                  : t('onlineTournaments.maakTitel')}
+              </h3>
+              <button
+                type="button"
+                aria-label={t('onlineTournaments.sluitenKnop')}
+                onClick={() => setIsCreateOpen(false)}
+                className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {createdResult ? (
+              <div data-testid="online-create-recovery-card" className="p-4 space-y-4">
+                <p className="text-xs text-slate-700 dark:text-slate-300">
+                  {t('onlineTournaments.tdHerstelWaarschuwing')}
+                </p>
+                <div className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700">
+                  <span
+                    data-testid="online-td-recovery-code"
+                    className="font-mono text-lg font-extrabold tracking-widest text-amber-950 dark:text-amber-100"
+                  >
+                    {createdResult.tdRecoveryCode}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="online-td-recovery-copy-btn"
+                    onClick={() => void handleCopyCode(createdResult.tdRecoveryCode, 'td-create')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white cursor-pointer"
+                  >
+                    {copiedCodeKey === 'td-create' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>{t('onlineTournaments.gekopieerdLabel')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{t('onlineTournaments.kopieerKnop')}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsCreateOpen(false)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 cursor-pointer"
+                  >
+                    {t('onlineTournaments.sluitenKnop')}
+                  </button>
+                  {onOpenTdForTournament && createdResult.tdToken && (
+                    <button
+                      type="button"
+                      data-testid="online-open-created-td-btn"
+                      onClick={() => {
+                        setIsCreateOpen(false);
+                        onOpenTdForTournament(createdResult.tournament.id, createdResult.tdToken);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
+                    >
+                      {t('onlineTournaments.openTdPaneelKnop')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 space-y-3 text-xs">
+                <label className="block space-y-1">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    {t('onlineTournaments.veldTitel')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="online-create-title"
+                    value={createTitle}
+                    onChange={(e) => setCreateTitle(e.target.value)}
+                    placeholder={t('onlineTournaments.veldTitelPlaceholder')}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldDatum')}
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={10}
+                      data-testid="online-create-date"
+                      value={createDate}
+                      onChange={(e) => setCreateDate(e.target.value)}
+                      placeholder={t('onlineTournaments.veldDatumPlaceholder')}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono tabular-nums"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldTijd')}
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={5}
+                      data-testid="online-create-time"
+                      value={createTime}
+                      onChange={(e) => setCreateTime(e.target.value)}
+                      placeholder={t('onlineTournaments.veldTijdPlaceholder')}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono tabular-nums"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldVorm')}
+                    </span>
+                    <select
+                      data-testid="online-create-format"
+                      value={createFormat}
+                      onChange={(e) => setCreateFormat(e.target.value === 'IMP' ? 'IMP' : 'MP')}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="MP">MP</option>
+                      <option value="IMP">IMP</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldRonden')}
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      data-testid="online-create-rounds"
+                      value={createRounds}
+                      onChange={(e) => setCreateRounds(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldSpellenPerRonde')}
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      data-testid="online-create-boards"
+                      value={createBoards}
+                      onChange={(e) => setCreateBoards(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldMaxParen')}
+                    </span>
+                    <input
+                      type="number"
+                      min={2}
+                      data-testid="online-create-max-pairs"
+                      value={createMaxPairs}
+                      onChange={(e) => setCreateMaxPairs(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldTdNaam')}
+                    </span>
+                    <input
+                      type="text"
+                      data-testid="online-create-td-name"
+                      value={createTdName}
+                      onChange={(e) => setCreateTdName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {t('onlineTournaments.veldToelating')}
+                    </span>
+                    <select
+                      data-testid="online-create-admission"
+                      value={createAdmission}
+                      onChange={(e) =>
+                        setCreateAdmission(e.target.value === 'approval' ? 'approval' : 'open')
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="open">{t('onlineTournaments.toelatingOpen')}</option>
+                      <option value="approval">{t('onlineTournaments.toelatingGoedkeuring')}</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="online-create-join-code-input"
+                    className="block font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {t('onlineTournaments.veldJoinCode')}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="online-create-join-code-input"
+                      type="text"
+                      data-testid="online-create-join-code"
+                      value={createJoinCode}
+                      onChange={(e) => setCreateJoinCode(e.target.value)}
+                      placeholder={t('onlineTournaments.veldJoinCodePlaceholder')}
+                      className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    />
+                    <button
+                      type="button"
+                      data-testid="online-create-generate-join-code-btn"
+                      onClick={() => setCreateJoinCode(generateJoinCode())}
+                      className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                    >
+                      {t('onlineTournaments.genereerCodeKnop')}
+                    </button>
+                  </div>
+                </div>
+
+                {createError && (
+                  <div className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200">
+                    {createError}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsCreateOpen(false)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer"
+                  >
+                    {t('onlineTournaments.annulerenKnop')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="online-create-submit-btn"
+                    disabled={isCreating}
+                    onClick={() => void handleCreateSubmit()}
+                    className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {t('onlineTournaments.aanmakenKnop')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Inschrijven / Mijn inschrijving */}
+      {activeRegisterTournament && (
+        <div
+          data-testid="online-register-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {regRecoveryCode
+                    ? t('onlineTournaments.inschrijfHerstelTitel')
+                    : regMode === 'manage'
+                      ? t('onlineTournaments.mijnInschrijfTitel')
+                      : t('onlineTournaments.inschrijfTitel')}
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {activeRegisterTournament.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={t('onlineTournaments.sluitenKnop')}
+                onClick={() => setActiveRegisterTournament(null)}
+                className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {regRecoveryCode ? (
+              <div data-testid="online-register-recovery-card" className="p-4 space-y-4">
+                <p className="text-xs text-slate-700 dark:text-slate-300">
+                  {t('onlineTournaments.inschrijfHerstelWaarschuwing')}
+                </p>
+                <div className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700">
+                  <span
+                    data-testid="online-player-recovery-code"
+                    className="font-mono text-lg font-extrabold tracking-widest text-emerald-950 dark:text-emerald-100"
+                  >
+                    {regRecoveryCode}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="online-player-recovery-copy-btn"
+                    onClick={() => void handleCopyCode(regRecoveryCode, 'player-reg')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
+                  >
+                    {copiedCodeKey === 'player-reg' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>{t('onlineTournaments.gekopieerdLabel')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{t('onlineTournaments.kopieerKnop')}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setActiveRegisterTournament(null)}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
+                  >
+                    {t('onlineTournaments.sluitenKnop')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 space-y-3 text-xs">
+                {activeRegisterTournament.status !== 'OPEN' && (
+                  <div
+                    data-testid="online-registration-closed-banner"
+                    className="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-medium"
+                  >
+                    {t('onlineTournaments.inschrijfGeslotenMelding')}
+                  </div>
+                )}
+
+                {regStatus && (
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 text-[11px] font-semibold">
+                      {regStatus === 'APPROVED'
+                        ? t('onlineTournaments.regStatusApproved')
+                        : regStatus === 'PENDING'
+                          ? t('onlineTournaments.regStatusPending')
+                          : t('onlineTournaments.regStatusRejected')}
+                    </span>
+                  </div>
+                )}
+
+                <label className="block space-y-1">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    {t('onlineTournaments.veldEigenNaam')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="online-register-player-name"
+                    disabled={activeRegisterTournament.status !== 'OPEN' || isRegBusy}
+                    value={regPlayerName}
+                    onChange={(e) => setRegPlayerName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 disabled:opacity-60"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    {t('onlineTournaments.veldPartnerNaam')}
+                  </span>
+                  <input
+                    type="text"
+                    data-testid="online-register-partner-name"
+                    disabled={activeRegisterTournament.status !== 'OPEN' || isRegBusy}
+                    value={regPartnerName}
+                    onChange={(e) => setRegPartnerName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 disabled:opacity-60"
+                  />
+                </label>
+
+                {regMode === 'create' && activeRegisterTournament.requiresJoinCode && (
+                  <label className="block space-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1">
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>{t('onlineTournaments.veldToegangscode')}</span>
+                    </span>
+                    <input
+                      type="text"
+                      data-testid="online-register-join-code"
+                      disabled={activeRegisterTournament.status !== 'OPEN' || isRegBusy}
+                      value={regJoinCode}
+                      onChange={(e) => setRegJoinCode(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono disabled:opacity-60"
+                    />
+                  </label>
+                )}
+
+                {regError && (
+                  <div
+                    data-testid="online-register-error"
+                    className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200"
+                  >
+                    {regError}
+                  </div>
+                )}
+
+                {regNotice && (
+                  <div className="px-3 py-2 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200">
+                    {regNotice}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  {regMode === 'manage' && regPairId ? (
+                    <button
+                      type="button"
+                      data-testid="online-register-withdraw-btn"
+                      disabled={activeRegisterTournament.status !== 'OPEN' || isRegBusy}
+                      onClick={() => void handleWithdrawRegistration()}
+                      className="px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 font-semibold cursor-pointer disabled:opacity-40"
+                    >
+                      {t('onlineTournaments.uitschrijvenKnop')}
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveRegisterTournament(null)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer"
+                    >
+                      {t('onlineTournaments.sluitenKnop')}
+                    </button>
+                    {regMode === 'manage' ? (
+                      <button
+                        type="button"
+                        data-testid="online-register-save-btn"
+                        disabled={activeRegisterTournament.status !== 'OPEN' || isRegBusy || !regPairId}
+                        onClick={() => void handleUpdateRegistration()}
+                        className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-40"
+                      >
+                        {t('onlineTournaments.wijzigingOpslaan')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="online-register-submit-btn"
+                        disabled={activeRegisterTournament.status !== 'OPEN' || isRegBusy}
+                        onClick={() => void handleRegisterSubmit()}
+                        className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-40"
+                      >
+                        {t('onlineTournaments.inschrijvingBevestigen')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Herstelcode (speler of TD) */}
+      {recoveryTarget && (
+        <div
+          data-testid="online-recovery-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1.5">
+                <KeyRound className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <span>
+                  {recoveryTarget.role === 'td'
+                    ? t('onlineTournaments.herstelTitelTd')
+                    : t('onlineTournaments.herstelTitelSpeler')}
+                </span>
+              </h3>
+              <button
+                type="button"
+                aria-label={t('onlineTournaments.sluitenKnop')}
+                onClick={() => setRecoveryTarget(null)}
+                className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 space-y-3 text-xs">
+              <p className="text-slate-600 dark:text-slate-300">
+                {recoveryTarget.role === 'td'
+                  ? t('onlineTournaments.herstelUitlegTd')
+                  : t('onlineTournaments.herstelUitlegSpeler')}
+              </p>
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {t('onlineTournaments.veldHerstelcode')}
+                </span>
+                <input
+                  type="text"
+                  data-testid="online-recovery-code-input"
+                  value={recoveryInput}
+                  onChange={(e) => setRecoveryInput(e.target.value.toUpperCase())}
+                  placeholder="ABC123"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono uppercase tracking-widest"
+                />
+              </label>
+              {recoveryError && (
+                <div
+                  data-testid="online-recovery-error"
+                  className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200"
+                >
+                  {recoveryError}
+                </div>
+              )}
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setRecoveryTarget(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer"
+                >
+                  {t('onlineTournaments.annulerenKnop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="online-recovery-submit-btn"
+                  disabled={isRecovering}
+                  onClick={() => void handleRecoverySubmit()}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {t('onlineTournaments.herstelKnop')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: TD-inlog (vereist voor "+ Nieuw toernooi") */}
+      {isTdLoginOpen && (
+        <div
+          data-testid="online-td-login-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1.5">
+                <Shield className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span>{t('onlineTournaments.tdLoginModalTitel')}</span>
+              </h3>
+              <button
+                type="button"
+                aria-label={t('onlineTournaments.sluitenKnop')}
+                onClick={() => setIsTdLoginOpen(false)}
+                className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form
+              className="p-4 space-y-3 text-xs"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleTdLoginSubmit();
+              }}
+            >
+              <p className="text-slate-600 dark:text-slate-300">
+                {t('onlineTournaments.tdLoginModalUitleg')}
+              </p>
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.emailLabel')}
+                </span>
+                <input
+                  type="email"
+                  data-testid="online-td-login-email"
+                  autoComplete="username"
+                  value={tdLoginEmail}
+                  onChange={(e) => setTdLoginEmail(e.target.value)}
+                  placeholder="td@club.nl"
+                  required
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {t('tdDashboard.wachtwoordLabel')}
+                </span>
+                <input
+                  type="password"
+                  data-testid="online-td-login-password"
+                  autoComplete="current-password"
+                  value={tdLoginPassword}
+                  onChange={(e) => setTdLoginPassword(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
+              {tdLoginError && (
+                <div
+                  data-testid="online-td-login-error"
+                  className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200"
+                >
+                  {tdLoginError}
+                </div>
+              )}
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsTdLoginOpen(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer"
+                >
+                  {t('onlineTournaments.annulerenKnop')}
+                </button>
+                <button
+                  type="submit"
+                  data-testid="online-td-login-submit"
+                  disabled={isTdLoggingIn}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {isTdLoggingIn
+                    ? t('onlineTournaments.tdLoginBezig')
+                    : t('onlineTournaments.tdLoginKnop')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

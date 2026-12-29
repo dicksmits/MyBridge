@@ -29,13 +29,13 @@ describe('Sessie 415 — Netwerk-test achter dev-modus & release-notities Alpha 
       expect(geslotenHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
     });
 
-    it('toont in developer-modus wel de TD-knop maar niet de ontkoppelde netwerk-testknop of modal', () => {
+    it('toont in developer-modus geen footer TD-knop (Sessie 450) en geen ontkoppelde netwerk-testknop of modal', () => {
       setDevBiddingTraceEnabled(true);
       const devHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
       expect(devHtml).not.toContain('data-testid="network-test-toggle-btn"');
       expect(devHtml).not.toContain('Netwerk-test');
       expect(devHtml).not.toContain('data-testid="network-panel"');
-      expect(devHtml).toContain('data-testid="footer-td-dashboard-btn"');
+      expect(devHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
     });
   });
 

@@ -1,7 +1,7 @@
 import type { ActieveTab } from '../ui/Header';
 import type { AnalyseSubTab } from '../ui/components/AnalyseAndComposerView';
 
-export type ToernooiSubTab = 'training' | 'clubavond' | 'clubcompetitie' | 'simulator';
+export type ToernooiSubTab = 'training' | 'clubavond' | 'clubcompetitie' | 'online' | 'simulator';
 export type SpeelModus = 'hub' | 'tafel' | 'toernooi';
 export type ActiefBordContextType = 'vrij' | 'toernooi' | 'club' | null;
 
@@ -48,6 +48,7 @@ const GELDIGE_TOERNOOI_TABS: readonly ToernooiSubTab[] = [
   'training',
   'clubavond',
   'clubcompetitie',
+  'online',
   'simulator',
 ];
 

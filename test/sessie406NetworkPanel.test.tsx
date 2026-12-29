@@ -240,7 +240,7 @@ describe('Sessie 406 (bijgewerkt Sessie 416) — Inklapbaar NetworkPanel & Remot
     expect(openHtml).not.toContain('network-bid-input');
   });
 
-  it('4. (Sessie 432) toont geen losse ontkoppelde Netwerk-testknop of modal op het hoofdscherm; TD-knop blijft in developer-modus', () => {
+  it('4. (Sessie 432/450) toont geen losse Netwerk-testknop, modal of footer TD-knop op het hoofdscherm', () => {
     setDevBiddingTraceEnabled(false);
     const zonderDevHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
     expect(zonderDevHtml).not.toContain('data-testid="network-test-toggle-btn"');
@@ -253,7 +253,7 @@ describe('Sessie 406 (bijgewerkt Sessie 416) — Inklapbaar NetworkPanel & Remot
       expect(devHtml).not.toContain('data-testid="network-test-toggle-btn"');
       expect(devHtml).not.toContain('Netwerk-test');
       expect(devHtml).not.toContain('data-testid="network-panel"');
-      expect(devHtml).toContain('data-testid="footer-td-dashboard-btn"');
+      expect(devHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
     } finally {
       setDevBiddingTraceEnabled(false);
     }

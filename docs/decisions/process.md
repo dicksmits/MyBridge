@@ -789,5 +789,11 @@ Status: actief
 Bron: sessie 449
 Besluit: `APP_SESSION = 449` (`2026-12-28`, B17) —
 Reden: sessie-administratie.
+
+### PRC-S450-1
+Status: actief
+Bron: sessie 450
+Besluit: Verouderde asserties op `footer-td-dashboard-btn` in `test/sessie432DdCacheAndNetworkCleanup.test.tsx`, `test/sessie415DevNetwerkEnRelease120.test.tsx` en `test/sessie406NetworkPanel.test.tsx` bijgewerkt naar `.not.toContain(...)` (B6) —
+Reden: de footer-TD-knop is in Sessie 450 bewust verwijderd.
 <!-- END GENERATED DECISIONS -->
 

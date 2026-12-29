@@ -467,5 +467,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 447 | "Sessie 447 (na Alpha 1.2.0) — Menselijke dummy speelt beide handen bij robot-leider" | tournaments | 3 | – |
 | 448 | "Sessie 448 (na Alpha 1.2.0) — Clubzitting-PBN's met paarselectie en rotatie naar NZ op casual tafels" | tournaments | 12 | – |
 | 449 | "Sessie 449 (na Alpha 1.2.0) — Sessieoverzicht-modal voor casual netwerktafels" | ui | 4 | – |
+| 450 | "Sessie 450 (na Alpha 1.2.0) — Online toernooien, inschrijvingen, herstelcodes & TD-koppeling" | ui | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -12,6 +12,8 @@ import { TournamentTraining } from './components/TournamentTraining';
 import { ClubCompetitieView } from './components/ClubCompetitieView';
 import { ClubavondReplayPanel } from './components/ClubavondReplayPanel';
 import { SampleTournamentsList } from './components/SampleTournamentsList';
+import { OnlineTournamentsView } from './components/OnlineTournamentsView';
+import type { TdSession } from '../components/TdDashboard';
 import type { ClubCompetitieState } from '../engine/tournament/clubChampionship';
 import type { ClubavondSpeelContext } from '../engine/tournament/clubavondReplay';
 import {
@@ -213,6 +215,10 @@ export interface TournamentViewProps {
   onAlleenZuidChange?: (alleenZuid: boolean) => void;
   initialBoardTab?: 'spelen' | 'resultaten';
   onOpenTdDashboard?: () => void;
+  onOpenOnlineTd?: (tournamentId: string, tdToken: string) => void;
+  tdSession?: TdSession | null;
+  onTdLoginSuccess?: (session: TdSession) => void;
+  onTdLogout?: () => void;
 }
 
 export function TournamentView({
@@ -253,6 +259,10 @@ export function TournamentView({
   onAlleenZuidChange,
   initialBoardTab,
   onOpenTdDashboard,
+  onOpenOnlineTd,
+  tdSession,
+  onTdLoginSuccess,
+  onTdLogout,
 }: TournamentViewProps = {}): ReactElement {
   const { taal, t } = useTranslation();
   const txt = TOERNOOI_VIEW_TEKSTEN[taal] ?? TOERNOOI_VIEW_TEKSTEN.nl;
@@ -550,7 +560,8 @@ export function TournamentView({
         className="hidden"
       />
 
-      {/* Compacte bovenbalk: 3 duidelijke modi + contextuele telmethode op één rustige regel */}
+      {/* Compacte bovenbalk: 3 duidelijke modi + contextuele telmethode op één rustige regel (verborgen op losse Online toernooien-pagina) */}
+      {activeSubTab !== 'online' && (
       <div
         data-testid="toernooi-compacte-bovenbalk"
         className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-xl shadow-xs"
@@ -722,6 +733,7 @@ export function TournamentView({
           </div>
         </div>
       </div>
+      )}
 
       {/* Uitgebreide modal dialog */}
       {toonTooltipModal && (
@@ -886,6 +898,13 @@ export function TournamentView({
           laatstGespeeldBordNummer={laatstGespeeldClubBordNummer}
           onSpeelClubBordAanTafel={onSpeelClubBordAanTafel}
           onReplayClubBordInAnalysetafel={onReplayClubBordInAnalysetafel ?? onReplayBoardInAnalysetafel}
+        />
+      ) : activeSubTab === 'online' ? (
+        <OnlineTournamentsView
+          tdSession={tdSession}
+          onTdLoginSuccess={onTdLoginSuccess}
+          onTdLogout={onTdLogout}
+          onOpenTdForTournament={onOpenOnlineTd}
         />
       ) : (
         <div
