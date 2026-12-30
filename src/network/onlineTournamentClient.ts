@@ -401,6 +401,148 @@ export function removeStoredParticipantPairId(tournamentId: string): void {
   writeTokenMap(PARTICIPANT_PAIR_IDS_STORAGE_KEY, map);
 }
 
+const TD_PAIR_TOKENS_STORAGE_KEY = 'mybridge_td_pair_tokens';
+
+function readNestedTokenMap(): Record<string, Record<string, string>> {
+  const storage = getSafeStorage();
+  if (!storage) return {};
+  try {
+    const raw = storage.getItem(TD_PAIR_TOKENS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: Record<string, Record<string, string>> = {};
+    for (const [tid, inner] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!inner || typeof inner !== 'object' || Array.isArray(inner)) continue;
+      const cleanInner: Record<string, string> = {};
+      for (const [pid, tok] of Object.entries(inner as Record<string, unknown>)) {
+        if (typeof tok === 'string' && tok.trim().length > 0) {
+          cleanInner[pid] = tok.trim();
+        }
+      }
+      out[tid] = cleanInner;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeNestedTokenMap(map: Record<string, Record<string, string>>): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(TD_PAIR_TOKENS_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Opslag kan geblokkeerd zijn in private browsing / sandbox iframe
+  }
+}
+
+export function getStoredTdPairTokensForTournament(tournamentId: string): Record<string, string> {
+  if (!tournamentId) return {};
+  return { ...(readNestedTokenMap()[tournamentId] ?? {}) };
+}
+
+export function getStoredTdPairToken(tournamentId: string, pairId: string): string | null {
+  if (!tournamentId || !pairId) return null;
+  return readNestedTokenMap()[tournamentId]?.[pairId] ?? null;
+}
+
+export function saveStoredTdPairToken(
+  tournamentId: string,
+  pairId: string,
+  participantToken: string
+): void {
+  const tid = tournamentId.trim();
+  const pid = pairId.trim();
+  const tok = participantToken.trim();
+  if (!tid || !pid || !tok) return;
+  const all = readNestedTokenMap();
+  all[tid] = { ...(all[tid] ?? {}), [pid]: tok };
+  writeNestedTokenMap(all);
+}
+
+export function removeStoredTdPairToken(tournamentId: string, pairId: string): void {
+  const tid = tournamentId.trim();
+  const pid = pairId.trim();
+  if (!tid || !pid) return;
+  const all = readNestedTokenMap();
+  if (!all[tid] || !(pid in all[tid])) return;
+  const nextInner = { ...all[tid] };
+  delete nextInner[pid];
+  if (Object.keys(nextInner).length === 0) {
+    delete all[tid];
+  } else {
+    all[tid] = nextInner;
+  }
+  writeNestedTokenMap(all);
+}
+
+export type ParticipantPlayerSlot = 'player1' | 'player2';
+
+const PARTICIPANT_PLAYER_SLOT_STORAGE_KEY = 'mybridge_participant_player_slot';
+
+function makeParticipantSlotKey(tournamentId: string, participantToken: string): string {
+  return `${tournamentId.trim()}:${participantToken.trim()}`;
+}
+
+export function getStoredParticipantPlayerSlot(
+  tournamentId: string,
+  participantToken: string
+): ParticipantPlayerSlot | null {
+  const tid = tournamentId.trim();
+  const tok = participantToken.trim();
+  if (!tid || !tok) return null;
+  const val = readTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY)[makeParticipantSlotKey(tid, tok)];
+  return val === 'player1' || val === 'player2' ? val : null;
+}
+
+export function saveStoredParticipantPlayerSlot(
+  tournamentId: string,
+  participantToken: string,
+  slot: ParticipantPlayerSlot
+): void {
+  const tid = tournamentId.trim();
+  const tok = participantToken.trim();
+  if (!tid || !tok) return;
+  const map = readTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY);
+  map[makeParticipantSlotKey(tid, tok)] = slot;
+  writeTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY, map);
+}
+
+export function clearStoredParticipantPlayerSlot(
+  tournamentId: string,
+  participantToken: string
+): void {
+  const tid = tournamentId.trim();
+  const tok = participantToken.trim();
+  if (!tid || !tok) return;
+  const map = readTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY);
+  const key = makeParticipantSlotKey(tid, tok);
+  if (!(key in map)) return;
+  delete map[key];
+  writeTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY, map);
+}
+
+/**
+ * Bepaalt de vaste windrichting (stoel) voor een speler op basis van paarrichting:
+ * - NZ: player1 -> N, player2 -> S (Z)
+ * - OW: player1 -> E (O), player2 -> W
+ * - BYE: null
+ */
+export function resolveSeatForPlayerSlot(
+  direction: 'NS' | 'EW' | 'BYE',
+  slot: ParticipantPlayerSlot
+): OnlineSeatCode | null {
+  if (direction === 'NS') {
+    return slot === 'player1' ? 'N' : 'S';
+  }
+  if (direction === 'EW') {
+    return slot === 'player1' ? 'E' : 'W';
+  }
+  return null;
+}
+
 function resolveBaseUrl(opts?: OnlineTournamentClientOptions): string {
   const raw = (opts?.workerUrl ?? getWorkerBaseUrl()).trim();
   return raw.replace(/\/+$/, '');
@@ -2188,6 +2330,81 @@ export function buildOnlineTournamentShareUrl(
   const rawBase = (baseUrl?.trim() || fallback).split('#')[0].split('?')[0];
   const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   return `${normalizedBase}?onlineTournament=${encodeURIComponent(tournamentId.trim())}`;
+}
+
+/**
+ * Bouwt de unieke persoonlijke paar-link met participantToken.
+ */
+export function buildOnlinePairShareUrl(
+  tournamentId: string,
+  participantToken: string,
+  baseUrl?: string
+): string {
+  const general = buildOnlineTournamentShareUrl(tournamentId, baseUrl);
+  return `${general}&token=${encodeURIComponent(participantToken.trim())}`;
+}
+
+export interface ResolvedParticipantTableAssignment {
+  round: number;
+  pairNo: number;
+  tableId: string;
+  direction: 'NS' | 'EW' | 'BYE';
+}
+
+/**
+ * Leidt voor de ingelogde deelnemer uit `pairSeating` + `movement.assignments`
+ * de actuele tafel en windrichting (`NS`, `EW` of `BYE`) af voor de huidige ronde.
+ */
+export function resolveParticipantTableForRound(
+  detail: OnlineTournamentDetail | null | undefined,
+  opts?: { pairId?: string; round?: number }
+): ResolvedParticipantTableAssignment | null {
+  if (!detail) return null;
+  const pairId = (opts?.pairId ?? detail.myRegistration?.pairId ?? '').trim();
+  if (!pairId) return null;
+  const seating = detail.seating ?? [];
+  const seat = seating.find((s) => s.pairId === pairId);
+  if (!seat) return null;
+
+  const assignments = detail.movement?.assignments ?? [];
+  if (assignments.length === 0) return null;
+
+  const round =
+    typeof opts?.round === 'number' && Number.isInteger(opts.round) && opts.round >= 1
+      ? opts.round
+      : typeof detail.currentRound === 'number' &&
+          Number.isInteger(detail.currentRound) &&
+          detail.currentRound >= 1
+        ? detail.currentRound
+        : 1;
+
+  const matchesPair = (token: string): boolean => {
+    const cleaned = token.trim();
+    if (!cleaned || cleaned.toUpperCase() === 'BYE') return false;
+    if (cleaned === pairId) return true;
+    if (cleaned === String(seat.pairNo)) return true;
+    if (cleaned.toUpperCase() === `P${seat.pairNo}`) return true;
+    return false;
+  };
+
+  for (const a of assignments) {
+    if (a.round !== round) continue;
+    const isNs = matchesPair(a.nsPairId);
+    const isEw = matchesPair(a.ewPairId);
+    if (!isNs && !isEw) continue;
+    const nsBye = !a.nsPairId || a.nsPairId.toUpperCase() === 'BYE';
+    const ewBye = !a.ewPairId || a.ewPairId.toUpperCase() === 'BYE';
+    if (nsBye || ewBye) {
+      return { round, pairNo: seat.pairNo, tableId: a.tableId, direction: 'BYE' };
+    }
+    return {
+      round,
+      pairNo: seat.pairNo,
+      tableId: a.tableId,
+      direction: isNs ? 'NS' : 'EW',
+    };
+  }
+  return null;
 }
 
 /**

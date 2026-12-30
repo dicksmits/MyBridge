@@ -792,9 +792,17 @@ export function App({
   const [onlineTournamentsRefreshKey, setOnlineTournamentsRefreshKey] = useState<number>(0);
   // TD-sessie (Bearer token) uitsluitend in React-geheugen; nooit in opslag of back-up.
   const [activeTdSession, setActiveTdSession] = useState<TdSession | null>(null);
+  const hasOnlineTournamentQuery = Boolean(
+    new URLSearchParams(
+      effectiveUrlSearch.startsWith('?') ? effectiveUrlSearch.slice(1) : effectiveUrlSearch
+    )
+      .get('onlineTournament')
+      ?.trim()
+  );
   const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
     () =>
       !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
+      !(hasOnlineTournamentQuery && !initialUrlParams.tableId) &&
       !initialCasualJoinTableId &&
       heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
   );
@@ -822,7 +830,7 @@ export function App({
     initieleTab ?? hashInit?.actieveTab ?? 'spelen'
   );
   const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>(
-    initieleSpeelModus ?? hashInit?.speelModus ?? 'hub'
+    initieleSpeelModus ?? hashInit?.speelModus ?? (hasOnlineTournamentQuery ? 'toernooi' : 'hub')
   );
   const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>(
     hashInit?.analyseSubTab ?? 'kaartentafel'
@@ -975,7 +983,7 @@ export function App({
   const [historischAlleenZuid, setHistorischAlleenZuid] = useState<boolean>(false);
   const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
   const [activeTournamentSubTab, setActiveTournamentSubTab] = useState<ToernooiSubTab>(
-    hashInit?.toernooiSubTab ?? 'training'
+    hashInit?.toernooiSubTab ?? (hasOnlineTournamentQuery ? 'online' : 'training')
   );
   const [clubCompetitieState, setClubCompetitieState] = useState<ClubCompetitieState>(() =>
     laadClubCompetitieState()

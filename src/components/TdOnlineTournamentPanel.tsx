@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  ExternalLink,
   FileJson,
   Flag,
   Layers,
@@ -28,6 +29,7 @@ import {
   addTournamentToCompetition,
   advanceOnlineRound,
   buildOnlinePairResultUrl,
+  buildOnlinePairShareUrl,
   buildOnlineSeatingSlots,
   buildOnlineTournamentShareUrl,
   buildWhatsAppShareUrl,
@@ -43,18 +45,21 @@ import {
   generateOnlineMovementAssignmentsWithStatus,
   getBoardResults,
   getOnlineTournamentErrorKey,
+  getStoredTdPairTokensForTournament,
   isoToEuropeanDateAndTime,
   parseCustomMovementJson,
   parseEuropeanDateTimeToIso,
   regroupOnlineMovementAssignmentsForOnline,
   pauseOnlineRuntime,
   registerPairByTd,
+  removeStoredTdPairToken,
   resetOnlineTable,
   resolveOnlineFlag,
   resumeOnlineRuntime,
   saveOnlineTournamentBoards,
   saveOnlineTournamentMovement,
   saveOnlineTournamentSeating,
+  saveStoredTdPairToken,
   startOnlineTournament,
   substituteOnlineSeat,
   updateOnlineTournament,
@@ -94,6 +99,7 @@ import {
   LiveBoardResultsOverview,
   computeExpectedTournamentBoards,
 } from './LiveBoardResultsOverview';
+import { GroupBulkRegistrationSection } from './GroupBulkRegistrationSection';
 import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -323,6 +329,9 @@ export function TdOnlineTournamentPanel({
   const [byTdPairSearch, setByTdPairSearch] = useState<string>('');
   const [byTdResult, setByTdResult] = useState<RegisterPairByTdResult | null>(null);
   const [addressBook, setAddressBook] = useState<TdAddressBookData>(() => loadTdAddressBook());
+  const [pairTokenMap, setPairTokenMap] = useState<Record<string, string>>(() =>
+    getStoredTdPairTokensForTournament(tournamentId)
+  );
 
   // Stap 2: Schema
   const [movementType, setMovementType] = useState<OnlineMovementType>(
@@ -521,6 +530,10 @@ export function TdOnlineTournamentPanel({
       window.removeEventListener(TD_ADDRESS_BOOK_UPDATED_EVENT, onUpdate);
     };
   }, []);
+
+  useEffect(() => {
+    setPairTokenMap(getStoredTdPairTokensForTournament(tournamentId));
+  }, [tournamentId]);
 
   useEffect(() => {
     const approvedPairs = (detail?.registrations ?? [])
@@ -739,6 +752,13 @@ export function TdOnlineTournamentPanel({
     setNoticeMsg(null);
     try {
       await deleteTournamentRegistration(tournamentId, reg.pairId, tdToken, 'td', opts);
+      removeStoredTdPairToken(tournamentId, reg.pairId);
+      setPairTokenMap((prev) => {
+        if (!(reg.pairId in prev)) return prev;
+        const next = { ...prev };
+        delete next[reg.pairId];
+        return next;
+      });
       setDetail((prev) =>
         prev
           ? {
@@ -784,6 +804,13 @@ export function TdOnlineTournamentPanel({
         opts
       );
       setByTdResult(result);
+      if (result.participantToken) {
+        saveStoredTdPairToken(tournamentId, result.registration.pairId, result.participantToken);
+        setPairTokenMap((prev) => ({
+          ...prev,
+          [result.registration.pairId]: result.participantToken,
+        }));
+      }
       if (!byTdIsOneOff && p1) {
         const updatedBook = recordPairsInTdAddressBook([
           {
@@ -1571,14 +1598,38 @@ export function TdOnlineTournamentPanel({
           data-testid="td-step-panel-1"
           className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-3"
         >
-          {/* Acties: uitnodigingslink & inschrijving sluiten */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Algemene inschrijflink (1x bovenaan) & inschrijving sluiten */}
+          <div
+            data-testid="td-general-share-link"
+            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-3 space-y-2 text-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-700 dark:text-slate-200">
+                {t('onlineTournaments.tdAlgemeneInschrijflinkLabel')}
+              </span>
+              <button
+                type="button"
+                data-testid="td-close-registration-btn"
+                disabled={isBusy || status === 'CLOSED'}
+                onClick={() => void handleImmediateStatusChange('CLOSED')}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                <span>{t('onlineTournaments.sluitInschrijvingKnop')}</span>
+              </button>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={shareUrl}
+                aria-label={t('onlineTournaments.tdAlgemeneInschrijflinkLabel')}
+                className="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-[11px] text-slate-800 dark:text-slate-200"
+              />
               <button
                 type="button"
                 data-testid="td-online-copy-tournament-link-btn"
                 onClick={() => void handleCopyText(shareUrl, 'tourney-link')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer shrink-0"
               >
                 {copiedKey === 'tourney-link' ? (
                   <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -1596,21 +1647,12 @@ export function TdOnlineTournamentPanel({
                 href={tournamentWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold shrink-0"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>{t('onlineTournaments.deelViaWhatsAppKnop')}</span>
               </a>
             </div>
-            <button
-              type="button"
-              data-testid="td-close-registration-btn"
-              disabled={isBusy || status === 'CLOSED'}
-              onClick={() => void handleImmediateStatusChange('CLOSED')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
-            >
-              <span>{t('onlineTournaments.sluitInschrijvingKnop')}</span>
-            </button>
           </div>
 
           {/* Directe statusknoppen (PATCH /tournaments/:id met X-TD-Token) */}
@@ -1828,7 +1870,23 @@ export function TdOnlineTournamentPanel({
                 </button>
               )}
             </div>
-            {renderByTdFormAndCard()}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
+              <div className="space-y-2">{renderByTdFormAndCard()}</div>
+              <GroupBulkRegistrationSection
+                tournamentId={tournamentId}
+                tdToken={tdToken}
+                clientOpts={opts}
+                addressBook={addressBook}
+                registrations={registrations}
+                disabled={isBusy || !canAddPairByTd}
+                onAddressBookChange={setAddressBook}
+                onPairTokenSaved={(pairId, token) =>
+                  setPairTokenMap((prev) => ({ ...prev, [pairId]: token }))
+                }
+                onCompleted={loadDetail}
+                translateError={translateErr}
+              />
+            </div>
             {registrations.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t('onlineTournaments.tdGeenDeelnemers')}
@@ -1840,8 +1898,13 @@ export function TdOnlineTournamentPanel({
                   const pairLabel = reg.partnerName
                     ? `${reg.playerName} & ${reg.partnerName}`
                     : reg.playerName;
+                  const pairToken = pairTokenMap[reg.pairId];
+                  const pairUrl = pairToken
+                    ? buildOnlinePairShareUrl(tournamentId, pairToken, playerBaseUrl)
+                    : null;
+                  const effectivePairLink = pairUrl ?? shareUrl;
                   const pairWaUrl = buildWhatsAppShareUrl(
-                    `${title || detail?.title || tournamentId} (${pairLabel}) — ${shareUrl}`
+                    `${title || detail?.title || tournamentId} (${pairLabel}) — ${effectivePairLink}`
                   );
                   const pairCopyKey = `pair-link-${reg.pairId}`;
                   return (
@@ -1912,10 +1975,15 @@ export function TdOnlineTournamentPanel({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
+                        {!pairUrl && (
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 italic">
+                            {t('onlineTournaments.tdDeelnemerslinkNietOpgeslagen')}
+                          </span>
+                        )}
                         <button
                           type="button"
                           data-testid={`td-online-copy-link-${reg.pairId}`}
-                          onClick={() => void handleCopyText(shareUrl, pairCopyKey)}
+                          onClick={() => void handleCopyText(effectivePairLink, pairCopyKey)}
                           className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
                         >
                           {copiedKey === pairCopyKey ? (
@@ -1929,6 +1997,16 @@ export function TdOnlineTournamentPanel({
                               : t('onlineTournaments.kopieerLinkKnop')}
                           </span>
                         </button>
+                        {pairUrl && (
+                          <a
+                            data-testid={`td-online-open-table-${reg.pairId}`}
+                            href={pairUrl}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-900 dark:text-sky-200 font-semibold"
+                          >
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                            <span>{t('onlineTournaments.tdOpenTafelKnop')}</span>
+                          </a>
+                        )}
                         <a
                           data-testid={`td-online-whatsapp-link-${reg.pairId}`}
                           href={pairWaUrl}

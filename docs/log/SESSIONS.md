@@ -486,5 +486,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 466 | "Sessie 466 (na Alpha 1.2.0) — Oude fysieke TD-flow definitief opruimen" | tournaments | 0 | – |
 | 467 | "Sessie 467 (na Alpha 1.2.0) — Simulatiescript & board-results client-contract" | tournaments | 3 | – |
 | 468 | "Sessie 468 (na Alpha 1.2.0) — Legacy helpers opruimen & board-results UI aansluiten" | tournaments | 5 | – |
+| 469 | "Sessie 469 (na Alpha 1.2.0) — TD-adresboek groepen, bulk inschrijven, unieke paar-links & vaste stoelkeuze" | tournaments | 10 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -2829,6 +2829,12 @@ Status: actief
 Bron: sessie 468
 Besluit: `LiveBoardResultsOverview` staat zowel in Stap 5 als direct boven `POST /finalize` in Stap 6 —
 Reden: TD ziet live én vóór afsluiten of alle verwachte borden compleet zijn.
+
+### UI-S469-1
+Status: actief
+Bron: sessie 469
+Besluit: Bestaande `data-testid="td-online-copy-link-${pairId}"` behouden —
+Reden: achterwaartse compatibiliteit met `test/sessie451OnlineTournamentsFixes.test.tsx`.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -17,6 +17,7 @@ import { useTranslation } from '../../i18n';
 import {
   OnlineTournamentApiError,
   buildOnlineTournamentShareUrl,
+  clearStoredParticipantPlayerSlot,
   createOnlineTournament,
   deleteTournamentRegistration,
   fetchOnlineTournamentDetail,
@@ -25,19 +26,26 @@ import {
   generateJoinCode,
   getOnlineTournamentErrorKey,
   getStoredParticipantPairId,
+  getStoredParticipantPlayerSlot,
   getStoredParticipantToken,
   getStoredTdToken,
   parseEuropeanDateTimeToIso,
   recoverTournamentToken,
   registerForOnlineTournament,
+  resolveParticipantTableForRound,
+  resolveSeatForPlayerSlot,
+  saveStoredParticipantPlayerSlot,
+  saveStoredParticipantToken,
   updateTournamentRegistration,
   type OnlineAdmissionMode,
   type OnlineParticipantResult,
   type OnlineRecoveryRole,
   type OnlineRegistration,
+  type OnlineSeatCode,
   type OnlineTournamentFormat,
   type OnlineTournamentStatus,
   type OnlineTournamentSummary,
+  type ParticipantPlayerSlot,
 } from '../../network/onlineTournamentClient';
 import { getWorkerBaseUrl } from '../../config/network';
 import {
@@ -49,11 +57,27 @@ import { EuropeanDateTimePicker } from './EuropeanDateTimePicker';
 
 export type OnlineTournamentFilter = 'open' | 'running' | 'finished';
 
+export interface ParticipantSeatBannerData {
+  tournamentId: string;
+  tournamentTitle: string;
+  participantToken?: string;
+  player1Name?: string;
+  player2Name?: string;
+  pairLabel: string;
+  round?: number | null;
+  tableId?: string | null;
+  direction?: 'NS' | 'EW' | 'BYE' | null;
+  pairNo?: number | null;
+  selectedPlayerSlot?: ParticipantPlayerSlot | null;
+}
+
 export interface OnlineTournamentsViewProps {
   workerUrl?: string;
   fetchImpl?: typeof fetch;
   initialTournaments?: readonly OnlineTournamentSummary[];
   initialFilter?: OnlineTournamentFilter;
+  initialUrlSearch?: string;
+  initialParticipantSeat?: ParticipantSeatBannerData | null;
   refreshKey?: number;
   tdSession?: TdSession | null;
   onTdLoginSuccess?: (session: TdSession) => void;
@@ -90,6 +114,8 @@ export function OnlineTournamentsView({
   fetchImpl,
   initialTournaments,
   initialFilter = 'open',
+  initialUrlSearch,
+  initialParticipantSeat = null,
   refreshKey = 0,
   tdSession = null,
   onTdLoginSuccess,
@@ -113,6 +139,8 @@ export function OnlineTournamentsView({
   const [filter, setFilter] = useState<OnlineTournamentFilter>(initialFilter);
   const [isLoading, setIsLoading] = useState<boolean>(!initialTournaments);
   const [listError, setListError] = useState<string | null>(null);
+  const [participantSeatBanner, setParticipantSeatBanner] =
+    useState<ParticipantSeatBannerData | null>(initialParticipantSeat);
 
   // Nieuw toernooi modal
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
@@ -219,6 +247,93 @@ export function OnlineTournamentsView({
     if (initialTournaments && refreshKey === 0) return;
     void loadTournaments();
   }, [initialTournaments, refreshKey, loadTournaments]);
+
+  useEffect(() => {
+    const rawSearch =
+      initialUrlSearch ?? (typeof window !== 'undefined' ? window.location.search : '');
+    if (!rawSearch) return;
+    const params = new URLSearchParams(rawSearch);
+    const tid = params.get('onlineTournament')?.trim() ?? '';
+    const tok = params.get('token')?.trim() ?? '';
+    if (!tid || !tok) return;
+
+    saveStoredParticipantToken(tid, tok);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const detail = await fetchOnlineTournamentDetail(tid, {
+          ...clientOpts,
+          participantToken: tok,
+        });
+        if (cancelled) return;
+        const resolved = resolveParticipantTableForRound(detail);
+        const myReg = detail.myRegistration;
+        if (resolved || myReg) {
+          const p1 = myReg?.playerName?.trim() || '';
+          const p2 = myReg?.partnerName?.trim() || '';
+          const pairLabel = myReg
+            ? p2
+              ? `${p1} & ${p2}`
+              : p1
+            : resolved
+              ? `#${resolved.pairNo}`
+              : detail.title;
+          const storedSlot = getStoredParticipantPlayerSlot(detail.id, tok);
+          setParticipantSeatBanner({
+            tournamentId: detail.id,
+            tournamentTitle: detail.title,
+            participantToken: tok,
+            ...(p1 ? { player1Name: p1 } : {}),
+            ...(p2 ? { player2Name: p2 } : {}),
+            pairLabel,
+            round: resolved?.round ?? null,
+            tableId: resolved?.tableId ?? null,
+            direction: resolved?.direction ?? null,
+            pairNo: resolved?.pairNo ?? null,
+            selectedPlayerSlot: storedSlot,
+          });
+        }
+      } catch {
+        // Stille fallback als token/toernooi niet direct opgehaald kan worden
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialUrlSearch, workerUrl, fetchImpl]);
+
+  const handleSelectPlayerSlot = (slot: ParticipantPlayerSlot): void => {
+    setParticipantSeatBanner((prev) => {
+      if (!prev) return prev;
+      if (prev.participantToken) {
+        saveStoredParticipantPlayerSlot(prev.tournamentId, prev.participantToken, slot);
+      }
+      return { ...prev, selectedPlayerSlot: slot };
+    });
+  };
+
+  const handleSwitchPlayerSlot = (): void => {
+    setParticipantSeatBanner((prev) => {
+      if (!prev) return prev;
+      if (prev.participantToken) {
+        clearStoredParticipantPlayerSlot(prev.tournamentId, prev.participantToken);
+      }
+      return { ...prev, selectedPlayerSlot: null };
+    });
+  };
+
+  const localizedSeatLabel = (seat: OnlineSeatCode): string => {
+    switch (seat) {
+      case 'N':
+        return t('onlineTournaments.deelnemerStoelNoord');
+      case 'E':
+        return t('onlineTournaments.deelnemerStoelOost');
+      case 'S':
+        return t('onlineTournaments.deelnemerStoelZuid');
+      case 'W':
+        return t('onlineTournaments.deelnemerStoelWest');
+    }
+  };
 
   const handleCopyCode = async (code: string, key: string): Promise<void> => {
     try {
@@ -538,6 +653,143 @@ export function OnlineTournamentsView({
 
   return (
     <div data-testid="online-tournaments-view" className="space-y-4">
+      {participantSeatBanner && participantSeatBanner.selectedPlayerSlot === null && (
+        <div
+          data-testid="online-participant-who-are-you-card"
+          className="rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/40 px-4 py-3.5 space-y-2.5 text-xs text-slate-900 dark:text-slate-100"
+        >
+          <div className="space-y-0.5">
+            <div className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
+              {t('onlineTournaments.wieBenJijTitel')}
+            </div>
+            <div className="text-[11px] text-slate-600 dark:text-slate-300">
+              {participantSeatBanner.tournamentTitle} — {participantSeatBanner.pairLabel}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-testid="online-choose-player1-btn"
+              onClick={() => handleSelectPlayerSlot('player1')}
+              className="px-3 py-2.5 rounded-lg border border-emerald-400 dark:border-emerald-600 bg-white dark:bg-slate-900 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/50 text-left font-semibold text-emerald-950 dark:text-emerald-100 cursor-pointer transition-colors"
+            >
+              {t('onlineTournaments.wieBenJijSpeler1Knop').replace(
+                '{name}',
+                participantSeatBanner.player1Name || t('onlineTournaments.veldSpeler')
+              )}
+            </button>
+            <button
+              type="button"
+              data-testid="online-choose-player2-btn"
+              onClick={() => handleSelectPlayerSlot('player2')}
+              className="px-3 py-2.5 rounded-lg border border-emerald-400 dark:border-emerald-600 bg-white dark:bg-slate-900 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/50 text-left font-semibold text-emerald-950 dark:text-emerald-100 cursor-pointer transition-colors"
+            >
+              {t('onlineTournaments.wieBenJijSpeler2Knop').replace(
+                '{name}',
+                participantSeatBanner.player2Name || t('onlineTournaments.veldPartner')
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+      {participantSeatBanner && participantSeatBanner.selectedPlayerSlot !== null && (() => {
+        const chosenSlot = participantSeatBanner.selectedPlayerSlot;
+        const activePlayerName =
+          chosenSlot === 'player1'
+            ? participantSeatBanner.player1Name
+            : chosenSlot === 'player2'
+              ? participantSeatBanner.player2Name
+              : undefined;
+        const resolvedSeat =
+          chosenSlot && participantSeatBanner.direction
+            ? resolveSeatForPlayerSlot(participantSeatBanner.direction, chosenSlot)
+            : null;
+        return (
+          <div
+            data-testid="online-participant-seat-banner"
+            className="rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-950 dark:text-sky-100 tabular-nums"
+          >
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2 font-bold">
+                <span>
+                  {t('onlineTournaments.deelnemerTafelBannerTitel')} — {participantSeatBanner.tournamentTitle}
+                </span>
+                {activePlayerName && (
+                  <span className="px-1.5 py-0.5 rounded bg-sky-200/70 dark:bg-sky-900/70 text-[11px] font-semibold">
+                    {activePlayerName}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-sky-900 dark:text-sky-200">
+                <span className="font-semibold">{participantSeatBanner.pairLabel}</span>
+                {typeof participantSeatBanner.round === 'number' && (
+                  <>
+                    <span>·</span>
+                    <span>R{participantSeatBanner.round}</span>
+                  </>
+                )}
+                {participantSeatBanner.tableId && (
+                  <>
+                    <span>·</span>
+                    <span className="font-mono font-bold">{participantSeatBanner.tableId}</span>
+                  </>
+                )}
+                {participantSeatBanner.direction && (
+                  <>
+                    <span>·</span>
+                    <span className="font-bold">
+                      {participantSeatBanner.direction === 'NS'
+                        ? t('onlineTournaments.deelnemerRichtingNz')
+                        : participantSeatBanner.direction === 'EW'
+                          ? t('onlineTournaments.deelnemerRichtingOw')
+                          : t('onlineTournaments.deelnemerRichtingBye')}
+                    </span>
+                  </>
+                )}
+                {resolvedSeat && (
+                  <>
+                    <span>·</span>
+                    <span
+                      data-testid="online-participant-resolved-seat"
+                      className="font-bold text-emerald-900 dark:text-emerald-200"
+                    >
+                      {t('onlineTournaments.deelnemerStoelLabel').replace(
+                        '{seat}',
+                        localizedSeatLabel(resolvedSeat)
+                      )}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(chosenSlot === 'player1' || chosenSlot === 'player2') && (
+                <button
+                  type="button"
+                  data-testid="online-switch-player-btn"
+                  onClick={handleSwitchPlayerSlot}
+                  className="px-2.5 py-1.5 rounded-lg border border-sky-300 dark:border-sky-700 bg-white/80 dark:bg-slate-900/70 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-[11px] font-semibold text-sky-900 dark:text-sky-200 cursor-pointer"
+                >
+                  {t('onlineTournaments.wisselSpelerKnop')}
+                </button>
+              )}
+              {onGoToPlayerTable && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const match = tournaments.find((item) => item.id === participantSeatBanner.tournamentId);
+                    if (match) onGoToPlayerTable(match);
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
       {/* Kop & primaire acties */}
       <div className="bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>

@@ -571,5 +571,23 @@ Status: actief
 Bron: sessie 468
 Besluit: `postBoardResult` in `LiveBridgeTable` gebruikt uitsluitend `X-Participant-Token` of `X-TD-Token` en faalt niet-blokkerend met retry —
 Reden: houdt de speeltafel speelbaar bij netwerkstoringen en waarborgt idempotency via `${tableId}:${round}:${boardNo}`.
+
+### TRN-S469-1
+Status: actief
+Bron: sessie 469
+Besluit: Bulk inschrijven en unieke paar-links staan in Stap 1 (Plannen & Inschrijven) —
+Reden: Stap 1 is de inschrijffase in `TdOnlineTournamentPanel.tsx`, Stap 2 is het schema.
+
+### TRN-S469-2
+Status: actief
+Bron: sessie 469
+Besluit: Per-paar `participantToken`s opgeslagen in `mybridge_td_pair_tokens` —
+Reden: unieke paar-links blijven na verversen behouden en gaan mee in de `mybridge_*` `.json`-back-up.
+
+### TRN-S469-3
+Status: actief
+Bron: sessie 469
+Besluit: Spelerkeuze opgeslagen in `mybridge_participant_player_slot` onder `${tournamentId}:${participantToken}` (`player1` = N/O, `player2` = Z/W) —
+Reden: één paar-link volstaat voor beide partners met automatische stoel per ronde en directe wisselknop.
 <!-- END GENERATED DECISIONS -->
 
