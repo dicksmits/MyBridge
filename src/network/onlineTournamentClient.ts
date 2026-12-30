@@ -7,6 +7,9 @@ import { getWorkerBaseUrl } from '../config/network';
 import { genereerHowellSchema } from '../engine/howell-movements';
 import { genereerMitchellSchema } from '../engine/pair-movements';
 import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
+import { generateDeal } from '../engine/composer/handComposerEngine';
+import { bepaalGeverEnKwetsbaarheidVoorBord } from '../engine/dealer';
+import { formatHandNaarPbn, parsePBN } from '../engine/pbn';
 
 export type OnlineTournamentStatus = 'OPEN' | 'CLOSED' | 'RUNNING' | 'FINISHED';
 export type OnlineTournamentFormat = 'MP' | 'IMP';
@@ -1152,6 +1155,14 @@ export async function saveOnlineTournamentMovement(
   );
 }
 
+export interface GeneratedOnlineBoard {
+  boardNo: number;
+  dealer: 'N' | 'E' | 'S' | 'W';
+  vulnerable: 'None' | 'NS' | 'EW' | 'All';
+  deal: string;
+  dd?: Record<string, unknown>;
+}
+
 export interface SaveOnlineBoardsInput {
   mode: 'generate' | 'pbn';
   count?: number;
@@ -1165,8 +1176,86 @@ export interface SaveOnlineBoardsInput {
   }>;
 }
 
+const STRICT_ONLINE_PBN_DEAL_REGEX =
+  /^[NESW]:[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*(?:\s+[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*\.[AKQJT2-9]*){3}$/;
+
 /**
- * Genereert of importeert spellen voor een online toernooi via PUT /tournaments/:id/boards.
+ * Genereert willekeurige, geldige bridge-spellen met WBF Law 2 gever/kwetsbaarheid
+ * en canonieke PBN [Deal]-notatie (N:S.H.D.C ...) voor PUT /tournaments/:id/boards.
+ */
+export function generateOnlineTournamentBoards(count: number): GeneratedOnlineBoard[] {
+  const safeCount = Math.max(1, Math.min(64, Math.floor(Number(count) || 1)));
+  const boards: GeneratedOnlineBoard[] = [];
+  for (let boardNo = 1; boardNo <= safeCount; boardNo += 1) {
+    const deal = generateDeal({});
+    const { dealer, vulnerability } = bepaalGeverEnKwetsbaarheidVoorBord(boardNo);
+    const dealStr = `N:${formatHandNaarPbn(deal.north)} ${formatHandNaarPbn(deal.east)} ${formatHandNaarPbn(deal.south)} ${formatHandNaarPbn(deal.west)}`;
+    boards.push({
+      boardNo,
+      dealer,
+      vulnerable: vulnerability,
+      deal: dealStr,
+    });
+  }
+  return boards;
+}
+
+/**
+ * Formatteert een lijst spellen naar PBN-blokken met Board, Dealer, Vulnerable en Deal tags.
+ */
+export function formatOnlineBoardsToPbn(
+  boards: readonly { boardNo: number; dealer?: string; vulnerable?: string; deal: string }[]
+): string {
+  return boards
+    .map((board) => {
+      const info = bepaalGeverEnKwetsbaarheidVoorBord(Math.max(1, Math.floor(board.boardNo) || 1));
+      const dealer = board.dealer ?? info.dealer;
+      const vulnerable = board.vulnerable ?? info.vulnerability;
+      return [
+        `[Board "${board.boardNo}"]`,
+        `[Dealer "${dealer}"]`,
+        `[Vulnerable "${vulnerable}"]`,
+        `[Deal "${board.deal}"]`,
+      ].join('\n');
+    })
+    .join('\n\n');
+}
+
+function parseOnlinePbnBoards(pbnText: string): GeneratedOnlineBoard[] {
+  const trimmed = pbnText.trim();
+  if (!trimmed) return [];
+  const parsedDeals = parsePBN(trimmed);
+  const out: GeneratedOnlineBoard[] = [];
+  for (const dealObj of parsedDeals) {
+    const dealTag = dealObj.tags.find((tag) => tag.name.toUpperCase() === 'DEAL')?.value?.trim();
+    const reconstructedDeal =
+      dealObj.hands.north &&
+      dealObj.hands.east &&
+      dealObj.hands.south &&
+      dealObj.hands.west
+        ? `N:${dealObj.hands.north} ${dealObj.hands.east} ${dealObj.hands.south} ${dealObj.hands.west}`
+        : '';
+    const dealStr = dealTag && dealTag !== '?' ? dealTag : reconstructedDeal;
+    if (!dealStr || !STRICT_ONLINE_PBN_DEAL_REGEX.test(dealStr)) {
+      continue;
+    }
+    const boardNo =
+      typeof dealObj.board === 'number' && Number.isFinite(dealObj.board) && dealObj.board > 0
+        ? Math.floor(dealObj.board)
+        : out.length + 1;
+    const info = bepaalGeverEnKwetsbaarheidVoorBord(boardNo);
+    out.push({
+      boardNo,
+      dealer: dealObj.dealer ?? info.dealer,
+      vulnerable: dealObj.vulnerable ?? info.vulnerability,
+      deal: dealStr,
+    });
+  }
+  return out;
+}
+
+/**
+ * Slaat gegenereerde of uit PBN geparsete spellen op via PUT /tournaments/:id/boards.
  */
 export async function saveOnlineTournamentBoards(
   tournamentId: string,
@@ -1175,14 +1264,30 @@ export async function saveOnlineTournamentBoards(
   opts?: OnlineTournamentClientOptions
 ): Promise<{ boardsCount: number; boards: OnlineTournamentBoardSummary[] }> {
   const baseUrl = resolveBaseUrl(opts);
-  const payload: Record<string, unknown> =
+  const requestedCount = Math.max(1, Math.floor(Number(input.count) || 1));
+  const trimmedPbn = input.pbn?.trim() ?? '';
+
+  const boardsPayload =
     input.mode === 'generate'
-      ? { mode: 'generate', count: Math.max(1, Number(input.count) || 1) }
-      : {
-          mode: 'pbn',
-          ...(input.pbn ? { pbn: input.pbn } : {}),
-          ...(input.boards ? { boards: input.boards } : {}),
-        };
+      ? input.boards && input.boards.length > 0
+        ? input.boards
+        : generateOnlineTournamentBoards(requestedCount)
+      : input.boards && input.boards.length > 0
+        ? input.boards
+        : parseOnlinePbnBoards(trimmedPbn);
+
+  const pbnPayload =
+    trimmedPbn.length > 0
+      ? trimmedPbn
+      : boardsPayload.length > 0
+        ? formatOnlineBoardsToPbn(boardsPayload)
+        : '';
+
+  const payload: Record<string, unknown> = {
+    boards: boardsPayload,
+    ...(pbnPayload ? { pbn: pbnPayload } : {}),
+  };
+
   const data = (await requestJson(
     `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/boards`,
     {
@@ -1203,7 +1308,7 @@ export async function saveOnlineTournamentBoards(
     asFiniteNumber(data.boardsCount) ??
     asFiniteNumber(data.boardCount) ??
     asFiniteNumber(data.count) ??
-    (boards.length > 0 ? boards.length : input.boards?.length ?? input.count ?? 0);
+    (boards.length > 0 ? boards.length : boardsPayload.length);
   return { boardsCount, boards };
 }
 
@@ -1555,6 +1660,8 @@ export function getOnlineTournamentErrorKey(code: string): string {
       return 'errorInvalidPlayerName';
     case 'INVALID_MOVEMENT':
       return 'errorInvalidMovement';
+    case 'INVALID_BOARDS':
+      return 'errorInvalidBoards';
     case 'UNAUTHORIZED':
     case 'FORBIDDEN':
     case 'HTTP_401':

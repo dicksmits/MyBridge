@@ -475,5 +475,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 455 | "Sessie 455 (na Alpha 1.2.0) — PUT /tournaments/:id/movement backend-contract & foutdetails (INVALID_MOVEMENT)" | tournaments | 5 | – |
 | 456 | "Sessie 456 (na Alpha 1.2.0) — TD handmatig paren inschrijven (by-td) & lokaal TD-adresboek" | tournaments | 5 | – |
 | 457 | "Sessie 457 (na Alpha 1.2.0) — Back-upwaarschuwing voor lokale data & centrale export" | ui | 5 | – |
+| 458 | "Sessie 458 (na Alpha 1.2.0) — Volledige boards- en PBN-payload voor PUT /tournaments/:id/boards" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

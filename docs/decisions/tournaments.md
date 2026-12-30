@@ -469,5 +469,11 @@ Status: actief
 Bron: sessie 456
 Besluit: `registerPairByTd` bewaart het ontvangen `participantToken` niet in `localStorage` —
 Reden: voorkomt dat de browser van de TD het eigen deelnemerstoken of een verkeerde speleridentiteit overschrijft.
+
+### TRN-S458-1
+Status: actief
+Bron: sessie 458
+Besluit: `INVALID_BOARDS` krijgt een eigen i18n-sleutel (`errorInvalidBoards`) in NL, EN en FR en HTTP 400-meldingen blijven de exacte backend `code`, `message` en `details` tonen via `formatOnlineTournamentApiError` —
+Reden: directe foutdiagnose in Stap 3 bij servervalidatiefouten.
 <!-- END GENERATED DECISIONS -->
 

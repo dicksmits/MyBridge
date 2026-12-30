@@ -669,11 +669,15 @@ export function TdOnlineTournamentPanel({
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
+      const fallbackCount = Math.max(
+        4,
+        (detail?.rounds ?? 4) * (detail?.boardsPerRound ?? 4)
+      );
       const result =
         boardsMode === 'generate'
           ? await saveOnlineTournamentBoards(
               tournamentId,
-              { mode: 'generate', count: Math.max(1, Number(boardsCountInput) || 4) },
+              { mode: 'generate', count: Math.max(1, Number(boardsCountInput) || fallbackCount) },
               tdToken,
               opts
             )

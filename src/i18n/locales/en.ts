@@ -2881,6 +2881,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     errorTdAuthRequired: 'Only a signed-in TD can create a new online tournament.',
     errorInvalidPlayerName: 'Invalid player name. Please enter a valid name (at least 2 characters).',
     errorInvalidMovement: 'Invalid movement schedule.',
+    errorInvalidBoards: 'Invalid boards.',
     veldDatumPlaceholder: 'dd-mm-yyyy',
     veldTijd: 'Time (24h)',
     veldTijdPlaceholder: '19:30',
