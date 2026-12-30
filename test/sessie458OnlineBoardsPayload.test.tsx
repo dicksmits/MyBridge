@@ -3,6 +3,7 @@ import {
   generateOnlineTournamentBoards,
   formatOnlineBoardsToPbn,
   saveOnlineTournamentBoards,
+  fetchOnlineTournamentDetail,
   OnlineTournamentApiError,
   formatOnlineTournamentApiError,
   getOnlineTournamentErrorKey,
@@ -36,7 +37,7 @@ function assertValid52CardDeal(dealStr: string): void {
   expect(seen.size).toBe(52);
 }
 
-describe('Sessie 458 — PUT /tournaments/:id/boards payload uitlijning', () => {
+describe('Sessie 458/459 — PUT /tournaments/:id/boards StoredBoards-contract', () => {
   it('1. genereert 24 geldige spellen met Law 2 gever/kwetsbaarheid en unieke 52-kaarten verdeling', () => {
     const boards = generateOnlineTournamentBoards(24);
     expect(boards).toHaveLength(24);
@@ -55,11 +56,12 @@ describe('Sessie 458 — PUT /tournaments/:id/boards payload uitlijning', () => 
     expect(pbn).toContain('[Deal "N:');
   });
 
-  it('2. saveOnlineTournamentBoards (mode=generate) stuurt volledige boards-array + pbn naar PUT /boards', async () => {
+  it('2. saveOnlineTournamentBoards (mode=generate) stuurt { source: "GENERATED", count, pbnText } zonder boards/mode', async () => {
     let capturedMethod = '';
     let capturedUrl = '';
     let capturedToken = '';
     let capturedBody: Record<string, unknown> = {};
+    const updatedAt = '2026-12-30T11:45:00.000Z';
 
     const mockFetch: typeof fetch = async (input, init) => {
       capturedUrl = String(input);
@@ -69,40 +71,51 @@ describe('Sessie 458 — PUT /tournaments/:id/boards payload uitlijning', () => 
       capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
       return new Response(
         JSON.stringify({
-          boardsCount: 24,
-          boards: Array.from({ length: 24 }, (_, idx) => ({ boardNo: idx + 1 })),
+          ok: true,
+          boards: {
+            source: 'GENERATED',
+            count: 24,
+            pbnText: String(capturedBody.pbnText ?? ''),
+            updatedAt,
+          },
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     };
 
     const result = await saveOnlineTournamentBoards(
-      't-458',
+      't-459',
       { mode: 'generate', count: 24 },
-      'td-tok-458',
+      'td-tok-459',
       { workerUrl: 'https://worker.test', fetchImpl: mockFetch }
     );
 
     expect(capturedMethod).toBe('PUT');
-    expect(capturedUrl).toBe('https://worker.test/tournaments/t-458/boards');
-    expect(capturedToken).toBe('td-tok-458');
+    expect(capturedUrl).toBe('https://worker.test/tournaments/t-459/boards');
+    expect(capturedToken).toBe('td-tok-459');
     expect(capturedBody.mode).toBeUndefined();
-    expect(Array.isArray(capturedBody.boards)).toBe(true);
-    const sentBoards = capturedBody.boards as Array<Record<string, unknown>>;
-    expect(sentBoards).toHaveLength(24);
-    expect(sentBoards[0]).toMatchObject({
-      boardNo: 1,
-      dealer: 'N',
-      vulnerable: 'None',
-    });
-    assertValid52CardDeal(String(sentBoards[0].deal));
-    expect(typeof capturedBody.pbn).toBe('string');
-    expect(String(capturedBody.pbn)).toContain('[Board "1"]');
+    expect(capturedBody.boards).toBeUndefined();
+    expect(capturedBody.pbn).toBeUndefined();
+    expect(capturedBody.ddResults).toBeUndefined();
+    expect(capturedBody.source).toBe('GENERATED');
+    expect(capturedBody.count).toBe(24);
+    expect(typeof capturedBody.pbnText).toBe('string');
+    expect(String(capturedBody.pbnText)).toContain('[Board "1"]');
+    expect(String(capturedBody.pbnText)).toContain('[Board "24"]');
+
+    expect(result.ok).toBe(true);
     expect(result.boardsCount).toBe(24);
+    expect(result.updatedAt).toBe(updatedAt);
+    expect(result.storedBoards).toMatchObject({
+      source: 'GENERATED',
+      count: 24,
+      updatedAt,
+    });
   });
 
-  it('3. saveOnlineTournamentBoards (mode=pbn) parset PBN naar boards-array en stuurt { boards, pbn }', async () => {
-    let capturedBody: Record<string, unknown> = {};
+  it('3. saveOnlineTournamentBoards (mode=pbn) stuurt { source: "PBN_IMPORT", count, pbnText } en ddResults alleen als plain object', async () => {
+    const capturedBodies: Array<Record<string, unknown>> = [];
+    const capturedAdminKeys: Array<string> = [];
     const samplePbn = [
       '[Board "1"]',
       '[Dealer "N"]',
@@ -116,46 +129,101 @@ describe('Sessie 458 — PUT /tournaments/:id/boards payload uitlijning', () => 
     ].join('\n');
 
     const mockFetch: typeof fetch = async (_input, init) => {
-      capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      const headers = new Headers(init?.headers);
+      capturedAdminKeys.push(headers.get('X-Admin-Key') ?? '');
+      capturedBodies.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
       return new Response(
-        JSON.stringify({ boardsCount: 2, boards: [{ boardNo: 1 }, { boardNo: 2 }] }),
+        JSON.stringify({
+          ok: true,
+          boards: {
+            source: 'PBN_IMPORT',
+            count: 2,
+            pbnText: samplePbn,
+            updatedAt: 1735559100000,
+          },
+        }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     };
 
+    const ddMap = { '1': { par: '+420' } };
     const result = await saveOnlineTournamentBoards(
-      't-458-pbn',
-      { mode: 'pbn', pbn: samplePbn },
-      'td-tok-458',
-      { workerUrl: 'https://worker.test', fetchImpl: mockFetch }
+      't-459-pbn',
+      { mode: 'pbn', pbn: samplePbn, ddResults: ddMap },
+      '',
+      { workerUrl: 'https://worker.test', adminKey: 'adm-459', fetchImpl: mockFetch }
     );
 
-    expect(capturedBody.mode).toBeUndefined();
-    expect(Array.isArray(capturedBody.boards)).toBe(true);
-    const sentBoards = capturedBody.boards as Array<Record<string, unknown>>;
-    expect(sentBoards).toHaveLength(2);
-    expect(sentBoards[0]).toMatchObject({
-      boardNo: 1,
-      dealer: 'N',
-      vulnerable: 'None',
-      deal: 'N:AKQJ.T98.765.432 9876.AKQ.JT9.876 5432.765.AKQ.AKQ T.J432.8432.JT95',
+    expect(capturedAdminKeys[0]).toBe('adm-459');
+    expect(capturedBodies[0]).toEqual({
+      source: 'PBN_IMPORT',
+      count: 2,
+      pbnText: samplePbn,
+      ddResults: ddMap,
     });
-    expect(sentBoards[1]).toMatchObject({
-      boardNo: 2,
-      dealer: 'E',
-      vulnerable: 'NS',
-    });
-    expect(capturedBody.pbn).toBe(samplePbn);
+    expect(result.ok).toBe(true);
     expect(result.boardsCount).toBe(2);
+    expect(result.updatedAt).toBe(1735559100000);
+
+    // Array als ddResults mag nooit worden meegestuurd
+    await saveOnlineTournamentBoards(
+      't-459-pbn',
+      {
+        mode: 'pbn',
+        pbn: samplePbn,
+        ddResults: ['invalid'] as unknown as Record<string, unknown>,
+      },
+      'td-tok-459',
+      { workerUrl: 'https://worker.test', fetchImpl: mockFetch }
+    );
+    expect(capturedBodies[1].ddResults).toBeUndefined();
+    expect(capturedBodies[1].boards).toBeUndefined();
   });
 
-  it('4. behoudt HTTP 400 error-code, message en details uit serverrespons en formatteert ze', async () => {
+  it('4. fetchOnlineTournamentDetail verwerkt StoredBoards object met updatedAt', async () => {
+    const mockFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          id: 't-459-detail',
+          title: 'Zittingsdrive',
+          format: 'MP',
+          rounds: 6,
+          boardsPerRound: 4,
+          status: 'CLOSED',
+          role: 'td',
+          boards: {
+            source: 'GENERATED',
+            count: 24,
+            pbnText: '[Board "1"]',
+            updatedAt: '2026-12-30T11:46:00.000Z',
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+
+    const detail = await fetchOnlineTournamentDetail('t-459-detail', {
+      workerUrl: 'https://worker.test',
+      tdToken: 'td-tok',
+      fetchImpl: mockFetch,
+    });
+
+    expect(detail.boardsCount).toBe(24);
+    expect(detail.boardsUpdatedAt).toBe('2026-12-30T11:46:00.000Z');
+    expect(detail.storedBoards).toEqual({
+      source: 'GENERATED',
+      count: 24,
+      pbnText: '[Board "1"]',
+      updatedAt: '2026-12-30T11:46:00.000Z',
+    });
+  });
+
+  it('5. behoudt HTTP 400 error-code, message en details uit serverrespons en formatteert ze', async () => {
     const mockFetch: typeof fetch = async () =>
       new Response(
         JSON.stringify({
           error: 'INVALID_BOARDS',
-          message: 'boards array is required',
-          details: ['board 1 missing deal'],
+          message: 'source must be GENERATED or PBN_IMPORT',
+          details: ['unexpected field boards'],
         }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
@@ -163,9 +231,9 @@ describe('Sessie 458 — PUT /tournaments/:id/boards payload uitlijning', () => 
     let caught: unknown;
     try {
       await saveOnlineTournamentBoards(
-        't-458-err',
+        't-459-err',
         { mode: 'generate', count: 4 },
-        'td-tok-458',
+        'td-tok-459',
         { workerUrl: 'https://worker.test', fetchImpl: mockFetch }
       );
     } catch (err) {
@@ -176,13 +244,13 @@ describe('Sessie 458 — PUT /tournaments/:id/boards payload uitlijning', () => 
     const apiErr = caught as OnlineTournamentApiError;
     expect(apiErr.status).toBe(400);
     expect(apiErr.code).toBe('INVALID_BOARDS');
-    expect(apiErr.message).toBe('boards array is required');
-    expect(apiErr.details).toBe('board 1 missing deal');
+    expect(apiErr.message).toBe('source must be GENERATED or PBN_IMPORT');
+    expect(apiErr.details).toBe('unexpected field boards');
     expect(getOnlineTournamentErrorKey('INVALID_BOARDS')).toBe('errorInvalidBoards');
 
     const formatted = formatOnlineTournamentApiError(apiErr, 'Ongeldige spellen.');
     expect(formatted).toContain('INVALID_BOARDS');
-    expect(formatted).toContain('boards array is required');
-    expect(formatted).toContain('board 1 missing deal');
+    expect(formatted).toContain('source must be GENERATED or PBN_IMPORT');
+    expect(formatted).toContain('unexpected field boards');
   });
 });

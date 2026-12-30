@@ -801,5 +801,11 @@ Status: actief
 Bron: sessie 457
 Besluit: De centrale JSON-export bundelt alle `mybridge_*`-sleutels behalve de twee back-upmetadata-sleutels (`mybridge_last_backup_at`, `mybridge_backup_snoozed_until`) met `schemaVersion` en `exportedAt` —
 Reden: import zet alle lokale voorkeuren, tokens en het adresboek veilig terug zonder back-upmeta te overschrijven.
+
+### PRC-S459-1
+Status: actief
+Bron: sessie 459
+Besluit: Bestaande tests in `test/sessie458OnlineBoardsPayload.test.tsx` zijn bewust aangepast van de oude `{ boards, pbn }` aanname naar `{ source, count, pbnText, ddResults? }` en `StoredBoards` responsverwerking —
+Reden: in Sessie 458 ontbrak de Worker-broncode; in Sessie 459 is het exacte `tournamentDo.ts`-contract aangeleverd (B6).
 <!-- END GENERATED DECISIONS -->
 

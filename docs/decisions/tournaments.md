@@ -475,5 +475,11 @@ Status: actief
 Bron: sessie 458
 Besluit: `INVALID_BOARDS` krijgt een eigen i18n-sleutel (`errorInvalidBoards`) in NL, EN en FR en HTTP 400-meldingen blijven de exacte backend `code`, `message` en `details` tonen via `formatOnlineTournamentApiError` —
 Reden: directe foutdiagnose in Stap 3 bij servervalidatiefouten.
+
+### TRN-S459-1
+Status: actief
+Bron: sessie 459
+Besluit: `PUT /tournaments/:id/boards` stuurt uitsluitend `{ source, count, pbnText?, ddResults? }` in plaats van `{ boards, pbn }` —
+Reden: directe afstemming op het definitieve `StoredBoards`-contract van `TournamentDO` waarmee `INVALID_BOARDS` definitief wordt opgelost.
 <!-- END GENERATED DECISIONS -->
 

@@ -83,6 +83,16 @@ export interface OnlineSeatingAssignment {
   label?: string;
 }
 
+export type OnlineTournamentBoardSource = 'GENERATED' | 'PBN_IMPORT';
+
+export interface StoredOnlineBoards {
+  source: OnlineTournamentBoardSource;
+  count: number;
+  pbnText?: string;
+  ddResults?: Record<string, unknown>;
+  updatedAt?: number | string;
+}
+
 export interface OnlineTournamentBoardSummary {
   boardNo: number;
   dealer?: string;
@@ -150,6 +160,8 @@ export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   movement?: OnlineMovementSummary | null;
   boardsCount?: number;
   boards?: OnlineTournamentBoardSummary[];
+  storedBoards?: StoredOnlineBoards;
+  boardsUpdatedAt?: number | string;
   seating?: OnlineSeatingAssignment[];
   currentRound?: number;
   tables?: OnlineRuntimeTable[];
@@ -201,6 +213,7 @@ export interface UpdateRegistrationInput {
 export interface OnlineTournamentClientOptions {
   workerUrl?: string;
   fetchImpl?: typeof fetch;
+  adminKey?: string;
 }
 
 export class OnlineTournamentApiError extends Error {
@@ -912,6 +925,32 @@ function normalizeParticipantResult(raw: unknown): OnlineParticipantResult | nul
   };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function normalizeStoredBoards(raw: unknown): StoredOnlineBoards | null {
+  if (!isPlainObject(raw)) return null;
+  const sourceRaw = asNonEmptyString(raw.source)?.toUpperCase();
+  const source: OnlineTournamentBoardSource =
+    sourceRaw === 'PBN_IMPORT' ? 'PBN_IMPORT' : 'GENERATED';
+  const count = asFiniteNumber(raw.count) ?? asFiniteNumber(raw.boardsCount);
+  if (count === undefined) return null;
+  const pbnText = asNonEmptyString(raw.pbnText) ?? asNonEmptyString(raw.pbn);
+  const ddResults = isPlainObject(raw.ddResults) ? raw.ddResults : undefined;
+  const updatedAt =
+    typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)
+      ? raw.updatedAt
+      : asNonEmptyString(raw.updatedAt);
+  return {
+    source,
+    count,
+    ...(pbnText ? { pbnText } : {}),
+    ...(ddResults ? { ddResults } : {}),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+  };
+}
+
 function normalizeBoardSummary(raw: unknown): OnlineTournamentBoardSummary | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -988,10 +1027,13 @@ export async function fetchOnlineTournamentDetail(
   const boards = rawBoards
     .map(normalizeBoardSummary)
     .filter((b): b is OnlineTournamentBoardSummary => b !== null);
+  const storedBoards = Array.isArray(data.boards) ? null : normalizeStoredBoards(data.boards);
   const boardsCount =
     asFiniteNumber(data.boardsCount) ??
     asFiniteNumber(data.boardCount) ??
+    storedBoards?.count ??
     (boards.length > 0 ? boards.length : undefined);
+  const boardsUpdatedAt = storedBoards?.updatedAt;
   const seating = normalizeSeating(data.seating);
   const myResult = normalizeParticipantResult(data.myResult);
   const currentRound = asFiniteNumber(data.currentRound);
@@ -1012,6 +1054,8 @@ export async function fetchOnlineTournamentDetail(
     ...(movement !== null ? { movement } : {}),
     ...(boardsCount !== undefined ? { boardsCount } : {}),
     ...(boards.length > 0 ? { boards } : {}),
+    ...(storedBoards !== null ? { storedBoards } : {}),
+    ...(boardsUpdatedAt !== undefined ? { boardsUpdatedAt } : {}),
     ...(seating.length > 0 ? { seating } : {}),
     ...(currentRound !== undefined ? { currentRound } : {}),
     ...(tables.length > 0 ? { tables } : {}),
@@ -1167,6 +1211,7 @@ export interface SaveOnlineBoardsInput {
   mode: 'generate' | 'pbn';
   count?: number;
   pbn?: string;
+  ddResults?: Record<string, unknown>;
   boards?: Array<{
     boardNo: number;
     deal: string;
@@ -1174,6 +1219,14 @@ export interface SaveOnlineBoardsInput {
     vulnerable?: string;
     dd?: Record<string, unknown>;
   }>;
+}
+
+export interface SaveOnlineBoardsResult {
+  ok: boolean;
+  boardsCount: number;
+  boards: OnlineTournamentBoardSummary[];
+  storedBoards?: StoredOnlineBoards;
+  updatedAt?: number | string;
 }
 
 const STRICT_ONLINE_PBN_DEAL_REGEX =
@@ -1255,19 +1308,22 @@ function parseOnlinePbnBoards(pbnText: string): GeneratedOnlineBoard[] {
 }
 
 /**
- * Slaat gegenereerde of uit PBN geparsete spellen op via PUT /tournaments/:id/boards.
+ * Slaat gegenereerde of uit PBN geïmporteerde spellen op volgens het StoredBoards-contract
+ * van TournamentDO via PUT /tournaments/:id/boards.
  */
 export async function saveOnlineTournamentBoards(
   tournamentId: string,
   input: SaveOnlineBoardsInput,
   tdToken: string,
   opts?: OnlineTournamentClientOptions
-): Promise<{ boardsCount: number; boards: OnlineTournamentBoardSummary[] }> {
+): Promise<SaveOnlineBoardsResult> {
   const baseUrl = resolveBaseUrl(opts);
   const requestedCount = Math.max(1, Math.floor(Number(input.count) || 1));
   const trimmedPbn = input.pbn?.trim() ?? '';
+  const source: OnlineTournamentBoardSource =
+    input.mode === 'generate' ? 'GENERATED' : 'PBN_IMPORT';
 
-  const boardsPayload =
+  const localBoards =
     input.mode === 'generate'
       ? input.boards && input.boards.length > 0
         ? input.boards
@@ -1276,40 +1332,70 @@ export async function saveOnlineTournamentBoards(
         ? input.boards
         : parseOnlinePbnBoards(trimmedPbn);
 
-  const pbnPayload =
+  const pbnText =
     trimmedPbn.length > 0
       ? trimmedPbn
-      : boardsPayload.length > 0
-        ? formatOnlineBoardsToPbn(boardsPayload)
+      : localBoards.length > 0
+        ? formatOnlineBoardsToPbn(localBoards)
         : '';
 
+  const count =
+    input.mode === 'generate'
+      ? localBoards.length
+      : input.count !== undefined && Number(input.count) > 0
+        ? Math.floor(Number(input.count))
+        : localBoards.length;
+
   const payload: Record<string, unknown> = {
-    boards: boardsPayload,
-    ...(pbnPayload ? { pbn: pbnPayload } : {}),
+    source,
+    count,
+    ...(pbnText ? { pbnText } : {}),
+    ...(isPlainObject(input.ddResults) ? { ddResults: input.ddResults } : {}),
   };
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  const trimmedTdToken = tdToken.trim();
+  const trimmedAdminKey = opts?.adminKey?.trim() ?? '';
+  if (trimmedTdToken) {
+    headers['X-TD-Token'] = trimmedTdToken;
+  }
+  if (trimmedAdminKey) {
+    headers['X-Admin-Key'] = trimmedAdminKey;
+  }
 
   const data = (await requestJson(
     `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/boards`,
     {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers,
       body: JSON.stringify(payload),
     },
     opts
   )) as Record<string, unknown>;
+
   const rawBoards = Array.isArray(data.boards) ? data.boards : [];
   const boards = rawBoards
     .map(normalizeBoardSummary)
     .filter((b): b is OnlineTournamentBoardSummary => b !== null);
+  const storedBoards = Array.isArray(data.boards) ? null : normalizeStoredBoards(data.boards);
+  const updatedAt = storedBoards?.updatedAt;
   const boardsCount =
     asFiniteNumber(data.boardsCount) ??
     asFiniteNumber(data.boardCount) ??
     asFiniteNumber(data.count) ??
-    (boards.length > 0 ? boards.length : boardsPayload.length);
-  return { boardsCount, boards };
+    storedBoards?.count ??
+    (boards.length > 0 ? boards.length : count);
+  const ok = typeof data.ok === 'boolean' ? data.ok : true;
+
+  return {
+    ok,
+    boardsCount,
+    boards,
+    ...(storedBoards !== null ? { storedBoards } : {}),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+  };
 }
 
 /**

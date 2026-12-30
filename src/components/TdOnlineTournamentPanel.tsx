@@ -688,7 +688,15 @@ export function TdOnlineTournamentPanel({
               opts
             );
       setDetail((prev) =>
-        prev ? { ...prev, boardsCount: result.boardsCount, boards: result.boards } : prev
+        prev
+          ? {
+              ...prev,
+              boardsCount: result.boardsCount,
+              boards: result.boards,
+              ...(result.storedBoards ? { storedBoards: result.storedBoards } : {}),
+              ...(result.updatedAt !== undefined ? { boardsUpdatedAt: result.updatedAt } : {}),
+            }
+          : prev
       );
       setNoticeMsg(
         t('onlineTournaments.spellenGereedStatus').replace('{count}', String(result.boardsCount))
