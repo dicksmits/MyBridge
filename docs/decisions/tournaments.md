@@ -523,5 +523,17 @@ Status: actief
 Bron: sessie 464
 Besluit: Fixture van test 3 in `test/sessie464OnlineMovementRegrouping.test.tsx` is gecorrigeerd (paar 1 resp. 2 kwamen per ongeluk tweemaal in dezelfde spelgroep voor) —
 Reden: implementatie detecteerde de echte botsing terecht.
+
+### TRN-S465-1
+Status: actief
+Bron: sessie 465
+Besluit: Oude fysieke flow is verborgen via `DEPRECATED_PHYSICAL_FLOW_ENABLED = false` in plaats van direct verwijderd —
+Reden: houdt helpers/exports beschikbaar voor bestaande tests en maakt gerichte opschoning veilig.
+
+### TRN-S465-2
+Status: actief
+Bron: sessie 465
+Besluit: `onlineTournamentClient.ts` meldt responsmetadata via een globale listener én `opts.onLastResponse` —
+Reden: elke API-call (inclusief foutcodes en netwerkfouten) verschijnt automatisch gemaskeerd in `td-last-response-json`.
 <!-- END GENERATED DECISIONS -->
 

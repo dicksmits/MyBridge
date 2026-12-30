@@ -217,10 +217,54 @@ export interface UpdateRegistrationInput {
   status?: OnlineRegistrationStatus;
 }
 
+export interface OnlineClientResponseLog {
+  url: string;
+  method: string;
+  status: number | null;
+  ok: boolean;
+  errorCode?: string;
+  data: unknown;
+  timestamp: string;
+}
+
+const responseListeners = new Set<(entry: OnlineClientResponseLog) => void>();
+
+/**
+ * Registreert een globale listener voor elke API-respons van onlineTournamentClient
+ * (gebruikt door het ⚙ Geavanceerd / Debug-paneel in TdDashboard).
+ */
+export function subscribeOnlineClientResponse(
+  listener: (entry: OnlineClientResponseLog) => void
+): () => void {
+  responseListeners.add(listener);
+  return () => {
+    responseListeners.delete(listener);
+  };
+}
+
+function emitOnlineClientResponse(
+  entry: OnlineClientResponseLog,
+  opts?: OnlineTournamentClientOptions
+): void {
+  try {
+    opts?.onLastResponse?.(entry);
+  } catch {
+    // Debug-hook mag API-calls nooit breken
+  }
+  for (const listener of responseListeners) {
+    try {
+      listener(entry);
+    } catch {
+      // Debug-hook mag API-calls nooit breken
+    }
+  }
+}
+
 export interface OnlineTournamentClientOptions {
   workerUrl?: string;
   fetchImpl?: typeof fetch;
   adminKey?: string;
+  onLastResponse?: (entry: OnlineClientResponseLog) => void;
 }
 
 export class OnlineTournamentApiError extends Error {
@@ -527,7 +571,25 @@ async function requestJson(
   opts?: OnlineTournamentClientOptions
 ): Promise<unknown> {
   const fetchFn = resolveFetch(opts);
-  const response = await fetchFn(url, init);
+  const method = (init.method ?? 'GET').toUpperCase();
+  let response: Response;
+  try {
+    response = await fetchFn(url, init);
+  } catch (err) {
+    emitOnlineClientResponse(
+      {
+        url,
+        method,
+        status: null,
+        ok: false,
+        errorCode: 'NETWORK_ERROR',
+        data: { error: 'NETWORK_ERROR', message: err instanceof Error ? err.message : String(err) },
+        timestamp: new Date().toISOString(),
+      },
+      opts
+    );
+    throw err;
+  }
   let body: unknown = null;
   try {
     body = await response.json();
@@ -535,11 +597,48 @@ async function requestJson(
     body = null;
   }
   if (!response.ok) {
-    throw extractApiError(response.status, body);
+    const apiErr = extractApiError(response.status, body);
+    emitOnlineClientResponse(
+      {
+        url,
+        method,
+        status: response.status,
+        ok: false,
+        errorCode: apiErr.code,
+        data: body ?? { status: response.status, errorCode: apiErr.code },
+        timestamp: new Date().toISOString(),
+      },
+      opts
+    );
+    throw apiErr;
   }
   if (body && typeof body === 'object' && (body as Record<string, unknown>).ok === false) {
-    throw extractApiError(response.status, body);
+    const apiErr = extractApiError(response.status, body);
+    emitOnlineClientResponse(
+      {
+        url,
+        method,
+        status: response.status,
+        ok: false,
+        errorCode: apiErr.code,
+        data: body,
+        timestamp: new Date().toISOString(),
+      },
+      opts
+    );
+    throw apiErr;
   }
+  emitOnlineClientResponse(
+    {
+      url,
+      method,
+      status: response.status,
+      ok: true,
+      data: body ?? { status: response.status, ok: true },
+      timestamp: new Date().toISOString(),
+    },
+    opts
+  );
   return body;
 }
 
@@ -1426,6 +1525,7 @@ export interface SaveOnlineBoardsResult {
   boardsCount: number;
   boards: OnlineTournamentBoardSummary[];
   storedBoards?: StoredOnlineBoards;
+  pbnText?: string;
   updatedAt?: number | string;
 }
 
@@ -1474,7 +1574,7 @@ export function formatOnlineBoardsToPbn(
     .join('\n\n');
 }
 
-function parseOnlinePbnBoards(pbnText: string): GeneratedOnlineBoard[] {
+export function parseOnlinePbnBoards(pbnText: string): GeneratedOnlineBoard[] {
   const trimmed = pbnText.trim();
   if (!trimmed) return [];
   const parsedDeals = parsePBN(trimmed);
@@ -1589,11 +1689,14 @@ export async function saveOnlineTournamentBoards(
     (boards.length > 0 ? boards.length : count);
   const ok = typeof data.ok === 'boolean' ? data.ok : true;
 
+  const effectivePbnText = storedBoards?.pbnText ?? (pbnText || undefined);
+
   return {
     ok,
     boardsCount,
     boards,
     ...(storedBoards !== null ? { storedBoards } : {}),
+    ...(effectivePbnText ? { pbnText: effectivePbnText } : {}),
     ...(updatedAt !== undefined ? { updatedAt } : {}),
   };
 }

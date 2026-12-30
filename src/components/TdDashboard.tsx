@@ -57,7 +57,9 @@ import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
 import {
   formatEuropeanDateTime,
   getStoredTdToken,
+  subscribeOnlineClientResponse,
   updateOnlineTournament,
+  type OnlineClientResponseLog,
 } from '../network/onlineTournamentClient';
 import {
   TD_ADDRESS_BOOK_UPDATED_EVENT,
@@ -3044,15 +3046,17 @@ export function TdDashboard({
     W: '',
   });
 
-  // Sessie 426/451: loopschema, parenlijst & rondegeneratie; fysieke zaalmodus blijft onaangetast
+  // Sessie 465: fysieke zaalmodus is uitgefaseerd; online 7-stappen flowchart is de enige standaardweergave.
+  const DEPRECATED_PHYSICAL_FLOW_ENABLED = false;
   const activeTournamentSummary = tournaments.find(
     (item) => item.tournamentId === tournamentId.trim()
   );
   const explicitTournamentMode = statusData?.mode ?? activeTournamentSummary?.mode ?? initialMode;
-  const isOnlineTournamentMode = (explicitTournamentMode ?? createTournamentMode) === 'online';
+  const isOnlineTournamentMode = !DEPRECATED_PHYSICAL_FLOW_ENABLED || (explicitTournamentMode ?? createTournamentMode) === 'online';
   const isOnlineFlowchartActive =
-    Boolean(tournamentId.trim()) && Boolean(tdToken) && initialMode === 'online';
-  const showPhysicalQrPanels = explicitTournamentMode !== 'online';
+    !DEPRECATED_PHYSICAL_FLOW_ENABLED ||
+    (Boolean(tournamentId.trim()) && Boolean(tdToken) && initialMode === 'online');
+  const showPhysicalQrPanels = DEPRECATED_PHYSICAL_FLOW_ENABLED && explicitTournamentMode !== 'online';
   const onlineMovementSort = useMemo(() => {
     if (!isOnlineTournamentMode) {
       return { schema: movementData, toegepast: false as const, conflictReason: undefined };
@@ -3086,6 +3090,23 @@ export function TdDashboard({
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
   const [lastResponse, setLastResponse] = useState<unknown>(initialLastResponse);
+  const [testFillRequestKey, setTestFillRequestKey] = useState<number>(0);
+
+  const handleOnlineResponseLog = useCallback((entry: OnlineClientResponseLog) => {
+    setLastResponse({
+      timestamp: entry.timestamp,
+      method: entry.method,
+      url: entry.url,
+      status: entry.status,
+      ok: entry.ok,
+      ...(entry.errorCode ? { errorCode: entry.errorCode } : {}),
+      data: entry.data,
+    });
+  }, []);
+
+  useEffect(() => {
+    return subscribeOnlineClientResponse(handleOnlineResponseLog);
+  }, [handleOnlineResponseLog]);
 
   useEffect(() => {
     return () => {
@@ -4705,7 +4726,7 @@ export function TdDashboard({
           </div>
         )}
 
-        {trimmedTournamentId && tdToken && isOnlineTournamentMode && (
+        {trimmedTournamentId && tdToken && isOnlineTournamentMode ? (
           <TdOnlineTournamentPanel
             workerUrl={workerUrl}
             tournamentId={trimmedTournamentId}
@@ -4713,6 +4734,8 @@ export function TdDashboard({
             createdRecoveryCode={createdTdRecoveryCode}
             playerBaseUrl={playerBaseUrl}
             refreshKey={onlinePanelRefreshKey}
+            testFillRequestKey={testFillRequestKey}
+            onLastResponse={handleOnlineResponseLog}
             onStatusChange={(nextStatus, updated) => {
               setStatusData((prev) => ({
                 ...(prev ?? {}),
@@ -4730,10 +4753,19 @@ export function TdDashboard({
               onOnlineTournamentStatusChanged?.();
             }}
           />
+        ) : (
+          !DEPRECATED_PHYSICAL_FLOW_ENABLED && (
+            <section
+              data-testid="td-online-empty-selection"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs text-slate-600 dark:text-slate-300"
+            >
+              {t('onlineTournaments.geenOnlineToernooiGeselecteerd')}
+            </section>
+          )
         )}
 
-        {/* Fysieke zaal-secties (worden in de online 7-stappen flowchart volledig weggelaten uit de DOM) */}
-        {!isOnlineFlowchartActive && (
+        {/* Oude fysieke zaal-secties (Sessie 465: verborgen/deprecated, code behouden tot opschoning) */}
+        {DEPRECATED_PHYSICAL_FLOW_ENABLED && !isOnlineFlowchartActive && (
         <div className="space-y-4">
         {/* 1. Verbindings- & toernooibalk (fysieke modus en algemeen beheer) */}
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
@@ -6695,6 +6727,17 @@ export function TdDashboard({
                   ? JSON.stringify(redactTdResponse(lastResponse), null, 2)
                   : t('tdDashboard.geenResponsLabel')}
               </pre>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                data-testid="td-debug-fill-test-names-btn"
+                onClick={() => setTestFillRequestKey((prev) => prev + 1)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 text-[11px] font-semibold cursor-pointer"
+              >
+                <span>{t('onlineTournaments.debugVulTestnamenKnop')}</span>
+              </button>
             </div>
 
             {/* Puur lokaal TD-adresboek beheer (localStorage, niets naar de server) */}

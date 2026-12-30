@@ -2811,6 +2811,18 @@ Status: actief
 Bron: sessie 463
 Besluit: Print-opmaak gebruikt Tailwind `print:`-klassen (`print:hidden`, `print:bg-white`, `print:border-slate-400`) zonder apart CSS-bestand —
 Reden: houdt de styling conform projectconventies volledig in Tailwind CSS.
+
+### UI-S465-1
+Status: actief
+Bron: sessie 465
+Besluit: Spellenoverzicht in Stap 3 hergebruikt een lokale hand-formatter zonder import uit `TdDashboard.tsx` —
+Reden: voorkomt circulaire imports tussen `TdDashboard` en `TdOnlineTournamentPanel`.
+
+### UI-S465-2
+Status: actief
+Bron: sessie 465
+Besluit: De preflight-check is bewust niet-blokkerend —
+Reden: de TD ziet directe waarschuwingen vóór start/volgende ronde zonder het testen of noodingrepen te blokkeren.
 <!-- END GENERATED DECISIONS -->
 
 

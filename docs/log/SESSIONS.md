@@ -482,5 +482,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 462 | "Sessie 462 (na Alpha 1.2.0) — PUT /tournaments/:id/seating uitgelijnd op pairSeating-contract" | tournaments | 4 | – |
 | 463 | "Sessie 463 (na Alpha 1.2.0) — Overzicht ronden (Tafel × Ronde-matrix & Per paar) in Stap 4 en Stap 5" | ui | 4 | – |
 | 464 | "Sessie 464 (na Alpha 1.2.0) — Conflict-vrije spelgroep-herberekening in online 7-stappen flowchart" | tournaments | 5 | – |
+| 465 | "Sessie 465 (na Alpha 1.2.0) — Fysieke zaalmodus uitfaseren & online 7-stappen tools verbeteren" | tournaments | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -58,6 +58,8 @@ import {
   substituteOnlineSeat,
   updateOnlineTournament,
   updateTournamentRegistration,
+  parseOnlinePbnBoards,
+  type OnlineClientResponseLog,
   type OnlineAdmissionMode,
   type OnlineCompetitionSummary,
   type OnlineMovementSummary,
@@ -86,6 +88,7 @@ import {
 } from '../storage/tdAddressBook';
 import { EuropeanDateTimePicker } from '../ui/components/EuropeanDateTimePicker';
 import { RoundScheduleOverview } from './RoundScheduleOverview';
+import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -101,6 +104,8 @@ export interface TdOnlineTournamentPanelProps {
   createdRecoveryCode?: string | null;
   playerBaseUrl?: string;
   refreshKey?: number;
+  testFillRequestKey?: number;
+  onLastResponse?: (entry: OnlineClientResponseLog) => void;
   onStatusChange?: (status: OnlineTournamentStatus, updated: OnlineTournamentSummary) => void;
 }
 
@@ -125,6 +130,125 @@ function countPbnDeals(rawPbn: string): number {
   return matches ? matches.length : 0;
 }
 
+const DEBUG_TEST_PAIRS: ReadonlyArray<{ player1: string; player2: string }> = [
+  { player1: 'Jan Jansen', player2: 'Piet Pietersen' },
+  { player1: 'Anna de Vries', player2: 'Ben Bakker' },
+  { player1: 'Cora Visser', player2: 'Dirk Smit' },
+  { player1: 'Eva Meijer', player2: 'Fons Boer' },
+  { player1: 'Gert Mulder', player2: 'Henk Bos' },
+  { player1: 'Ida Vos', player2: 'Jaap Peters' },
+];
+
+export interface OnlinePreflightIssues {
+  hasAnyIssue: boolean;
+  boardCountMismatch: { actual: number; expected: number } | null;
+  missingPairNumbers: number[];
+  placeholderPairNumbers: number[];
+}
+
+export function computeOnlinePreflightIssues(params: {
+  boardsCount: number;
+  movementRounds: number;
+  movementBoardsPerRound: number;
+  pairCount: number;
+  hasBye: boolean;
+  seating: readonly OnlineSeatingAssignment[];
+  registrations: readonly OnlineRegistration[];
+}): OnlinePreflightIssues {
+  const expectedBoards =
+    params.movementRounds > 0 && params.movementBoardsPerRound > 0
+      ? Math.floor(params.movementRounds) * Math.floor(params.movementBoardsPerRound)
+      : 0;
+  const boardCountMismatch =
+    expectedBoards > 0 && params.boardsCount !== expectedBoards
+      ? { actual: Math.max(0, Math.floor(params.boardsCount)), expected: expectedBoards }
+      : null;
+
+  const regById = new Map<string, OnlineRegistration>();
+  for (const reg of params.registrations) {
+    regById.set(reg.pairId, reg);
+  }
+
+  const missingPairNumbers: number[] = [];
+  const placeholderPairNumbers: number[] = [];
+  const byeSlots = params.seating.filter((s) => !s.pairId);
+  const allowedByeCount = params.hasBye ? 1 : 0;
+
+  if (byeSlots.length > allowedByeCount) {
+    for (const slot of byeSlots.slice(allowedByeCount > 0 ? 1 : 0)) {
+      missingPairNumbers.push(slot.pairNo);
+    }
+  } else if (params.seating.length === 0 && params.pairCount > 0) {
+    const expectedReal = params.hasBye ? Math.max(1, params.pairCount - 1) : params.pairCount;
+    for (let i = 1; i <= expectedReal; i += 1) {
+      missingPairNumbers.push(i);
+    }
+  }
+
+  for (const slot of params.seating) {
+    if (!slot.pairId) continue;
+    const reg = regById.get(slot.pairId);
+    if (!reg) {
+      if (!missingPairNumbers.includes(slot.pairNo)) {
+        missingPairNumbers.push(slot.pairNo);
+      }
+      continue;
+    }
+    const p1 = reg.playerName.trim();
+    const p2 = (reg.partnerName ?? '').trim();
+    if (!p1 || !p2 || heeftPlaceholderSpelersNaam(p1) || heeftPlaceholderSpelersNaam(p2)) {
+      placeholderPairNumbers.push(slot.pairNo);
+    }
+  }
+
+  const hasAnyIssue =
+    boardCountMismatch !== null ||
+    missingPairNumbers.length > 0 ||
+    placeholderPairNumbers.length > 0;
+  return {
+    hasAnyIssue,
+    boardCountMismatch,
+    missingPairNumbers,
+    placeholderPairNumbers,
+  };
+}
+
+function formatLocalizedPbnHandForPreview(pbnHand: string, lang: 'nl' | 'en' | 'fr'): string {
+  const parts = pbnHand.trim().split('.');
+  const suits = ['♠', '♥', '♦', '♣'] as const;
+  const mapRanks = (suitText: string): string => {
+    const cleaned = suitText.trim();
+    if (!cleaned) return '—';
+    return cleaned
+      .replace(/T/g, '10')
+      .replace(/K/g, lang === 'nl' ? 'H' : lang === 'fr' ? 'R' : 'K')
+      .replace(/Q/g, lang === 'nl' ? 'V' : lang === 'fr' ? 'D' : 'Q')
+      .replace(/J/g, lang === 'nl' ? 'B' : lang === 'fr' ? 'V' : 'J');
+  };
+  return suits.map((sym, idx) => `${sym} ${mapRanks(parts[idx] ?? '')}`).join(' · ');
+}
+
+function formatLocalizedDealHandsForPreview(
+  pbnDeal: string,
+  lang: 'nl' | 'en' | 'fr'
+): Array<{ seatLabel: string; handText: string }> {
+  const match = pbnDeal.trim().match(/^([NESW]):(.+)$/i);
+  if (!match) return [];
+  const order: Array<'N' | 'E' | 'S' | 'W'> = ['N', 'E', 'S', 'W'];
+  const startIdx = order.indexOf(match[1].toUpperCase() as 'N' | 'E' | 'S' | 'W');
+  if (startIdx < 0) return [];
+  const hands = match[2].trim().split(/\s+/);
+  const labelFor = (seat: 'N' | 'E' | 'S' | 'W'): string => {
+    if (lang === 'nl') return seat === 'E' ? 'O' : seat === 'S' ? 'Z' : seat;
+    if (lang === 'fr') return seat === 'W' ? 'O' : seat;
+    return seat;
+  };
+  return hands.slice(0, 4).map((raw, idx) => ({
+    seatLabel: labelFor(order[(startIdx + idx) % 4]),
+    handText: formatLocalizedPbnHandForPreview(raw, lang),
+  }));
+}
+
 export function TdOnlineTournamentPanel({
   workerUrl,
   tournamentId,
@@ -137,12 +261,15 @@ export function TdOnlineTournamentPanel({
   createdRecoveryCode = null,
   playerBaseUrl,
   refreshKey = 0,
+  testFillRequestKey = 0,
+  onLastResponse,
   onStatusChange,
 }: TdOnlineTournamentPanelProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, taal } = useTranslation();
   const opts = {
     ...(workerUrl ? { workerUrl } : {}),
     ...(fetchImpl ? { fetchImpl } : {}),
+    ...(onLastResponse ? { onLastResponse } : {}),
   };
 
   const initialParts = isoToEuropeanDateAndTime(initialDetail?.scheduledAt ?? initialDetail?.date);
@@ -216,6 +343,8 @@ export function TdOnlineTournamentPanel({
   );
   const [pbnText, setPbnText] = useState<string>('');
   const pbnInputRef = useRef<HTMLInputElement | null>(null);
+  const lastHandledTestFillRef = useRef<number>(testFillRequestKey);
+  const testFillIndexRef = useRef<number>(0);
 
   // Stap 4: Indeling (incl. BYE / stilzit)
   const [seatingDraft, setSeatingDraft] = useState<OnlineSeatingAssignment[]>(() => {
@@ -330,6 +459,21 @@ export function TdOnlineTournamentPanel({
     if (initialDetail && refreshKey === 0) return;
     void loadDetail();
   }, [initialDetail, refreshKey, loadDetail]);
+
+  // Snelle testvulling vanuit ⚙ Geavanceerd / Debug
+  useEffect(() => {
+    if (testFillRequestKey > lastHandledTestFillRef.current) {
+      lastHandledTestFillRef.current = testFillRequestKey;
+      const sample = DEBUG_TEST_PAIRS[testFillIndexRef.current % DEBUG_TEST_PAIRS.length];
+      testFillIndexRef.current += 1;
+      setByTdOpen(true);
+      setByTdPlayer1(sample.player1);
+      setByTdPlayer2(sample.player2);
+      setByTdPlayer3('');
+      setByTdTrioChoice('12');
+      setNoticeMsg(t('onlineTournaments.debugTestnamenIngevuldMelding'));
+    }
+  }, [testFillRequestKey, t]);
 
   // Lokaal TD-adresboek synchroniseren bij event en automatisch vullen vanuit goedgekeurde paren
   useEffect(() => {
@@ -767,13 +911,22 @@ export function TdOnlineTournamentPanel({
               tdToken,
               opts
             );
+      const nextPbnText =
+        result.pbnText ??
+        result.storedBoards?.pbnText ??
+        (boardsMode === 'pbn' ? pbnText.trim() : '');
       setDetail((prev) =>
         prev
           ? {
               ...prev,
               boardsCount: result.boardsCount,
               boards: result.boards,
-              ...(result.storedBoards ? { storedBoards: result.storedBoards } : {}),
+              storedBoards: result.storedBoards ?? {
+                source: boardsMode === 'generate' ? 'GENERATED' : 'PBN_IMPORT',
+                count: result.boardsCount,
+                ...(nextPbnText ? { pbnText: nextPbnText } : {}),
+                ...(result.updatedAt !== undefined ? { updatedAt: result.updatedAt } : {}),
+              },
               ...(result.updatedAt !== undefined ? { boardsUpdatedAt: result.updatedAt } : {}),
             }
           : prev
@@ -897,6 +1050,102 @@ export function TdOnlineTournamentPanel({
   };
 
   const pbnDealCount = countPbnDeals(pbnText);
+  const effectiveSessionPbn =
+    detail?.storedBoards?.pbnText?.trim() ||
+    detail?.sessionPbn?.trim() ||
+    (boardsMode === 'pbn' ? pbnText.trim() : '');
+  const previewBoards = useMemo(() => {
+    if (effectiveSessionPbn) {
+      const parsed = parseOnlinePbnBoards(effectiveSessionPbn);
+      if (parsed.length > 0) return parsed;
+    }
+    return (detail?.boards ?? [])
+      .filter((b) => typeof b.deal === 'string' && b.deal.trim().length > 0)
+      .map((b) => ({
+        boardNo: b.boardNo,
+        dealer: b.dealer ?? 'N',
+        vulnerable: b.vulnerable ?? 'None',
+        deal: b.deal as string,
+      }));
+  }, [effectiveSessionPbn, detail?.boards]);
+
+  const preflightIssues = useMemo(
+    () =>
+      computeOnlinePreflightIssues({
+        boardsCount: boardsCountReady,
+        movementRounds:
+          detail?.movement?.rounds ?? (Number(movementRounds) || detail?.rounds || Number(rounds) || 0),
+        movementBoardsPerRound:
+          detail?.movement?.boardsPerRound ??
+          (Number(movementBoardsPerRound) || detail?.boardsPerRound || Number(boardsPerRound) || 0),
+        pairCount: detail?.movement?.pairCount ?? (Number(movementPairCount) || approvedRegistrations.length),
+        hasBye:
+          detail?.movement?.hasBye ??
+          ((detail?.movement?.pairCount ?? approvedRegistrations.length) % 2 === 1),
+        seating: effectiveSeating,
+        registrations: detail?.registrations ?? [],
+      }),
+    [
+      boardsCountReady,
+      detail?.movement,
+      detail?.rounds,
+      detail?.boardsPerRound,
+      detail?.registrations,
+      movementRounds,
+      movementBoardsPerRound,
+      movementPairCount,
+      rounds,
+      boardsPerRound,
+      approvedRegistrations.length,
+      effectiveSeating,
+    ]
+  );
+
+  const renderPreflightWarning = (): ReactElement | null => {
+    if (!preflightIssues.hasAnyIssue) return null;
+    const roundsForLabel =
+      detail?.movement?.rounds ?? (Number(movementRounds) || detail?.rounds || Number(rounds) || 0);
+    const bprForLabel =
+      detail?.movement?.boardsPerRound ??
+      (Number(movementBoardsPerRound) || detail?.boardsPerRound || Number(boardsPerRound) || 0);
+    return (
+      <div
+        data-testid="td-online-preflight-warning"
+        role="alert"
+        className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-950 dark:text-amber-100 space-y-1 tabular-nums"
+      >
+        <div className="font-bold">{t('onlineTournaments.preflightTitel')}</div>
+        <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+          {preflightIssues.boardCountMismatch && (
+            <li>
+              {t('onlineTournaments.preflightBordenMismatch')
+                .replace('{actual}', String(preflightIssues.boardCountMismatch.actual))
+                .replace('{expected}', String(preflightIssues.boardCountMismatch.expected))
+                .replace('{rounds}', String(roundsForLabel))
+                .replace('{boardsPerRound}', String(bprForLabel))}
+            </li>
+          )}
+          {preflightIssues.missingPairNumbers.length > 0 && (
+            <li>
+              {t('onlineTournaments.preflightOntbrekendeParen').replace(
+                '{pairs}',
+                preflightIssues.missingPairNumbers.map((n) => `#${n}`).join(', ')
+              )}
+            </li>
+          )}
+          {preflightIssues.placeholderPairNumbers.length > 0 && (
+            <li>
+              {t('onlineTournaments.preflightPlaceholderNamen').replace(
+                '{pairs}',
+                preflightIssues.placeholderPairNumbers.map((n) => `#${n}`).join(', ')
+              )}
+            </li>
+          )}
+        </ul>
+      </div>
+    );
+  };
+
   const canAddPairByTd = status === 'OPEN' || status === 'CLOSED';
   const filteredAddressBookPairs = filterTdAddressBookPairs(addressBook.pairs, byTdPairSearch);
 
@@ -1909,17 +2158,30 @@ export function TdOnlineTournamentPanel({
               </button>
             </div>
 
-            <div
-              data-testid="td-boards-ready-status"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold tabular-nums"
-            >
-              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>
-                {t('onlineTournaments.spellenGereedStatus').replace(
-                  '{count}',
-                  String(boardsCountReady)
-                )}
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {effectiveSessionPbn && (
+                <button
+                  type="button"
+                  data-testid="td-step3-download-pbn-btn"
+                  onClick={() => triggerPbnDownload(`${tournamentId}.pbn`, effectiveSessionPbn)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 font-semibold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.downloadSessiePbnKnop')}</span>
+                </button>
+              )}
+              <div
+                data-testid="td-boards-ready-status"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold tabular-nums"
+              >
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {t('onlineTournaments.spellenGereedStatus').replace(
+                    '{count}',
+                    String(boardsCountReady)
+                  )}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -1991,6 +2253,48 @@ export function TdOnlineTournamentPanel({
               >
                 {t('onlineTournaments.opslaanKnop')}
               </button>
+            </div>
+          )}
+
+          {previewBoards.length > 0 && (
+            <div
+              data-testid="td-online-boards-preview"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-2.5 space-y-2"
+            >
+              <div className="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 tabular-nums">
+                {t('onlineTournaments.spellenOverzichtTitel')} ({previewBoards.length})
+              </div>
+              <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                {previewBoards.map((board) => {
+                  const hands = formatLocalizedDealHandsForPreview(board.deal, taal);
+                  return (
+                    <div
+                      key={board.boardNo}
+                      data-testid={`td-online-board-row-${board.boardNo}`}
+                      className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-[11px] space-y-1"
+                    >
+                      <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          {t('tdDashboard.bordKortLabel')} {board.boardNo}
+                        </span>
+                        <span>{board.dealer}</span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {board.vulnerable}
+                        </span>
+                      </div>
+                      {hands.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 text-[10px] font-mono text-slate-700 dark:text-slate-200">
+                          {hands.map((h) => (
+                            <div key={h.seatLabel} className="truncate">
+                              <span className="font-bold">{h.seatLabel}:</span> {h.handText}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -2076,6 +2380,8 @@ export function TdOnlineTournamentPanel({
               </div>
             ))}
           </div>
+
+          {renderPreflightWarning()}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
@@ -2571,6 +2877,8 @@ export function TdOnlineTournamentPanel({
                 </button>
               </div>
             </div>
+
+            {renderPreflightWarning()}
 
             {/* Volgende ronde starten + inline bevestiging */}
             <div className="flex flex-wrap items-center justify-end gap-2">
