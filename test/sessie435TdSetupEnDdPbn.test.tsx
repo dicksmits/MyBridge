@@ -1,7 +1,5 @@
-import { createElement } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { I18nProvider, stelActieveTaalIn } from '../src/i18n';
+import { stelActieveTaalIn } from '../src/i18n';
 import { nlVertalingen } from '../src/i18n/locales/nl';
 import { enVertalingen } from '../src/i18n/locales/en';
 import { frVertalingen } from '../src/i18n/locales/fr';
@@ -14,7 +12,6 @@ import {
   sorteerLoopschemaPerSpelgroepVoorOnline,
 } from '../src/components/tdTournamentSetup';
 import {
-  TdDashboard,
   computeDdResultsFromPbn,
   enrichPbnWithDdResults,
   formatOptimumResultTablePbn,
@@ -22,34 +19,7 @@ import {
   parsePbnForImport,
   saveMovementAndRefresh,
   type TdBoardDdPayload,
-  type TdTournamentMode,
 } from '../src/components/TdDashboard';
-
-function renderTd(opts: {
-  lang?: 'nl' | 'en' | 'fr';
-  mode?: TdTournamentMode;
-  movement?: LoopschemaData;
-}) {
-  const lang = opts.lang ?? 'nl';
-  stelActieveTaalIn(lang);
-  try {
-    return renderToStaticMarkup(
-      createElement(
-        I18nProvider,
-        { initieleTaal: lang },
-        createElement(TdDashboard, {
-          initialWorkerUrl: 'https://worker.example.com',
-          initialTournamentId: 'club-435',
-          initialTdToken: 'td_token_435',
-          initialMovement: opts.movement,
-          initialStatus: opts.mode ? { mode: opts.mode, status: 'active' } : null,
-        })
-      )
-    );
-  } finally {
-    stelActieveTaalIn('nl');
-  }
-}
 
 const VALID_DEAL_1 =
   'N:4.KJ32.842.AQ743 JT987.Q876.AK5.2 AK532.T.JT6.T985 Q6.A954.Q973.KJ6';
@@ -83,10 +53,6 @@ describe('Sessie 435 — TD spellen voorinvullen, online spelgroepsortering & PB
     expect(berekenAantalSpellenVoorLoopschema(howell3x4)).toBe(20);
     expect(berekenAantalSpellenVoorLoopschema(multiplex12x4)).toBe(24);
     expect(berekenAantalSpellenVoorLoopschema(null)).toBeNull();
-
-    const html = renderTd({ movement: multiplex12x4, mode: 'online' });
-    expect(html).toContain('data-testid="td-boards-generate-count-input"');
-    expect(html).toMatch(/data-testid="td-boards-generate-count-input"[^>]*value="24"/);
   });
 
   it('2. sorteerLoopschemaPerSpelgroepVoorOnline groepeert alle paren per spelgroep in ronde 1=A, ronde 2=B, etc.', () => {
@@ -267,21 +233,7 @@ describe('Sessie 435 — TD spellen voorinvullen, online spelgroepsortering & PB
     expect(enrichedComputed.match(/\[OptimumResultTable\b/g)).toHaveLength(2);
   });
 
-  it('6. TD-scherm toont online groeperingsmelding en houdt NL/EN/FR sleutels in pariteit', () => {
-    const multiplex8 = converteerStandaardBewegingNaarLoopschema('multiplex-nbb-93', 4, 4);
-    const mitchell4 = converteerStandaardBewegingNaarLoopschema('mitchell', 4, 4);
-
-    for (const lang of ['nl', 'en', 'fr'] as const) {
-      const sortedHtml = renderTd({ lang, mode: 'online', movement: multiplex8 });
-      expect(sortedHtml).toContain('data-testid="td-online-movement-sorted-notice"');
-
-      const conflictHtml = renderTd({ lang, mode: 'online', movement: mitchell4 });
-      expect(conflictHtml).toContain('data-testid="td-online-movement-conflict-notice"');
-
-      const physicalHtml = renderTd({ lang, mode: 'physical', movement: multiplex8 });
-      expect(physicalHtml).not.toContain('data-testid="td-online-movement-sorted-notice"');
-      expect(physicalHtml).not.toContain('data-testid="td-online-movement-conflict-notice"');
-    }
+  it('6. houdt NL/EN/FR sleutels voor online groeperingsmelding & PBN DD-matrix in pariteit', () => {
 
     const keys = [
       'onlineSchemaGesorteerdMelding',

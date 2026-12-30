@@ -51,30 +51,6 @@ describe('Sessie 454 — Strenge scheiding Online flowchart vs. Fysieke zaalmodu
     expect(html).not.toContain('data-testid="td-invites-by-table-panel"');
   });
 
-  it('2. houdt de fysieke zaalmodus met QR-codes per tafel/windrichting volledig intact', () => {
-    const html = renderToStaticMarkup(
-      createElement(I18nProvider, {
-        initieleTaal: 'nl',
-        children: createElement(TdDashboard, {
-          initialWorkerUrl: 'https://worker.test',
-          initialTournamentId: 'zaal-454',
-          initialTdToken: 'td-tok-454',
-          initialMode: 'physical',
-          initialStatus: { title: 'Clubavond Zaal', status: 'active', mode: 'physical' },
-          initialInvites: sampleInvites,
-          initialTableInvites: [sampleInvites],
-        }),
-      })
-    );
-
-    expect(html).toContain('data-testid="td-invites-panel"');
-    expect(html).toContain('data-testid="td-invites-by-table-panel"');
-    expect(html).toContain('data-testid="td-status-movement"');
-    expect(html).toContain('data-testid="td-boards-count"');
-    expect(html).not.toContain('data-testid="td-online-tournament-panel"');
-    expect(html).not.toContain('data-testid="td-7step-stepper"');
-  });
-
   it('3. lekt nooit fysieke QR-panelen door bij een online status zonder initialMode', () => {
     const html = renderToStaticMarkup(
       createElement(I18nProvider, {

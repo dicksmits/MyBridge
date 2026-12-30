@@ -6,7 +6,6 @@ import { Header } from '../src/ui/Header';
 import { AppShell } from '../src/ui/components/AppShell';
 import { App } from '../src/App';
 import { TournamentView } from '../src/ui/TournamentView';
-import { TdDashboard } from '../src/components/TdDashboard';
 import { I18nProvider } from '../src/i18n';
 import { parseSnapshotUitHash } from '../src/utils/navigationHistory';
 import { userPreferencesStore } from '../src/stores/userPreferencesStore';
@@ -372,16 +371,6 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       );
       expect(directSimHtml).toContain('data-testid="simulator-verhuisd-melding"');
       expect(directSimHtml).toContain('data-testid="open-td-vanuit-toernooi-btn"');
-
-      // Het volledige loopschema-paneel staat nu in TdDashboard
-      const tdHtml = renderToStaticMarkup(
-        <I18nProvider initieleTaal="nl">
-          <TdDashboard initialTdToken="td_test_273" />
-        </I18nProvider>
-      );
-      expect(tdHtml).toContain('data-testid="loopschema-importer-paneel"');
-      expect(tdHtml).toContain('data-testid="td-loopschema-niet-klaar-hint"');
-      expect(tdHtml).not.toContain('data-testid="paar-loopbriefje-sectie"');
     });
   });
 

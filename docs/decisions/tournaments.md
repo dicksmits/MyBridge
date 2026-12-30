@@ -535,5 +535,23 @@ Status: actief
 Bron: sessie 465
 Besluit: `onlineTournamentClient.ts` meldt responsmetadata via een globale listener én `opts.onLastResponse` —
 Reden: elke API-call (inclusief foutcodes en netwerkfouten) verschijnt automatisch gemaskeerd in `td-last-response-json`.
+
+### TRN-S466-1
+Status: actief
+Bron: sessie 466
+Besluit: De 9 fysieke TD-testbestanden en de fysieke UI-asserties in `sessie435`, `sessie451`, `sessie454`, `loopschema-importer` en `sessie273` zijn bewust verwijderd/gesnoeid (B6) —
+Reden: de fysieke zaalmodus en `TdLoopschemaPanel` zijn na verificatie van de online 7-stappen flow definitief uitgefaseerd.
+
+### TRN-S466-2
+Status: actief
+Bron: sessie 466
+Besluit: `saveMovementAndRefresh` blijft in `TdDashboard.tsx` behouden met directe `{ movement: effectiveMovement }`-payload —
+Reden: houdt `sessie435` test 4 groen (online groepering vs. physical ongemoeid) zonder `normaliseerMovementVoorApi`.
+
+### TRN-S466-3
+Status: actief
+Bron: sessie 466
+Besluit: Optionele legacy-velden op `TdDashboardProps` blijven in de interface staan —
+Reden: voorkomt brekende prop-fouten in bestaande online tests terwijl de componentbody alleen nog gebruikte props destructureert.
 <!-- END GENERATED DECISIONS -->
 

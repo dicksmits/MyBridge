@@ -10,7 +10,6 @@ import {
   exporteerLoopschemaNaarNbbTekst,
 } from '../src/utils/importers/loopschemaImporter';
 import { PbnModal, routeerImportBestand } from '../src/ui/components/PbnModal';
-import { TdLoopschemaPanel } from '../src/components/TdLoopschemaPanel';
 
 const GELDIG_JSON_LOOPSCHEMA = JSON.stringify(
   {
@@ -252,25 +251,6 @@ describe('Sessie 132 — Loopschema-Importer (NBB-rekenprogramma formaat & JSON)
       expect(route.actie).toBe('open-loopschema');
       expect(onImporteerLoopschema).toHaveBeenCalledTimes(1);
       expect(onImporteerLoopschema.mock.calls[0][0].aantalTafels).toBe(3);
-    });
-
-    it('toont een geïmporteerd loopschema én het persoonlijke paar-loopbriefje in TdLoopschemaPanel', () => {
-      const schema = parseLoopschemaJson(GELDIG_JSON_LOOPSCHEMA);
-
-      const htmlView = renderToStaticMarkup(
-        <TdLoopschemaPanel
-          schema={schema}
-          initialSelectedPaar={1}
-        />
-      );
-
-      expect(htmlView).toContain('Clubavond A-Lijn Howell');
-      expect(htmlView).toContain('data-testid="loopschema-importer-paneel"');
-      expect(htmlView).toContain('data-testid="paar-loopbriefje-sectie"');
-      expect(htmlView).toContain('Loopbriefje voor Paar 1');
-      expect(htmlView).toContain('tegen Paar 6');
-      expect(htmlView).toContain('tegen Paar 3');
-      expect(htmlView).toContain('tegen Paar 5');
     });
   });
 });

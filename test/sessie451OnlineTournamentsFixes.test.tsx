@@ -163,25 +163,7 @@ describe('Sessie 451 — Online toernooien fixes, echt statusbeheer, QR-modus & 
     expect(html).toContain('data-testid="td-online-whatsapp-link-p-1"');
   });
 
-  it('3. verbergt TdOnlineTournamentPanel in fysieke zaalmodus en toont het wel bij online toernooien', () => {
-    const physicalHtml = renderToStaticMarkup(
-      createElement(I18nProvider, {
-        initieleTaal: 'nl',
-        children: createElement(TdDashboard, {
-          initialWorkerUrl: 'https://worker.test',
-          initialTournamentId: 'club-zaal-1',
-          initialTdToken: 'td-tok',
-          initialStatus: {
-            title: 'Fysieke Clubavond',
-            status: 'active',
-            mode: 'physical',
-          },
-        }),
-      })
-    );
-    expect(physicalHtml).not.toContain('data-testid="td-online-tournament-panel"');
-    expect(physicalHtml).not.toContain('data-testid="td-online-status-btn-OPEN"');
-
+  it('3. toont TdOnlineTournamentPanel voor online toernooien in TdDashboard', () => {
     const onlineHtml = renderToStaticMarkup(
       createElement(I18nProvider, {
         initieleTaal: 'nl',
