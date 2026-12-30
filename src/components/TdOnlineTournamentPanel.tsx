@@ -754,6 +754,11 @@ export function TdOnlineTournamentPanel({
   };
 
   const handleSaveSeating = async (): Promise<void> => {
+    if (seatingDraft.length === 0) {
+      setNoticeMsg(null);
+      setErrorMsg(t('onlineTournaments.foutIndelingLeeg'));
+      return;
+    }
     setIsBusy(true);
     setErrorMsg(null);
     setNoticeMsg(null);

@@ -1034,7 +1034,7 @@ export async function fetchOnlineTournamentDetail(
     storedBoards?.count ??
     (boards.length > 0 ? boards.length : undefined);
   const boardsUpdatedAt = storedBoards?.updatedAt;
-  const seating = normalizeSeating(data.seating);
+  const seating = normalizeSeating(data.pairSeating ?? data.seating);
   const myResult = normalizeParticipantResult(data.myResult);
   const currentRound = asFiniteNumber(data.currentRound);
   const tables = normalizeRuntimeTables(data.tables);
@@ -1425,7 +1425,25 @@ export function buildOnlineSeatingSlots(
 }
 
 /**
- * Slaat de definitieve paarindeling (incl. eventuele BYE/stilzit) op via PUT /tournaments/:id/seating.
+ * Zet de interne indeling om naar het exacte tournamentDo.ts-contract:
+ * `{ pairNumber: integer >= 1, pairId: "<pairId>" | "BYE" }`.
+ */
+export function buildPairSeatingPayload(
+  seating: readonly OnlineSeatingAssignment[]
+): Array<{ pairNumber: number; pairId: string }> {
+  return seating.map((slot, index) => {
+    const rawNo = Number(slot.pairNo);
+    const pairNumber =
+      Number.isFinite(rawNo) && rawNo >= 1 ? Math.floor(rawNo) : index + 1;
+    const rawId = typeof slot.pairId === 'string' ? slot.pairId.trim() : '';
+    const pairId = rawId && rawId.toUpperCase() !== 'BYE' ? rawId : 'BYE';
+    return { pairNumber, pairId };
+  });
+}
+
+/**
+ * Slaat de definitieve paarindeling (incl. eventuele BYE/stilzit) op via PUT /tournaments/:id/seating
+ * volgens het exacte tournamentDo.ts-contract `{ pairSeating: [{ pairNumber, pairId }] }`.
  */
 export async function saveOnlineTournamentSeating(
   tournamentId: string,
@@ -1433,25 +1451,32 @@ export async function saveOnlineTournamentSeating(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlineSeatingAssignment[]> {
+  const pairSeating = buildPairSeatingPayload(seating);
+  if (pairSeating.length === 0) {
+    throw new OnlineTournamentApiError('INVALID_SEATING', 'pairSeating must not be empty', 400);
+  }
   const baseUrl = resolveBaseUrl(opts);
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  const trimmedTdToken = tdToken.trim();
+  const trimmedAdminKey = opts?.adminKey?.trim() ?? '';
+  if (trimmedTdToken) {
+    headers['X-TD-Token'] = trimmedTdToken;
+  }
+  if (trimmedAdminKey) {
+    headers['X-Admin-Key'] = trimmedAdminKey;
+  }
   const data = (await requestJson(
     `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/seating`,
     {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
-      body: JSON.stringify({
-        seating: seating.map((s) => ({
-          pairNo: s.pairNo,
-          pairId: s.pairId,
-        })),
-      }),
+      headers,
+      body: JSON.stringify({ pairSeating }),
     },
     opts
   )) as Record<string, unknown>;
-  const normalized = normalizeSeating(data.seating);
+  const normalized = normalizeSeating(data.pairSeating ?? data.seating);
   return normalized.length > 0 ? normalized : [...seating];
 }
 
@@ -1748,6 +1773,8 @@ export function getOnlineTournamentErrorKey(code: string): string {
       return 'errorInvalidMovement';
     case 'INVALID_BOARDS':
       return 'errorInvalidBoards';
+    case 'INVALID_SEATING':
+      return 'errorInvalidSeating';
     case 'UNAUTHORIZED':
     case 'FORBIDDEN':
     case 'HTTP_401':

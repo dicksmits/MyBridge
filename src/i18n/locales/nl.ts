@@ -2875,6 +2875,8 @@ export const nlVertalingen = {
     errorInvalidPlayerName: 'Ongeldige spelersnaam. Vul een geldige naam in (minimaal 2 tekens).',
     errorInvalidMovement: 'Ongeldig loopschema.',
     errorInvalidBoards: 'Ongeldige spellen.',
+    errorInvalidSeating: 'Ongeldige paarindeling.',
+    foutIndelingLeeg: 'Er zijn nog geen paren ingedeeld om op te slaan.',
     veldDatumPlaceholder: 'dd-mm-jjjj',
     veldTijd: 'Tijd (24u)',
     veldTijdPlaceholder: '19:30',

@@ -2888,6 +2888,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     errorInvalidPlayerName: 'Nom de joueur invalide. Veuillez saisir un nom valide (au moins 2 caractères).',
     errorInvalidMovement: 'Schéma de déplacement invalide.',
     errorInvalidBoards: 'Donnes invalides.',
+    errorInvalidSeating: 'Placement des paires invalide.',
+    foutIndelingLeeg: 'Aucune paire n’est encore placée à enregistrer.',
     veldDatumPlaceholder: 'jj-mm-aaaa',
     veldTijd: 'Heure (24h)',
     veldTijdPlaceholder: '19:30',

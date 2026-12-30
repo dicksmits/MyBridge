@@ -2882,6 +2882,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     errorInvalidPlayerName: 'Invalid player name. Please enter a valid name (at least 2 characters).',
     errorInvalidMovement: 'Invalid movement schedule.',
     errorInvalidBoards: 'Invalid boards.',
+    errorInvalidSeating: 'Invalid pair seating.',
+    foutIndelingLeeg: 'No pairs have been assigned yet to save.',
     veldDatumPlaceholder: 'dd-mm-yyyy',
     veldTijd: 'Time (24h)',
     veldTijdPlaceholder: '19:30',
