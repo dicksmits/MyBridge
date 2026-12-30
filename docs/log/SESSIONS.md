@@ -478,5 +478,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 458 | "Sessie 458 (na Alpha 1.2.0) — Volledige boards- en PBN-payload voor PUT /tournaments/:id/boards" | tournaments | 4 | – |
 | 459 | "Sessie 459 (na Alpha 1.2.0) — PUT /tournaments/:id/boards uitgelijnd op TournamentDO StoredBoards" | tournaments | 1 | – |
 | 460 | "Sessie 460 (na Alpha 1.2.0) — Ontbrekende i18n-sleutels, invallers & driemanschap in + Paar toevoegen" | ui | 4 | – |
+| 461 | "Sessie 461 (na Alpha 1.2.0) — Driemanschap 2-uit-3 paarselectie & reserve bij Stoel vervangen" | ui | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -807,5 +807,11 @@ Status: actief
 Bron: sessie 459
 Besluit: Bestaande tests in `test/sessie458OnlineBoardsPayload.test.tsx` zijn bewust aangepast van de oude `{ boards, pbn }` aanname naar `{ source, count, pbnText, ddResults? }` en `StoredBoards` responsverwerking —
 Reden: in Sessie 458 ontbrak de Worker-broncode; in Sessie 459 is het exacte `tournamentDo.ts`-contract aangeleverd (B6).
+
+### PRC-S461-1
+Status: actief
+Bron: sessie 461
+Besluit: De weergave-assertie in `test/sessie460ByTdTrioAndSubstitute.test.tsx` voor `formatTdAddressBookPairLabel` is bewust bijgewerkt van `'Anna Jansen & Ben Pieters / Cora Smit'` naar `'Anna Jansen · Ben Pieters · Cora Smit'` —
+Reden: het driemanschap is een pool van drie gelijkwaardige spelers en mag geen vaste `"B / C"`-koppeling suggereren (B6).
 <!-- END GENERATED DECISIONS -->
 

@@ -34,12 +34,78 @@ export function buildBackendPartnerName(
   return undefined;
 }
 
+export type TrioSelection = '12' | '13' | '23';
+
+export interface ResolvedTrioPair {
+  player1Name: string;
+  player2Name: string;
+  reserveName: string;
+}
+
+/**
+ * Kiest exact 2 spelers uit een driemanschap zonder namen aan elkaar te plakken.
+ */
+export function resolveTrioPair(
+  player1Name: string,
+  player2Name: string,
+  player3Name: string,
+  selection: TrioSelection
+): ResolvedTrioPair {
+  const p1 = player1Name.trim().replace(/\s+/g, ' ');
+  const p2 = player2Name.trim().replace(/\s+/g, ' ');
+  const p3 = player3Name.trim().replace(/\s+/g, ' ');
+  if (selection === '13') {
+    return { player1Name: p1, player2Name: p3, reserveName: p2 };
+  }
+  if (selection === '23') {
+    return { player1Name: p2, player2Name: p3, reserveName: p1 };
+  }
+  return { player1Name: p1, player2Name: p2, reserveName: p3 };
+}
+
+/**
+ * Vindt de reserve-speler(s) uit opgeslagen driemanschappen voor de spelende paren aan een tafel.
+ */
+export function findTrioReservesForTable(
+  pairs: readonly TdAddressBookPair[],
+  nsLabel: string,
+  ewLabel: string
+): string[] {
+  const sideLabels = [nsLabel.toLowerCase(), ewLabel.toLowerCase()];
+  const reserves: string[] = [];
+  const seen = new Set<string>();
+
+  for (const pair of pairs) {
+    if (!pair.player1Name || !pair.player2Name || !pair.player3Name) continue;
+    const members = [pair.player1Name, pair.player2Name, pair.player3Name];
+    for (const side of sideLabels) {
+      if (!side) continue;
+      const present = members.filter((name) => side.includes(name.toLowerCase()));
+      if (present.length === 2) {
+        const reserve = members.find((name) => !side.includes(name.toLowerCase()));
+        if (reserve) {
+          const key = reserve.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            reserves.push(reserve);
+          }
+        }
+      }
+    }
+  }
+  return reserves;
+}
+
 /**
  * Formatteert een opgeslagen paar of driemanschap leesbaar voor weergave in het keuzemenu.
  */
 export function formatTdAddressBookPairLabel(pair: TdAddressBookPair): string {
-  const partner = buildBackendPartnerName(pair.player2Name, pair.player3Name);
-  return partner ? `${pair.player1Name} & ${partner}` : pair.player1Name;
+  const p2 = pair.player2Name?.trim();
+  const p3 = pair.player3Name?.trim();
+  if (p2 && p3) return `${pair.player1Name} · ${p2} · ${p3}`;
+  if (p2) return `${pair.player1Name} & ${p2}`;
+  if (p3) return `${pair.player1Name} & ${p3}`;
+  return pair.player1Name;
 }
 
 export interface TdAddressBookData {

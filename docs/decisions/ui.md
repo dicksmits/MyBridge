@@ -2793,6 +2793,12 @@ Status: actief
 Bron: sessie 460
 Besluit: Wanneer `Eenmalig / invaller` is aangevinkt slaat de TD-aanmelding het paar en de losse namen niet op in het lokale `tdAddressBook` —
 Reden: voorkomt vervuiling van het adresboek door eenmalige combiparen en invallers.
+
+### UI-S461-1
+Status: actief
+Bron: sessie 461
+Besluit: Bij een driemanschap kiest de TD met één klik exact 2 van de 3 spelers (`A & B`, `A & C` of `B & C`) voor de inschrijving, terwijl de 3e speler als reserve behouden blijft voor Stap 5 —
+Reden: voorkomt samengevoegde `"B / C"`-namen op het schema en de uitslag.
 <!-- END GENERATED DECISIONS -->
 
 

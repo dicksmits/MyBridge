@@ -74,12 +74,14 @@ import {
 } from '../network/onlineTournamentClient';
 import {
   TD_ADDRESS_BOOK_UPDATED_EVENT,
-  buildBackendPartnerName,
   filterTdAddressBookPairs,
+  findTrioReservesForTable,
   formatTdAddressBookPairLabel,
   loadTdAddressBook,
   recordPairsInTdAddressBook,
+  resolveTrioPair,
   type TdAddressBookData,
+  type TrioSelection,
 } from '../storage/tdAddressBook';
 import { EuropeanDateTimePicker } from '../ui/components/EuropeanDateTimePicker';
 
@@ -93,6 +95,7 @@ export interface TdOnlineTournamentPanelProps {
   initialDetail?: OnlineTournamentDetail;
   initialStep?: TdFlowStep;
   initialByTdOpen?: boolean;
+  initialSelectedTableId?: string | null;
   createdRecoveryCode?: string | null;
   playerBaseUrl?: string;
   refreshKey?: number;
@@ -128,6 +131,7 @@ export function TdOnlineTournamentPanel({
   initialDetail,
   initialStep = 1,
   initialByTdOpen = false,
+  initialSelectedTableId = null,
   createdRecoveryCode = null,
   playerBaseUrl,
   refreshKey = 0,
@@ -177,6 +181,7 @@ export function TdOnlineTournamentPanel({
   const [byTdPlayer1, setByTdPlayer1] = useState<string>('');
   const [byTdPlayer2, setByTdPlayer2] = useState<string>('');
   const [byTdPlayer3, setByTdPlayer3] = useState<string>('');
+  const [byTdTrioChoice, setByTdTrioChoice] = useState<TrioSelection>('12');
   const [byTdIsOneOff, setByTdIsOneOff] = useState<boolean>(false);
   const [byTdPairSearch, setByTdPairSearch] = useState<string>('');
   const [byTdResult, setByTdResult] = useState<RegisterPairByTdResult | null>(null);
@@ -222,7 +227,7 @@ export function TdOnlineTournamentPanel({
   });
 
   // Stap 5: Live tafelbeheer, flags & ronde-overgang
-  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
+  const [selectedTableId, setSelectedTableId] = useState<string | null>(initialSelectedTableId);
   const [subSeat, setSubSeat] = useState<OnlineSeatCode>('N');
   const [subNewName, setSubNewName] = useState<string>('');
   const [confirmingResetTableId, setConfirmingResetTableId] = useState<string | null>(null);
@@ -573,23 +578,32 @@ export function TdOnlineTournamentPanel({
     const p1 = byTdPlayer1.trim();
     const p2 = byTdPlayer2.trim();
     const p3 = byTdPlayer3.trim();
-    if (!p1) {
+    const hasFullTrio = Boolean(p1 && p2 && p3);
+    const activePair = hasFullTrio
+      ? resolveTrioPair(p1, p2, p3, byTdTrioChoice)
+      : {
+          player1Name: p1 || p2 || p3,
+          player2Name: p1 ? p2 || p3 || undefined : p2 && p3 ? p3 : undefined,
+        };
+    if (!activePair.player1Name) {
       setErrorMsg(t('onlineTournaments.foutNaamVerplicht'));
       return;
     }
-    const backendPartnerName = buildBackendPartnerName(p2, p3);
     setIsBusy(true);
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
       const result = await registerPairByTd(
         tournamentId,
-        { player1Name: p1, ...(backendPartnerName ? { player2Name: backendPartnerName } : {}) },
+        {
+          player1Name: activePair.player1Name,
+          ...(activePair.player2Name ? { player2Name: activePair.player2Name } : {}),
+        },
         tdToken,
         opts
       );
       setByTdResult(result);
-      if (!byTdIsOneOff) {
+      if (!byTdIsOneOff && p1) {
         const updatedBook = recordPairsInTdAddressBook([
           {
             player1Name: p1,
@@ -602,6 +616,7 @@ export function TdOnlineTournamentPanel({
       setByTdPlayer1('');
       setByTdPlayer2('');
       setByTdPlayer3('');
+      setByTdTrioChoice('12');
       setByTdIsOneOff(false);
       setByTdPairSearch('');
       setNoticeMsg(t('onlineTournaments.tdByTdAangemeldMelding'));
@@ -970,6 +985,7 @@ export function TdOnlineTournamentPanel({
                       setByTdPlayer1(chosen.player1Name);
                       setByTdPlayer2(chosen.player2Name ?? '');
                       setByTdPlayer3(chosen.player3Name ?? '');
+                      setByTdTrioChoice('12');
                       setByTdIsOneOff(false);
                     }}
                     className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
@@ -1035,6 +1051,51 @@ export function TdOnlineTournamentPanel({
                 />
               </label>
             </div>
+
+            {byTdPlayer1.trim() && byTdPlayer2.trim() && byTdPlayer3.trim() && (
+              <div
+                data-testid="td-by-td-trio-picker"
+                className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white/80 dark:bg-slate-900/70 p-2.5 space-y-2"
+              >
+                <div className="font-semibold text-slate-700 dark:text-slate-200">
+                  {t('onlineTournaments.tdDriemanschapKiesPaarLabel')}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(['12', '13', '23'] as const).map((choice) => {
+                    const resolved = resolveTrioPair(
+                      byTdPlayer1,
+                      byTdPlayer2,
+                      byTdPlayer3,
+                      choice
+                    );
+                    const isActive = byTdTrioChoice === choice;
+                    return (
+                      <button
+                        key={choice}
+                        type="button"
+                        data-testid={`td-by-td-trio-btn-${choice}`}
+                        aria-pressed={isActive}
+                        onClick={() => setByTdTrioChoice(choice)}
+                        className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer transition-colors ${
+                          isActive
+                            ? 'bg-emerald-700 text-white border-emerald-700 ring-2 ring-emerald-500/30'
+                            : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                        }`}
+                      >
+                        {resolved.player1Name} &amp; {resolved.player2Name}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                  {t('onlineTournaments.tdDriemanschapReserveLabel').replace(
+                    '{name}',
+                    resolveTrioPair(byTdPlayer1, byTdPlayer2, byTdPlayer3, byTdTrioChoice)
+                      .reserveName
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-200 cursor-pointer select-none">
@@ -2284,6 +2345,34 @@ export function TdOnlineTournamentPanel({
                     <UserCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
                     <span>{t('onlineTournaments.stoelVervangenTitel')}</span>
                   </span>
+                  {(() => {
+                    const reserves = findTrioReservesForTable(
+                      addressBook.pairs,
+                      selectedTable.nsPair,
+                      selectedTable.ewPair
+                    );
+                    if (reserves.length === 0) return null;
+                    return (
+                      <div
+                        data-testid="td-sub-trio-reserves"
+                        className="w-full flex flex-wrap items-center gap-1.5 text-[11px]"
+                      >
+                        <span className="text-slate-600 dark:text-slate-400 font-medium">
+                          {t('onlineTournaments.tdDriemanschapSnelleInvallerLabel')}
+                        </span>
+                        {reserves.map((name) => (
+                          <button
+                            key={name}
+                            type="button"
+                            onClick={() => setSubNewName(name)}
+                            className="px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer"
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
                   <select
                     value={subSeat}
                     onChange={(e) => setSubSeat(e.target.value as OnlineSeatCode)}
@@ -2294,8 +2383,14 @@ export function TdOnlineTournamentPanel({
                     <option value="S">S</option>
                     <option value="W">W</option>
                   </select>
+                  <datalist id="td-sub-ab-players-list">
+                    {addressBook.players.map((pl) => (
+                      <option key={pl.name} value={pl.name} />
+                    ))}
+                  </datalist>
                   <input
                     type="text"
+                    list="td-sub-ab-players-list"
                     value={subNewName}
                     onChange={(e) => setSubNewName(e.target.value)}
                     placeholder={t('onlineTournaments.nieuweNaamLabel')}

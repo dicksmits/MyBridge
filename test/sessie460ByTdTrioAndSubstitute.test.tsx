@@ -126,7 +126,7 @@ describe('Sessie 460 — i18n fix, invallers en driemanschap in + Paar toevoegen
       player2Name: 'Ben Pieters',
       player3Name: 'Cora Smit',
     });
-    expect(formatTdAddressBookPairLabel(book.pairs[0])).toBe('Anna Jansen & Ben Pieters / Cora Smit');
+    expect(formatTdAddressBookPairLabel(book.pairs[0])).toBe('Anna Jansen · Ben Pieters · Cora Smit');
     expect(filterTdAddressBookPairs(book.pairs, 'cora')).toHaveLength(1);
 
     saveTdAddressBook(book);
