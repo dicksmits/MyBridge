@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, type ReactElement, type ChangeEvent } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactElement, type ChangeEvent } from 'react';
 import {
   ArrowRight,
   Check,
@@ -40,11 +40,12 @@ import {
   finalizeOnlineTournament,
   formatEuropeanDateTime,
   formatOnlineTournamentApiError,
-  generateOnlineMovementAssignments,
+  generateOnlineMovementAssignmentsWithStatus,
   getOnlineTournamentErrorKey,
   isoToEuropeanDateAndTime,
   parseCustomMovementJson,
   parseEuropeanDateTimeToIso,
+  regroupOnlineMovementAssignmentsForOnline,
   pauseOnlineRuntime,
   registerPairByTd,
   resetOnlineTable,
@@ -643,6 +644,41 @@ export function TdOnlineTournamentPanel({
     e.target.value = '';
   };
 
+  const movementGroupPreview = useMemo(() => {
+    if (movementType === 'CUSTOM_JSON') {
+      const trimmed = customJsonText.trim();
+      if (!trimmed) return null;
+      try {
+        const parsed = parseCustomMovementJson(trimmed, customJsonFileName ?? undefined);
+        if (!parsed.assignments || parsed.assignments.length === 0) return null;
+        return regroupOnlineMovementAssignmentsForOnline(parsed.assignments, {
+          type: 'CUSTOM_JSON',
+          pairCount: parsed.pairCount,
+          rounds: parsed.rounds,
+          boardsPerRound: parsed.boardsPerRound,
+        });
+      } catch {
+        return null;
+      }
+    }
+    const pairCountNum = Math.max(2, Number(movementPairCount) || 4);
+    const roundsNum = Math.max(1, Number(movementRounds) || 1);
+    const boardsNum = Math.max(1, Number(movementBoardsPerRound) || 4);
+    return generateOnlineMovementAssignmentsWithStatus({
+      type: movementType,
+      pairCount: pairCountNum,
+      rounds: roundsNum,
+      boardsPerRound: boardsNum,
+    });
+  }, [
+    movementType,
+    movementPairCount,
+    movementRounds,
+    movementBoardsPerRound,
+    customJsonText,
+    customJsonFileName,
+  ]);
+
   const handleSaveMovement = async (): Promise<void> => {
     setIsBusy(true);
     setErrorMsg(null);
@@ -650,12 +686,29 @@ export function TdOnlineTournamentPanel({
     try {
       let payload: OnlineMovementSummary;
       if (movementType === 'CUSTOM_JSON') {
-        payload = parseCustomMovementJson(customJsonText, customJsonFileName ?? undefined);
+        const parsed = parseCustomMovementJson(customJsonText, customJsonFileName ?? undefined);
+        const regrouped = parsed.assignments
+          ? regroupOnlineMovementAssignmentsForOnline(parsed.assignments, {
+              type: 'CUSTOM_JSON',
+              pairCount: parsed.pairCount,
+              rounds: parsed.rounds,
+              boardsPerRound: parsed.boardsPerRound,
+            })
+          : null;
+        payload = regrouped
+          ? { ...parsed, assignments: regrouped.assignments }
+          : parsed;
       } else {
         const pairCountNum = Math.max(2, Number(movementPairCount) || 4);
         const roundsNum = Math.max(1, Number(movementRounds) || 1);
         const boardsNum = Math.max(1, Number(movementBoardsPerRound) || 4);
         const movementName = `${movementType} ${pairCountNum} (${roundsNum}x${boardsNum})`;
+        const generated = generateOnlineMovementAssignmentsWithStatus({
+          type: movementType,
+          pairCount: pairCountNum,
+          rounds: roundsNum,
+          boardsPerRound: boardsNum,
+        });
         payload = {
           type: movementType,
           name: movementName,
@@ -663,12 +716,7 @@ export function TdOnlineTournamentPanel({
           hasBye: pairCountNum % 2 === 1,
           rounds: roundsNum,
           boardsPerRound: boardsNum,
-          assignments: generateOnlineMovementAssignments({
-            type: movementType,
-            pairCount: pairCountNum,
-            rounds: roundsNum,
-            boardsPerRound: boardsNum,
-          }),
+          assignments: generated.assignments,
         };
       }
       const saved = await saveOnlineTournamentMovement(tournamentId, payload, tdToken, opts);
@@ -1767,6 +1815,21 @@ export function TdOnlineTournamentPanel({
               {t('onlineTournaments.schemaOpslaanKnop')}
             </button>
           </div>
+
+          {movementGroupPreview && (
+            <div
+              data-testid="td-movement-group-status"
+              className={`min-h-[2.75rem] rounded-lg border px-3 py-2 text-xs flex items-center ${
+                movementGroupPreview.groupedByBoardGroup
+                  ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                  : 'border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100'
+              }`}
+            >
+              {movementGroupPreview.groupedByBoardGroup
+                ? t('tdDashboard.onlineSchemaGesorteerdMelding')
+                : t('tdDashboard.onlineSchemaConflictMelding')}
+            </div>
+          )}
 
           <div
             data-testid="td-movement-summary"

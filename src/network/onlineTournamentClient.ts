@@ -10,6 +10,13 @@ import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movement
 import { generateDeal } from '../engine/composer/handComposerEngine';
 import { bepaalGeverEnKwetsbaarheidVoorBord } from '../engine/dealer';
 import { formatHandNaarPbn, parsePBN } from '../engine/pbn';
+import { sorteerLoopschemaPerSpelgroepVoorOnline } from '../components/tdTournamentSetup';
+import type {
+  LoopschemaData,
+  LoopschemaRonde,
+  LoopschemaTafel,
+  LoopschemaType,
+} from '../utils/importers/loopschemaImporter';
 
 export type OnlineTournamentStatus = 'OPEN' | 'CLOSED' | 'RUNNING' | 'FINISHED';
 export type OnlineTournamentFormat = 'MP' | 'IMP';
@@ -766,11 +773,176 @@ function generateRoundRobinAssignments(
   return out;
 }
 
+export interface OnlineMovementRegroupResult {
+  assignments: OnlineMovementAssignment[];
+  groupedByBoardGroup: boolean;
+  conflictReason?: string;
+}
+
+function toLoopschemaType(type: OnlineMovementType): LoopschemaType {
+  switch (type) {
+    case 'MITCHELL':
+      return 'mitchell';
+    case 'HOWELL':
+      return 'howell';
+    case 'MULTIPLEX':
+      return 'multiplex';
+    case 'CUSTOM_JSON':
+    default:
+      return 'aangepast';
+  }
+}
+
+function parseBoardGroupForSort(boardGroup: string | number): {
+  spelSetNummer: number | null;
+  serieLetter?: string;
+} {
+  if (typeof boardGroup === 'number' && Number.isInteger(boardGroup) && boardGroup >= 1) {
+    return { spelSetNummer: boardGroup };
+  }
+  const text = String(boardGroup).trim();
+  if (/^\d+$/.test(text)) {
+    const num = Number.parseInt(text, 10);
+    if (Number.isInteger(num) && num >= 1) {
+      return { spelSetNummer: num };
+    }
+  }
+  if (/^[A-Za-z]$/.test(text)) {
+    const upper = text.toUpperCase();
+    return { spelSetNummer: upper.charCodeAt(0) - 64, serieLetter: upper };
+  }
+  return { spelSetNummer: null, serieLetter: text || 'unknown' };
+}
+
+function toSortablePairKey(pairId: string): string | null {
+  const trimmed = pairId.trim();
+  if (!trimmed || trimmed.toUpperCase() === 'BYE') return null;
+  return `P:${trimmed}`;
+}
+
 /**
- * Genereert een geldige lijst tafel-/paarkoppelingen (`assignments`) vanuit de bestaande
- * MyBridge movement-engines (Howell, Mitchell, Multiplex NBB '93) of round-robin fallback.
+ * Herbereken online `assignments` via de bestaande conflict-vrije spelgroepsorteerder
+ * (`sorteerLoopschemaPerSpelgroepVoorOnline`), zodat alle tafels in dezelfde ronde
+ * waar mogelijk dezelfde spelgroep spelen.
+ *
+ * - `BYE`-slots worden bewust uitgesloten van botsingsdetectie.
+ * - Als groeperen een paar tweemaal in dezelfde ronde zou plaatsen of het gekozen
+ *   aantal ronden zou wijzigen, blijft de originele ronde-indeling ongewijzigd.
  */
-export function generateOnlineMovementAssignments(params: {
+export function regroupOnlineMovementAssignmentsForOnline(
+  assignments: OnlineMovementAssignment[],
+  params: {
+    type: OnlineMovementType;
+    pairCount: number;
+    rounds?: number;
+    boardsPerRound?: number;
+  }
+): OnlineMovementRegroupResult {
+  if (assignments.length === 0) {
+    return { assignments, groupedByBoardGroup: false, conflictReason: 'Geen tafels in loopschema.' };
+  }
+
+  const byRound = new Map<number, Array<{ idx: number; item: OnlineMovementAssignment }>>();
+  const origByIdx = new Map<string, OnlineMovementAssignment>();
+  for (let idx = 0; idx < assignments.length; idx += 1) {
+    const item = assignments[idx];
+    const token = String(idx);
+    origByIdx.set(token, item);
+    const list = byRound.get(item.round);
+    if (list) {
+      list.push({ idx, item });
+    } else {
+      byRound.set(item.round, [{ idx, item }]);
+    }
+  }
+
+  const roundNumbers = Array.from(byRound.keys()).sort((a, b) => a - b);
+  const maxTablesPerRound = Math.max(
+    1,
+    ...roundNumbers.map((r) => byRound.get(r)?.length ?? 0)
+  );
+  const expectedRounds = roundNumbers.length;
+
+  const ronden: LoopschemaRonde[] = roundNumbers.map((rondeNummer) => {
+    const entries = byRound.get(rondeNummer) ?? [];
+    const tafels: LoopschemaTafel[] = entries.map(({ idx, item }, tIdx) => {
+      const { spelSetNummer, serieLetter } = parseBoardGroupForSort(item.boardGroup);
+      const nsPairKey = toSortablePairKey(item.nsPairId);
+      const ewPairKey = toSortablePairKey(item.ewPairId);
+      const tafel: LoopschemaTafel & { nsPairKey?: string | null; ewPairKey?: string | null } = {
+        tafelNummer: tIdx + 1,
+        nsPaar: null,
+        ewPaar: null,
+        spelSetNummer,
+        ...(serieLetter !== undefined ? { serieLetter } : {}),
+        spellenLabel: String(idx),
+        borden: [],
+        isDoorgeeftafel: false,
+        nsPairKey,
+        ewPairKey,
+      };
+      return tafel;
+    });
+    return { rondeNummer, tafels };
+  });
+
+  const schema: LoopschemaData = {
+    id: `online-${params.type.toLowerCase()}-${params.pairCount}`,
+    type: toLoopschemaType(params.type),
+    naam: `${params.type} ${params.pairCount}`,
+    aantalParen: Math.max(2, Math.floor(params.pairCount)),
+    aantalTafels: maxTablesPerRound,
+    aantalRonden: expectedRounds,
+    aantalSpelgroepen: expectedRounds,
+    spellenPerRonde: Math.max(1, Math.floor(params.boardsPerRound ?? 1)),
+    ronden,
+  };
+
+  const result = sorteerLoopschemaPerSpelgroepVoorOnline(schema);
+  if (!result.toegepast) {
+    return {
+      assignments,
+      groupedByBoardGroup: false,
+      conflictReason: result.conflictReason,
+    };
+  }
+
+  if (result.schema.ronden.length !== expectedRounds) {
+    return {
+      assignments,
+      groupedByBoardGroup: false,
+      conflictReason: `Spelgroep-herberekening levert ${result.schema.ronden.length} ronden op in plaats van ${expectedRounds}.`,
+    };
+  }
+
+  const regrouped: OnlineMovementAssignment[] = [];
+  for (const ronde of result.schema.ronden) {
+    for (const tafel of ronde.tafels) {
+      const orig = tafel.spellenLabel ? origByIdx.get(tafel.spellenLabel) : undefined;
+      if (!orig) {
+        return {
+          assignments,
+          groupedByBoardGroup: false,
+          conflictReason: 'Kan oorspronkelijke tafelkoppeling niet terugvinden.',
+        };
+      }
+      regrouped.push({
+        round: ronde.rondeNummer,
+        tableId: `T${tafel.tafelNummer}`,
+        nsPairId: orig.nsPairId,
+        ewPairId: orig.ewPairId,
+        boardGroup: orig.boardGroup,
+      });
+    }
+  }
+
+  return {
+    assignments: regrouped,
+    groupedByBoardGroup: true,
+  };
+}
+
+function generateRawOnlineMovementAssignments(params: {
   type: OnlineMovementType;
   pairCount: number;
   rounds: number;
@@ -841,6 +1013,34 @@ export function generateOnlineMovementAssignments(params: {
   }
 
   return generateRoundRobinAssignments(pairCount, rounds);
+}
+
+/**
+ * Genereert een lijst tafel-/paarkoppelingen (`assignments`) én probeert het schema
+ * conflict-vrij per spelgroep te herberekenen voor online toernooien.
+ */
+export function generateOnlineMovementAssignmentsWithStatus(params: {
+  type: OnlineMovementType;
+  pairCount: number;
+  rounds: number;
+  boardsPerRound?: number;
+}): OnlineMovementRegroupResult {
+  const raw = generateRawOnlineMovementAssignments(params);
+  return regroupOnlineMovementAssignmentsForOnline(raw, params);
+}
+
+/**
+ * Genereert een geldige lijst tafel-/paarkoppelingen (`assignments`) vanuit de bestaande
+ * MyBridge movement-engines (Howell, Mitchell, Multiplex NBB '93) of round-robin fallback.
+ * Past waar conflict-vrij mogelijk automatisch spelgroep-herberekening toe.
+ */
+export function generateOnlineMovementAssignments(params: {
+  type: OnlineMovementType;
+  pairCount: number;
+  rounds: number;
+  boardsPerRound?: number;
+}): OnlineMovementAssignment[] {
+  return generateOnlineMovementAssignmentsWithStatus(params).assignments;
 }
 
 function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {

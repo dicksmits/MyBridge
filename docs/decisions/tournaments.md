@@ -493,5 +493,35 @@ Status: actief
 Bron: sessie 462
 Besluit: `PUT /tournaments/:id/seating` gebruikt exact `{ pairSeating: [{ pairNumber, pairId }] }` met `BYE` als string voor stilzit en weigert lege arrays client-side —
 Reden: directe afstemming op het `tournamentDo.ts`-contract waarmee `INVALID_SEATING` wordt opgelost.
+
+### TRN-S464-1
+Status: actief
+Bron: sessie 464
+Besluit: `sorteerLoopschemaPerSpelgroepVoorOnline` wordt direct hergebruikt —
+Reden: voorkomt dubbele conflict-detectie en blijft gelijk aan `TdDashboard.tsx`.
+
+### TRN-S464-2
+Status: actief
+Bron: sessie 464
+Besluit: `parseCustomMovementJson` blijft puur en hergroepering voor `CUSTOM_JSON` draait in `TdOnlineTournamentPanel.tsx` —
+Reden: behoudt compatibiliteit met `test/sessie455MovementContract.test.tsx`.
+
+### TRN-S464-3
+Status: actief
+Bron: sessie 464
+Besluit: Hergroepering vervalt als het aantal ronden zou wijzigen —
+Reden: het gekozen aantal ronden mag nooit stilzwijgend veranderen.
+
+### TRN-S464-4
+Status: actief
+Bron: sessie 464
+Besluit: Stap 2 hergebruikt de bestaande NL/EN/FR-sleutels in `tdDashboard` —
+Reden: volledige meertalige pariteit zonder duplicatie.
+
+### TRN-S464-5
+Status: actief
+Bron: sessie 464
+Besluit: Fixture van test 3 in `test/sessie464OnlineMovementRegrouping.test.tsx` is gecorrigeerd (paar 1 resp. 2 kwamen per ongeluk tweemaal in dezelfde spelgroep voor) —
+Reden: implementatie detecteerde de echte botsing terecht.
 <!-- END GENERATED DECISIONS -->
 
