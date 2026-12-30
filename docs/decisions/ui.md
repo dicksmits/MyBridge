@@ -2787,6 +2787,12 @@ Status: actief
 Bron: sessie 457
 Besluit: Bij normale overschrijding (`>= 10` records of `>= 50 KB`) verschijnt uitsluitend een zachte banner bovenin het TD-overzicht; de modal opent alleen bij `> 250 KB` of `> 25` paren zonder ooit gemaakte back-up —
 Reden: voorkomt opdringerige popups terwijl grote lokale opslag toch tijdig beschermd wordt.
+
+### UI-S460-1
+Status: actief
+Bron: sessie 460
+Besluit: Wanneer `Eenmalig / invaller` is aangevinkt slaat de TD-aanmelding het paar en de losse namen niet op in het lokale `tdAddressBook` —
+Reden: voorkomt vervuiling van het adresboek door eenmalige combiparen en invallers.
 <!-- END GENERATED DECISIONS -->
 
 

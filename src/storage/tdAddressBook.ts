@@ -14,7 +14,32 @@ export interface TdAddressBookPlayer {
 export interface TdAddressBookPair {
   player1Name: string;
   player2Name?: string;
+  player3Name?: string;
   lastUsedIso: string;
+}
+
+/**
+ * Stelt player2Name samen voor de backend zonder het contract te breken:
+ * bij een driemanschap wordt dit "<Speler 2> / <Speler 3>".
+ */
+export function buildBackendPartnerName(
+  player2Name?: string,
+  player3Name?: string
+): string | undefined {
+  const p2 = player2Name?.trim().replace(/\s+/g, ' ') ?? '';
+  const p3 = player3Name?.trim().replace(/\s+/g, ' ') ?? '';
+  if (p2 && p3) return `${p2} / ${p3}`;
+  if (p2) return p2;
+  if (p3) return p3;
+  return undefined;
+}
+
+/**
+ * Formatteert een opgeslagen paar of driemanschap leesbaar voor weergave in het keuzemenu.
+ */
+export function formatTdAddressBookPairLabel(pair: TdAddressBookPair): string {
+  const partner = buildBackendPartnerName(pair.player2Name, pair.player3Name);
+  return partner ? `${pair.player1Name} & ${partner}` : pair.player1Name;
 }
 
 export interface TdAddressBookData {
@@ -94,24 +119,42 @@ function mergePlayer(
   map.set(key, { name: chosenName, lastUsedIso: nextIso });
 }
 
-function pairDedupKey(player1Name: string, player2Name?: string): string {
+function pairDedupKey(
+  player1Name: string,
+  player2Name?: string,
+  player3Name?: string
+): string {
   const p1 = player1Name.toLowerCase();
   const p2 = (player2Name ?? '').toLowerCase();
-  return `${p1}||${p2}`;
+  const p3 = (player3Name ?? '').toLowerCase();
+  return `${p1}||${p2}||${p3}`;
+}
+
+function chooseMergedOptionalName(
+  prevVal: string | undefined,
+  nextVal: string | undefined,
+  isNewer: boolean
+): string | undefined {
+  if (nextVal && prevVal) {
+    return isNewer ? preferDisplayName(prevVal, nextVal) : preferDisplayName(nextVal, prevVal);
+  }
+  return nextVal ?? prevVal;
 }
 
 function mergePair(
   map: Map<string, TdAddressBookPair>,
   player1Name: string,
   player2Name: string | undefined,
+  player3Name: string | undefined,
   lastUsedIso: string
 ): void {
-  const key = pairDedupKey(player1Name, player2Name);
+  const key = pairDedupKey(player1Name, player2Name, player3Name);
   const prev = map.get(key);
   if (!prev) {
     map.set(key, {
       player1Name,
       ...(player2Name ? { player2Name } : {}),
+      ...(player3Name ? { player3Name } : {}),
       lastUsedIso,
     });
     return;
@@ -121,15 +164,12 @@ function mergePair(
   const chosenP1 = isNewer
     ? preferDisplayName(prev.player1Name, player1Name)
     : preferDisplayName(player1Name, prev.player1Name);
-  const chosenP2 =
-    player2Name && prev.player2Name
-      ? isNewer
-        ? preferDisplayName(prev.player2Name, player2Name)
-        : preferDisplayName(player2Name, prev.player2Name)
-      : player2Name ?? prev.player2Name;
+  const chosenP2 = chooseMergedOptionalName(prev.player2Name, player2Name, isNewer);
+  const chosenP3 = chooseMergedOptionalName(prev.player3Name, player3Name, isNewer);
   map.set(key, {
     player1Name: chosenP1,
     ...(chosenP2 ? { player2Name: chosenP2 } : {}),
+    ...(chosenP3 ? { player3Name: chosenP3 } : {}),
     lastUsedIso: nextIso,
   });
 }
@@ -183,10 +223,12 @@ function parseValidatedBookObject(parsed: unknown, fallbackIso: string): TdAddre
       const p1 = normalizeName(rec.player1Name);
       if (!p1) continue;
       const p2 = normalizeName(rec.player2Name) ?? undefined;
+      const p3 = normalizeName(rec.player3Name) ?? undefined;
       const iso = normalizeIso(rec.lastUsedIso, fallbackIso);
-      mergePair(pairMap, p1, p2, iso);
+      mergePair(pairMap, p1, p2, p3, iso);
       mergePlayer(playerMap, p1, iso);
       if (p2) mergePlayer(playerMap, p2, iso);
+      if (p3) mergePlayer(playerMap, p3, iso);
     }
   }
 
@@ -219,12 +261,13 @@ export function saveTdAddressBook(data: TdAddressBookData): void {
 
 export function recordTdAddressBookPair(
   data: TdAddressBookData,
-  input: { player1Name: string; player2Name?: string },
+  input: { player1Name: string; player2Name?: string; player3Name?: string },
   nowIso?: string
 ): TdAddressBookData {
   const p1 = normalizeName(input.player1Name);
   if (!p1) return data;
   const p2 = normalizeName(input.player2Name) ?? undefined;
+  const p3 = normalizeName(input.player3Name) ?? undefined;
   const iso = nowIso ? normalizeIso(nowIso, new Date().toISOString()) : new Date().toISOString();
 
   const playerMap = new Map<string, TdAddressBookPlayer>();
@@ -233,16 +276,17 @@ export function recordTdAddressBookPair(
     mergePlayer(playerMap, pl.name, pl.lastUsedIso);
   }
   for (const pr of data.pairs) {
-    mergePair(pairMap, pr.player1Name, pr.player2Name, pr.lastUsedIso);
+    mergePair(pairMap, pr.player1Name, pr.player2Name, pr.player3Name, pr.lastUsedIso);
   }
   mergePlayer(playerMap, p1, iso);
   if (p2) mergePlayer(playerMap, p2, iso);
-  mergePair(pairMap, p1, p2, iso);
+  if (p3) mergePlayer(playerMap, p3, iso);
+  mergePair(pairMap, p1, p2, p3, iso);
   return finalizeBook(playerMap, pairMap);
 }
 
 export function recordPairsInTdAddressBook(
-  pairs: ReadonlyArray<{ player1Name: string; player2Name?: string }>,
+  pairs: ReadonlyArray<{ player1Name: string; player2Name?: string; player3Name?: string }>,
   nowIso?: string
 ): TdAddressBookData {
   if (pairs.length === 0) return loadTdAddressBook();
@@ -288,9 +332,13 @@ export function importTdAddressBookJson(
   const playerMap = new Map<string, TdAddressBookPlayer>();
   const pairMap = new Map<string, TdAddressBookPair>();
   for (const pl of existing.players) mergePlayer(playerMap, pl.name, pl.lastUsedIso);
-  for (const pr of existing.pairs) mergePair(pairMap, pr.player1Name, pr.player2Name, pr.lastUsedIso);
+  for (const pr of existing.pairs) {
+    mergePair(pairMap, pr.player1Name, pr.player2Name, pr.player3Name, pr.lastUsedIso);
+  }
   for (const pl of incoming.players) mergePlayer(playerMap, pl.name, pl.lastUsedIso);
-  for (const pr of incoming.pairs) mergePair(pairMap, pr.player1Name, pr.player2Name, pr.lastUsedIso);
+  for (const pr of incoming.pairs) {
+    mergePair(pairMap, pr.player1Name, pr.player2Name, pr.player3Name, pr.lastUsedIso);
+  }
   const merged = finalizeBook(playerMap, pairMap);
   saveTdAddressBook(merged);
   return merged;
@@ -303,9 +351,7 @@ export function filterTdAddressBookPairs(
   const needle = query.trim().toLowerCase();
   if (!needle) return [...pairs];
   return pairs.filter((pair) => {
-    const label = pair.player2Name
-      ? `${pair.player1Name} ${pair.player2Name}`
-      : pair.player1Name;
-    return label.toLowerCase().includes(needle);
+    const parts = [pair.player1Name, pair.player2Name, pair.player3Name].filter(Boolean);
+    return parts.join(' ').toLowerCase().includes(needle);
   });
 }

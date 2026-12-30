@@ -481,5 +481,11 @@ Status: actief
 Bron: sessie 459
 Besluit: `PUT /tournaments/:id/boards` stuurt uitsluitend `{ source, count, pbnText?, ddResults? }` in plaats van `{ boards, pbn }` —
 Reden: directe afstemming op het definitieve `StoredBoards`-contract van `TournamentDO` waarmee `INVALID_BOARDS` definitief wordt opgelost.
+
+### TRN-S460-1
+Status: actief
+Bron: sessie 460
+Besluit: Een driemanschap wordt zonder aanpassing van het backend-contract opgeslagen als `player2Name = "<Speler 2> / <Speler 3>"`, terwijl het lokale adresboek `player3Name` apart bewaart —
+Reden: alle drie de spelers blijven zichtbaar op het schema en in de uitslag én een vast driemanschap is in één klik opnieuw te selecteren.
 <!-- END GENERATED DECISIONS -->
 

@@ -74,7 +74,9 @@ import {
 } from '../network/onlineTournamentClient';
 import {
   TD_ADDRESS_BOOK_UPDATED_EVENT,
+  buildBackendPartnerName,
   filterTdAddressBookPairs,
+  formatTdAddressBookPairLabel,
   loadTdAddressBook,
   recordPairsInTdAddressBook,
   type TdAddressBookData,
@@ -90,6 +92,7 @@ export interface TdOnlineTournamentPanelProps {
   fetchImpl?: typeof fetch;
   initialDetail?: OnlineTournamentDetail;
   initialStep?: TdFlowStep;
+  initialByTdOpen?: boolean;
   createdRecoveryCode?: string | null;
   playerBaseUrl?: string;
   refreshKey?: number;
@@ -124,6 +127,7 @@ export function TdOnlineTournamentPanel({
   fetchImpl,
   initialDetail,
   initialStep = 1,
+  initialByTdOpen = false,
   createdRecoveryCode = null,
   playerBaseUrl,
   refreshKey = 0,
@@ -169,9 +173,11 @@ export function TdOnlineTournamentPanel({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Stap 1 & Stap 4: Handmatig paar inschrijven door TD + lokaal adresboek
-  const [byTdOpen, setByTdOpen] = useState<boolean>(false);
+  const [byTdOpen, setByTdOpen] = useState<boolean>(initialByTdOpen);
   const [byTdPlayer1, setByTdPlayer1] = useState<string>('');
   const [byTdPlayer2, setByTdPlayer2] = useState<string>('');
+  const [byTdPlayer3, setByTdPlayer3] = useState<string>('');
+  const [byTdIsOneOff, setByTdIsOneOff] = useState<boolean>(false);
   const [byTdPairSearch, setByTdPairSearch] = useState<string>('');
   const [byTdResult, setByTdResult] = useState<RegisterPairByTdResult | null>(null);
   const [addressBook, setAddressBook] = useState<TdAddressBookData>(() => loadTdAddressBook());
@@ -566,27 +572,37 @@ export function TdOnlineTournamentPanel({
   const handleRegisterByTd = async (): Promise<void> => {
     const p1 = byTdPlayer1.trim();
     const p2 = byTdPlayer2.trim();
+    const p3 = byTdPlayer3.trim();
     if (!p1) {
       setErrorMsg(t('onlineTournaments.foutNaamVerplicht'));
       return;
     }
+    const backendPartnerName = buildBackendPartnerName(p2, p3);
     setIsBusy(true);
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
       const result = await registerPairByTd(
         tournamentId,
-        { player1Name: p1, ...(p2 ? { player2Name: p2 } : {}) },
+        { player1Name: p1, ...(backendPartnerName ? { player2Name: backendPartnerName } : {}) },
         tdToken,
         opts
       );
       setByTdResult(result);
-      const updatedBook = recordPairsInTdAddressBook([
-        { player1Name: p1, ...(p2 ? { player2Name: p2 } : {}) },
-      ]);
-      setAddressBook(updatedBook);
+      if (!byTdIsOneOff) {
+        const updatedBook = recordPairsInTdAddressBook([
+          {
+            player1Name: p1,
+            ...(p2 ? { player2Name: p2 } : {}),
+            ...(p3 ? { player3Name: p3 } : {}),
+          },
+        ]);
+        setAddressBook(updatedBook);
+      }
       setByTdPlayer1('');
       setByTdPlayer2('');
+      setByTdPlayer3('');
+      setByTdIsOneOff(false);
       setByTdPairSearch('');
       setNoticeMsg(t('onlineTournaments.tdByTdAangemeldMelding'));
       await loadDetail();
@@ -953,18 +969,18 @@ export function TdOnlineTournamentPanel({
                       const chosen = filteredAddressBookPairs[idx];
                       setByTdPlayer1(chosen.player1Name);
                       setByTdPlayer2(chosen.player2Name ?? '');
+                      setByTdPlayer3(chosen.player3Name ?? '');
+                      setByTdIsOneOff(false);
                     }}
                     className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                   >
                     <option value="">{t('onlineTournaments.tdKiesEerderPaarLabel')}…</option>
                     {filteredAddressBookPairs.map((pair, idx) => (
                       <option
-                        key={`${pair.player1Name}-${pair.player2Name ?? ''}-${idx}`}
+                        key={`${pair.player1Name}-${pair.player2Name ?? ''}-${pair.player3Name ?? ''}-${idx}`}
                         value={String(idx)}
                       >
-                        {pair.player2Name
-                          ? `${pair.player1Name} & ${pair.player2Name}`
-                          : pair.player1Name}
+                        {formatTdAddressBookPairLabel(pair)}
                       </option>
                     ))}
                   </select>
@@ -978,7 +994,7 @@ export function TdOnlineTournamentPanel({
               ))}
             </datalist>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label className="space-y-1">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {t('onlineTournaments.veldSpeler')} *
@@ -1005,9 +1021,32 @@ export function TdOnlineTournamentPanel({
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
               </label>
+              <label className="space-y-1">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
+                  {t('onlineTournaments.veldDerdeSpeler')}
+                </span>
+                <input
+                  type="text"
+                  list="td-ab-players-list"
+                  data-testid="td-by-td-player3-input"
+                  value={byTdPlayer3}
+                  onChange={(e) => setByTdPlayer3(e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </label>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  data-testid="td-by-td-oneoff-checkbox"
+                  checked={byTdIsOneOff}
+                  onChange={(e) => setByTdIsOneOff(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-slate-600 text-emerald-700 focus:ring-emerald-600"
+                />
+                <span>{t('onlineTournaments.tdEenmaligInvallerLabel')}</span>
+              </label>
               <button
                 type="button"
                 data-testid="td-by-td-submit-btn"
