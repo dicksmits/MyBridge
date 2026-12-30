@@ -2637,3 +2637,167 @@ export function buildOnlinePairResultUrl(
   const base = buildOnlineTournamentShareUrl(tournamentId, baseUrl);
   return `${base}&pairResult=${encodeURIComponent(pairId.trim())}`;
 }
+
+export type OnlineBoardResultDeclarer = 'N' | 'O' | 'Z' | 'W' | null;
+export type OnlineBoardResultVulnerability = 'none' | 'NS' | 'EW' | 'both';
+export type OnlineBoardResultSource = 'tricks' | 'claim';
+
+export interface OnlineBoardResultPayload {
+  tableId: string;
+  round: number;
+  boardNo: number;
+  contract: string;
+  declarer: OnlineBoardResultDeclarer;
+  tricksWon: { NS: number; EW: number };
+  vulnerable: OnlineBoardResultVulnerability;
+  scoreNS: number;
+  source: OnlineBoardResultSource;
+  idempotencyKey?: string;
+}
+
+export interface OnlineBoardResultRecord extends OnlineBoardResultPayload {
+  submittedAt?: number | string;
+}
+
+export interface OnlineBoardResultAuth {
+  participantToken?: string;
+  tdToken?: string;
+  'X-Participant-Token'?: string;
+  'X-TD-Token'?: string;
+}
+
+export interface PostBoardResultResponse {
+  ok: boolean;
+  deduplicated: boolean;
+  boardResult: OnlineBoardResultRecord;
+}
+
+export interface GetBoardResultsResponse {
+  ok: boolean;
+  count: number;
+  boardResults: OnlineBoardResultRecord[];
+}
+
+function buildBoardResultAuthHeaders(authHeader?: OnlineBoardResultAuth): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (!authHeader) return headers;
+  const participantToken = (
+    authHeader['X-Participant-Token'] ?? authHeader.participantToken ?? ''
+  ).trim();
+  const tdToken = (authHeader['X-TD-Token'] ?? authHeader.tdToken ?? '').trim();
+  if (participantToken) {
+    headers['X-Participant-Token'] = participantToken;
+  }
+  if (tdToken) {
+    headers['X-TD-Token'] = tdToken;
+  }
+  return headers;
+}
+
+/**
+ * Verstuurt een losse borduitslag via POST /tournaments/:id/board-results.
+ * Stuurt altijd `Idempotency-Key` mee (standaard `${tableId}:${round}:${boardNo}`),
+ * zodat herhalingen/dubbelklikken `deduplicated: true` opleveren.
+ */
+export async function postBoardResult(
+  tournamentId: string,
+  payload: OnlineBoardResultPayload,
+  authHeader: OnlineBoardResultAuth,
+  opts?: OnlineTournamentClientOptions
+): Promise<PostBoardResultResponse> {
+  const nsTricks = Number(payload.tricksWon?.NS);
+  const ewTricks = Number(payload.tricksWon?.EW);
+  if (
+    !payload.tableId.trim() ||
+    !Number.isInteger(payload.round) ||
+    payload.round < 1 ||
+    !Number.isInteger(payload.boardNo) ||
+    payload.boardNo < 1 ||
+    !Number.isInteger(nsTricks) ||
+    !Number.isInteger(ewTricks) ||
+    nsTricks < 0 ||
+    ewTricks < 0 ||
+    nsTricks + ewTricks !== 13
+  ) {
+    throw new OnlineTournamentApiError(
+      'INVALID_BOARD_RESULT',
+      'Invalid board result payload (tricksWon NS + EW must equal 13)',
+      400
+    );
+  }
+
+  const baseUrl = resolveBaseUrl(opts);
+  const tableId = payload.tableId.trim();
+  const idempotencyKey =
+    payload.idempotencyKey?.trim() || `${tableId}:${payload.round}:${payload.boardNo}`;
+
+  const body: OnlineBoardResultPayload = {
+    tableId,
+    round: payload.round,
+    boardNo: payload.boardNo,
+    contract: payload.contract.trim(),
+    declarer: payload.declarer,
+    tricksWon: { NS: nsTricks, EW: ewTricks },
+    vulnerable: payload.vulnerable,
+    scoreNS: payload.scoreNS,
+    source: payload.source,
+    ...(payload.idempotencyKey?.trim() ? { idempotencyKey: payload.idempotencyKey.trim() } : {}),
+  };
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'Idempotency-Key': idempotencyKey,
+    ...buildBoardResultAuthHeaders(authHeader),
+  };
+
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/board-results`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    },
+    opts
+  )) as Record<string, unknown>;
+
+  const boardResultRaw = isPlainObject(data.boardResult)
+    ? (data.boardResult as unknown as OnlineBoardResultRecord)
+    : body;
+
+  return {
+    ok: typeof data.ok === 'boolean' ? data.ok : true,
+    deduplicated: Boolean(data.deduplicated),
+    boardResult: boardResultRaw,
+  };
+}
+
+/**
+ * Haalt alle geregistreerde borduitslagen op via GET /tournaments/:id/board-results.
+ */
+export async function getBoardResults(
+  tournamentId: string,
+  authHeader: OnlineBoardResultAuth,
+  opts?: OnlineTournamentClientOptions
+): Promise<GetBoardResultsResponse> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/board-results`,
+    {
+      method: 'GET',
+      headers: buildBoardResultAuthHeaders(authHeader),
+    },
+    opts
+  )) as Record<string, unknown>;
+
+  const boardResults = Array.isArray(data.boardResults)
+    ? (data.boardResults as OnlineBoardResultRecord[])
+    : [];
+  const count = asFiniteNumber(data.count) ?? boardResults.length;
+
+  return {
+    ok: typeof data.ok === 'boolean' ? data.ok : true,
+    count,
+    boardResults,
+  };
+}
+

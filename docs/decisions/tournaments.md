@@ -553,5 +553,17 @@ Status: actief
 Bron: sessie 466
 Besluit: Optionele legacy-velden op `TdDashboardProps` blijven in de interface staan —
 Reden: voorkomt brekende prop-fouten in bestaande online tests terwijl de componentbody alleen nog gebruikte props destructureert.
+
+### TRN-S467-1
+Status: actief
+Bron: sessie 467
+Besluit: `postBoardResult` stuurt altijd `Idempotency-Key` mee als header (standaard `${tableId}:${round}:${boardNo}`, of een expliciete `payload.idempotencyKey`) —
+Reden: garandeert `deduplicated: true` bij dubbelklikken en netwerk-retries.
+
+### TRN-S467-2
+Status: actief
+Bron: sessie 467
+Besluit: Het simulatiescript berekent een realistische duplicate bridge-`scoreNS` en bijhorende `standings` (MP-% of totaalscore) uit de ingestuurde borden —
+Reden: voorkomt ongeldige of lege eindstanden bij `POST /finalize`.
 <!-- END GENERATED DECISIONS -->
 
