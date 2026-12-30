@@ -84,6 +84,7 @@ import {
   type TrioSelection,
 } from '../storage/tdAddressBook';
 import { EuropeanDateTimePicker } from '../ui/components/EuropeanDateTimePicker';
+import { RoundScheduleOverview } from './RoundScheduleOverview';
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -2034,6 +2035,14 @@ export function TdOnlineTournamentPanel({
               <span>{t('onlineTournaments.toernooiStartenKnop')}</span>
             </button>
           </div>
+
+          <RoundScheduleOverview
+            movement={detail?.movement}
+            seating={seatingDraft}
+            registrations={detail?.registrations ?? []}
+            fallbackRounds={detail?.rounds ?? (Number(rounds) || 1)}
+            fallbackBoardsPerRound={detail?.boardsPerRound ?? (Number(boardsPerRound) || 4)}
+          />
         </div>
       )}
 
@@ -2267,6 +2276,25 @@ export function TdOnlineTournamentPanel({
                 </table>
               )}
             </div>
+
+            <details
+              data-testid="td-step5-round-overview"
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30 p-2.5"
+            >
+              <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                {t('onlineTournaments.overzichtRondenTitel')}
+              </summary>
+              <div className="mt-2.5">
+                <RoundScheduleOverview
+                  movement={detail?.movement}
+                  seating={seatingDraft}
+                  registrations={detail?.registrations ?? []}
+                  fallbackRounds={totalRoundsNum}
+                  fallbackBoardsPerRound={detail?.boardsPerRound ?? (Number(boardsPerRound) || 4)}
+                  activeRound={currentRoundNum || undefined}
+                />
+              </div>
+            </details>
 
             {/* Compact zijpaneel/modal voor geselecteerde tafel */}
             {selectedTable && (

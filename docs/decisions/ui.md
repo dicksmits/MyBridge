@@ -2799,6 +2799,18 @@ Status: actief
 Bron: sessie 461
 Besluit: Bij een driemanschap kiest de TD met één klik exact 2 van de 3 spelers (`A & B`, `A & C` of `B & C`) voor de inschrijving, terwijl de 3e speler als reserve behouden blijft voor Stap 5 —
 Reden: voorkomt samengevoegde `"B / C"`-namen op het schema en de uitslag.
+
+### UI-S463-1
+Status: actief
+Bron: sessie 463
+Besluit: Het ronde-overzicht is ondergebracht in een zelfstandige module `RoundScheduleOverview.tsx` die puur lokaal uit `movement` en `seatingDraft` rekent —
+Reden: directe live feedback tijdens het aanpassen van de indeling in Stap 4 zonder extra API-verzoeken en met hergebruik in Stap 5.
+
+### UI-S463-2
+Status: actief
+Bron: sessie 463
+Besluit: Print-opmaak gebruikt Tailwind `print:`-klassen (`print:hidden`, `print:bg-white`, `print:border-slate-400`) zonder apart CSS-bestand —
+Reden: houdt de styling conform projectconventies volledig in Tailwind CSS.
 <!-- END GENERATED DECISIONS -->
 
 
