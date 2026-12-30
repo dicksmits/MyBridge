@@ -1375,6 +1375,62 @@ export async function registerForOnlineTournament(
   return { registration, participantToken, recoveryCode };
 }
 
+export interface RegisterPairByTdResult {
+  registration: OnlineRegistration;
+  participantToken: string;
+  recoveryCode: string;
+  participantLink?: string;
+}
+
+/**
+ * Laat de TD handmatig een direct goedgekeurd paar inschrijven via
+ * POST /tournaments/:id/registrations/by-td met X-TD-Token.
+ * Privacy: stuurt uitsluitend de namen van het ingeschreven paar.
+ * Overschrijft nooit het lokale participantToken van de TD-browser.
+ */
+export async function registerPairByTd(
+  tournamentId: string,
+  input: { player1Name: string; player2Name?: string },
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<RegisterPairByTdResult> {
+  const baseUrl = resolveBaseUrl(opts);
+  const player1Name = input.player1Name.trim();
+  const player2Name = (input.player2Name ?? '').trim();
+  const payload: Record<string, unknown> = {
+    player1Name,
+    ...(player2Name ? { player2Name } : {}),
+  };
+
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/registrations/by-td`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TD-Token': tdToken.trim(),
+      },
+      body: JSON.stringify(payload),
+    },
+    opts
+  )) as Record<string, unknown>;
+
+  const registration = normalizeOnlineRegistration(data.registration ?? data.pair ?? data);
+  const participantToken = asNonEmptyString(data.participantToken) ?? '';
+  const recoveryCode = asNonEmptyString(data.recoveryCode) ?? '';
+  const participantLink =
+    asNonEmptyString(data.participantLink) ??
+    asNonEmptyString(data.joinUrl) ??
+    asNonEmptyString(data.link);
+
+  return {
+    registration,
+    participantToken,
+    recoveryCode,
+    ...(participantLink ? { participantLink } : {}),
+  };
+}
+
 export async function updateTournamentRegistration(
   tournamentId: string,
   pairId: string,

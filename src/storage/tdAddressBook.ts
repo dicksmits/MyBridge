@@ -1,0 +1,311 @@
+/**
+ * Puur lokaal TD-adresboek in localStorage (Sessie 456).
+ * Privacy: deze lijst wordt NOOIT naar de server of Cloudflare gestuurd.
+ */
+
+export const TD_ADDRESS_BOOK_STORAGE_KEY = 'mybridge_td_address_book';
+export const TD_ADDRESS_BOOK_UPDATED_EVENT = 'mybridge:td-addressbook-updated';
+
+export interface TdAddressBookPlayer {
+  name: string;
+  lastUsedIso: string;
+}
+
+export interface TdAddressBookPair {
+  player1Name: string;
+  player2Name?: string;
+  lastUsedIso: string;
+}
+
+export interface TdAddressBookData {
+  version: 1;
+  players: TdAddressBookPlayer[];
+  pairs: TdAddressBookPair[];
+}
+
+function getSafeStorage(): Storage | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function notifyAddressBookUpdated(): void {
+  try {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
+      window.dispatchEvent(new Event(TD_ADDRESS_BOOK_UPDATED_EVENT));
+    }
+  } catch {
+    // Negeren in omgevingen zonder DOM-eventbus
+  }
+}
+
+export function createEmptyTdAddressBook(): TdAddressBookData {
+  return { version: 1, players: [], pairs: [] };
+}
+
+function normalizeName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim().replace(/\s+/g, ' ');
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeIso(raw: unknown, fallbackIso: string): string {
+  if (typeof raw === 'string' && raw.trim().length > 0) {
+    const parsed = Date.parse(raw);
+    if (!Number.isNaN(parsed)) {
+      return new Date(parsed).toISOString();
+    }
+  }
+  return fallbackIso;
+}
+
+function hasUppercase(value: string): boolean {
+  return value !== value.toLowerCase();
+}
+
+function preferDisplayName(prevName: string, nextName: string): string {
+  if (hasUppercase(prevName) && !hasUppercase(nextName)) {
+    return prevName;
+  }
+  return nextName;
+}
+
+function mergePlayer(
+  map: Map<string, TdAddressBookPlayer>,
+  name: string,
+  lastUsedIso: string
+): void {
+  const key = name.toLowerCase();
+  const prev = map.get(key);
+  if (!prev) {
+    map.set(key, { name, lastUsedIso });
+    return;
+  }
+  const nextIso = lastUsedIso >= prev.lastUsedIso ? lastUsedIso : prev.lastUsedIso;
+  const chosenName =
+    lastUsedIso >= prev.lastUsedIso
+      ? preferDisplayName(prev.name, name)
+      : preferDisplayName(name, prev.name);
+  map.set(key, { name: chosenName, lastUsedIso: nextIso });
+}
+
+function pairDedupKey(player1Name: string, player2Name?: string): string {
+  const p1 = player1Name.toLowerCase();
+  const p2 = (player2Name ?? '').toLowerCase();
+  return `${p1}||${p2}`;
+}
+
+function mergePair(
+  map: Map<string, TdAddressBookPair>,
+  player1Name: string,
+  player2Name: string | undefined,
+  lastUsedIso: string
+): void {
+  const key = pairDedupKey(player1Name, player2Name);
+  const prev = map.get(key);
+  if (!prev) {
+    map.set(key, {
+      player1Name,
+      ...(player2Name ? { player2Name } : {}),
+      lastUsedIso,
+    });
+    return;
+  }
+  const isNewer = lastUsedIso >= prev.lastUsedIso;
+  const nextIso = isNewer ? lastUsedIso : prev.lastUsedIso;
+  const chosenP1 = isNewer
+    ? preferDisplayName(prev.player1Name, player1Name)
+    : preferDisplayName(player1Name, prev.player1Name);
+  const chosenP2 =
+    player2Name && prev.player2Name
+      ? isNewer
+        ? preferDisplayName(prev.player2Name, player2Name)
+        : preferDisplayName(player2Name, prev.player2Name)
+      : player2Name ?? prev.player2Name;
+  map.set(key, {
+    player1Name: chosenP1,
+    ...(chosenP2 ? { player2Name: chosenP2 } : {}),
+    lastUsedIso: nextIso,
+  });
+}
+
+function finalizeBook(
+  playerMap: Map<string, TdAddressBookPlayer>,
+  pairMap: Map<string, TdAddressBookPair>
+): TdAddressBookData {
+  const players = Array.from(playerMap.values()).sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+  );
+  const pairs = Array.from(pairMap.values()).sort((a, b) => {
+    if (b.lastUsedIso !== a.lastUsedIso) {
+      return b.lastUsedIso.localeCompare(a.lastUsedIso);
+    }
+    return a.player1Name.localeCompare(b.player1Name, undefined, { sensitivity: 'base' });
+  });
+  return { version: 1, players, pairs };
+}
+
+function parseValidatedBookObject(parsed: unknown, fallbackIso: string): TdAddressBookData {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('INVALID_ADDRESS_BOOK_JSON');
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (!Array.isArray(obj.players) && !Array.isArray(obj.pairs)) {
+    throw new Error('INVALID_ADDRESS_BOOK_JSON');
+  }
+  const playerMap = new Map<string, TdAddressBookPlayer>();
+  const pairMap = new Map<string, TdAddressBookPair>();
+
+  if (Array.isArray(obj.players)) {
+    for (const item of obj.players) {
+      if (typeof item === 'string') {
+        const name = normalizeName(item);
+        if (name) mergePlayer(playerMap, name, fallbackIso);
+        continue;
+      }
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      const name = normalizeName(rec.name);
+      if (!name) continue;
+      mergePlayer(playerMap, name, normalizeIso(rec.lastUsedIso, fallbackIso));
+    }
+  }
+
+  if (Array.isArray(obj.pairs)) {
+    for (const item of obj.pairs) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      const p1 = normalizeName(rec.player1Name);
+      if (!p1) continue;
+      const p2 = normalizeName(rec.player2Name) ?? undefined;
+      const iso = normalizeIso(rec.lastUsedIso, fallbackIso);
+      mergePair(pairMap, p1, p2, iso);
+      mergePlayer(playerMap, p1, iso);
+      if (p2) mergePlayer(playerMap, p2, iso);
+    }
+  }
+
+  return finalizeBook(playerMap, pairMap);
+}
+
+export function loadTdAddressBook(): TdAddressBookData {
+  const storage = getSafeStorage();
+  if (!storage) return createEmptyTdAddressBook();
+  try {
+    const raw = storage.getItem(TD_ADDRESS_BOOK_STORAGE_KEY);
+    if (!raw) return createEmptyTdAddressBook();
+    const parsed: unknown = JSON.parse(raw);
+    return parseValidatedBookObject(parsed, new Date().toISOString());
+  } catch {
+    return createEmptyTdAddressBook();
+  }
+}
+
+export function saveTdAddressBook(data: TdAddressBookData): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(TD_ADDRESS_BOOK_STORAGE_KEY, JSON.stringify(data));
+    notifyAddressBookUpdated();
+  } catch {
+    // Opslag kan geblokkeerd zijn in private browsing / sandbox iframe
+  }
+}
+
+export function recordTdAddressBookPair(
+  data: TdAddressBookData,
+  input: { player1Name: string; player2Name?: string },
+  nowIso?: string
+): TdAddressBookData {
+  const p1 = normalizeName(input.player1Name);
+  if (!p1) return data;
+  const p2 = normalizeName(input.player2Name) ?? undefined;
+  const iso = nowIso ? normalizeIso(nowIso, new Date().toISOString()) : new Date().toISOString();
+
+  const playerMap = new Map<string, TdAddressBookPlayer>();
+  const pairMap = new Map<string, TdAddressBookPair>();
+  for (const pl of data.players) {
+    mergePlayer(playerMap, pl.name, pl.lastUsedIso);
+  }
+  for (const pr of data.pairs) {
+    mergePair(pairMap, pr.player1Name, pr.player2Name, pr.lastUsedIso);
+  }
+  mergePlayer(playerMap, p1, iso);
+  if (p2) mergePlayer(playerMap, p2, iso);
+  mergePair(pairMap, p1, p2, iso);
+  return finalizeBook(playerMap, pairMap);
+}
+
+export function recordPairsInTdAddressBook(
+  pairs: ReadonlyArray<{ player1Name: string; player2Name?: string }>,
+  nowIso?: string
+): TdAddressBookData {
+  if (pairs.length === 0) return loadTdAddressBook();
+  const current = loadTdAddressBook();
+  const beforeJson = JSON.stringify(current);
+  let next = current;
+  for (const pair of pairs) {
+    next = recordTdAddressBookPair(next, pair, nowIso);
+  }
+  if (JSON.stringify(next) !== beforeJson) {
+    saveTdAddressBook(next);
+  }
+  return next;
+}
+
+export function clearTdAddressBook(): TdAddressBookData {
+  const storage = getSafeStorage();
+  if (storage) {
+    try {
+      storage.removeItem(TD_ADDRESS_BOOK_STORAGE_KEY);
+      notifyAddressBookUpdated();
+    } catch {
+      // Negeren in sandbox
+    }
+  }
+  return createEmptyTdAddressBook();
+}
+
+export function exportTdAddressBookJson(data: TdAddressBookData): string {
+  return JSON.stringify(data, null, 2);
+}
+
+export function importTdAddressBookJson(
+  rawJson: string,
+  existing?: TdAddressBookData
+): TdAddressBookData {
+  const parsed: unknown = JSON.parse(rawJson);
+  const incoming = parseValidatedBookObject(parsed, new Date().toISOString());
+  if (!existing) {
+    saveTdAddressBook(incoming);
+    return incoming;
+  }
+  const playerMap = new Map<string, TdAddressBookPlayer>();
+  const pairMap = new Map<string, TdAddressBookPair>();
+  for (const pl of existing.players) mergePlayer(playerMap, pl.name, pl.lastUsedIso);
+  for (const pr of existing.pairs) mergePair(pairMap, pr.player1Name, pr.player2Name, pr.lastUsedIso);
+  for (const pl of incoming.players) mergePlayer(playerMap, pl.name, pl.lastUsedIso);
+  for (const pr of incoming.pairs) mergePair(pairMap, pr.player1Name, pr.player2Name, pr.lastUsedIso);
+  const merged = finalizeBook(playerMap, pairMap);
+  saveTdAddressBook(merged);
+  return merged;
+}
+
+export function filterTdAddressBookPairs(
+  pairs: readonly TdAddressBookPair[],
+  query: string
+): TdAddressBookPair[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...pairs];
+  return pairs.filter((pair) => {
+    const label = pair.player2Name
+      ? `${pair.player1Name} ${pair.player2Name}`
+      : pair.player1Name;
+    return label.toLowerCase().includes(needle);
+  });
+}

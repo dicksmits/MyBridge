@@ -463,5 +463,11 @@ Status: actief
 Bron: sessie 455
 Besluit: Bij Mitchell-schema's worden OW-paren doorgenummerd naar `tables + ewPaar` —
 Reden: elk paar in het toernooi krijgt een uniek `pairId` en oneven stilzitparen (`> totalPairs`) worden exact `'BYE'`.
+
+### TRN-S456-1
+Status: actief
+Bron: sessie 456
+Besluit: `registerPairByTd` bewaart het ontvangen `participantToken` niet in `localStorage` —
+Reden: voorkomt dat de browser van de TD het eigen deelnemerstoken of een verkeerde speleridentiteit overschrijft.
 <!-- END GENERATED DECISIONS -->
 

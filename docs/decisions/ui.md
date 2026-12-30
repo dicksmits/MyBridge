@@ -2769,6 +2769,18 @@ Status: actief
 Bron: sessie 455
 Besluit: `TdOnlineTournamentPanel` toont bij elke HTTP `400`-response de foutcode plus eventuele `message`/`details` uit de backend-JSON —
 Reden: maakt schema-validatiefouten zoals `INVALID_MOVEMENT` direct diagnosticeerbaar voor de TD.
+
+### UI-S456-1
+Status: actief
+Bron: sessie 456
+Besluit: Het lokale TD-adresboek draait uitsluitend in `localStorage` en gebruikt een custom window-event (`mybridge:td-addressbook-updated`) voor synchronisatie tussen `TdDashboard` en `TdOnlineTournamentPanel` —
+Reden: houdt bestaande component-props compatibel en waarborgt dat er nul extra persoonsgegevens naar Cloudflare worden verstuurd.
+
+### UI-S456-2
+Status: actief
+Bron: sessie 456
+Besluit: `Wis lokaal adresboek` gebruikt een inline bevestiging in plaats van `window.confirm` —
+Reden: consistent met sandbox-iframe beperkingen en zero layout clutter.
 <!-- END GENERATED DECISIONS -->
 
 
