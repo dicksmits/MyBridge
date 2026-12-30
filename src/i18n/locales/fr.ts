@@ -2886,6 +2886,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     tdLoginFoutOngeldig: 'Échec de connexion. Vérifiez l’e-mail, le mot de passe et le serveur de tournoi.',
     errorTdAuthRequired: 'Seul un arbitre (TD) connecté peut créer un nouveau tournoi en ligne.',
     errorInvalidPlayerName: 'Nom de joueur invalide. Veuillez saisir un nom valide (au moins 2 caractères).',
+    errorInvalidMovement: 'Schéma de déplacement invalide.',
     veldDatumPlaceholder: 'jj-mm-aaaa',
     veldTijd: 'Heure (24h)',
     veldTijdPlaceholder: '19:30',

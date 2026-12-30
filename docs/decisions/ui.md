@@ -2763,6 +2763,12 @@ Status: actief
 Bron: sessie 454
 Besluit: QR-panelen (`td-invites-panel` en `td-invites-by-table-panel`) worden expliciet gegate op `explicitTournamentMode !== 'online'` —
 Reden: garandeert dat QR-cards per tafel/windrichting nooit zichtbaar zijn bij online toernooien.
+
+### UI-S455-1
+Status: actief
+Bron: sessie 455
+Besluit: `TdOnlineTournamentPanel` toont bij elke HTTP `400`-response de foutcode plus eventuele `message`/`details` uit de backend-JSON —
+Reden: maakt schema-validatiefouten zoals `INVALID_MOVEMENT` direct diagnosticeerbaar voor de TD.
 <!-- END GENERATED DECISIONS -->
 
 

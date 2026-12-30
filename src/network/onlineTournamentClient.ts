@@ -4,6 +4,9 @@
  * (de backend bewaart alleen hashes en heeft geen gebruikersdatabase).
  */
 import { getWorkerBaseUrl } from '../config/network';
+import { genereerHowellSchema } from '../engine/howell-movements';
+import { genereerMitchellSchema } from '../engine/pair-movements';
+import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
 
 export type OnlineTournamentStatus = 'OPEN' | 'CLOSED' | 'RUNNING' | 'FINISHED';
 export type OnlineTournamentFormat = 'MP' | 'IMP';
@@ -51,6 +54,14 @@ export interface OnlineParticipantResult {
   summary?: string;
 }
 
+export interface OnlineMovementAssignment {
+  round: number;
+  tableId: string;
+  nsPairId: string | 'BYE';
+  ewPairId: string | 'BYE';
+  boardGroup: string | number;
+}
+
 export interface OnlineMovementSummary {
   type: OnlineMovementType;
   pairCount: number;
@@ -59,6 +70,7 @@ export interface OnlineMovementSummary {
   boardsPerRound: number;
   tableCount?: number;
   name?: string;
+  assignments?: OnlineMovementAssignment[];
   raw?: unknown;
 }
 
@@ -191,13 +203,30 @@ export interface OnlineTournamentClientOptions {
 export class OnlineTournamentApiError extends Error {
   readonly code: string;
   readonly status: number;
+  readonly details?: string;
 
-  constructor(code: string, message: string, status: number) {
+  constructor(code: string, message: string, status: number, details?: string) {
     super(message);
     this.name = 'OnlineTournamentApiError';
     this.code = code;
     this.status = status;
+    if (details) {
+      this.details = details;
+    }
   }
+}
+
+export function formatOnlineTournamentApiError(
+  err: OnlineTournamentApiError,
+  baseLabel: string
+): string {
+  const parts: string[] = [];
+  if (err.code) parts.push(err.code);
+  if (err.message && err.message !== err.code) parts.push(err.message);
+  if (err.details && err.details !== err.message && err.details !== err.code) {
+    parts.push(err.details);
+  }
+  return parts.length > 0 ? `${baseLabel} (${parts.join(' — ')})` : baseLabel;
 }
 
 export const TD_TOKENS_STORAGE_KEY = 'mybridge_online_tournament_td_tokens';
@@ -419,6 +448,39 @@ export function normalizeOnlineTournamentSummary(raw: unknown): OnlineTournament
   };
 }
 
+function formatErrorDetails(value: unknown): string | undefined {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (Array.isArray(value)) {
+    const items = value
+      .map((item) => {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item === 'object') {
+          const obj = item as Record<string, unknown>;
+          return (
+            asNonEmptyString(obj.message) ??
+            asNonEmptyString(obj.detail) ??
+            JSON.stringify(item)
+          );
+        }
+        return item === null || item === undefined ? '' : String(item);
+      })
+      .filter((s) => s.length > 0);
+    return items.length > 0 ? items.join('; ') : undefined;
+  }
+  if (value && typeof value === 'object') {
+    try {
+      const json = JSON.stringify(value);
+      return json && json !== '{}' ? json : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
 function extractApiError(status: number, body: unknown): OnlineTournamentApiError {
   if (body && typeof body === 'object') {
     const obj = body as Record<string, unknown>;
@@ -430,7 +492,8 @@ function extractApiError(status: number, body: unknown): OnlineTournamentApiErro
       asNonEmptyString(obj.message) ??
       asNonEmptyString(obj.detail) ??
       code;
-    return new OnlineTournamentApiError(code, message, status);
+    const details = formatErrorDetails(obj.details);
+    return new OnlineTournamentApiError(code, message, status, details);
   }
   return new OnlineTournamentApiError(`HTTP_${status}`, `HTTP ${status}`, status);
 }
@@ -562,11 +625,216 @@ function normalizeMovementType(value: unknown): OnlineMovementType {
   return 'CUSTOM_JSON';
 }
 
+function toMovementPairId(value: unknown, totalPairs: number): string | 'BYE' {
+  if (value === null || value === undefined) return 'BYE';
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed || trimmed.toUpperCase() === 'BYE') return 'BYE';
+    const asNum = Number(trimmed);
+    if (Number.isInteger(asNum) && asNum > totalPairs && totalPairs > 0) return 'BYE';
+    return trimmed;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    if (value <= 0 || (totalPairs > 0 && value > totalPairs)) return 'BYE';
+    return String(value);
+  }
+  return 'BYE';
+}
+
+function normalizeMovementAssignments(
+  raw: unknown,
+  totalPairs: number
+): OnlineMovementAssignment[] {
+  if (!Array.isArray(raw)) return [];
+  const out: OnlineMovementAssignment[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const round = asFiniteNumber(obj.round) ?? asFiniteNumber(obj.rondeNummer) ?? 1;
+    const rawTable = asNonEmptyString(obj.tableId) ?? asFiniteNumber(obj.table ?? obj.tafelNummer);
+    const tableId =
+      typeof rawTable === 'string'
+        ? rawTable
+        : typeof rawTable === 'number'
+          ? `T${rawTable}`
+          : `T${i + 1}`;
+    const nsPairId = toMovementPairId(obj.nsPairId ?? obj.nsPaar ?? obj.ns, totalPairs);
+    const ewPairId = toMovementPairId(obj.ewPairId ?? obj.ewPaar ?? obj.ew, totalPairs);
+    const rawGroup = obj.boardGroup ?? obj.serieLetter ?? obj.spelSetNummer ?? obj.boardSet;
+    const boardGroup: string | number =
+      typeof rawGroup === 'number' && Number.isFinite(rawGroup)
+        ? rawGroup
+        : asNonEmptyString(rawGroup) ?? 1;
+    out.push({ round, tableId, nsPairId, ewPairId, boardGroup });
+  }
+  return out;
+}
+
+function extractAssignmentsFromRoundsArray(
+  rawRounds: unknown,
+  totalPairs: number
+): OnlineMovementAssignment[] {
+  if (!Array.isArray(rawRounds)) return [];
+  const out: OnlineMovementAssignment[] = [];
+  for (let rIdx = 0; rIdx < rawRounds.length; rIdx += 1) {
+    const roundObj = rawRounds[rIdx];
+    if (!roundObj || typeof roundObj !== 'object') continue;
+    const rRec = roundObj as Record<string, unknown>;
+    const roundNo = asFiniteNumber(rRec.round ?? rRec.rondeNummer) ?? rIdx + 1;
+    const tables = Array.isArray(rRec.tafels)
+      ? rRec.tafels
+      : Array.isArray(rRec.tables)
+        ? rRec.tables
+        : [];
+    for (let tIdx = 0; tIdx < tables.length; tIdx += 1) {
+      const tableObj = tables[tIdx];
+      if (!tableObj || typeof tableObj !== 'object') continue;
+      const tRec = tableObj as Record<string, unknown>;
+      if (tRec.isDoorgeeftafel === true) continue;
+      const rawTable = asNonEmptyString(tRec.tableId) ?? asFiniteNumber(tRec.tafelNummer ?? tRec.table);
+      const tableId =
+        typeof rawTable === 'string'
+          ? rawTable
+          : typeof rawTable === 'number'
+            ? `T${rawTable}`
+            : `T${tIdx + 1}`;
+      const nsPairId = toMovementPairId(tRec.nsPairId ?? tRec.nsPaar ?? tRec.ns, totalPairs);
+      const ewPairId = toMovementPairId(tRec.ewPairId ?? tRec.ewPaar ?? tRec.ew, totalPairs);
+      const rawGroup = tRec.boardGroup ?? tRec.serieLetter ?? tRec.spelSetNummer ?? tRec.boardSet;
+      const boardGroup: string | number =
+        typeof rawGroup === 'number' && Number.isFinite(rawGroup)
+          ? rawGroup
+          : asNonEmptyString(rawGroup) ?? tIdx + 1;
+      out.push({ round: roundNo, tableId, nsPairId, ewPairId, boardGroup });
+    }
+  }
+  return out;
+}
+
+function generateRoundRobinAssignments(
+  pairCount: number,
+  rounds: number
+): OnlineMovementAssignment[] {
+  const safePairs = Math.max(2, Math.floor(pairCount));
+  const safeRounds = Math.max(1, Math.floor(rounds));
+  const isOdd = safePairs % 2 === 1;
+  const effectivePairs = isOdd ? safePairs + 1 : safePairs;
+  const circle: number[] = Array.from({ length: effectivePairs }, (_, idx) => idx + 1);
+  const half = effectivePairs / 2;
+  const out: OnlineMovementAssignment[] = [];
+
+  for (let r = 0; r < safeRounds; r += 1) {
+    const roundNo = r + 1;
+    const rot = r % (effectivePairs - 1);
+    const rotated = [circle[0]];
+    for (let i = 1; i < effectivePairs; i += 1) {
+      const idx = 1 + ((i - 1 + rot) % (effectivePairs - 1));
+      rotated.push(circle[idx]);
+    }
+    for (let t = 0; t < half; t += 1) {
+      const pA = rotated[t];
+      const pB = rotated[effectivePairs - 1 - t];
+      const swap = (t === 0 && r % 2 === 1) || (t > 0 && t % 2 === 1);
+      const nsNo = swap ? pB : pA;
+      const ewNo = swap ? pA : pB;
+      out.push({
+        round: roundNo,
+        tableId: `T${t + 1}`,
+        nsPairId: toMovementPairId(nsNo, safePairs),
+        ewPairId: toMovementPairId(ewNo, safePairs),
+        boardGroup: ((t + r) % half) + 1,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Genereert een geldige lijst tafel-/paarkoppelingen (`assignments`) vanuit de bestaande
+ * MyBridge movement-engines (Howell, Mitchell, Multiplex NBB '93) of round-robin fallback.
+ */
+export function generateOnlineMovementAssignments(params: {
+  type: OnlineMovementType;
+  pairCount: number;
+  rounds: number;
+  boardsPerRound?: number;
+}): OnlineMovementAssignment[] {
+  const pairCount = Math.max(2, Math.floor(params.pairCount));
+  const rounds = Math.max(1, Math.floor(params.rounds));
+  const effectivePairs = pairCount % 2 === 1 ? pairCount + 1 : pairCount;
+
+  if (params.type === 'MITCHELL') {
+    const tables = Math.max(2, effectivePairs / 2);
+    const base = genereerMitchellSchema(tables);
+    const out: OnlineMovementAssignment[] = [];
+    for (let r = 0; r < rounds; r += 1) {
+      const srcRound = base[r % base.length];
+      for (const t of srcRound.tafels) {
+        out.push({
+          round: r + 1,
+          tableId: `T${t.tafelNummer}`,
+          nsPairId: toMovementPairId(t.nsPaar, pairCount),
+          ewPairId: toMovementPairId(tables + t.ewPaar, pairCount),
+          boardGroup: t.spelSetNummer,
+        });
+      }
+    }
+    return out;
+  }
+
+  if (params.type === 'HOWELL' && (effectivePairs === 6 || effectivePairs === 8)) {
+    const tables = effectivePairs / 2;
+    const base = genereerHowellSchema(tables);
+    const out: OnlineMovementAssignment[] = [];
+    for (let r = 0; r < rounds; r += 1) {
+      const srcRound = base[r % base.length];
+      for (const t of srcRound.tafels) {
+        out.push({
+          round: r + 1,
+          tableId: `T${t.tafelNummer}`,
+          nsPairId: toMovementPairId(t.nsPaar, pairCount),
+          ewPairId: toMovementPairId(t.ewPaar, pairCount),
+          boardGroup: t.spelSetNummer,
+        });
+      }
+    }
+    return out;
+  }
+
+  if (
+    params.type === 'MULTIPLEX' &&
+    [8, 10, 12, 14, 16].includes(effectivePairs)
+  ) {
+    const base = genereerMultiplexNbb93Schema(effectivePairs);
+    const out: OnlineMovementAssignment[] = [];
+    for (let r = 0; r < rounds; r += 1) {
+      const srcRound = base[r % base.length];
+      for (const t of srcRound.tafels) {
+        if (t.isDoorgeeftafel) continue;
+        out.push({
+          round: r + 1,
+          tableId: `T${t.tafelNummer}`,
+          nsPairId: toMovementPairId(t.nsPaar, pairCount),
+          ewPairId: toMovementPairId(t.ewPaar, pairCount),
+          boardGroup: t.serieLetter ?? t.spelSetNummer ?? 1,
+        });
+      }
+    }
+    return out;
+  }
+
+  return generateRoundRobinAssignments(pairCount, rounds);
+}
+
 function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const pairCount =
-    asFiniteNumber(obj.pairCount) ?? asFiniteNumber(obj.aantalParen) ?? 0;
+    asFiniteNumber(obj.totalPairs) ??
+    asFiniteNumber(obj.pairCount) ??
+    asFiniteNumber(obj.aantalParen) ??
+    0;
   const rounds =
     asFiniteNumber(obj.rounds) ??
     asFiniteNumber(obj.aantalRonden) ??
@@ -575,7 +843,7 @@ function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {
     asFiniteNumber(obj.boardsPerRound) ?? asFiniteNumber(obj.spellenPerRonde) ?? 0;
   const tableCount =
     asFiniteNumber(obj.tableCount) ?? asFiniteNumber(obj.aantalTafels);
-  const hasByeRaw = obj.hasBye ?? obj.oddPairs ?? obj.stilzit;
+  const hasByeRaw = obj.isOdd ?? obj.hasBye ?? obj.oddPairs ?? obj.stilzit;
   const hasBye =
     typeof hasByeRaw === 'boolean'
       ? hasByeRaw
@@ -583,6 +851,7 @@ function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {
         ? pairCount % 2 === 1
         : false;
   const name = asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam);
+  const assignments = normalizeMovementAssignments(obj.assignments, pairCount);
   if (pairCount <= 0 && rounds <= 0 && !name) return null;
   return {
     type: normalizeMovementType(obj.type ?? obj.movementType),
@@ -592,6 +861,7 @@ function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {
     boardsPerRound,
     ...(tableCount !== undefined ? { tableCount } : {}),
     ...(name ? { name } : {}),
+    ...(assignments.length > 0 ? { assignments } : {}),
   };
 }
 
@@ -752,7 +1022,10 @@ export async function fetchOnlineTournamentDetail(
 /**
  * Valideert en normaliseert een geplakt CUSTOM_JSON loopschema.
  */
-export function parseCustomMovementJson(rawText: string): OnlineMovementSummary {
+export function parseCustomMovementJson(
+  rawText: string,
+  defaultName?: string
+): OnlineMovementSummary {
   const trimmed = rawText.trim();
   if (!trimmed) {
     throw new Error('EMPTY_MOVEMENT_JSON');
@@ -763,18 +1036,23 @@ export function parseCustomMovementJson(rawText: string): OnlineMovementSummary 
   }
   const obj = parsed as Record<string, unknown>;
   const pairCount =
+    asFiniteNumber(obj.totalPairs) ??
     asFiniteNumber(obj.pairCount) ??
     asFiniteNumber(obj.aantalParen) ??
     (Array.isArray(obj.pairs) ? obj.pairs.length : 0);
+  const roundsFromArray = Array.isArray(obj.ronden)
+    ? obj.ronden.length
+    : Array.isArray(obj.rounds)
+      ? obj.rounds.length
+      : 0;
   const rounds =
     asFiniteNumber(obj.rounds) ??
     asFiniteNumber(obj.aantalRonden) ??
-    (Array.isArray(obj.rounds) ? obj.rounds.length : 0) ??
-    (Array.isArray(obj.ronden) ? obj.ronden.length : 0);
+    roundsFromArray;
   const boardsPerRound =
     asFiniteNumber(obj.boardsPerRound) ?? asFiniteNumber(obj.spellenPerRonde) ?? 0;
   const tableCount = asFiniteNumber(obj.tableCount) ?? asFiniteNumber(obj.aantalTafels);
-  const hasByeRaw = obj.hasBye ?? obj.oddPairs ?? obj.stilzit;
+  const hasByeRaw = obj.isOdd ?? obj.hasBye ?? obj.oddPairs ?? obj.stilzit;
   const hasBye =
     typeof hasByeRaw === 'boolean'
       ? hasByeRaw
@@ -784,16 +1062,35 @@ export function parseCustomMovementJson(rawText: string): OnlineMovementSummary 
   if (pairCount < 2 || rounds < 1) {
     throw new Error('INVALID_MOVEMENT_JSON');
   }
+  const movementType = normalizeMovementType(obj.type ?? 'CUSTOM_JSON');
+  const resolvedBoards = boardsPerRound > 0 ? boardsPerRound : 4;
+  const explicitAssignments = normalizeMovementAssignments(obj.assignments, pairCount);
+  const roundAssignments =
+    explicitAssignments.length > 0
+      ? explicitAssignments
+      : extractAssignmentsFromRoundsArray(obj.ronden ?? obj.rounds, pairCount);
+  const assignments =
+    roundAssignments.length > 0
+      ? roundAssignments
+      : generateOnlineMovementAssignments({
+          type: movementType,
+          pairCount,
+          rounds,
+          boardsPerRound: resolvedBoards,
+        });
+  const name =
+    asNonEmptyString(obj.name) ??
+    asNonEmptyString(obj.naam) ??
+    asNonEmptyString(defaultName);
   return {
-    type: normalizeMovementType(obj.type ?? 'CUSTOM_JSON'),
+    type: movementType,
     pairCount,
     hasBye,
     rounds,
-    boardsPerRound: boardsPerRound > 0 ? boardsPerRound : 4,
+    boardsPerRound: resolvedBoards,
     ...(tableCount !== undefined ? { tableCount } : {}),
-    ...(asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam)
-      ? { name: asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam) }
-      : {}),
+    ...(name ? { name } : {}),
+    assignments,
     raw: parsed,
   };
 }
@@ -808,15 +1105,30 @@ export async function saveOnlineTournamentMovement(
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlineMovementSummary> {
   const baseUrl = resolveBaseUrl(opts);
-  const bodyPayload: Record<string, unknown> = {
+  const totalPairs = Math.max(2, Math.floor(movement.pairCount));
+  const isOdd =
+    typeof movement.hasBye === 'boolean' ? movement.hasBye : totalPairs % 2 === 1;
+  const rounds = Math.max(1, Math.floor(movement.rounds));
+  const boardsPerRound = Math.max(1, Math.floor(movement.boardsPerRound));
+  const movementName =
+    movement.name?.trim() || `${movement.type} ${totalPairs} (${rounds}x${boardsPerRound})`;
+  const assignments =
+    movement.assignments && movement.assignments.length > 0
+      ? movement.assignments
+      : generateOnlineMovementAssignments({
+          type: movement.type,
+          pairCount: totalPairs,
+          rounds,
+          boardsPerRound,
+        });
+  const bodyPayload = {
     type: movement.type,
-    pairCount: movement.pairCount,
-    hasBye: movement.hasBye,
-    rounds: movement.rounds,
-    boardsPerRound: movement.boardsPerRound,
-    ...(movement.tableCount !== undefined ? { tableCount: movement.tableCount } : {}),
-    ...(movement.name ? { name: movement.name } : {}),
-    ...(movement.raw !== undefined ? { customSchema: movement.raw } : {}),
+    name: movementName,
+    totalPairs,
+    isOdd,
+    rounds,
+    boardsPerRound,
+    assignments,
   };
   const data = (await requestJson(
     `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/movement`,
@@ -830,7 +1142,14 @@ export async function saveOnlineTournamentMovement(
     },
     opts
   )) as Record<string, unknown>;
-  return normalizeMovementSummary(data.movement ?? data) ?? movement;
+  return (
+    normalizeMovementSummary(data.movement ?? data) ?? {
+      ...movement,
+      name: movementName,
+      hasBye: isOdd,
+      assignments,
+    }
+  );
 }
 
 export interface SaveOnlineBoardsInput {
@@ -1178,6 +1497,8 @@ export function getOnlineTournamentErrorKey(code: string): string {
       return 'errorInvalidRecoveryCode';
     case 'INVALID_PLAYER_NAME':
       return 'errorInvalidPlayerName';
+    case 'INVALID_MOVEMENT':
+      return 'errorInvalidMovement';
     case 'UNAUTHORIZED':
     case 'FORBIDDEN':
     case 'HTTP_401':

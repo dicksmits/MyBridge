@@ -451,5 +451,17 @@ Status: actief
 Bron: sessie 453
 Besluit: Individuele resultaten in Stap 7 bieden zowel een kopieerbare deellink (`pairResult=...`) als een directe `.pbn`-download vanuit `GET /tournaments/:id/results/:pairId` —
 Reden: e-mailvrij delen via bijv. Signal en archivering per paar.
+
+### TRN-S455-1
+Status: actief
+Bron: sessie 455
+Besluit: `saveOnlineTournamentMovement` hergebruikt `genereerHowellSchema`, `genereerMitchellSchema` en `genereerMultiplexNbb93Schema` uit `src/engine/` en valt voor niet-standaard paaraantallen terug op deterministische round-robin —
+Reden: garandeert altijd geldige `assignments` (`assignments.length > 0`) voor elk gekozen schema zonder dubbele engine-logica.
+
+### TRN-S455-2
+Status: actief
+Bron: sessie 455
+Besluit: Bij Mitchell-schema's worden OW-paren doorgenummerd naar `tables + ewPaar` —
+Reden: elk paar in het toernooi krijgt een uniek `pairId` en oneven stilzitparen (`> totalPairs`) worden exact `'BYE'`.
 <!-- END GENERATED DECISIONS -->
 

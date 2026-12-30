@@ -2873,6 +2873,7 @@ export const nlVertalingen = {
     tdLoginFoutOngeldig: 'Inloggen mislukt. Controleer e-mailadres, wachtwoord en wedstrijdserver.',
     errorTdAuthRequired: 'Alleen een ingelogde TD mag een nieuw online toernooi aanmaken.',
     errorInvalidPlayerName: 'Ongeldige spelersnaam. Vul een geldige naam in (minimaal 2 tekens).',
+    errorInvalidMovement: 'Ongeldig loopschema.',
     veldDatumPlaceholder: 'dd-mm-jjjj',
     veldTijd: 'Tijd (24u)',
     veldTijdPlaceholder: '19:30',

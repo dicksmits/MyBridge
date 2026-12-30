@@ -39,6 +39,8 @@ import {
   fetchOnlineTournamentDetail,
   finalizeOnlineTournament,
   formatEuropeanDateTime,
+  formatOnlineTournamentApiError,
+  generateOnlineMovementAssignments,
   getOnlineTournamentErrorKey,
   isoToEuropeanDateAndTime,
   parseCustomMovementJson,
@@ -171,6 +173,7 @@ export function TdOnlineTournamentPanel({
     String(initialDetail?.movement?.boardsPerRound ?? initialDetail?.boardsPerRound ?? 4)
   );
   const [customJsonText, setCustomJsonText] = useState<string>('');
+  const [customJsonFileName, setCustomJsonFileName] = useState<string | null>(null);
   const customJsonInputRef = useRef<HTMLInputElement | null>(null);
 
   // Stap 3: Spellen
@@ -227,10 +230,8 @@ export function TdOnlineTournamentPanel({
       if (err instanceof OnlineTournamentApiError) {
         const key = getOnlineTournamentErrorKey(err.code);
         const base = t(`onlineTournaments.${key}` as Parameters<typeof t>[0]);
-        if (key === 'errorGeneric' && err.code) {
-          return err.message && err.message !== err.code
-            ? `${base} (${err.code}: ${err.message})`
-            : `${base} (${err.code})`;
+        if (key === 'errorGeneric' || err.status === 400) {
+          return formatOnlineTournamentApiError(err, base);
         }
         return base;
       }
@@ -523,6 +524,7 @@ export function TdOnlineTournamentPanel({
   const handleCustomJsonUpload = (e: ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCustomJsonFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -540,17 +542,25 @@ export function TdOnlineTournamentPanel({
     try {
       let payload: OnlineMovementSummary;
       if (movementType === 'CUSTOM_JSON') {
-        payload = parseCustomMovementJson(customJsonText);
+        payload = parseCustomMovementJson(customJsonText, customJsonFileName ?? undefined);
       } else {
         const pairCountNum = Math.max(2, Number(movementPairCount) || 4);
         const roundsNum = Math.max(1, Number(movementRounds) || 1);
         const boardsNum = Math.max(1, Number(movementBoardsPerRound) || 4);
+        const movementName = `${movementType} ${pairCountNum} (${roundsNum}x${boardsNum})`;
         payload = {
           type: movementType,
+          name: movementName,
           pairCount: pairCountNum,
           hasBye: pairCountNum % 2 === 1,
           rounds: roundsNum,
           boardsPerRound: boardsNum,
+          assignments: generateOnlineMovementAssignments({
+            type: movementType,
+            pairCount: pairCountNum,
+            rounds: roundsNum,
+            boardsPerRound: boardsNum,
+          }),
         };
       }
       const saved = await saveOnlineTournamentMovement(tournamentId, payload, tdToken, opts);
@@ -1280,7 +1290,7 @@ export function TdOnlineTournamentPanel({
                 data-testid="td-movement-json-input"
                 value={customJsonText}
                 onChange={(e) => setCustomJsonText(e.target.value)}
-                placeholder='{"type":"CUSTOM_JSON","pairCount":5,"hasBye":true,"rounds":5,"boardsPerRound":4}'
+                placeholder='{"type":"CUSTOM_JSON","name":"Eigen schema","totalPairs":5,"isOdd":true,"rounds":5,"boardsPerRound":4,"assignments":[]}'
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-[11px]"
               />
             </div>
