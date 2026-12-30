@@ -795,5 +795,11 @@ Status: actief
 Bron: sessie 450
 Besluit: Verouderde asserties op `footer-td-dashboard-btn` in `test/sessie432DdCacheAndNetworkCleanup.test.tsx`, `test/sessie415DevNetwerkEnRelease120.test.tsx` en `test/sessie406NetworkPanel.test.tsx` bijgewerkt naar `.not.toContain(...)` (B6) —
 Reden: de footer-TD-knop is in Sessie 450 bewust verwijderd.
+
+### PRC-S457-1
+Status: actief
+Bron: sessie 457
+Besluit: De centrale JSON-export bundelt alle `mybridge_*`-sleutels behalve de twee back-upmetadata-sleutels (`mybridge_last_backup_at`, `mybridge_backup_snoozed_until`) met `schemaVersion` en `exportedAt` —
+Reden: import zet alle lokale voorkeuren, tokens en het adresboek veilig terug zonder back-upmeta te overschrijven.
 <!-- END GENERATED DECISIONS -->
 

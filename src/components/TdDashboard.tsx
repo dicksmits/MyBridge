@@ -55,6 +55,7 @@ import {
 import { getStoredPreferences } from '../utils/playerPreferences';
 import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
 import {
+  formatEuropeanDateTime,
   getStoredTdToken,
   updateOnlineTournament,
 } from '../network/onlineTournamentClient';
@@ -66,6 +67,16 @@ import {
   loadTdAddressBook,
   type TdAddressBookData,
 } from '../storage/tdAddressBook';
+import {
+  BACKUP_SNOOZE_DAYS,
+  LOCAL_BACKUP_UPDATED_EVENT,
+  exportLocalBackupJson,
+  getLocalBackupStats,
+  importLocalBackupJson,
+  markBackupCompleted,
+  snoozeBackupReminder,
+  type LocalBackupStats,
+} from '../storage/localBackup';
 import { TdLoopschemaPanel } from './TdLoopschemaPanel';
 import { TdQrCode } from './TdQrCode';
 import {
@@ -2962,12 +2973,19 @@ export function TdDashboard({
   >(initialPendingImportBoards);
   const pbnImportInputRef = useRef<HTMLInputElement | null>(null);
   const addressBookImportRef = useRef<HTMLInputElement | null>(null);
+  const centralBackupImportRef = useRef<HTMLInputElement | null>(null);
   const [addressBookSummary, setAddressBookSummary] = useState<TdAddressBookData>(() =>
     loadTdAddressBook()
   );
   const [confirmingClearAddressBook, setConfirmingClearAddressBook] = useState<boolean>(false);
   const [addressBookNotice, setAddressBookNotice] = useState<string | null>(null);
   const [addressBookError, setAddressBookError] = useState<string | null>(null);
+  const [backupStats, setBackupStats] = useState<LocalBackupStats>(() => getLocalBackupStats());
+  const [backupModalOpen, setBackupModalOpen] = useState<boolean>(
+    () => getLocalBackupStats().shouldAutoOpenModal
+  );
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
+  const [backupError, setBackupError] = useState<string | null>(null);
   const [assignments, setAssignments] = useState<TdTableAssignment[]>(initialAssignments);
   const [activeInvites, setActiveInvites] = useState<TdTableInvites | null>(initialInvites);
   const [tableInvites, setTableInvites] = useState<TdTableInvites[]>(initialTableInvites);
@@ -2978,11 +2996,44 @@ export function TdDashboard({
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
     const onAbUpdate = (): void => {
       setAddressBookSummary(loadTdAddressBook());
+      setBackupStats(getLocalBackupStats());
+    };
+    const onBackupUpdate = (): void => {
+      setBackupStats(getLocalBackupStats());
     };
     window.addEventListener(TD_ADDRESS_BOOK_UPDATED_EVENT, onAbUpdate);
+    window.addEventListener(LOCAL_BACKUP_UPDATED_EVENT, onBackupUpdate);
     return () => {
       window.removeEventListener(TD_ADDRESS_BOOK_UPDATED_EVENT, onAbUpdate);
+      window.removeEventListener(LOCAL_BACKUP_UPDATED_EVENT, onBackupUpdate);
     };
+  }, []);
+
+  const handleExportCentralBackup = useCallback((): void => {
+    const json = exportLocalBackupJson();
+    if (typeof document !== 'undefined' && typeof Blob !== 'undefined') {
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mybridge-backup-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    markBackupCompleted();
+    setBackupStats(getLocalBackupStats());
+    setBackupModalOpen(false);
+    setBackupError(null);
+    setBackupNotice(t('onlineTournaments.backupVoltooidMelding'));
+  }, [t]);
+
+  const handleSnoozeBackup = useCallback((): void => {
+    snoozeBackupReminder(BACKUP_SNOOZE_DAYS);
+    setBackupStats(getLocalBackupStats());
+    setBackupModalOpen(false);
   }, []);
   const [assignTableId, setAssignTableId] = useState<string>('');
   const [assignRound, setAssignRound] = useState<string>('1');
@@ -4571,6 +4622,89 @@ export function TdDashboard({
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+        {/* Zachte, niet-blokkerende back-upwaarschuwing (Sessie 457) */}
+        {backupStats.shouldWarn && (
+          <div
+            data-testid="td-backup-warning-banner"
+            role="status"
+            className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-amber-100"
+          >
+            <div className="flex items-center gap-2 min-w-0 tabular-nums">
+              <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span>
+                {t('onlineTournaments.backupBannerTekst')
+                  .replace('{kb}', String(backupStats.sizeKb))
+                  .replace('{pairs}', String(backupStats.pairCount))
+                  .replace(
+                    '{age}',
+                    backupStats.lastBackupAt
+                      ? t('onlineTournaments.backupLeeftijdOud')
+                      : t('onlineTournaments.backupLeeftijdNooit')
+                  )}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-testid="td-backup-export-btn"
+                onClick={handleExportCentralBackup}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('onlineTournaments.backupMaakKnop')}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="td-backup-snooze-btn"
+                onClick={handleSnoozeBackup}
+                className="px-2.5 py-1 rounded-lg border border-amber-400 dark:border-amber-600 bg-white/80 dark:bg-slate-900 hover:bg-amber-100 dark:hover:bg-amber-900/50 font-semibold cursor-pointer"
+              >
+                {t('onlineTournaments.backupLaterKnop')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Optioneel automatisch back-upvenster: alleen bij > 250 KB of > 25 paren zonder ooit gemaakte back-up */}
+        {backupModalOpen && backupStats.shouldAutoOpenModal && (
+          <div
+            data-testid="td-backup-modal"
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          >
+            <div className="w-full max-w-md rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 p-5 shadow-xl space-y-3 text-xs">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-sm">
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t('onlineTournaments.backupModalTitel')}</span>
+              </div>
+              <p className="text-slate-700 dark:text-slate-200 tabular-nums">
+                {t('onlineTournaments.backupBannerTekst')
+                  .replace('{kb}', String(backupStats.sizeKb))
+                  .replace('{pairs}', String(backupStats.pairCount))
+                  .replace('{age}', t('onlineTournaments.backupLeeftijdNooit'))}
+              </p>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleSnoozeBackup}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer"
+                >
+                  {t('onlineTournaments.backupLaterKnop')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportCentralBackup}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.backupMaakKnop')}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {trimmedTournamentId && tdToken && isOnlineTournamentMode && (
           <TdOnlineTournamentPanel
             workerUrl={workerUrl}
@@ -6603,6 +6737,8 @@ export function TdDashboard({
                       document.body.removeChild(a);
                       URL.revokeObjectURL(url);
                     }
+                    markBackupCompleted();
+                    setBackupStats(getLocalBackupStats());
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer"
                 >
@@ -6686,6 +6822,85 @@ export function TdDashboard({
                   </button>
                 </div>
               )}
+            </div>
+
+            {/* Centrale gebundelde back-up (.json) voor alle lokale MyBridge-sleutels */}
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                  {t('onlineTournaments.backupCentraalTitel')}
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  ~{backupStats.sizeKb} KB ·{' '}
+                  {t('onlineTournaments.backupLaatsteLabel').replace(
+                    '{value}',
+                    backupStats.lastBackupAt
+                      ? formatEuropeanDateTime(backupStats.lastBackupAt)
+                      : t('onlineTournaments.backupLeeftijdNooit')
+                  )}
+                </span>
+              </div>
+              {backupNotice && (
+                <div className="px-2.5 py-1.5 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-[11px]">
+                  {backupNotice}
+                </div>
+              )}
+              {backupError && (
+                <div className="px-2.5 py-1.5 rounded border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 text-[11px]">
+                  {backupError}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="td-debug-backup-export-btn"
+                  onClick={handleExportCentralBackup}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-950 dark:text-amber-100 font-semibold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.backupExporteerKnop')}</span>
+                </button>
+                <input
+                  ref={centralBackupImportRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result !== 'string') return;
+                      try {
+                        const restored = importLocalBackupJson(reader.result);
+                        setBackupError(null);
+                        setBackupNotice(
+                          t('onlineTournaments.backupGeimporteerdMelding').replace(
+                            '{count}',
+                            String(restored.restoredKeys)
+                          )
+                        );
+                        setAddressBookSummary(loadTdAddressBook());
+                        setBackupStats(getLocalBackupStats());
+                      } catch {
+                        setBackupNotice(null);
+                        setBackupError(t('onlineTournaments.backupOngeldigJson'));
+                      }
+                    };
+                    reader.readAsText(file);
+                  }}
+                />
+                <button
+                  type="button"
+                  data-testid="td-debug-backup-import-btn"
+                  onClick={() => centralBackupImportRef.current?.click()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.backupImporteerKnop')}</span>
+                </button>
+              </div>
             </div>
           </div>
         </details>

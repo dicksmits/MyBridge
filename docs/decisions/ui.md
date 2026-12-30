@@ -2781,6 +2781,12 @@ Status: actief
 Bron: sessie 456
 Besluit: `Wis lokaal adresboek` gebruikt een inline bevestiging in plaats van `window.confirm` —
 Reden: consistent met sandbox-iframe beperkingen en zero layout clutter.
+
+### UI-S457-1
+Status: actief
+Bron: sessie 457
+Besluit: Bij normale overschrijding (`>= 10` records of `>= 50 KB`) verschijnt uitsluitend een zachte banner bovenin het TD-overzicht; de modal opent alleen bij `> 250 KB` of `> 25` paren zonder ooit gemaakte back-up —
+Reden: voorkomt opdringerige popups terwijl grote lokale opslag toch tijdig beschermd wordt.
 <!-- END GENERATED DECISIONS -->
 
 
