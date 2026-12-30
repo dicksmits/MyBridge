@@ -813,5 +813,11 @@ Status: actief
 Bron: sessie 461
 Besluit: De weergave-assertie in `test/sessie460ByTdTrioAndSubstitute.test.tsx` voor `formatTdAddressBookPairLabel` is bewust bijgewerkt van `'Anna Jansen & Ben Pieters / Cora Smit'` naar `'Anna Jansen · Ben Pieters · Cora Smit'` —
 Reden: het driemanschap is een pool van drie gelijkwaardige spelers en mag geen vaste `"B / C"`-koppeling suggereren (B6).
+
+### PRC-S468-1
+Status: actief
+Bron: sessie 468
+Besluit: Test 4 in `test/sessie435TdSetupEnDdPbn.test.tsx` verwijderd (B6) —
+Reden: `saveMovementAndRefresh` is bewust als ongebruikte legacy-helper verwijderd.
 <!-- END GENERATED DECISIONS -->
 

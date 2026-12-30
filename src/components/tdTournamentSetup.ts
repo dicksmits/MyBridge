@@ -295,37 +295,6 @@ export function buildGenerateRoundPayload(
 }
 
 /**
- * Bouwt het endpoint-pad voor `POST /tournaments/<id>/rounds/<n>/generate`.
- */
-export function buildGenerateRoundPath(tournamentId: string, round: number): string {
-  const cleanedId = tournamentId.trim();
-  if (!cleanedId) {
-    throw new Error('Toernooi-ID ontbreekt voor rondegeneratie.');
-  }
-  if (!Number.isInteger(round) || round < 1) {
-    throw new RangeError(
-      `Ongeldig rondenummer voor rondegeneratie: ${String(round)}. Verwacht een geheel getal >= 1.`
-    );
-  }
-  return `/tournaments/${encodeURIComponent(cleanedId)}/rounds/${round}/generate`;
-}
-
-/**
- * Haalt het opgeslagen aantal paren (`pairCount`) uit de `POST /tournaments/<id>/pairs` respons.
- */
-export function parsePairsSaveFeedback(data: unknown): number | null {
-  if (!data || typeof data !== 'object') return null;
-  const obj = data as Record<string, unknown>;
-  if (typeof obj.pairCount === 'number' && Number.isFinite(obj.pairCount)) {
-    return obj.pairCount;
-  }
-  if (Array.isArray(obj.pairs)) {
-    return obj.pairs.length;
-  }
-  return null;
-}
-
-/**
  * Leest `pairCount` en `movement`-samenvatting uit `GET /tournaments/<id>/status`.
  */
 export function extractMovementStatusSummary(data: unknown): TdMovementStatusSummary {

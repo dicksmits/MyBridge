@@ -114,6 +114,113 @@ import {
   computeNetworkRobotPlay,
   resolveNetworkRobotTurn,
 } from './networkRobotExecutor';
+import {
+  getStoredParticipantToken,
+  getStoredTdToken,
+  postBoardResult,
+  type OnlineBoardResultAuth,
+  type OnlineBoardResultPayload,
+} from './onlineTournamentClient';
+
+export type BoardResultSyncState = 'idle' | 'sending' | 'sent' | 'error';
+
+export interface TournamentBoardResultSubmission {
+  payload: OnlineBoardResultPayload;
+  auth: OnlineBoardResultAuth;
+  idempotencyKey: string;
+}
+
+/**
+ * Bouwt de exacte `POST /tournaments/:id/board-results`-payload voor een afgerond toernooibord.
+ * Geeft `null` terug wanneer verplichte velden (toernooi, tafel, bord, geldige 13 slagen, scoreNS of auth-token) ontbreken.
+ */
+export function buildTournamentBoardResultSubmission(params: {
+  tournamentId: string;
+  tableId: string;
+  round: number | null | undefined;
+  tableState: LiveTableState;
+  participantToken?: string | null;
+  tdToken?: string | null;
+}): TournamentBoardResultSubmission | null {
+  const tournamentId = params.tournamentId.trim();
+  const tableId = (params.tableId || params.tableState.tableId).trim();
+  if (!tournamentId || !tableId) return null;
+  if (params.tableState.phase !== 'BOARD_FINISHED') return null;
+
+  const participantTok = (params.participantToken ?? '').trim();
+  const tdTok = (params.tdToken ?? '').trim();
+  const auth: OnlineBoardResultAuth | null = participantTok
+    ? { 'X-Participant-Token': participantTok }
+    : tdTok
+      ? { 'X-TD-Token': tdTok }
+      : null;
+  if (!auth) return null;
+
+  const rawResult = params.tableState.lastBoardResult;
+  const parsed = parseLiveBoardResult(rawResult);
+  if (!parsed || parsed.contract === undefined) return null;
+
+  const rawRound =
+    typeof params.round === 'number' && Number.isInteger(params.round) && params.round >= 1
+      ? params.round
+      : typeof rawResult?.round === 'number' &&
+          Number.isInteger(rawResult.round) &&
+          rawResult.round >= 1
+        ? rawResult.round
+        : 1;
+
+  const boardNo = parsed.boardNo ?? params.tableState.boardNo;
+  if (typeof boardNo !== 'number' || !Number.isInteger(boardNo) || boardNo < 1) return null;
+
+  const tricks = parsed.tricksWon ?? params.tableState.tricksWon;
+  const nsTricks = Number(tricks?.NS);
+  const ewTricks = Number(tricks?.EW);
+  if (
+    !Number.isInteger(nsTricks) ||
+    !Number.isInteger(ewTricks) ||
+    nsTricks < 0 ||
+    ewTricks < 0 ||
+    nsTricks + ewTricks !== 13
+  ) {
+    return null;
+  }
+
+  const rawScoreAlt =
+    rawResult && typeof rawResult === 'object'
+      ? (rawResult.scoreNS ?? rawResult.scoreNs ?? rawResult.nsScore)
+      : undefined;
+  const scoreNS =
+    typeof parsed.scoreNS === 'number' && Number.isFinite(parsed.scoreNS)
+      ? parsed.scoreNS
+      : typeof rawScoreAlt === 'number' && Number.isFinite(rawScoreAlt)
+        ? rawScoreAlt
+        : parsed.contract === null
+          ? 0
+          : null;
+  if (scoreNS === null) return null;
+
+  const contract = parsed.contract === null ? 'PASS' : parsed.contract;
+  const declarer = parsed.contract === null ? null : (parsed.declarer ?? null);
+  const vulnerable = params.tableState.vulnerable ?? parsed.vulnerable ?? 'none';
+  const source = parsed.source === 'claim' ? 'claim' : 'tricks';
+  const idempotencyKey = `${tableId}:${rawRound}:${boardNo}`;
+
+  const payload: OnlineBoardResultPayload = {
+    tableId,
+    round: rawRound,
+    boardNo,
+    contract,
+    declarer,
+    ...(parsed.doubled === 'X' || parsed.doubled === 'XX' ? { doubled: parsed.doubled } : {}),
+    tricksWon: { NS: nsTricks, EW: ewTricks },
+    vulnerable,
+    scoreNS,
+    source,
+    idempotencyKey,
+  };
+
+  return { payload, auth, idempotencyKey };
+}
 
 const MAX_LOG_ENTRIES = 40;
 const ERROR_AUTO_DISMISS_MS = 6000;
@@ -152,6 +259,11 @@ export interface LiveBridgeTableProps {
   initialPlayerSeatError?: string | null;
   initialSummaryOpen?: boolean;
   initialSummaryData?: CasualTableSummary | null;
+  participantToken?: string;
+  tdToken?: string;
+  boardResultFetchImpl?: typeof fetch;
+  initialBoardResultSyncState?: BoardResultSyncState;
+  initialBoardResultSyncError?: string | null;
   onExit?: () => void;
 }
 
@@ -274,6 +386,11 @@ export function LiveBridgeTable({
   initialPlayerSeatError = null,
   initialSummaryOpen = false,
   initialSummaryData = null,
+  participantToken: participantTokenProp,
+  tdToken: tdTokenProp,
+  boardResultFetchImpl,
+  initialBoardResultSyncState = 'idle',
+  initialBoardResultSyncError = null,
   onExit,
 }: LiveBridgeTableProps): ReactElement {
   const { t, taal, setTaal } = useTranslation();
@@ -321,6 +438,14 @@ export function LiveBridgeTable({
   const [playerSeatRound, setPlayerSeatRound] = useState<number | null>(initialPlayerSeatRound);
   const [playerSeatError, setPlayerSeatError] = useState<string | null>(initialPlayerSeatError);
   const [isCheckingPlayerSeat, setIsCheckingPlayerSeat] = useState<boolean>(false);
+  const [boardResultSyncState, setBoardResultSyncState] = useState<BoardResultSyncState>(
+    initialBoardResultSyncState
+  );
+  const [boardResultSyncError, setBoardResultSyncError] = useState<string | null>(
+    initialBoardResultSyncError
+  );
+  const submittedBoardResultKeysRef = useRef<Set<string>>(new Set());
+  const lastBoardResultSubmissionRef = useRef<TournamentBoardResultSubmission | null>(null);
 
   const debugEnabled = isNetworkDebugEnabled();
   const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
@@ -1593,6 +1718,94 @@ export function LiveBridgeTable({
   );
   const effectiveVulnerability: Vulnerability | null =
     tableState.vulnerable ?? boardResult?.vulnerable ?? null;
+
+  const submitTournamentBoardResult = useCallback(
+    async (submission: TournamentBoardResultSubmission, isRetry = false) => {
+      const targetTournamentId = tournamentId.trim();
+      if (!targetTournamentId) return;
+      if (!isRetry && submittedBoardResultKeysRef.current.has(submission.idempotencyKey)) return;
+      submittedBoardResultKeysRef.current.add(submission.idempotencyKey);
+      lastBoardResultSubmissionRef.current = submission;
+      setBoardResultSyncState('sending');
+      setBoardResultSyncError(null);
+      try {
+        await postBoardResult(targetTournamentId, submission.payload, submission.auth, {
+          ...(serverUrl.trim() ? { workerUrl: serverUrl.trim() } : {}),
+          ...(boardResultFetchImpl ? { fetchImpl: boardResultFetchImpl } : {}),
+        });
+        setBoardResultSyncState('sent');
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.warn(
+          '[LiveBridgeTable] postBoardResult failed (non-blocking)',
+          submission.idempotencyKey,
+          message
+        );
+        setBoardResultSyncState('error');
+        setBoardResultSyncError(message);
+      }
+    },
+    [boardResultFetchImpl, serverUrl, tournamentId]
+  );
+
+  useEffect(() => {
+    if (tableState.phase !== 'BOARD_FINISHED') {
+      return;
+    }
+    const trimmedTournamentId = tournamentId.trim();
+    if (!trimmedTournamentId) return;
+    const resolvedParticipantToken =
+      participantTokenProp ?? getStoredParticipantToken(trimmedTournamentId);
+    const resolvedTdToken = tdTokenProp ?? getStoredTdToken(trimmedTournamentId);
+    const submission = buildTournamentBoardResultSubmission({
+      tournamentId: trimmedTournamentId,
+      tableId: effectiveTableId,
+      round: playerSeatRound,
+      tableState,
+      participantToken: resolvedParticipantToken,
+      tdToken: resolvedTdToken,
+    });
+    if (!submission) return;
+    if (submittedBoardResultKeysRef.current.has(submission.idempotencyKey)) return;
+    void submitTournamentBoardResult(submission, false);
+  }, [
+    effectiveTableId,
+    participantTokenProp,
+    playerSeatRound,
+    submitTournamentBoardResult,
+    tableState,
+    tdTokenProp,
+    tournamentId,
+  ]);
+
+  const handleRetryBoardResult = useCallback(() => {
+    const existing = lastBoardResultSubmissionRef.current;
+    if (existing) {
+      void submitTournamentBoardResult(existing, true);
+      return;
+    }
+    const trimmedTournamentId = tournamentId.trim();
+    if (!trimmedTournamentId) return;
+    const submission = buildTournamentBoardResultSubmission({
+      tournamentId: trimmedTournamentId,
+      tableId: effectiveTableId,
+      round: playerSeatRound,
+      tableState,
+      participantToken: participantTokenProp ?? getStoredParticipantToken(trimmedTournamentId),
+      tdToken: tdTokenProp ?? getStoredTdToken(trimmedTournamentId),
+    });
+    if (submission) {
+      void submitTournamentBoardResult(submission, true);
+    }
+  }, [
+    effectiveTableId,
+    participantTokenProp,
+    playerSeatRound,
+    submitTournamentBoardResult,
+    tableState,
+    tdTokenProp,
+    tournamentId,
+  ]);
 
   const formatVulnerabilityText = (v: Vulnerability): string => {
     switch (v) {
@@ -3364,6 +3577,43 @@ export function LiveBridgeTable({
                     </div>
                   );
                 })()}
+                {tournamentId.trim() && (
+                  <div
+                    data-testid="live-board-result-sync"
+                    className={`pt-1 min-h-[22px] flex items-center justify-between gap-2 text-[11px] ${
+                      boardResultSyncState === 'idle' ? 'invisible' : ''
+                    }`}
+                  >
+                    <span
+                      className={
+                        boardResultSyncState === 'error'
+                          ? 'text-amber-800 dark:text-amber-300 font-medium'
+                          : 'text-emerald-800/80 dark:text-emerald-200/80'
+                      }
+                    >
+                      {boardResultSyncState === 'sending'
+                        ? t('liveTable.bordResultaatBezig')
+                        : boardResultSyncState === 'sent'
+                          ? t('liveTable.bordResultaatOpgeslagen')
+                          : boardResultSyncState === 'error'
+                            ? `${t('liveTable.bordResultaatFoutMelding')}${
+                                boardResultSyncError ? ` (${boardResultSyncError})` : ''
+                              }`
+                            : '\u00A0'}
+                    </span>
+                    {boardResultSyncState === 'error' && (
+                      <button
+                        type="button"
+                        data-testid="live-board-result-retry-btn"
+                        onClick={handleRetryBoardResult}
+                        className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/60 cursor-pointer"
+                      >
+                        <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                        <span>{t('liveTable.bordResultaatOpnieuwKnop')}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </section>
             )}
 

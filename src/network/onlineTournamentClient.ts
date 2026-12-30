@@ -2648,6 +2648,7 @@ export interface OnlineBoardResultPayload {
   boardNo: number;
   contract: string;
   declarer: OnlineBoardResultDeclarer;
+  doubled?: 'X' | 'XX';
   tricksWon: { NS: number; EW: number };
   vulnerable: OnlineBoardResultVulnerability;
   scoreNS: number;
@@ -2737,6 +2738,7 @@ export async function postBoardResult(
     boardNo: payload.boardNo,
     contract: payload.contract.trim(),
     declarer: payload.declarer,
+    ...(payload.doubled === 'X' || payload.doubled === 'XX' ? { doubled: payload.doubled } : {}),
     tricksWon: { NS: nsTricks, EW: ewTricks },
     vulnerable: payload.vulnerable,
     scoreNS: payload.scoreNS,

@@ -485,5 +485,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 465 | "Sessie 465 (na Alpha 1.2.0) — Fysieke zaalmodus uitfaseren & online 7-stappen tools verbeteren" | tournaments | 5 | – |
 | 466 | "Sessie 466 (na Alpha 1.2.0) — Oude fysieke TD-flow definitief opruimen" | tournaments | 0 | – |
 | 467 | "Sessie 467 (na Alpha 1.2.0) — Simulatiescript & board-results client-contract" | tournaments | 3 | – |
+| 468 | "Sessie 468 (na Alpha 1.2.0) — Legacy helpers opruimen & board-results UI aansluiten" | tournaments | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

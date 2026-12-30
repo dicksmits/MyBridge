@@ -5,7 +5,6 @@ import { enVertalingen } from '../src/i18n/locales/en';
 import { frVertalingen } from '../src/i18n/locales/fr';
 import {
   converteerStandaardBewegingNaarLoopschema,
-  type LoopschemaData,
 } from '../src/utils/importers/loopschemaImporter';
 import {
   berekenAantalSpellenVoorLoopschema,
@@ -17,7 +16,6 @@ import {
   formatOptimumResultTablePbn,
   formatOptimumScorePbnTag,
   parsePbnForImport,
-  saveMovementAndRefresh,
   type TdBoardDdPayload,
 } from '../src/components/TdDashboard';
 
@@ -119,43 +117,6 @@ describe('Sessie 435 — TD spellen voorinvullen, online spelgroepsortering & PB
     expect(h3Res.toegepast).toBe(false);
     expect(h3Res.conflictReason).toBeTruthy();
     expect(h3Res.schema).toEqual(howell3);
-  });
-
-  it('4. saveMovementAndRefresh sorteert alleen in online modus en laat physical modus ongemoeid', async () => {
-    const multiplex8 = converteerStandaardBewegingNaarLoopschema('multiplex-nbb-93', 4, 4);
-    const capturedBodies: Array<Record<string, unknown>> = [];
-    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
-      const url = String(input);
-      if (url.endsWith('/movement')) {
-        capturedBodies.push(JSON.parse(String(init?.body ?? '{}')));
-        return new Response(JSON.stringify({ ok: true }), { status: 200 });
-      }
-      return new Response(JSON.stringify({ ok: true, hasMovement: true }), { status: 200 });
-    });
-
-    await saveMovementAndRefresh({
-      workerUrl: 'https://worker.example.com',
-      tdToken: 'td_token_435',
-      tournamentId: 'online-435',
-      movement: multiplex8,
-      mode: 'online',
-      fetchImpl: fetchMock,
-    });
-    await saveMovementAndRefresh({
-      workerUrl: 'https://worker.example.com',
-      tdToken: 'td_token_435',
-      tournamentId: 'physical-435',
-      movement: multiplex8,
-      mode: 'physical',
-      fetchImpl: fetchMock,
-    });
-
-    expect(capturedBodies).toHaveLength(2);
-    const onlineR1 = (capturedBodies[0].movement as LoopschemaData).ronden[0];
-    const physicalR1 = (capturedBodies[1].movement as LoopschemaData).ronden[0];
-
-    expect(onlineR1.tafels.every((t) => t.spelSetNummer === 1)).toBe(true);
-    expect(physicalR1.tafels.map((t) => t.spelSetNummer)).toEqual([1, 2, 3, 4]);
   });
 
   it('5. formatOptimumResultTablePbn, formatOptimumScorePbnTag en enrichPbnWithDdResults volgen het exacte PBN-formaat', () => {

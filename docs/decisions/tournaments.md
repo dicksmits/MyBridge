@@ -565,5 +565,11 @@ Status: actief
 Bron: sessie 467
 Besluit: Het simulatiescript berekent een realistische duplicate bridge-`scoreNS` en bijhorende `standings` (MP-% of totaalscore) uit de ingestuurde borden —
 Reden: voorkomt ongeldige of lege eindstanden bij `POST /finalize`.
+
+### TRN-S468-1
+Status: actief
+Bron: sessie 468
+Besluit: `postBoardResult` in `LiveBridgeTable` gebruikt uitsluitend `X-Participant-Token` of `X-TD-Token` en faalt niet-blokkerend met retry —
+Reden: houdt de speeltafel speelbaar bij netwerkstoringen en waarborgt idempotency via `${tableId}:${round}:${boardNo}`.
 <!-- END GENERATED DECISIONS -->
 

@@ -41,6 +41,7 @@ import {
   formatEuropeanDateTime,
   formatOnlineTournamentApiError,
   generateOnlineMovementAssignmentsWithStatus,
+  getBoardResults,
   getOnlineTournamentErrorKey,
   isoToEuropeanDateAndTime,
   parseCustomMovementJson,
@@ -59,6 +60,7 @@ import {
   updateOnlineTournament,
   updateTournamentRegistration,
   parseOnlinePbnBoards,
+  type OnlineBoardResultRecord,
   type OnlineClientResponseLog,
   type OnlineAdmissionMode,
   type OnlineCompetitionSummary,
@@ -88,6 +90,10 @@ import {
 } from '../storage/tdAddressBook';
 import { EuropeanDateTimePicker } from '../ui/components/EuropeanDateTimePicker';
 import { RoundScheduleOverview } from './RoundScheduleOverview';
+import {
+  LiveBoardResultsOverview,
+  computeExpectedTournamentBoards,
+} from './LiveBoardResultsOverview';
 import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -98,6 +104,7 @@ export interface TdOnlineTournamentPanelProps {
   tdToken: string;
   fetchImpl?: typeof fetch;
   initialDetail?: OnlineTournamentDetail;
+  initialBoardResults?: readonly OnlineBoardResultRecord[];
   initialStep?: TdFlowStep;
   initialByTdOpen?: boolean;
   initialSelectedTableId?: string | null;
@@ -255,6 +262,7 @@ export function TdOnlineTournamentPanel({
   tdToken,
   fetchImpl,
   initialDetail,
+  initialBoardResults,
   initialStep = 1,
   initialByTdOpen = false,
   initialSelectedTableId = null,
@@ -366,6 +374,13 @@ export function TdOnlineTournamentPanel({
   const [flagBoardNo, setFlagBoardNo] = useState<string>('');
   const [confirmingAdvance, setConfirmingAdvance] = useState<boolean>(false);
 
+  // Stap 5/6: Live borduitslagen
+  const [boardResults, setBoardResults] = useState<OnlineBoardResultRecord[]>(
+    () => (initialBoardResults ? [...initialBoardResults] : [])
+  );
+  const [isLoadingBoardResults, setIsLoadingBoardResults] = useState<boolean>(false);
+  const [boardResultsError, setBoardResultsError] = useState<string | null>(null);
+
   // Stap 6: Competitiekoppeling
   const [newCompName, setNewCompName] = useState<string>('');
   const [existingCompId, setExistingCompId] = useState<string>('');
@@ -455,10 +470,30 @@ export function TdOnlineTournamentPanel({
     }
   }, [tournamentId, tdToken, workerUrl, fetchImpl, applyDetail, translateErr]);
 
+  const loadBoardResults = useCallback(async () => {
+    if (!tournamentId || !tdToken) return;
+    setIsLoadingBoardResults(true);
+    setBoardResultsError(null);
+    try {
+      const res = await getBoardResults(tournamentId, { 'X-TD-Token': tdToken }, opts);
+      setBoardResults(res.boardResults);
+    } catch (err) {
+      setBoardResultsError(translateErr(err));
+    } finally {
+      setIsLoadingBoardResults(false);
+    }
+  }, [tournamentId, tdToken, workerUrl, fetchImpl, translateErr]);
+
   useEffect(() => {
     if (initialDetail && refreshKey === 0) return;
     void loadDetail();
   }, [initialDetail, refreshKey, loadDetail]);
+
+  useEffect(() => {
+    if (activeStep !== 5 && activeStep !== 6) return;
+    if (initialBoardResults && refreshKey === 0) return;
+    void loadBoardResults();
+  }, [activeStep, initialBoardResults, refreshKey, loadBoardResults]);
 
   // Snelle testvulling vanuit ⚙ Geavanceerd / Debug
   useEffect(() => {
@@ -2665,6 +2700,21 @@ export function TdOnlineTournamentPanel({
               </div>
             </details>
 
+            <LiveBoardResultsOverview
+              boardResults={boardResults}
+              expectedCount={computeExpectedTournamentBoards(
+                detail,
+                totalRoundsNum,
+                detail?.boardsPerRound ?? (Number(boardsPerRound) || 4)
+              )}
+              isLoading={isLoadingBoardResults}
+              errorMsg={boardResultsError}
+              assignments={detail?.movement?.assignments}
+              seating={seatingDraft}
+              registrations={detail?.registrations ?? []}
+              onRefresh={() => void loadBoardResults()}
+            />
+
             {/* Compact zijpaneel/modal voor geselecteerde tafel */}
             {selectedTable && (
               <div
@@ -3085,6 +3135,21 @@ export function TdOnlineTournamentPanel({
                 )}
               </div>
             </div>
+
+            <LiveBoardResultsOverview
+              boardResults={boardResults}
+              expectedCount={computeExpectedTournamentBoards(
+                detail,
+                Number(rounds) || 4,
+                detail?.boardsPerRound ?? (Number(boardsPerRound) || 4)
+              )}
+              isLoading={isLoadingBoardResults}
+              errorMsg={boardResultsError}
+              assignments={detail?.movement?.assignments}
+              seating={seatingDraft}
+              registrations={detail?.registrations ?? []}
+              onRefresh={() => void loadBoardResults()}
+            />
 
             {/* Definitief afronden & PBN download */}
             <div className="flex flex-wrap items-center justify-between gap-2">

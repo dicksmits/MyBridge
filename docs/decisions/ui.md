@@ -2823,6 +2823,12 @@ Status: actief
 Bron: sessie 465
 Besluit: De preflight-check is bewust niet-blokkerend —
 Reden: de TD ziet directe waarschuwingen vóór start/volgende ronde zonder het testen of noodingrepen te blokkeren.
+
+### UI-S468-1
+Status: actief
+Bron: sessie 468
+Besluit: `LiveBoardResultsOverview` staat zowel in Stap 5 als direct boven `POST /finalize` in Stap 6 —
+Reden: TD ziet live én vóór afsluiten of alle verwachte borden compleet zijn.
 <!-- END GENERATED DECISIONS -->
 
 
