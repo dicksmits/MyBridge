@@ -489,5 +489,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 469 | "Sessie 469 (na Alpha 1.2.0) — TD-adresboek groepen, bulk inschrijven, unieke paar-links & vaste stoelkeuze" | tournaments | 10 | – |
 | 470 | "Sessie 470 (na Alpha 1.2.0) — Toernooideelnemer direct op juiste stoel aan tafel (bypass vrije lobby)" | tournaments | 12 | – |
 | 471 | "Sessie 471 (na Alpha 1.2.0) — Superadmin TD-beheer (?superadmin=1) & distributie van paar-links" | tournaments | 15 | – |
+| 472 | "Sessie 472 (na Alpha 1.2.0) — Superadmin wachtwoord-reset & toernooi-overdracht" | tournaments | 9 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -819,5 +819,11 @@ Status: actief
 Bron: sessie 468
 Besluit: Test 4 in `test/sessie435TdSetupEnDdPbn.test.tsx` verwijderd (B6) —
 Reden: `saveMovementAndRefresh` is bewust als ongebruikte legacy-helper verwijderd.
+
+### PRC-S472-1
+Status: actief
+Bron: sessie 472
+Besluit: Test 9 in `test/sessie471SuperadminEnLinkDistributie.test.tsx` is bewust bijgewerkt (Protocol B6.3) —
+Reden: de gebruiker heeft in Sessie 472 expliciet de nieuwe tekst `"Wachtwoord vergeten? Neem contact op met de beheerder voor een nieuwe code."` voorgeschreven in plaats van `"superadmin"`.
 <!-- END GENERATED DECISIONS -->
 

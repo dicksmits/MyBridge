@@ -39,6 +39,8 @@ export interface OnlineTournamentSummary {
   boardsPerRound: number;
   maxPairs?: number | null;
   tdName?: string;
+  tdId?: string;
+  canManage?: boolean;
   admissionMode: OnlineAdmissionMode;
   requiresJoinCode: boolean;
   status: OnlineTournamentStatus;
@@ -943,6 +945,25 @@ export function normalizeOnlineTournamentSummary(raw: unknown): OnlineTournament
     asNonEmptyString(obj.tdDisplayName) ??
     asNonEmptyString(obj.tdName) ??
     asNonEmptyString(obj.directorName);
+  const ownerObj =
+    obj.owner && typeof obj.owner === 'object' && !Array.isArray(obj.owner)
+      ? (obj.owner as Record<string, unknown>)
+      : obj.td && typeof obj.td === 'object' && !Array.isArray(obj.td)
+        ? (obj.td as Record<string, unknown>)
+        : null;
+  const tdId =
+    asNonEmptyString(obj.tdId) ??
+    asNonEmptyString(obj.ownerTdId) ??
+    asNonEmptyString(obj.ownerId) ??
+    (ownerObj ? asNonEmptyString(ownerObj.tdId) ?? asNonEmptyString(ownerObj.id) : undefined);
+  const canManage =
+    typeof obj.canManage === 'boolean'
+      ? obj.canManage
+      : typeof obj.isOwner === 'boolean'
+        ? obj.isOwner
+        : typeof obj.ownedByMe === 'boolean'
+          ? obj.ownedByMe
+          : undefined;
   const requiresJoinCode = Boolean(obj.requiresJoinCode ?? obj.hasJoinCode ?? false);
   return {
     id,
@@ -953,6 +974,8 @@ export function normalizeOnlineTournamentSummary(raw: unknown): OnlineTournament
     boardsPerRound: asFiniteNumber(obj.boardsPerRound) ?? asFiniteNumber(obj.boards) ?? 4,
     ...(maxPairsRaw !== undefined ? { maxPairs: maxPairsRaw } : { maxPairs: null }),
     ...(tdName ? { tdName } : {}),
+    ...(tdId ? { tdId } : {}),
+    ...(canManage !== undefined ? { canManage } : {}),
     admissionMode: normalizeAdmissionMode(obj.admissionMode),
     requiresJoinCode,
     status: normalizeStatus(obj.status),
@@ -1090,11 +1113,52 @@ async function requestJson(
   return body;
 }
 
+export type TdOpenResolution =
+  | { action: 'open'; token: string; source: 'session' | 'stored' }
+  | { action: 'recover' };
+
+/**
+ * Bepaalt of een toernooi direct kan worden geopend voor de actieve TD-sessie
+ * (bijv. na overdracht zonder aparte per-toernooi-code in localStorage) of dat
+ * een herstelcode nodig is.
+ */
+export function resolveTdOpenTarget(
+  tournament: Pick<OnlineTournamentSummary, 'id' | 'tdId' | 'canManage'>,
+  tdSession: { tdToken?: string | null; tdId?: string | null } | null | undefined,
+  storedTdToken?: string | null
+): TdOpenResolution {
+  const sessionToken = tdSession?.tdToken?.trim() ?? '';
+  const storedToken = storedTdToken?.trim() ?? '';
+  const sessionTdId = tdSession?.tdId?.trim().toLowerCase() ?? '';
+  const tournamentTdId = tournament.tdId?.trim().toLowerCase() ?? '';
+
+  if (tournament.canManage === true && sessionToken) {
+    return { action: 'open', token: sessionToken, source: 'session' };
+  }
+  if (sessionToken && tournamentTdId && sessionTdId && tournamentTdId === sessionTdId) {
+    return { action: 'open', token: sessionToken, source: 'session' };
+  }
+  if (tournamentTdId && sessionTdId && tournamentTdId !== sessionTdId) {
+    return { action: 'recover' };
+  }
+  if (sessionToken) {
+    return { action: 'open', token: sessionToken, source: 'session' };
+  }
+  if (storedToken) {
+    return { action: 'open', token: storedToken, source: 'stored' };
+  }
+  return { action: 'recover' };
+}
+
 export async function fetchOnlineTournaments(
-  opts?: OnlineTournamentClientOptions
+  opts?: OnlineTournamentClientOptions & { tdAuthToken?: string }
 ): Promise<OnlineTournamentSummary[]> {
   const baseUrl = resolveBaseUrl(opts);
-  const data = await requestJson(`${baseUrl}/tournaments`, { method: 'GET' }, opts);
+  const authToken = opts?.tdAuthToken?.trim() ?? '';
+  const init: RequestInit = authToken
+    ? { method: 'GET', headers: { Authorization: `Bearer ${authToken}` } }
+    : { method: 'GET' };
+  const data = await requestJson(`${baseUrl}/tournaments`, init, opts);
   const list = Array.isArray(data)
     ? data
     : data && typeof data === 'object' && Array.isArray((data as Record<string, unknown>).tournaments)

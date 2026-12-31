@@ -35,8 +35,18 @@ export class SuperadminApiError extends Error {
   }
 }
 
+export interface SuperadminTournamentRecord {
+  id: string;
+  title: string;
+  date?: string;
+  status?: string;
+  tdId?: string;
+  tdName?: string;
+  tdEmail?: string;
+}
+
 export type ResetSuperadminTdPasswordResult =
-  | { ok: true }
+  | { ok: true; password?: string }
   | { ok: false; code: 'ENDPOINT_NOT_AVAILABLE' | 'API_ERROR'; status: number; message: string };
 
 /**
@@ -382,7 +392,16 @@ export async function resetSuperadminTdPassword(
     }
   );
   if (res.ok) {
-    return { ok: true };
+    const body = await readJsonSafe(res);
+    let serverPassword: string | undefined;
+    if (body && typeof body === 'object' && !Array.isArray(body)) {
+      const obj = body as Record<string, unknown>;
+      const candidate = obj.temporaryPassword ?? obj.newPassword ?? obj.password;
+      if (typeof candidate === 'string' && candidate.trim()) {
+        serverPassword = candidate;
+      }
+    }
+    return serverPassword ? { ok: true, password: serverPassword } : { ok: true };
   }
   if (res.status === 404 || res.status === 405 || res.status === 501) {
     return {
@@ -395,6 +414,136 @@ export async function resetSuperadminTdPassword(
   const body = await readJsonSafe(res);
   const err = extractApiError(body, res.status);
   return { ok: false, code: 'API_ERROR', status: res.status, message: err.message };
+}
+
+function normalizeTournamentRecord(raw: unknown): SuperadminTournamentRecord | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const id =
+    typeof obj.id === 'string' && obj.id.trim()
+      ? obj.id.trim()
+      : typeof obj.tournamentId === 'string' && obj.tournamentId.trim()
+        ? obj.tournamentId.trim()
+        : '';
+  if (!id) return null;
+
+  const title =
+    typeof obj.title === 'string' && obj.title.trim()
+      ? obj.title.trim()
+      : typeof obj.name === 'string' && obj.name.trim()
+        ? obj.name.trim()
+        : id;
+
+  const dateCandidate = [obj.date, obj.startDate, obj.scheduledAt, obj.createdAt].find(
+    (v): v is string => typeof v === 'string' && v.trim().length > 0
+  );
+  const status =
+    typeof obj.status === 'string' && obj.status.trim() ? obj.status.trim() : undefined;
+
+  const ownerObj =
+    obj.owner && typeof obj.owner === 'object' && !Array.isArray(obj.owner)
+      ? (obj.owner as Record<string, unknown>)
+      : obj.td && typeof obj.td === 'object' && !Array.isArray(obj.td)
+        ? (obj.td as Record<string, unknown>)
+        : null;
+
+  const tdIdCandidate = [obj.tdId, obj.ownerTdId, obj.ownerId, ownerObj?.tdId, ownerObj?.id].find(
+    (v): v is string => typeof v === 'string' && v.trim().length > 0
+  );
+  const tdNameCandidate = [obj.tdName, obj.ownerName, ownerObj?.name, ownerObj?.displayName].find(
+    (v): v is string => typeof v === 'string' && v.trim().length > 0
+  );
+  const tdEmailCandidate = [obj.tdEmail, obj.ownerEmail, ownerObj?.email].find(
+    (v): v is string => typeof v === 'string' && v.trim().length > 0
+  );
+
+  return {
+    id,
+    title,
+    ...(dateCandidate ? { date: dateCandidate.trim() } : {}),
+    ...(status ? { status } : {}),
+    ...(tdIdCandidate ? { tdId: tdIdCandidate.trim() } : {}),
+    ...(tdNameCandidate ? { tdName: tdNameCandidate.trim() } : {}),
+    ...(tdEmailCandidate ? { tdEmail: tdEmailCandidate.trim() } : {}),
+  };
+}
+
+/**
+ * Haalt alle toernooien op voor superadmin-beheer (GET /superadmin/tournaments met X-Admin-Key).
+ */
+export async function fetchSuperadminTournaments(
+  opts: SuperadminClientOptions
+): Promise<SuperadminTournamentRecord[]> {
+  const cleanKey = opts.adminKey.trim();
+  if (!cleanKey) {
+    throw new SuperadminApiError('MISSING_ADMIN_KEY', 'X-Admin-Key is required', 401);
+  }
+  const base = resolveBase(opts.workerUrl);
+  const fetcher = resolveFetch(opts.fetchImpl);
+  const res = await fetcher(`${base}/superadmin/tournaments`, {
+    method: 'GET',
+    headers: buildAdminHeaders(cleanKey, false),
+  });
+  const body = await readJsonSafe(res);
+  if (!res.ok) {
+    throw extractApiError(body, res.status);
+  }
+  const arr = Array.isArray(body)
+    ? body
+    : body && typeof body === 'object'
+      ? Array.isArray((body as Record<string, unknown>).tournaments)
+        ? ((body as Record<string, unknown>).tournaments as unknown[])
+        : Array.isArray((body as Record<string, unknown>).items)
+          ? ((body as Record<string, unknown>).items as unknown[])
+          : Array.isArray((body as Record<string, unknown>).data)
+            ? ((body as Record<string, unknown>).data as unknown[])
+            : []
+      : [];
+  const out: SuperadminTournamentRecord[] = [];
+  for (const item of arr) {
+    const normalized = normalizeTournamentRecord(item);
+    if (normalized) out.push(normalized);
+  }
+  return out;
+}
+
+/**
+ * Draagt een toernooi over naar een andere TD (POST /superadmin/tournaments/:tournamentId/transfer).
+ */
+export async function transferSuperadminTournament(
+  tournamentId: string,
+  newTdId: string,
+  opts: SuperadminClientOptions
+): Promise<{ ok: true; tournament?: SuperadminTournamentRecord }> {
+  const cleanKey = opts.adminKey.trim();
+  if (!cleanKey) {
+    throw new SuperadminApiError('MISSING_ADMIN_KEY', 'X-Admin-Key is required', 401);
+  }
+  const cleanTournamentId = tournamentId.trim();
+  const cleanNewTdId = newTdId.trim();
+  if (!cleanTournamentId || !cleanNewTdId) {
+    throw new SuperadminApiError('MISSING_FIELDS', 'tournamentId and newTdId are required', 400);
+  }
+  const base = resolveBase(opts.workerUrl);
+  const fetcher = resolveFetch(opts.fetchImpl);
+  const res = await fetcher(
+    `${base}/superadmin/tournaments/${encodeURIComponent(cleanTournamentId)}/transfer`,
+    {
+      method: 'POST',
+      headers: buildAdminHeaders(cleanKey, true),
+      body: JSON.stringify({ newTdId: cleanNewTdId }),
+    }
+  );
+  const body = await readJsonSafe(res);
+  if (!res.ok) {
+    throw extractApiError(body, res.status);
+  }
+  const candidate =
+    body && typeof body === 'object' && !Array.isArray(body)
+      ? ((body as Record<string, unknown>).tournament ?? body)
+      : null;
+  const tournament = normalizeTournamentRecord(candidate);
+  return tournament ? { ok: true, tournament } : { ok: true };
 }
 
 function sanitizeHeaderLine(value: string): string {

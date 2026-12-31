@@ -2326,6 +2326,13 @@ export function TdDashboard({
                 </div>
               </label>
 
+              <p
+                data-testid="td-forgot-password-note"
+                className="text-[11px] text-slate-600 dark:text-slate-400"
+              >
+                {t('tdDashboard.wachtwoordKwijtMelding')}
+              </p>
+
               <button
                 type="submit"
                 data-testid="td-login-submit-btn"
@@ -2335,12 +2342,6 @@ export function TdDashboard({
                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('tdDashboard.inloggenKnop')}</span>
               </button>
-              <p
-                data-testid="td-forgot-password-note"
-                className="text-[11px] text-slate-600 dark:text-slate-400 text-center"
-              >
-                {t('tdDashboard.wachtwoordKwijtMelding')}
-              </p>
             </form>
 
             <div className="min-h-[40px]">
@@ -2519,7 +2520,7 @@ export function TdDashboard({
           <TdOnlineTournamentPanel
             workerUrl={workerUrl}
             tournamentId={trimmedTournamentId}
-            tdToken={getStoredTdToken(trimmedTournamentId) || tdToken}
+            tdToken={tdToken || getStoredTdToken(trimmedTournamentId) || ''}
             createdRecoveryCode={null}
             playerBaseUrl={playerBaseUrl}
             refreshKey={0}
@@ -2620,9 +2621,14 @@ export function TdDashboard({
                     .replace('{pairs}', String(addressBookSummary.pairs.length))}
                 </span>
               </div>
-              <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80">
+              <div
+                role="tablist"
+                className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={addressBookTab === 'players'}
                   data-testid="td-addressbook-tab-players"
                   onClick={() => setAddressBookTab('players')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
@@ -2635,6 +2641,8 @@ export function TdDashboard({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={addressBookTab === 'backup'}
                   data-testid="td-addressbook-tab-backup"
                   onClick={() => setAddressBookTab('backup')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
@@ -2646,13 +2654,21 @@ export function TdDashboard({
                   {t('onlineTournaments.tdAdresboekTabOverzicht')}
                 </button>
               </div>
-              {addressBookTab === 'players' ? (
+              <div
+                role="tabpanel"
+                hidden={addressBookTab !== 'players'}
+                className={addressBookTab === 'players' ? '' : 'hidden'}
+              >
                 <TdAddressBookPlayersSection
                   addressBook={addressBookSummary}
                   onAddressBookChange={setAddressBookSummary}
                 />
-              ) : (
-                <>
+              </div>
+              <div
+                role="tabpanel"
+                hidden={addressBookTab !== 'backup'}
+                className={addressBookTab === 'backup' ? 'space-y-2' : 'hidden'}
+              >
               {addressBookNotice && (
                 <div className="px-2.5 py-1.5 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-[11px]">
                   {addressBookNotice}
@@ -2766,8 +2782,7 @@ export function TdDashboard({
                   </button>
                 </div>
               )}
-                </>
-              )}
+              </div>
             </div>
 
             {/* Centrale gebundelde back-up (.json) voor alle lokale MyBridge-sleutels */}

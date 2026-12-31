@@ -613,5 +613,23 @@ Status: actief
 Bron: sessie 471
 Besluit: `resetSuperadminTdPassword` stuurt naar `POST /superadmin/tds/:tdId/reset-password` en vangt 404/405/501 af als `ENDPOINT_NOT_AVAILABLE` —
 Reden: UI is direct klaar zodra de backend het reset-endpoint toevoegt zonder brekende fouten.
+
+### TRN-S472-1
+Status: actief
+Bron: sessie 472
+Besluit: De inline wachtwoord-resetbevestiging gebruikt eigen UI-knoppen (`Bevestig reset` / `Annuleren`) i.p.v. `window.confirm` —
+Reden: werkt betrouwbaar binnen de sandboxed iframe-runtime en voorkomt per ongeluk resetten.
+
+### TRN-S472-2
+Status: actief
+Bron: sessie 472
+Besluit: `fetchSuperadminTournaments` laadt onafhankelijk naast `fetchSuperadminTds` en vangt 404/405/501 lokaal in het toernooienblok af —
+Reden: TD-beheer blijft altijd bruikbaar, ook als een oudere server het toernooien-overzicht nog niet aanbiedt.
+
+### TRN-S472-3
+Status: actief
+Bron: sessie 472
+Besluit: Bij openen van een toernooi door een ingelogde TD krijgt `activeTdSession.tdToken` voorrang boven een oud per-toernooi token in `localStorage`, behalve wanneer `tournament.tdId` expliciet van een andere TD is —
+Reden: een nieuwe TD kan overgedragen toernooien direct beheren zonder aparte toernooi-code of conflict op gedeelde apparaten.
 <!-- END GENERATED DECISIONS -->
 

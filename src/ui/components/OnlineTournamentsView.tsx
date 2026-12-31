@@ -36,6 +36,7 @@ import {
   registerForOnlineTournament,
   resolveParticipantTableForRound,
   resolveSeatForPlayerSlot,
+  resolveTdOpenTarget,
   saveStoredParticipantPairId,
   saveStoredParticipantPlayerSlot,
   saveStoredParticipantToken,
@@ -247,18 +248,23 @@ export function OnlineTournamentsView({
     }
   };
 
+  const activeTdAuthToken = activeTdSession?.tdToken?.trim() ?? '';
+
   const loadTournaments = useCallback(async () => {
     setIsLoading(true);
     setListError(null);
     try {
-      const list = await fetchOnlineTournaments(clientOpts);
+      const list = await fetchOnlineTournaments({
+        ...clientOpts,
+        ...(activeTdAuthToken ? { tdAuthToken: activeTdAuthToken } : {}),
+      });
       setTournaments(list);
     } catch (err) {
       setListError(translateApiError(err));
     } finally {
       setIsLoading(false);
     }
-  }, [workerUrl, fetchImpl, translateApiError]);
+  }, [workerUrl, fetchImpl, activeTdAuthToken, translateApiError]);
 
   useEffect(() => {
     if (initialTournaments && refreshKey === 0) return;
@@ -969,9 +975,13 @@ export function OnlineTournamentsView({
   };
 
   const handleOpenTd = (tournament: OnlineTournamentSummary): void => {
-    const tdToken = getStoredTdToken(tournament.id);
-    if (tdToken) {
-      onOpenTdForTournament?.(tournament.id, tdToken);
+    const resolution = resolveTdOpenTarget(
+      tournament,
+      activeTdSession,
+      getStoredTdToken(tournament.id)
+    );
+    if (resolution.action === 'open') {
+      onOpenTdForTournament?.(tournament.id, resolution.token);
       return;
     }
     setRecoveryTarget({ tournament, role: 'td' });

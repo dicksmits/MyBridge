@@ -206,19 +206,19 @@ describe('Sessie 471 — Superadmin TD-beheer (?superadmin=1) & distributie van 
     expect(text).toContain('#2 — Cees & Daan: https://app.test/?onlineTournament=t1&token=tok2');
   });
 
-  it('9. toont "TD-code / wachtwoord kwijt?" melding op het TD-inlogscherm (NL/EN/FR)', () => {
+  it('9. toont "Wachtwoord vergeten?" melding op het TD-inlogscherm (NL/EN/FR)', () => {
     stelActieveTaalIn('nl');
     const nlHtml = renderToStaticMarkup(createElement(TdDashboard));
     expect(nlHtml).toContain('data-testid="td-forgot-password-note"');
-    expect(nlHtml.toLowerCase()).toContain('superadmin');
+    expect(nlHtml).toContain('Wachtwoord vergeten? Neem contact op met de beheerder voor een nieuwe code.');
 
     stelActieveTaalIn('en');
     const enHtml = renderToStaticMarkup(createElement(TdDashboard));
-    expect(enHtml.toLowerCase()).toContain('superadmin');
+    expect(enHtml).toContain('Forgot your password?');
 
     stelActieveTaalIn('fr');
     const frHtml = renderToStaticMarkup(createElement(TdDashboard));
-    expect(frHtml.toLowerCase()).toContain('superadmin');
+    expect(frHtml).toContain('Mot de passe oublié');
   });
 
   it('10. TdOnlineTournamentPanel toont Mail paar, Kopieer overzicht en deelwaarschuwing in Stap 1', () => {

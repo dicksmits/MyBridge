@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import {
   ArrowLeft,
+  ArrowRightLeft,
   Check,
   Copy,
   Eye,
@@ -24,15 +25,21 @@ import {
   createSuperadminTd,
   deleteSuperadminTd,
   fetchSuperadminTds,
+  fetchSuperadminTournaments,
   generateSecurePassword,
   loadSuperadminSessionKey,
   resetSuperadminTdPassword,
   saveSuperadminSessionKey,
+  transferSuperadminTournament,
   type SuperadminTdRecord,
+  type SuperadminTournamentRecord,
 } from '../../network/superadminClient';
 
 export interface SuperadminTdPanelProps {
   initialWorkerUrl?: string;
+  initialAdminKey?: string;
+  initialTds?: SuperadminTdRecord[];
+  initialTournaments?: SuperadminTournamentRecord[];
   fetchImpl?: typeof fetch;
   onExit: () => void;
 }
@@ -47,6 +54,9 @@ interface OneTimeCredentialNotice {
 
 export function SuperadminTdPanel({
   initialWorkerUrl,
+  initialAdminKey,
+  initialTds,
+  initialTournaments,
   fetchImpl,
   onExit,
 }: SuperadminTdPanelProps): ReactElement {
@@ -56,11 +66,23 @@ export function SuperadminTdPanel({
     () => (initialWorkerUrl?.trim() || getWorkerBaseUrl()).replace(/\/+$/, '')
   );
   // Alleen sessionStorage / geheugen; nooit localStorage of hardcoded.
-  const [adminKeyInput, setAdminKeyInput] = useState<string>(() => loadSuperadminSessionKey());
-  const [activeAdminKey, setActiveAdminKey] = useState<string>('');
+  const [adminKeyInput, setAdminKeyInput] = useState<string>(
+    () => initialAdminKey?.trim() || loadSuperadminSessionKey()
+  );
+  const [activeAdminKey, setActiveAdminKey] = useState<string>(
+    () => initialAdminKey?.trim() ?? ''
+  );
   const [showAdminKey, setShowAdminKey] = useState<boolean>(false);
 
-  const [tds, setTds] = useState<SuperadminTdRecord[]>([]);
+  const [tds, setTds] = useState<SuperadminTdRecord[]>(() => initialTds ?? []);
+  const [tournaments, setTournaments] = useState<SuperadminTournamentRecord[]>(
+    () => initialTournaments ?? []
+  );
+  const [tournamentsLoading, setTournamentsLoading] = useState<boolean>(false);
+  const [tournamentsError, setTournamentsError] = useState<string | null>(null);
+  const [transferTargets, setTransferTargets] = useState<Record<string, string>>({});
+  const [transferBusyId, setTransferBusyId] = useState<string | null>(null);
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isBusy, setIsBusy] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -73,6 +95,7 @@ export function SuperadminTdPanel({
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
   const [oneTimeCred, setOneTimeCred] = useState<OneTimeCredentialNotice | null>(null);
   const [copiedPassword, setCopiedPassword] = useState<boolean>(false);
 
@@ -89,6 +112,30 @@ export function SuperadminTdPanel({
       return `${t('superadmin.foutAlgemeen')} (${err.message})`;
     }
     return t('superadmin.foutAlgemeen');
+  };
+
+  const loadTournaments = async (keyToUse: string, urlToUse: string): Promise<void> => {
+    setTournamentsLoading(true);
+    setTournamentsError(null);
+    try {
+      const list = await fetchSuperadminTournaments({
+        workerUrl: urlToUse,
+        adminKey: keyToUse,
+        ...(fetchImpl ? { fetchImpl } : {}),
+      });
+      setTournaments(list);
+    } catch (err) {
+      if (
+        err instanceof SuperadminApiError &&
+        (err.status === 404 || err.status === 405 || err.status === 501)
+      ) {
+        setTournamentsError(t('superadmin.toernooienNietBeschikbaarMelding'));
+      } else {
+        setTournamentsError(formatError(err));
+      }
+    } finally {
+      setTournamentsLoading(false);
+    }
   };
 
   const loadList = async (keyToUse: string, urlToUse: string): Promise<boolean> => {
@@ -110,6 +157,14 @@ export function SuperadminTdPanel({
     }
   };
 
+  const handleRefreshAll = async (keyToUse: string, urlToUse: string): Promise<boolean> => {
+    const ok = await loadList(keyToUse, urlToUse);
+    if (ok) {
+      await loadTournaments(keyToUse, urlToUse);
+    }
+    return ok;
+  };
+
   const handleUnlockSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     const cleanKey = adminKeyInput.trim();
@@ -119,7 +174,7 @@ export function SuperadminTdPanel({
       return;
     }
     setNoticeMsg(null);
-    const ok = await loadList(cleanKey, cleanUrl);
+    const ok = await handleRefreshAll(cleanKey, cleanUrl);
     if (ok) {
       setActiveAdminKey(cleanKey);
       saveSuperadminSessionKey(cleanKey);
@@ -131,8 +186,13 @@ export function SuperadminTdPanel({
     setActiveAdminKey('');
     setAdminKeyInput('');
     setTds([]);
+    setTournaments([]);
+    setTournamentsError(null);
+    setTransferTargets({});
+    setTransferBusyId(null);
     setOneTimeCred(null);
     setConfirmDeleteId(null);
+    setConfirmResetId(null);
     setErrorMsg(null);
     setNoticeMsg(t('superadmin.sleutelGewistMelding'));
   };
@@ -225,11 +285,12 @@ export function SuperadminTdPanel({
         }
         return;
       }
+      setConfirmResetId(null);
       setOneTimeCred({
         tdId: td.tdId,
         email: td.email,
         name: td.name,
-        password: generatedPassword,
+        password: res.password ?? generatedPassword,
         kind: 'reset',
       });
       setCopiedPassword(false);
@@ -239,6 +300,63 @@ export function SuperadminTdPanel({
     } finally {
       setIsBusy(false);
     }
+  };
+
+  const handleTransferTournament = async (
+    tournament: SuperadminTournamentRecord
+  ): Promise<void> => {
+    if (!activeAdminKey || isBusy || transferBusyId) return;
+    const targetTdId = (transferTargets[tournament.id] ?? '').trim();
+    if (!targetTdId || targetTdId === tournament.tdId) return;
+    setTransferBusyId(tournament.id);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      await transferSuperadminTournament(tournament.id, targetTdId, {
+        workerUrl,
+        adminKey: activeAdminKey,
+        ...(fetchImpl ? { fetchImpl } : {}),
+      });
+      const targetTd = tds.find((item) => item.tdId === targetTdId);
+      setNoticeMsg(
+        t('superadmin.toernooiOvergedragenMelding')
+          .replace('{title}', tournament.title)
+          .replace('{td}', targetTd ? `${targetTd.name} (${targetTd.tdId})` : targetTdId)
+      );
+      setTransferTargets((prev) => {
+        const next = { ...prev };
+        delete next[tournament.id];
+        return next;
+      });
+      await loadTournaments(activeAdminKey, workerUrl);
+    } catch (err) {
+      setErrorMsg(formatError(err));
+    } finally {
+      setTransferBusyId(null);
+    }
+  };
+
+  const resolveCurrentTdLabel = (tournament: SuperadminTournamentRecord): string => {
+    const matched = tournament.tdId
+      ? tds.find((item) => item.tdId === tournament.tdId)
+      : undefined;
+    if (matched) return `${matched.name} (${matched.tdId})`;
+    if (tournament.tdName && tournament.tdId) {
+      return `${tournament.tdName} (${tournament.tdId})`;
+    }
+    if (tournament.tdName) return tournament.tdName;
+    if (tournament.tdEmail) return tournament.tdEmail;
+    if (tournament.tdId) return tournament.tdId;
+    return '—';
+  };
+
+  const formatTournamentDate = (rawDate?: string): string => {
+    if (!rawDate) return '—';
+    const trimmed = rawDate.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const parsed = new Date(trimmed);
+    if (Number.isNaN(parsed.getTime())) return trimmed;
+    return parsed.toISOString().slice(0, 10);
   };
 
   const handleCopyOneTimePassword = async (): Promise<void> => {
@@ -458,7 +576,7 @@ export function SuperadminTdPanel({
                   type="button"
                   data-testid="superadmin-refresh-btn"
                   disabled={isLoading || isBusy}
-                  onClick={() => void loadList(activeAdminKey, workerUrl)}
+                  onClick={() => void handleRefreshAll(activeAdminKey, workerUrl)}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -493,16 +611,41 @@ export function SuperadminTdPanel({
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          data-testid={`superadmin-reset-btn-${td.tdId}`}
-                          disabled={isBusy}
-                          onClick={() => void handleResetPassword(td)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50"
-                        >
-                          <RotateCcw className="w-3 h-3" />
-                          <span>{t('superadmin.resetWachtwoordKnop')}</span>
-                        </button>
+                        {confirmResetId === td.tdId ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              data-testid={`superadmin-confirm-reset-btn-${td.tdId}`}
+                              disabled={isBusy}
+                              onClick={() => void handleResetPassword(td)}
+                              className="px-2 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                              {t('superadmin.bevestigResetKnop')}
+                            </button>
+                            <button
+                              type="button"
+                              data-testid={`superadmin-cancel-reset-btn-${td.tdId}`}
+                              onClick={() => setConfirmResetId(null)}
+                              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-600 font-semibold cursor-pointer"
+                            >
+                              {t('onlineTournaments.annulerenKnop')}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid={`superadmin-reset-btn-${td.tdId}`}
+                            disabled={isBusy}
+                            onClick={() => {
+                              setConfirmDeleteId(null);
+                              setConfirmResetId(td.tdId);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>{t('superadmin.resetWachtwoordKnop')}</span>
+                          </button>
+                        )}
                         {confirmDeleteId === td.tdId ? (
                           <div className="inline-flex items-center gap-1">
                             <button
@@ -527,7 +670,10 @@ export function SuperadminTdPanel({
                             type="button"
                             data-testid={`superadmin-delete-btn-${td.tdId}`}
                             disabled={isBusy}
-                            onClick={() => setConfirmDeleteId(td.tdId)}
+                            onClick={() => {
+                              setConfirmResetId(null);
+                              setConfirmDeleteId(td.tdId);
+                            }}
                             aria-label={t('onlineTournaments.tdVerwijderenKnop')}
                             className="p-1.5 rounded border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer disabled:opacity-50"
                           >
@@ -537,6 +683,116 @@ export function SuperadminTdPanel({
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+            </section>
+
+            <section
+              data-testid="superadmin-tournaments-section"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 shadow-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 tabular-nums">
+                  {t('superadmin.toernooienTitel')} ({tournaments.length})
+                </h2>
+                <button
+                  type="button"
+                  data-testid="superadmin-refresh-tournaments-btn"
+                  disabled={tournamentsLoading || isBusy || Boolean(transferBusyId)}
+                  onClick={() => void loadTournaments(activeAdminKey, workerUrl)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${tournamentsLoading ? 'animate-spin' : ''}`} />
+                  <span>{t('onlineTournaments.verversenKnop')}</span>
+                </button>
+              </div>
+
+              {tournamentsError ? (
+                <p
+                  role="alert"
+                  data-testid="superadmin-tournaments-error"
+                  className="text-xs text-red-700 dark:text-red-300"
+                >
+                  {tournamentsError}
+                </p>
+              ) : tournaments.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t('superadmin.geenToernooienMelding')}
+                </p>
+              ) : (
+                <div
+                  data-testid="superadmin-tournaments-list"
+                  className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg"
+                >
+                  {tournaments.map((tournament) => {
+                    const selectedTdId = transferTargets[tournament.id] ?? '';
+                    const isTransferring = transferBusyId === tournament.id;
+                    const canTransfer =
+                      Boolean(selectedTdId) &&
+                      selectedTdId !== tournament.tdId &&
+                      !isTransferring &&
+                      !isBusy;
+                    return (
+                      <div
+                        key={tournament.id}
+                        data-testid={`superadmin-tournament-row-${tournament.id}`}
+                        className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="font-semibold text-slate-900 dark:text-slate-100">
+                            {tournament.title}{' '}
+                            <span className="font-mono text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                              ({tournament.id})
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                            <span className="tabular-nums">
+                              {t('superadmin.toernooiDatumLabel')}: {formatTournamentDate(tournament.date)}
+                            </span>
+                            <span>
+                              {t('superadmin.toernooiStatusLabel')}:{' '}
+                              <span className="font-semibold">{tournament.status || '—'}</span>
+                            </span>
+                            <span>
+                              {t('superadmin.toernooiHuidigeTdLabel')}: {resolveCurrentTdLabel(tournament)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <select
+                            data-testid={`superadmin-transfer-select-${tournament.id}`}
+                            aria-label={t('superadmin.toernooiKiesTdPlaceholder')}
+                            value={selectedTdId}
+                            onChange={(e) =>
+                              setTransferTargets((prev) => ({
+                                ...prev,
+                                [tournament.id]: e.target.value,
+                              }))
+                            }
+                            disabled={isTransferring || tds.length === 0}
+                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs max-w-[200px]"
+                          >
+                            <option value="">{t('superadmin.toernooiKiesTdPlaceholder')}</option>
+                            {tds.map((td) => (
+                              <option key={td.tdId} value={td.tdId}>
+                                {td.name} ({td.tdId})
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            data-testid={`superadmin-transfer-btn-${tournament.id}`}
+                            disabled={!canTransfer}
+                            onClick={() => void handleTransferTournament(tournament)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-700 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <ArrowRightLeft className="w-3 h-3" aria-hidden="true" />
+                            <span>{t('superadmin.draagOverKnop')}</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </section>
