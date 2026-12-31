@@ -22,6 +22,14 @@ import type {
   LoopschemaTafel,
   LoopschemaType,
 } from '../utils/importers/loopschemaImporter';
+import {
+  extractDdResultsFromPbn,
+  formatOptimumResultTableBlock,
+  formatOptimumScoreTag,
+  normalizeOnlineBoardDdEntry,
+  normalizeOnlineBoardDdMap,
+  type OnlineBoardDdMap,
+} from '../utils/onlineBoardDd';
 
 export type OnlineTournamentStatus = 'OPEN' | 'CLOSED' | 'RUNNING' | 'FINISHED';
 export type OnlineTournamentFormat = 'MP' | 'IMP';
@@ -2135,22 +2143,42 @@ export function generateOnlineTournamentBoards(count: number): GeneratedOnlineBo
 }
 
 /**
- * Formatteert een lijst spellen naar PBN-blokken met Board, Dealer, Vulnerable en Deal tags.
+ * Formatteert een lijst spellen naar PBN-blokken met Board, Dealer, Vulnerable, Deal
+ * en (indien aanwezig) OptimumScore + OptimumResultTable.
  */
 export function formatOnlineBoardsToPbn(
-  boards: readonly { boardNo: number; dealer?: string; vulnerable?: string; deal: string }[]
+  boards: readonly {
+    boardNo: number;
+    dealer?: string;
+    vulnerable?: string;
+    deal: string;
+    dd?: Record<string, unknown>;
+  }[],
+  ddResults?: OnlineBoardDdMap
 ): string {
+  const normalizedMap = normalizeOnlineBoardDdMap(ddResults);
   return boards
     .map((board) => {
-      const info = bepaalGeverEnKwetsbaarheidVoorBord(Math.max(1, Math.floor(board.boardNo) || 1));
+      const boardNo = Math.max(1, Math.floor(board.boardNo) || 1);
+      const info = bepaalGeverEnKwetsbaarheidVoorBord(boardNo);
       const dealer = board.dealer ?? info.dealer;
       const vulnerable = board.vulnerable ?? info.vulnerability;
-      return [
-        `[Board "${board.boardNo}"]`,
+      const ddEntry =
+        normalizeOnlineBoardDdEntry(normalizedMap[String(boardNo)]) ??
+        normalizeOnlineBoardDdEntry(board.dd);
+      const lines = [
+        `[Board "${boardNo}"]`,
         `[Dealer "${dealer}"]`,
         `[Vulnerable "${vulnerable}"]`,
         `[Deal "${board.deal}"]`,
-      ].join('\n');
+      ];
+      if (ddEntry) {
+        const scoreTag = ddEntry.optimumScore ? formatOptimumScoreTag(ddEntry.optimumScore) : '';
+        const tableBlock = formatOptimumResultTableBlock(ddEntry);
+        if (scoreTag) lines.push(scoreTag);
+        if (tableBlock) lines.push(tableBlock);
+      }
+      return lines.join('\n');
     })
     .join('\n\n');
 }
@@ -2159,6 +2187,7 @@ export function parseOnlinePbnBoards(pbnText: string): GeneratedOnlineBoard[] {
   const trimmed = pbnText.trim();
   if (!trimmed) return [];
   const parsedDeals = parsePBN(trimmed);
+  const extractedDdByBoard = extractDdResultsFromPbn(trimmed);
   const out: GeneratedOnlineBoard[] = [];
   for (const dealObj of parsedDeals) {
     const dealTag = dealObj.tags.find((tag) => tag.name.toUpperCase() === 'DEAL')?.value?.trim();
@@ -2178,11 +2207,13 @@ export function parseOnlinePbnBoards(pbnText: string): GeneratedOnlineBoard[] {
         ? Math.floor(dealObj.board)
         : out.length + 1;
     const info = bepaalGeverEnKwetsbaarheidVoorBord(boardNo);
+    const ddEntry = extractedDdByBoard[String(boardNo)];
     out.push({
       boardNo,
       dealer: dealObj.dealer ?? info.dealer,
       vulnerable: dealObj.vulnerable ?? info.vulnerability,
       deal: dealStr,
+      ...(ddEntry ? { dd: ddEntry as Record<string, unknown> } : {}),
     });
   }
   return out;
@@ -2213,11 +2244,15 @@ export async function saveOnlineTournamentBoards(
         ? input.boards
         : parseOnlinePbnBoards(trimmedPbn);
 
+  const normalizedDdResults = isPlainObject(input.ddResults)
+    ? (input.ddResults as OnlineBoardDdMap)
+    : undefined;
+
   const pbnText =
     trimmedPbn.length > 0
       ? trimmedPbn
       : localBoards.length > 0
-        ? formatOnlineBoardsToPbn(localBoards)
+        ? formatOnlineBoardsToPbn(localBoards, normalizedDdResults)
         : '';
 
   const count =

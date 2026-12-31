@@ -69,6 +69,8 @@ import {
   substituteOnlineSeat,
   updateOnlineTournament,
   updateTournamentRegistration,
+  formatOnlineBoardsToPbn,
+  generateOnlineTournamentBoards,
   parseOnlinePbnBoards,
   type OnlineBoardResultRecord,
   type OnlineClientResponseLog,
@@ -87,6 +89,17 @@ import {
   type OnlineTournamentSummary,
   type RegisterPairByTdResult,
 } from '../network/onlineTournamentClient';
+import {
+  DD_DENOMINATIONS,
+  DD_SEATS,
+  enrichOnlinePbnWithDdResults,
+  ensureOnlineBoardsDdResultsAsync,
+  extractDdResultsFromPbn,
+  isCompleteOnlineBoardDdEntry,
+  mergeOnlineBoardDdMaps,
+  normalizeOnlineBoardDdMap,
+  type OnlineBoardDdMap,
+} from '../utils/onlineBoardDd';
 import {
   TD_ADDRESS_BOOK_UPDATED_EVENT,
   filterTdAddressBookPairs,
@@ -378,6 +391,14 @@ export function TdOnlineTournamentPanel({
     )
   );
   const [pbnText, setPbnText] = useState<string>('');
+  const [localDdResults, setLocalDdResults] = useState<OnlineBoardDdMap>(() => {
+    const fromStored = normalizeOnlineBoardDdMap(initialDetail?.storedBoards?.ddResults);
+    const initialPbn =
+      initialDetail?.storedBoards?.pbnText?.trim() || initialDetail?.sessionPbn?.trim() || '';
+    const fromPbn = initialPbn ? extractDdResultsFromPbn(initialPbn) : {};
+    return mergeOnlineBoardDdMaps(fromStored, fromPbn);
+  });
+  const [isComputingDd, setIsComputingDd] = useState<boolean>(false);
   const pbnInputRef = useRef<HTMLInputElement | null>(null);
   const lastHandledTestFillRef = useRef<number>(testFillRequestKey);
   const testFillIndexRef = useRef<number>(0);
@@ -478,6 +499,14 @@ export function TdOnlineTournamentPanel({
       setSeatingDraft(d.seating);
     } else {
       setSeatingDraft(buildOnlineSeatingSlots(approved, d.movement?.pairCount ?? approved.length));
+    }
+
+    const fromStoredDd = normalizeOnlineBoardDdMap(d.storedBoards?.ddResults);
+    const nextPbn = d.storedBoards?.pbnText?.trim() || d.sessionPbn?.trim() || '';
+    const fromPbnDd = nextPbn ? extractDdResultsFromPbn(nextPbn) : {};
+    const mergedInitialDd = mergeOnlineBoardDdMaps(fromStoredDd, fromPbnDd);
+    if (Object.keys(mergedInitialDd).length > 0) {
+      setLocalDdResults((prev) => mergeOnlineBoardDdMaps(prev, mergedInitialDd));
     }
   }, []);
 
@@ -1011,34 +1040,85 @@ export function TdOnlineTournamentPanel({
         4,
         (detail?.rounds ?? 4) * (detail?.boardsPerRound ?? 4)
       );
-      const result =
-        boardsMode === 'generate'
-          ? await saveOnlineTournamentBoards(
-              tournamentId,
-              { mode: 'generate', count: Math.max(1, Number(boardsCountInput) || fallbackCount) },
-              tdToken,
-              opts
-            )
-          : await saveOnlineTournamentBoards(
-              tournamentId,
-              { mode: 'pbn', pbn: pbnText.trim() },
-              tdToken,
-              opts
-            );
-      const nextPbnText =
+      let result;
+      let savedDdResults: OnlineBoardDdMap = {};
+      let enrichedSubmittedPbn = '';
+
+      if (boardsMode === 'generate') {
+        const count = Math.max(1, Number(boardsCountInput) || fallbackCount);
+        const generatedBoards = generateOnlineTournamentBoards(count);
+        setIsComputingDd(true);
+        const ddComputed = await ensureOnlineBoardsDdResultsAsync(generatedBoards);
+        savedDdResults = ddComputed.ddResults;
+        enrichedSubmittedPbn = formatOnlineBoardsToPbn(generatedBoards, savedDdResults);
+        result = await saveOnlineTournamentBoards(
+          tournamentId,
+          {
+            mode: 'generate',
+            count: generatedBoards.length,
+            pbn: enrichedSubmittedPbn,
+            boards: generatedBoards,
+            ...(Object.keys(savedDdResults).length > 0 ? { ddResults: savedDdResults } : {}),
+          },
+          tdToken,
+          opts
+        );
+      } else {
+        const rawPbn = pbnText.trim();
+        const parsedBoards = parseOnlinePbnBoards(rawPbn);
+        setIsComputingDd(true);
+        const ddComputed = await ensureOnlineBoardsDdResultsAsync(parsedBoards, {
+          pbnText: rawPbn,
+        });
+        savedDdResults = ddComputed.ddResults;
+        enrichedSubmittedPbn =
+          Object.keys(savedDdResults).length > 0
+            ? enrichOnlinePbnWithDdResults(rawPbn, savedDdResults)
+            : rawPbn;
+        result = await saveOnlineTournamentBoards(
+          tournamentId,
+          {
+            mode: 'pbn',
+            pbn: enrichedSubmittedPbn,
+            ...(Object.keys(savedDdResults).length > 0 ? { ddResults: savedDdResults } : {}),
+          },
+          tdToken,
+          opts
+        );
+      }
+
+      const mergedReturnedDd = mergeOnlineBoardDdMaps(
+        savedDdResults,
+        normalizeOnlineBoardDdMap(result.storedBoards?.ddResults)
+      );
+      const baseNextPbn =
         result.pbnText ??
         result.storedBoards?.pbnText ??
-        (boardsMode === 'pbn' ? pbnText.trim() : '');
+        enrichedSubmittedPbn;
+      const nextPbnText =
+        baseNextPbn && Object.keys(mergedReturnedDd).length > 0
+          ? enrichOnlinePbnWithDdResults(baseNextPbn, mergedReturnedDd)
+          : baseNextPbn;
+      if (Object.keys(mergedReturnedDd).length > 0) {
+        setLocalDdResults((prev) => mergeOnlineBoardDdMaps(prev, mergedReturnedDd));
+      }
       setDetail((prev) =>
         prev
           ? {
               ...prev,
               boardsCount: result.boardsCount,
               boards: result.boards,
-              storedBoards: result.storedBoards ?? {
-                source: boardsMode === 'generate' ? 'GENERATED' : 'PBN_IMPORT',
-                count: result.boardsCount,
+              storedBoards: {
+                ...(result.storedBoards ?? {
+                  source: boardsMode === 'generate' ? 'GENERATED' : 'PBN_IMPORT',
+                  count: result.boardsCount,
+                }),
                 ...(nextPbnText ? { pbnText: nextPbnText } : {}),
+                ...(Object.keys(mergedReturnedDd).length > 0
+                  ? { ddResults: mergedReturnedDd }
+                  : result.storedBoards?.ddResults
+                    ? { ddResults: result.storedBoards.ddResults }
+                    : {}),
                 ...(result.updatedAt !== undefined ? { updatedAt: result.updatedAt } : {}),
               },
               ...(result.updatedAt !== undefined ? { boardsUpdatedAt: result.updatedAt } : {}),
@@ -1051,6 +1131,7 @@ export function TdOnlineTournamentPanel({
     } catch (err) {
       setErrorMsg(translateErr(err));
     } finally {
+      setIsComputingDd(false);
       setIsBusy(false);
     }
   };
@@ -1182,6 +1263,77 @@ export function TdOnlineTournamentPanel({
         deal: b.deal as string,
       }));
   }, [effectiveSessionPbn, detail?.boards]);
+
+  const mergedDdResults = useMemo<OnlineBoardDdMap>(() => {
+    const fromStored = normalizeOnlineBoardDdMap(detail?.storedBoards?.ddResults);
+    const fromPbn = effectiveSessionPbn ? extractDdResultsFromPbn(effectiveSessionPbn) : {};
+    return mergeOnlineBoardDdMaps(fromStored, fromPbn, localDdResults);
+  }, [detail?.storedBoards?.ddResults, effectiveSessionPbn, localDdResults]);
+
+  const exportableSessionPbn = useMemo(
+    () =>
+      effectiveSessionPbn
+        ? enrichOnlinePbnWithDdResults(effectiveSessionPbn, mergedDdResults)
+        : previewBoards.length > 0
+          ? formatOnlineBoardsToPbn(previewBoards, mergedDdResults)
+          : '',
+    [effectiveSessionPbn, previewBoards, mergedDdResults]
+  );
+
+  const exportableFinalPbn = useMemo(
+    () =>
+      detail?.sessionPbn
+        ? enrichOnlinePbnWithDdResults(detail.sessionPbn, mergedDdResults)
+        : '',
+    [detail?.sessionPbn, mergedDdResults]
+  );
+
+  const missingDdBoards = useMemo(
+    () =>
+      previewBoards.filter(
+        (board) => !isCompleteOnlineBoardDdEntry(mergedDdResults[String(board.boardNo)])
+      ),
+    [previewBoards, mergedDdResults]
+  );
+
+  const computeMissingDdForLoadedBoards = useCallback(async (): Promise<void> => {
+    if (previewBoards.length === 0 || missingDdBoards.length === 0) return;
+    setIsComputingDd(true);
+    try {
+      const ddRes = await ensureOnlineBoardsDdResultsAsync(previewBoards, {
+        pbnText: effectiveSessionPbn || undefined,
+        existingDdResults: mergedDdResults,
+      });
+      if (Object.keys(ddRes.ddResults).length > 0) {
+        setLocalDdResults((prev) => mergeOnlineBoardDdMaps(prev, ddRes.ddResults));
+      }
+    } finally {
+      setIsComputingDd(false);
+    }
+  }, [previewBoards, missingDdBoards.length, effectiveSessionPbn, mergedDdResults]);
+
+  useEffect(() => {
+    if (activeStep !== 3 || previewBoards.length === 0 || missingDdBoards.length === 0) {
+      return;
+    }
+    let cancelled = false;
+    setIsComputingDd(true);
+    void ensureOnlineBoardsDdResultsAsync(previewBoards, {
+      pbnText: effectiveSessionPbn || undefined,
+      existingDdResults: mergedDdResults,
+    })
+      .then((res) => {
+        if (!cancelled && Object.keys(res.ddResults).length > 0) {
+          setLocalDdResults((prev) => mergeOnlineBoardDdMaps(prev, res.ddResults));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsComputingDd(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStep, previewBoards, missingDdBoards.length, effectiveSessionPbn]);
 
   const preflightIssues = useMemo(
     () =>
@@ -2511,11 +2663,11 @@ export function TdOnlineTournamentPanel({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {effectiveSessionPbn && (
+              {exportableSessionPbn && (
                 <button
                   type="button"
                   data-testid="td-step3-download-pbn-btn"
-                  onClick={() => triggerPbnDownload(`${tournamentId}.pbn`, effectiveSessionPbn)}
+                  onClick={() => triggerPbnDownload(`${tournamentId}.pbn`, exportableSessionPbn)}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 font-semibold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2633,6 +2785,15 @@ export function TdOnlineTournamentPanel({
                         <span className="text-slate-500 dark:text-slate-400">
                           {board.vulnerable}
                         </span>
+                        {mergedDdResults[String(board.boardNo)]?.optimumScore && (
+                          <span
+                            data-testid={`td-online-board-optimum-${board.boardNo}`}
+                            className="ml-auto text-[10px] font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums"
+                          >
+                            {t('onlineTournaments.ddOptimumLabel')}:{' '}
+                            {mergedDdResults[String(board.boardNo)].optimumScore}
+                          </span>
+                        )}
                       </div>
                       {hands.length > 0 && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 text-[10px] font-mono text-slate-700 dark:text-slate-200">
@@ -2655,12 +2816,113 @@ export function TdOnlineTournamentPanel({
             data-testid="td-dd-analysis-panel"
             className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 px-3 py-2"
           >
-            <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-              {t('onlineTournaments.ddAnalyseSubpaneelTitel')}
+            <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none tabular-nums">
+              {t('onlineTournaments.ddAnalyseSubpaneelTitel')} (
+              {t('onlineTournaments.ddStatusLabel')
+                .replace(
+                  '{done}',
+                  String(Math.max(0, previewBoards.length - missingDdBoards.length))
+                )
+                .replace('{total}', String(previewBoards.length))}
+              )
             </summary>
-            <p className="mt-2 text-slate-600 dark:text-slate-400">
-              {t('onlineTournaments.ddAnalyseUitleg')}
-            </p>
+            <div className="mt-2 space-y-2.5 text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-slate-600 dark:text-slate-400">
+                  {t('onlineTournaments.ddAnalyseUitleg')}
+                </p>
+                {missingDdBoards.length > 0 && (
+                  <button
+                    type="button"
+                    data-testid="td-dd-compute-missing-btn"
+                    disabled={isComputingDd}
+                    onClick={() => void computeMissingDdForLoadedBoards()}
+                    className="px-2.5 py-1 rounded-lg border border-emerald-700 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {isComputingDd
+                      ? t('onlineTournaments.ddBezigMelding')
+                      : t('onlineTournaments.ddBerekenOntbrekendKnop')}
+                  </button>
+                )}
+              </div>
+
+              {previewBoards.length === 0 || Object.keys(mergedDdResults).length === 0 ? (
+                <p className="text-slate-500 dark:text-slate-400">
+                  {t('onlineTournaments.ddGeenResultaten')}
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
+                  {previewBoards.map((board) => {
+                    const dd = mergedDdResults[String(board.boardNo)];
+                    if (!dd) return null;
+                    const seatLabel = (seat: (typeof DD_SEATS)[number]): string => {
+                      if (seat === 'E') return taal === 'nl' ? 'O' : 'E';
+                      if (seat === 'S') return taal === 'nl' ? 'Z' : 'S';
+                      if (seat === 'W') return taal === 'fr' ? 'O' : 'W';
+                      return 'N';
+                    };
+                    const denomLabel = (denom: (typeof DD_DENOMINATIONS)[number]): string => {
+                      if (denom === 'NT') return taal === 'en' ? 'NT' : 'SA';
+                      if (denom === 'S') return '♠';
+                      if (denom === 'H') return '♥';
+                      if (denom === 'D') return '♦';
+                      return '♣';
+                    };
+                    return (
+                      <div
+                        key={board.boardNo}
+                        data-testid={`td-dd-board-matrix-${board.boardNo}`}
+                        className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 space-y-1 tabular-nums"
+                      >
+                        <div className="flex items-center justify-between gap-2 font-mono">
+                          <span className="font-bold text-slate-900 dark:text-white">
+                            {t('tdDashboard.bordKortLabel')} {board.boardNo}
+                          </span>
+                          {dd.optimumScore && (
+                            <span className="text-emerald-800 dark:text-emerald-300 font-semibold">
+                              {t('onlineTournaments.ddOptimumLabel')}: {dd.optimumScore}
+                            </span>
+                          )}
+                        </div>
+                        {(dd.matrix || dd.optimumResultTable) && (
+                          <table className="w-full text-[10px] font-mono text-center border-collapse">
+                            <thead>
+                              <tr className="text-slate-500 dark:text-slate-400">
+                                <th className="text-left py-0.5 pr-1"></th>
+                                {DD_DENOMINATIONS.map((denom) => (
+                                  <th key={denom} className="py-0.5 px-1 font-semibold">
+                                    {denomLabel(denom)}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {DD_SEATS.map((seat) => (
+                                <tr key={seat} className="border-t border-slate-100 dark:border-slate-800">
+                                  <td className="text-left font-bold py-0.5 pr-1">
+                                    {seatLabel(seat)}
+                                  </td>
+                                  {DD_DENOMINATIONS.map((denom) => {
+                                    const val =
+                                      dd.matrix?.[seat]?.[denom] ??
+                                      dd.optimumResultTable?.[`${seat}${denom}`];
+                                    return (
+                                      <td key={denom} className="py-0.5 px-1">
+                                        {val !== undefined ? val : '-'}
+                                      </td>
+                                    );
+                                  })}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </details>
         </div>
       )}
@@ -3473,10 +3735,10 @@ export function TdOnlineTournamentPanel({
               <button
                 type="button"
                 data-testid="td-download-session-pbn-btn"
-                disabled={!detail?.sessionPbn}
+                disabled={!exportableFinalPbn}
                 onClick={() => {
-                  if (detail?.sessionPbn) {
-                    triggerPbnDownload(`${tournamentId}.pbn`, detail.sessionPbn);
+                  if (exportableFinalPbn) {
+                    triggerPbnDownload(`${tournamentId}.pbn`, exportableFinalPbn);
                   }
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50"

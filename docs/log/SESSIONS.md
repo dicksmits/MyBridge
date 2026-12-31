@@ -492,5 +492,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 472 | "Sessie 472 (na Alpha 1.2.0) — Superadmin wachtwoord-reset & toernooi-overdracht" | tournaments | 9 | – |
 | 473 | "Sessie 473 (na Alpha 1.2.0) — Eigen loopschema’s in localStorage, JSON-backup/delen & NBB-import" | tournaments | 4 | – |
 | 474 | "Sessie 474 (na Alpha 1.2.0) — Spelmodi verduidelijken op de hoofdpagina" | ui | 5 | – |
+| 475 | "Sessie 475 (na Alpha 1.2.0) — Frontend DD-berekening, cache, PBN round-trip & PUT /boards" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

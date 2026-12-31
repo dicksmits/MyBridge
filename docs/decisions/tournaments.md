@@ -643,5 +643,17 @@ Status: actief
 Bron: sessie 473
 Besluit: NBB-tekst wordt direct bij upload of validatie/opslaan via de bestaande `parseLoopschemaNbb`-parser geconverteerd naar `CUSTOM_JSON` —
 Reden: hergebruikt de bewezen NBB-parser zonder dubbele logica en zonder de standaardschema's te raken.
+
+### TRN-S475-1
+Status: actief
+Bron: sessie 475
+Besluit: `saveOnlineTournamentBoards` laat `ddResults` optioneel zodat bestaande contracttests zonder DD-payload intact blijven, terwijl `TdOnlineTournamentPanel.handleSaveBoards` de ontbrekende DD-resultaten vooraf asynchroon berekent en altijd samen met de verrijkte `pbnText` meestuurt in `PUT /boards` —
+Reden: backend blijft lean zonder extra DD-endpoints en zonder brekende API-contracten.
+
+### TRN-S475-2
+Status: actief
+Bron: sessie 475
+Besluit: Bij PBN-export voor online toernooien wordt `[OptimumResultTable "Declarer;Denomination;Result"]` gebruikt en accepteert de import zowel `Declarer;Denomination;Result` als `Declarer;Denomination\2R;Result\2R` —
+Reden: sluit exact aan op de Sessie 475-specificatie en blijft compatibel met PBN 2.1-bestanden uit `TdDashboard`.
 <!-- END GENERATED DECISIONS -->
 
