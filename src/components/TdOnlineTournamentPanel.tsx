@@ -17,6 +17,7 @@ import {
   RefreshCw,
   RotateCcw,
   Shield,
+  Shuffle,
   Sparkles,
   Trash2,
   Upload,
@@ -1182,11 +1183,29 @@ export function TdOnlineTournamentPanel({
     );
   };
 
-  const handleAutoAssignSeating = (): void => {
+  const canReshuffleSeating =
+    status !== 'RUNNING' && status !== 'FINISHED' && (detail?.currentRound ?? 0) === 0;
+
+  const handleAutoAssignSeating = (showNotice = false): void => {
     const approved = (detail?.registrations ?? []).filter((r) => r.status === 'APPROVED');
+    const nextSeed = `${trimmedTournamentId || 'tour'}-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
     setSeatingDraft(
-      buildOnlineSeatingSlots(approved, detail?.movement?.pairCount ?? approved.length)
+      buildOnlineSeatingSlots(approved, detail?.movement?.pairCount ?? approved.length, {
+        seedingMode: 'random',
+        seed: nextSeed,
+        schema: detail?.movement
+          ? {
+              pairCount: detail.movement.pairCount,
+              tournamentId: trimmedTournamentId || undefined,
+              assignments: detail.movement.assignments,
+            }
+          : undefined,
+      })
     );
+    if (showNotice) {
+      setErrorMsg(null);
+      setNoticeMsg(t('onlineTournaments.indelingOpnieuwGeschudMelding'));
+    }
   };
 
   const handleSaveSeating = async (): Promise<void> => {
@@ -3003,13 +3022,18 @@ export function TdOnlineTournamentPanel({
                   {t('onlineTournaments.tdPaarToevoegenSnelKnop')}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={handleAutoAssignSeating}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer"
-              >
-                {t('onlineTournaments.automatischIndelenKnop')}
-              </button>
+              {canReshuffleSeating && (
+                <button
+                  type="button"
+                  data-testid="td-seating-reshuffle-btn"
+                  disabled={isBusy}
+                  onClick={() => handleAutoAssignSeating(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t('onlineTournaments.opnieuwWillekeurigIndelenKnop')}</span>
+                </button>
+              )}
             </div>
           </div>
 

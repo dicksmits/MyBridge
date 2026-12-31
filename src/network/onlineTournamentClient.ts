@@ -6,6 +6,27 @@
 import { getWorkerBaseUrl } from '../config/network';
 export { formatDisplayTableId } from './liveTableState';
 import {
+  generateSeating,
+  type GenerateSeatingOptions,
+  type SeedingSchemaInput,
+} from '../engine/tournament/seeding';
+export {
+  DEFAULT_SEEDING_PENALTY_WEIGHTS,
+  buildMeetingKey,
+  createSeededRng,
+  fisherYatesShuffle,
+  generateSeating,
+  mapSeatingToMovementTables,
+  scoreSeating,
+  type CompetitionHistory,
+  type GenerateSeatingOptions,
+  type MeetingMatrix,
+  type SeedingMode,
+  type SeedingMovementAssignment,
+  type SeedingPenaltyWeights,
+  type SeedingSchemaInput,
+} from '../engine/tournament/seeding';
+import {
   joinCasualTable,
   type CasualSeat,
   type LiveSessionLaunchParams,
@@ -1261,9 +1282,39 @@ function toBackendAdmissionMode(mode?: OnlineAdmissionMode): 'TD_APPROVAL' | 'OP
   return mode === 'approval' ? 'TD_APPROVAL' : 'OPEN';
 }
 
+/**
+ * Bepaalt de effectieve TD-weergavenaam bij het aanmaken van een toernooi.
+ * Volgorde: ingevuld veld (trimmed) -> displayName van ingelogde TD ->
+ * deel vóór `@` van het TD-account (email) -> `"Wedstrijdleider"`.
+ */
+export function resolveTdDisplayNameFallback(params: {
+  tdName?: string | null;
+  sessionDisplayName?: string | null;
+  accountEmail?: string | null;
+}): string {
+  const manual = (params.tdName ?? '').trim();
+  if (manual) return manual;
+
+  const sessionName = (params.sessionDisplayName ?? '').trim();
+  if (sessionName) return sessionName;
+
+  const rawAccount = (params.accountEmail ?? '').trim();
+  if (rawAccount) {
+    const atIndex = rawAccount.indexOf('@');
+    const localPart = (atIndex >= 0 ? rawAccount.slice(0, atIndex) : rawAccount).trim();
+    if (localPart) return localPart;
+  }
+
+  return 'Wedstrijdleider';
+}
+
 export async function createOnlineTournament(
   input: CreateOnlineTournamentInput,
-  opts?: OnlineTournamentClientOptions & { tdAuthToken?: string }
+  opts?: OnlineTournamentClientOptions & {
+    tdAuthToken?: string;
+    tdDisplayName?: string;
+    tdEmail?: string;
+  }
 ): Promise<CreateOnlineTournamentResult> {
   const authToken = opts?.tdAuthToken?.trim() ?? '';
   if (!authToken) {
@@ -1275,6 +1326,11 @@ export async function createOnlineTournament(
     typeof input.maxPairs === 'number' && Number.isFinite(input.maxPairs) && input.maxPairs > 0
       ? Number(input.maxPairs)
       : undefined;
+  const resolvedTdDisplayName = resolveTdDisplayNameFallback({
+    tdName: input.tdName,
+    sessionDisplayName: opts?.tdDisplayName,
+    accountEmail: opts?.tdEmail,
+  });
   const payload: Record<string, unknown> = {
     title: input.title.trim(),
     dateIso,
@@ -1282,7 +1338,7 @@ export async function createOnlineTournament(
     rounds: Number(input.rounds),
     boardsPerRound: Number(input.boardsPerRound),
     ...(maxPairsNum !== undefined ? { maxPairs: maxPairsNum } : {}),
-    tdDisplayName: (input.tdName ?? '').trim(),
+    tdDisplayName: resolvedTdDisplayName,
     admissionMode: toBackendAdmissionMode(input.admissionMode),
     ...(input.joinCode?.trim() ? { joinCode: input.joinCode.trim() } : {}),
   };
@@ -2427,28 +2483,22 @@ export async function saveOnlineTournamentBoards(
 
 /**
  * Bouwt opeenvolgende paarnummers 1..targetCount met expliciet BYE-slot (pairId: null) bij oneven aantal.
+ * Gebruikt standaard een Fisher-Yates shuffle (`seedingMode: 'random'`, optioneel met `seed`).
  */
 export function buildOnlineSeatingSlots(
   approvedRegistrations: readonly OnlineRegistration[],
-  requestedPairCount?: number
+  requestedPairCount?: number,
+  options?: GenerateSeatingOptions & { schema?: SeedingSchemaInput | null }
 ): OnlineSeatingAssignment[] {
-  const count = Math.max(
-    approvedRegistrations.length,
-    requestedPairCount ?? 0,
-    approvedRegistrations.length % 2 === 1 ? approvedRegistrations.length + 1 : approvedRegistrations.length
+  return generateSeating(
+    approvedRegistrations,
+    options?.schema ?? { pairCount: requestedPairCount },
+    {
+      ...options,
+      seedingMode: options?.seedingMode ?? 'random',
+      requestedPairCount,
+    }
   );
-  const slots: OnlineSeatingAssignment[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const reg = approvedRegistrations[i];
-    slots.push({
-      pairNo: i + 1,
-      pairId: reg ? reg.pairId : null,
-      ...(reg
-        ? { label: reg.partnerName ? `${reg.playerName} & ${reg.partnerName}` : reg.playerName }
-        : { label: 'BYE' }),
-    });
-  }
-  return slots;
 }
 
 /**

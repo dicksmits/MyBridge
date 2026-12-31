@@ -2859,6 +2859,24 @@ Status: actief
 Bron: sessie 474
 Besluit: Bestaande test `test/sessie260StartschermEnFeedback.test.tsx` (regels voor `kaart2Knop` in NL/EN/FR) bewust bijgewerkt van `Naar Toernooien` / `Go to Tournaments` / `Voir les tournois` naar `Toernooien (tegen bots)` / `Tournaments (vs bots)` / `Tournois (contre bots)` (Protocol B6.3) —
 Reden: expliciete tekstwijziging uit Sessie 474 om onderscheid met online toernooien te verduidelijken.
+
+### UI-S477-1
+Status: actief
+Bron: sessie 477
+Besluit: De knop `Opnieuw willekeurig indelen` wordt alleen getoond vóór aanvang van ronde 1 —
+Reden: voorkomt onbedoeld herindelen van een lopend of afgerond toernooi.
+
+### UI-S478-1
+Status: actief
+Bron: sessie 478
+Besluit: Elke toernooikaart toont exact één passende speler-CTA of neutrale melding per status (`OPEN`, `CLOSED`, `RUNNING`, `FINISHED`) —
+Reden: voorkomt dat spelers zich proberen in te schrijven op een gesloten, lopend of afgesloten toernooi.
+
+### UI-S478-2
+Status: actief
+Bron: sessie 478
+Besluit: TD-beheer blijft in een apart afgescheiden rechterblok met scheidingslijn —
+Reden: voorkomt status- en rolverwarring tussen speler- en TD-acties.
 <!-- END GENERATED DECISIONS -->
 
 

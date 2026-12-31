@@ -494,5 +494,8 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 474 | "Sessie 474 (na Alpha 1.2.0) — Spelmodi verduidelijken op de hoofdpagina" | ui | 5 | – |
 | 475 | "Sessie 475 (na Alpha 1.2.0) — Frontend DD-berekening, cache, PBN round-trip & PUT /boards" | tournaments | 4 | – |
 | 476 | "Sessie 476 (na Alpha 1.2.0) — Fix tournamentId, X-TD-Token & tableId-scheiding" | tournaments | 12 | – |
+| 477 | "Sessie 477 (na Alpha 1.2.0) — Willekeurig indelen & datamodel competitie-ontmoetingen" | tournaments | 6 | – |
+| 478 | "Sessie 478 (na Alpha 1.2.0) — Statusafhankelijke knoppen in Toernooioverzicht" | ui | 5 | – |
+| 479 | "Sessie 479 (na Alpha 1.2.0) — Fallback voor optionele TD-weergavenaam" | tournaments | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -679,5 +679,29 @@ Status: actief
 Bron: sessie 476
 Besluit: Stoeltokens en `lastSeq` worden voor toernooien op `tournamentId` genamespaced met behoud van legacy-sleutels voor vrij spel —
 Reden: voorkomt kruisbestuiving tussen toernooien zonder bestaande contracttests te breken.
+
+### TRN-S477-1
+Status: actief
+Bron: sessie 477
+Besluit: Fisher-Yates shuffle in `src/engine/tournament/seeding.ts` wordt direct gebruikt door `buildOnlineSeatingSlots` met optionele `seed` —
+Reden: voorkomt vaste inschrijfvolgorde en maakt indelingen reproduceerbaar.
+
+### TRN-S477-2
+Status: actief
+Bron: sessie 477
+Besluit: `seedingMode: 'competition-balanced'` valt in deze sessie deterministisch terug op `'random'` —
+Reden: bereidt WIP2000-competitie-indeling voor zonder de huidige online toernooiflow te wijzigen.
+
+### TRN-S477-3
+Status: actief
+Bron: sessie 477
+Besluit: `scoreSeating` straft 3e+ ontmoetingen extra kwadratisch via `(prevCount - 1)^2` —
+Reden: stimuleert brede spreiding van tegenstanders over een competitie.
+
+### TRN-S479-1
+Status: actief
+Bron: sessie 479
+Besluit: Lege `tdDisplayName` valt via `resolveTdDisplayNameFallback` terug op sessienaam, e-mailprefix of `"Wedstrijdleider"` —
+Reden: houdt het formulierveld optioneel terwijl backend-validatie altijd een geldige niet-lege waarde ontvangt.
 <!-- END GENERATED DECISIONS -->
 
