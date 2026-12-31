@@ -34,20 +34,28 @@ export const CLOSE_CODE_TABLE_EXPIRED = 4004;
 export const CLOSE_CODE_AUTH_FAILED = 4008;
 const RECONNECT_DELAY_MS = 1000;
 
-function readStoredLastSeq(tableId: string): number {
+export function buildLastSeqStorageKey(tableId: string, tournamentId?: string): string {
+  const cleanTableId = tableId.trim();
+  const cleanTournamentId = tournamentId?.trim() ?? '';
+  return cleanTournamentId
+    ? `mybridge:lastSeq:${cleanTournamentId}:${cleanTableId}`
+    : `mybridge:lastSeq:${cleanTableId}`;
+}
+
+function readStoredLastSeq(tableId: string, tournamentId?: string): number {
   try {
     if (typeof sessionStorage === "undefined") return 0;
-    const raw = Number(sessionStorage.getItem(`mybridge:lastSeq:${tableId}`) ?? "0");
+    const raw = Number(sessionStorage.getItem(buildLastSeqStorageKey(tableId, tournamentId)) ?? "0");
     return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
   } catch {
     return 0;
   }
 }
 
-function writeStoredLastSeq(tableId: string, seq: number): void {
+function writeStoredLastSeq(tableId: string, seq: number, tournamentId?: string): void {
   try {
     if (typeof sessionStorage === "undefined") return;
-    sessionStorage.setItem(`mybridge:lastSeq:${tableId}`, String(seq));
+    sessionStorage.setItem(buildLastSeqStorageKey(tableId, tournamentId), String(seq));
   } catch {
     // negeer opslagfouten in private browsing of non-browser omgeving
   }
@@ -203,7 +211,7 @@ export class RemoteTableTransport implements TableTransport {
     };
     this.manualClose = false;
     this.stopReason = "none";
-    this.lastSeq = readStoredLastSeq(this.currentOpts.tableId);
+    this.lastSeq = readStoredLastSeq(this.currentOpts.tableId, this.currentOpts.tournamentId);
     this.openSocket();
   }
 
@@ -301,7 +309,11 @@ export class RemoteTableTransport implements TableTransport {
         if (shouldResetSeq || msg.seq >= this.lastSeq) {
           this.lastSeq = msg.seq;
           if (this.currentOpts) {
-            writeStoredLastSeq(this.currentOpts.tableId, this.lastSeq);
+            writeStoredLastSeq(
+              this.currentOpts.tableId,
+              this.lastSeq,
+              this.currentOpts.tournamentId
+            );
           }
         }
       }

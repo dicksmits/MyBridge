@@ -46,12 +46,14 @@ import {
   fetchOnlinePairResult,
   fetchOnlineTournamentDetail,
   finalizeOnlineTournament,
+  formatDisplayTableId,
   formatEuropeanDateTime,
   formatOnlineTournamentApiError,
   generateOnlineMovementAssignmentsWithStatus,
   getBoardResults,
   getOnlineTournamentErrorKey,
   getStoredTdPairTokensForTournament,
+  isTournamentTdToken,
   isoToEuropeanDateAndTime,
   parseEuropeanDateTimeToIso,
   regroupOnlineMovementAssignmentsForOnline,
@@ -59,12 +61,14 @@ import {
   registerPairByTd,
   removeStoredTdPairToken,
   resetOnlineTable,
+  resolveEffectiveTdToken,
   resolveOnlineFlag,
   resumeOnlineRuntime,
   saveOnlineTournamentBoards,
   saveOnlineTournamentMovement,
   saveOnlineTournamentSeating,
   saveStoredTdPairToken,
+  saveStoredTdToken,
   startOnlineTournament,
   substituteOnlineSeat,
   updateOnlineTournament,
@@ -134,6 +138,7 @@ export interface TdOnlineTournamentPanelProps {
   workerUrl: string;
   tournamentId: string;
   tdToken: string;
+  tdAuthToken?: string;
   fetchImpl?: typeof fetch;
   initialDetail?: OnlineTournamentDetail;
   initialBoardResults?: readonly OnlineBoardResultRecord[];
@@ -292,6 +297,7 @@ export function TdOnlineTournamentPanel({
   workerUrl,
   tournamentId,
   tdToken,
+  tdAuthToken = '',
   fetchImpl,
   initialDetail,
   initialBoardResults,
@@ -306,8 +312,23 @@ export function TdOnlineTournamentPanel({
   onStatusChange,
 }: TdOnlineTournamentPanelProps): ReactElement {
   const { t, taal } = useTranslation();
+  const trimmedTournamentId = tournamentId.trim();
+  const effectiveTdToken = useMemo(
+    () => resolveEffectiveTdToken(trimmedTournamentId, tdToken),
+    [trimmedTournamentId, tdToken]
+  );
+  const trimmedTdAuthToken = tdAuthToken.trim();
+  const hasTournamentId = trimmedTournamentId.length > 0;
+
+  useEffect(() => {
+    if (trimmedTournamentId && isTournamentTdToken(tdToken)) {
+      saveStoredTdToken(trimmedTournamentId, tdToken.trim());
+    }
+  }, [trimmedTournamentId, tdToken]);
+
   const opts = {
     ...(workerUrl ? { workerUrl } : {}),
+    ...(trimmedTdAuthToken ? { tdAuthToken: trimmedTdAuthToken } : {}),
     ...(fetchImpl ? { fetchImpl } : {}),
     ...(onLastResponse ? { onLastResponse } : {}),
   };
@@ -511,13 +532,13 @@ export function TdOnlineTournamentPanel({
   }, []);
 
   const loadDetail = useCallback(async () => {
-    if (!tournamentId || !tdToken) return;
+    if (!trimmedTournamentId || (!effectiveTdToken && !trimmedTdAuthToken)) return;
     setIsLoading(true);
     setErrorMsg(null);
     try {
-      const loaded = await fetchOnlineTournamentDetail(tournamentId, {
+      const loaded = await fetchOnlineTournamentDetail(trimmedTournamentId, {
         ...opts,
-        tdToken,
+        tdToken: effectiveTdToken,
       });
       applyDetail(loaded);
     } catch (err) {
@@ -525,21 +546,25 @@ export function TdOnlineTournamentPanel({
     } finally {
       setIsLoading(false);
     }
-  }, [tournamentId, tdToken, workerUrl, fetchImpl, applyDetail, translateErr]);
+  }, [trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, workerUrl, fetchImpl, applyDetail, translateErr]);
 
   const loadBoardResults = useCallback(async () => {
-    if (!tournamentId || !tdToken) return;
+    if (!trimmedTournamentId || (!effectiveTdToken && !trimmedTdAuthToken)) return;
     setIsLoadingBoardResults(true);
     setBoardResultsError(null);
     try {
-      const res = await getBoardResults(tournamentId, { 'X-TD-Token': tdToken }, opts);
+      const res = await getBoardResults(
+        trimmedTournamentId,
+        effectiveTdToken ? { 'X-TD-Token': effectiveTdToken } : {},
+        opts
+      );
       setBoardResults(res.boardResults);
     } catch (err) {
       setBoardResultsError(translateErr(err));
     } finally {
       setIsLoadingBoardResults(false);
     }
-  }, [tournamentId, tdToken, workerUrl, fetchImpl, translateErr]);
+  }, [trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, workerUrl, fetchImpl, translateErr]);
 
   useEffect(() => {
     if (initialDetail && refreshKey === 0) return;
@@ -662,9 +687,9 @@ export function TdOnlineTournamentPanel({
     setNoticeMsg(null);
     try {
       const updated = await updateOnlineTournament(
-        tournamentId,
+        trimmedTournamentId,
         { status: nextStatus },
-        tdToken,
+        effectiveTdToken,
         opts
       );
       setStatus(updated.status);
@@ -701,7 +726,7 @@ export function TdOnlineTournamentPanel({
     try {
       const maxPairsNum = maxPairs.trim() ? Number(maxPairs) : null;
       const updated = await updateOnlineTournament(
-        tournamentId,
+        trimmedTournamentId,
         {
           title: title.trim() || undefined,
           ...(scheduledIso ? { scheduledAt: scheduledIso, date: scheduledIso } : {}),
@@ -713,7 +738,7 @@ export function TdOnlineTournamentPanel({
           ...(joinCode.trim() ? { joinCode: joinCode.trim() } : {}),
           status,
         },
-        tdToken,
+        effectiveTdToken,
         opts
       );
       setJoinCode('');
@@ -735,10 +760,10 @@ export function TdOnlineTournamentPanel({
     setErrorMsg(null);
     try {
       const updated = await updateTournamentRegistration(
-        tournamentId,
+        trimmedTournamentId,
         reg.pairId,
         { status: nextStatus },
-        tdToken,
+        effectiveTdToken,
         'td',
         opts
       );
@@ -765,13 +790,13 @@ export function TdOnlineTournamentPanel({
     try {
       const trimmedPartner = editingPartnerName.trim();
       const updated = await updateTournamentRegistration(
-        tournamentId,
+        trimmedTournamentId,
         reg.pairId,
         {
           playerName: reg.playerName,
           ...(trimmedPartner ? { partnerName: trimmedPartner } : {}),
         },
-        tdToken,
+        effectiveTdToken,
         'td',
         opts
       );
@@ -799,8 +824,8 @@ export function TdOnlineTournamentPanel({
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
-      await deleteTournamentRegistration(tournamentId, reg.pairId, tdToken, 'td', opts);
-      removeStoredTdPairToken(tournamentId, reg.pairId);
+      await deleteTournamentRegistration(trimmedTournamentId, reg.pairId, effectiveTdToken, 'td', opts);
+      removeStoredTdPairToken(trimmedTournamentId, reg.pairId);
       setPairTokenMap((prev) => {
         if (!(reg.pairId in prev)) return prev;
         const next = { ...prev };
@@ -824,6 +849,10 @@ export function TdOnlineTournamentPanel({
   };
 
   const handleRegisterByTd = async (): Promise<void> => {
+    if (!trimmedTournamentId) {
+      setErrorMsg(t('onlineTournaments.foutToernooiIdOntbreekt'));
+      return;
+    }
     const p1 = byTdPlayer1.trim();
     const p2 = byTdPlayer2.trim();
     const p3 = byTdPlayer3.trim();
@@ -843,17 +872,17 @@ export function TdOnlineTournamentPanel({
     setNoticeMsg(null);
     try {
       const result = await registerPairByTd(
-        tournamentId,
+        trimmedTournamentId,
         {
           player1Name: activePair.player1Name,
           ...(activePair.player2Name ? { player2Name: activePair.player2Name } : {}),
         },
-        tdToken,
+        effectiveTdToken,
         opts
       );
       setByTdResult(result);
       if (result.participantToken) {
-        saveStoredTdPairToken(tournamentId, result.registration.pairId, result.participantToken);
+        saveStoredTdPairToken(trimmedTournamentId, result.registration.pairId, result.participantToken);
         setPairTokenMap((prev) => ({
           ...prev,
           [result.registration.pairId]: result.participantToken,
@@ -930,6 +959,7 @@ export function TdOnlineTournamentPanel({
           pairCount: parsed.schema.totalPairs,
           rounds: parsed.schema.rounds,
           boardsPerRound: parsed.schema.boardsPerRound,
+          tournamentId: trimmedTournamentId,
         });
       } catch {
         return null;
@@ -943,6 +973,7 @@ export function TdOnlineTournamentPanel({
       pairCount: pairCountNum,
       rounds: roundsNum,
       boardsPerRound: boardsNum,
+      tournamentId: trimmedTournamentId,
     });
   }, [
     movementType,
@@ -952,6 +983,7 @@ export function TdOnlineTournamentPanel({
     customJsonText,
     customJsonFileName,
     taal,
+    trimmedTournamentId,
   ]);
 
   const handleSaveMovement = async (): Promise<void> => {
@@ -972,6 +1004,7 @@ export function TdOnlineTournamentPanel({
               pairCount: parsed.schema.totalPairs,
               rounds: parsed.schema.rounds,
               boardsPerRound: parsed.schema.boardsPerRound,
+              tournamentId: trimmedTournamentId,
             })
           : null;
         payload = {
@@ -995,6 +1028,7 @@ export function TdOnlineTournamentPanel({
           pairCount: pairCountNum,
           rounds: roundsNum,
           boardsPerRound: boardsNum,
+          tournamentId: trimmedTournamentId,
         });
         payload = {
           type: movementType,
@@ -1006,7 +1040,12 @@ export function TdOnlineTournamentPanel({
           assignments: generated.assignments,
         };
       }
-      const saved = await saveOnlineTournamentMovement(tournamentId, payload, tdToken, opts);
+      const saved = await saveOnlineTournamentMovement(
+        trimmedTournamentId,
+        payload,
+        effectiveTdToken,
+        opts
+      );
       setDetail((prev) => (prev ? { ...prev, movement: saved } : prev));
       const approved = (detail?.registrations ?? []).filter((r) => r.status === 'APPROVED');
       setSeatingDraft(buildOnlineSeatingSlots(approved, saved.pairCount));
@@ -1052,7 +1091,7 @@ export function TdOnlineTournamentPanel({
         savedDdResults = ddComputed.ddResults;
         enrichedSubmittedPbn = formatOnlineBoardsToPbn(generatedBoards, savedDdResults);
         result = await saveOnlineTournamentBoards(
-          tournamentId,
+          trimmedTournamentId,
           {
             mode: 'generate',
             count: generatedBoards.length,
@@ -1060,7 +1099,7 @@ export function TdOnlineTournamentPanel({
             boards: generatedBoards,
             ...(Object.keys(savedDdResults).length > 0 ? { ddResults: savedDdResults } : {}),
           },
-          tdToken,
+          effectiveTdToken,
           opts
         );
       } else {
@@ -1076,13 +1115,13 @@ export function TdOnlineTournamentPanel({
             ? enrichOnlinePbnWithDdResults(rawPbn, savedDdResults)
             : rawPbn;
         result = await saveOnlineTournamentBoards(
-          tournamentId,
+          trimmedTournamentId,
           {
             mode: 'pbn',
             pbn: enrichedSubmittedPbn,
             ...(Object.keys(savedDdResults).length > 0 ? { ddResults: savedDdResults } : {}),
           },
-          tdToken,
+          effectiveTdToken,
           opts
         );
       }
@@ -1160,7 +1199,12 @@ export function TdOnlineTournamentPanel({
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
-      const saved = await saveOnlineTournamentSeating(tournamentId, seatingDraft, tdToken, opts);
+      const saved = await saveOnlineTournamentSeating(
+        trimmedTournamentId,
+        seatingDraft,
+        effectiveTdToken,
+        opts
+      );
       setSeatingDraft(saved);
       setDetail((prev) => (prev ? { ...prev, seating: saved } : prev));
       setNoticeMsg(t('onlineTournaments.indelingOpgeslagenMelding'));
@@ -1176,7 +1220,7 @@ export function TdOnlineTournamentPanel({
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
-      const res = await startOnlineTournament(tournamentId, tdToken, opts);
+      const res = await startOnlineTournament(trimmedTournamentId, effectiveTdToken, opts);
       setStatus(res.status);
       setDetail((prev) =>
         prev ? { ...prev, status: res.status, currentRound: res.currentRound } : prev
@@ -1680,13 +1724,21 @@ export function TdOnlineTournamentPanel({
               <button
                 type="button"
                 data-testid="td-by-td-submit-btn"
-                disabled={isBusy || !byTdPlayer1.trim()}
+                disabled={isBusy || !hasTournamentId || !byTdPlayer1.trim()}
                 onClick={() => void handleRegisterByTd()}
                 className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-50"
               >
                 {t('onlineTournaments.tdPaarInschrijvenKnop')}
               </button>
             </div>
+            {!hasTournamentId && (
+              <div
+                data-testid="td-missing-tournament-id-warning"
+                className="px-3 py-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-xs font-medium text-red-900 dark:text-red-200"
+              >
+                {t('onlineTournaments.foutToernooiIdOntbreekt')}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -2077,12 +2129,12 @@ export function TdOnlineTournamentPanel({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
               <div className="space-y-2">{renderByTdFormAndCard()}</div>
               <GroupBulkRegistrationSection
-                tournamentId={tournamentId}
-                tdToken={tdToken}
+                tournamentId={trimmedTournamentId}
+                tdToken={effectiveTdToken}
                 clientOpts={opts}
                 addressBook={addressBook}
                 registrations={registrations}
-                disabled={isBusy || !canAddPairByTd}
+                disabled={isBusy || !canAddPairByTd || !hasTournamentId}
                 onAddressBookChange={setAddressBook}
                 onPairTokenSaved={(pairId, token) =>
                   setPairTokenMap((prev) => ({ ...prev, [pairId]: token }))
@@ -3045,9 +3097,9 @@ export function TdOnlineTournamentPanel({
           setNoticeMsg(null);
           try {
             if (paused) {
-              await pauseOnlineRuntime(tournamentId, tdToken, { ...opts, tableId });
+              await pauseOnlineRuntime(trimmedTournamentId, effectiveTdToken, { ...opts, tableId });
             } else {
-              await resumeOnlineRuntime(tournamentId, tdToken, { ...opts, tableId });
+              await resumeOnlineRuntime(trimmedTournamentId, effectiveTdToken, { ...opts, tableId });
             }
             await loadDetail();
           } catch (err) {
@@ -3063,9 +3115,9 @@ export function TdOnlineTournamentPanel({
           setErrorMsg(null);
           try {
             await substituteOnlineSeat(
-              tournamentId,
+              trimmedTournamentId,
               { tableId, seat: subSeat, newName: subNewName.trim() },
-              tdToken,
+              effectiveTdToken,
               opts
             );
             setSubNewName('');
@@ -3081,7 +3133,7 @@ export function TdOnlineTournamentPanel({
           setIsBusy(true);
           setErrorMsg(null);
           try {
-            await resetOnlineTable(tournamentId, tableId, tdToken, opts);
+            await resetOnlineTable(trimmedTournamentId, tableId, effectiveTdToken, opts);
             setConfirmingResetTableId(null);
             await loadDetail();
           } catch (err) {
@@ -3098,13 +3150,13 @@ export function TdOnlineTournamentPanel({
           try {
             const parsedBoard = flagBoardNo.trim() ? Number(flagBoardNo) : undefined;
             const created = await createOnlineFlag(
-              tournamentId,
+              trimmedTournamentId,
               {
                 ...(tableId ? { tableId } : {}),
                 ...(parsedBoard && Number.isFinite(parsedBoard) ? { boardNo: parsedBoard } : {}),
                 reason: flagReason.trim(),
               },
-              tdToken,
+              effectiveTdToken,
               opts
             );
             setDetail((prev) =>
@@ -3123,7 +3175,13 @@ export function TdOnlineTournamentPanel({
           setIsBusy(true);
           setErrorMsg(null);
           try {
-            await resolveOnlineFlag(tournamentId, flagId, { status: 'RESOLVED' }, tdToken, opts);
+            await resolveOnlineFlag(
+              trimmedTournamentId,
+              flagId,
+              { status: 'RESOLVED' },
+              effectiveTdToken,
+              opts
+            );
             setDetail((prev) =>
               prev
                 ? {
@@ -3151,7 +3209,12 @@ export function TdOnlineTournamentPanel({
           setNoticeMsg(null);
           setConfirmingAdvance(false);
           try {
-            const res = await advanceOnlineRound(tournamentId, currentRoundNum || 1, tdToken, opts);
+            const res = await advanceOnlineRound(
+              trimmedTournamentId,
+              currentRoundNum || 1,
+              effectiveTdToken,
+              opts
+            );
             setDetail((prev) =>
               prev ? { ...prev, currentRound: res.currentRound, status: res.status } : prev
             );
@@ -3230,7 +3293,9 @@ export function TdOnlineTournamentPanel({
                               : 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600';
                       return (
                         <tr key={tb.tableId} data-testid={`td-runtime-row-${tb.tableId}`}>
-                          <td className="px-3 py-2 font-mono font-bold">{tb.tableId}</td>
+                          <td className="px-3 py-2 font-mono font-bold">
+                            {formatDisplayTableId(tb.tableId, trimmedTournamentId)}
+                          </td>
                           <td className="px-3 py-2">{tb.nsPair}</td>
                           <td className="px-3 py-2">{tb.ewPair}</td>
                           <td className="px-3 py-2">
@@ -3302,7 +3367,7 @@ export function TdOnlineTournamentPanel({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold font-mono">
-                    {selectedTable.tableId} — {selectedTable.nsPair} vs {selectedTable.ewPair}
+                    {formatDisplayTableId(selectedTable.tableId, trimmedTournamentId)} — {selectedTable.nsPair} vs {selectedTable.ewPair}
                   </span>
                   <button
                     type="button"
@@ -3456,7 +3521,7 @@ export function TdOnlineTournamentPanel({
                       className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"
                     >
                       <span>
-                        {flag.tableId ? `[${flag.tableId}] ` : ''}
+                        {flag.tableId ? `[${formatDisplayTableId(flag.tableId, trimmedTournamentId)}] ` : ''}
                         {flag.boardNo ? `#${flag.boardNo} ` : ''}
                         {flag.reason}
                       </span>
@@ -3562,7 +3627,7 @@ export function TdOnlineTournamentPanel({
           setErrorMsg(null);
           setNoticeMsg(null);
           try {
-            const res = await finalizeOnlineTournament(tournamentId, tdToken, opts);
+            const res = await finalizeOnlineTournament(trimmedTournamentId, effectiveTdToken, opts);
             setStatus(res.status);
             setDetail((prev) =>
               prev
@@ -3577,7 +3642,7 @@ export function TdOnlineTournamentPanel({
             );
             onStatusChange?.(res.status, {
               ...(detail ?? {
-                id: tournamentId,
+                id: trimmedTournamentId,
                 title,
                 format,
                 rounds: Number(rounds) || 4,
@@ -3602,8 +3667,13 @@ export function TdOnlineTournamentPanel({
           setIsBusy(true);
           setErrorMsg(null);
           try {
-            const comp = await createOnlineCompetition(newCompName.trim(), tdToken, opts);
-            const attached = await addTournamentToCompetition(comp.id, tournamentId, tdToken, opts);
+            const comp = await createOnlineCompetition(newCompName.trim(), effectiveTdToken, opts);
+            const attached = await addTournamentToCompetition(
+              comp.id,
+              trimmedTournamentId,
+              effectiveTdToken,
+              opts
+            );
             setLinkedComp(attached);
             setExistingCompId(comp.id);
             setNewCompName('');
@@ -3624,8 +3694,8 @@ export function TdOnlineTournamentPanel({
           try {
             const attached = await addTournamentToCompetition(
               existingCompId.trim(),
-              tournamentId,
-              tdToken,
+              trimmedTournamentId,
+              effectiveTdToken,
               opts
             );
             setLinkedComp(attached);
@@ -3841,7 +3911,7 @@ export function TdOnlineTournamentPanel({
           setIsBusy(true);
           setErrorMsg(null);
           try {
-            const res = await fetchOnlinePairResult(tournamentId, pairId, tdToken, opts);
+            const res = await fetchOnlinePairResult(trimmedTournamentId, pairId, effectiveTdToken, opts);
             if (res.pbn) {
               triggerPbnDownload(`${tournamentId}-${pairId}.pbn`, res.pbn);
             }

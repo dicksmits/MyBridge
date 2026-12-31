@@ -2096,6 +2096,39 @@ export function getFullSeatName(seat: Seat, lang: 'nl' | 'en' | 'fr' = 'nl'): st
 }
 
 /**
+ * Haalt het korte, leesbare tafellabel (bijv. `T1`) op uit een toernooi-gebonden
+ * tafel-ID (bijv. `594a402a-9fde-458e-9be5-c8aa3a92395c-T1`).
+ * Gewone tafel-ID's (zoals losse netwerktafels `tafel-42`) blijven ongewijzigd.
+ */
+export function formatDisplayTableId(
+  rawTableId: string | null | undefined,
+  tournamentId?: string | null
+): string {
+  const clean = (rawTableId ?? '').trim();
+  if (!clean) return '';
+  const cleanTid = (tournamentId ?? '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (cleanTid && clean.startsWith(`${cleanTid}-`)) {
+    const rest = clean.slice(cleanTid.length + 1).trim();
+    if (rest) return /^t\d+$/i.test(rest) ? rest.toUpperCase() : rest;
+  }
+  const trailingScopedMatch = clean.match(/[-_:](T\d+)$/i);
+  if (trailingScopedMatch) {
+    return trailingScopedMatch[1].toUpperCase();
+  }
+  const uuidPrefixedMatch = clean.match(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[-_:](.+)$/i
+  );
+  if (uuidPrefixedMatch) {
+    const rest = uuidPrefixedMatch[1].trim();
+    return /^t\d+$/i.test(rest) ? rest.toUpperCase() : rest;
+  }
+  return clean;
+}
+
+/**
  * Bouwt een duidelijke venster-/tabtitel zoals "T1 - Noord (a)" voor multi-venstergebruik.
  */
 export function formatLiveTableDocumentTitle(opts: {
@@ -2106,7 +2139,7 @@ export function formatLiveTableDocumentTitle(opts: {
   spectatorLabel?: string;
 }): string {
   const lang = opts.lang ?? 'nl';
-  const tableId = (opts.tableId ?? '').trim();
+  const tableId = formatDisplayTableId(opts.tableId);
   const playerName = (opts.playerName ?? '').trim();
   const roleLabel =
     opts.role === 'spec'

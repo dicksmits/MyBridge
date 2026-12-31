@@ -1,12 +1,13 @@
 import type { ReactElement } from 'react';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { useTranslation } from '../i18n';
-import type {
-  OnlineBoardResultRecord,
-  OnlineMovementAssignment,
-  OnlineRegistration,
-  OnlineSeatingAssignment,
-  OnlineTournamentDetail,
+import {
+  formatDisplayTableId,
+  type OnlineBoardResultRecord,
+  type OnlineMovementAssignment,
+  type OnlineRegistration,
+  type OnlineSeatingAssignment,
+  type OnlineTournamentDetail,
 } from '../network/onlineTournamentClient';
 
 export interface BoardResultMatchup {
@@ -185,7 +186,11 @@ export function LiveBoardResultsOverview({
 
   const sorted = [...boardResults].sort((a, b) => {
     if (a.round !== b.round) return a.round - b.round;
-    const tCmp = a.tableId.localeCompare(b.tableId, undefined, { numeric: true });
+    const tCmp = formatDisplayTableId(a.tableId).localeCompare(
+      formatDisplayTableId(b.tableId),
+      undefined,
+      { numeric: true }
+    );
     if (tCmp !== 0) return tCmp;
     return a.boardNo - b.boardNo;
   });
@@ -305,7 +310,9 @@ export function LiveBoardResultsOverview({
                     className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
                   >
                     <td className="px-2 py-1.5 font-mono">{row.round}</td>
-                    <td className="px-2 py-1.5 font-mono font-semibold">{row.tableId}</td>
+                    <td className="px-2 py-1.5 font-mono font-semibold">
+                      {formatDisplayTableId(row.tableId)}
+                    </td>
                     <td className="px-2 py-1.5 font-mono">{row.boardNo}</td>
                     <td className="px-2 py-1.5 whitespace-nowrap">
                       <span className="font-medium text-sky-800 dark:text-sky-300">

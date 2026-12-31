@@ -655,5 +655,29 @@ Status: actief
 Bron: sessie 475
 Besluit: Bij PBN-export voor online toernooien wordt `[OptimumResultTable "Declarer;Denomination;Result"]` gebruikt en accepteert de import zowel `Declarer;Denomination;Result` als `Declarer;Denomination\2R;Result\2R` —
 Reden: sluit exact aan op de Sessie 475-specificatie en blijft compatibel met PBN 2.1-bestanden uit `TdDashboard`.
+
+### TRN-S476-1
+Status: actief
+Bron: sessie 476
+Besluit: `X-TD-Token` (`tdk_...`) en `Authorization: Bearer` blijven strikt gescheiden en `saveStoredTdToken` beschermt `tdk_...` tegen overschrijven —
+Reden: voorkomt `401 UNAUTHORIZED` door sessietoken-overschrijving uit Sessie 472.
+
+### TRN-S476-2
+Status: actief
+Bron: sessie 476
+Besluit: `requireTournamentId` blokkeert lege `tournamentId` vóór `fetch` en in de UI —
+Reden: voorkomt ongeldige requests zonder ID.
+
+### TRN-S476-3
+Status: actief
+Bron: sessie 476
+Besluit: Online tafel-ID's uit loopschema's krijgen altijd de actieve `tournamentId`-prefix (`<tournamentId>-T1`, enz.) —
+Reden: `TableObject` bindt zich in de backend aan het eerste `tournamentId`, waardoor kale `T1`/`T2`-ID's `TOURNAMENT_ID_MISMATCH` veroorzaakten.
+
+### TRN-S476-4
+Status: actief
+Bron: sessie 476
+Besluit: Stoeltokens en `lastSeq` worden voor toernooien op `tournamentId` genamespaced met behoud van legacy-sleutels voor vrij spel —
+Reden: voorkomt kruisbestuiving tussen toernooien zonder bestaande contracttests te breken.
 <!-- END GENERATED DECISIONS -->
 

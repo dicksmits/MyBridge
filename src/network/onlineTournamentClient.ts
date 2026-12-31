@@ -4,6 +4,7 @@
  * (de backend bewaart alleen hashes en heeft geen gebruikersdatabase).
  */
 import { getWorkerBaseUrl } from '../config/network';
+export { formatDisplayTableId } from './liveTableState';
 import {
   joinCasualTable,
   type CasualSeat,
@@ -281,6 +282,7 @@ export interface OnlineTournamentClientOptions {
   workerUrl?: string;
   fetchImpl?: typeof fetch;
   adminKey?: string;
+  tdAuthToken?: string;
   onLastResponse?: (entry: OnlineClientResponseLog) => void;
 }
 
@@ -358,15 +360,81 @@ function writeTokenMap(key: string, map: Record<string, string>): void {
   }
 }
 
+export function isTournamentTdToken(token: string | null | undefined): boolean {
+  return typeof token === 'string' && token.trim().startsWith('tdk_');
+}
+
+export function resolveEffectiveTdToken(
+  tournamentId: string,
+  providedToken?: string | null
+): string {
+  const trimmedProvided = typeof providedToken === 'string' ? providedToken.trim() : '';
+  if (isTournamentTdToken(trimmedProvided)) {
+    return trimmedProvided;
+  }
+  const stored = tournamentId.trim() ? getStoredTdToken(tournamentId.trim()) : null;
+  if (stored && isTournamentTdToken(stored)) {
+    return stored.trim();
+  }
+  if (stored && stored.trim().length > 0) {
+    return stored.trim();
+  }
+  return trimmedProvided;
+}
+
+function requireTournamentId(tournamentId: string): string {
+  const trimmed = tournamentId.trim();
+  if (!trimmed) {
+    throw new OnlineTournamentApiError(
+      'INVALID_TOURNAMENT_ID',
+      'Tournament ID is required',
+      400
+    );
+  }
+  return trimmed;
+}
+
+function buildTdAuthHeaders(
+  tournamentId: string,
+  tdToken: string | null | undefined,
+  opts?: OnlineTournamentClientOptions,
+  includeJson = false
+): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const effectiveTdToken = resolveEffectiveTdToken(tournamentId, tdToken);
+  if (effectiveTdToken) {
+    headers['X-TD-Token'] = effectiveTdToken;
+  }
+  const bearerToken = opts?.tdAuthToken?.trim() ?? '';
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
+  }
+  const adminKey = opts?.adminKey?.trim() ?? '';
+  if (adminKey) {
+    headers['X-Admin-Key'] = adminKey;
+  }
+  return headers;
+}
+
 export function getStoredTdToken(tournamentId: string): string | null {
-  if (!tournamentId) return null;
-  return readTokenMap(TD_TOKENS_STORAGE_KEY)[tournamentId] ?? null;
+  const trimmedId = tournamentId.trim();
+  if (!trimmedId) return null;
+  return readTokenMap(TD_TOKENS_STORAGE_KEY)[trimmedId] ?? null;
 }
 
 export function saveStoredTdToken(tournamentId: string, token: string): void {
-  if (!tournamentId || !token.trim()) return;
+  const trimmedId = tournamentId.trim();
+  const trimmedToken = token.trim();
+  if (!trimmedId || !trimmedToken) return;
   const map = readTokenMap(TD_TOKENS_STORAGE_KEY);
-  map[tournamentId] = token.trim();
+  const existing = map[trimmedId];
+  if (existing && isTournamentTdToken(existing) && !isTournamentTdToken(trimmedToken)) {
+    return;
+  }
+  map[trimmedId] = trimmedToken;
   writeTokenMap(TD_TOKENS_STORAGE_KEY, map);
 }
 
@@ -1233,7 +1301,12 @@ export async function createOnlineTournament(
   )) as Record<string, unknown>;
 
   const tournament = normalizeOnlineTournamentSummary(data.tournament ?? data);
-  const tdToken = asNonEmptyString(data.tdToken) ?? '';
+  const rawTokenCandidate = asNonEmptyString(data.token);
+  const tdToken =
+    asNonEmptyString(data.tdToken) ??
+    asNonEmptyString(data.tournamentTdToken) ??
+    (rawTokenCandidate && isTournamentTdToken(rawTokenCandidate) ? rawTokenCandidate : undefined) ??
+    '';
   const tdRecoveryCode = asNonEmptyString(data.tdRecoveryCode) ?? '';
 
   if (tournament.id && tdToken) {
@@ -1432,6 +1505,31 @@ export interface OnlineMovementRegroupResult {
   conflictReason?: string;
 }
 
+/**
+ * Genereert een uniek, toernooi-gebonden tafel-ID (bijv. `tour-123-T1`) zodat
+ * `TableObject`-instances nooit tussen verschillende toernooien worden hergebruikt.
+ * Idempotent voor ID's die al bij hetzelfde toernooi horen; herscopet oude prefixes.
+ */
+export function buildTournamentScopedTableId(
+  tournamentId: string,
+  rawTableId: string
+): string {
+  const cleanRaw = rawTableId.trim() || 'T1';
+  const cleanTid = tournamentId.trim().replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^-+|-+$/g, '');
+  if (!cleanTid) {
+    return cleanRaw;
+  }
+  const prefix = `${cleanTid}-`;
+  if (cleanRaw.startsWith(prefix)) {
+    return cleanRaw;
+  }
+  // Als een schema een tafel-ID uit een ouder toernooi bevat (bijv. `old-tour-T2`),
+  // strip dan de oude prefix en koppel het tafelnummer aan het actieve toernooi.
+  const trailingTableMatch = cleanRaw.match(/(?:^|[-_:])(T\d+)$/i);
+  const suffix = trailingTableMatch ? trailingTableMatch[1].toUpperCase() : cleanRaw.replace(/[^a-zA-Z0-9_-]/g, '-');
+  return `${prefix}${suffix}`;
+}
+
 function toLoopschemaType(type: OnlineMovementType): LoopschemaType {
   switch (type) {
     case 'MITCHELL':
@@ -1489,6 +1587,7 @@ export function regroupOnlineMovementAssignmentsForOnline(
     pairCount: number;
     rounds?: number;
     boardsPerRound?: number;
+    tournamentId?: string;
   }
 ): OnlineMovementRegroupResult {
   if (assignments.length === 0) {
@@ -1581,7 +1680,9 @@ export function regroupOnlineMovementAssignmentsForOnline(
       }
       regrouped.push({
         round: ronde.rondeNummer,
-        tableId: `T${tafel.tafelNummer}`,
+        tableId: params.tournamentId
+          ? buildTournamentScopedTableId(params.tournamentId, `T${tafel.tafelNummer}`)
+          : `T${tafel.tafelNummer}`,
         nsPairId: orig.nsPairId,
         ewPairId: orig.ewPairId,
         boardGroup: orig.boardGroup,
@@ -1600,10 +1701,13 @@ function generateRawOnlineMovementAssignments(params: {
   pairCount: number;
   rounds: number;
   boardsPerRound?: number;
+  tournamentId?: string;
 }): OnlineMovementAssignment[] {
   const pairCount = Math.max(2, Math.floor(params.pairCount));
   const rounds = Math.max(1, Math.floor(params.rounds));
   const effectivePairs = pairCount % 2 === 1 ? pairCount + 1 : pairCount;
+  const scopeTable = (raw: string): string =>
+    params.tournamentId ? buildTournamentScopedTableId(params.tournamentId, raw) : raw;
 
   if (params.type === 'MITCHELL') {
     const tables = Math.max(2, effectivePairs / 2);
@@ -1614,7 +1718,7 @@ function generateRawOnlineMovementAssignments(params: {
       for (const t of srcRound.tafels) {
         out.push({
           round: r + 1,
-          tableId: `T${t.tafelNummer}`,
+          tableId: scopeTable(`T${t.tafelNummer}`),
           nsPairId: toMovementPairId(t.nsPaar, pairCount),
           ewPairId: toMovementPairId(tables + t.ewPaar, pairCount),
           boardGroup: t.spelSetNummer,
@@ -1633,7 +1737,7 @@ function generateRawOnlineMovementAssignments(params: {
       for (const t of srcRound.tafels) {
         out.push({
           round: r + 1,
-          tableId: `T${t.tafelNummer}`,
+          tableId: scopeTable(`T${t.tafelNummer}`),
           nsPairId: toMovementPairId(t.nsPaar, pairCount),
           ewPairId: toMovementPairId(t.ewPaar, pairCount),
           boardGroup: t.spelSetNummer,
@@ -1655,7 +1759,7 @@ function generateRawOnlineMovementAssignments(params: {
         if (t.isDoorgeeftafel) continue;
         out.push({
           round: r + 1,
-          tableId: `T${t.tafelNummer}`,
+          tableId: scopeTable(`T${t.tafelNummer}`),
           nsPairId: toMovementPairId(t.nsPaar, pairCount),
           ewPairId: toMovementPairId(t.ewPaar, pairCount),
           boardGroup: t.serieLetter ?? t.spelSetNummer ?? 1,
@@ -1665,7 +1769,10 @@ function generateRawOnlineMovementAssignments(params: {
     return out;
   }
 
-  return generateRoundRobinAssignments(pairCount, rounds);
+  return generateRoundRobinAssignments(pairCount, rounds).map((row) => ({
+    ...row,
+    tableId: scopeTable(row.tableId),
+  }));
 }
 
 /**
@@ -1677,6 +1784,7 @@ export function generateOnlineMovementAssignmentsWithStatus(params: {
   pairCount: number;
   rounds: number;
   boardsPerRound?: number;
+  tournamentId?: string;
 }): OnlineMovementRegroupResult {
   const raw = generateRawOnlineMovementAssignments(params);
   return regroupOnlineMovementAssignmentsForOnline(raw, params);
@@ -1692,6 +1800,7 @@ export function generateOnlineMovementAssignments(params: {
   pairCount: number;
   rounds: number;
   boardsPerRound?: number;
+  tournamentId?: string;
 }): OnlineMovementAssignment[] {
   return generateOnlineMovementAssignmentsWithStatus(params).assignments;
 }
@@ -1840,17 +1949,22 @@ export async function fetchOnlineTournamentDetail(
     participantToken?: string | null;
   }
 ): Promise<OnlineTournamentDetail> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const headers: Record<string, string> = {};
-  const tdTok = opts?.tdToken?.trim() ?? '';
+  const tdTok = resolveEffectiveTdToken(trimmedId, opts?.tdToken);
   const partTok = opts?.participantToken?.trim() ?? '';
+  const bearerTok = opts?.tdAuthToken?.trim() ?? '';
   if (tdTok) {
     headers['X-TD-Token'] = tdTok;
   } else if (partTok) {
     headers['X-Participant-Token'] = partTok;
   }
+  if (bearerTok) {
+    headers.Authorization = `Bearer ${bearerTok}`;
+  }
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}`,
     { method: 'GET', headers },
     opts
   )) as Record<string, unknown>;
@@ -2047,7 +2161,8 @@ export async function saveOnlineTournamentMovement(
   const boardsPerRound = Math.max(1, Math.floor(movement.boardsPerRound));
   const movementName =
     movement.name?.trim() || `${movement.type} ${totalPairs} (${rounds}x${boardsPerRound})`;
-  const assignments =
+  const trimmedId = requireTournamentId(tournamentId);
+  const rawAssignments =
     movement.assignments && movement.assignments.length > 0
       ? movement.assignments
       : generateOnlineMovementAssignments({
@@ -2055,7 +2170,12 @@ export async function saveOnlineTournamentMovement(
           pairCount: totalPairs,
           rounds,
           boardsPerRound,
+          tournamentId: trimmedId,
         });
+  const assignments = rawAssignments.map((row) => ({
+    ...row,
+    tableId: buildTournamentScopedTableId(trimmedId, row.tableId),
+  }));
   const bodyPayload = {
     type: movement.type,
     name: movementName,
@@ -2066,13 +2186,10 @@ export async function saveOnlineTournamentMovement(
     assignments,
   };
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/movement`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/movement`,
     {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify(bodyPayload),
     },
     opts
@@ -2269,20 +2386,11 @@ export async function saveOnlineTournamentBoards(
     ...(isPlainObject(input.ddResults) ? { ddResults: input.ddResults } : {}),
   };
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  const trimmedTdToken = tdToken.trim();
-  const trimmedAdminKey = opts?.adminKey?.trim() ?? '';
-  if (trimmedTdToken) {
-    headers['X-TD-Token'] = trimmedTdToken;
-  }
-  if (trimmedAdminKey) {
-    headers['X-Admin-Key'] = trimmedAdminKey;
-  }
+  const trimmedId = requireTournamentId(tournamentId);
+  const headers = buildTdAuthHeaders(trimmedId, tdToken, opts, true);
 
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/boards`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/boards`,
     {
       method: 'PUT',
       headers,
@@ -2374,20 +2482,11 @@ export async function saveOnlineTournamentSeating(
   if (pairSeating.length === 0) {
     throw new OnlineTournamentApiError('INVALID_SEATING', 'pairSeating must not be empty', 400);
   }
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  const trimmedTdToken = tdToken.trim();
-  const trimmedAdminKey = opts?.adminKey?.trim() ?? '';
-  if (trimmedTdToken) {
-    headers['X-TD-Token'] = trimmedTdToken;
-  }
-  if (trimmedAdminKey) {
-    headers['X-Admin-Key'] = trimmedAdminKey;
-  }
+  const headers = buildTdAuthHeaders(trimmedId, tdToken, opts, true);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/seating`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/seating`,
     {
       method: 'PUT',
       headers,
@@ -2407,15 +2506,13 @@ export async function startOnlineTournament(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<{ status: OnlineTournamentStatus; currentRound: number }> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/start`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/start`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({ round: 1 }),
     },
     opts
@@ -2450,14 +2547,12 @@ export async function updateOnlineTournament(
   }
   if (input.status !== undefined) payload.status = input.status;
 
+  const trimmedId = requireTournamentId(tournamentId);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}`,
     {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify(payload),
     },
     opts
@@ -2529,6 +2624,7 @@ export async function registerPairByTd(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<RegisterPairByTdResult> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const player1Name = input.player1Name.trim();
   const player2Name = (input.player2Name ?? '').trim();
@@ -2538,13 +2634,10 @@ export async function registerPairByTd(
   };
 
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/registrations/by-td`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/registrations/by-td`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify(payload),
     },
     opts
@@ -2575,7 +2668,6 @@ export async function updateTournamentRegistration(
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlineRegistration> {
   const baseUrl = resolveBaseUrl(opts);
-  const headerName = role === 'td' ? 'X-TD-Token' : 'X-Participant-Token';
   const payload: Record<string, unknown> = {};
   if (input.playerName !== undefined) {
     payload.player1Name = input.playerName.trim();
@@ -2590,14 +2682,20 @@ export async function updateTournamentRegistration(
     payload.status = input.status;
   }
 
+  const trimmedId = requireTournamentId(tournamentId);
+  const headers: Record<string, string> =
+    role === 'td'
+      ? buildTdAuthHeaders(trimmedId, authToken, opts, true)
+      : {
+          'Content-Type': 'application/json',
+          'X-Participant-Token': authToken.trim(),
+        };
+
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/registrations/${encodeURIComponent(pairId)}`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/registrations/${encodeURIComponent(pairId)}`,
     {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        [headerName]: authToken.trim(),
-      },
+      headers,
       body: JSON.stringify(payload),
     },
     opts
@@ -2613,14 +2711,18 @@ export async function deleteTournamentRegistration(
   opts?: OnlineTournamentClientOptions
 ): Promise<void> {
   const baseUrl = resolveBaseUrl(opts);
-  const headerName = role === 'td' ? 'X-TD-Token' : 'X-Participant-Token';
+  const trimmedId = requireTournamentId(tournamentId);
+  const headers: Record<string, string> =
+    role === 'td'
+      ? buildTdAuthHeaders(trimmedId, authToken, opts, false)
+      : {
+          'X-Participant-Token': authToken.trim(),
+        };
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/registrations/${encodeURIComponent(pairId)}`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/registrations/${encodeURIComponent(pairId)}`,
     {
       method: 'DELETE',
-      headers: {
-        [headerName]: authToken.trim(),
-      },
+      headers,
     },
     opts
   );
@@ -2694,6 +2796,8 @@ export function getOnlineTournamentErrorKey(code: string): string {
       return 'errorInvalidBoards';
     case 'INVALID_SEATING':
       return 'errorInvalidSeating';
+    case 'TOURNAMENT_ID_MISMATCH':
+      return 'errorTournamentIdMismatch';
     case 'UNAUTHORIZED':
     case 'FORBIDDEN':
     case 'HTTP_401':
@@ -3076,16 +3180,14 @@ export async function pauseOnlineRuntime(
   tdToken: string,
   opts?: OnlineTournamentClientOptions & { tableId?: string }
 ): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const body = opts?.tableId ? { tableId: opts.tableId } : {};
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/pause`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/runtime/pause`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify(body),
     },
     opts
@@ -3100,16 +3202,14 @@ export async function resumeOnlineRuntime(
   tdToken: string,
   opts?: OnlineTournamentClientOptions & { tableId?: string }
 ): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const body = opts?.tableId ? { tableId: opts.tableId } : {};
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/resume`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/runtime/resume`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify(body),
     },
     opts
@@ -3125,15 +3225,13 @@ export async function substituteOnlineSeat(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/substitute`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/runtime/substitute`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({
         tableId: input.tableId,
         seat: input.seat,
@@ -3153,15 +3251,13 @@ export async function resetOnlineTable(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/runtime/reset-table`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/runtime/reset-table`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({ tableId }),
     },
     opts
@@ -3177,15 +3273,13 @@ export async function createOnlineFlag(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlineTournamentFlag> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/flags`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/flags`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({
         ...(input.tableId ? { tableId: input.tableId } : {}),
         ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
@@ -3214,15 +3308,13 @@ export async function resolveOnlineFlag(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/flags/${encodeURIComponent(flagId)}`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/flags/${encodeURIComponent(flagId)}`,
     {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({
         ...(input.status ? { status: input.status } : { status: 'RESOLVED' }),
         ...(input.resolution?.trim() ? { resolution: input.resolution.trim() } : {}),
@@ -3241,15 +3333,13 @@ export async function advanceOnlineRound(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<{ currentRound: number; status: OnlineTournamentStatus }> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/rounds/${encodeURIComponent(String(currentRound))}/advance`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/rounds/${encodeURIComponent(String(currentRound))}/advance`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({}),
     },
     opts
@@ -3273,15 +3363,13 @@ export async function finalizeOnlineTournament(
   standings: OnlineStandingRow[];
   sessionPbn?: string;
 }> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/finalize`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/finalize`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({}),
     },
     opts
@@ -3309,10 +3397,7 @@ export async function createOnlineCompetition(
     `${baseUrl}/competitions`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
+      headers: buildTdAuthHeaders('', tdToken, opts, true),
       body: JSON.stringify({ name: name.trim() }),
     },
     opts
@@ -3329,16 +3414,14 @@ export async function addTournamentToCompetition(
   tdToken: string,
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlineCompetitionSummary> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
     `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}/tournaments`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-TD-Token': tdToken.trim(),
-      },
-      body: JSON.stringify({ tournamentId }),
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+      body: JSON.stringify({ tournamentId: trimmedId }),
     },
     opts
   )) as Record<string, unknown>;
@@ -3370,13 +3453,11 @@ export async function fetchOnlinePairResult(
   tdToken?: string | null,
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlinePairResultDetail> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
-  const headers: Record<string, string> = {};
-  if (tdToken?.trim()) {
-    headers['X-TD-Token'] = tdToken.trim();
-  }
+  const headers = buildTdAuthHeaders(trimmedId, tdToken, opts, false);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/results/${encodeURIComponent(pairId)}`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/results/${encodeURIComponent(pairId)}`,
     { method: 'GET', headers },
     opts
   )) as Record<string, unknown>;
@@ -3450,18 +3531,28 @@ export interface GetBoardResultsResponse {
   boardResults: OnlineBoardResultRecord[];
 }
 
-function buildBoardResultAuthHeaders(authHeader?: OnlineBoardResultAuth): Record<string, string> {
+function buildBoardResultAuthHeaders(
+  authHeader?: OnlineBoardResultAuth,
+  opts?: OnlineTournamentClientOptions,
+  tournamentId?: string
+): Record<string, string> {
   const headers: Record<string, string> = {};
-  if (!authHeader) return headers;
   const participantToken = (
-    authHeader['X-Participant-Token'] ?? authHeader.participantToken ?? ''
+    authHeader?.['X-Participant-Token'] ?? authHeader?.participantToken ?? ''
   ).trim();
-  const tdToken = (authHeader['X-TD-Token'] ?? authHeader.tdToken ?? '').trim();
+  const rawTdToken = (authHeader?.['X-TD-Token'] ?? authHeader?.tdToken ?? '').trim();
+  const effectiveTdToken = tournamentId
+    ? resolveEffectiveTdToken(tournamentId, rawTdToken)
+    : rawTdToken;
   if (participantToken) {
     headers['X-Participant-Token'] = participantToken;
   }
-  if (tdToken) {
-    headers['X-TD-Token'] = tdToken;
+  if (effectiveTdToken) {
+    headers['X-TD-Token'] = effectiveTdToken;
+  }
+  const bearerToken = opts?.tdAuthToken?.trim() ?? '';
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
   }
   return headers;
 }
@@ -3517,14 +3608,15 @@ export async function postBoardResult(
     ...(payload.idempotencyKey?.trim() ? { idempotencyKey: payload.idempotencyKey.trim() } : {}),
   };
 
+  const trimmedId = requireTournamentId(tournamentId);
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'Idempotency-Key': idempotencyKey,
-    ...buildBoardResultAuthHeaders(authHeader),
+    ...buildBoardResultAuthHeaders(authHeader, opts, trimmedId),
   };
 
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/board-results`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/board-results`,
     {
       method: 'POST',
       headers,
@@ -3552,12 +3644,13 @@ export async function getBoardResults(
   authHeader: OnlineBoardResultAuth,
   opts?: OnlineTournamentClientOptions
 ): Promise<GetBoardResultsResponse> {
+  const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(tournamentId)}/board-results`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/board-results`,
     {
       method: 'GET',
-      headers: buildBoardResultAuthHeaders(authHeader),
+      headers: buildBoardResultAuthHeaders(authHeader, opts, trimmedId),
     },
     opts
   )) as Record<string, unknown>;

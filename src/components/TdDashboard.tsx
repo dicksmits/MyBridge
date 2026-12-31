@@ -37,6 +37,9 @@ import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import {
   formatEuropeanDateTime,
   getStoredTdToken,
+  isTournamentTdToken,
+  resolveEffectiveTdToken,
+  saveStoredTdToken,
   subscribeOnlineClientResponse,
   type OnlineClientResponseLog,
 } from '../network/onlineTournamentClient';
@@ -2053,18 +2056,74 @@ export function TdDashboard({
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
 
-  // Sessietoken (tdToken) uitsluitend in React-geheugen; nooit in storage, URL of console.
+  // Sessietoken (tdSession.tdToken) uitsluitend in React-geheugen; nooit in storage, URL of console.
+  // Toernooitoken (tdk_...) blijft strikt gescheiden van de login-sessie.
   const [workerUrl, setWorkerUrl] = useState<string>(
     () => initialWorkerUrl || getStoredPreferences().tdWorkerUrl || ''
   );
-  const [tournamentId] = useState<string>(initialTournamentId);
+  const [tournamentId, setTournamentId] = useState<string>(() => initialTournamentId.trim());
   const [playerBaseUrl, setPlayerBaseUrl] = useState<string>(
     () => initialPlayerBaseUrl ?? getDefaultPlayerBaseUrl()
   );
-  const [tdToken, setTdToken] = useState<string>(initialTdToken || initialTdSession?.tdToken || '');
-  const [tdSession, setTdSession] = useState<TdSession | null>(
-    initialTdSession ?? (initialTdToken ? { tdToken: initialTdToken } : null)
-  );
+  const [tournamentTdToken, setTournamentTdToken] = useState<string>(() => {
+    const trimmedId = initialTournamentId.trim();
+    const trimmedInit = initialTdToken.trim();
+    if (isTournamentTdToken(trimmedInit)) {
+      if (trimmedId) {
+        saveStoredTdToken(trimmedId, trimmedInit);
+      }
+      return trimmedInit;
+    }
+    const stored = trimmedId ? getStoredTdToken(trimmedId) : null;
+    if (stored) {
+      return stored;
+    }
+    return !initialTdSession && trimmedInit ? trimmedInit : '';
+  });
+  const [tdSession, setTdSession] = useState<TdSession | null>(() => {
+    if (initialTdSession?.tdToken) return initialTdSession;
+    if (initialTdToken.trim() && !isTournamentTdToken(initialTdToken)) {
+      return { tdToken: initialTdToken.trim() };
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    const nextId = initialTournamentId.trim();
+    if (!nextId) return;
+    setTournamentId((prev) => (prev === nextId ? prev : nextId));
+    const stored = getStoredTdToken(nextId);
+    if (stored) {
+      setTournamentTdToken((prev) => (isTournamentTdToken(prev) && prev === stored ? prev : stored));
+    }
+  }, [initialTournamentId]);
+
+  useEffect(() => {
+    const trimmedId = tournamentId.trim();
+    const trimmedInit = initialTdToken.trim();
+    if (isTournamentTdToken(trimmedInit)) {
+      if (trimmedId) {
+        saveStoredTdToken(trimmedId, trimmedInit);
+      }
+      setTournamentTdToken((prev) => (prev === trimmedInit ? prev : trimmedInit));
+    }
+  }, [initialTdToken, tournamentId]);
+
+  useEffect(() => {
+    const trimmedId = tournamentId.trim();
+    const trimmedTok = tournamentTdToken.trim();
+    if (trimmedId && isTournamentTdToken(trimmedTok)) {
+      saveStoredTdToken(trimmedId, trimmedTok);
+    }
+  }, [tournamentId, tournamentTdToken]);
+
+  useEffect(() => {
+    if (initialTdSession?.tdToken) {
+      setTdSession((prev) =>
+        prev?.tdToken === initialTdSession.tdToken ? prev : initialTdSession
+      );
+    }
+  }, [initialTdSession]);
   const [loginEmail, setLoginEmail] = useState<string>('');
   const [loginPassword, setLoginPassword] = useState<string>('');
   const [loginPasswordVisible, setLoginPasswordVisible] = useState<boolean>(false);
@@ -2152,7 +2211,6 @@ export function TdDashboard({
   }, [handleOnlineResponseLog]);
 
   const clearLocalSession = useCallback(() => {
-    setTdToken('');
     setTdSession(null);
     onTdSessionChange?.(null);
   }, [onTdSessionChange]);
@@ -2181,7 +2239,6 @@ export function TdDashboard({
         });
         return;
       }
-      setTdToken(res.session.tdToken);
       setTdSession(res.session);
       onTdSessionChange?.(res.session);
       setLoginPassword('');
@@ -2195,20 +2252,27 @@ export function TdDashboard({
   const handleLogout = useCallback(async () => {
     setBusyAction('logout');
     try {
-      if (tdToken) {
-        await tdLogoutRequest({ workerUrl, tdToken });
+      const bearerToken = tdSession?.tdToken?.trim() ?? '';
+      if (bearerToken) {
+        await tdLogoutRequest({ workerUrl, tdToken: bearerToken });
       }
     } finally {
       clearLocalSession();
       setBusyAction(null);
       setFeedback({ type: 'ok', text: t('tdDashboard.uitgelogdMelding') });
     }
-  }, [clearLocalSession, t, tdToken, workerUrl]);
+  }, [clearLocalSession, t, tdSession?.tdToken, workerUrl]);
 
   const trimmedTournamentId = tournamentId.trim();
+  const effectiveTournamentTdToken = resolveEffectiveTdToken(
+    trimmedTournamentId,
+    tournamentTdToken
+  );
+  const effectiveTdAuthToken = tdSession?.tdToken?.trim() ?? '';
+  const hasTdAccess = Boolean(effectiveTdAuthToken || effectiveTournamentTdToken);
   const isBusy = busyAction !== null;
 
-  if (!tdToken) {
+  if (!hasTdAccess) {
     return (
       <div
         data-testid="td-dashboard"
@@ -2516,11 +2580,12 @@ export function TdDashboard({
           </div>
         )}
 
-        {trimmedTournamentId && tdToken ? (
+        {trimmedTournamentId && hasTdAccess ? (
           <TdOnlineTournamentPanel
             workerUrl={workerUrl}
             tournamentId={trimmedTournamentId}
-            tdToken={tdToken || getStoredTdToken(trimmedTournamentId) || ''}
+            tdToken={effectiveTournamentTdToken}
+            tdAuthToken={effectiveTdAuthToken}
             createdRecoveryCode={null}
             playerBaseUrl={playerBaseUrl}
             refreshKey={0}

@@ -23,6 +23,7 @@ import {
   evaluateDirectTournamentJoin,
   fetchOnlineTournamentDetail,
   fetchOnlineTournaments,
+  formatDisplayTableId,
   formatEuropeanDateTime,
   generateJoinCode,
   getOnlineTournamentErrorKey,
@@ -30,6 +31,7 @@ import {
   getStoredParticipantPlayerSlot,
   getStoredParticipantToken,
   getStoredTdToken,
+  isTournamentTdToken,
   joinDirectTournamentSeat,
   parseEuropeanDateTimeToIso,
   recoverTournamentToken,
@@ -40,6 +42,7 @@ import {
   saveStoredParticipantPairId,
   saveStoredParticipantPlayerSlot,
   saveStoredParticipantToken,
+  saveStoredTdToken,
   updateTournamentRegistration,
   type DirectTournamentJoinDiagnostic,
   type OnlineAdmissionMode,
@@ -813,6 +816,9 @@ export function OnlineTournamentsView({
         },
         { ...clientOpts, tdAuthToken }
       );
+      if (res.tournament.id && res.tdToken) {
+        saveStoredTdToken(res.tournament.id, res.tdToken);
+      }
       setCreatedResult(res);
       setTournaments((prev) => [res.tournament, ...prev.filter((item) => item.id !== res.tournament.id)]);
     } catch (err) {
@@ -1102,7 +1108,12 @@ export function OnlineTournamentsView({
                 {participantSeatBanner.tableId && (
                   <>
                     <span>·</span>
-                    <span className="font-mono font-bold">{participantSeatBanner.tableId}</span>
+                    <span className="font-mono font-bold">
+                      {formatDisplayTableId(
+                        participantSeatBanner.tableId,
+                        participantSeatBanner.tournamentId
+                      )}
+                    </span>
                   </>
                 )}
                 {participantSeatBanner.direction && (
@@ -1504,13 +1515,24 @@ export function OnlineTournamentsView({
                   >
                     {t('onlineTournaments.sluitenKnop')}
                   </button>
-                  {onOpenTdForTournament && createdResult.tdToken && (
+                  {onOpenTdForTournament &&
+                    createdResult.tournament.id &&
+                    (createdResult.tdToken || activeTdSession?.tdToken) && (
                     <button
                       type="button"
                       data-testid="online-open-created-td-btn"
                       onClick={() => {
+                        const tokToPass =
+                          createdResult.tdToken && isTournamentTdToken(createdResult.tdToken)
+                            ? createdResult.tdToken.trim()
+                            : getStoredTdToken(createdResult.tournament.id) ??
+                              createdResult.tdToken ??
+                              '';
+                        if (createdResult.tournament.id && tokToPass && isTournamentTdToken(tokToPass)) {
+                          saveStoredTdToken(createdResult.tournament.id, tokToPass);
+                        }
                         setIsCreateOpen(false);
-                        onOpenTdForTournament(createdResult.tournament.id, createdResult.tdToken);
+                        onOpenTdForTournament(createdResult.tournament.id, tokToPass);
                       }}
                       className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
                     >

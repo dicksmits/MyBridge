@@ -216,33 +216,49 @@ export function loadCasualSeatTokens(now: number = Date.now()): StoredCasualSeat
 }
 
 /**
+ * Bouwt een opslagsleutel voor stoeltokens; toernooi-tafels worden altijd
+ * genamespaced op `tournamentId` zodat tafel-ID's nooit tussen toernooien botsen.
+ */
+export function buildCasualSeatTokenStorageKey(
+  tableId: string,
+  tournamentId?: string | null
+): string {
+  const cleanTableId = tableId.trim();
+  const cleanTournamentId = typeof tournamentId === 'string' ? tournamentId.trim() : '';
+  if (!cleanTableId) return '';
+  return cleanTournamentId ? `${cleanTournamentId}::${cleanTableId}` : cleanTableId;
+}
+
+/**
  * Geeft het opgeslagen stoeltoken voor één tafel terug, of null als niet aanwezig/verlopen.
  */
 export function getStoredCasualSeatToken(
   tableId: string,
-  now: number = Date.now()
+  now: number = Date.now(),
+  tournamentId?: string | null
 ): StoredCasualSeatToken | null {
-  const cleanId = tableId.trim();
-  if (!cleanId) return null;
-  return loadCasualSeatTokens(now)[cleanId] ?? null;
+  const storageKey = buildCasualSeatTokenStorageKey(tableId, tournamentId);
+  if (!storageKey) return null;
+  return loadCasualSeatTokens(now)[storageKey] ?? null;
 }
 
 /**
- * Slaat een stoeltoken per tableId op in localStorage en ruimt verlopen entries op.
+ * Slaat een stoeltoken per (tournamentId, tableId) op in localStorage en ruimt verlopen entries op.
  */
 export function saveCasualSeatToken(
   tableId: string,
   entry: Omit<StoredCasualSeatToken, 'updatedAt'>,
-  now: number = Date.now()
+  now: number = Date.now(),
+  tournamentId?: string | null
 ): void {
-  const cleanId = tableId.trim();
+  const storageKey = buildCasualSeatTokenStorageKey(tableId, tournamentId);
   const cleanToken = entry.token.trim();
-  if (!cleanId || !cleanToken || !isCasualSeat(entry.seat)) return;
+  if (!storageKey || !cleanToken || !isCasualSeat(entry.seat)) return;
   const storage = getSafeLocalStorage();
   if (!storage) return;
   try {
     const current = loadCasualSeatTokens(now);
-    current[cleanId] = {
+    current[storageKey] = {
       seat: entry.seat,
       token: cleanToken,
       name: entry.name.trim(),
@@ -255,11 +271,11 @@ export function saveCasualSeatToken(
 }
 
 /**
- * Verwijdert het opgeslagen stoeltoken voor één specifieke tafel.
+ * Verwijdert het opgeslagen stoeltoken voor één specifieke (tournamentId, tableId)-combinatie.
  */
-export function removeCasualSeatToken(tableId: string): void {
-  const cleanId = tableId.trim();
-  if (!cleanId) return;
+export function removeCasualSeatToken(tableId: string, tournamentId?: string | null): void {
+  const storageKey = buildCasualSeatTokenStorageKey(tableId, tournamentId);
+  if (!storageKey) return;
   const storage = getSafeLocalStorage();
   if (!storage) return;
   try {
@@ -267,8 +283,8 @@ export function removeCasualSeatToken(tableId: string): void {
     if (!raw) return;
     const parsed = JSON.parse(raw) as unknown;
     const { map } = pruneCasualSeatTokens(parsed, Date.now());
-    if (!(cleanId in map)) return;
-    delete map[cleanId];
+    if (!(storageKey in map)) return;
+    delete map[storageKey];
     if (Object.keys(map).length === 0) {
       storage.removeItem(CASUAL_SEAT_TOKENS_STORAGE_KEY);
     } else {
@@ -746,7 +762,11 @@ export async function joinCasualTable(
     });
     const rawBody = await readJsonOrText(res);
     if (!res.ok) {
-      return { ok: false, status: res.status, ...extractErrorInfo(rawBody, res.status) };
+      const errInfo = extractErrorInfo(rawBody, res.status);
+      if (errInfo.errorCode === 'TOURNAMENT_ID_MISMATCH') {
+        removeCasualSeatToken(cleanId, cleanTournamentId);
+      }
+      return { ok: false, status: res.status, ...errInfo };
     }
     const obj =
       rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)
@@ -763,7 +783,7 @@ export async function joinCasualTable(
     }
     const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
     if (seat !== 'spec') {
-      saveCasualSeatToken(resolvedId, { seat, token, name: cleanName });
+      saveCasualSeatToken(resolvedId, { seat, token, name: cleanName }, Date.now(), cleanTournamentId);
     }
     return {
       ok: true,

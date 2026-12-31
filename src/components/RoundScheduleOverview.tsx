@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { Printer, Table, Users } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import {
+  formatDisplayTableId,
   generateOnlineMovementAssignments,
   type OnlineMovementSummary,
   type OnlineRegistration,
@@ -82,12 +83,14 @@ function parsePairTokenToNumber(
 }
 
 function naturalTableCompare(a: string, b: string): number {
-  const numA = Number.parseInt(a.replace(/\D+/g, ''), 10);
-  const numB = Number.parseInt(b.replace(/\D+/g, ''), 10);
+  const dispA = formatDisplayTableId(a);
+  const dispB = formatDisplayTableId(b);
+  const numA = Number.parseInt(dispA.replace(/\D+/g, ''), 10);
+  const numB = Number.parseInt(dispB.replace(/\D+/g, ''), 10);
   if (Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
     return numA - numB;
   }
-  return a.localeCompare(b);
+  return dispA.localeCompare(dispB);
 }
 
 export function buildRoundScheduleModel(params: {
@@ -420,7 +423,7 @@ export function RoundScheduleOverview({
               {model.tables.map((tableId) => (
                 <tr key={tableId}>
                   <td className="px-2.5 py-1.5 text-left font-mono font-bold text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
-                    {tableId}
+                    {formatDisplayTableId(tableId)}
                   </td>
                   {model.rounds.map((r) => {
                     const cell = model.tableMatrix[tableId]?.[r];
@@ -610,7 +613,7 @@ export function RoundScheduleOverview({
                           className={`px-2 py-1.5 align-top ${cellHighlight}`}
                         >
                           <div className="font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                            {cell.tableId} · {seatLabel} vs {cell.opponent}
+                            {formatDisplayTableId(cell.tableId)} · {seatLabel} vs {cell.opponent}
                           </div>
                           <div className="text-[10px] text-slate-500 dark:text-slate-400">
                             {boardsPrefix} {cell.boardRange}

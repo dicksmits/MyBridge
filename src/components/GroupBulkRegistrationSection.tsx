@@ -156,8 +156,10 @@ export function GroupBulkRegistrationSection({
     setSummary(null);
   };
 
+  const trimmedTournamentId = tournamentId.trim();
+
   const handleBulkSubmit = async (): Promise<void> => {
-    if (isSubmitting || disabled || effectiveSelectedIds.length === 0) return;
+    if (isSubmitting || disabled || !trimmedTournamentId || effectiveSelectedIds.length === 0) return;
     const toEnroll = selectablePairs.filter((p) => p.id && effectiveSelectedIds.includes(p.id));
     if (toEnroll.length === 0) return;
 
@@ -180,7 +182,7 @@ export function GroupBulkRegistrationSection({
       const partnerName = buildBackendPartnerName(pair.player2Name, pair.player3Name);
       try {
         const res = await registerPairByTd(
-          tournamentId,
+          trimmedTournamentId,
           {
             player1Name: pair.player1Name,
             ...(partnerName ? { player2Name: partnerName } : {}),
@@ -189,7 +191,7 @@ export function GroupBulkRegistrationSection({
           clientOpts
         );
         if (res.participantToken) {
-          saveStoredTdPairToken(tournamentId, res.registration.pairId, res.participantToken);
+          saveStoredTdPairToken(trimmedTournamentId, res.registration.pairId, res.participantToken);
           onPairTokenSaved(res.registration.pairId, res.participantToken);
         }
         enrolled += 1;
@@ -392,7 +394,7 @@ export function GroupBulkRegistrationSection({
             <button
               type="button"
               data-testid="td-group-bulk-submit-btn"
-              disabled={disabled || isSubmitting || effectiveSelectedIds.length === 0}
+              disabled={disabled || isSubmitting || !trimmedTournamentId || effectiveSelectedIds.length === 0}
               onClick={() => void handleBulkSubmit()}
               className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer disabled:opacity-50 tabular-nums whitespace-nowrap"
             >

@@ -15,6 +15,7 @@ import { useTranslation } from '../i18n';
 import type { Role } from './protocol';
 import type { ConnectionStatus, ProtocolLogEntry } from './clientTypes';
 import {
+  formatDisplayTableId,
   leesVerbindingsParamsUitUrl,
   redactProtocolPayload,
   type UrlConnectionParams,
@@ -259,8 +260,8 @@ export function NetworkPanel({
               <div className="text-[10px] font-sans text-slate-500 dark:text-slate-400">
                 {t('networkPanel.tafelIdLabel')}
               </div>
-              <div className="truncate font-semibold">
-                {tableId || t('networkPanel.leegWaarde')}
+              <div className="truncate font-semibold" title={tableId || undefined}>
+                {formatDisplayTableId(tableId) || t('networkPanel.leegWaarde')}
               </div>
             </div>
             <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">

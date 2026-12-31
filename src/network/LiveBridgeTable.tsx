@@ -572,10 +572,10 @@ export function LiveBridgeTable({
           if (code === CLOSE_CODE_LEFT) {
             intentionalDisconnectRef.current = true;
             if (tableStateRef.current.role !== 'spec') {
-              removeCasualSeatToken(tId);
+              removeCasualSeatToken(tId, tournamentId);
             }
           } else if (code === CLOSE_CODE_TABLE_EXPIRED) {
-            removeCasualSeatToken(tId);
+            removeCasualSeatToken(tId, tournamentId);
           }
           if (
             isPlayerTokenMode &&
@@ -642,7 +642,7 @@ export function LiveBridgeTable({
         },
         onError: (msg) => {
           if (msg.code === 'INVALID_TOKEN') {
-            removeCasualSeatToken(tId);
+            removeCasualSeatToken(tId, tournamentId);
           }
           if (msg.code === 'NOT_ROBOT_EXECUTOR' || msg.code === 'WRONG_PHASE') {
             lastRobotActionKeyRef.current = null;

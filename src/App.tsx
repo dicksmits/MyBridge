@@ -38,7 +38,11 @@ import {
   buildLiveSessionHash,
   type LiveSessionLaunchParams,
 } from './network/casualTableClient';
-import { clearStoredParticipantPlayerSlot } from './network/onlineTournamentClient';
+import {
+  clearStoredParticipantPlayerSlot,
+  isTournamentTdToken,
+  saveStoredTdToken,
+} from './network/onlineTournamentClient';
 import {
   CasualTableModal,
   type CasualModalView,
@@ -1949,7 +1953,7 @@ export function App({
         <TdDashboard
           initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
           initialTournamentId={tdLaunchTarget?.tournamentId ?? ''}
-          initialTdToken={tdLaunchTarget?.tdToken ?? activeTdSession?.tdToken ?? ''}
+          initialTdToken={tdLaunchTarget?.tdToken ?? ''}
           initialTdSession={activeTdSession}
           initialMode={tdLaunchTarget?.mode}
           initialMovement={importedLoopschema}
@@ -2399,7 +2403,16 @@ export function App({
                     onTdLoginSuccess={setActiveTdSession}
                     onTdLogout={() => setActiveTdSession(null)}
                     onOpenOnlineTd={(tournamentId, tdToken) => {
-                      setTdLaunchTarget({ tournamentId, tdToken, mode: 'online' });
+                      const trimmedId = tournamentId.trim();
+                      const trimmedTok = tdToken.trim();
+                      if (trimmedId && isTournamentTdToken(trimmedTok)) {
+                        saveStoredTdToken(trimmedId, trimmedTok);
+                      }
+                      setTdLaunchTarget({
+                        tournamentId: trimmedId,
+                        tdToken: trimmedTok,
+                        mode: 'online',
+                      });
                       setIsTdMode(true);
                     }}
                     onlineTournamentsRefreshKey={onlineTournamentsRefreshKey}
