@@ -2847,6 +2847,18 @@ Status: actief
 Bron: sessie 471
 Besluit: `Mail paar` gebruikt het lokale TD-adresboek en blijft uitgeschakeld als er geen geldig e-mailadres bekend is; `buildSafeMailtoUrl` stript CR/LF-tekens —
 Reden: voorkomt lege e-mailacties en header-injectie in `mailto:`-links.
+
+### UI-S474-1
+Status: actief
+Bron: sessie 474
+Besluit: Popovers bij het `?`-icoontje worden `absolute` gepositioneerd en met `invisible opacity-0` geschakeld in plaats van conditioneel renderen —
+Reden: voldoet strikt aan Zero Layout Shift uit `docs/ui-standaard.md` en houdt de drie kaarten op alle viewports visueel rustig zonder subtitels.
+
+### UI-S474-2
+Status: actief
+Bron: sessie 474
+Besluit: Bestaande test `test/sessie260StartschermEnFeedback.test.tsx` (regels voor `kaart2Knop` in NL/EN/FR) bewust bijgewerkt van `Naar Toernooien` / `Go to Tournaments` / `Voir les tournois` naar `Toernooien (tegen bots)` / `Tournaments (vs bots)` / `Tournois (contre bots)` (Protocol B6.3) —
+Reden: expliciete tekstwijziging uit Sessie 474 om onderscheid met online toernooien te verduidelijken.
 <!-- END GENERATED DECISIONS -->
 
 

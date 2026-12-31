@@ -1,5 +1,5 @@
-import { useState, useEffect, type ReactElement } from 'react';
-import { Play, Trophy, RotateCcw, History, FolderInput, Sliders, Users, Globe } from 'lucide-react';
+import { useState, useEffect, useRef, type ReactElement } from 'react';
+import { Play, Trophy, RotateCcw, History, FolderInput, Sliders, Users, Globe, HelpCircle } from 'lucide-react';
 import type { CompletedGame } from '../../types/gameHistory';
 import { resolveSysteemVoorInspector } from '../../engine/bridge/biddingRuleCatalog';
 import { resolveBiedTekst } from '../../engine/biddingSchema';
@@ -45,12 +45,47 @@ export function StartHub({
   const [userPrefs, setUserPrefs] = useState(() =>
     userPreferencesStore.haalVoorkeurenOp()
   );
+  const [openHelpCard, setOpenHelpCard] = useState<'vrij-spel' | 'toernooi' | null>(null);
+  const [pinnedHelpCard, setPinnedHelpCard] = useState<'vrij-spel' | 'toernooi' | null>(null);
+  const helpCard1Ref = useRef<HTMLDivElement | null>(null);
+  const helpCard2Ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return userPreferencesStore.abonneer(() => {
       setUserPrefs(userPreferencesStore.haalVoorkeurenOp());
     });
   }, []);
+
+  useEffect(() => {
+    if (!openHelpCard && !pinnedHelpCard) return;
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setOpenHelpCard(null);
+        setPinnedHelpCard(null);
+      }
+    };
+    const handleMouseDown = (event: MouseEvent): void => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        (helpCard1Ref.current && helpCard1Ref.current.contains(target)) ||
+        (helpCard2Ref.current && helpCard2Ref.current.contains(target))
+      ) {
+        return;
+      }
+      setOpenHelpCard(null);
+      setPinnedHelpCard(null);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, [openHelpCard, pinnedHelpCard]);
+
+  const isHelpOpen1 = openHelpCard === 'vrij-spel' || pinnedHelpCard === 'vrij-spel';
+  const isHelpOpen2 = openHelpCard === 'toernooi' || pinnedHelpCard === 'toernooi';
 
   const actiefSysteemId = getActiefSysteemIdNZ();
   const actiefSysteem = resolveSysteemVoorInspector(actiefSysteemId);
@@ -131,10 +166,68 @@ export function StartHub({
         {/* Kaart 1: Vrij Spel */}
         <div
           data-testid="start-hub-card-vrij-spel"
-          className="flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#1E5631]/55 dark:hover:border-emerald-500/70 hover:shadow-md transition-all"
+          className="relative flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#1E5631]/55 dark:hover:border-emerald-500/70 hover:shadow-md transition-all"
         >
+          <div
+            ref={helpCard1Ref}
+            className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 [@media(orientation:landscape)_and_(max-height:520px)]:top-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:right-1.5 z-20"
+            onMouseEnter={() => setOpenHelpCard('vrij-spel')}
+            onMouseLeave={() => {
+              if (pinnedHelpCard !== 'vrij-spel') setOpenHelpCard(null);
+            }}
+          >
+            <button
+              type="button"
+              data-testid="start-hub-card-vrij-spel-help-btn"
+              aria-label={t('startHub.kaart1HelpLabel')}
+              aria-expanded={isHelpOpen1}
+              aria-controls="start-hub-card-vrij-spel-help-popover"
+              onClick={() => {
+                setPinnedHelpCard((prev) => {
+                  const next = prev === 'vrij-spel' ? null : 'vrij-spel';
+                  setOpenHelpCard(next);
+                  return next;
+                });
+              }}
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full border border-transparent text-slate-300 hover:text-slate-500 focus-visible:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 dark:text-slate-600 dark:hover:text-slate-400 dark:focus-visible:text-slate-300 transition-colors cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <div
+              id="start-hub-card-vrij-spel-help-popover"
+              data-testid="start-hub-card-vrij-spel-help-popover"
+              role="tooltip"
+              className={`absolute right-0 top-7 w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 shadow-lg text-left transition-opacity duration-150 ${
+                isHelpOpen1
+                  ? 'visible opacity-100 pointer-events-auto'
+                  : 'invisible opacity-0 pointer-events-none'
+              }`}
+            >
+              <ul className="space-y-1.5 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+                <li>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {t('startHub.kaart1Knop')}:
+                  </span>{' '}
+                  {t('startHub.tooltipStartVrijSpel')}
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {t('startHub.importeerSpelKnop')}:
+                  </span>{' '}
+                  {t('startHub.tooltipImporteerSpel')}
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {t('casualTables.startHubKnop')}:
+                  </span>{' '}
+                  {t('startHub.tooltipNetwerktafel')}
+                </li>
+              </ul>
+            </div>
+          </div>
+
           <div className="space-y-1.5 sm:space-y-2 pb-2.5 sm:pb-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-1.5">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 pr-6">
               <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-[#1E5631]/10 dark:bg-emerald-950/70 flex items-center justify-center text-[#1E5631] dark:text-emerald-300 shrink-0">
                 <Play className="w-4 h-4 [@media(orientation:landscape)_and_(max-height:520px)]:w-3 [@media(orientation:landscape)_and_(max-height:520px)]:h-3 fill-[#1E5631] dark:fill-emerald-300" />
               </div>
@@ -151,6 +244,7 @@ export function StartHub({
             <button
               type="button"
               data-testid="start-hub-vrij-spel-btn"
+              title={t('startHub.tooltipStartVrijSpel')}
               onClick={onStartVrijSpel}
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-white bg-[#1E5631] hover:bg-[#163E23] rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
             >
@@ -165,6 +259,7 @@ export function StartHub({
                 <button
                   type="button"
                   data-testid="start-hub-importeer-btn"
+                  title={t('startHub.tooltipImporteerSpel')}
                   onClick={onImporteerSpel}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] dark:text-emerald-200 bg-[#1E5631]/8 dark:bg-emerald-950/60 hover:bg-[#1E5631]/14 dark:hover:bg-emerald-900/70 border border-[#1E5631]/20 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
                 >
@@ -176,6 +271,7 @@ export function StartHub({
                 <button
                   type="button"
                   data-testid="start-hub-casual-tables-btn"
+                  title={t('startHub.tooltipNetwerktafel')}
                   onClick={onOpenCasualTables}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] dark:text-emerald-200 bg-[#1E5631]/8 dark:bg-emerald-950/60 hover:bg-[#1E5631]/14 dark:hover:bg-emerald-900/70 border border-[#1E5631]/20 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
                 >
@@ -192,10 +288,68 @@ export function StartHub({
         {/* Kaart 2: Toernooien & Competitie */}
         <div
           data-testid="start-hub-card-toernooi"
-          className="flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#D4AF37]/80 dark:hover:border-amber-500/70 hover:shadow-md transition-all"
+          className="relative flex flex-col md:grid md:row-span-3 md:grid-rows-subgrid [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-subgrid p-3.5 sm:p-5 [@media(orientation:landscape)_and_(max-height:520px)]:p-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#D4AF37]/80 dark:hover:border-amber-500/70 hover:shadow-md transition-all"
         >
+          <div
+            ref={helpCard2Ref}
+            className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 [@media(orientation:landscape)_and_(max-height:520px)]:top-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:right-1.5 z-20"
+            onMouseEnter={() => setOpenHelpCard('toernooi')}
+            onMouseLeave={() => {
+              if (pinnedHelpCard !== 'toernooi') setOpenHelpCard(null);
+            }}
+          >
+            <button
+              type="button"
+              data-testid="start-hub-card-toernooi-help-btn"
+              aria-label={t('startHub.kaart2HelpLabel')}
+              aria-expanded={isHelpOpen2}
+              aria-controls="start-hub-card-toernooi-help-popover"
+              onClick={() => {
+                setPinnedHelpCard((prev) => {
+                  const next = prev === 'toernooi' ? null : 'toernooi';
+                  setOpenHelpCard(next);
+                  return next;
+                });
+              }}
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full border border-transparent text-slate-300 hover:text-slate-500 focus-visible:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 dark:text-slate-600 dark:hover:text-slate-400 dark:focus-visible:text-slate-300 transition-colors cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <div
+              id="start-hub-card-toernooi-help-popover"
+              data-testid="start-hub-card-toernooi-help-popover"
+              role="tooltip"
+              className={`absolute right-0 top-7 w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 shadow-lg text-left transition-opacity duration-150 ${
+                isHelpOpen2
+                  ? 'visible opacity-100 pointer-events-auto'
+                  : 'invisible opacity-0 pointer-events-none'
+              }`}
+            >
+              <ul className="space-y-1.5 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+                <li>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {t('startHub.kaart2Knop')}:
+                  </span>{' '}
+                  {t('startHub.tooltipToernooienBots')}
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {t('onlineTournaments.subtabLabel')}:
+                  </span>{' '}
+                  {t('startHub.tooltipOnlineToernooien')}
+                </li>
+                <li>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {t('challenge.startHubKnop')}:
+                  </span>{' '}
+                  {t('startHub.tooltipDaylong')}
+                </li>
+              </ul>
+            </div>
+          </div>
+
           <div className="space-y-1.5 sm:space-y-2 pb-2.5 sm:pb-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-1.5">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 pr-6">
               <div className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:520px)]:w-6 [@media(orientation:landscape)_and_(max-height:520px)]:h-6 rounded-lg bg-[#D4AF37]/18 dark:bg-amber-950/70 flex items-center justify-center text-[#8A6D14] dark:text-amber-300 shrink-0">
                 <Trophy className="w-4 h-4 [@media(orientation:landscape)_and_(max-height:520px)]:w-3 [@media(orientation:landscape)_and_(max-height:520px)]:h-3" />
               </div>
@@ -212,6 +366,7 @@ export function StartHub({
             <button
               type="button"
               data-testid="start-hub-toernooi-btn"
+              title={t('startHub.tooltipToernooienBots')}
               onClick={onOpenToernooien}
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#163E23] bg-[#D4AF37] hover:bg-[#c5a02c] rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
             >
@@ -226,6 +381,7 @@ export function StartHub({
                 <button
                   type="button"
                   data-testid="start-hub-online-tournaments-btn"
+                  title={t('startHub.tooltipOnlineToernooien')}
                   onClick={onOpenOnlineTournaments}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#8A6D14] dark:text-amber-200 bg-[#D4AF37]/12 dark:bg-amber-950/50 hover:bg-[#D4AF37]/22 dark:hover:bg-amber-900/60 border border-[#D4AF37]/40 dark:border-amber-700/70 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
                 >
@@ -237,6 +393,7 @@ export function StartHub({
                 <button
                   type="button"
                   data-testid="start-hub-daylong-btn"
+                  title={t('startHub.tooltipDaylong')}
                   onClick={onOpenChallenge}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 [@media(orientation:landscape)_and_(max-height:520px)]:py-1.5 text-xs font-bold text-[#8A6D14] dark:text-amber-200 bg-[#D4AF37]/12 dark:bg-amber-950/50 hover:bg-[#D4AF37]/22 dark:hover:bg-amber-900/60 border border-[#D4AF37]/40 dark:border-amber-700/70 rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
                 >
