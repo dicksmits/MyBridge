@@ -33,6 +33,7 @@ import type { Vulnerability } from '../types/dealer';
 import type { LoopschemaData } from '../utils/importers/loopschemaImporter';
 import { getStoredPreferences } from '../utils/playerPreferences';
 import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
+import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import {
   formatEuropeanDateTime,
   getStoredTdToken,
@@ -2074,6 +2075,7 @@ export function TdDashboard({
   const [addressBookSummary, setAddressBookSummary] = useState<TdAddressBookData>(() =>
     loadTdAddressBook()
   );
+  const [addressBookTab, setAddressBookTab] = useState<'players' | 'backup'>('players');
   const [confirmingClearAddressBook, setConfirmingClearAddressBook] = useState<boolean>(false);
   const [addressBookNotice, setAddressBookNotice] = useState<string | null>(null);
   const [addressBookError, setAddressBookError] = useState<string | null>(null);
@@ -2333,6 +2335,12 @@ export function TdDashboard({
                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('tdDashboard.inloggenKnop')}</span>
               </button>
+              <p
+                data-testid="td-forgot-password-note"
+                className="text-[11px] text-slate-600 dark:text-slate-400 text-center"
+              >
+                {t('tdDashboard.wachtwoordKwijtMelding')}
+              </p>
             </form>
 
             <div className="min-h-[40px]">
@@ -2612,6 +2620,39 @@ export function TdDashboard({
                     .replace('{pairs}', String(addressBookSummary.pairs.length))}
                 </span>
               </div>
+              <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80">
+                <button
+                  type="button"
+                  data-testid="td-addressbook-tab-players"
+                  onClick={() => setAddressBookTab('players')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                    addressBookTab === 'players'
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t('onlineTournaments.tdAdresboekTabSpelers')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-addressbook-tab-backup"
+                  onClick={() => setAddressBookTab('backup')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                    addressBookTab === 'backup'
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t('onlineTournaments.tdAdresboekTabOverzicht')}
+                </button>
+              </div>
+              {addressBookTab === 'players' ? (
+                <TdAddressBookPlayersSection
+                  addressBook={addressBookSummary}
+                  onAddressBookChange={setAddressBookSummary}
+                />
+              ) : (
+                <>
               {addressBookNotice && (
                 <div className="px-2.5 py-1.5 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-[11px]">
                   {addressBookNotice}
@@ -2724,6 +2765,8 @@ export function TdDashboard({
                     {t('onlineTournaments.tdSluitenKnop')}
                   </button>
                 </div>
+              )}
+                </>
               )}
             </div>
 

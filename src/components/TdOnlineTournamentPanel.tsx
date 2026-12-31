@@ -10,6 +10,7 @@ import {
   Flag,
   Layers,
   Link2,
+  Mail,
   MessageCircle,
   Pause,
   Play,
@@ -23,6 +24,11 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import {
+  buildPairLinksOverviewText,
+  buildSafeMailtoUrl,
+  resolvePairEmailsFromAddressBook,
+} from '../network/superadminClient';
 import { useTranslation } from '../i18n';
 import {
   OnlineTournamentApiError,
@@ -100,6 +106,7 @@ import {
   computeExpectedTournamentBoards,
 } from './LiveBoardResultsOverview';
 import { GroupBulkRegistrationSection } from './GroupBulkRegistrationSection';
+import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -321,6 +328,7 @@ export function TdOnlineTournamentPanel({
 
   // Stap 1 & Stap 4: Handmatig paar inschrijven door TD + lokaal adresboek
   const [byTdOpen, setByTdOpen] = useState<boolean>(initialByTdOpen);
+  const [playersBookOpen, setPlayersBookOpen] = useState<boolean>(false);
   const [byTdPlayer1, setByTdPlayer1] = useState<string>('');
   const [byTdPlayer2, setByTdPlayer2] = useState<string>('');
   const [byTdPlayer3, setByTdPlayer3] = useState<string>('');
@@ -1892,7 +1900,71 @@ export function TdOnlineTournamentPanel({
                 {t('onlineTournaments.tdGeenDeelnemers')}
               </p>
             ) : (
-              <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <p
+                    data-testid="td-online-pair-links-warning"
+                    className="text-[11px] font-medium text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-lg px-2.5 py-1.5"
+                  >
+                    {t('onlineTournaments.deelLinkAlleenMetPaarWaarschuwing')}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-testid="td-online-toggle-players-book-btn"
+                      onClick={() => setPlayersBookOpen((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer shrink-0"
+                    >
+                      <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{t('onlineTournaments.tdAdresboekSpelersEmailKnop')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="td-online-copy-all-pair-links-btn"
+                      onClick={() => {
+                        const overviewText = buildPairLinksOverviewText({
+                          title: title || detail?.title || tournamentId,
+                          pairs: registrations.map((r, idx) => {
+                            const tok = pairTokenMap[r.pairId];
+                            const link = tok
+                              ? buildOnlinePairShareUrl(tournamentId, tok, playerBaseUrl)
+                              : shareUrl;
+                            const names = r.partnerName
+                              ? `${r.playerName} & ${r.partnerName}`
+                              : r.playerName;
+                            return {
+                              pairNumber: r.pairNumber ?? idx + 1,
+                              names,
+                              link,
+                            };
+                          }),
+                        });
+                        void handleCopyText(overviewText, 'all-pair-links');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer shrink-0"
+                    >
+                      {copiedKey === 'all-pair-links' ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {copiedKey === 'all-pair-links'
+                          ? t('onlineTournaments.gekopieerdLabel')
+                          : t('onlineTournaments.kopieerOverzichtLinksKnop')}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                {playersBookOpen && (
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-3">
+                    <TdAddressBookPlayersSection
+                      addressBook={addressBook}
+                      onAddressBookChange={setAddressBook}
+                    />
+                  </div>
+                )}
+                <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
                 {registrations.map((reg) => {
                   const isEditing = editingPairId === reg.pairId;
                   const pairLabel = reg.partnerName
@@ -1903,6 +1975,29 @@ export function TdOnlineTournamentPanel({
                     ? buildOnlinePairShareUrl(tournamentId, pairToken, playerBaseUrl)
                     : null;
                   const effectivePairLink = pairUrl ?? shareUrl;
+                  const matchedAbPair = addressBook.pairs.find(
+                    (p) =>
+                      p.player1Name.trim().toLowerCase() === reg.playerName.trim().toLowerCase() &&
+                      (p.player2Name ?? '').trim().toLowerCase() ===
+                        (reg.partnerName ?? '').trim().toLowerCase()
+                  );
+                  const pairEmails = resolvePairEmailsFromAddressBook(
+                    addressBook,
+                    reg.playerName,
+                    reg.partnerName,
+                    matchedAbPair ? [matchedAbPair.player1Id, matchedAbPair.player2Id] : undefined
+                  );
+                  const pairMailtoUrl = buildSafeMailtoUrl({
+                    to: pairEmails,
+                    subject: t('onlineTournaments.paarLinkMailOnderwerp').replace(
+                      '{title}',
+                      title || detail?.title || tournamentId
+                    ),
+                    body: t('onlineTournaments.paarLinkMailBody')
+                      .replace('{pair}', pairLabel)
+                      .replace('{title}', title || detail?.title || tournamentId)
+                      .replace('{link}', effectivePairLink),
+                  });
                   const pairWaUrl = buildWhatsAppShareUrl(
                     `${title || detail?.title || tournamentId} (${pairLabel}) — ${effectivePairLink}`
                   );
@@ -1997,6 +2092,27 @@ export function TdOnlineTournamentPanel({
                               : t('onlineTournaments.kopieerLinkKnop')}
                           </span>
                         </button>
+                        {pairMailtoUrl ? (
+                          <a
+                            data-testid={`td-online-mail-link-${reg.pairId}`}
+                            href={pairMailtoUrl}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold"
+                          >
+                            <Mail className="w-3 h-3" aria-hidden="true" />
+                            <span>{t('onlineTournaments.mailPaarKnop')}</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid={`td-online-mail-link-${reg.pairId}`}
+                            disabled
+                            title={t('onlineTournaments.mailPaarGeenEmailTooltip')}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-500 font-semibold cursor-not-allowed"
+                          >
+                            <Mail className="w-3 h-3" aria-hidden="true" />
+                            <span>{t('onlineTournaments.mailPaarKnop')}</span>
+                          </button>
+                        )}
                         {pairUrl && (
                           <a
                             data-testid={`td-online-open-table-${reg.pairId}`}
@@ -2054,6 +2170,7 @@ export function TdOnlineTournamentPanel({
                     </div>
                   );
                 })}
+                </div>
               </div>
             )}
           </div>

@@ -601,5 +601,17 @@ Status: actief
 Bron: sessie 470
 Besluit: Stille return-guards in `launchDirectTournamentSeat` zijn vervangen door `evaluateDirectTournamentJoin` plus voorafgaande detail-verversing, inline foutmelding en `console.warn` —
 Reden: voorkomt dat een ontbrekende tafeltoewijzing of string/number-mismatch op `round`/`pairNumber` een klik zonder netwerkverkeer of feedback veroorzaakt.
+
+### TRN-S471-1
+Status: actief
+Bron: sessie 471
+Besluit: Het superadmin-paneel wordt uitsluitend geopend via `?superadmin=1` zonder navigatieknop, en `X-Admin-Key` wordt pas na expliciete invoer gebruikt en uitsluitend in geheugen/`sessionStorage` bewaard —
+Reden: beperkt ongewenste zichtbaarheid en voorkomt permanente opslag van beheersleutels in `localStorage`.
+
+### TRN-S471-2
+Status: actief
+Bron: sessie 471
+Besluit: `resetSuperadminTdPassword` stuurt naar `POST /superadmin/tds/:tdId/reset-password` en vangt 404/405/501 af als `ENDPOINT_NOT_AVAILABLE` —
+Reden: UI is direct klaar zodra de backend het reset-endpoint toevoegt zonder brekende fouten.
 <!-- END GENERATED DECISIONS -->
 

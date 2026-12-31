@@ -609,6 +609,94 @@ export function recordPairsInTdAddressBook(
   return next;
 }
 
+/**
+ * Voegt een speler toe aan het lokale TD-adresboek of werkt een bestaande speler bij
+ * (op ID of naam, hoofdletterongevoelig). Een lege string voor `email`/`phone`/`nbbNumber`
+ * wist dat optionele veld expliciet.
+ */
+export function upsertTdAddressBookPlayer(
+  data: TdAddressBookData,
+  input: {
+    id?: string;
+    name: string;
+    email?: string;
+    phone?: string;
+    nbbNumber?: string;
+    archived?: boolean;
+  },
+  nowIso?: string
+): TdAddressBookData {
+  const cleanName = normalizeName(input.name);
+  if (!cleanName) return data;
+  const iso = nowIso ? normalizeIso(nowIso, new Date().toISOString()) : new Date().toISOString();
+  const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+
+  let existingKey: string | null = null;
+  let existingPlayer: TdAddressBookPlayer | undefined;
+  const targetId = input.id?.trim();
+  if (targetId) {
+    for (const [k, pl] of playerMap.entries()) {
+      if (pl.id === targetId) {
+        existingKey = k;
+        existingPlayer = pl;
+        break;
+      }
+    }
+  }
+  if (!existingPlayer) {
+    const byNameKey = cleanName.toLowerCase();
+    const byName = playerMap.get(byNameKey);
+    if (byName) {
+      existingKey = byNameKey;
+      existingPlayer = byName;
+    }
+  }
+
+  const nextEmail =
+    input.email !== undefined ? normalizeOptionalText(input.email) : existingPlayer?.email;
+  const nextPhone =
+    input.phone !== undefined ? normalizeOptionalText(input.phone) : existingPlayer?.phone;
+  const nextNbb =
+    input.nbbNumber !== undefined
+      ? normalizeOptionalText(input.nbbNumber)
+      : existingPlayer?.nbbNumber;
+  const nextArchived =
+    input.archived !== undefined ? input.archived : existingPlayer?.archived;
+  const nextId = existingPlayer?.id ?? targetId ?? makeSlugId('pl', cleanName);
+
+  const nextPlayer: TdAddressBookPlayer = {
+    id: nextId,
+    name: cleanName,
+    ...(nextEmail ? { email: nextEmail } : {}),
+    ...(nextPhone ? { phone: nextPhone } : {}),
+    ...(nextNbb ? { nbbNumber: nextNbb } : {}),
+    ...(nextArchived !== undefined ? { archived: nextArchived } : {}),
+    lastUsedIso: iso,
+  };
+
+  if (existingKey && existingKey !== cleanName.toLowerCase()) {
+    playerMap.delete(existingKey);
+  }
+  playerMap.set(cleanName.toLowerCase(), nextPlayer);
+
+  // Sync display name in pairs when editing an existing player by ID
+  if (existingPlayer && existingPlayer.name !== cleanName) {
+    const nextPairMap = new Map<string, TdAddressBookPair>();
+    for (const pair of pairMap.values()) {
+      const updatedP1 = pair.player1Id === nextId ? cleanName : pair.player1Name;
+      const updatedP2 = pair.player2Id === nextId ? cleanName : pair.player2Name;
+      mergePair(nextPairMap, {
+        ...pair,
+        player1Name: updatedP1,
+        player2Name: updatedP2,
+      });
+    }
+    return finalizeBook(playerMap, nextPairMap, groupMap);
+  }
+
+  return finalizeBook(playerMap, pairMap, groupMap);
+}
+
 export function upsertTdAddressBookGroup(
   data: TdAddressBookData,
   input: { id?: string; name: string; pairIds?: readonly string[]; archived?: boolean }

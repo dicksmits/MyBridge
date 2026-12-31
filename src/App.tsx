@@ -45,6 +45,12 @@ import {
 } from './ui/components/CasualTableModal';
 import { TdDashboard, heeftTdRoute, type TdSession } from './components/TdDashboard';
 import {
+  clearSuperadminSessionKey,
+  isSuperadminQueryActive,
+  removeSuperadminFromSearch,
+} from './network/superadminClient';
+import { SuperadminTdPanel } from './ui/components/SuperadminTdPanel';
+import {
   ChallengeLaunchModal,
   type ChallengeSubmitStatus,
 } from './ui/components/ChallengePanel';
@@ -782,7 +788,11 @@ export function App({
     !initialUrlParams.debug
       ? initialUrlParams.tableId
       : null;
+  const [isSuperadminMode, setIsSuperadminMode] = useState<boolean>(() =>
+    isSuperadminQueryActive(effectiveUrlSearch)
+  );
   const [isTdMode, setIsTdMode] = useState<boolean>(() =>
+    !isSuperadminQueryActive(effectiveUrlSearch) &&
     heeftTdRoute(effectiveUrlSearch, effectiveUrlHash)
   );
   const [tdLaunchTarget, setTdLaunchTarget] = useState<{
@@ -802,6 +812,7 @@ export function App({
   );
   const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
     () =>
+      !isSuperadminQueryActive(effectiveUrlSearch) &&
       !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
       !(hasOnlineTournamentQuery && !initialUrlParams.tableId) &&
       !initialCasualJoinTableId &&
@@ -1903,6 +1914,33 @@ export function App({
     (actieveTab === 'spelen' || actieveTab === 'speeltafel' || actieveTab === 'toernooien') &&
     speelModus === 'hub';
   const terugDoel = actieveToernooiTerugBestemming.terugDoel;
+
+  if (isSuperadminMode) {
+    return (
+      <I18nProvider initieleTaal={initieleAppTaal}>
+        <I18nPreferencesSync />
+        <SuperadminTdPanel
+          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          onExit={() => {
+            clearSuperadminSessionKey();
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              try {
+                const nextSearch = removeSuperadminFromSearch(window.location.search ?? '');
+                window.history.replaceState(
+                  window.history.state,
+                  '',
+                  `${window.location.pathname}${nextSearch}${window.location.hash ?? ''}`
+                );
+              } catch {
+                // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+              }
+            }
+            setIsSuperadminMode(false);
+          }}
+        />
+      </I18nProvider>
+    );
+  }
 
   if (isTdMode) {
     return (

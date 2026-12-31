@@ -2841,6 +2841,12 @@ Status: actief
 Bron: sessie 470
 Besluit: In toernooi-modus is `live-exit-btn` verborgen en blijft uitsluitend `live-switch-player-btn` zichtbaar in de kop —
 Reden: voorkomt dat toernooideelnemers per ongeluk naar de vrije-tafel-lobby gaan of robots/stoelen wijzigen, terwijl een foutieve partnerkeuze direct te herstellen blijft.
+
+### UI-S471-1
+Status: actief
+Bron: sessie 471
+Besluit: `Mail paar` gebruikt het lokale TD-adresboek en blijft uitgeschakeld als er geen geldig e-mailadres bekend is; `buildSafeMailtoUrl` stript CR/LF-tekens —
+Reden: voorkomt lege e-mailacties en header-injectie in `mailto:`-links.
 <!-- END GENERATED DECISIONS -->
 
 
