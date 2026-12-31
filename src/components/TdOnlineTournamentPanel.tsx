@@ -53,7 +53,6 @@ import {
   getOnlineTournamentErrorKey,
   getStoredTdPairTokensForTournament,
   isoToEuropeanDateAndTime,
-  parseCustomMovementJson,
   parseEuropeanDateTimeToIso,
   regroupOnlineMovementAssignmentsForOnline,
   pauseOnlineRuntime,
@@ -108,6 +107,13 @@ import {
 import { GroupBulkRegistrationSection } from './GroupBulkRegistrationSection';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
+import { CustomMovementsManager } from './CustomMovementsManager';
+import {
+  loadCustomMovements,
+  parseCustomMovementInput,
+  type CustomMovementWarningCode,
+  type SavedCustomMovement,
+} from '../storage/customMovementsStore';
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -356,6 +362,11 @@ export function TdOnlineTournamentPanel({
   );
   const [customJsonText, setCustomJsonText] = useState<string>('');
   const [customJsonFileName, setCustomJsonFileName] = useState<string | null>(null);
+  const [customMovementWarnings, setCustomMovementWarnings] = useState<CustomMovementWarningCode[]>([]);
+  const [savedCustomMovements, setSavedCustomMovements] = useState<SavedCustomMovement[]>(() =>
+    loadCustomMovements()
+  );
+  const [selectedCustomMovementId, setSelectedCustomMovementId] = useState<string>('');
   const customJsonInputRef = useRef<HTMLInputElement | null>(null);
 
   // Stap 3: Spellen
@@ -850,8 +861,28 @@ export function TdOnlineTournamentPanel({
     setCustomJsonFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setCustomJsonText(reader.result);
+      if (typeof reader.result !== 'string') return;
+      const raw = reader.result;
+      try {
+        const parsed = parseCustomMovementInput(raw, file.name.replace(/\.[^.]+$/, ''), taal);
+        setCustomJsonText(JSON.stringify(parsed.schema, null, 2));
+        setCustomMovementWarnings(parsed.warnings);
+        setSelectedCustomMovementId('');
+        setErrorMsg(null);
+        setNoticeMsg(
+          parsed.sourceFormat === 'nbb'
+            ? t('onlineTournaments.customMovementNbbGeconverteerdMelding')
+            : null
+        );
+      } catch (err) {
+        setCustomJsonText(raw);
+        setCustomMovementWarnings([]);
+        setNoticeMsg(null);
+        setErrorMsg(
+          err instanceof Error && err.message
+            ? `${t('onlineTournaments.customMovementFoutOngeldig')} (${err.message})`
+            : t('onlineTournaments.customMovementFoutOngeldig')
+        );
       }
     };
     reader.readAsText(file);
@@ -863,13 +894,13 @@ export function TdOnlineTournamentPanel({
       const trimmed = customJsonText.trim();
       if (!trimmed) return null;
       try {
-        const parsed = parseCustomMovementJson(trimmed, customJsonFileName ?? undefined);
-        if (!parsed.assignments || parsed.assignments.length === 0) return null;
-        return regroupOnlineMovementAssignmentsForOnline(parsed.assignments, {
+        const parsed = parseCustomMovementInput(trimmed, customJsonFileName ?? undefined, taal);
+        if (!parsed.schema.assignments || parsed.schema.assignments.length === 0) return null;
+        return regroupOnlineMovementAssignmentsForOnline(parsed.schema.assignments, {
           type: 'CUSTOM_JSON',
-          pairCount: parsed.pairCount,
-          rounds: parsed.rounds,
-          boardsPerRound: parsed.boardsPerRound,
+          pairCount: parsed.schema.totalPairs,
+          rounds: parsed.schema.rounds,
+          boardsPerRound: parsed.schema.boardsPerRound,
         });
       } catch {
         return null;
@@ -891,6 +922,7 @@ export function TdOnlineTournamentPanel({
     movementBoardsPerRound,
     customJsonText,
     customJsonFileName,
+    taal,
   ]);
 
   const handleSaveMovement = async (): Promise<void> => {
@@ -900,18 +932,30 @@ export function TdOnlineTournamentPanel({
     try {
       let payload: OnlineMovementSummary;
       if (movementType === 'CUSTOM_JSON') {
-        const parsed = parseCustomMovementJson(customJsonText, customJsonFileName ?? undefined);
-        const regrouped = parsed.assignments
-          ? regroupOnlineMovementAssignmentsForOnline(parsed.assignments, {
+        const parsed = parseCustomMovementInput(customJsonText, customJsonFileName ?? undefined, taal);
+        setCustomMovementWarnings(parsed.warnings);
+        if (parsed.sourceFormat === 'nbb') {
+          setCustomJsonText(JSON.stringify(parsed.schema, null, 2));
+        }
+        const regrouped = parsed.schema.assignments.length > 0
+          ? regroupOnlineMovementAssignmentsForOnline(parsed.schema.assignments, {
               type: 'CUSTOM_JSON',
-              pairCount: parsed.pairCount,
-              rounds: parsed.rounds,
-              boardsPerRound: parsed.boardsPerRound,
+              pairCount: parsed.schema.totalPairs,
+              rounds: parsed.schema.rounds,
+              boardsPerRound: parsed.schema.boardsPerRound,
             })
           : null;
-        payload = regrouped
-          ? { ...parsed, assignments: regrouped.assignments }
-          : parsed;
+        payload = {
+          type: 'CUSTOM_JSON',
+          name: parsed.schema.name,
+          pairCount: parsed.schema.totalPairs,
+          hasBye: parsed.schema.isOdd,
+          rounds: parsed.schema.rounds,
+          boardsPerRound: parsed.schema.boardsPerRound,
+          ...(parsed.schema.tableCount !== undefined ? { tableCount: parsed.schema.tableCount } : {}),
+          assignments: regrouped ? regrouped.assignments : parsed.schema.assignments,
+          raw: parsed.schema,
+        };
       } else {
         const pairCountNum = Math.max(2, Number(movementPairCount) || 4);
         const roundsNum = Math.max(1, Number(movementRounds) || 1);
@@ -2207,16 +2251,71 @@ export function TdOnlineTournamentPanel({
 
           {movementType === 'CUSTOM_JSON' ? (
             <div className="space-y-2">
+              <CustomMovementsManager
+                savedMovements={savedCustomMovements}
+                selectedId={selectedCustomMovementId}
+                editorText={customJsonText}
+                editorFileName={customJsonFileName}
+                onSavedMovementsChange={setSavedCustomMovements}
+                onSelectMovement={(rec) => setSelectedCustomMovementId(rec?.id ?? '')}
+                onApplyCanonicalJson={(jsonText, name) => {
+                  setCustomJsonText(jsonText);
+                  setCustomJsonFileName(name);
+                  setCustomMovementWarnings([]);
+                }}
+                onFeedback={(notice, err) => {
+                  setNoticeMsg(notice);
+                  setErrorMsg(err);
+                }}
+              />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                   <FileJson className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                  <span>{t('onlineTournaments.customJsonLabel')}</span>
+                  <span>{t('onlineTournaments.customMovementInvoerLabel')}</span>
                 </label>
-                <div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="td-movement-convert-nbb-btn"
+                    onClick={() => {
+                      const trimmed = customJsonText.trim();
+                      if (!trimmed) {
+                        setErrorMsg(t('onlineTournaments.customMovementFoutLeeg'));
+                        return;
+                      }
+                      try {
+                        const parsed = parseCustomMovementInput(
+                          trimmed,
+                          customJsonFileName ?? undefined,
+                          taal
+                        );
+                        setCustomJsonText(JSON.stringify(parsed.schema, null, 2));
+                        setCustomMovementWarnings(parsed.warnings);
+                        setErrorMsg(null);
+                        setNoticeMsg(
+                          parsed.sourceFormat === 'nbb'
+                            ? t('onlineTournaments.customMovementNbbGeconverteerdMelding')
+                            : t('onlineTournaments.customMovementJsonGevalideerdMelding')
+                        );
+                      } catch (err) {
+                        setCustomMovementWarnings([]);
+                        setNoticeMsg(null);
+                        setErrorMsg(
+                          err instanceof Error && err.message
+                            ? `${t('onlineTournaments.customMovementFoutOngeldig')} (${err.message})`
+                            : t('onlineTournaments.customMovementFoutOngeldig')
+                        );
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer"
+                  >
+                    <span>{t('onlineTournaments.customMovementConverteerKnop')}</span>
+                  </button>
                   <input
                     ref={customJsonInputRef}
                     type="file"
-                    accept=".json,application/json"
+                    data-testid="td-movement-file-input"
+                    accept=".json,.txt,.nbb,application/json,text/plain"
                     onChange={handleCustomJsonUpload}
                     className="hidden"
                   />
@@ -2230,12 +2329,35 @@ export function TdOnlineTournamentPanel({
                   </button>
                 </div>
               </div>
+              {customMovementWarnings.length > 0 && (
+                <div
+                  role="status"
+                  data-testid="td-custom-movement-warnings"
+                  className="px-2.5 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-[11px]"
+                >
+                  {customMovementWarnings
+                    .map((code) => {
+                      switch (code) {
+                        case 'BOARDS_PER_ROUND_DEFAULTED':
+                          return t('onlineTournaments.customMovementWaarschuwingSpellen');
+                        case 'TABLE_COUNT_MISSING':
+                          return t('onlineTournaments.customMovementWaarschuwingTafels');
+                        case 'ASSIGNMENTS_EMPTY':
+                          return t('onlineTournaments.customMovementWaarschuwingToewijzingen');
+                      }
+                    })
+                    .join(' · ')}
+                </div>
+              )}
               <textarea
                 rows={6}
                 data-testid="td-movement-json-input"
                 value={customJsonText}
-                onChange={(e) => setCustomJsonText(e.target.value)}
-                placeholder='{"type":"CUSTOM_JSON","name":"Eigen schema","totalPairs":5,"isOdd":true,"rounds":5,"boardsPerRound":4,"assignments":[]}'
+                onChange={(e) => {
+                  setCustomJsonText(e.target.value);
+                  setCustomMovementWarnings([]);
+                }}
+                placeholder='{"type":"CUSTOM_JSON","name":"Eigen schema","totalPairs":5,"tableCount":3,"isOdd":true,"rounds":5,"boardsPerRound":4,"assignments":[]}  —  of NBB-tekst'
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-[11px]"
               />
             </div>

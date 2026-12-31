@@ -631,5 +631,17 @@ Status: actief
 Bron: sessie 472
 Besluit: Bij openen van een toernooi door een ingelogde TD krijgt `activeTdSession.tdToken` voorrang boven een oud per-toernooi token in `localStorage`, behalve wanneer `tournament.tdId` expliciet van een andere TD is —
 Reden: een nieuwe TD kan overgedragen toernooien direct beheren zonder aparte toernooi-code of conflict op gedeelde apparaten.
+
+### TRN-S473-1
+Status: actief
+Bron: sessie 473
+Besluit: Alle eigen loopschema’s worden onder `mybridge.td.customMovements.v1` uitsluitend als genormaliseerde JSON opgeslagen met behoud van `tableCount` en `boardsPerRound` —
+Reden: garandeert dat gedeelde/geëxporteerde schema’s bij een andere TD exact dezelfde tafel- en spelindeling opleveren.
+
+### TRN-S473-2
+Status: actief
+Bron: sessie 473
+Besluit: NBB-tekst wordt direct bij upload of validatie/opslaan via de bestaande `parseLoopschemaNbb`-parser geconverteerd naar `CUSTOM_JSON` —
+Reden: hergebruikt de bewezen NBB-parser zonder dubbele logica en zonder de standaardschema's te raken.
 <!-- END GENERATED DECISIONS -->
 
