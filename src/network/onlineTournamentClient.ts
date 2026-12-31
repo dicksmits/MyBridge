@@ -4,6 +4,11 @@
  * (de backend bewaart alleen hashes en heeft geen gebruikersdatabase).
  */
 import { getWorkerBaseUrl } from '../config/network';
+import {
+  joinCasualTable,
+  type CasualSeat,
+  type LiveSessionLaunchParams,
+} from './casualTableClient';
 import { genereerHowellSchema } from '../engine/howell-movements';
 import { genereerMitchellSchema } from '../engine/pair-movements';
 import { genereerMultiplexNbb93Schema } from '../engine/multiplex-nbb93-movements';
@@ -46,6 +51,7 @@ export interface OnlineTournamentSummary {
 export interface OnlineRegistration {
   id: string;
   pairId: string;
+  pairNumber?: number;
   playerName: string;
   partnerName?: string;
   status: OnlineRegistrationStatus;
@@ -171,6 +177,7 @@ export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   boardsUpdatedAt?: number | string;
   seating?: OnlineSeatingAssignment[];
   currentRound?: number;
+  currentAssignment?: OnlineMovementAssignment | null;
   tables?: OnlineRuntimeTable[];
   flags?: OnlineTournamentFlag[];
   standings?: OnlineStandingRow[];
@@ -543,6 +550,277 @@ export function resolveSeatForPlayerSlot(
   return null;
 }
 
+/**
+ * Converteert OnlineSeatCode ('N'|'E'|'S'|'W') naar het TableDO/protocol-stoeltype ('N'|'O'|'Z'|'W').
+ */
+export function onlineSeatToTableSeat(seat: OnlineSeatCode): CasualSeat {
+  if (seat === 'E') return 'O';
+  if (seat === 'S') return 'Z';
+  return seat;
+}
+
+export interface DirectTournamentJoinPlan {
+  tournamentId: string;
+  tableId: string;
+  round: number;
+  seat: CasualSeat;
+  onlineSeat: OnlineSeatCode;
+  direction: 'NS' | 'EW';
+  playerName: string;
+}
+
+/**
+ * Bepaalt voor een toernooideelnemer (player1 of player2) het exacte tableId,
+ * de stoel (N/O/Z/W) en de bekende spelernaam voor de actuele ronde.
+ */
+export function resolveDirectTournamentJoinPlan(
+  detail: OnlineTournamentDetail | null | undefined,
+  slot: ParticipantPlayerSlot,
+  opts?: { pairId?: string; round?: number }
+): DirectTournamentJoinPlan | null {
+  if (!detail) return null;
+  const resolved = resolveParticipantTableForRound(detail, opts);
+  if (!resolved || resolved.direction === 'BYE') return null;
+  const onlineSeat = resolveSeatForPlayerSlot(resolved.direction, slot);
+  if (!onlineSeat) return null;
+  const myReg = detail.myRegistration;
+  const chosenName =
+    slot === 'player1'
+      ? (myReg?.playerName ?? '').trim()
+      : (myReg?.partnerName ?? '').trim();
+  const fallbackName =
+    chosenName || (myReg?.playerName ?? '').trim() || `#${resolved.pairNo}`;
+  return {
+    tournamentId: detail.id,
+    tableId: resolved.tableId,
+    round: resolved.round,
+    seat: onlineSeatToTableSeat(onlineSeat),
+    onlineSeat,
+    direction: resolved.direction,
+    playerName: fallbackName,
+  };
+}
+
+export type DirectTournamentJoinBlockReason =
+  | 'MISSING_TOURNAMENT_ID'
+  | 'MISSING_PARTICIPANT_TOKEN'
+  | 'MISSING_PLAYER_SLOT'
+  | 'MISSING_LAUNCH_HANDLER'
+  | 'MISSING_SEATING_OR_ASSIGNMENT'
+  | 'BYE_ROUND'
+  | 'JOIN_API_ERROR';
+
+export interface DirectTournamentJoinDiagnostic {
+  reason: DirectTournamentJoinBlockReason;
+  tournamentId: string;
+  hasParticipantToken: boolean;
+  selectedMember: ParticipantPlayerSlot | null;
+  currentRound: number | null;
+  pairId: string | null;
+  pairNo: number | null;
+  tableId: string | null;
+  direction: 'NS' | 'EW' | 'BYE' | null;
+  seatingCount: number;
+  assignmentsCount: number;
+  errorCode?: string;
+  errorMessage?: string;
+}
+
+export interface EvaluateDirectTournamentJoinInput {
+  tournamentId: string;
+  participantToken: string | null | undefined;
+  selectedMember: ParticipantPlayerSlot | null | undefined;
+  currentRound: number | string | null | undefined;
+  pairId?: string | null;
+  pairNo?: number | string | null;
+  tableId: string | null | undefined;
+  direction: 'NS' | 'EW' | 'BYE' | null | undefined;
+  player1Name?: string | null;
+  player2Name?: string | null;
+  pairLabel?: string | null;
+  seatingCount?: number;
+  assignmentsCount?: number;
+  hasLaunchHandler: boolean;
+}
+
+export type EvaluateDirectTournamentJoinResult =
+  | {
+      ok: true;
+      plan: DirectTournamentJoinPlan & { participantToken: string };
+    }
+  | {
+      ok: false;
+      diagnostic: DirectTournamentJoinDiagnostic;
+    };
+
+/**
+ * Valideert alle velden die nodig zijn om direct op een toernooistoel plaats te nemen.
+ * Geeft altijd óf een volledig join-plan terug óf een expliciete diagnose (nooit stil falen).
+ */
+export function evaluateDirectTournamentJoin(
+  input: EvaluateDirectTournamentJoinInput
+): EvaluateDirectTournamentJoinResult {
+  const tournamentId = (input.tournamentId ?? '').trim();
+  const participantToken = (input.participantToken ?? '').trim();
+  const selectedMember: ParticipantPlayerSlot | null =
+    input.selectedMember === 'player1' || input.selectedMember === 'player2'
+      ? input.selectedMember
+      : null;
+  const parsedRound = asFiniteNumber(input.currentRound);
+  const currentRound =
+    parsedRound !== undefined && Number.isInteger(parsedRound) && parsedRound >= 1
+      ? parsedRound
+      : null;
+  const parsedPairNo = asFiniteNumber(input.pairNo);
+  const pairNo =
+    parsedPairNo !== undefined && Number.isInteger(parsedPairNo) && parsedPairNo >= 1
+      ? parsedPairNo
+      : null;
+  const pairId = asIdString(input.pairId) ?? null;
+  const tableId = asNonEmptyString(input.tableId) ?? null;
+  const direction =
+    input.direction === 'NS' || input.direction === 'EW' || input.direction === 'BYE'
+      ? input.direction
+      : null;
+  const seatingCount = typeof input.seatingCount === 'number' ? input.seatingCount : 0;
+  const assignmentsCount = typeof input.assignmentsCount === 'number' ? input.assignmentsCount : 0;
+
+  const makeDiag = (
+    reason: DirectTournamentJoinBlockReason
+  ): EvaluateDirectTournamentJoinResult => ({
+    ok: false,
+    diagnostic: {
+      reason,
+      tournamentId,
+      hasParticipantToken: participantToken.length > 0,
+      selectedMember,
+      currentRound,
+      pairId,
+      pairNo,
+      tableId,
+      direction,
+      seatingCount,
+      assignmentsCount,
+    },
+  });
+
+  if (!tournamentId) return makeDiag('MISSING_TOURNAMENT_ID');
+  if (!participantToken) return makeDiag('MISSING_PARTICIPANT_TOKEN');
+  if (!selectedMember) return makeDiag('MISSING_PLAYER_SLOT');
+  if (!input.hasLaunchHandler) return makeDiag('MISSING_LAUNCH_HANDLER');
+  if (direction === 'BYE') return makeDiag('BYE_ROUND');
+  if (!tableId || !direction) return makeDiag('MISSING_SEATING_OR_ASSIGNMENT');
+
+  const onlineSeat = resolveSeatForPlayerSlot(direction, selectedMember);
+  if (!onlineSeat) return makeDiag('MISSING_SEATING_OR_ASSIGNMENT');
+
+  const chosenName =
+    (selectedMember === 'player1' ? input.player1Name : input.player2Name)?.trim() ||
+    (input.pairLabel ?? '').trim() ||
+    (pairNo !== null ? `#${pairNo}` : 'Speler');
+
+  return {
+    ok: true,
+    plan: {
+      tournamentId,
+      participantToken,
+      tableId,
+      round: currentRound ?? 1,
+      seat: onlineSeatToTableSeat(onlineSeat),
+      onlineSeat,
+      direction,
+      playerName: chosenName,
+    },
+  };
+}
+
+export type JoinDirectTournamentSeatResult =
+  | { ok: true; launch: LiveSessionLaunchParams }
+  | { ok: false; errorCode: string; errorMessage?: string };
+
+function getUrlParticipantToken(tournamentId: string): string | null {
+  const cleanTournamentId = tournamentId.trim();
+  if (!cleanTournamentId || typeof window === 'undefined' || !window.location?.search) {
+    return null;
+  }
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlTid = params.get('onlineTournament')?.trim() ?? '';
+    const urlTok = params.get('token')?.trim() ?? '';
+    return urlTid === cleanTournamentId && urlTok ? urlTok : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Claimt/joint rechtstreeks de toegewezen stoel van een toernooideelnemer met
+ * diens bekende naam en windrichting (zonder vrije-tafel-lobby of stoelkeuze).
+ */
+export async function joinDirectTournamentSeat(params: {
+  tournamentId: string;
+  participantToken: string;
+  tableId: string;
+  round: number;
+  seat: CasualSeat;
+  playerName: string;
+  workerUrl?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<JoinDirectTournamentSeatResult> {
+  const effectiveWorkerUrl = resolveBaseUrl({
+    ...(params.workerUrl ? { workerUrl: params.workerUrl } : {}),
+  });
+  const cleanTournamentId = params.tournamentId.trim();
+  const cleanParticipantToken =
+    params.participantToken.trim() ||
+    (cleanTournamentId
+      ? (getStoredParticipantToken(cleanTournamentId) ??
+        getUrlParticipantToken(cleanTournamentId) ??
+        '')
+      : '');
+  if (!cleanParticipantToken) {
+    return {
+      ok: false,
+      errorCode: 'MISSING_PARTICIPANT_TOKEN',
+      errorMessage: 'Participant token is missing',
+    };
+  }
+  const res = await joinCasualTable(
+    params.tableId,
+    {
+      name: params.playerName.trim(),
+      seat: params.seat,
+      ...(cleanTournamentId ? { tournamentId: cleanTournamentId } : {}),
+      participantToken: cleanParticipantToken,
+    },
+    {
+      workerUrl: effectiveWorkerUrl,
+      participantToken: cleanParticipantToken,
+      ...(params.fetchImpl ? { fetchImpl: params.fetchImpl } : {}),
+    }
+  );
+  if (!res.ok) {
+    return {
+      ok: false,
+      errorCode: res.errorCode,
+      ...(res.errorMessage ? { errorMessage: res.errorMessage } : {}),
+    };
+  }
+  return {
+    ok: true,
+    launch: {
+      serverUrl: effectiveWorkerUrl,
+      tableId: res.tableId,
+      token: res.token,
+      seat: res.seat,
+      name: params.playerName.trim(),
+      tournamentId: cleanTournamentId,
+      participantToken: cleanParticipantToken,
+      round: params.round,
+    },
+  };
+}
+
 function resolveBaseUrl(opts?: OnlineTournamentClientOptions): string {
   const raw = (opts?.workerUrl ?? getWorkerBaseUrl()).trim();
   return raw.replace(/\/+$/, '');
@@ -589,13 +867,39 @@ function asNonEmptyString(value: unknown): string | undefined {
   return undefined;
 }
 
+function asIdString(value: unknown): string | undefined {
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return value.trim();
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+  return undefined;
+}
+
 function asFiniteNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed.length > 0 && /^-?\d+(\.\d+)?$/.test(trimmed)) {
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+  }
+  return undefined;
 }
 
 export function normalizeOnlineRegistration(raw: unknown): OnlineRegistration {
   const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const id = asNonEmptyString(obj.pairId) ?? asNonEmptyString(obj.id) ?? '';
+  const id =
+    asIdString(obj.pairId) ??
+    asIdString(obj.registrationId) ??
+    asIdString(obj.id) ??
+    '';
   const playerName =
     asNonEmptyString(obj.player1Name) ??
     asNonEmptyString(obj.playerName) ??
@@ -606,9 +910,11 @@ export function normalizeOnlineRegistration(raw: unknown): OnlineRegistration {
     asNonEmptyString(obj.player2Name) ??
     asNonEmptyString(obj.partnerName) ??
     asNonEmptyString(obj.partner);
+  const pairNumber = asFiniteNumber(obj.pairNumber) ?? asFiniteNumber(obj.pairNo);
   return {
     id,
     pairId: id,
+    ...(pairNumber !== undefined ? { pairNumber } : {}),
     playerName,
     ...(partnerName ? { partnerName } : {}),
     status: normalizeRegistrationStatus(obj.status),
@@ -916,15 +1222,32 @@ function normalizeMovementAssignments(
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
     const round = asFiniteNumber(obj.round) ?? asFiniteNumber(obj.rondeNummer) ?? 1;
-    const rawTable = asNonEmptyString(obj.tableId) ?? asFiniteNumber(obj.table ?? obj.tafelNummer);
+    const rawTableStr = asNonEmptyString(obj.tableId);
+    const rawTableNum = asFiniteNumber(obj.tableId ?? obj.table ?? obj.tafelNummer);
     const tableId =
-      typeof rawTable === 'string'
-        ? rawTable
-        : typeof rawTable === 'number'
-          ? `T${rawTable}`
-          : `T${i + 1}`;
-    const nsPairId = toMovementPairId(obj.nsPairId ?? obj.nsPaar ?? obj.ns, totalPairs);
-    const ewPairId = toMovementPairId(obj.ewPairId ?? obj.ewPaar ?? obj.ew, totalPairs);
+      rawTableStr && !/^\d+$/.test(rawTableStr)
+        ? rawTableStr
+        : rawTableNum !== undefined
+          ? `T${rawTableNum}`
+          : rawTableStr ?? `T${i + 1}`;
+    const nsPairId = toMovementPairId(
+      obj.nsPairId ??
+        obj.nsPair ??
+        obj.nsPairNo ??
+        obj.nsPairNumber ??
+        obj.nsPaar ??
+        obj.ns,
+      totalPairs
+    );
+    const ewPairId = toMovementPairId(
+      obj.ewPairId ??
+        obj.ewPair ??
+        obj.ewPairNo ??
+        obj.ewPairNumber ??
+        obj.ewPaar ??
+        obj.ew,
+      totalPairs
+    );
     const rawGroup = obj.boardGroup ?? obj.serieLetter ?? obj.spelSetNummer ?? obj.boardSet;
     const boardGroup: string | number =
       typeof rawGroup === 'number' && Number.isFinite(rawGroup)
@@ -956,15 +1279,32 @@ function extractAssignmentsFromRoundsArray(
       if (!tableObj || typeof tableObj !== 'object') continue;
       const tRec = tableObj as Record<string, unknown>;
       if (tRec.isDoorgeeftafel === true) continue;
-      const rawTable = asNonEmptyString(tRec.tableId) ?? asFiniteNumber(tRec.tafelNummer ?? tRec.table);
+      const rawTableStr = asNonEmptyString(tRec.tableId);
+      const rawTableNum = asFiniteNumber(tRec.tableId ?? tRec.tafelNummer ?? tRec.table);
       const tableId =
-        typeof rawTable === 'string'
-          ? rawTable
-          : typeof rawTable === 'number'
-            ? `T${rawTable}`
-            : `T${tIdx + 1}`;
-      const nsPairId = toMovementPairId(tRec.nsPairId ?? tRec.nsPaar ?? tRec.ns, totalPairs);
-      const ewPairId = toMovementPairId(tRec.ewPairId ?? tRec.ewPaar ?? tRec.ew, totalPairs);
+        rawTableStr && !/^\d+$/.test(rawTableStr)
+          ? rawTableStr
+          : rawTableNum !== undefined
+            ? `T${rawTableNum}`
+            : rawTableStr ?? `T${tIdx + 1}`;
+      const nsPairId = toMovementPairId(
+        tRec.nsPairId ??
+          tRec.nsPair ??
+          tRec.nsPairNo ??
+          tRec.nsPairNumber ??
+          tRec.nsPaar ??
+          tRec.ns,
+        totalPairs
+      );
+      const ewPairId = toMovementPairId(
+        tRec.ewPairId ??
+          tRec.ewPair ??
+          tRec.ewPairNo ??
+          tRec.ewPairNumber ??
+          tRec.ewPaar ??
+          tRec.ew,
+        totalPairs
+      );
       const rawGroup = tRec.boardGroup ?? tRec.serieLetter ?? tRec.spelSetNummer ?? tRec.boardSet;
       const boardGroup: string | number =
         typeof rawGroup === 'number' && Number.isFinite(rawGroup)
@@ -1308,13 +1648,23 @@ function normalizeMovementSummary(raw: unknown): OnlineMovementSummary | null {
         ? pairCount % 2 === 1
         : false;
   const name = asNonEmptyString(obj.name) ?? asNonEmptyString(obj.naam);
-  const assignments = normalizeMovementAssignments(obj.assignments, pairCount);
-  if (pairCount <= 0 && rounds <= 0 && !name) return null;
+  const directAssignments = normalizeMovementAssignments(obj.assignments, pairCount);
+  const assignments =
+    directAssignments.length > 0
+      ? directAssignments
+      : extractAssignmentsFromRoundsArray(obj.ronden ?? obj.rounds, pairCount);
+  const effectiveRounds =
+    rounds > 0
+      ? rounds
+      : assignments.length > 0
+        ? Math.max(...assignments.map((a) => a.round))
+        : 0;
+  if (pairCount <= 0 && effectiveRounds <= 0 && !name && assignments.length === 0) return null;
   return {
     type: normalizeMovementType(obj.type ?? obj.movementType),
     pairCount,
     hasBye,
-    rounds,
+    rounds: effectiveRounds,
     boardsPerRound,
     ...(tableCount !== undefined ? { tableCount } : {}),
     ...(name ? { name } : {}),
@@ -1329,11 +1679,10 @@ function normalizeSeating(raw: unknown): OnlineSeatingAssignment[] {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
     const pairNo = asFiniteNumber(obj.pairNo) ?? asFiniteNumber(obj.pairNumber) ?? out.length + 1;
-    const rawPairId = obj.pairId;
+    const rawPairId = obj.pairId ?? obj.registrationId ?? obj.id;
+    const rawPairIdStr = asIdString(rawPairId);
     const pairId =
-      rawPairId === null || rawPairId === undefined || rawPairId === 'BYE'
-        ? null
-        : asNonEmptyString(rawPairId) ?? null;
+      !rawPairIdStr || rawPairIdStr.toUpperCase() === 'BYE' ? null : rawPairIdStr;
     const label = asNonEmptyString(obj.label);
     out.push({ pairNo, pairId, ...(label ? { label } : {}) });
   }
@@ -1434,10 +1783,13 @@ export async function fetchOnlineTournamentDetail(
     opts
   )) as Record<string, unknown>;
 
+  const tournamentObj = isPlainObject(data.tournament) ? data.tournament : null;
+  const runtimeObj = isPlainObject(data.runtime) ? data.runtime : null;
+
   const summary = normalizeOnlineTournamentSummary(data.tournament ?? data);
   const role = normalizeViewerRole(data.role, Boolean(tdTok), Boolean(partTok));
 
-  const rawMyReg = data.myRegistration;
+  const rawMyReg = data.myRegistration ?? data.registration ?? data.myPair;
   const myRegistration =
     rawMyReg && typeof rawMyReg === 'object' ? normalizeOnlineRegistration(rawMyReg) : null;
 
@@ -1452,10 +1804,8 @@ export async function fetchOnlineTournamentDetail(
         ? data.registrations
         : Array.isArray(data.pairs)
           ? data.pairs
-          : data.tournament &&
-              typeof data.tournament === 'object' &&
-              Array.isArray((data.tournament as Record<string, unknown>).registrations)
-            ? ((data.tournament as Record<string, unknown>).registrations as unknown[])
+          : tournamentObj && Array.isArray(tournamentObj.registrations)
+            ? (tournamentObj.registrations as unknown[])
             : role === 'participant'
               ? approvedRegistrations
               : [];
@@ -1463,7 +1813,9 @@ export async function fetchOnlineTournamentDetail(
 
   const pendingCount =
     role === 'td' ? asFiniteNumber(data.pendingCount) ?? summary.pendingCount : undefined;
-  const movement = normalizeMovementSummary(data.movement);
+  const movement = normalizeMovementSummary(
+    data.movement ?? tournamentObj?.movement ?? runtimeObj?.movement
+  );
   const rawBoards = Array.isArray(data.boards) ? data.boards : [];
   const boards = rawBoards
     .map(normalizeBoardSummary)
@@ -1475,10 +1827,32 @@ export async function fetchOnlineTournamentDetail(
     storedBoards?.count ??
     (boards.length > 0 ? boards.length : undefined);
   const boardsUpdatedAt = storedBoards?.updatedAt;
-  const seating = normalizeSeating(data.pairSeating ?? data.seating);
+  const seating = normalizeSeating(
+    data.pairSeating ??
+      data.seating ??
+      tournamentObj?.pairSeating ??
+      tournamentObj?.seating ??
+      runtimeObj?.pairSeating ??
+      runtimeObj?.seating
+  );
   const myResult = normalizeParticipantResult(data.myResult);
-  const currentRound = asFiniteNumber(data.currentRound);
-  const tables = normalizeRuntimeTables(data.tables);
+  const currentAssignmentRaw =
+    data.currentAssignment ??
+    runtimeObj?.currentAssignment ??
+    tournamentObj?.currentAssignment;
+  const currentAssignment =
+    currentAssignmentRaw && typeof currentAssignmentRaw === 'object' && !Array.isArray(currentAssignmentRaw)
+      ? (normalizeMovementAssignments([currentAssignmentRaw], 0)[0] ?? null)
+      : null;
+  const currentRound =
+    asFiniteNumber(data.currentRound) ??
+    asFiniteNumber(runtimeObj?.currentRound) ??
+    asFiniteNumber(tournamentObj?.currentRound) ??
+    asFiniteNumber(data.round) ??
+    currentAssignment?.round;
+  const tables = normalizeRuntimeTables(
+    data.tables ?? runtimeObj?.tables ?? tournamentObj?.tables
+  );
   const flags = normalizeTournamentFlags(data.flags);
   const standings = normalizeStandings(data.standings);
   const expiresAt = asNonEmptyString(data.expiresAt);
@@ -1499,6 +1873,7 @@ export async function fetchOnlineTournamentDetail(
     ...(boardsUpdatedAt !== undefined ? { boardsUpdatedAt } : {}),
     ...(seating.length > 0 ? { seating } : {}),
     ...(currentRound !== undefined ? { currentRound } : {}),
+    ...(currentAssignment !== null ? { currentAssignment } : {}),
     ...(tables.length > 0 ? { tables } : {}),
     ...(flags.length > 0 ? { flags } : {}),
     ...(standings.length > 0 ? { standings } : {}),
@@ -2352,8 +2727,10 @@ export interface ResolvedParticipantTableAssignment {
 }
 
 /**
- * Leidt voor de ingelogde deelnemer uit `pairSeating` + `movement.assignments`
- * de actuele tafel en windrichting (`NS`, `EW` of `BYE`) af voor de huidige ronde.
+ * Leidt voor de ingelogde deelnemer de actuele tafel en windrichting (`NS`, `EW` of `BYE`) af.
+ * Primaire bron: `currentAssignment` + `approvedRegistrations[].pairNumber` (zoals teruggegeven
+ * door `GET /tournaments/:id` met `X-Participant-Token`).
+ * Fallback: `movement.assignments` + `pairSeating` (en runtime `tables`).
  */
 export function resolveParticipantTableForRound(
   detail: OnlineTournamentDetail | null | undefined,
@@ -2362,48 +2739,126 @@ export function resolveParticipantTableForRound(
   if (!detail) return null;
   const pairId = (opts?.pairId ?? detail.myRegistration?.pairId ?? '').trim();
   if (!pairId) return null;
+
+  // 1. Bepaal myPairNumber: eerst via myRegistration / approvedRegistrations (pairId -> pairNumber), daarna via pairSeating
+  const myRegPairNo =
+    detail.myRegistration && detail.myRegistration.pairId.trim() === pairId
+      ? asFiniteNumber(detail.myRegistration.pairNumber)
+      : undefined;
+  const approvedMatch = (detail.approvedRegistrations ?? []).find(
+    (r) => r.pairId.trim() === pairId
+  );
+  const regMatch = (detail.registrations ?? []).find(
+    (r) => r.pairId.trim() === pairId
+  );
   const seating = detail.seating ?? [];
-  const seat = seating.find((s) => s.pairId === pairId);
-  if (!seat) return null;
+  const seat =
+    seating.find((s) => s.pairId !== null && String(s.pairId).trim() === pairId) ??
+    seating.find((s) => {
+      const n = asFiniteNumber(s.pairNo);
+      return n !== undefined && String(n) === pairId;
+    });
+  const seatPairNo =
+    myRegPairNo ??
+    (approvedMatch ? asFiniteNumber(approvedMatch.pairNumber) : undefined) ??
+    (regMatch ? asFiniteNumber(regMatch.pairNumber) : undefined) ??
+    (seat ? asFiniteNumber(seat.pairNo) : undefined);
 
-  const assignments = detail.movement?.assignments ?? [];
-  if (assignments.length === 0) return null;
-
+  const parsedOptRound = asFiniteNumber(opts?.round);
+  const parsedDetailRound =
+    asFiniteNumber(detail.currentRound) ??
+    asFiniteNumber(detail.currentAssignment?.round);
   const round =
-    typeof opts?.round === 'number' && Number.isInteger(opts.round) && opts.round >= 1
-      ? opts.round
-      : typeof detail.currentRound === 'number' &&
-          Number.isInteger(detail.currentRound) &&
-          detail.currentRound >= 1
-        ? detail.currentRound
+    parsedOptRound !== undefined && Number.isInteger(parsedOptRound) && parsedOptRound >= 1
+      ? parsedOptRound
+      : parsedDetailRound !== undefined && Number.isInteger(parsedDetailRound) && parsedDetailRound >= 1
+        ? parsedDetailRound
         : 1;
 
-  const matchesPair = (token: string): boolean => {
-    const cleaned = token.trim();
+  const matchesPair = (rawToken: unknown): boolean => {
+    const cleaned = String(rawToken ?? '').trim();
     if (!cleaned || cleaned.toUpperCase() === 'BYE') return false;
     if (cleaned === pairId) return true;
-    if (cleaned === String(seat.pairNo)) return true;
-    if (cleaned.toUpperCase() === `P${seat.pairNo}`) return true;
+    if (seatPairNo !== undefined) {
+      if (cleaned === String(seatPairNo)) return true;
+      const upper = cleaned.toUpperCase();
+      if (upper === `P${seatPairNo}` || upper === `#${seatPairNo}`) return true;
+      const numeric = asFiniteNumber(cleaned);
+      if (numeric !== undefined && numeric === seatPairNo) return true;
+    }
     return false;
   };
 
-  for (const a of assignments) {
-    if (a.round !== round) continue;
+  const resolveFromAssignment = (
+    a: OnlineMovementAssignment
+  ): ResolvedParticipantTableAssignment | null => {
     const isNs = matchesPair(a.nsPairId);
     const isEw = matchesPair(a.ewPairId);
-    if (!isNs && !isEw) continue;
-    const nsBye = !a.nsPairId || a.nsPairId.toUpperCase() === 'BYE';
-    const ewBye = !a.ewPairId || a.ewPairId.toUpperCase() === 'BYE';
+    if (!isNs && !isEw) return null;
+    const nsStr = String(a.nsPairId ?? '').trim();
+    const ewStr = String(a.ewPairId ?? '').trim();
+    const nsBye = !nsStr || nsStr.toUpperCase() === 'BYE';
+    const ewBye = !ewStr || ewStr.toUpperCase() === 'BYE';
+    const resolvedRound = asFiniteNumber(a.round) ?? round;
+    const resolvedPairNo = seatPairNo ?? (asFiniteNumber(pairId) ?? 0);
     if (nsBye || ewBye) {
-      return { round, pairNo: seat.pairNo, tableId: a.tableId, direction: 'BYE' };
+      return {
+        round: resolvedRound,
+        pairNo: resolvedPairNo,
+        tableId: String(a.tableId).trim(),
+        direction: 'BYE',
+      };
+    }
+    return {
+      round: resolvedRound,
+      pairNo: resolvedPairNo,
+      tableId: String(a.tableId).trim(),
+      direction: isNs ? 'NS' : 'EW',
+    };
+  };
+
+  // Primaire bron: currentAssignment (van GET /tournaments/:id met X-Participant-Token)
+  if (detail.currentAssignment) {
+    const caRound = asFiniteNumber(detail.currentAssignment.round);
+    const roundMatches =
+      parsedOptRound === undefined || caRound === undefined || caRound === parsedOptRound;
+    if (roundMatches) {
+      const fromCurrent = resolveFromAssignment(detail.currentAssignment);
+      if (fromCurrent) return fromCurrent;
+    }
+  }
+
+  // Fallback: movement.assignments + pairSeating
+  const assignments = detail.movement?.assignments ?? [];
+  for (const a of assignments) {
+    const assignmentRound = asFiniteNumber(a.round);
+    if (assignmentRound !== round) continue;
+    const matched = resolveFromAssignment(a);
+    if (matched) return matched;
+  }
+
+  // Fallback op runtime tables (indien movement.assignments ontbreekt in participant-respons)
+  const runtimeTables = detail.tables ?? [];
+  for (const rt of runtimeTables) {
+    const isNs = matchesPair(rt.nsPair);
+    const isEw = matchesPair(rt.ewPair);
+    if (!isNs && !isEw) continue;
+    const nsStr = String(rt.nsPair ?? '').trim();
+    const ewStr = String(rt.ewPair ?? '').trim();
+    const nsBye = !nsStr || nsStr === '—' || nsStr.toUpperCase() === 'BYE';
+    const ewBye = !ewStr || ewStr === '—' || ewStr.toUpperCase() === 'BYE';
+    const resolvedPairNo = seatPairNo ?? (asFiniteNumber(pairId) ?? 0);
+    if (nsBye || ewBye) {
+      return { round, pairNo: resolvedPairNo, tableId: rt.tableId, direction: 'BYE' };
     }
     return {
       round,
-      pairNo: seat.pairNo,
-      tableId: a.tableId,
+      pairNo: resolvedPairNo,
+      tableId: rt.tableId,
       direction: isNs ? 'NS' : 'EW',
     };
   }
+
   return null;
 }
 

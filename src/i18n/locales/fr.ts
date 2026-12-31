@@ -3083,5 +3083,12 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     deelnemerStoelOost: 'Est (E)',
     deelnemerStoelZuid: 'Sud (S)',
     deelnemerStoelWest: 'Ouest (O)',
+    directTafelVerbindenBezig: 'Connexion à votre table de jeu…',
+    directTafelStoelBezetFout: 'Cette place est déjà occupée. Utilisez « Changer de joueur » si votre partenaire joue déjà sous ce nom.',
+    directTafelVerbindenFout: 'Impossible de se connecter directement à la table de jeu.',
+    directTafelGeenToewijzingFout: 'Aucune affectation de table trouvée pour votre paire à la ronde {round}. Vérifiez que l’arbitre a enregistré le placement et le mouvement.',
+    directTafelByeFout: 'Votre paire est exempte (BYE) à la ronde {round} et ne joue pas à une table cette ronde.',
+    directTafelGeenTokenFout: 'Le jeton de participant est manquant pour ce tournoi. Veuillez rouvrir votre lien personnel de paire.',
+    directTafelKiesSpelerFout: 'Veuillez d’abord indiquer qui vous êtes ci-dessus (joueur 1 ou joueur 2) pour rejoindre directement votre table.',
   },
 };

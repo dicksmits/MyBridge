@@ -42,6 +42,7 @@ export interface CasualTableDetail {
   title: string;
   isOpen: boolean;
   managedByTournament?: boolean;
+  tournamentId?: string;
   boardNo: number;
   phase: string;
   seats: CasualSeatsMap;
@@ -65,6 +66,13 @@ export interface CasualTableTokens {
 export interface JoinCasualTablePayload {
   name: string;
   seat?: CasualJoinRole;
+  /** Optioneel toernooi-ID bij joinen van een toernooitafel (vrije tafels laten dit weg). */
+  tournamentId?: string;
+  /**
+   * Optioneel deelnemerstoken voor toernooitafels. Wordt uitsluitend als HTTP-header
+   * `X-Participant-Token` meegestuurd en nooit in de JSON-body gezet.
+   */
+  participantToken?: string;
 }
 
 export interface CasualRequestOptions {
@@ -72,6 +80,8 @@ export interface CasualRequestOptions {
   fetchImpl?: typeof fetch;
   /** Optionele stoel-token voor beveiligde robot-routes (`X-Seat-Token`). */
   seatToken?: string;
+  /** Optioneel deelnemerstoken voor toernooitafels (`X-Participant-Token`). */
+  participantToken?: string;
 }
 
 export type FetchOpenCasualTablesResult =
@@ -113,6 +123,9 @@ export interface LiveSessionLaunchParams {
   token: string;
   seat: CasualJoinRole;
   name: string;
+  tournamentId?: string;
+  participantToken?: string;
+  round?: number;
 }
 
 export const CASUAL_SEAT_TOKENS_STORAGE_KEY = 'mybridge_casual_seat_tokens';
@@ -317,6 +330,9 @@ export function buildLiveSessionHash(params: LiveSessionLaunchParams): string {
   hashParams.set('role', params.seat);
   if (params.name.trim()) {
     hashParams.set('name', params.name.trim());
+  }
+  if (params.tournamentId?.trim()) {
+    hashParams.set('tournament', params.tournamentId.trim());
   }
   return `#${hashParams.toString()}`;
 }
@@ -621,6 +637,10 @@ export async function fetchCasualTableDetail(
       return { ok: false, status: res.status, errorCode: 'INVALID_RESPONSE' };
     }
     const resolvedId = typeof obj.tableId === 'string' && obj.tableId.trim() ? obj.tableId.trim() : cleanId;
+    const resolvedTournamentId =
+      typeof obj.tournamentId === 'string' && obj.tournamentId.trim()
+        ? obj.tournamentId.trim()
+        : undefined;
     return {
       ok: true,
       table: {
@@ -628,6 +648,7 @@ export async function fetchCasualTableDetail(
         title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : resolvedId,
         isOpen: obj.isOpen !== false,
         managedByTournament: obj.managedByTournament === true,
+        ...(resolvedTournamentId ? { tournamentId: resolvedTournamentId } : {}),
         boardNo:
           typeof obj.boardNo === 'number' && Number.isInteger(obj.boardNo) && obj.boardNo >= 1
             ? obj.boardNo
@@ -643,6 +664,38 @@ export async function fetchCasualTableDetail(
       errorMessage: err instanceof Error ? err.message : undefined,
     };
   }
+}
+
+function resolveFallbackTournamentParticipantToken(tournamentId: string): string {
+  const cleanTournamentId = tournamentId.trim();
+  if (!cleanTournamentId || typeof window === 'undefined') return '';
+  try {
+    const raw = window.localStorage?.getItem('mybridge_online_tournament_participant_tokens');
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const stored = (parsed as Record<string, unknown>)[cleanTournamentId];
+        if (typeof stored === 'string' && stored.trim()) {
+          return stored.trim();
+        }
+      }
+    }
+  } catch {
+    // Opslag kan geblokkeerd zijn in private browsing / sandbox iframe
+  }
+  try {
+    if (window.location?.search) {
+      const params = new URLSearchParams(window.location.search);
+      const urlTid = params.get('onlineTournament')?.trim() ?? '';
+      const urlTok = params.get('token')?.trim() ?? '';
+      if (urlTid === cleanTournamentId && urlTok) {
+        return urlTok;
+      }
+    }
+  } catch {
+    // Geen geldige URL-context
+  }
+  return '';
 }
 
 /**
@@ -670,16 +723,25 @@ export async function joinCasualTable(
   if (!fetcher) {
     return { ok: false, errorCode: 'NO_FETCH' };
   }
-  const body: JoinCasualTablePayload = payload.seat
-    ? { name: cleanName, seat: payload.seat }
-    : { name: cleanName };
+  const cleanTournamentId = payload.tournamentId?.trim() ?? '';
+  const body: { name: string; seat?: CasualJoinRole; tournamentId?: string } = {
+    name: cleanName,
+    ...(payload.seat ? { seat: payload.seat } : {}),
+    ...(cleanTournamentId ? { tournamentId: cleanTournamentId } : {}),
+  };
+  const cleanParticipantToken =
+    opts?.participantToken?.trim() ||
+    payload.participantToken?.trim() ||
+    (cleanTournamentId ? resolveFallbackTournamentParticipantToken(cleanTournamentId) : '');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    ...(cleanParticipantToken ? { 'X-Participant-Token': cleanParticipantToken } : {}),
+  };
   try {
     const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/join`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
+      headers,
       body: JSON.stringify(body),
     });
     const rawBody = await readJsonOrText(res);

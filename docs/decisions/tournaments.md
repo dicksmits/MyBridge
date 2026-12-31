@@ -589,5 +589,17 @@ Status: actief
 Bron: sessie 469
 Besluit: Spelerkeuze opgeslagen in `mybridge_participant_player_slot` onder `${tournamentId}:${participantToken}` (`player1` = N/O, `player2` = Z/W) —
 Reden: één paar-link volstaat voor beide partners met automatische stoel per ronde en directe wisselknop.
+
+### TRN-S470-1
+Status: actief
+Bron: sessie 470
+Besluit: Directe toernooi-stoelclaim en toernooibeheerde joins sturen `X-Participant-Token` als HTTP-header op `POST /tables/:tableId/join` (met `localStorage`/URL-fallback en fail-fast `MISSING_PARTICIPANT_TOKEN`; vrije tafels blijven ongewijzigd) —
+Reden: backend weigert terecht publieke joins op toernooitafels.
+
+### TRN-S470-2
+Status: actief
+Bron: sessie 470
+Besluit: Stille return-guards in `launchDirectTournamentSeat` zijn vervangen door `evaluateDirectTournamentJoin` plus voorafgaande detail-verversing, inline foutmelding en `console.warn` —
+Reden: voorkomt dat een ontbrekende tafeltoewijzing of string/number-mismatch op `round`/`pairNumber` een klik zonder netwerkverkeer of feedback veroorzaakt.
 <!-- END GENERATED DECISIONS -->
 

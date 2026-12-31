@@ -38,6 +38,7 @@ import {
   buildLiveSessionHash,
   type LiveSessionLaunchParams,
 } from './network/casualTableClient';
+import { clearStoredParticipantPlayerSlot } from './network/onlineTournamentClient';
 import {
   CasualTableModal,
   type CasualModalView,
@@ -1946,6 +1947,34 @@ export function App({
             userPreferencesStore.haalVoorkeurenOp().playerName?.trim() ||
             ''
           }
+          participantToken={liveLaunchOverride?.participantToken}
+          initialPlayerSeatRound={liveLaunchOverride?.round ?? null}
+          onSwitchPlayer={
+            liveLaunchOverride?.tournamentId && liveLaunchOverride?.participantToken
+              ? () => {
+                  const tid = liveLaunchOverride.tournamentId as string;
+                  const tok = liveLaunchOverride.participantToken as string;
+                  clearStoredParticipantPlayerSlot(tid, tok);
+                  if (typeof window !== 'undefined' && window.history?.replaceState) {
+                    try {
+                      const nextSearch = `?onlineTournament=${encodeURIComponent(tid)}&token=${encodeURIComponent(tok)}`;
+                      window.history.replaceState(
+                        window.history.state,
+                        '',
+                        `${window.location.pathname}${nextSearch}`
+                      );
+                    } catch {
+                      // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+                    }
+                  }
+                  setLiveLaunchOverride(null);
+                  setIsLiveTableMode(false);
+                  setActieveTab('spelen');
+                  setSpeelModus('toernooi');
+                  setActiveTournamentSubTab('online');
+                }
+              : undefined
+          }
           onExit={() => {
             if (typeof window !== 'undefined' && window.history?.replaceState) {
               try {
@@ -2339,6 +2368,10 @@ export function App({
                     onGoToPlayerTable={() => {
                       setCasualModalInitialView('join');
                       setIsCasualModalOpen(true);
+                    }}
+                    onLaunchTournamentTable={(params) => {
+                      setLiveLaunchOverride(params);
+                      setIsLiveTableMode(true);
                     }}
                   />
                 </div>

@@ -13,6 +13,7 @@ import { ClubCompetitieView } from './components/ClubCompetitieView';
 import { ClubavondReplayPanel } from './components/ClubavondReplayPanel';
 import { SampleTournamentsList } from './components/SampleTournamentsList';
 import { OnlineTournamentsView } from './components/OnlineTournamentsView';
+import type { LiveSessionLaunchParams } from '../network/casualTableClient';
 import type { TdSession } from '../components/TdDashboard';
 import type { ClubCompetitieState } from '../engine/tournament/clubChampionship';
 import type { ClubavondSpeelContext } from '../engine/tournament/clubavondReplay';
@@ -218,6 +219,7 @@ export interface TournamentViewProps {
   onOpenOnlineTd?: (tournamentId: string, tdToken: string) => void;
   onlineTournamentsRefreshKey?: number;
   onGoToPlayerTable?: () => void;
+  onLaunchTournamentTable?: (params: LiveSessionLaunchParams) => void;
   tdSession?: TdSession | null;
   onTdLoginSuccess?: (session: TdSession) => void;
   onTdLogout?: () => void;
@@ -264,6 +266,7 @@ export function TournamentView({
   onOpenOnlineTd,
   onlineTournamentsRefreshKey = 0,
   onGoToPlayerTable,
+  onLaunchTournamentTable,
   tdSession,
   onTdLoginSuccess,
   onTdLogout,
@@ -911,6 +914,7 @@ export function TournamentView({
           onTdLogout={onTdLogout}
           onOpenTdForTournament={onOpenOnlineTd}
           onGoToPlayerTable={onGoToPlayerTable ? () => onGoToPlayerTable() : undefined}
+          onLaunchTournamentTable={onLaunchTournamentTable}
         />
       ) : (
         <div

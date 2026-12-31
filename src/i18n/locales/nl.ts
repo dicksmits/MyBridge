@@ -3070,6 +3070,13 @@ export const nlVertalingen = {
     deelnemerStoelOost: 'Oost (O)',
     deelnemerStoelZuid: 'Zuid (Z)',
     deelnemerStoelWest: 'West (W)',
+    directTafelVerbindenBezig: 'Verbinden met je speeltafel…',
+    directTafelStoelBezetFout: 'Deze stoel is al bezet. Gebruik "Wissel speler" als je partner al op deze naam speelt.',
+    directTafelVerbindenFout: 'Kon niet direct met de speeltafel verbinden.',
+    directTafelGeenToewijzingFout: 'Geen tafeltoewijzing gevonden voor jouw paar in ronde {round}. Controleer of de TD de plaatsing en het loopschema heeft opgeslagen.',
+    directTafelByeFout: 'Jouw paar heeft stilzit (BYE) in ronde {round} en speelt deze ronde niet aan een tafel.',
+    directTafelGeenTokenFout: 'Deelnemerstoken ontbreekt voor dit toernooi. Open je persoonlijke paar-link opnieuw.',
+    directTafelKiesSpelerFout: 'Kies eerst hierboven wie jij bent (speler 1 of speler 2) om direct aan je tafel plaats te nemen.',
   },
 } as const;
 

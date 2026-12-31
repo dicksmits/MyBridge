@@ -20,6 +20,7 @@ import {
   clearStoredParticipantPlayerSlot,
   createOnlineTournament,
   deleteTournamentRegistration,
+  evaluateDirectTournamentJoin,
   fetchOnlineTournamentDetail,
   fetchOnlineTournaments,
   formatEuropeanDateTime,
@@ -29,24 +30,29 @@ import {
   getStoredParticipantPlayerSlot,
   getStoredParticipantToken,
   getStoredTdToken,
+  joinDirectTournamentSeat,
   parseEuropeanDateTimeToIso,
   recoverTournamentToken,
   registerForOnlineTournament,
   resolveParticipantTableForRound,
   resolveSeatForPlayerSlot,
+  saveStoredParticipantPairId,
   saveStoredParticipantPlayerSlot,
   saveStoredParticipantToken,
   updateTournamentRegistration,
+  type DirectTournamentJoinDiagnostic,
   type OnlineAdmissionMode,
   type OnlineParticipantResult,
   type OnlineRecoveryRole,
   type OnlineRegistration,
   type OnlineSeatCode,
+  type OnlineTournamentDetail,
   type OnlineTournamentFormat,
   type OnlineTournamentStatus,
   type OnlineTournamentSummary,
   type ParticipantPlayerSlot,
 } from '../../network/onlineTournamentClient';
+import type { LiveSessionLaunchParams } from '../../network/casualTableClient';
 import { getWorkerBaseUrl } from '../../config/network';
 import {
   tdLoginRequest,
@@ -64,10 +70,13 @@ export interface ParticipantSeatBannerData {
   player1Name?: string;
   player2Name?: string;
   pairLabel: string;
+  pairId?: string | null;
   round?: number | null;
   tableId?: string | null;
   direction?: 'NS' | 'EW' | 'BYE' | null;
   pairNo?: number | null;
+  seatingCount?: number;
+  assignmentsCount?: number;
   selectedPlayerSlot?: ParticipantPlayerSlot | null;
 }
 
@@ -84,6 +93,7 @@ export interface OnlineTournamentsViewProps {
   onTdLogout?: () => void;
   onOpenTdForTournament?: (tournamentId: string, tdToken: string) => void;
   onGoToPlayerTable?: (tournament: OnlineTournamentSummary) => void;
+  onLaunchTournamentTable?: (params: LiveSessionLaunchParams) => void;
 }
 
 function formatStatusBadgeClass(status: OnlineTournamentStatus): string {
@@ -122,6 +132,7 @@ export function OnlineTournamentsView({
   onTdLogout,
   onOpenTdForTournament,
   onGoToPlayerTable,
+  onLaunchTournamentTable,
 }: OnlineTournamentsViewProps): ReactElement {
   const { t } = useTranslation();
   const effectiveWorkerUrl = (workerUrl ?? getWorkerBaseUrl()).trim();
@@ -141,6 +152,12 @@ export function OnlineTournamentsView({
   const [listError, setListError] = useState<string | null>(null);
   const [participantSeatBanner, setParticipantSeatBanner] =
     useState<ParticipantSeatBannerData | null>(initialParticipantSeat);
+  const [isJoiningDirectSeat, setIsJoiningDirectSeat] = useState<boolean>(false);
+  const [directJoinError, setDirectJoinError] = useState<string | null>(null);
+  const [cardJoinError, setCardJoinError] = useState<{
+    tournamentId: string;
+    message: string;
+  } | null>(null);
 
   // Nieuw toernooi modal
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
@@ -248,6 +265,272 @@ export function OnlineTournamentsView({
     void loadTournaments();
   }, [initialTournaments, refreshKey, loadTournaments]);
 
+  const formatDirectJoinDiagnosticError = useCallback(
+    (diag: DirectTournamentJoinDiagnostic): string => {
+      switch (diag.reason) {
+        case 'MISSING_PARTICIPANT_TOKEN':
+          return t('onlineTournaments.directTafelGeenTokenFout');
+        case 'MISSING_PLAYER_SLOT':
+          return t('onlineTournaments.directTafelKiesSpelerFout');
+        case 'BYE_ROUND':
+          return t('onlineTournaments.directTafelByeFout').replace(
+            '{round}',
+            String(diag.currentRound ?? 1)
+          );
+        case 'MISSING_SEATING_OR_ASSIGNMENT':
+          return t('onlineTournaments.directTafelGeenToewijzingFout').replace(
+            '{round}',
+            String(diag.currentRound ?? 1)
+          );
+        case 'JOIN_API_ERROR':
+          return diag.errorCode === 'SEAT_TAKEN'
+            ? t('onlineTournaments.directTafelStoelBezetFout')
+            : diag.errorMessage || t('onlineTournaments.directTafelVerbindenFout');
+        case 'MISSING_TOURNAMENT_ID':
+        case 'MISSING_LAUNCH_HANDLER':
+        default:
+          return t('onlineTournaments.directTafelVerbindenFout');
+      }
+    },
+    [t]
+  );
+
+  const getParticipantTokenFromUrl = useCallback(
+    (tournamentId: string): string | null => {
+      const cleanId = tournamentId.trim();
+      const rawSearch =
+        initialUrlSearch ?? (typeof window !== 'undefined' ? window.location.search : '');
+      if (!cleanId || !rawSearch) return null;
+      try {
+        const params = new URLSearchParams(rawSearch);
+        const urlTid = params.get('onlineTournament')?.trim() ?? '';
+        const urlTok = params.get('token')?.trim() ?? '';
+        return urlTid === cleanId && urlTok ? urlTok : null;
+      } catch {
+        return null;
+      }
+    },
+    [initialUrlSearch]
+  );
+
+  const buildBannerFromDetail = useCallback(
+    (
+      detail: OnlineTournamentDetail,
+      tok: string,
+      storedSlot: ParticipantPlayerSlot | null
+    ): {
+      banner: ParticipantSeatBannerData;
+      resolved: ReturnType<typeof resolveParticipantTableForRound>;
+    } => {
+      const cleanTok = tok.trim();
+      if (cleanTok) {
+        saveStoredParticipantToken(detail.id, cleanTok);
+      }
+      const myReg = detail.myRegistration;
+      const effectivePairId =
+        myReg?.pairId?.trim() || getStoredParticipantPairId(detail.id) || undefined;
+      if (myReg?.pairId?.trim()) {
+        saveStoredParticipantPairId(detail.id, myReg.pairId.trim());
+      }
+      const resolved = resolveParticipantTableForRound(detail, {
+        ...(effectivePairId ? { pairId: effectivePairId } : {}),
+      });
+      const p1 = myReg?.playerName?.trim() || '';
+      const p2 = myReg?.partnerName?.trim() || '';
+      const pairLabel = myReg
+        ? p2
+          ? `${p1} & ${p2}`
+          : p1
+        : resolved
+          ? `#${resolved.pairNo}`
+          : detail.title;
+      const banner: ParticipantSeatBannerData = {
+        tournamentId: detail.id,
+        tournamentTitle: detail.title,
+        participantToken: tok,
+        ...(p1 ? { player1Name: p1 } : {}),
+        ...(p2 ? { player2Name: p2 } : {}),
+        pairLabel,
+        pairId: effectivePairId ?? null,
+        round: resolved?.round ?? detail.currentAssignment?.round ?? detail.currentRound ?? null,
+        tableId: resolved?.tableId ?? null,
+        direction: resolved?.direction ?? null,
+        pairNo: resolved?.pairNo ?? null,
+        seatingCount:
+          (detail.seating?.length ?? 0) ||
+          (detail.approvedRegistrations?.filter((r) => r.pairNumber !== undefined).length ?? 0),
+        assignmentsCount:
+          (detail.movement?.assignments?.length ?? 0) || (detail.currentAssignment ? 1 : 0),
+        selectedPlayerSlot: storedSlot,
+      };
+      return { banner, resolved };
+    },
+    []
+  );
+
+  const launchDirectTournamentSeat = useCallback(
+    async (
+      target: ParticipantSeatBannerData,
+      slot: ParticipantPlayerSlot | null,
+      opts?: {
+        preloadedDetail?: OnlineTournamentDetail;
+        cardTournamentId?: string;
+      }
+    ): Promise<void> => {
+      const reportBlocked = (diag: DirectTournamentJoinDiagnostic): void => {
+        console.warn('[MyBridge] Go to my table blocked:', diag);
+        const message = formatDirectJoinDiagnosticError(diag);
+        setDirectJoinError(message);
+        if (opts?.cardTournamentId) {
+          setCardJoinError({ tournamentId: opts.cardTournamentId, message });
+        }
+      };
+
+      setIsJoiningDirectSeat(true);
+      setDirectJoinError(null);
+      if (opts?.cardTournamentId) {
+        setCardJoinError(null);
+      }
+
+      try {
+        const tok =
+          target.participantToken?.trim() ||
+          getStoredParticipantToken(target.tournamentId) ||
+          getParticipantTokenFromUrl(target.tournamentId) ||
+          '';
+
+        let effectiveTarget: ParticipantSeatBannerData = target;
+        let detailForDiag: OnlineTournamentDetail | undefined = opts?.preloadedDetail;
+
+        // Ververs toernooi-detail wanneer tafel/richting nog ontbreken (bijv. TD startte net het toernooi)
+        if ((!effectiveTarget.tableId || !effectiveTarget.direction) && tok && !detailForDiag) {
+          try {
+            const refreshed = await fetchOnlineTournamentDetail(target.tournamentId, {
+              ...(workerUrl ? { workerUrl } : {}),
+              ...(fetchImpl ? { fetchImpl } : {}),
+              participantToken: tok,
+            });
+            detailForDiag = refreshed;
+            const rebuilt = buildBannerFromDetail(
+              refreshed,
+              tok,
+              slot ?? target.selectedPlayerSlot ?? getStoredParticipantPlayerSlot(refreshed.id, tok)
+            );
+            effectiveTarget = rebuilt.banner;
+            setParticipantSeatBanner(rebuilt.banner);
+          } catch (refreshErr) {
+            console.error('[MyBridge] Go to my table detail refresh failed:', {
+              tournamentId: target.tournamentId,
+              error: refreshErr,
+            });
+            const msg = translateApiError(refreshErr);
+            setDirectJoinError(msg);
+            if (opts?.cardTournamentId) {
+              setCardJoinError({ tournamentId: opts.cardTournamentId, message: msg });
+            }
+            return;
+          }
+        }
+
+        const evalResult = evaluateDirectTournamentJoin({
+          tournamentId: effectiveTarget.tournamentId,
+          participantToken: tok,
+          selectedMember: slot,
+          currentRound:
+            effectiveTarget.round ??
+            detailForDiag?.currentAssignment?.round ??
+            detailForDiag?.currentRound ??
+            1,
+          pairId:
+            effectiveTarget.pairId ??
+            detailForDiag?.myRegistration?.pairId ??
+            getStoredParticipantPairId(effectiveTarget.tournamentId),
+          pairNo: effectiveTarget.pairNo ?? null,
+          tableId: effectiveTarget.tableId ?? null,
+          direction: effectiveTarget.direction ?? null,
+          player1Name: effectiveTarget.player1Name ?? null,
+          player2Name: effectiveTarget.player2Name ?? null,
+          pairLabel: effectiveTarget.pairLabel,
+          seatingCount:
+            effectiveTarget.seatingCount ??
+            ((detailForDiag?.seating?.length ?? 0) ||
+              (detailForDiag?.approvedRegistrations?.filter((r) => r.pairNumber !== undefined)
+                .length ?? 0)),
+          assignmentsCount:
+            effectiveTarget.assignmentsCount ??
+            ((detailForDiag?.movement?.assignments?.length ?? 0) ||
+              (detailForDiag?.currentAssignment ? 1 : 0)),
+          hasLaunchHandler: Boolean(onLaunchTournamentTable),
+        });
+
+        if (!evalResult.ok) {
+          reportBlocked(evalResult.diagnostic);
+          return;
+        }
+
+        const { plan } = evalResult;
+        const res = await joinDirectTournamentSeat({
+          tournamentId: plan.tournamentId,
+          participantToken: plan.participantToken,
+          tableId: plan.tableId,
+          round: plan.round,
+          seat: plan.seat,
+          playerName: plan.playerName,
+          workerUrl: effectiveWorkerUrl,
+          ...(fetchImpl ? { fetchImpl } : {}),
+        });
+        if (!res.ok) {
+          reportBlocked({
+            reason: 'JOIN_API_ERROR',
+            tournamentId: plan.tournamentId,
+            hasParticipantToken: true,
+            selectedMember: slot,
+            currentRound: plan.round,
+            pairId:
+              effectiveTarget.pairId ??
+              getStoredParticipantPairId(effectiveTarget.tournamentId) ??
+              null,
+            pairNo: effectiveTarget.pairNo ?? null,
+            tableId: plan.tableId,
+            direction: plan.direction,
+            seatingCount: effectiveTarget.seatingCount ?? detailForDiag?.seating?.length ?? 0,
+            assignmentsCount:
+              effectiveTarget.assignmentsCount ??
+              detailForDiag?.movement?.assignments?.length ??
+              0,
+            errorCode: res.errorCode,
+            errorMessage: res.errorMessage,
+          });
+          return;
+        }
+        onLaunchTournamentTable?.(res.launch);
+      } catch (err) {
+        console.error('[MyBridge] Go to my table unexpected error:', {
+          tournamentId: target.tournamentId,
+          slot,
+          error: err,
+        });
+        const msg = translateApiError(err);
+        setDirectJoinError(msg);
+        if (opts?.cardTournamentId) {
+          setCardJoinError({ tournamentId: opts.cardTournamentId, message: msg });
+        }
+      } finally {
+        setIsJoiningDirectSeat(false);
+      }
+    },
+    [
+      buildBannerFromDetail,
+      effectiveWorkerUrl,
+      fetchImpl,
+      formatDirectJoinDiagnosticError,
+      getParticipantTokenFromUrl,
+      onLaunchTournamentTable,
+      translateApiError,
+      workerUrl,
+    ]
+  );
+
   useEffect(() => {
     const rawSearch =
       initialUrlSearch ?? (typeof window !== 'undefined' ? window.location.search : '');
@@ -266,53 +549,56 @@ export function OnlineTournamentsView({
           participantToken: tok,
         });
         if (cancelled) return;
-        const resolved = resolveParticipantTableForRound(detail);
-        const myReg = detail.myRegistration;
-        if (resolved || myReg) {
-          const p1 = myReg?.playerName?.trim() || '';
-          const p2 = myReg?.partnerName?.trim() || '';
-          const pairLabel = myReg
-            ? p2
-              ? `${p1} & ${p2}`
-              : p1
-            : resolved
-              ? `#${resolved.pairNo}`
-              : detail.title;
-          const storedSlot = getStoredParticipantPlayerSlot(detail.id, tok);
-          setParticipantSeatBanner({
-            tournamentId: detail.id,
-            tournamentTitle: detail.title,
-            participantToken: tok,
-            ...(p1 ? { player1Name: p1 } : {}),
-            ...(p2 ? { player2Name: p2 } : {}),
-            pairLabel,
-            round: resolved?.round ?? null,
-            tableId: resolved?.tableId ?? null,
-            direction: resolved?.direction ?? null,
-            pairNo: resolved?.pairNo ?? null,
-            selectedPlayerSlot: storedSlot,
-          });
+        const storedSlot = getStoredParticipantPlayerSlot(detail.id, tok);
+        const { banner, resolved } = buildBannerFromDetail(detail, tok, storedSlot);
+        if (resolved || detail.myRegistration) {
+          setParticipantSeatBanner(banner);
+          if (storedSlot && resolved && resolved.direction !== 'BYE' && onLaunchTournamentTable) {
+            void launchDirectTournamentSeat(banner, storedSlot, { preloadedDetail: detail });
+          }
         }
-      } catch {
-        // Stille fallback als token/toernooi niet direct opgehaald kan worden
+      } catch (err) {
+        console.warn('[MyBridge] Deep-link detail ophalen mislukt:', {
+          tournamentId: tid,
+          error: err,
+        });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [initialUrlSearch, workerUrl, fetchImpl]);
+  }, [
+    buildBannerFromDetail,
+    initialUrlSearch,
+    workerUrl,
+    fetchImpl,
+    launchDirectTournamentSeat,
+    onLaunchTournamentTable,
+  ]);
 
   const handleSelectPlayerSlot = (slot: ParticipantPlayerSlot): void => {
+    setDirectJoinError(null);
+    setCardJoinError(null);
+    let updatedBanner: ParticipantSeatBannerData | null = null;
     setParticipantSeatBanner((prev) => {
       if (!prev) return prev;
       if (prev.participantToken) {
         saveStoredParticipantPlayerSlot(prev.tournamentId, prev.participantToken, slot);
       }
-      return { ...prev, selectedPlayerSlot: slot };
+      updatedBanner = { ...prev, selectedPlayerSlot: slot };
+      return updatedBanner;
     });
+    const current =
+      updatedBanner ??
+      (participantSeatBanner ? { ...participantSeatBanner, selectedPlayerSlot: slot } : null);
+    if (current && onLaunchTournamentTable) {
+      void launchDirectTournamentSeat(current, slot);
+    }
   };
 
   const handleSwitchPlayerSlot = (): void => {
+    setDirectJoinError(null);
+    setCardJoinError(null);
     setParticipantSeatBanner((prev) => {
       if (!prev) return prev;
       if (prev.participantToken) {
@@ -320,6 +606,81 @@ export function OnlineTournamentsView({
       }
       return { ...prev, selectedPlayerSlot: null };
     });
+  };
+
+  const handleOpenTournamentSeatForCard = async (item: OnlineTournamentSummary): Promise<void> => {
+    const tok = getStoredParticipantToken(item.id) || getParticipantTokenFromUrl(item.id);
+    if (!onLaunchTournamentTable) {
+      onGoToPlayerTable?.(item);
+      return;
+    }
+    if (!tok) {
+      const diag: DirectTournamentJoinDiagnostic = {
+        reason: 'MISSING_PARTICIPANT_TOKEN',
+        tournamentId: item.id,
+        hasParticipantToken: false,
+        selectedMember: null,
+        currentRound: null,
+        pairId: getStoredParticipantPairId(item.id),
+        pairNo: null,
+        tableId: null,
+        direction: null,
+        seatingCount: 0,
+        assignmentsCount: 0,
+      };
+      console.warn('[MyBridge] Go to my table blocked (card):', diag);
+      const msg = formatDirectJoinDiagnosticError(diag);
+      setCardJoinError({ tournamentId: item.id, message: msg });
+      setDirectJoinError(msg);
+      return;
+    }
+    setDirectJoinError(null);
+    setCardJoinError(null);
+    try {
+      const detail = await fetchOnlineTournamentDetail(item.id, {
+        ...clientOpts,
+        participantToken: tok,
+      });
+      const storedSlot = getStoredParticipantPlayerSlot(detail.id, tok);
+      const { banner } = buildBannerFromDetail(detail, tok, storedSlot);
+      setParticipantSeatBanner(banner);
+      if (!storedSlot) {
+        const diag: DirectTournamentJoinDiagnostic = {
+          reason: 'MISSING_PLAYER_SLOT',
+          tournamentId: detail.id,
+          hasParticipantToken: true,
+          selectedMember: null,
+          currentRound: banner.round ?? detail.currentRound ?? 1,
+          pairId: banner.pairId ?? null,
+          pairNo: banner.pairNo ?? null,
+          tableId: banner.tableId ?? null,
+          direction: banner.direction ?? null,
+          seatingCount: detail.seating?.length ?? 0,
+          assignmentsCount: detail.movement?.assignments?.length ?? 0,
+        };
+        console.warn('[MyBridge] Go to my table wacht op spelerkeuze:', diag);
+        setCardJoinError({
+          tournamentId: item.id,
+          message: formatDirectJoinDiagnosticError(diag),
+        });
+        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+      await launchDirectTournamentSeat(banner, storedSlot, {
+        preloadedDetail: detail,
+        cardTournamentId: item.id,
+      });
+    } catch (err) {
+      console.error('[MyBridge] Go to my table detail fetch failed (card):', {
+        tournamentId: item.id,
+        error: err,
+      });
+      const msg = translateApiError(err);
+      setDirectJoinError(msg);
+      setCardJoinError({ tournamentId: item.id, message: msg });
+    }
   };
 
   const localizedSeatLabel = (seat: OnlineSeatCode): string => {
@@ -773,20 +1134,49 @@ export function OnlineTournamentsView({
                   {t('onlineTournaments.wisselSpelerKnop')}
                 </button>
               )}
-              {onGoToPlayerTable && (
+              {(onLaunchTournamentTable || onGoToPlayerTable) && (
                 <button
                   type="button"
+                  data-testid="online-banner-go-to-table-btn"
+                  disabled={isJoiningDirectSeat}
                   onClick={() => {
-                    const match = tournaments.find((item) => item.id === participantSeatBanner.tournamentId);
-                    if (match) onGoToPlayerTable(match);
+                    if (onLaunchTournamentTable) {
+                      void launchDirectTournamentSeat(participantSeatBanner, chosenSlot ?? null);
+                      return;
+                    }
+                    const match = tournaments.find(
+                      (item) => item.id === participantSeatBanner.tournamentId
+                    );
+                    if (match) {
+                      onGoToPlayerTable?.(match);
+                    } else {
+                      console.warn('[MyBridge] Go to my table blocked (no launch handler / no matching tournament):', {
+                        tournamentId: participantSeatBanner.tournamentId,
+                        chosenSlot,
+                      });
+                      setDirectJoinError(t('onlineTournaments.directTafelVerbindenFout'));
+                    }
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold cursor-pointer disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>
+                  <span>
+                    {isJoiningDirectSeat
+                      ? t('onlineTournaments.directTafelVerbindenBezig')
+                      : t('onlineTournaments.gaNaarMijnTafelKnop')}
+                  </span>
                 </button>
               )}
             </div>
+            {directJoinError && (
+              <div
+                data-testid="online-direct-join-error"
+                role="alert"
+                className="w-full px-2.5 py-1.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-[11px] text-red-900 dark:text-red-200"
+              >
+                {directJoinError}
+              </div>
+            )}
           </div>
         );
       })()}
@@ -985,8 +1375,9 @@ export function OnlineTournamentsView({
                       <button
                         type="button"
                         data-testid={`online-go-to-table-btn-${item.id}`}
-                        onClick={() => onGoToPlayerTable?.(item)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                        disabled={isJoiningDirectSeat}
+                        onClick={() => void handleOpenTournamentSeatForCard(item)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer disabled:opacity-50"
                       >
                         <Play className="w-3.5 h-3.5" />
                         <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>
@@ -1026,6 +1417,15 @@ export function OnlineTournamentsView({
                     <span>{t('onlineTournaments.tdKnop')}</span>
                   </button>
                 </div>
+                {cardJoinError && cardJoinError.tournamentId === item.id && (
+                  <div
+                    data-testid={`online-card-join-error-${item.id}`}
+                    role="alert"
+                    className="px-2.5 py-1.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-[11px] text-red-900 dark:text-red-200"
+                  >
+                    {cardJoinError.message}
+                  </div>
+                )}
               </article>
             );
           })}
@@ -1396,12 +1796,13 @@ export function OnlineTournamentsView({
                   <button
                     type="button"
                     data-testid="online-modal-go-to-table-btn"
+                    disabled={isJoiningDirectSeat}
                     onClick={() => {
                       const target = activeRegisterTournament;
                       setActiveRegisterTournament(null);
-                      onGoToPlayerTable?.(target);
+                      void handleOpenTournamentSeatForCard(target);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer disabled:opacity-50"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{t('onlineTournaments.gaNaarMijnTafelKnop')}</span>

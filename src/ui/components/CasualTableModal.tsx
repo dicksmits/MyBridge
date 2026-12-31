@@ -34,8 +34,40 @@ import {
   type StoredCasualSeatToken,
   type StoredCasualSeatTokensMap,
 } from '../../network/casualTableClient';
+import { getStoredParticipantToken } from '../../network/onlineTournamentClient';
 
 export type CasualModalView = 'lobby' | 'create' | 'join';
+
+function resolveManagedTournamentJoinContext(
+  managedByTournament: boolean | undefined,
+  detailTournamentId?: string
+): { tournamentId?: string; participantToken?: string } {
+  if (!managedByTournament) return {};
+  let tournamentId = detailTournamentId?.trim() || '';
+  let participantToken = '';
+  if (typeof window !== 'undefined' && window.location?.search) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlTid = params.get('onlineTournament')?.trim() ?? '';
+      const urlTok = params.get('token')?.trim() ?? '';
+      if (!tournamentId && urlTid) {
+        tournamentId = urlTid;
+      }
+      if (urlTok && (!tournamentId || !urlTid || urlTid === tournamentId)) {
+        participantToken = urlTok;
+      }
+    } catch {
+      // Geen geldige URL-context
+    }
+  }
+  if (!participantToken && tournamentId) {
+    participantToken = getStoredParticipantToken(tournamentId) ?? '';
+  }
+  return {
+    ...(tournamentId ? { tournamentId } : {}),
+    ...(participantToken ? { participantToken } : {}),
+  };
+}
 
 function resolveCasualErrorText(
   errorCode: string | null | undefined,
@@ -949,7 +981,23 @@ export function CasualTableModal({
     setJoinSubmitting(true);
     setJoinError(null);
     try {
-      const res = await joinCasualTable(activeTableId, payload, { workerUrl });
+      const tournamentCtx = resolveManagedTournamentJoinContext(
+        joinDetail?.managedByTournament,
+        joinDetail?.tournamentId
+      );
+      const res = await joinCasualTable(
+        activeTableId,
+        {
+          ...payload,
+          ...(tournamentCtx.tournamentId ? { tournamentId: tournamentCtx.tournamentId } : {}),
+        },
+        {
+          workerUrl,
+          ...(tournamentCtx.participantToken
+            ? { participantToken: tournamentCtx.participantToken }
+            : {}),
+        }
+      );
       if (!res.ok) {
         setJoinError({ code: res.errorCode, message: res.errorMessage });
         return;
@@ -960,6 +1008,10 @@ export function CasualTableModal({
         token: res.token,
         seat: res.seat,
         name: payload.name,
+        ...(tournamentCtx.tournamentId ? { tournamentId: tournamentCtx.tournamentId } : {}),
+        ...(tournamentCtx.participantToken
+          ? { participantToken: tournamentCtx.participantToken }
+          : {}),
       });
     } finally {
       setJoinSubmitting(false);
@@ -973,10 +1025,25 @@ export function CasualTableModal({
     setJoinError(null);
     try {
       const viewerName = initialPlayerName.trim() || t('liveTable.kijkerLabel');
+      const isActiveManagedTournament =
+        targetTableId === activeTableId && joinDetail?.managedByTournament === true;
+      const tournamentCtx = resolveManagedTournamentJoinContext(
+        isActiveManagedTournament,
+        joinDetail?.tournamentId
+      );
       const res = await joinCasualTable(
         targetTableId,
-        { name: viewerName, seat: 'spec' },
-        { workerUrl }
+        {
+          name: viewerName,
+          seat: 'spec',
+          ...(tournamentCtx.tournamentId ? { tournamentId: tournamentCtx.tournamentId } : {}),
+        },
+        {
+          workerUrl,
+          ...(tournamentCtx.participantToken
+            ? { participantToken: tournamentCtx.participantToken }
+            : {}),
+        }
       );
       if (!res.ok) {
         const errObj = { code: res.errorCode, message: res.errorMessage };
@@ -1002,6 +1069,10 @@ export function CasualTableModal({
         token: res.token,
         seat: 'spec',
         name: viewerName,
+        ...(tournamentCtx.tournamentId ? { tournamentId: tournamentCtx.tournamentId } : {}),
+        ...(tournamentCtx.participantToken
+          ? { participantToken: tournamentCtx.participantToken }
+          : {}),
       });
     } finally {
       setWatchingTableId(null);

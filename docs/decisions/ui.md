@@ -2835,6 +2835,12 @@ Status: actief
 Bron: sessie 469
 Besluit: Bestaande `data-testid="td-online-copy-link-${pairId}"` behouden —
 Reden: achterwaartse compatibiliteit met `test/sessie451OnlineTournamentsFixes.test.tsx`.
+
+### UI-S470-1
+Status: actief
+Bron: sessie 470
+Besluit: In toernooi-modus is `live-exit-btn` verborgen en blijft uitsluitend `live-switch-player-btn` zichtbaar in de kop —
+Reden: voorkomt dat toernooideelnemers per ongeluk naar de vrije-tafel-lobby gaan of robots/stoelen wijzigen, terwijl een foutieve partnerkeuze direct te herstellen blijft.
 <!-- END GENERATED DECISIONS -->
 
 

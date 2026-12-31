@@ -3077,5 +3077,12 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     deelnemerStoelOost: 'East (E)',
     deelnemerStoelZuid: 'South (S)',
     deelnemerStoelWest: 'West (W)',
+    directTafelVerbindenBezig: 'Connecting to your playing table…',
+    directTafelStoelBezetFout: 'This seat is already taken. Use "Switch player" if your partner is already playing under this name.',
+    directTafelVerbindenFout: 'Could not connect directly to the playing table.',
+    directTafelGeenToewijzingFout: 'No table assignment found for your pair in round {round}. Check whether the TD has saved the seating and movement.',
+    directTafelByeFout: 'Your pair has a BYE in round {round} and is not seated at a table this round.',
+    directTafelGeenTokenFout: 'Participant token is missing for this tournament. Please reopen your personal pair link.',
+    directTafelKiesSpelerFout: 'Please select who you are above (player 1 or player 2) first to sit directly at your table.',
   },
 };
