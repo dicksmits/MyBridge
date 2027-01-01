@@ -3459,6 +3459,155 @@ export async function resolveOnlineFlag(
   );
 }
 
+export const TD_CALL_REASON_CODES = [
+  'WRONG_BID',
+  'REVOKE',
+  'MISEXPLANATION',
+  'SLOW_PLAY',
+  'CONNECTION',
+  'OTHER',
+] as const;
+
+export type TdCallReasonCode = (typeof TD_CALL_REASON_CODES)[number];
+
+/**
+ * Bouwt de veilige `#`-URL waarmee de TD direct naar een toernooitafel gaat als toeschouwer (`role=spec`),
+ * zonder ooit het `tdk_...`-token in de URL te plaatsen.
+ */
+export function buildTdGoToTableUrl(params: {
+  baseUrl?: string;
+  serverUrl?: string;
+  tournamentId: string;
+  tableId: string;
+}): string {
+  const base =
+    params.baseUrl?.trim() ||
+    (typeof window !== 'undefined' && window.location?.origin
+      ? `${window.location.origin}${window.location.pathname || '/'}`
+      : '/');
+  const parsed = new URL(base, 'http://localhost');
+  const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(base);
+  const hashParams = new URLSearchParams();
+  if (params.serverUrl?.trim()) {
+    hashParams.set('server', params.serverUrl.trim());
+  }
+  hashParams.set('table', params.tableId.trim());
+  hashParams.set('tournament', params.tournamentId.trim());
+  hashParams.set('role', 'spec');
+  parsed.hash = hashParams.toString();
+  if (isAbsolute) {
+    return parsed.toString();
+  }
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+/**
+ * Roept de TD / arbiter aan tafel op via POST /tournaments/:id/flags (speler met X-Participant-Token of TD met X-TD-Token).
+ */
+export async function callTournamentDirector(
+  tournamentId: string,
+  input: { tableId: string; boardNo?: number; reason: string; note?: string },
+  auth: { participantToken?: string; tdToken?: string },
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineTournamentFlag> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const cleanTableId = input.tableId.trim();
+  const cleanReason = input.reason.trim();
+  const cleanNote = input.note?.trim() ?? '';
+  if (!cleanTableId) {
+    throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
+  }
+  if (!cleanReason) {
+    throw new OnlineTournamentApiError('MISSING_REASON', 'Reason is required', 400);
+  }
+  const composedReason = cleanNote ? `${cleanReason}: ${cleanNote}` : cleanReason;
+  const baseUrl = resolveBaseUrl(opts);
+
+  const participantTok = auth.participantToken?.trim() ?? '';
+  const tdTok = auth.tdToken?.trim() ?? '';
+  const headers: Record<string, string> = tdTok
+    ? buildTdAuthHeaders(trimmedId, tdTok, opts, true)
+    : {
+        'Content-Type': 'application/json',
+        ...(participantTok ? { 'X-Participant-Token': participantTok } : {}),
+      };
+
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/flags`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        tableId: cleanTableId,
+        ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
+        reason: composedReason,
+        ...(cleanNote ? { note: cleanNote } : {}),
+      }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const flagObj = (data.flag ?? data) as Record<string, unknown>;
+  return {
+    flagId: asNonEmptyString(flagObj.flagId) ?? asNonEmptyString(flagObj.id) ?? '',
+    tableId: cleanTableId,
+    ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
+    reason: asNonEmptyString(flagObj.reason) ?? composedReason,
+    status: asNonEmptyString(flagObj.status)?.toUpperCase() ?? 'OPEN',
+    createdAt: asFiniteNumber(flagObj.createdAt) ?? Date.now(),
+  };
+}
+
+/**
+ * Neemt het laatste bod terug op een toernooitafel (TD-modus: X-TD-Token).
+ */
+export async function undoOnlineTableBid(
+  tournamentId: string,
+  tableId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const cleanTableId = tableId.trim();
+  if (!cleanTableId) {
+    throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
+  }
+  const baseUrl = resolveBaseUrl(opts);
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/tables/${encodeURIComponent(cleanTableId)}/undo-bid`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+    },
+    opts
+  );
+}
+
+/**
+ * Neemt de laatst gespeelde kaart terug op een toernooitafel (TD-modus: X-TD-Token).
+ */
+export async function undoOnlineTableCard(
+  tournamentId: string,
+  tableId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const cleanTableId = tableId.trim();
+  if (!cleanTableId) {
+    throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
+  }
+  const baseUrl = resolveBaseUrl(opts);
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/tables/${encodeURIComponent(cleanTableId)}/undo-card`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+    },
+    opts
+  );
+}
+
+
 /**
  * Start de volgende ronde via POST /tournaments/:id/rounds/:n/advance.
  */

@@ -715,5 +715,11 @@ Status: actief
 Bron: sessie 480
 Besluit: Na succesvolle verwijdering ruimt `cleanupLocalStorageForTournament` gericht alle lokale sleutels op dat `tournamentId` op —
 Reden: voorkomt verweesde `tdk_...`-tokens en oude tafelsessies.
+
+### TRN-S481-1
+Status: actief
+Bron: sessie 481
+Besluit: Oproepen aan tafel hergebruiken `POST /tournaments/:id/flags` en `PATCH /tournaments/:id/flags/:flagId` met `X-Participant-Token` of `X-TD-Token` —
+Reden: sluit direct aan bij het bestaande review-flags-contract in `onlineTournamentClient.ts`.
 <!-- END GENERATED DECISIONS -->
 

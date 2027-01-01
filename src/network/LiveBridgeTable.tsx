@@ -16,7 +16,9 @@ import {
   Play,
   RefreshCw,
   Send,
+  Shield,
   Trash2,
+  Undo2,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -115,12 +117,19 @@ import {
   resolveNetworkRobotTurn,
 } from './networkRobotExecutor';
 import {
+  callTournamentDirector,
   getStoredParticipantToken,
   getStoredTdToken,
+  isTournamentTdToken,
   postBoardResult,
+  resolveOnlineFlag,
+  undoOnlineTableBid,
+  undoOnlineTableCard,
   type OnlineBoardResultAuth,
   type OnlineBoardResultPayload,
+  type OnlineTournamentFlag,
 } from './onlineTournamentClient';
+import { CallTdModal } from './CallTdModal';
 
 export type BoardResultSyncState = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -264,6 +273,9 @@ export interface LiveBridgeTableProps {
   boardResultFetchImpl?: typeof fetch;
   initialBoardResultSyncState?: BoardResultSyncState;
   initialBoardResultSyncError?: string | null;
+  initialOpenTdCall?: OnlineTournamentFlag | null;
+  arbiterFetchImpl?: typeof fetch;
+  onOpenTdCallChange?: (flag: OnlineTournamentFlag | null) => void;
   onExit?: () => void;
   onSwitchPlayer?: () => void;
 }
@@ -392,6 +404,9 @@ export function LiveBridgeTable({
   boardResultFetchImpl,
   initialBoardResultSyncState = 'idle',
   initialBoardResultSyncError = null,
+  initialOpenTdCall = null,
+  arbiterFetchImpl,
+  onOpenTdCallChange,
   onExit,
   onSwitchPlayer,
 }: LiveBridgeTableProps): ReactElement {
@@ -448,6 +463,14 @@ export function LiveBridgeTable({
   );
   const submittedBoardResultKeysRef = useRef<Set<string>>(new Set());
   const lastBoardResultSubmissionRef = useRef<TournamentBoardResultSubmission | null>(null);
+  const [openTdCall, setOpenTdCall] = useState<OnlineTournamentFlag | null>(initialOpenTdCall);
+  const [callTdModalOpen, setCallTdModalOpen] = useState<boolean>(false);
+  const [callTdBusy, setCallTdBusy] = useState<boolean>(false);
+  const [callTdError, setCallTdError] = useState<string | null>(null);
+  const [arbiterBusy, setArbiterBusy] = useState<boolean>(false);
+  const [arbiterNotice, setArbiterNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
+    null
+  );
 
   const debugEnabled = isNetworkDebugEnabled();
   const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
@@ -958,6 +981,184 @@ export function LiveBridgeTable({
     Boolean(tournamentId.trim()) ||
     Boolean(participantTokenProp?.trim()) ||
     isPlayerTokenMode;
+  const effectiveTdArbiterToken = useMemo(() => {
+    const propTok = tdTokenProp?.trim() ?? '';
+    if (isTournamentTdToken(propTok)) return propTok;
+    const tid = tournamentId.trim();
+    if (!tid) return '';
+    const storedTok = getStoredTdToken(tid)?.trim() ?? '';
+    return isTournamentTdToken(storedTok) ? storedTok : '';
+  }, [tdTokenProp, tournamentId]);
+  const isTdArbiterMode = isManagedByTournament && Boolean(effectiveTdArbiterToken);
+  const totalPlayedCards =
+    tableState.trick.length + (tableState.tricksWon.NS + tableState.tricksWon.EW) * 4;
+  const canUndoBid = isTdArbiterMode && isBiddingPhase && tableState.auction.length >= 1 && !arbiterBusy;
+  const canUndoCard = isTdArbiterMode && isPlayPhase && totalPlayedCards >= 1 && !arbiterBusy;
+  const canResolveTdCall = isTdArbiterMode && Boolean(openTdCall) && !arbiterBusy;
+
+  const updateOpenTdCall = useCallback(
+    (next: OnlineTournamentFlag | null) => {
+      setOpenTdCall(next);
+      onOpenTdCallChange?.(next);
+    },
+    [onOpenTdCallChange]
+  );
+
+  const handleCallTdSubmit = useCallback(
+    async (payload: { reasonCode: string; reasonLabel: string; note: string }): Promise<void> => {
+      const tid = tournamentId.trim();
+      const activeTableId = (tableState.tableId || tableId).trim();
+      if (!tid || !activeTableId) {
+        setCallTdError(t('liveTable.roepTdFoutAlgemeen'));
+        return;
+      }
+      setCallTdBusy(true);
+      setCallTdError(null);
+      try {
+        const participantTok =
+          participantTokenProp?.trim() ||
+          getStoredParticipantToken(tid)?.trim() ||
+          playerToken.trim();
+        const created = await callTournamentDirector(
+          tid,
+          {
+            tableId: activeTableId,
+            ...(typeof tableState.boardNo === 'number' && tableState.boardNo > 0
+              ? { boardNo: tableState.boardNo }
+              : {}),
+            reason: payload.reasonLabel,
+            ...(payload.note ? { note: payload.note } : {}),
+          },
+          effectiveTdArbiterToken
+            ? { tdToken: effectiveTdArbiterToken }
+            : { participantToken: participantTok },
+          {
+            workerUrl: serverUrl.trim() || resolveWorkerUrl(),
+            ...(arbiterFetchImpl ?? boardResultFetchImpl
+              ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
+              : {}),
+          }
+        );
+        updateOpenTdCall(created);
+        setCallTdModalOpen(false);
+      } catch (err) {
+        setCallTdError(
+          err instanceof Error && err.message.trim()
+            ? err.message
+            : t('liveTable.roepTdFoutAlgemeen')
+        );
+      } finally {
+        setCallTdBusy(false);
+      }
+    },
+    [
+      arbiterFetchImpl,
+      boardResultFetchImpl,
+      effectiveTdArbiterToken,
+      participantTokenProp,
+      playerToken,
+      serverUrl,
+      t,
+      tableId,
+      tableState.boardNo,
+      tableState.tableId,
+      tournamentId,
+      updateOpenTdCall,
+    ]
+  );
+
+  const handleArbiterUndoBid = useCallback(async (): Promise<void> => {
+    const tid = tournamentId.trim();
+    const activeTableId = (tableState.tableId || tableId).trim();
+    if (!canUndoBid || !tid || !activeTableId) return;
+    setArbiterBusy(true);
+    setArbiterNotice(null);
+    try {
+      await undoOnlineTableBid(tid, activeTableId, effectiveTdArbiterToken, {
+        workerUrl: serverUrl.trim() || resolveWorkerUrl(),
+        ...(arbiterFetchImpl ?? boardResultFetchImpl
+          ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
+          : {}),
+      });
+      setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
+    } catch {
+      setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+    } finally {
+      setArbiterBusy(false);
+    }
+  }, [
+    arbiterFetchImpl,
+    boardResultFetchImpl,
+    canUndoBid,
+    effectiveTdArbiterToken,
+    serverUrl,
+    t,
+    tableId,
+    tableState.tableId,
+    tournamentId,
+  ]);
+
+  const handleArbiterUndoCard = useCallback(async (): Promise<void> => {
+    const tid = tournamentId.trim();
+    const activeTableId = (tableState.tableId || tableId).trim();
+    if (!canUndoCard || !tid || !activeTableId) return;
+    setArbiterBusy(true);
+    setArbiterNotice(null);
+    try {
+      await undoOnlineTableCard(tid, activeTableId, effectiveTdArbiterToken, {
+        workerUrl: serverUrl.trim() || resolveWorkerUrl(),
+        ...(arbiterFetchImpl ?? boardResultFetchImpl
+          ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
+          : {}),
+      });
+      setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
+    } catch {
+      setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+    } finally {
+      setArbiterBusy(false);
+    }
+  }, [
+    arbiterFetchImpl,
+    boardResultFetchImpl,
+    canUndoCard,
+    effectiveTdArbiterToken,
+    serverUrl,
+    t,
+    tableId,
+    tableState.tableId,
+    tournamentId,
+  ]);
+
+  const handleArbiterResolveCall = useCallback(async (): Promise<void> => {
+    const tid = tournamentId.trim();
+    if (!canResolveTdCall || !openTdCall || !tid) return;
+    setArbiterBusy(true);
+    setArbiterNotice(null);
+    try {
+      await resolveOnlineFlag(tid, openTdCall.flagId, { status: 'RESOLVED' }, effectiveTdArbiterToken, {
+        workerUrl: serverUrl.trim() || resolveWorkerUrl(),
+        ...(arbiterFetchImpl ?? boardResultFetchImpl
+          ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
+          : {}),
+      });
+      updateOpenTdCall(null);
+      setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
+    } catch {
+      setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+    } finally {
+      setArbiterBusy(false);
+    }
+  }, [
+    arbiterFetchImpl,
+    boardResultFetchImpl,
+    canResolveTdCall,
+    effectiveTdArbiterToken,
+    openTdCall,
+    serverUrl,
+    t,
+    tournamentId,
+    updateOpenTdCall,
+  ]);
   const canManageCasualBots =
     !isManagedByTournament &&
     isPlayer &&
@@ -2456,6 +2657,21 @@ export function LiveBridgeTable({
             </>
           )}
 
+          {isManagedByTournament && (
+            <button
+              type="button"
+              data-testid="live-call-td-btn"
+              onClick={() => {
+                setCallTdError(null);
+                setCallTdModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-300/60 bg-amber-500/20 hover:bg-amber-500/35 text-xs font-semibold text-amber-100 whitespace-nowrap cursor-pointer"
+            >
+              <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.roepTdKnop')}</span>
+            </button>
+          )}
+
           {tableState.role !== 'spec' && (
             <button
               type="button"
@@ -2678,6 +2894,88 @@ export function LiveBridgeTable({
         >
           {SEAT_ORDER.map((seat) => renderSeatStripItem(seat))}
         </section>
+
+        {/* Rustige statusbanner bij openstaande TD-oproep (Zero Layout Shift) */}
+        {isManagedByTournament && openTdCall && (
+          <div
+            data-testid="live-td-call-banner"
+            role="status"
+            className="min-h-[38px] px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/50 text-amber-950 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
+          >
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <Flag className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span className="font-semibold">{t('liveTable.tdOpgeroepenBanner')}</span>
+              {openTdCall.reason && (
+                <span className="text-amber-900/85 dark:text-amber-200/85 truncate">
+                  — {openTdCall.reason}
+                </span>
+              )}
+            </span>
+            {typeof openTdCall.boardNo === 'number' && openTdCall.boardNo > 0 && (
+              <span className="font-mono text-[11px] tabular-nums text-amber-800 dark:text-amber-300 shrink-0">
+                #{openTdCall.boardNo}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Compact Arbiter-paneel — uitsluitend in TD-modus (tdk_...) */}
+        {isTdArbiterMode && (
+          <section
+            data-testid="live-td-arbiter-panel"
+            className="px-3 py-2 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <span className="inline-flex items-center gap-1.5 font-bold">
+              <Shield className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span>{t('liveTable.arbiterPaneelTitel')}</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="live-td-undo-bid-btn"
+                disabled={!canUndoBid}
+                onClick={() => void handleArbiterUndoBid()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-slate-900 dark:text-slate-100 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <Undo2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('liveTable.arbiterBodTerugnemenKnop')}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="live-td-undo-card-btn"
+                disabled={!canUndoCard}
+                onClick={() => void handleArbiterUndoCard()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-slate-900 dark:text-slate-100 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <Undo2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('liveTable.arbiterKaartTerugnemenKnop')}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="live-td-resolve-call-btn"
+                disabled={!canResolveTdCall}
+                onClick={() => void handleArbiterResolveCall()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('liveTable.arbiterOproepAfhandelenKnop')}</span>
+              </button>
+            </div>
+            {arbiterNotice && (
+              <span
+                role="status"
+                data-testid="live-td-arbiter-notice"
+                className={`text-[11px] font-semibold ${
+                  arbiterNotice.kind === 'error'
+                    ? 'text-red-700 dark:text-red-400'
+                    : 'text-emerald-800 dark:text-emerald-300'
+                }`}
+              >
+                {arbiterNotice.text}
+              </span>
+            )}
+          </section>
+        )}
 
         {/* Vaste hoogte TD-status-, sluit- en foutmelding (Zero Layout Shift) */}
         <div className="min-h-[44px]">
@@ -4221,6 +4519,20 @@ export function LiveBridgeTable({
             </div>
           </div>
         )}
+
+        <CallTdModal
+          open={callTdModalOpen}
+          boardNo={tableState.boardNo}
+          busy={callTdBusy}
+          error={callTdError}
+          onCancel={() => {
+            if (!callTdBusy) {
+              setCallTdModalOpen(false);
+              setCallTdError(null);
+            }
+          }}
+          onSubmit={(payload) => void handleCallTdSubmit(payload)}
+        />
       </main>
     </div>
   );

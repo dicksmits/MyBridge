@@ -2883,6 +2883,18 @@ Status: actief
 Bron: sessie 480
 Besluit: De bevestigingsdialoog toont een extra waarschuwing bij status `RUNNING` —
 Reden: verkleint het risico dat een actief toernooi tijdens een echte zitting per ongeluk wordt verwijderd.
+
+### UI-S481-1
+Status: actief
+Bron: sessie 481
+Besluit: Het **Arbiter-paneel** wordt uitsluitend getoond als een geldig `tdk_...`-token actief is (`isTournamentTdToken`) en `buildTdGoToTableUrl` zet nooit een `tdk_...`-token in de URL —
+Reden: voorkomt dat spelers arbiteracties zien of geheimen via URL's lekken.
+
+### UI-S481-2
+Status: actief
+Bron: sessie 481
+Besluit: De **Ga naar tafel**-weergave in het TD-overzicht gebruikt `formatDisplayTableId` zodat tafels als `T1` worden getoond in plaats van `<tournamentId>-T1` —
+Reden: consistent met Sessie 476c.
 <!-- END GENERATED DECISIONS -->
 
 

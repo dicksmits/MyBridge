@@ -39,6 +39,7 @@ import {
   buildOnlinePairShareUrl,
   buildOnlineSeatingSlots,
   buildOnlineTournamentShareUrl,
+  buildTdGoToTableUrl,
   buildWhatsAppShareUrl,
   createOnlineCompetition,
   createOnlineFlag,
@@ -152,6 +153,13 @@ export interface TdOnlineTournamentPanelProps {
   testFillRequestKey?: number;
   onLastResponse?: (entry: OnlineClientResponseLog) => void;
   onStatusChange?: (status: OnlineTournamentStatus, updated: OnlineTournamentSummary) => void;
+  onGoToTable?: (params: {
+    tournamentId: string;
+    tableId: string;
+    boardNo?: number;
+    flagId?: string;
+    url: string;
+  }) => void;
 }
 
 const STATUS_OPTIONS: readonly OnlineTournamentStatus[] = [
@@ -311,6 +319,7 @@ export function TdOnlineTournamentPanel({
   testFillRequestKey = 0,
   onLastResponse,
   onStatusChange,
+  onGoToTable,
 }: TdOnlineTournamentPanelProps): ReactElement {
   const { t, taal } = useTranslation();
   const trimmedTournamentId = tournamentId.trim();
@@ -3111,6 +3120,7 @@ export function TdOnlineTournamentPanel({
         const totalRoundsNum = detail?.rounds ?? (Number(rounds) || 1);
         const runtimeTables: OnlineRuntimeTable[] = detail?.tables ?? [];
         const flags = detail?.flags ?? [];
+        const openTdCalls = flags.filter((f) => f.status !== 'RESOLVED');
         const selectedTable = runtimeTables.find((tb) => tb.tableId === selectedTableId) ?? null;
         const allFinished =
           runtimeTables.length > 0 && runtimeTables.every((tb) => tb.status === 'FINISHED');
@@ -3284,6 +3294,92 @@ export function TdOnlineTournamentPanel({
                 </button>
               </div>
             </div>
+
+            {/* Openstaande TD-oproepen */}
+            {openTdCalls.length > 0 && (
+              <div
+                data-testid="td-open-calls-section"
+                className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/40 p-3 space-y-2"
+              >
+                <div className="font-bold text-amber-950 dark:text-amber-100 inline-flex items-center gap-1.5 tabular-nums">
+                  <Flag className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <span>
+                    {t('onlineTournaments.openOproepenTitel')} ({openTdCalls.length})
+                  </span>
+                </div>
+                <ul className="space-y-1.5">
+                  {openTdCalls.map((flag) => {
+                    const shortTable = flag.tableId
+                      ? formatDisplayTableId(flag.tableId, trimmedTournamentId)
+                      : null;
+                    const goToUrl = flag.tableId
+                      ? buildTdGoToTableUrl({
+                          ...(playerBaseUrl ? { baseUrl: playerBaseUrl } : {}),
+                          serverUrl: workerUrl,
+                          tournamentId: trimmedTournamentId,
+                          tableId: flag.tableId,
+                        })
+                      : '';
+                    return (
+                      <li
+                        key={flag.flagId}
+                        data-testid={`td-open-call-row-${flag.flagId}`}
+                        className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                          {shortTable && (
+                            <span className="font-mono font-bold text-amber-900 dark:text-amber-200 tabular-nums">
+                              {shortTable}
+                            </span>
+                          )}
+                          {typeof flag.boardNo === 'number' && flag.boardNo > 0 && (
+                            <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                              #{flag.boardNo}
+                            </span>
+                          )}
+                          <span className="text-slate-800 dark:text-slate-100 truncate">
+                            {flag.reason}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {flag.tableId && (
+                            <button
+                              type="button"
+                              data-testid={`td-open-call-goto-btn-${flag.flagId}`}
+                              onClick={() => {
+                                if (onGoToTable) {
+                                  onGoToTable({
+                                    tournamentId: trimmedTournamentId,
+                                    tableId: flag.tableId!,
+                                    ...(flag.boardNo !== undefined ? { boardNo: flag.boardNo } : {}),
+                                    flagId: flag.flagId,
+                                    url: goToUrl,
+                                  });
+                                } else if (typeof window !== 'undefined' && goToUrl) {
+                                  window.location.assign(goToUrl);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold cursor-pointer whitespace-nowrap"
+                            >
+                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                              <span>{t('onlineTournaments.gaNaarTafelKnop')}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleResolveFlag(flag.flagId)}
+                            className="px-2 py-1 rounded border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            {t('onlineTournaments.flagOplossenKnop')}
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
             {/* Compacte tafel-tabel (zonder losse QR-codes) */}
             <div
