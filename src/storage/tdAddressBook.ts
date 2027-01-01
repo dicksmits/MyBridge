@@ -697,6 +697,114 @@ export function upsertTdAddressBookPlayer(
   return finalizeBook(playerMap, pairMap, groupMap);
 }
 
+export function deleteTdAddressBookPlayer(
+  data: TdAddressBookData,
+  playerIdOrName: string
+): TdAddressBookData {
+  const target = playerIdOrName.trim();
+  if (!target) return data;
+  const targetLower = target.toLowerCase();
+  const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+  let removed = false;
+  for (const [k, pl] of playerMap.entries()) {
+    if (pl.id === target || pl.name.toLowerCase() === targetLower) {
+      playerMap.delete(k);
+      removed = true;
+    }
+  }
+  if (!removed) return data;
+  return finalizeBook(playerMap, pairMap, groupMap);
+}
+
+export function updateTdAddressBookPair(
+  data: TdAddressBookData,
+  input: {
+    id: string;
+    player1Name: string;
+    player2Name?: string;
+    player3Name?: string;
+    label?: string;
+  },
+  nowIso?: string
+): TdAddressBookData {
+  const targetId = input.id.trim();
+  const p1 = normalizeName(input.player1Name);
+  if (!targetId || !p1) return data;
+  const p2 = input.player2Name ? normalizeOptionalText(input.player2Name) : undefined;
+  const p3 = input.player3Name ? normalizeOptionalText(input.player3Name) : undefined;
+  const label = input.label !== undefined ? normalizeOptionalText(input.label) : undefined;
+  const iso = nowIso ? normalizeIso(nowIso, new Date().toISOString()) : new Date().toISOString();
+
+  const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+  let existingKey: string | null = null;
+  let existingPair: TdAddressBookPair | undefined;
+  for (const [k, pr] of pairMap.entries()) {
+    if (pr.id === targetId) {
+      existingKey = k;
+      existingPair = pr;
+      break;
+    }
+  }
+  if (!existingPair || !existingKey) return data;
+
+  const pl1 = mergePlayer(playerMap, { name: p1, lastUsedIso: iso });
+  const pl2 = p2 ? mergePlayer(playerMap, { name: p2, lastUsedIso: iso }) : undefined;
+  if (p3) mergePlayer(playerMap, { name: p3, lastUsedIso: iso });
+
+  pairMap.delete(existingKey);
+  const nextPair: TdAddressBookPair = {
+    id: existingPair.id,
+    player1Id: pl1.id,
+    ...(pl2?.id ? { player2Id: pl2.id } : {}),
+    player1Name: p1,
+    ...(p2 ? { player2Name: p2 } : {}),
+    ...(p3 ? { player3Name: p3 } : {}),
+    ...(label ? { label } : {}),
+    ...(existingPair.archived !== undefined ? { archived: existingPair.archived } : {}),
+    lastUsedIso: iso,
+  };
+  pairMap.set(pairDedupKey(p1, p2, p3), nextPair);
+  return finalizeBook(playerMap, pairMap, groupMap);
+}
+
+export function deleteTdAddressBookPair(
+  data: TdAddressBookData,
+  pairId: string
+): TdAddressBookData {
+  const targetId = pairId.trim();
+  if (!targetId) return data;
+  const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+  let removed = false;
+  for (const [k, pr] of pairMap.entries()) {
+    if (pr.id === targetId) {
+      pairMap.delete(k);
+      removed = true;
+    }
+  }
+  if (!removed) return data;
+  // Verwijder het paar ook uit alle groepen zodat er geen dode referenties achterblijven
+  for (const [gk, gr] of groupMap.entries()) {
+    if (gr.pairIds.includes(targetId)) {
+      groupMap.set(gk, {
+        ...gr,
+        pairIds: gr.pairIds.filter((id) => id !== targetId),
+      });
+    }
+  }
+  return finalizeBook(playerMap, pairMap, groupMap);
+}
+
+export function deleteTdAddressBookGroup(
+  data: TdAddressBookData,
+  groupId: string
+): TdAddressBookData {
+  const targetId = groupId.trim();
+  if (!targetId) return data;
+  const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+  if (!groupMap.delete(targetId)) return data;
+  return finalizeBook(playerMap, pairMap, groupMap);
+}
+
 export function upsertTdAddressBookGroup(
   data: TdAddressBookData,
   input: { id?: string; name: string; pairIds?: readonly string[]; archived?: boolean }

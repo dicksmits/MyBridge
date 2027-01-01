@@ -2913,6 +2913,12 @@ Status: actief
 Bron: sessie 486
 Besluit: `LiveBridgeTable` hergebruikt `isFullscreenOndersteund` en de bestaande `speeltafel.volledigScherm*`-vertalingen uit `GameTable` —
 Reden: geen duplicatie van browser-ondersteuningschecks of vertalingen tussen offline en online tafels.
+
+### UI-S487-1
+Status: actief
+Bron: sessie 487
+Besluit: Verwijderacties in het TD-adresboek gebruiken een inline 2-staps bevestiging (`Trash2` → `Bevestig` / annuleren) in plaats van browser-`confirm` —
+Reden: sneller, rustiger en werkt consistent in web én desktop/Electron.
 <!-- END GENERATED DECISIONS -->
 
 

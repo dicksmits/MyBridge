@@ -751,5 +751,11 @@ Status: actief
 Bron: sessie 484
 Besluit: `src/network/protocol.ts` volgt `MyBridge-tables/src/protocol.ts` als bron van waarheid (`ChatMessage.seat: Seat | "TD"`) —
 Reden: voorkomt protocol-drift tussen frontend en Worker-backend.
+
+### TRN-S487-1
+Status: actief
+Bron: sessie 487
+Besluit: Het verwijderen van een paar ruimt het `pairId` direct op uit alle `groups[].pairIds`, terwijl het verwijderen van een groep de onderliggende paren en spelers behoudt —
+Reden: voorkomt dode groepsreferenties zonder ongewenst dataverlies.
 <!-- END GENERATED DECISIONS -->
 

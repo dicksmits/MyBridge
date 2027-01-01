@@ -34,6 +34,8 @@ import type { LoopschemaData } from '../utils/importers/loopschemaImporter';
 import { getStoredPreferences } from '../utils/playerPreferences';
 import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
+import { TdAddressBookPairsSection } from './TdAddressBookPairsSection';
+import { TdAddressBookGroupsSection } from './TdAddressBookGroupsSection';
 import {
   formatEuropeanDateTime,
   getStoredTdToken,
@@ -2145,7 +2147,7 @@ export function TdDashboard({
   const [addressBookSummary, setAddressBookSummary] = useState<TdAddressBookData>(() =>
     loadTdAddressBook()
   );
-  const [addressBookTab, setAddressBookTab] = useState<'players' | 'backup'>('players');
+  const [addressBookTab, setAddressBookTab] = useState<'players' | 'pairs' | 'groups' | 'backup'>('players');
   const [confirmingClearAddressBook, setConfirmingClearAddressBook] = useState<boolean>(false);
   const [addressBookNotice, setAddressBookNotice] = useState<string | null>(null);
   const [addressBookError, setAddressBookError] = useState<string | null>(null);
@@ -2703,14 +2705,15 @@ export function TdDashboard({
                   {t('onlineTournaments.tdAdresboekTitel')}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                  {t('onlineTournaments.tdAdresboekAantalLabel')
+                  {t('onlineTournaments.tdAdresboekAantalGroepenLabel')
                     .replace('{players}', String(addressBookSummary.players.length))
-                    .replace('{pairs}', String(addressBookSummary.pairs.length))}
+                    .replace('{pairs}', String(addressBookSummary.pairs.length))
+                    .replace('{groups}', String((addressBookSummary.groups ?? []).length))}
                 </span>
               </div>
               <div
                 role="tablist"
-                className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80"
+                className="inline-flex flex-wrap rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80"
               >
                 <button
                   type="button"
@@ -2725,6 +2728,34 @@ export function TdDashboard({
                   }`}
                 >
                   {t('onlineTournaments.tdAdresboekTabSpelers')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={addressBookTab === 'pairs'}
+                  data-testid="td-addressbook-tab-pairs"
+                  onClick={() => setAddressBookTab('pairs')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                    addressBookTab === 'pairs'
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t('onlineTournaments.tdAdresboekTabParen')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={addressBookTab === 'groups'}
+                  data-testid="td-addressbook-tab-groups"
+                  onClick={() => setAddressBookTab('groups')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                    addressBookTab === 'groups'
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t('onlineTournaments.tdAdresboekTabGroepen')}
                 </button>
                 <button
                   type="button"
@@ -2747,6 +2778,26 @@ export function TdDashboard({
                 className={addressBookTab === 'players' ? '' : 'hidden'}
               >
                 <TdAddressBookPlayersSection
+                  addressBook={addressBookSummary}
+                  onAddressBookChange={setAddressBookSummary}
+                />
+              </div>
+              <div
+                role="tabpanel"
+                hidden={addressBookTab !== 'pairs'}
+                className={addressBookTab === 'pairs' ? '' : 'hidden'}
+              >
+                <TdAddressBookPairsSection
+                  addressBook={addressBookSummary}
+                  onAddressBookChange={setAddressBookSummary}
+                />
+              </div>
+              <div
+                role="tabpanel"
+                hidden={addressBookTab !== 'groups'}
+                className={addressBookTab === 'groups' ? '' : 'hidden'}
+              >
+                <TdAddressBookGroupsSection
                   addressBook={addressBookSummary}
                   onAddressBookChange={setAddressBookSummary}
                 />
