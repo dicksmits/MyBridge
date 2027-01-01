@@ -769,5 +769,11 @@ Status: actief
 Bron: sessie 491
 Besluit: Stappen met ontbrekende voorwaarden worden visueel gemarkeerd (`border-dashed`) en tonen bovenaan een directe `Ga naar stap X`-banner zonder de klik in de stepper hard te blokkeren —
 Reden: directe begeleiding voor de TD zonder dat rondkijken of het inspecteren van latere stappen onmogelijk wordt.
+
+### TRN-S492-1
+Status: actief
+Bron: sessie 492
+Besluit: Een 2-uit-3 opstelling uit een bestaand driemanschap wordt centraal in `recordPairsInTdAddressBook` genegeerd zodat het driemanschap zelf de enige vaste entry in het lokale TD-adresboek blijft —
+Reden: het kiezen van 2 uit 3 spelers geldt eenmalig voor die zitting, niet als nieuw vast paar.
 <!-- END GENERATED DECISIONS -->
 

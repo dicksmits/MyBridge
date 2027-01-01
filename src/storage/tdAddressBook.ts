@@ -592,6 +592,29 @@ export function recordTdAddressBookPair(
   return finalizeBook(playerMap, pairMap, groupMap);
 }
 
+/**
+ * Controleert of een 2-speleropstelling `(player1Name, player2Name)` onderdeel is van een
+ * bestaand (niet-gearchiveerd) driemanschap in het lokale TD-adresboek.
+ */
+export function isSubsetOfExistingTrio(
+  data: TdAddressBookData,
+  player1Name: string,
+  player2Name?: string
+): boolean {
+  const n1 = normalizeName(player1Name)?.toLowerCase() ?? '';
+  const n2 = player2Name ? (normalizeName(player2Name)?.toLowerCase() ?? '') : '';
+  if (!n1 || !n2 || n1 === n2) return false;
+  return data.pairs.some((pair) => {
+    if (pair.archived || !pair.player3Name?.trim()) return false;
+    const trioNames = new Set(
+      [pair.player1Name, pair.player2Name, pair.player3Name]
+        .map((n) => (n ? (normalizeName(n)?.toLowerCase() ?? '') : ''))
+        .filter((n) => n.length > 0)
+    );
+    return trioNames.size >= 3 && trioNames.has(n1) && trioNames.has(n2);
+  });
+}
+
 export function recordPairsInTdAddressBook(
   pairs: ReadonlyArray<{ player1Name: string; player2Name?: string; player3Name?: string }>,
   nowIso?: string
@@ -601,6 +624,10 @@ export function recordPairsInTdAddressBook(
   const beforeJson = JSON.stringify(current);
   let next = current;
   for (const pair of pairs) {
+    // Een eenmalige 2-uit-3 opstelling uit een bestaand driemanschap hoort niet als los paar in het adresboek.
+    if (!pair.player3Name?.trim() && isSubsetOfExistingTrio(next, pair.player1Name, pair.player2Name)) {
+      continue;
+    }
     next = recordTdAddressBookPair(next, pair, nowIso);
   }
   if (JSON.stringify(next) !== beforeJson) {

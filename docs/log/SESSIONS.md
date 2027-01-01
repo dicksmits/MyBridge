@@ -509,5 +509,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 489 | "Sessie 489 (na Alpha 1.2.0) — Spelers kiezen uit adresboek bij aanmaken/bewerken van paren" | ui | 1 | – |
 | 490 | "Sessie 490 (na Alpha 1.2.0) — TD-adresboek lifecycle: paren verwijderen (ook legacy), cascades en verhuizen tussen groepen" | tournaments | 5 | – |
 | 491 | "Sessie 491 (na Alpha 1.2.0) — Begeleide 7-stappen TD-toernooiflow met ontbrekende-voorwaarde meldingen" | tournaments | 4 | – |
+| 492 | "Sessie 492 (na Alpha 1.2.0) — Voorkom dat 2-uit-3 opstelling uit een driemanschap als los paar wordt opgeslagen" | tournaments | 2 | – |
 <!-- END GENERATED SESSIONS -->
 
