@@ -1257,14 +1257,15 @@ export function TdOnlineTournamentPanel({
 
   const handleAutoAssignSeating = (showNotice = false): void => {
     const approved = (detail?.registrations ?? []).filter((r) => r.status === 'APPROVED');
+    const targetPairCount = Math.max(detail?.movement?.pairCount ?? 0, approved.length);
     const nextSeed = `${trimmedTournamentId || 'tour'}-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
     setSeatingDraft(
-      buildOnlineSeatingSlots(approved, detail?.movement?.pairCount ?? approved.length, {
+      buildOnlineSeatingSlots(approved, targetPairCount, {
         seedingMode: 'random',
         seed: nextSeed,
         schema: detail?.movement
           ? {
-              pairCount: detail.movement.pairCount,
+              pairCount: targetPairCount,
               tournamentId: trimmedTournamentId || undefined,
               assignments: detail.movement.assignments,
             }
@@ -1416,13 +1417,29 @@ export function TdOnlineTournamentPanel({
     detail?.pendingCount ?? registrations.filter((r) => r.status === 'PENDING').length;
 
   const boardsCountReady = detail?.boardsCount ?? detail?.boards?.length ?? 0;
-  const effectiveSeating =
-    seatingDraft.length > 0
-      ? seatingDraft
-      : buildOnlineSeatingSlots(
-          approvedRegistrations,
-          detail?.movement?.pairCount ?? approvedRegistrations.length
-        );
+  const targetSeatingPairCount = Math.max(
+    detail?.movement?.pairCount ?? 0,
+    approvedRegistrations.length
+  );
+  const effectiveSeating: OnlineSeatingAssignment[] = (() => {
+    if (seatingDraft.length === 0) {
+      return buildOnlineSeatingSlots(approvedRegistrations, targetSeatingPairCount);
+    }
+    if (seatingDraft.length >= targetSeatingPairCount) {
+      return seatingDraft;
+    }
+    const usedIds = new Set(
+      seatingDraft.map((s) => s.pairId).filter((id): id is string => Boolean(id))
+    );
+    const unassigned = approvedRegistrations.filter((r) => !usedIds.has(r.pairId));
+    const maxExistingNo = seatingDraft.reduce((m, s) => Math.max(m, s.pairNo), 0);
+    const extraCount = targetSeatingPairCount - seatingDraft.length;
+    const extras: OnlineSeatingAssignment[] = Array.from({ length: extraCount }, (_, idx) => ({
+      pairNo: maxExistingNo + idx + 1,
+      pairId: unassigned[idx]?.pairId ?? null,
+    }));
+    return [...seatingDraft, ...extras];
+  })();
 
   const isStepCompleted = (s: TdFlowStep): boolean => {
     switch (s) {

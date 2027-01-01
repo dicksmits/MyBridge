@@ -817,5 +817,11 @@ Status: actief
 Bron: sessie 500
 Besluit: Laat de TD via `registerRobotPairForBye` een robotpaar op de `BYE`-positie zetten; backend (`7df20a6`) speelt beide stoelen automatisch als robot en filtert het paar uit eindstand en competitiestanden —
 Reden: het oneven paar hoeft niet stil te zitten en speelt mee zonder de ranglijst te vervuilen.
+
+### TRN-S503-1
+Status: actief
+Bron: sessie 503
+Besluit: Laat Stap 4 (`effectiveSeating` en `handleAutoAssignSeating`) altijd uitgaan van `Math.max(movement.pairCount, approvedRegistrations.length)` —
+Reden: extra paren na het opslaan van een kleiner loopschema mogen nooit verdwijnen uit de indeling of bij willekeurig schudden.
 <!-- END GENERATED DECISIONS -->
 
