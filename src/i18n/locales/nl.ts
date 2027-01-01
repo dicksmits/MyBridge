@@ -3122,6 +3122,8 @@ export const nlVertalingen = {
     robotPaarInzettenStilzitKnop: 'Robotpaar inzetten op stilzit',
     robotPaarBadge: 'Robot · geen eindstand',
     robotPaarIngezetMelding: 'Robotpaar toegevoegd voor de stilzit (krijgt geen eindstand).',
+    robotAantalBadge: '+{count} robot',
+    robotPaarVerwijderenKnop: 'Robot verwijderen',
     tdByTdAangemeldMelding: 'Paar direct ingeschreven en goedgekeurd.',
     tdDeelnemerslinkLabel: 'Deelnemerslink (eenmalig)',
     tdSluitenKnop: 'Sluiten',

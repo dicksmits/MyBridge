@@ -519,5 +519,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 499 | "Sessie 499 (na Alpha 1.2.0) — Auth-headers meesturen op GET /competitions/:id" | tournaments | 2 | – |
 | 500 | "Sessie 500 (na Alpha 1.2.0) — Robotpaar inzetten bij stilzit (BYE) zonder eindstand" | tournaments | 4 | – |
 | 501 | "Sessie 501 (na Alpha 1.2.0) — Aantal ingeschreven en wachtende paren direct zichtbaar" | ui | 2 | – |
+| 502 | "Sessie 502 (na Alpha 1.2.0) — Onderscheid echte paren en robotparen in tellers" | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -2967,6 +2967,12 @@ Status: actief
 Bron: sessie 501
 Besluit: Toon het aantal goedgekeurde paren (`td-approved-count-badge`) in de bovenbalk van `TdOnlineTournamentPanel` en wachtende inschrijvingen op de toernooikaart in `OnlineTournamentsView` —
 Reden: de TD ziet zowel tijdens plannen/inschrijven als in het overzicht in één oogopslag de actuele bezetting zonder te hoeven scrollen.
+
+### UI-S502-1
+Status: actief
+Bron: sessie 502
+Besluit: Tel robotparen apart van echte paren in `td-approved-count-badge` met een eigen `+1 robot`-badge en directe verwijderknop in Stap 4 —
+Reden: de TD ziet zo meteen of er nog plek is voor een last-minute echt paar en kan de robots voor de start direct weghalen.
 <!-- END GENERATED DECISIONS -->
 
 

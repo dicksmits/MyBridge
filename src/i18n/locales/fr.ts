@@ -3135,6 +3135,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     robotPaarInzettenStilzitKnop: 'Ajouter une paire robot pour le bye',
     robotPaarBadge: 'Robot · hors classement',
     robotPaarIngezetMelding: 'Paire robot ajoutée pour le bye (hors classement).',
+    robotAantalBadge: '+{count} robot',
+    robotPaarVerwijderenKnop: 'Retirer le robot',
     tdByTdAangemeldMelding: 'Paire inscrite et approuvée directement.',
     tdDeelnemerslinkLabel: 'Lien participant (usage unique)',
     tdSluitenKnop: 'Fermer',
