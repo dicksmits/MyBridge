@@ -497,5 +497,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 477 | "Sessie 477 (na Alpha 1.2.0) — Willekeurig indelen & datamodel competitie-ontmoetingen" | tournaments | 6 | – |
 | 478 | "Sessie 478 (na Alpha 1.2.0) — Statusafhankelijke knoppen in Toernooioverzicht" | ui | 5 | – |
 | 479 | "Sessie 479 (na Alpha 1.2.0) — Fallback voor optionele TD-weergavenaam" | tournaments | 2 | – |
+| 480 | "Sessie 480 (na Alpha 1.2.0) — Superadmin-knop Verwijder toernooi in overzicht" | tournaments | 6 | – |
 <!-- END GENERATED SESSIONS -->
 

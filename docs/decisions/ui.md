@@ -2877,6 +2877,12 @@ Status: actief
 Bron: sessie 478
 Besluit: TD-beheer blijft in een apart afgescheiden rechterblok met scheidingslijn —
 Reden: voorkomt status- en rolverwarring tussen speler- en TD-acties.
+
+### UI-S480-1
+Status: actief
+Bron: sessie 480
+Besluit: De bevestigingsdialoog toont een extra waarschuwing bij status `RUNNING` —
+Reden: verkleint het risico dat een actief toernooi tijdens een echte zitting per ongeluk wordt verwijderd.
 <!-- END GENERATED DECISIONS -->
 
 

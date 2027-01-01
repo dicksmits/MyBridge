@@ -27,6 +27,7 @@ export {
   type SeedingSchemaInput,
 } from '../engine/tournament/seeding';
 import {
+  CASUAL_SEAT_TOKENS_STORAGE_KEY,
   joinCasualTable,
   type CasualSeat,
   type LiveSessionLaunchParams,
@@ -628,6 +629,90 @@ export function clearStoredParticipantPlayerSlot(
   if (!(key in map)) return;
   delete map[key];
   writeTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY, map);
+}
+
+/**
+ * Verwijdert alle lokale browser-opslag (tdk_..., deelnemertokens, paar-ID's,
+ * spelerslots, tafel-stoeltokens en lastSeq-sleutels) die aan één `tournamentId`
+ * gekoppeld zijn, zonder andere toernooien of losse netwerktafels te raken.
+ */
+export function cleanupLocalStorageForTournament(tournamentId: string): void {
+  const tid = tournamentId.trim();
+  if (!tid) return;
+
+  const storage = getSafeStorage();
+  if (storage) {
+    for (const mapKey of [
+      TD_TOKENS_STORAGE_KEY,
+      PARTICIPANT_TOKENS_STORAGE_KEY,
+      PARTICIPANT_PAIR_IDS_STORAGE_KEY,
+    ]) {
+      const map = readTokenMap(mapKey);
+      if (tid in map) {
+        delete map[tid];
+        writeTokenMap(mapKey, map);
+      }
+    }
+
+    const nestedPairTokens = readNestedTokenMap();
+    if (tid in nestedPairTokens) {
+      delete nestedPairTokens[tid];
+      writeNestedTokenMap(nestedPairTokens);
+    }
+
+    const slotMap = readTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY);
+    const slotPrefix = `${tid}:`;
+    let slotChanged = false;
+    for (const key of Object.keys(slotMap)) {
+      if (key.startsWith(slotPrefix)) {
+        delete slotMap[key];
+        slotChanged = true;
+      }
+    }
+    if (slotChanged) {
+      writeTokenMap(PARTICIPANT_PLAYER_SLOT_STORAGE_KEY, slotMap);
+    }
+
+    try {
+      const rawCasual = storage.getItem(CASUAL_SEAT_TOKENS_STORAGE_KEY);
+      if (rawCasual) {
+        const parsed: unknown = JSON.parse(rawCasual);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const map = parsed as Record<string, unknown>;
+          const nsPrefix = `${tid}::`;
+          const tablePrefix = `${tid}-`;
+          let casualChanged = false;
+          for (const key of Object.keys(map)) {
+            if (key.startsWith(nsPrefix) || key.startsWith(tablePrefix)) {
+              delete map[key];
+              casualChanged = true;
+            }
+          }
+          if (casualChanged) {
+            storage.setItem(CASUAL_SEAT_TOKENS_STORAGE_KEY, JSON.stringify(map));
+          }
+        }
+      }
+    } catch {
+      // Opslag kan geblokkeerd of corrupt zijn
+    }
+  }
+
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      const seqPrefix = `mybridge:lastSeq:${tid}:`;
+      const keysToDelete: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const k = window.sessionStorage.key(i);
+        if (k && k.startsWith(seqPrefix)) keysToDelete.push(k);
+      }
+      for (const k of keysToDelete) {
+        window.sessionStorage.removeItem(k);
+      }
+    }
+  } catch {
+    // sessionStorage kan geblokkeerd zijn
+  }
 }
 
 /**

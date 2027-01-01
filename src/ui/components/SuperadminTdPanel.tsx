@@ -24,6 +24,7 @@ import {
   clearSuperadminSessionKey,
   createSuperadminTd,
   deleteSuperadminTd,
+  deleteSuperadminTournament,
   fetchSuperadminTds,
   fetchSuperadminTournaments,
   generateSecurePassword,
@@ -34,6 +35,11 @@ import {
   type SuperadminTdRecord,
   type SuperadminTournamentRecord,
 } from '../../network/superadminClient';
+import { cleanupLocalStorageForTournament } from '../../network/onlineTournamentClient';
+import {
+  SuperadminDeleteTournamentModal,
+  type SuperadminDeleteTournamentTarget,
+} from './SuperadminDeleteTournamentModal';
 
 export interface SuperadminTdPanelProps {
   initialWorkerUrl?: string;
@@ -82,6 +88,10 @@ export function SuperadminTdPanel({
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
   const [transferTargets, setTransferTargets] = useState<Record<string, string>>({});
   const [transferBusyId, setTransferBusyId] = useState<string | null>(null);
+  const [deleteTournamentTarget, setDeleteTournamentTarget] =
+    useState<SuperadminDeleteTournamentTarget | null>(null);
+  const [deleteTournamentBusy, setDeleteTournamentBusy] = useState<boolean>(false);
+  const [deleteTournamentError, setDeleteTournamentError] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isBusy, setIsBusy] = useState<boolean>(false);
@@ -333,6 +343,31 @@ export function SuperadminTdPanel({
       setErrorMsg(formatError(err));
     } finally {
       setTransferBusyId(null);
+    }
+  };
+
+  const handleConfirmDeleteTournament = async (): Promise<void> => {
+    if (!deleteTournamentTarget || !activeAdminKey) return;
+    setDeleteTournamentBusy(true);
+    setDeleteTournamentError(null);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      await deleteSuperadminTournament(deleteTournamentTarget.id, {
+        workerUrl,
+        adminKey: activeAdminKey,
+        fetchImpl,
+      });
+      cleanupLocalStorageForTournament(deleteTournamentTarget.id);
+      setTournaments((prev) => prev.filter((item) => item.id !== deleteTournamentTarget.id));
+      setNoticeMsg(
+        t('superadmin.toernooiVerwijderdMelding').replace('{title}', deleteTournamentTarget.title)
+      );
+      setDeleteTournamentTarget(null);
+    } catch (err) {
+      setDeleteTournamentError(formatError(err));
+    } finally {
+      setDeleteTournamentBusy(false);
     }
   };
 
@@ -789,6 +824,24 @@ export function SuperadminTdPanel({
                             <ArrowRightLeft className="w-3 h-3" aria-hidden="true" />
                             <span>{t('superadmin.draagOverKnop')}</span>
                           </button>
+                          <button
+                            type="button"
+                            data-testid={`superadmin-delete-tournament-btn-${tournament.id}`}
+                            disabled={isBusy || deleteTournamentBusy}
+                            onClick={() => {
+                              setDeleteTournamentError(null);
+                              setDeleteTournamentTarget({
+                                id: tournament.id,
+                                title: tournament.title,
+                                status: tournament.status,
+                              });
+                            }}
+                            title={t('superadmin.verwijderToernooiKnop')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 font-semibold cursor-pointer disabled:opacity-40"
+                          >
+                            <Trash2 className="w-3 h-3" aria-hidden="true" />
+                            <span>{t('superadmin.verwijderToernooiKnop')}</span>
+                          </button>
                         </div>
                       </div>
                     );
@@ -898,6 +951,20 @@ export function SuperadminTdPanel({
           </div>
         )}
       </div>
+      {deleteTournamentTarget && (
+        <SuperadminDeleteTournamentModal
+          tournament={deleteTournamentTarget}
+          isBusy={deleteTournamentBusy}
+          errorMsg={deleteTournamentError}
+          onCancel={() => {
+            if (!deleteTournamentBusy) {
+              setDeleteTournamentTarget(null);
+              setDeleteTournamentError(null);
+            }
+          }}
+          onConfirm={() => void handleConfirmDeleteTournament()}
+        />
+      )}
     </div>
   );
 }

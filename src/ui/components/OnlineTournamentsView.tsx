@@ -11,6 +11,7 @@ import {
   Plus,
   RefreshCw,
   Shield,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { useTranslation } from '../../i18n';
 import {
   OnlineTournamentApiError,
   buildOnlineTournamentShareUrl,
+  cleanupLocalStorageForTournament,
   clearStoredParticipantPlayerSlot,
   createOnlineTournament,
   deleteTournamentRegistration,
@@ -65,6 +67,12 @@ import {
   tdLogoutRequest,
   type TdSession,
 } from '../../components/TdDashboard';
+import {
+  SuperadminApiError,
+  deleteSuperadminTournament,
+  loadSuperadminSessionKey,
+} from '../../network/superadminClient';
+import { SuperadminDeleteTournamentModal } from './SuperadminDeleteTournamentModal';
 import { EuropeanDateTimePicker } from './EuropeanDateTimePicker';
 
 export type OnlineTournamentFilter = 'open' | 'running' | 'finished';
@@ -149,6 +157,10 @@ export function OnlineTournamentsView({
   const [localTdSession, setLocalTdSession] = useState<TdSession | null>(tdSession);
   const activeTdSession = tdSession ?? localTdSession;
   const isTdAuthorized = Boolean(activeTdSession?.tdToken?.trim());
+  const superadminKey = loadSuperadminSessionKey();
+  const [deleteTarget, setDeleteTarget] = useState<OnlineTournamentSummary | null>(null);
+  const [isDeletingTournament, setIsDeletingTournament] = useState<boolean>(false);
+  const [deleteTournamentError, setDeleteTournamentError] = useState<string | null>(null);
 
   const [tournaments, setTournaments] = useState<OnlineTournamentSummary[]>(
     () => (initialTournaments ? [...initialTournaments] : [])
@@ -1479,7 +1491,7 @@ export function OnlineTournamentsView({
 
                   <div
                     data-testid={`online-card-td-actions-${item.id}`}
-                    className="pl-2.5 border-l border-slate-200 dark:border-slate-700 shrink-0"
+                    className="pl-2.5 border-l border-slate-200 dark:border-slate-700 shrink-0 flex items-center gap-1.5"
                   >
                     <button
                       type="button"
@@ -1490,6 +1502,22 @@ export function OnlineTournamentsView({
                       <Shield className="w-3.5 h-3.5 shrink-0" />
                       <span>{t('onlineTournaments.tdKnop')}</span>
                     </button>
+                    {superadminKey && (
+                      <button
+                        type="button"
+                        data-testid={`online-superadmin-delete-btn-${item.id}`}
+                        title={t('superadmin.verwijderToernooiKnop')}
+                        aria-label={t('superadmin.verwijderToernooiKnop')}
+                        onClick={() => {
+                          setDeleteTournamentError(null);
+                          setDeleteTarget(item);
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span className="hidden sm:inline">{t('superadmin.verwijderToernooiKnop')}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
                 {cardJoinError && cardJoinError.tournamentId === item.id && (
@@ -2266,6 +2294,48 @@ export function OnlineTournamentsView({
             </form>
           </div>
         </div>
+      )}
+      {deleteTarget && (
+        <SuperadminDeleteTournamentModal
+          tournament={{
+            id: deleteTarget.id,
+            title: deleteTarget.title,
+            status: deleteTarget.status,
+          }}
+          isBusy={isDeletingTournament}
+          errorMsg={deleteTournamentError}
+          onCancel={() => {
+            if (!isDeletingTournament) {
+              setDeleteTarget(null);
+              setDeleteTournamentError(null);
+            }
+          }}
+          onConfirm={() => {
+            void (async () => {
+              if (!deleteTarget || !superadminKey) return;
+              setIsDeletingTournament(true);
+              setDeleteTournamentError(null);
+              try {
+                await deleteSuperadminTournament(deleteTarget.id, {
+                  workerUrl: effectiveWorkerUrl,
+                  adminKey: superadminKey,
+                  fetchImpl,
+                });
+                cleanupLocalStorageForTournament(deleteTarget.id);
+                setTournaments((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+                setDeleteTarget(null);
+              } catch (err) {
+                setDeleteTournamentError(
+                  err instanceof SuperadminApiError
+                    ? err.message
+                    : t('superadmin.foutAlgemeen')
+                );
+              } finally {
+                setIsDeletingTournament(false);
+              }
+            })();
+          }}
+        />
       )}
     </div>
   );

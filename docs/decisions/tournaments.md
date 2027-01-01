@@ -703,5 +703,17 @@ Status: actief
 Bron: sessie 479
 Besluit: Lege `tdDisplayName` valt via `resolveTdDisplayNameFallback` terug op sessienaam, e-mailprefix of `"Wedstrijdleider"` —
 Reden: houdt het formulierveld optioneel terwijl backend-validatie altijd een geldige niet-lege waarde ontvangt.
+
+### TRN-S480-1
+Status: actief
+Bron: sessie 480
+Besluit: `deleteSuperadminTournament` stuurt `DELETE /superadmin/tournaments/:tournamentId` uitsluitend met `X-Admin-Key` uit de actieve `sessionStorage`-sessie —
+Reden: sluit aan bij het bestaande Superadmin-contract.
+
+### TRN-S480-2
+Status: actief
+Bron: sessie 480
+Besluit: Na succesvolle verwijdering ruimt `cleanupLocalStorageForTournament` gericht alle lokale sleutels op dat `tournamentId` op —
+Reden: voorkomt verweesde `tdk_...`-tokens en oude tafelsessies.
 <!-- END GENERATED DECISIONS -->
 

@@ -546,6 +546,33 @@ export async function transferSuperadminTournament(
   return tournament ? { ok: true, tournament } : { ok: true };
 }
 
+/**
+ * Verwijdert een toernooi definitief (DELETE /superadmin/tournaments/:tournamentId met X-Admin-Key).
+ */
+export async function deleteSuperadminTournament(
+  tournamentId: string,
+  opts: SuperadminClientOptions
+): Promise<void> {
+  const cleanKey = opts.adminKey.trim();
+  if (!cleanKey) {
+    throw new SuperadminApiError('MISSING_ADMIN_KEY', 'X-Admin-Key is required', 401);
+  }
+  const cleanId = tournamentId.trim();
+  if (!cleanId) {
+    throw new SuperadminApiError('MISSING_TOURNAMENT_ID', 'tournamentId is required', 400);
+  }
+  const base = resolveBase(opts.workerUrl);
+  const fetcher = resolveFetch(opts.fetchImpl);
+  const res = await fetcher(`${base}/superadmin/tournaments/${encodeURIComponent(cleanId)}`, {
+    method: 'DELETE',
+    headers: buildAdminHeaders(cleanKey, false),
+  });
+  if (!res.ok) {
+    const body = await readJsonSafe(res);
+    throw extractApiError(body, res.status);
+  }
+}
+
 function sanitizeHeaderLine(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
