@@ -2949,6 +2949,18 @@ Status: actief
 Bron: sessie 497
 Besluit: Paren onder het minimum aantal zittingen blijven zichtbaar onderaan de tabel met rang `—` en badge `buiten mededinging` —
 Reden: transparant voor TD en spelers zonder het officiële eindklassement te verstoren.
+
+### UI-S498-1
+Status: actief
+Bron: sessie 498
+Besluit: Vervang `formatOnlineTournamentApiError(err, taal)` in `TdCompetitionsPanel.tsx` door `formatCompetitionApiError(err, translate)` met `getOnlineTournamentErrorKey` —
+Reden: `baseLabel` moet een vertaalde foutmelding zijn in plaats van de ISO-taalcode `nl`/`en`/`fr`, consistent met `TdOnlineTournamentPanel.tsx`.
+
+### UI-S498-2
+Status: actief
+Bron: sessie 498
+Besluit: Hergebruik bestaande `onlineTournaments.errorTdAuthRequired` en `onlineTournaments.errorGeneric` sleutels (NL/EN/FR reeds compleet) —
+Reden: geen dubbele vertaalsleutels nodig.
 <!-- END GENERATED DECISIONS -->
 
 

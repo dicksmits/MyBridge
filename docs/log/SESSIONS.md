@@ -515,5 +515,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 495 | "Sessie 495 (na Alpha 1.2.0) — Totaalstand in Stap 7 (results.standings)" | tournaments | 2 | – |
 | 496 | "Sessie 496 (na Alpha 1.2.0) — Zelfstandige Competities-kaart in TD-dashboard" | tournaments | 3 | – |
 | 497 | "Sessie 497 (na Alpha 1.2.0) — Competitieregels, driemanschappen (teams) en buiten mededinging" | tournaments | 4 | – |
+| 498 | "Sessie 498 (na Alpha 1.2.0) — Vertaalde foutmeldingen in Competities-paneel" | tournaments | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

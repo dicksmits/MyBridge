@@ -7,6 +7,7 @@ import {
   createOnlineCompetition,
   fetchOnlineCompetitionDetail,
   formatOnlineTournamentApiError,
+  getOnlineTournamentErrorKey,
   updateOnlineCompetitionRules,
   type OnlineCompetitionDetail,
   type OnlineCompetitionTeam,
@@ -22,6 +23,22 @@ export interface TdCompetitionsPanelProps {
   initialDetail?: OnlineCompetitionDetail | null;
 }
 
+export function formatCompetitionApiError(
+  err: unknown,
+  translate: (key: string) => string
+): string {
+  if (err instanceof OnlineTournamentApiError) {
+    const key = getOnlineTournamentErrorKey(err.code);
+    const base = translate(`onlineTournaments.${key}`);
+    if (key === 'errorGeneric' || err.status === 400) {
+      return formatOnlineTournamentApiError(err, base);
+    }
+    return base;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return translate('onlineTournaments.errorGeneric');
+}
+
 export function TdCompetitionsPanel({
   workerUrl,
   tdToken,
@@ -29,7 +46,7 @@ export function TdCompetitionsPanel({
   fetchImpl,
   initialDetail = null,
 }: TdCompetitionsPanelProps): ReactElement {
-  const { t, taal } = useTranslation();
+  const { t } = useTranslation();
 
   const [newName, setNewName] = useState<string>('');
   const [newScoringFormat, setNewScoringFormat] = useState<'MP' | 'IMP'>('MP');
@@ -59,12 +76,8 @@ export function TdCompetitionsPanel({
     ...(fetchImpl ? { fetchImpl } : {}),
   };
 
-  const formatErr = (err: unknown): string => {
-    if (err instanceof OnlineTournamentApiError) {
-      return formatOnlineTournamentApiError(err, taal);
-    }
-    return err instanceof Error ? err.message : String(err);
-  };
+  const formatErr = (err: unknown): string =>
+    formatCompetitionApiError(err, (key) => t(key as Parameters<typeof t>[0]));
 
   const syncFormFromDetail = (loaded: OnlineCompetitionDetail): void => {
     setDetail(loaded);
