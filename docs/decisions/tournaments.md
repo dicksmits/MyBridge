@@ -719,7 +719,7 @@ Reden: voorkomt verweesde `tdk_...`-tokens en oude tafelsessies.
 ### TRN-S481-1
 Status: actief
 Bron: sessie 481
-Besluit: Oproepen aan tafel hergebruiken `POST /tournaments/:id/flags` en `PATCH /tournaments/:id/flags/:flagId` met `X-Participant-Token` of `X-TD-Token` —
-Reden: sluit direct aan bij het bestaande review-flags-contract in `onlineTournamentClient.ts`.
+Besluit: Speler-oproepen gaan naar `POST /tournaments/:id/td-call` met `X-Participant-Token`, terwijl `POST /tournaments/:id/flags` uitsluitend gereserveerd blijft voor TD-acties met `X-TD-Token` —
+Reden: strikte scheiding tussen speler- en TD-endpoints op de backend.
 <!-- END GENERATED DECISIONS -->
 

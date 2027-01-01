@@ -2180,7 +2180,20 @@ export async function fetchOnlineTournamentDetail(
   const tables = normalizeRuntimeTables(
     data.tables ?? runtimeObj?.tables ?? tournamentObj?.tables
   );
-  const flags = normalizeTournamentFlags(data.flags);
+  const flags = mergeTournamentFlagsAndCalls([
+    data.flags,
+    runtimeObj?.flags,
+    tournamentObj?.flags,
+    data.tdCalls,
+    runtimeObj?.tdCalls,
+    tournamentObj?.tdCalls,
+    data.openTdCalls,
+    runtimeObj?.openTdCalls,
+    tournamentObj?.openTdCalls,
+    data.calls,
+    runtimeObj?.calls,
+    tournamentObj?.calls,
+  ]);
   const standings = normalizeStandings(data.standings);
   const expiresAt = asNonEmptyString(data.expiresAt);
   const sessionPbn = asNonEmptyString(data.sessionPbn);
@@ -3243,14 +3256,27 @@ function normalizeTournamentFlags(raw: unknown): OnlineTournamentFlag[] {
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
-    const flagId = asNonEmptyString(obj.flagId) ?? asNonEmptyString(obj.id);
-    const reason = asNonEmptyString(obj.reason);
+    const flagId =
+      asNonEmptyString(obj.flagId) ??
+      asNonEmptyString(obj.callId) ??
+      asNonEmptyString(obj.id);
+    const rawReason = asNonEmptyString(obj.reason);
+    const rawNote = asNonEmptyString(obj.note);
+    const reason =
+      rawReason && rawNote && !rawReason.includes(rawNote)
+        ? `${rawReason}: ${rawNote}`
+        : rawReason ?? rawNote;
     if (!flagId || !reason) continue;
     const tableId = asNonEmptyString(obj.tableId);
     const boardNo = asFiniteNumber(obj.boardNo);
     const resolution = asNonEmptyString(obj.resolution);
     const createdAt = asFiniteNumber(obj.createdAt);
-    const status = asNonEmptyString(obj.status)?.toUpperCase() ?? 'OPEN';
+    const isResolved =
+      obj.resolved === true ||
+      asNonEmptyString(obj.status)?.toUpperCase() === 'RESOLVED';
+    const status = isResolved
+      ? 'RESOLVED'
+      : asNonEmptyString(obj.status)?.toUpperCase() ?? 'OPEN';
     out.push({
       flagId,
       ...(tableId ? { tableId } : {}),
@@ -3262,6 +3288,21 @@ function normalizeTournamentFlags(raw: unknown): OnlineTournamentFlag[] {
     });
   }
   return out;
+}
+
+function mergeTournamentFlagsAndCalls(sources: unknown[]): OnlineTournamentFlag[] {
+  const byId = new Map<string, OnlineTournamentFlag>();
+  for (const src of sources) {
+    for (const entry of normalizeTournamentFlags(src)) {
+      const existing = byId.get(entry.flagId);
+      if (!existing) {
+        byId.set(entry.flagId, entry);
+      } else if (existing.status !== 'RESOLVED' && entry.status === 'RESOLVED') {
+        byId.set(entry.flagId, { ...existing, ...entry });
+      }
+    }
+  }
+  return Array.from(byId.values());
 }
 
 function normalizeStandings(raw: unknown): OnlineStandingRow[] {
@@ -3502,7 +3543,9 @@ export function buildTdGoToTableUrl(params: {
 }
 
 /**
- * Roept de TD / arbiter aan tafel op via POST /tournaments/:id/flags (speler met X-Participant-Token of TD met X-TD-Token).
+ * Roept de TD / arbiter aan tafel op:
+ * - Speler (`X-Participant-Token`) -> `POST /tournaments/:id/td-call`
+ * - TD (`X-TD-Token`) -> `POST /tournaments/:id/flags`
  */
 export async function callTournamentDirector(
   tournamentId: string,
@@ -3525,6 +3568,7 @@ export async function callTournamentDirector(
 
   const participantTok = auth.participantToken?.trim() ?? '';
   const tdTok = auth.tdToken?.trim() ?? '';
+  const endpointPath = tdTok ? 'flags' : 'td-call';
   const headers: Record<string, string> = tdTok
     ? buildTdAuthHeaders(trimmedId, tdTok, opts, true)
     : {
@@ -3533,7 +3577,7 @@ export async function callTournamentDirector(
       };
 
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/flags`,
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/${endpointPath}`,
     {
       method: 'POST',
       headers,
@@ -3546,9 +3590,13 @@ export async function callTournamentDirector(
     },
     opts
   )) as Record<string, unknown>;
-  const flagObj = (data.flag ?? data) as Record<string, unknown>;
+  const flagObj = (data.flag ?? data.tdCall ?? data.call ?? data) as Record<string, unknown>;
   return {
-    flagId: asNonEmptyString(flagObj.flagId) ?? asNonEmptyString(flagObj.id) ?? '',
+    flagId:
+      asNonEmptyString(flagObj.flagId) ??
+      asNonEmptyString(flagObj.callId) ??
+      asNonEmptyString(flagObj.id) ??
+      '',
     tableId: cleanTableId,
     ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
     reason: asNonEmptyString(flagObj.reason) ?? composedReason,

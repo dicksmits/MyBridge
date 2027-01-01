@@ -576,10 +576,33 @@ export function TdOnlineTournamentPanel({
     }
   }, [trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, workerUrl, fetchImpl, translateErr]);
 
+  const refreshDetailSilent = useCallback(async () => {
+    if (!trimmedTournamentId || (!effectiveTdToken && !trimmedTdAuthToken)) return;
+    try {
+      const loaded = await fetchOnlineTournamentDetail(trimmedTournamentId, {
+        ...opts,
+        tdToken: effectiveTdToken,
+      });
+      applyDetail(loaded);
+    } catch {
+      // Stille achtergrondverversing negeert tijdelijke netwerkfouten zodat actieve TD-acties niet verstoord worden.
+    }
+  }, [trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, workerUrl, fetchImpl, applyDetail]);
+
   useEffect(() => {
     if (initialDetail && refreshKey === 0) return;
     void loadDetail();
   }, [initialDetail, refreshKey, loadDetail]);
+
+  useEffect(() => {
+    if (status !== 'RUNNING' || isBusy) return;
+    if (!trimmedTournamentId || (!effectiveTdToken && !trimmedTdAuthToken)) return;
+    if (typeof window === 'undefined') return;
+    const timer = window.setInterval(() => {
+      void refreshDetailSilent();
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [status, isBusy, trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, refreshDetailSilent]);
 
   useEffect(() => {
     if (activeStep !== 5 && activeStep !== 6) return;
@@ -1790,6 +1813,20 @@ export function TdOnlineTournamentPanel({
               {t('onlineTournaments.tdWachtendBadge').replace('{count}', String(pendingCount))}
             </span>
           )}
+          {(detail?.flags ?? []).filter((f) => f.status !== 'RESOLVED').length > 0 && (
+            <button
+              type="button"
+              data-testid="td-open-calls-badge"
+              onClick={() => setActiveStep(5)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-[11px] font-bold text-slate-950 tabular-nums cursor-pointer"
+            >
+              <Flag className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>
+                {t('onlineTournaments.openOproepenTitel')} (
+                {(detail?.flags ?? []).filter((f) => f.status !== 'RESOLVED').length})
+              </span>
+            </button>
+          )}
         </div>
         <button
           type="button"
@@ -1805,6 +1842,73 @@ export function TdOnlineTournamentPanel({
           <span>{t('onlineTournaments.verversenKnop')}</span>
         </button>
       </div>
+
+      {/* Zichtbare oproepbanner op andere stappen dan Stap 5 */}
+      {activeStep !== 5 &&
+        (detail?.flags ?? []).filter((f) => f.status !== 'RESOLVED').length > 0 && (
+          <div
+            data-testid="td-open-calls-banner"
+            role="status"
+            className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/50 px-3 py-2 text-xs space-y-1.5"
+          >
+            {(detail?.flags ?? [])
+              .filter((f) => f.status !== 'RESOLVED')
+              .map((flag) => {
+                const shortTable = flag.tableId
+                  ? formatDisplayTableId(flag.tableId, trimmedTournamentId)
+                  : null;
+                const goToUrl = flag.tableId
+                  ? buildTdGoToTableUrl({
+                      ...(playerBaseUrl ? { baseUrl: playerBaseUrl } : {}),
+                      serverUrl: workerUrl,
+                      tournamentId: trimmedTournamentId,
+                      tableId: flag.tableId,
+                    })
+                  : '';
+                return (
+                  <div
+                    key={flag.flagId}
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span className="inline-flex flex-wrap items-center gap-2 min-w-0 text-amber-950 dark:text-amber-100">
+                      <Flag className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                      {shortTable && (
+                        <span className="font-mono font-bold tabular-nums">{shortTable}</span>
+                      )}
+                      {typeof flag.boardNo === 'number' && flag.boardNo > 0 && (
+                        <span className="font-mono text-[11px] opacity-80 tabular-nums">
+                          #{flag.boardNo}
+                        </span>
+                      )}
+                      <span className="truncate">{flag.reason}</span>
+                    </span>
+                    {flag.tableId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onGoToTable) {
+                            onGoToTable({
+                              tournamentId: trimmedTournamentId,
+                              tableId: flag.tableId!,
+                              ...(flag.boardNo !== undefined ? { boardNo: flag.boardNo } : {}),
+                              flagId: flag.flagId,
+                              url: goToUrl,
+                            });
+                          } else if (typeof window !== 'undefined' && goToUrl) {
+                            window.location.assign(goToUrl);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold cursor-pointer whitespace-nowrap"
+                      >
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        <span>{t('onlineTournaments.gaNaarTafelKnop')}</span>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        )}
 
       {/* Horizontale 7-stappen stepper */}
       <nav

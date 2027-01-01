@@ -8,6 +8,7 @@ import { frVertalingen } from '../src/i18n/locales/fr';
 import {
   buildTdGoToTableUrl,
   callTournamentDirector,
+  fetchOnlineTournamentDetail,
   undoOnlineTableBid,
   undoOnlineTableCard,
   type OnlineTournamentDetail,
@@ -123,7 +124,7 @@ describe('Sessie 481 — TD / arbiter roepen + ingrijpen aan toernooitafels', ()
     expect(created.status).toBe('OPEN');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toBe('https://worker.example.test/tournaments/tour-481/flags');
+    expect(String(url)).toBe('https://worker.example.test/tournaments/tour-481/td-call');
     expect(init?.method).toBe('POST');
     const headers = init?.headers as Record<string, string>;
     expect(headers['X-Participant-Token']).toBe('ptk_abc');
@@ -132,6 +133,22 @@ describe('Sessie 481 — TD / arbiter roepen + ingrijpen aan toernooitafels', ()
     expect(parsedBody.boardNo).toBe(3);
     expect(String(parsedBody.reason)).toContain('Verzaking');
     expect(String(parsedBody.reason)).toContain('Klaver 4 niet bekend');
+    expect(parsedBody.note).toBe('Klaver 4 niet bekend');
+
+    await callTournamentDirector(
+      'tour-481',
+      {
+        tableId: 'tour-481-T1',
+        boardNo: 3,
+        reason: 'TD-notitie',
+      },
+      { tdToken: 'tdk_live_481' },
+      { workerUrl: 'https://worker.example.test', fetchImpl: fetchMock }
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [tdUrl, tdInit] = fetchMock.mock.calls[1];
+    expect(String(tdUrl)).toBe('https://worker.example.test/tournaments/tour-481/flags');
+    expect((tdInit?.headers as Record<string, string>)['X-TD-Token']).toBe('tdk_live_481');
   });
 
   it('stuurt undoOnlineTableBid en undoOnlineTableCard uitsluitend met X-TD-Token', async () => {
@@ -366,6 +383,106 @@ describe('Sessie 481 — TD / arbiter roepen + ingrijpen aan toernooitafels', ()
     expect(html).toContain('Verzaking: Klaver 4');
     expect(html).toContain('Ga naar tafel');
     expect(html).not.toContain('data-testid="td-open-call-row-done-2"');
+  });
+
+  it('normaliseert tdCalls, openTdCalls en geneste runtime.flags (incl. callId en resolved) uit GET /tournaments/:id', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      new Response(
+        JSON.stringify({
+          tournament: {
+            id: 'tour-481',
+            title: 'Clubavond 481',
+            status: 'RUNNING',
+            format: 'MP',
+            rounds: 3,
+            boardsPerRound: 4,
+            admissionMode: 'open',
+            approvedCount: 4,
+          },
+          runtime: {
+            flags: [
+              {
+                flagId: 'flag-1',
+                tableId: 'tour-481-T1',
+                boardNo: 2,
+                reason: 'Review flag',
+                status: 'OPEN',
+              },
+            ],
+            tdCalls: [
+              {
+                callId: 'call-7',
+                tableId: 'tour-481-T2',
+                boardNo: 5,
+                reason: 'Verzaking',
+                note: 'Ruiten niet bekend',
+                status: 'open',
+              },
+              {
+                callId: 'call-8',
+                tableId: 'tour-481-T1',
+                boardNo: 1,
+                reason: 'Opgelost',
+                resolved: true,
+              },
+            ],
+          },
+          openTdCalls: [
+            {
+              callId: 'call-7',
+              tableId: 'tour-481-T2',
+              boardNo: 5,
+              reason: 'Verzaking',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )
+    );
+
+    const detail = await fetchOnlineTournamentDetail('tour-481', {
+      workerUrl: 'https://worker.example.test',
+      tdToken: 'tdk_live_481',
+      fetchImpl: fetchMock,
+    });
+
+    expect(detail.flags).toHaveLength(3);
+    const ids = (detail.flags ?? []).map((f) => f.flagId);
+    expect(ids).toEqual(['flag-1', 'call-7', 'call-8']);
+    const call7 = detail.flags?.find((f) => f.flagId === 'call-7');
+    expect(call7?.reason).toBe('Verzaking: Ruiten niet bekend');
+    expect(call7?.status).toBe('OPEN');
+    const call8 = detail.flags?.find((f) => f.flagId === 'call-8');
+    expect(call8?.status).toBe('RESOLVED');
+  });
+
+  it('toont openstaande oproepen als badge en banner op alle stappen van het TD-paneel', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        I18nProvider,
+        { initieleTaal: 'nl' },
+        createElement(TdOnlineTournamentPanel, {
+          workerUrl: 'https://worker.example.test',
+          tournamentId: 'tour-481',
+          tdToken: 'tdk_live_481',
+          initialStep: 1,
+          initialDetail: makeRunningDetail([
+            makeOpenFlag({
+              flagId: 'open-step1',
+              tableId: 'tour-481-T2',
+              boardNo: 6,
+              reason: 'Langzaam spel',
+              status: 'OPEN',
+            }),
+          ]),
+        })
+      )
+    );
+
+    expect(html).toContain('data-testid="td-open-calls-badge"');
+    expect(html).toContain('data-testid="td-open-calls-banner"');
+    expect(html).toContain('T2');
+    expect(html).toContain('Langzaam spel');
   });
 
   it('heeft volledige NL/EN/FR-pariteit voor alle nieuwe TD-oproep- en arbitersleutels', () => {
