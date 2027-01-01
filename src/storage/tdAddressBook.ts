@@ -624,8 +624,18 @@ export function recordPairsInTdAddressBook(
   const beforeJson = JSON.stringify(current);
   let next = current;
   for (const pair of pairs) {
-    // Een eenmalige 2-uit-3 opstelling uit een bestaand driemanschap hoort niet als los paar in het adresboek.
-    if (!pair.player3Name?.trim() && isSubsetOfExistingTrio(next, pair.player1Name, pair.player2Name)) {
+    const exactKey = pairDedupKey(pair.player1Name, pair.player2Name, pair.player3Name);
+    const alreadyExistsAsExactPair = next.pairs.some(
+      (existing) =>
+        pairDedupKey(existing.player1Name, existing.player2Name, existing.player3Name) === exactKey
+    );
+    // Een eenmalige 2-uit-3 opstelling uit een bestaand driemanschap hoort niet als nieuw los paar
+    // in het adresboek; een reeds expliciet vast 2-spelerpaar (bijv. voor een andere groep) blijft wel behouden.
+    if (
+      !pair.player3Name?.trim() &&
+      !alreadyExistsAsExactPair &&
+      isSubsetOfExistingTrio(next, pair.player1Name, pair.player2Name)
+    ) {
       continue;
     }
     next = recordTdAddressBookPair(next, pair, nowIso);

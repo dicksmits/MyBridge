@@ -775,5 +775,11 @@ Status: actief
 Bron: sessie 492
 Besluit: Een 2-uit-3 opstelling uit een bestaand driemanschap wordt centraal in `recordPairsInTdAddressBook` genegeerd zodat het driemanschap zelf de enige vaste entry in het lokale TD-adresboek blijft —
 Reden: het kiezen van 2 uit 3 spelers geldt eenmalig voor die zitting, niet als nieuw vast paar.
+
+### TRN-S493-1
+Status: actief
+Bron: sessie 493
+Besluit: Automatische inschrijfsynchronisatie onderscheidt een tijdelijke 2-uit-3 opstelling (geen exact bestaand 2-spelerpaar) van een expliciet vast 2-spelerpaar (bestaat wel exact in het adresboek) —
+Reden: ondersteunt clubs waar dezelfde spelers in één groep als driemanschap en in een andere groep als vast paar spelen.
 <!-- END GENERATED DECISIONS -->
 
