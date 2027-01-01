@@ -2973,6 +2973,12 @@ Status: actief
 Bron: sessie 502
 Besluit: Tel robotparen apart van echte paren in `td-approved-count-badge` met een eigen `+1 robot`-badge en directe verwijderknop in Stap 4 —
 Reden: de TD ziet zo meteen of er nog plek is voor een last-minute echt paar en kan de robots voor de start direct weghalen.
+
+### UI-S504-1
+Status: actief
+Bron: sessie 504
+Besluit: Koppel `canReshuffleSeating` uitsluitend aan `status !== 'RUNNING' && status !== 'FINISHED'` —
+Reden: ook nadat een toernooi is teruggezet van `RUNNING` naar `CLOSED`/`OPEN` moet de TD de indeling opnieuw willekeurig kunnen schudden.
 <!-- END GENERATED DECISIONS -->
 
 

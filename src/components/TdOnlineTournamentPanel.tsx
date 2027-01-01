@@ -1252,8 +1252,7 @@ export function TdOnlineTournamentPanel({
     );
   };
 
-  const canReshuffleSeating =
-    status !== 'RUNNING' && status !== 'FINISHED' && (detail?.currentRound ?? 0) === 0;
+  const canReshuffleSeating = status !== 'RUNNING' && status !== 'FINISHED';
 
   const handleAutoAssignSeating = (showNotice = false): void => {
     const approved = (detail?.registrations ?? []).filter((r) => r.status === 'APPROVED');
