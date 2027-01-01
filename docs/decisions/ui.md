@@ -2907,6 +2907,12 @@ Status: actief
 Bron: sessie 485
 Besluit: Arbiter- en TD-chatfoutmeldingen in `LiveBridgeTable` tonen het HTTP-statusnummer en de backend-foutcode achter de gelokaliseerde melding —
 Reden: maakt integratie- en netwerkfouten direct diagnoseerbaar voor TD en ontwikkelaar zonder DevTools.
+
+### UI-S486-1
+Status: actief
+Bron: sessie 486
+Besluit: `LiveBridgeTable` hergebruikt `isFullscreenOndersteund` en de bestaande `speeltafel.volledigScherm*`-vertalingen uit `GameTable` —
+Reden: geen duplicatie van browser-ondersteuningschecks of vertalingen tussen offline en online tafels.
 <!-- END GENERATED DECISIONS -->
 
 

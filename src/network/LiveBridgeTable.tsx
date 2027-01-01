@@ -11,7 +11,9 @@ import {
   ListOrdered,
   Lock,
   LogOut,
+  Maximize2,
   MessageSquare,
+  Minimize2,
   PauseCircle,
   Play,
   RefreshCw,
@@ -134,6 +136,7 @@ import {
   type OnlineTournamentFlag,
 } from './onlineTournamentClient';
 import { CallTdModal } from './CallTdModal';
+import { isFullscreenOndersteund } from '../ui/components/GameTable';
 
 export type BoardResultSyncState = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -512,6 +515,41 @@ export function LiveBridgeTable({
   const [timeoutTickNow, setTimeoutTickNow] = useState<number>(() => Date.now());
   const [chatOpen, setChatOpen] = useState<boolean>(initialChatOpen);
   const [chatDraft, setChatDraft] = useState<string>('');
+  const isFullscreenSupported = isFullscreenOndersteund();
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const syncFullscreen = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    syncFullscreen();
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+    };
+  }, []);
+
+  const handleToggleFullscreen = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    try {
+      if (document.fullscreenElement) {
+        const exitRes = document.exitFullscreen?.();
+        if (exitRes && typeof exitRes.catch === 'function') {
+          exitRes.catch(() => {});
+        }
+      } else {
+        const reqRes = document.documentElement?.requestFullscreen?.();
+        if (reqRes && typeof reqRes.catch === 'function') {
+          reqRes.catch(() => {});
+        }
+      }
+    } catch {
+      // Negeer wanneer de browser fullscreen weigert of niet ondersteunt
+    }
+  }, []);
   const [lastSeenChatId, setLastSeenChatId] = useState<string | null>(null);
   const [snapshotVersion, setSnapshotVersion] = useState<number>(0);
   const [pbnModalOpen, setPbnModalOpen] = useState<boolean>(false);
@@ -2832,6 +2870,31 @@ export function LiveBridgeTable({
             >
               <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('liveTable.startBordKnop')}</span>
+            </button>
+          )}
+          {isFullscreenSupported && (
+            <button
+              type="button"
+              data-testid="live-fullscreen-btn"
+              aria-pressed={isFullscreen}
+              onClick={handleToggleFullscreen}
+              className={`inline-flex items-center justify-center h-8 w-8 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                isFullscreen
+                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                  : 'bg-white/10 hover:bg-white/20 text-white border-emerald-600/60'
+              }`}
+              title={t(
+                isFullscreen ? 'speeltafel.volledigSchermVerlaten' : 'speeltafel.volledigScherm'
+              )}
+              aria-label={t(
+                isFullscreen ? 'speeltafel.volledigSchermVerlaten' : 'speeltafel.volledigScherm'
+              )}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
             </button>
           )}
         </div>
