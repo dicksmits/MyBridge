@@ -2925,6 +2925,12 @@ Status: actief
 Bron: sessie 488
 Besluit: Het lokale TD-adresboek staat als eigen inklapbare kaart (`td-addressbook-panel`) direct boven `⚙ Geavanceerd / Debug` in `TdDashboard` —
 Reden: het adresboek is een zelfstandige TD-werktool los van individuele toernooien en hoort niet verstopt te zitten in Debug.
+
+### UI-S489-1
+Status: actief
+Bron: sessie 489
+Besluit: De spelerskeuze in `TdAddressBookPairsSection` gebruikt een native `<datalist>` op de drie spelersvelden —
+Reden: directe keuze uit bestaande spelers én vrij typen van nieuwe namen zonder extra modal of layout-shift.
 <!-- END GENERATED DECISIONS -->
 
 

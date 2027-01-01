@@ -38,6 +38,7 @@ export function TdAddressBookPairsSection({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const activePlayers = addressBook.players.filter((pl) => !pl.archived);
   const visiblePairs = filterTdAddressBookPairs(
     addressBook.pairs.filter((pr) => !pr.archived),
     searchQuery
@@ -98,13 +99,19 @@ export function TdAddressBookPairsSection({
 
   return (
     <div data-testid="td-ab-pairs-section" className="space-y-2.5 text-xs">
+      <datalist id="td-ab-players-datalist" data-testid="td-ab-players-datalist">
+        {activePlayers.map((pl) => (
+          <option key={pl.id ?? pl.name} value={pl.name} />
+        ))}
+      </datalist>
       <form onSubmit={handleAddPair} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 items-end">
         <label className="space-y-1">
           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-            {t('onlineTournaments.veldSpeler')} 1 *
+            {t('onlineTournaments.veldSpeler')} *
           </span>
           <input
             type="text"
+            list="td-ab-players-datalist"
             data-testid="td-ab-pair-p1-input"
             value={newP1}
             onChange={(e) => setNewP1(e.target.value)}
@@ -114,10 +121,11 @@ export function TdAddressBookPairsSection({
         </label>
         <label className="space-y-1">
           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-            {t('onlineTournaments.veldSpeler')} 2
+            {t('onlineTournaments.veldPartner')}
           </span>
           <input
             type="text"
+            list="td-ab-players-datalist"
             data-testid="td-ab-pair-p2-input"
             value={newP2}
             onChange={(e) => setNewP2(e.target.value)}
@@ -126,10 +134,11 @@ export function TdAddressBookPairsSection({
         </label>
         <label className="space-y-1">
           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-            {t('onlineTournaments.veldSpeler')} 3
+            {t('onlineTournaments.veldDerdeSpeler')}
           </span>
           <input
             type="text"
+            list="td-ab-players-datalist"
             data-testid="td-ab-pair-p3-input"
             value={newP3}
             onChange={(e) => setNewP3(e.target.value)}
@@ -207,26 +216,29 @@ export function TdAddressBookPairsSection({
                   <div className="flex flex-wrap items-center gap-1.5 w-full">
                     <input
                       type="text"
+                      list="td-ab-players-datalist"
                       data-testid={`td-ab-pair-edit-p1-${pair.id}`}
                       value={editP1}
                       onChange={(e) => setEditP1(e.target.value)}
-                      placeholder={`${t('onlineTournaments.veldSpeler')} 1`}
+                      placeholder={t('onlineTournaments.veldSpeler')}
                       className="flex-1 min-w-[100px] px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                     />
                     <input
                       type="text"
+                      list="td-ab-players-datalist"
                       data-testid={`td-ab-pair-edit-p2-${pair.id}`}
                       value={editP2}
                       onChange={(e) => setEditP2(e.target.value)}
-                      placeholder={`${t('onlineTournaments.veldSpeler')} 2`}
+                      placeholder={t('onlineTournaments.veldPartner')}
                       className="flex-1 min-w-[100px] px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                     />
                     <input
                       type="text"
+                      list="td-ab-players-datalist"
                       data-testid={`td-ab-pair-edit-p3-${pair.id}`}
                       value={editP3}
                       onChange={(e) => setEditP3(e.target.value)}
-                      placeholder={`${t('onlineTournaments.veldSpeler')} 3`}
+                      placeholder={t('onlineTournaments.veldDerdeSpeler')}
                       className="flex-1 min-w-[100px] px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                     />
                     <input

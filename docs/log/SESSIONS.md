@@ -506,5 +506,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 486 | "Sessie 486 (na Alpha 1.2.0) — Fullscreen-knop op alle netwerktafels" | ui | 3 | – |
 | 487 | "Sessie 487 (na Alpha 1.2.0) — Strak TD-adresboekbeheer: CRUD en verwijderen voor spelers, paren/driemanschappen en groepen" | tournaments | 4 | – |
 | 488 | "Sessie 488 (na Alpha 1.2.0) — Lokaal TD-adresboek als zelfstandige kaart buiten Geavanceerd / Debug" | ui | 1 | – |
+| 489 | "Sessie 489 (na Alpha 1.2.0) — Spelers kiezen uit adresboek bij aanmaken/bewerken van paren" | ui | 1 | – |
 <!-- END GENERATED SESSIONS -->
 
