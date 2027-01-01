@@ -137,6 +137,36 @@ import {
 
 export type TdFlowStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+export interface TdStepPrerequisiteState {
+  status: OnlineTournamentStatus;
+  hasMovement: boolean;
+  hasBoards: boolean;
+  hasSeating: boolean;
+}
+
+/**
+ * Geeft het nummer van de eerste nog niet opgeslagen voorwaarde-stap terug
+ * voor de gekozen TD-stap, of `null` wanneer de stap direct zinvol is.
+ */
+export function getTdStepPrerequisite(
+  step: TdFlowStep,
+  state: TdStepPrerequisiteState
+): TdFlowStep | null {
+  if (state.status === 'RUNNING' || state.status === 'FINISHED') {
+    return null;
+  }
+  if (step === 4) {
+    return state.hasMovement ? null : 2;
+  }
+  if (step === 5) {
+    if (!state.hasMovement) return 2;
+    if (!state.hasBoards) return 3;
+    if (!state.hasSeating) return 4;
+    return null;
+  }
+  return null;
+}
+
 export interface TdOnlineTournamentPanelProps {
   workerUrl: string;
   tournamentId: string;
@@ -1914,58 +1944,110 @@ export function TdOnlineTournamentPanel({
         )}
 
       {/* Horizontale 7-stappen stepper */}
-      <nav
-        data-testid="td-7step-stepper"
-        aria-label={t('onlineTournaments.tdPaneelTitel')}
-        className="overflow-x-auto pb-1"
-      >
-        <ol className="flex items-stretch gap-1.5 min-w-max">
-          {STEP_NUMBERS.map((stepNum) => {
-            const active = activeStep === stepNum;
-            const done = isStepCompleted(stepNum);
-            return (
-              <li key={stepNum} className="flex items-center gap-1.5">
+      {(() => {
+        const prereqState: TdStepPrerequisiteState = {
+          status,
+          hasMovement: Boolean(detail?.movement),
+          hasBoards: boardsCountReady > 0,
+          hasSeating: (detail?.seating?.length ?? 0) > 0,
+        };
+        const activePrereq = getTdStepPrerequisite(activeStep, prereqState);
+        const prereqMessage =
+          activePrereq === 2
+            ? t('onlineTournaments.tdStapVereistSchemaMelding')
+            : activePrereq === 3
+              ? t('onlineTournaments.tdStapVereistSpellenMelding')
+              : activePrereq === 4
+                ? t('onlineTournaments.tdStapVereistIndelingMelding')
+                : null;
+        return (
+          <>
+            <nav
+              data-testid="td-7step-stepper"
+              aria-label={t('onlineTournaments.tdPaneelTitel')}
+              className="overflow-x-auto pb-1"
+            >
+              <ol className="flex items-stretch gap-1.5 min-w-max">
+                {STEP_NUMBERS.map((stepNum) => {
+                  const active = activeStep === stepNum;
+                  const done = isStepCompleted(stepNum);
+                  const missingPrereq = getTdStepPrerequisite(stepNum, prereqState);
+                  return (
+                    <li key={stepNum} className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-testid={`td-step-btn-${stepNum}`}
+                        aria-current={active ? 'step' : undefined}
+                        onClick={() => {
+                          setActiveStep(stepNum);
+                          setErrorMsg(null);
+                          setNoticeMsg(null);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors tabular-nums ${
+                          active
+                            ? 'bg-emerald-700 text-white border-emerald-700 ring-2 ring-emerald-500/25'
+                            : done
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                              : missingPrereq !== null
+                                ? 'bg-slate-50/60 dark:bg-slate-900/60 text-slate-400 dark:text-slate-500 border-dashed border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold shrink-0 ${
+                            active
+                              ? 'bg-white/20 text-white'
+                              : done
+                                ? 'bg-emerald-700 text-white'
+                                : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {done && !active ? <Check className="w-3 h-3" aria-hidden="true" /> : stepNum}
+                        </span>
+                        <span>{stepLabelFor(stepNum)}</span>
+                      </button>
+                      {stepNum < 7 && (
+                        <ArrowRight
+                          className="w-3 h-3 text-slate-300 dark:text-slate-600 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+
+            {activePrereq !== null && prereqMessage && (
+              <div
+                data-testid="td-step-prereq-banner"
+                role="status"
+                className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-amber-100"
+              >
+                <span>{prereqMessage}</span>
                 <button
                   type="button"
-                  data-testid={`td-step-btn-${stepNum}`}
-                  aria-current={active ? 'step' : undefined}
+                  data-testid={`td-step-prereq-goto-${activePrereq}`}
                   onClick={() => {
-                    setActiveStep(stepNum);
+                    setActiveStep(activePrereq);
                     setErrorMsg(null);
                     setNoticeMsg(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors tabular-nums ${
-                    active
-                      ? 'bg-emerald-700 text-white border-emerald-700 ring-2 ring-emerald-500/25'
-                      : done
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
-                        : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold cursor-pointer whitespace-nowrap"
                 >
-                  <span
-                    className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold shrink-0 ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : done
-                          ? 'bg-emerald-700 text-white'
-                          : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-                    }`}
-                  >
-                    {done && !active ? <Check className="w-3 h-3" aria-hidden="true" /> : stepNum}
+                  <span>
+                    {t('onlineTournaments.tdStapGaNaarStapKnop').replace(
+                      '{step}',
+                      String(activePrereq)
+                    )}
                   </span>
-                  <span>{stepLabelFor(stepNum)}</span>
+                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
                 </button>
-                {stepNum < 7 && (
-                  <ArrowRight
-                    className="w-3 h-3 text-slate-300 dark:text-slate-600 shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* Meldingen met gereserveerde min-hoogte */}
       {(errorMsg || noticeMsg) && (
