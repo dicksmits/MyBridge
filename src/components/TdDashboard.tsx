@@ -2635,178 +2635,117 @@ export function TdDashboard({
         )}
 
 
-        {/* 4. Standaard dichtgeklapt paneel Geavanceerd / Debug (URL's & gemaskeerde respons) */}
+        {/* Zelfstandig Lokaal TD-adresboek (los van alle toernooien & buiten Debug) */}
         <details
-          data-testid="td-debug-panel"
+          data-testid="td-addressbook-panel"
           className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm"
         >
-          <summary className="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-            ⚙ {t('onlineTournaments.geavanceerdDebugTitel')}
+          <summary className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer select-none">
+            <span>{t('onlineTournaments.tdAdresboekTitel')}</span>
+            <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 tabular-nums">
+              {t('onlineTournaments.tdAdresboekAantalGroepenLabel')
+                .replace('{players}', String(addressBookSummary.players.length))
+                .replace('{pairs}', String(addressBookSummary.pairs.length))
+                .replace('{groups}', String((addressBookSummary.groups ?? []).length))}
+            </span>
           </summary>
-          <div className="mt-3 space-y-3">
-            <label className="block space-y-1">
-              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                {t('tdDashboard.workerUrlLabel')}
-              </span>
-              <input
-                type="url"
-                data-testid="td-worker-url-input"
-                value={workerUrl}
-                onChange={(e) => setWorkerUrl(e.target.value)}
-                placeholder="https://mybridge-tables.example.workers.dev"
-                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-              />
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
-                <Link2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                <span>{t('tdDashboard.spelersUrlLabel')}</span>
-              </span>
-              <input
-                type="url"
-                data-testid="td-player-base-url-input"
-                value={playerBaseUrl}
-                onChange={(e) => setPlayerBaseUrl(e.target.value)}
-                placeholder={t('tdDashboard.spelersUrlPlaceholder')}
-                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-              />
-            </label>
-
-            <div className="space-y-1">
-              <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                {t('tdDashboard.laatsteResponsTitel')}
-              </div>
-              <pre
-                data-testid="td-last-response-json"
-                className="p-3 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-60"
-              >
-                {lastResponse !== null
-                  ? JSON.stringify(redactTdResponse(lastResponse), null, 2)
-                  : t('tdDashboard.geenResponsLabel')}
-              </pre>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="mt-3 space-y-2.5 text-xs">
+            <div
+              role="tablist"
+              className="inline-flex flex-wrap rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80"
+            >
               <button
                 type="button"
-                data-testid="td-debug-fill-test-names-btn"
-                onClick={() => setTestFillRequestKey((prev) => prev + 1)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 text-[11px] font-semibold cursor-pointer"
+                role="tab"
+                aria-selected={addressBookTab === 'players'}
+                data-testid="td-addressbook-tab-players"
+                onClick={() => setAddressBookTab('players')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                  addressBookTab === 'players'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
               >
-                <span>{t('onlineTournaments.debugVulTestnamenKnop')}</span>
+                {t('onlineTournaments.tdAdresboekTabSpelers')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={addressBookTab === 'pairs'}
+                data-testid="td-addressbook-tab-pairs"
+                onClick={() => setAddressBookTab('pairs')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                  addressBookTab === 'pairs'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {t('onlineTournaments.tdAdresboekTabParen')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={addressBookTab === 'groups'}
+                data-testid="td-addressbook-tab-groups"
+                onClick={() => setAddressBookTab('groups')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                  addressBookTab === 'groups'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {t('onlineTournaments.tdAdresboekTabGroepen')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={addressBookTab === 'backup'}
+                data-testid="td-addressbook-tab-backup"
+                onClick={() => setAddressBookTab('backup')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                  addressBookTab === 'backup'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {t('onlineTournaments.tdAdresboekTabOverzicht')}
               </button>
             </div>
-
-            {/* Puur lokaal TD-adresboek beheer (localStorage, niets naar de server) */}
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
-                  {t('onlineTournaments.tdAdresboekTitel')}
-                </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                  {t('onlineTournaments.tdAdresboekAantalGroepenLabel')
-                    .replace('{players}', String(addressBookSummary.players.length))
-                    .replace('{pairs}', String(addressBookSummary.pairs.length))
-                    .replace('{groups}', String((addressBookSummary.groups ?? []).length))}
-                </span>
-              </div>
-              <div
-                role="tablist"
-                className="inline-flex flex-wrap rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={addressBookTab === 'players'}
-                  data-testid="td-addressbook-tab-players"
-                  onClick={() => setAddressBookTab('players')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                    addressBookTab === 'players'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('onlineTournaments.tdAdresboekTabSpelers')}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={addressBookTab === 'pairs'}
-                  data-testid="td-addressbook-tab-pairs"
-                  onClick={() => setAddressBookTab('pairs')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                    addressBookTab === 'pairs'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('onlineTournaments.tdAdresboekTabParen')}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={addressBookTab === 'groups'}
-                  data-testid="td-addressbook-tab-groups"
-                  onClick={() => setAddressBookTab('groups')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                    addressBookTab === 'groups'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('onlineTournaments.tdAdresboekTabGroepen')}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={addressBookTab === 'backup'}
-                  data-testid="td-addressbook-tab-backup"
-                  onClick={() => setAddressBookTab('backup')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                    addressBookTab === 'backup'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('onlineTournaments.tdAdresboekTabOverzicht')}
-                </button>
-              </div>
-              <div
-                role="tabpanel"
-                hidden={addressBookTab !== 'players'}
-                className={addressBookTab === 'players' ? '' : 'hidden'}
-              >
-                <TdAddressBookPlayersSection
-                  addressBook={addressBookSummary}
-                  onAddressBookChange={setAddressBookSummary}
-                />
-              </div>
-              <div
-                role="tabpanel"
-                hidden={addressBookTab !== 'pairs'}
-                className={addressBookTab === 'pairs' ? '' : 'hidden'}
-              >
-                <TdAddressBookPairsSection
-                  addressBook={addressBookSummary}
-                  onAddressBookChange={setAddressBookSummary}
-                />
-              </div>
-              <div
-                role="tabpanel"
-                hidden={addressBookTab !== 'groups'}
-                className={addressBookTab === 'groups' ? '' : 'hidden'}
-              >
-                <TdAddressBookGroupsSection
-                  addressBook={addressBookSummary}
-                  onAddressBookChange={setAddressBookSummary}
-                />
-              </div>
-              <div
-                role="tabpanel"
-                hidden={addressBookTab !== 'backup'}
-                className={addressBookTab === 'backup' ? 'space-y-2' : 'hidden'}
-              >
+            <div
+              role="tabpanel"
+              hidden={addressBookTab !== 'players'}
+              className={addressBookTab === 'players' ? '' : 'hidden'}
+            >
+              <TdAddressBookPlayersSection
+                addressBook={addressBookSummary}
+                onAddressBookChange={setAddressBookSummary}
+              />
+            </div>
+            <div
+              role="tabpanel"
+              hidden={addressBookTab !== 'pairs'}
+              className={addressBookTab === 'pairs' ? '' : 'hidden'}
+            >
+              <TdAddressBookPairsSection
+                addressBook={addressBookSummary}
+                onAddressBookChange={setAddressBookSummary}
+              />
+            </div>
+            <div
+              role="tabpanel"
+              hidden={addressBookTab !== 'groups'}
+              className={addressBookTab === 'groups' ? '' : 'hidden'}
+            >
+              <TdAddressBookGroupsSection
+                addressBook={addressBookSummary}
+                onAddressBookChange={setAddressBookSummary}
+              />
+            </div>
+            <div
+              role="tabpanel"
+              hidden={addressBookTab !== 'backup'}
+              className={addressBookTab === 'backup' ? 'space-y-2' : 'hidden'}
+            >
               {addressBookNotice && (
                 <div className="px-2.5 py-1.5 rounded border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-[11px]">
                   {addressBookNotice}
@@ -2920,7 +2859,71 @@ export function TdDashboard({
                   </button>
                 </div>
               )}
+            </div>
+          </div>
+        </details>
+
+        {/* 4. Standaard dichtgeklapt paneel Geavanceerd / Debug (URL's & gemaskeerde respons) */}
+        <details
+          data-testid="td-debug-panel"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm"
+        >
+          <summary className="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+            ⚙ {t('onlineTournaments.geavanceerdDebugTitel')}
+          </summary>
+          <div className="mt-3 space-y-3">
+            <label className="block space-y-1">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                {t('tdDashboard.workerUrlLabel')}
+              </span>
+              <input
+                type="url"
+                data-testid="td-worker-url-input"
+                value={workerUrl}
+                onChange={(e) => setWorkerUrl(e.target.value)}
+                placeholder="https://mybridge-tables.example.workers.dev"
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                <Link2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                <span>{t('tdDashboard.spelersUrlLabel')}</span>
+              </span>
+              <input
+                type="url"
+                data-testid="td-player-base-url-input"
+                value={playerBaseUrl}
+                onChange={(e) => setPlayerBaseUrl(e.target.value)}
+                placeholder={t('tdDashboard.spelersUrlPlaceholder')}
+                className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </label>
+
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                {t('tdDashboard.laatsteResponsTitel')}
               </div>
+              <pre
+                data-testid="td-last-response-json"
+                className="p-3 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-60"
+              >
+                {lastResponse !== null
+                  ? JSON.stringify(redactTdResponse(lastResponse), null, 2)
+                  : t('tdDashboard.geenResponsLabel')}
+              </pre>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                data-testid="td-debug-fill-test-names-btn"
+                onClick={() => setTestFillRequestKey((prev) => prev + 1)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 text-[11px] font-semibold cursor-pointer"
+              >
+                <span>{t('onlineTournaments.debugVulTestnamenKnop')}</span>
+              </button>
             </div>
 
             {/* Centrale gebundelde back-up (.json) voor alle lokale MyBridge-sleutels */}

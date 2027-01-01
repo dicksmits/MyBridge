@@ -2919,6 +2919,12 @@ Status: actief
 Bron: sessie 487
 Besluit: Verwijderacties in het TD-adresboek gebruiken een inline 2-staps bevestiging (`Trash2` → `Bevestig` / annuleren) in plaats van browser-`confirm` —
 Reden: sneller, rustiger en werkt consistent in web én desktop/Electron.
+
+### UI-S488-1
+Status: actief
+Bron: sessie 488
+Besluit: Het lokale TD-adresboek staat als eigen inklapbare kaart (`td-addressbook-panel`) direct boven `⚙ Geavanceerd / Debug` in `TdDashboard` —
+Reden: het adresboek is een zelfstandige TD-werktool los van individuele toernooien en hoort niet verstopt te zitten in Debug.
 <!-- END GENERATED DECISIONS -->
 
 
