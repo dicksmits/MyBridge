@@ -126,7 +126,7 @@ describe('Sessie 481 — TD / arbiter roepen + ingrijpen aan toernooitafels', ()
     expect(created.status).toBe('OPEN');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toBe('https://worker.example.test/tournaments/tour-481/td-call');
+    expect(String(url)).toBe('https://worker.example.test/tables/tour-481-T1/td-call');
     expect(init?.method).toBe('POST');
     const headers = init?.headers as Record<string, string>;
     expect(headers['X-Participant-Token']).toBe('ptk_abc');
@@ -169,10 +169,10 @@ describe('Sessie 481 — TD / arbiter roepen + ingrijpen aan toernooitafels', ()
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0][0])).toBe(
-      'https://worker.example.test/tournaments/tour-481/tables/tour-481-T1/undo-bid'
+      'https://worker.example.test/tables/tour-481-T1/td-undo-bid'
     );
     expect(String(fetchMock.mock.calls[1][0])).toBe(
-      'https://worker.example.test/tournaments/tour-481/tables/tour-481-T1/undo-card'
+      'https://worker.example.test/tables/tour-481-T1/td-undo-card'
     );
     expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>)['X-TD-Token']).toBe(
       'tdk_secret'
@@ -326,7 +326,7 @@ describe('Sessie 481 — TD / arbiter roepen + ingrijpen aan toernooitafels', ()
         })
       )
     );
-    expect(extractButtonDisabled(playEmptyHtml, 'live-td-undo-bid-btn')).toBe(true);
+    expect(extractButtonDisabled(playEmptyHtml, 'live-td-undo-bid-btn')).toBe(false);
     expect(extractButtonDisabled(playEmptyHtml, 'live-td-undo-card-btn')).toBe(true);
 
     const playWithCardHtml = renderToStaticMarkup(

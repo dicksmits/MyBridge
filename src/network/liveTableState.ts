@@ -9,6 +9,8 @@ import type {
   ServerMessage,
   SnapshotRobotMeta,
   TablePhase,
+  TdCallState,
+  TdStatusMessage,
   TrickCard,
   Vulnerability,
 } from "./protocol";
@@ -578,6 +580,8 @@ export interface LiveTableState {
   chat?: ChatMessage[];
   pbnMeta?: PbnMeta | null;
   pbnBoardResult?: PbnBoardResult | null;
+  tdCall?: TdCallState | null;
+  tdStatusMessage?: TdStatusMessage | null;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -617,6 +621,8 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     chat: [],
     pbnMeta: null,
     pbnBoardResult: null,
+    tdCall: null,
+    tdStatusMessage: null,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -1499,6 +1505,14 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
               ? state.pbnBoardResult ?? null
               : null
           : null,
+      tdCall:
+        msg.tdCall && msg.tdCall.status === "ACTIVE"
+          ? msg.tdCall
+          : null,
+      tdStatusMessage:
+        msg.tdStatusMessage !== undefined
+          ? msg.tdStatusMessage
+          : state.tdStatusMessage ?? null,
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -1980,6 +1994,85 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
           ...base,
           pbnMeta: null,
           pbnBoardResult: null,
+        });
+      }
+
+      case "td_call_created": {
+        const id = typeof p.id === "string" && p.id.trim() ? p.id.trim() : null;
+        const reason = typeof p.reason === "string" ? p.reason.trim() : "";
+        const seat = isSeat(p.seat) ? p.seat : null;
+        if (!id || !reason || !seat) {
+          return withSeq(base);
+        }
+        const tdCall: TdCallState = {
+          id,
+          reason,
+          ...(typeof p.note === "string" && p.note.trim() ? { note: p.note.trim() } : {}),
+          seat,
+          board: typeof p.board === "number" ? p.board : base.boardNo ?? 0,
+          round: typeof p.round === "number" ? p.round : 1,
+          createdAt: typeof p.createdAt === "number" ? p.createdAt : Date.now(),
+          status: "ACTIVE",
+        };
+        const sysMsg =
+          typeof p.systemMessage === "string" && p.systemMessage.trim()
+            ? {
+                text: p.systemMessage.trim(),
+                ts: tdCall.createdAt,
+                type: "td_call" as const,
+              }
+            : base.tdStatusMessage ?? null;
+        return withSeq({
+          ...base,
+          tdCall,
+          tdStatusMessage: sysMsg,
+        });
+      }
+
+      case "td_call_resolved": {
+        const ts = typeof p.resolvedAt === "number" ? p.resolvedAt : Date.now();
+        const sysMsg =
+          typeof p.systemMessage === "string" && p.systemMessage.trim()
+            ? {
+                text: p.systemMessage.trim(),
+                ts,
+                type: "td_resolve" as const,
+              }
+            : base.tdStatusMessage ?? null;
+        return withSeq({
+          ...base,
+          tdCall: null,
+          tdStatusMessage: sysMsg,
+        });
+      }
+
+      case "td_undo_bid": {
+        const sysMsg =
+          typeof p.systemMessage === "string" && p.systemMessage.trim()
+            ? {
+                text: p.systemMessage.trim(),
+                ts: Date.now(),
+                type: "td_undo_bid" as const,
+              }
+            : base.tdStatusMessage ?? null;
+        return withSeq({
+          ...base,
+          tdStatusMessage: sysMsg,
+        });
+      }
+
+      case "td_undo_card": {
+        const sysMsg =
+          typeof p.systemMessage === "string" && p.systemMessage.trim()
+            ? {
+                text: p.systemMessage.trim(),
+                ts: Date.now(),
+                type: "td_undo_card" as const,
+              }
+            : base.tdStatusMessage ?? null;
+        return withSeq({
+          ...base,
+          tdStatusMessage: sysMsg,
         });
       }
 

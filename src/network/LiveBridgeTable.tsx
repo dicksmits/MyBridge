@@ -52,6 +52,7 @@ import {
   clearCasualTablePbn,
   fetchCasualTableSummary,
   fetchLiveTableInfo,
+  joinCasualTable,
   leaveCasualTable,
   releaseCasualSeat,
   removeCasualSeatRobot,
@@ -121,8 +122,9 @@ import {
   getStoredParticipantToken,
   getStoredTdToken,
   isTournamentTdToken,
+  normalizeFullTournamentTableId,
   postBoardResult,
-  resolveOnlineFlag,
+  resolveOnlineTableTdCall,
   undoOnlineTableBid,
   undoOnlineTableCard,
   type OnlineBoardResultAuth,
@@ -894,6 +896,41 @@ export function LiveBridgeTable({
         urlParams.tournamentId,
         urlParams.role
       );
+    } else if (effectiveServerUrl && urlParams.tableId && urlParams.role === 'spec') {
+      // TD "Ga naar tafel" opent zonder tdk_-token in de URL; haal veilig een spec-token op via POST /tables/:id/join.
+      autoConnectedRef.current = true;
+      let cancelled = false;
+      const fullTableId = normalizeFullTournamentTableId(
+        urlParams.tournamentId ?? '',
+        urlParams.tableId
+      );
+      void joinCasualTable(
+        fullTableId,
+        {
+          seat: 'spec',
+          name: urlParams.name || defaultClientName || 'TD',
+          ...(urlParams.tournamentId ? { tournamentId: urlParams.tournamentId } : {}),
+        },
+        { workerUrl: effectiveServerUrl }
+      ).then((res) => {
+        if (cancelled || !res.ok) return;
+        setTableId(res.tableId);
+        setToken(res.token);
+        connectWith(
+          effectiveServerUrl,
+          res.tableId,
+          res.token,
+          urlParams.name || defaultClientName || 'TD',
+          urlParams.tournamentId,
+          'spec'
+        );
+      });
+      return () => {
+        cancelled = true;
+        intentionalDisconnectRef.current = true;
+        transportRef.current?.disconnect();
+        transportRef.current = null;
+      };
     }
     return () => {
       intentionalDisconnectRef.current = true;
@@ -1009,9 +1046,43 @@ export function LiveBridgeTable({
   const isTdArbiterMode = isManagedByTournament && Boolean(effectiveTdArbiterToken);
   const totalPlayedCards =
     tableState.trick.length + (tableState.tricksWon.NS + tableState.tricksWon.EW) * 4;
-  const canUndoBid = isTdArbiterMode && isBiddingPhase && tableState.auction.length >= 1 && !arbiterBusy;
-  const canUndoCard = isTdArbiterMode && isPlayPhase && totalPlayedCards >= 1 && !arbiterBusy;
-  const canResolveTdCall = isTdArbiterMode && Boolean(openTdCall) && !arbiterBusy;
+  const canUndoFromPassedOut =
+    tableState.phase === 'BOARD_FINISHED' &&
+    tableState.auction.length >= 4 &&
+    !tableState.declarer &&
+    totalPlayedCards === 0;
+  const canUndoFromOpeningLead =
+    tableState.phase === 'OPENING_LEAD' &&
+    tableState.auction.length >= 1 &&
+    totalPlayedCards === 0;
+  const canUndoBid =
+    isTdArbiterMode &&
+    !arbiterBusy &&
+    ((isBiddingPhase && tableState.auction.length >= 1) ||
+      canUndoFromOpeningLead ||
+      canUndoFromPassedOut);
+  const canUndoCard =
+    isTdArbiterMode &&
+    !arbiterBusy &&
+    (isPlayPhase || tableState.phase === 'BOARD_FINISHED') &&
+    totalPlayedCards >= 1;
+  const effectiveOpenTdCall = useMemo<OnlineTournamentFlag | null>(() => {
+    if (openTdCall) return openTdCall;
+    if (tableState.tdCall && tableState.tdCall.status === 'ACTIVE') {
+      return {
+        flagId: tableState.tdCall.id,
+        tableId: tableState.tableId || tableId,
+        boardNo: tableState.tdCall.board,
+        reason: tableState.tdCall.note
+          ? `${tableState.tdCall.reason}: ${tableState.tdCall.note}`
+          : tableState.tdCall.reason,
+        status: 'OPEN',
+        createdAt: tableState.tdCall.createdAt,
+      };
+    }
+    return null;
+  }, [openTdCall, tableId, tableState.tableId, tableState.tdCall]);
+  const canResolveTdCall = isTdArbiterMode && Boolean(effectiveOpenTdCall) && !arbiterBusy;
 
   const updateOpenTdCall = useCallback(
     (next: OnlineTournamentFlag | null) => {
@@ -1148,16 +1219,23 @@ export function LiveBridgeTable({
 
   const handleArbiterResolveCall = useCallback(async (): Promise<void> => {
     const tid = tournamentId.trim();
-    if (!canResolveTdCall || !openTdCall || !tid) return;
+    const activeTableId = (tableState.tableId || tableId).trim();
+    if (!canResolveTdCall || !effectiveOpenTdCall || !tid || !activeTableId) return;
     setArbiterBusy(true);
     setArbiterNotice(null);
     try {
-      await resolveOnlineFlag(tid, openTdCall.flagId, { status: 'RESOLVED' }, effectiveTdArbiterToken, {
-        workerUrl: serverUrl.trim() || resolveWorkerUrl(),
-        ...(arbiterFetchImpl ?? boardResultFetchImpl
-          ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
-          : {}),
-      });
+      await resolveOnlineTableTdCall(
+        tid,
+        activeTableId,
+        effectiveTdArbiterToken,
+        { flagId: effectiveOpenTdCall.flagId },
+        {
+          workerUrl: serverUrl.trim() || resolveWorkerUrl(),
+          ...(arbiterFetchImpl ?? boardResultFetchImpl
+            ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
+            : {}),
+        }
+      );
       updateOpenTdCall(null);
       setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
     } catch {
@@ -1169,10 +1247,12 @@ export function LiveBridgeTable({
     arbiterFetchImpl,
     boardResultFetchImpl,
     canResolveTdCall,
+    effectiveOpenTdCall,
     effectiveTdArbiterToken,
-    openTdCall,
     serverUrl,
     t,
+    tableId,
+    tableState.tableId,
     tournamentId,
     updateOpenTdCall,
   ]);
@@ -2913,7 +2993,7 @@ export function LiveBridgeTable({
         </section>
 
         {/* Rustige statusbanner bij openstaande TD-oproep (Zero Layout Shift) */}
-        {isManagedByTournament && openTdCall && (
+        {isManagedByTournament && effectiveOpenTdCall && (
           <div
             data-testid="live-td-call-banner"
             role="status"
@@ -2922,17 +3002,27 @@ export function LiveBridgeTable({
             <span className="inline-flex items-center gap-2 min-w-0">
               <Flag className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
               <span className="font-semibold">{t('liveTable.tdOpgeroepenBanner')}</span>
-              {openTdCall.reason && (
+              {effectiveOpenTdCall.reason && (
                 <span className="text-amber-900/85 dark:text-amber-200/85 truncate">
-                  — {openTdCall.reason}
+                  — {effectiveOpenTdCall.reason}
                 </span>
               )}
             </span>
-            {typeof openTdCall.boardNo === 'number' && openTdCall.boardNo > 0 && (
+            {typeof effectiveOpenTdCall.boardNo === 'number' && effectiveOpenTdCall.boardNo > 0 && (
               <span className="font-mono text-[11px] tabular-nums text-amber-800 dark:text-amber-300 shrink-0">
-                #{openTdCall.boardNo}
+                #{effectiveOpenTdCall.boardNo}
               </span>
             )}
+          </div>
+        )}
+
+        {isManagedByTournament && tableState.tdStatusMessage?.text && (
+          <div
+            data-testid="live-td-status-message"
+            role="status"
+            className="px-3 py-1.5 rounded-lg border border-slate-300/80 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 text-xs font-medium"
+          >
+            {tableState.tdStatusMessage.text}
           </div>
         )}
 

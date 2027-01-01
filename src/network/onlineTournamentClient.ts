@@ -3624,8 +3624,21 @@ export function buildTdGoToTableUrl(params: {
 }
 
 /**
+ * Normaliseert een korte toernooitafel-id (`T1`) naar de volledige TableObject-sleutel (`<tournamentId>-T1`).
+ */
+export function normalizeFullTournamentTableId(tournamentId: string, tableId: string): string {
+  const cleanTournamentId = tournamentId.trim();
+  const cleanTableId = tableId.trim();
+  if (!cleanTournamentId || !cleanTableId) return cleanTableId;
+  if (/^T\d+$/i.test(cleanTableId)) {
+    return `${cleanTournamentId}-${cleanTableId.toUpperCase()}`;
+  }
+  return cleanTableId;
+}
+
+/**
  * Roept de TD / arbiter aan tafel op:
- * - Speler (`X-Participant-Token`) -> `POST /tournaments/:id/td-call`
+ * - Speler (`X-Participant-Token`) -> `POST /tables/:tableId/td-call` (synchroniseert tafel én toernooi)
  * - TD (`X-TD-Token`) -> `POST /tournaments/:id/flags`
  */
 export async function callTournamentDirector(
@@ -3635,10 +3648,10 @@ export async function callTournamentDirector(
   opts?: OnlineTournamentClientOptions
 ): Promise<OnlineTournamentFlag> {
   const trimmedId = requireTournamentId(tournamentId);
-  const cleanTableId = input.tableId.trim();
+  const fullTableId = normalizeFullTournamentTableId(trimmedId, input.tableId);
   const cleanReason = input.reason.trim();
   const cleanNote = input.note?.trim() ?? '';
-  if (!cleanTableId) {
+  if (!fullTableId) {
     throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
   }
   if (!cleanReason) {
@@ -3649,7 +3662,9 @@ export async function callTournamentDirector(
 
   const participantTok = auth.participantToken?.trim() ?? '';
   const tdTok = auth.tdToken?.trim() ?? '';
-  const endpointPath = tdTok ? 'flags' : 'td-call';
+  const endpointUrl = tdTok
+    ? `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/flags`
+    : `${baseUrl}/tables/${encodeURIComponent(fullTableId)}/td-call`;
   const headers: Record<string, string> = tdTok
     ? buildTdAuthHeaders(trimmedId, tdTok, opts, true)
     : {
@@ -3658,12 +3673,12 @@ export async function callTournamentDirector(
       };
 
   const data = (await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/${endpointPath}`,
+    endpointUrl,
     {
       method: 'POST',
       headers,
       body: JSON.stringify({
-        tableId: cleanTableId,
+        tableId: fullTableId,
         ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
         reason: composedReason,
         ...(cleanNote ? { note: cleanNote } : {}),
@@ -3672,18 +3687,50 @@ export async function callTournamentDirector(
     opts
   )) as Record<string, unknown>;
   const flagObj = (data.flag ?? data.tdCall ?? data.call ?? data) as Record<string, unknown>;
+  const rawStatus = asNonEmptyString(flagObj.status)?.toUpperCase();
   return {
     flagId:
       asNonEmptyString(flagObj.flagId) ??
       asNonEmptyString(flagObj.callId) ??
       asNonEmptyString(flagObj.id) ??
       '',
-    tableId: cleanTableId,
+    tableId: fullTableId,
     ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
     reason: asNonEmptyString(flagObj.reason) ?? composedReason,
-    status: asNonEmptyString(flagObj.status)?.toUpperCase() ?? 'OPEN',
+    status: rawStatus === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
     createdAt: asFiniteNumber(flagObj.createdAt) ?? Date.now(),
   };
+}
+
+/**
+ * Markeert een actieve TD-oproep aan tafel als afgehandeld via `POST /tables/:tableId/td-call/resolve`
+ * (synchroniseert live naar de tafel én het toernooi).
+ */
+export async function resolveOnlineTableTdCall(
+  tournamentId: string,
+  tableId: string,
+  tdToken: string,
+  input?: { flagId?: string; resolution?: string },
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const fullTableId = normalizeFullTournamentTableId(trimmedId, tableId);
+  if (!fullTableId) {
+    throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
+  }
+  const baseUrl = resolveBaseUrl(opts);
+  const payload: Record<string, string> = {};
+  if (input?.flagId?.trim()) payload.flagId = input.flagId.trim();
+  if (input?.resolution?.trim()) payload.resolution = input.resolution.trim();
+  await requestJson(
+    `${baseUrl}/tables/${encodeURIComponent(fullTableId)}/td-call/resolve`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+      body: JSON.stringify(payload),
+    },
+    opts
+  );
 }
 
 /**
@@ -3696,13 +3743,13 @@ export async function undoOnlineTableBid(
   opts?: OnlineTournamentClientOptions
 ): Promise<void> {
   const trimmedId = requireTournamentId(tournamentId);
-  const cleanTableId = tableId.trim();
-  if (!cleanTableId) {
+  const fullTableId = normalizeFullTournamentTableId(trimmedId, tableId);
+  if (!fullTableId) {
     throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
   }
   const baseUrl = resolveBaseUrl(opts);
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/tables/${encodeURIComponent(cleanTableId)}/undo-bid`,
+    `${baseUrl}/tables/${encodeURIComponent(fullTableId)}/td-undo-bid`,
     {
       method: 'POST',
       headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
@@ -3721,13 +3768,13 @@ export async function undoOnlineTableCard(
   opts?: OnlineTournamentClientOptions
 ): Promise<void> {
   const trimmedId = requireTournamentId(tournamentId);
-  const cleanTableId = tableId.trim();
-  if (!cleanTableId) {
+  const fullTableId = normalizeFullTournamentTableId(trimmedId, tableId);
+  if (!fullTableId) {
     throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
   }
   const baseUrl = resolveBaseUrl(opts);
   await requestJson(
-    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/tables/${encodeURIComponent(cleanTableId)}/undo-card`,
+    `${baseUrl}/tables/${encodeURIComponent(fullTableId)}/td-undo-card`,
     {
       method: 'POST',
       headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),

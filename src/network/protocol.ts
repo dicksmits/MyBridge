@@ -82,6 +82,25 @@ export interface CompletedBoardSummary {
   pbnBoardResult?: PbnBoardResult;
 }
 
+export interface TdCallState {
+  id: string;
+  reason: string;
+  note?: string;
+  seat: Seat;
+  board: number;
+  round: number;
+  createdAt: number;
+  status: "ACTIVE" | "RESOLVED";
+  resolvedAt?: number;
+  resolution?: string;
+}
+
+export interface TdStatusMessage {
+  text: string;
+  ts: number;
+  type: "td_call" | "td_resolve" | "td_undo_bid" | "td_undo_card";
+}
+
 export interface StoredEvent {
   seq: number;
   eventType:
@@ -101,7 +120,11 @@ export interface StoredEvent {
     | "turn_timeout"
     | "chat_message"
     | "pbn_loaded"
-    | "pbn_cleared";
+    | "pbn_cleared"
+    | "td_call_created"
+    | "td_call_resolved"
+    | "td_undo_bid"
+    | "td_undo_card";
   payload: Record<string, unknown>;
 }
 
@@ -188,6 +211,8 @@ export type ServerMessage =
       chat?: ChatMessage[];
       pbnMeta?: PbnMeta;
       pbnBoardResult?: PbnBoardResult;
+      tdCall?: TdCallState;
+      tdStatusMessage?: TdStatusMessage;
     }
   | {
       v: 1;

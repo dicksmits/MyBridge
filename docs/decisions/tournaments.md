@@ -733,5 +733,17 @@ Status: actief
 Bron: sessie 482
 Besluit: Herstel wordt centraal in `joinCasualTable` afgehandeld —
 Reden: alle aanroepers (`joinDirectTournamentSeat`, `OnlineTournamentsView`, `CasualTableModal`) profiteren direct zonder dubbele logica.
+
+### TRN-S483-1
+Status: actief
+Bron: sessie 483
+Besluit: De 3 verouderde asserties in `test/sessie481TdCallAndArbiter.test.tsx` zijn bewust bijgewerkt (Grondregel B6): de oude test controleerde de niet-bestaande endpoints `/tournaments/:id/td-call`, `/tournaments/:id/tables/:tableId/undo-bid` en `/tournaments/:id/tables/:tableId/undo-card` en verwachtte dat `undo-bid` in `OPENING_LEAD` disabled was —
+Reden: `MyBridge-tables` (`src/index.ts`) levert `/tables/:tableId/td-call`, `/tables/:tableId/td-call/resolve`, `/tables/:tableId/td-undo-bid` en `/tables/:tableId/td-undo-card` en staat `td-undo-bid` expliciet toe in `OPENING_LEAD` (0 kaarten gespeeld).
+
+### TRN-S483-2
+Status: actief
+Bron: sessie 483
+Besluit: Voor **Deel B (TD-chat aan toernooitafels)** is gekozen voor **Optie 1**: chat gaat alleen open tijdens een actieve TD-oproep (`activeTdCall !== null`) voor de 4 spelers én de geverifieerde TD (`X-TD-Token`, badge `TD`), en sluit weer zodra de oproep is afgehandeld; gewone toeschouwers kunnen nooit chatten —
+Reden: meest bridge-conforme werkwijze met minimale afleiding tijdens regulier spel.
 <!-- END GENERATED DECISIONS -->
 
