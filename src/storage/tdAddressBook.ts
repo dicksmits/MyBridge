@@ -767,27 +767,112 @@ export function updateTdAddressBookPair(
   return finalizeBook(playerMap, pairMap, groupMap);
 }
 
-export function deleteTdAddressBookPair(
+export function getTdAddressBookPairKey(pair: TdAddressBookPair): string {
+  return pair.id?.trim() || pairDedupKey(pair.player1Name, pair.player2Name, pair.player3Name);
+}
+
+export function getPlayerPairs(
+  data: TdAddressBookData,
+  playerIdOrName: string
+): TdAddressBookPair[] {
+  const target = playerIdOrName.trim();
+  if (!target) return [];
+  const targetLower = target.toLowerCase();
+  const matchedPlayer = data.players.find(
+    (pl) => pl.id === target || pl.name.toLowerCase() === targetLower
+  );
+  const matchNameLower = (matchedPlayer?.name ?? target).toLowerCase();
+  const matchId = matchedPlayer?.id ?? target;
+
+  return data.pairs.filter((pr) => {
+    if (pr.player1Id && pr.player1Id === matchId) return true;
+    if (pr.player2Id && pr.player2Id === matchId) return true;
+    const names = [pr.player1Name, pr.player2Name, pr.player3Name]
+      .filter((n): n is string => Boolean(n && n.trim()))
+      .map((n) => n.trim().toLowerCase());
+    return names.includes(matchNameLower) || names.includes(targetLower);
+  });
+}
+
+export function getPairGroups(
   data: TdAddressBookData,
   pairId: string
-): TdAddressBookData {
+): TdAddressBookGroup[] {
   const targetId = pairId.trim();
-  if (!targetId) return data;
+  if (!targetId) return [];
+  return (data.groups ?? []).filter((gr) => !gr.archived && gr.pairIds.includes(targetId));
+}
+
+export function movePairBetweenGroups(
+  data: TdAddressBookData,
+  pairId: string,
+  fromGroupId: string,
+  toGroupId: string
+): TdAddressBookData {
+  const cleanPair = pairId.trim();
+  const cleanFrom = fromGroupId.trim();
+  const cleanTo = toGroupId.trim();
+  if (!cleanPair || !cleanTo || cleanFrom === cleanTo) return data;
   const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+  const targetGroup = groupMap.get(cleanTo);
+  if (!targetGroup) return data;
+
+  if (cleanFrom) {
+    const sourceGroup = groupMap.get(cleanFrom);
+    if (sourceGroup && sourceGroup.pairIds.includes(cleanPair)) {
+      groupMap.set(cleanFrom, {
+        ...sourceGroup,
+        pairIds: sourceGroup.pairIds.filter((id) => id !== cleanPair),
+      });
+    }
+  }
+
+  if (!targetGroup.pairIds.includes(cleanPair)) {
+    groupMap.set(cleanTo, {
+      ...targetGroup,
+      pairIds: [...targetGroup.pairIds, cleanPair],
+    });
+  }
+  return finalizeBook(playerMap, pairMap, groupMap);
+}
+
+export function deleteTdAddressBookPlayerCascade(
+  data: TdAddressBookData,
+  playerIdOrName: string
+): TdAddressBookData {
+  const dependentPairs = getPlayerPairs(data, playerIdOrName);
+  let next = data;
+  for (const pr of dependentPairs) {
+    next = deleteTdAddressBookPair(next, getTdAddressBookPairKey(pr));
+  }
+  return deleteTdAddressBookPlayer(next, playerIdOrName);
+}
+
+export function deleteTdAddressBookPair(
+  data: TdAddressBookData,
+  pairIdOrKey: string
+): TdAddressBookData {
+  const target = pairIdOrKey.trim();
+  if (!target) return data;
+  const { playerMap, pairMap, groupMap } = copyBookMaps(data);
+  const removedIds = new Set<string>();
   let removed = false;
   for (const [k, pr] of pairMap.entries()) {
-    if (pr.id === targetId) {
+    const dedup = pairDedupKey(pr.player1Name, pr.player2Name, pr.player3Name);
+    if (pr.id === target || k === target || dedup === target) {
       pairMap.delete(k);
+      if (pr.id) removedIds.add(pr.id);
+      removedIds.add(target);
       removed = true;
     }
   }
   if (!removed) return data;
   // Verwijder het paar ook uit alle groepen zodat er geen dode referenties achterblijven
   for (const [gk, gr] of groupMap.entries()) {
-    if (gr.pairIds.includes(targetId)) {
+    if (gr.pairIds.some((id) => removedIds.has(id))) {
       groupMap.set(gk, {
         ...gr,
-        pairIds: gr.pairIds.filter((id) => id !== targetId),
+        pairIds: gr.pairIds.filter((id) => !removedIds.has(id)),
       });
     }
   }

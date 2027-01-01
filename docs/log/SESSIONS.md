@@ -507,5 +507,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 487 | "Sessie 487 (na Alpha 1.2.0) — Strak TD-adresboekbeheer: CRUD en verwijderen voor spelers, paren/driemanschappen en groepen" | tournaments | 4 | – |
 | 488 | "Sessie 488 (na Alpha 1.2.0) — Lokaal TD-adresboek als zelfstandige kaart buiten Geavanceerd / Debug" | ui | 1 | – |
 | 489 | "Sessie 489 (na Alpha 1.2.0) — Spelers kiezen uit adresboek bij aanmaken/bewerken van paren" | ui | 1 | – |
+| 490 | "Sessie 490 (na Alpha 1.2.0) — TD-adresboek lifecycle: paren verwijderen (ook legacy), cascades en verhuizen tussen groepen" | tournaments | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

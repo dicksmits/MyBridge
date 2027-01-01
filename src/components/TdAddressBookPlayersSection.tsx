@@ -3,6 +3,9 @@ import { Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import {
   deleteTdAddressBookPlayer,
+  deleteTdAddressBookPlayerCascade,
+  formatTdAddressBookPairLabel,
+  getPlayerPairs,
   saveTdAddressBook,
   upsertTdAddressBookPlayer,
   type TdAddressBookData,
@@ -73,8 +76,11 @@ export function TdAddressBookPlayersSection({
     setNotice(t('onlineTournaments.tdAdresboekSpelerOpgeslagenMelding'));
   };
 
-  const handleDeletePlayer = (player: TdAddressBookPlayer): void => {
-    const next = deleteTdAddressBookPlayer(addressBook, player.id ?? player.name);
+  const handleDeletePlayer = (player: TdAddressBookPlayer, cascade: boolean): void => {
+    const target = player.id ?? player.name;
+    const next = cascade
+      ? deleteTdAddressBookPlayerCascade(addressBook, target)
+      : deleteTdAddressBookPlayer(addressBook, target);
     saveTdAddressBook(next);
     onAddressBookChange(next);
     setConfirmDeleteKey(null);
@@ -215,27 +221,43 @@ export function TdAddressBookPlayersSection({
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {isConfirmingDelete ? (
-                        <>
-                          <button
-                            type="button"
-                            data-testid={`td-ab-player-confirm-delete-${key}`}
-                            onClick={() => handleDeletePlayer(pl)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            <span>{t('onlineTournaments.tdAdresboekVerwijderBevestigKnop')}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteKey(null)}
-                            aria-label={t('onlineTournaments.tdSluitenKnop')}
-                            className="p-1 rounded border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                          >
-                            <X className="w-3 h-3" aria-hidden="true" />
-                          </button>
-                        </>
-                      ) : (
+                      {isConfirmingDelete ? (() => {
+                        const depPairs = getPlayerPairs(addressBook, key);
+                        const hasDeps = depPairs.length > 0;
+                        return (
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            {hasDeps && (
+                              <span className="text-[11px] font-medium text-amber-800 dark:text-amber-200">
+                                {t('onlineTournaments.tdAdresboekSpelerInParenWaarschuwing').replace(
+                                  '{pairs}',
+                                  depPairs.map((p) => formatTdAddressBookPairLabel(p)).join(', ')
+                                )}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              data-testid={`td-ab-player-confirm-delete-${key}`}
+                              onClick={() => handleDeletePlayer(pl, hasDeps)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" aria-hidden="true" />
+                              <span>
+                                {hasDeps
+                                  ? t('onlineTournaments.tdAdresboekSpelerCascadeVerwijderKnop')
+                                  : t('onlineTournaments.tdAdresboekVerwijderBevestigKnop')}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteKey(null)}
+                              aria-label={t('onlineTournaments.tdSluitenKnop')}
+                              className="p-1 rounded border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                            >
+                              <X className="w-3 h-3" aria-hidden="true" />
+                            </button>
+                          </div>
+                        );
+                      })() : (
                         <>
                           <button
                             type="button"

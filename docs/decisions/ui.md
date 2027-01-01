@@ -2931,6 +2931,12 @@ Status: actief
 Bron: sessie 489
 Besluit: De spelerskeuze in `TdAddressBookPairsSection` gebruikt een native `<datalist>` op de drie spelersvelden —
 Reden: directe keuze uit bestaande spelers én vrij typen van nieuwe namen zonder extra modal of layout-shift.
+
+### UI-S490-1
+Status: actief
+Bron: sessie 490
+Besluit: Legacy-paren zonder `id` gebruiken `pairDedupKey` als fallback voor beheeracties (`Bewerken`, `Verwijderen`) —
+Reden: ook oudere localStorage-/importbestanden moeten volledig beheerbaar blijven.
 <!-- END GENERATED DECISIONS -->
 
 

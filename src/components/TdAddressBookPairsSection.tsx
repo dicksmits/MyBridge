@@ -1,11 +1,15 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
-import { Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, FolderInput, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import {
+  addPairsToTdAddressBookGroup,
   deleteTdAddressBookPair,
   filterTdAddressBookPairs,
   formatTdAddressBookPairLabel,
+  getPairGroups,
+  getTdAddressBookPairKey,
   recordTdAddressBookPair,
+  removePairFromTdAddressBookGroup,
   saveTdAddressBook,
   updateTdAddressBookPair,
   type TdAddressBookData,
@@ -36,9 +40,11 @@ export function TdAddressBookPairsSection({
   const [editLabel, setEditLabel] = useState<string>('');
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [groupMenuPairKey, setGroupMenuPairKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const activePlayers = addressBook.players.filter((pl) => !pl.archived);
+  const activeGroups = (addressBook.groups ?? []).filter((gr) => !gr.archived);
   const visiblePairs = filterTdAddressBookPairs(
     addressBook.pairs.filter((pr) => !pr.archived),
     searchQuery
@@ -63,38 +69,55 @@ export function TdAddressBookPairsSection({
   };
 
   const handleStartEdit = (pair: TdAddressBookPair): void => {
-    if (!pair.id) return;
-    setEditingId(pair.id);
+    const key = getTdAddressBookPairKey(pair);
+    setEditingId(key);
     setEditP1(pair.player1Name);
     setEditP2(pair.player2Name ?? '');
     setEditP3(pair.player3Name ?? '');
     setEditLabel(pair.label ?? '');
     setConfirmDeleteId(null);
+    setGroupMenuPairKey(null);
     setNotice(null);
   };
 
-  const handleSaveEdit = (pairId: string): void => {
+  const handleSaveEdit = (pair: TdAddressBookPair): void => {
     if (!editP1.trim()) return;
-    const next = updateTdAddressBookPair(addressBook, {
-      id: pairId,
-      player1Name: editP1.trim(),
-      player2Name: editP2.trim(),
-      player3Name: editP3.trim(),
-      label: editLabel.trim(),
-    });
+    const next = pair.id
+      ? updateTdAddressBookPair(addressBook, {
+          id: pair.id,
+          player1Name: editP1.trim(),
+          player2Name: editP2.trim(),
+          player3Name: editP3.trim(),
+          label: editLabel.trim(),
+        })
+      : recordTdAddressBookPair(deleteTdAddressBookPair(addressBook, getTdAddressBookPairKey(pair)), {
+          player1Name: editP1.trim(),
+          ...(editP2.trim() ? { player2Name: editP2.trim() } : {}),
+          ...(editP3.trim() ? { player3Name: editP3.trim() } : {}),
+          ...(editLabel.trim() ? { label: editLabel.trim() } : {}),
+        });
     saveTdAddressBook(next);
     onAddressBookChange(next);
     setEditingId(null);
     setNotice(t('onlineTournaments.tdAdresboekPaarOpgeslagenMelding'));
   };
 
-  const handleDeletePair = (pairId: string): void => {
-    const next = deleteTdAddressBookPair(addressBook, pairId);
+  const handleDeletePair = (pairKey: string): void => {
+    const next = deleteTdAddressBookPair(addressBook, pairKey);
     saveTdAddressBook(next);
     onAddressBookChange(next);
     setConfirmDeleteId(null);
     setEditingId(null);
+    setGroupMenuPairKey(null);
     setNotice(t('onlineTournaments.tdAdresboekPaarVerwijderdMelding'));
+  };
+
+  const handleTogglePairGroup = (pairId: string, groupId: string, isMember: boolean): void => {
+    const next = isMember
+      ? removePairFromTdAddressBookGroup(addressBook, groupId, pairId)
+      : addPairsToTdAddressBookGroup(addressBook, groupId, [pairId]);
+    saveTdAddressBook(next);
+    onAddressBookChange(next);
   };
 
   return (
@@ -203,21 +226,24 @@ export function TdAddressBookPairsSection({
           className="max-h-56 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
         >
           {visiblePairs.map((pair) => {
-            const pairId = pair.id ?? formatTdAddressBookPairLabel(pair);
-            const isEditing = editingId === pair.id;
-            const isConfirmingDelete = confirmDeleteId === pair.id;
+            const pairKey = getTdAddressBookPairKey(pair);
+            const pairGroups = pair.id ? getPairGroups(addressBook, pair.id) : [];
+            const isEditing = editingId === pairKey;
+            const isConfirmingDelete = confirmDeleteId === pairKey;
+            const isGroupMenuOpen = groupMenuPairKey === pairKey;
             return (
               <div
-                key={pairId}
-                data-testid={`td-ab-pair-row-${pairId}`}
-                className="px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2"
+                key={pairKey}
+                data-testid={`td-ab-pair-row-${pairKey}`}
+                className="px-2.5 py-1.5 space-y-1.5"
               >
-                {isEditing && pair.id ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                {isEditing ? (
                   <div className="flex flex-wrap items-center gap-1.5 w-full">
                     <input
                       type="text"
                       list="td-ab-players-datalist"
-                      data-testid={`td-ab-pair-edit-p1-${pair.id}`}
+                      data-testid={`td-ab-pair-edit-p1-${pairKey}`}
                       value={editP1}
                       onChange={(e) => setEditP1(e.target.value)}
                       placeholder={t('onlineTournaments.veldSpeler')}
@@ -226,7 +252,7 @@ export function TdAddressBookPairsSection({
                     <input
                       type="text"
                       list="td-ab-players-datalist"
-                      data-testid={`td-ab-pair-edit-p2-${pair.id}`}
+                      data-testid={`td-ab-pair-edit-p2-${pairKey}`}
                       value={editP2}
                       onChange={(e) => setEditP2(e.target.value)}
                       placeholder={t('onlineTournaments.veldPartner')}
@@ -235,7 +261,7 @@ export function TdAddressBookPairsSection({
                     <input
                       type="text"
                       list="td-ab-players-datalist"
-                      data-testid={`td-ab-pair-edit-p3-${pair.id}`}
+                      data-testid={`td-ab-pair-edit-p3-${pairKey}`}
                       value={editP3}
                       onChange={(e) => setEditP3(e.target.value)}
                       placeholder={t('onlineTournaments.veldDerdeSpeler')}
@@ -243,7 +269,7 @@ export function TdAddressBookPairsSection({
                     />
                     <input
                       type="text"
-                      data-testid={`td-ab-pair-edit-label-${pair.id}`}
+                      data-testid={`td-ab-pair-edit-label-${pairKey}`}
                       value={editLabel}
                       onChange={(e) => setEditLabel(e.target.value)}
                       placeholder={t('onlineTournaments.tdAdresboekLabelOptioneel')}
@@ -251,8 +277,8 @@ export function TdAddressBookPairsSection({
                     />
                     <button
                       type="button"
-                      data-testid={`td-ab-pair-save-${pair.id}`}
-                      onClick={() => handleSaveEdit(pair.id!)}
+                      data-testid={`td-ab-pair-save-${pairKey}`}
+                      onClick={() => handleSaveEdit(pair)}
                       className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer"
                     >
                       <Check className="w-3 h-3" aria-hidden="true" />
@@ -269,7 +295,7 @@ export function TdAddressBookPairsSection({
                   </div>
                 ) : (
                   <>
-                    <div className="min-w-0 flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 flex flex-wrap items-center gap-1.5">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">
                         {formatTdAddressBookPairLabel(pair)}
                       </span>
@@ -283,60 +309,118 @@ export function TdAddressBookPairsSection({
                           {pair.label}
                         </span>
                       )}
+                      {pairGroups.map((gr) => (
+                        <span
+                          key={gr.id}
+                          className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-[10px] font-semibold"
+                        >
+                          {gr.name}
+                        </span>
+                      ))}
                     </div>
-                    {pair.id && (
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isConfirmingDelete ? (
-                          <>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {isConfirmingDelete ? (
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {pairGroups.length > 0 && (
+                            <span className="text-[11px] font-medium text-amber-800 dark:text-amber-200">
+                              {t('onlineTournaments.tdAdresboekPaarInGroepenWaarschuwing').replace(
+                                '{groups}',
+                                pairGroups.map((g) => g.name).join(', ')
+                              )}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            data-testid={`td-ab-pair-confirm-delete-${pairKey}`}
+                            onClick={() => handleDeletePair(pairKey)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" aria-hidden="true" />
+                            <span>
+                              {pairGroups.length > 0
+                                ? t('onlineTournaments.tdAdresboekPaarCascadeVerwijderKnop')
+                                : t('onlineTournaments.tdAdresboekVerwijderBevestigKnop')}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            aria-label={t('onlineTournaments.tdSluitenKnop')}
+                            className="p-1 rounded border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          {pair.id && activeGroups.length > 0 && (
                             <button
                               type="button"
-                              data-testid={`td-ab-pair-confirm-delete-${pair.id}`}
-                              onClick={() => handleDeletePair(pair.id!)}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
-                            >
-                              <Trash2 className="w-3 h-3" aria-hidden="true" />
-                              <span>{t('onlineTournaments.tdAdresboekVerwijderBevestigKnop')}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              aria-label={t('onlineTournaments.tdSluitenKnop')}
-                              className="p-1 rounded border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                            >
-                              <X className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              data-testid={`td-ab-pair-edit-${pair.id}`}
-                              onClick={() => handleStartEdit(pair)}
-                              aria-label={t('onlineTournaments.tdAdresboekSpelerBewerkenKnop')}
-                              title={t('onlineTournaments.tdAdresboekSpelerBewerkenKnop')}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-semibold cursor-pointer"
-                            >
-                              <Pencil className="w-3 h-3" aria-hidden="true" />
-                              <span>{t('onlineTournaments.tdAdresboekSpelerBewerkenKnop')}</span>
-                            </button>
-                            <button
-                              type="button"
-                              data-testid={`td-ab-pair-delete-${pair.id}`}
+                              data-testid={`td-ab-pair-groups-btn-${pairKey}`}
+                              aria-expanded={isGroupMenuOpen}
                               onClick={() => {
                                 setEditingId(null);
-                                setConfirmDeleteId(pair.id!);
+                                setConfirmDeleteId(null);
+                                setGroupMenuPairKey(isGroupMenuOpen ? null : pairKey);
                               }}
-                              aria-label={t('onlineTournaments.tdAdresboekVerwijderenKnop')}
-                              title={t('onlineTournaments.tdAdresboekVerwijderenKnop')}
-                              className="p-1 rounded border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60 cursor-pointer"
+                              title={t('onlineTournaments.tdAdresboekGroepenKnop')}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-900 dark:text-emerald-200 text-[11px] font-semibold cursor-pointer"
                             >
-                              <Trash2 className="w-3 h-3" aria-hidden="true" />
+                              <FolderInput className="w-3 h-3" aria-hidden="true" />
+                              <span>{t('onlineTournaments.tdAdresboekGroepenKnop')}</span>
                             </button>
-                          </>
-                        )}
-                      </div>
-                    )}
+                          )}
+                          <button
+                            type="button"
+                            data-testid={`td-ab-pair-edit-${pairKey}`}
+                            onClick={() => handleStartEdit(pair)}
+                            aria-label={t('onlineTournaments.tdAdresboekSpelerBewerkenKnop')}
+                            title={t('onlineTournaments.tdAdresboekSpelerBewerkenKnop')}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Pencil className="w-3 h-3" aria-hidden="true" />
+                            <span>{t('onlineTournaments.tdAdresboekSpelerBewerkenKnop')}</span>
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`td-ab-pair-delete-${pairKey}`}
+                            onClick={() => {
+                              setEditingId(null);
+                              setGroupMenuPairKey(null);
+                              setConfirmDeleteId(pairKey);
+                            }}
+                            aria-label={t('onlineTournaments.tdAdresboekVerwijderenKnop')}
+                            title={t('onlineTournaments.tdAdresboekVerwijderenKnop')}
+                            className="p-1 rounded border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </>
+                )}
+                </div>
+                {isGroupMenuOpen && pair.id && activeGroups.length > 0 && (
+                  <div className="pt-1 pl-1 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-slate-800">
+                    {activeGroups.map((gr) => {
+                      const isMember = gr.pairIds.includes(pair.id!);
+                      return (
+                        <label
+                          key={gr.id}
+                          className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer text-slate-700 dark:text-slate-200"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isMember}
+                            onChange={() => handleTogglePairGroup(pair.id!, gr.id, isMember)}
+                            className="rounded border-slate-300 dark:border-slate-600 accent-emerald-700"
+                          />
+                          <span>{gr.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             );

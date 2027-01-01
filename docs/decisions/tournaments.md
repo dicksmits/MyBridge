@@ -757,5 +757,11 @@ Status: actief
 Bron: sessie 487
 Besluit: Het verwijderen van een paar ruimt het `pairId` direct op uit alle `groups[].pairIds`, terwijl het verwijderen van een groep de onderliggende paren en spelers behoudt —
 Reden: voorkomt dode groepsreferenties zonder ongewenst dataverlies.
+
+### TRN-S490-1
+Status: actief
+Bron: sessie 490
+Besluit: Bij het verwijderen van een speler die nog in één of meer paren zit toont de UI eerst de afhankelijke paren en voert uitsluitend via een expliciete bevestiging (`Verbreek & verwijder`) een cascade-opschoning uit waarbij partners behouden blijven —
+Reden: voorkomt stilzwijgend kapotte paren/groepen terwijl stoppen of overlijden toch in één duidelijke stap afgehandeld kan worden.
 <!-- END GENERATED DECISIONS -->
 
