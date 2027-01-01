@@ -32,6 +32,7 @@ export function TdCompetitionsPanel({
   const { t, taal } = useTranslation();
 
   const [newName, setNewName] = useState<string>('');
+  const [newScoringFormat, setNewScoringFormat] = useState<'MP' | 'IMP'>('MP');
   const [compIdInput, setCompIdInput] = useState<string>(initialDetail?.competition.id ?? '');
   const [attachTournamentId, setAttachTournamentId] = useState<string>('');
   const [minSessions, setMinSessions] = useState<string>(
@@ -119,6 +120,7 @@ export function TdCompetitionsPanel({
     try {
       const parsedRules = parseRuleValues();
       const created = await createOnlineCompetition(cleanName, tdToken, clientOpts, {
+        scoringFormat: newScoringFormat,
         ...(parsedRules.minSessionsForRanking !== null
           ? { minSessionsForRanking: parsedRules.minSessionsForRanking }
           : {}),
@@ -237,6 +239,16 @@ export function TdCompetitionsPanel({
               placeholder={t('onlineTournaments.competitieNieuwPlaceholder')}
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             />
+            <select
+              data-testid="td-comp-panel-format-select"
+              value={newScoringFormat}
+              onChange={(e) => setNewScoringFormat(e.target.value === 'IMP' ? 'IMP' : 'MP')}
+              aria-label="Scoring format"
+              className="px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-semibold"
+            >
+              <option value="MP">MP</option>
+              <option value="IMP">IMP</option>
+            </select>
             <button
               type="button"
               disabled={isBusy || !newName.trim()}

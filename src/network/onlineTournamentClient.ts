@@ -4033,8 +4033,10 @@ export async function createOnlineCompetition(
   rules?: OnlineCompetitionRulesInput
 ): Promise<OnlineCompetitionSummary> {
   const baseUrl = resolveBaseUrl(opts);
-  const body: Record<string, unknown> = { name: name.trim() };
-  if (rules?.scoringFormat) body.scoringFormat = rules.scoringFormat;
+  const body: Record<string, unknown> = {
+    name: name.trim(),
+    scoringFormat: rules?.scoringFormat ?? 'MP',
+  };
   if (rules?.minSessionsForRanking !== undefined) {
     body.minSessionsForRanking = rules.minSessionsForRanking;
   }

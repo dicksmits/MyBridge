@@ -43,6 +43,7 @@ describe('Sessie 497 — Competitieregels, driemanschappen (teams) en buiten med
     expect(created.id).toBe('comp-497');
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({
       name: 'Maandagcompetitie',
+      scoringFormat: 'MP',
       minSessionsForRanking: 3,
       missedSessionPercentage: 45,
     });
