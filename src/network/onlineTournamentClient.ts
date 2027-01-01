@@ -2181,6 +2181,9 @@ export async function fetchOnlineTournamentDetail(
     data.tables ?? runtimeObj?.tables ?? tournamentObj?.tables
   );
   const flags = mergeTournamentFlagsAndCalls([
+    data.reviewFlags,
+    runtimeObj?.reviewFlags,
+    tournamentObj?.reviewFlags,
     data.flags,
     runtimeObj?.flags,
     tournamentObj?.flags,
@@ -3250,27 +3253,41 @@ function normalizeRuntimeTables(raw: unknown): OnlineRuntimeTable[] {
   return out;
 }
 
+function parseFlagCreatedAt(raw: unknown): number | undefined {
+  const num = asFiniteNumber(raw);
+  if (num !== undefined) return num;
+  if (typeof raw === 'string' && raw.trim()) {
+    const parsed = Date.parse(raw.trim());
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return undefined;
+}
+
 function normalizeTournamentFlags(raw: unknown): OnlineTournamentFlag[] {
   if (!Array.isArray(raw)) return [];
   const out: OnlineTournamentFlag[] = [];
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
-    const flagId =
-      asNonEmptyString(obj.flagId) ??
-      asNonEmptyString(obj.callId) ??
-      asNonEmptyString(obj.id);
-    const rawReason = asNonEmptyString(obj.reason);
+    const rawReason = asNonEmptyString(obj.reason) ?? asNonEmptyString(obj.message);
     const rawNote = asNonEmptyString(obj.note);
     const reason =
       rawReason && rawNote && !rawReason.includes(rawNote)
         ? `${rawReason}: ${rawNote}`
         : rawReason ?? rawNote;
-    if (!flagId || !reason) continue;
-    const tableId = asNonEmptyString(obj.tableId);
-    const boardNo = asFiniteNumber(obj.boardNo);
+    if (!reason) continue;
+    const tableId = asNonEmptyString(obj.tableId) ?? asNonEmptyString(obj.table);
+    const boardNo =
+      asFiniteNumber(obj.boardNo) ??
+      asFiniteNumber(obj.boardNumber) ??
+      asFiniteNumber(obj.board);
+    const flagId =
+      asNonEmptyString(obj.flagId) ??
+      asNonEmptyString(obj.callId) ??
+      asNonEmptyString(obj.id) ??
+      `flag:${tableId ?? 'table'}:${boardNo ?? 'board'}:${reason}`;
     const resolution = asNonEmptyString(obj.resolution);
-    const createdAt = asFiniteNumber(obj.createdAt);
+    const createdAt = parseFlagCreatedAt(obj.createdAt);
     const isResolved =
       obj.resolved === true ||
       asNonEmptyString(obj.status)?.toUpperCase() === 'RESOLVED';
@@ -3303,6 +3320,70 @@ function mergeTournamentFlagsAndCalls(sources: unknown[]): OnlineTournamentFlag[
     }
   }
   return Array.from(byId.values());
+}
+
+/**
+ * Voegt twee lijsten van flags / TD-oproepen samen zonder duplicaten (RESOLVED wint bij gelijk ID).
+ */
+export function mergeTournamentFlagsList(
+  primary: readonly OnlineTournamentFlag[] | undefined,
+  secondary: readonly OnlineTournamentFlag[] | undefined
+): OnlineTournamentFlag[] {
+  const byId = new Map<string, OnlineTournamentFlag>();
+  for (const entry of [...(primary ?? []), ...(secondary ?? [])]) {
+    const existing = byId.get(entry.flagId);
+    if (!existing) {
+      byId.set(entry.flagId, entry);
+    } else if (existing.status !== 'RESOLVED' && entry.status === 'RESOLVED') {
+      byId.set(entry.flagId, { ...existing, ...entry });
+    }
+  }
+  return Array.from(byId.values());
+}
+
+/**
+ * Haalt flags en TD-oproepen op uit `GET /tournaments/:id/status` (niet-blokkerend bij 404/fout).
+ */
+export async function fetchOnlineTournamentStatusFlags(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineTournamentFlag[]> {
+  const trimmedId = tournamentId.trim();
+  if (!trimmedId) return [];
+  const baseUrl = resolveBaseUrl(opts);
+  const fetcher = resolveFetch(opts);
+  try {
+    const res = await fetcher(`${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/status`, {
+      method: 'GET',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, false),
+    });
+    if (!res.ok) return [];
+    const raw: unknown = await res.json();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+    const data = raw as Record<string, unknown>;
+    const runtimeObj = isPlainObject(data.runtime) ? data.runtime : null;
+    const tournamentObj = isPlainObject(data.tournament) ? data.tournament : null;
+    return mergeTournamentFlagsAndCalls([
+      data.reviewFlags,
+      runtimeObj?.reviewFlags,
+      tournamentObj?.reviewFlags,
+      data.flags,
+      runtimeObj?.flags,
+      tournamentObj?.flags,
+      data.tdCalls,
+      runtimeObj?.tdCalls,
+      tournamentObj?.tdCalls,
+      data.openTdCalls,
+      runtimeObj?.openTdCalls,
+      tournamentObj?.openTdCalls,
+      data.calls,
+      runtimeObj?.calls,
+      tournamentObj?.calls,
+    ]);
+  } catch {
+    return [];
+  }
 }
 
 function normalizeStandings(raw: unknown): OnlineStandingRow[] {

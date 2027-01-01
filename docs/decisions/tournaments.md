@@ -721,5 +721,17 @@ Status: actief
 Bron: sessie 481
 Besluit: Speler-oproepen gaan naar `POST /tournaments/:id/td-call` met `X-Participant-Token`, terwijl `POST /tournaments/:id/flags` uitsluitend gereserveerd blijft voor TD-acties met `X-TD-Token` —
 Reden: strikte scheiding tussen speler- en TD-endpoints op de backend.
+
+### TRN-S482-1
+Status: actief
+Bron: sessie 482
+Besluit: De `409`-herstelflow wordt uitsluitend geactiveerd wanneer een geldig `ptk_...`-token aanwezig is en er een server-token of bijpassend lokaal stoeltoken beschikbaar is —
+Reden: echte stoelconflicten van andere spelers blijven altijd geblokkeerd.
+
+### TRN-S482-2
+Status: actief
+Bron: sessie 482
+Besluit: Herstel wordt centraal in `joinCasualTable` afgehandeld —
+Reden: alle aanroepers (`joinDirectTournamentSeat`, `OnlineTournamentsView`, `CasualTableModal`) profiteren direct zonder dubbele logica.
 <!-- END GENERATED DECISIONS -->
 

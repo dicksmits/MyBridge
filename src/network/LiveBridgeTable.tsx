@@ -845,14 +845,31 @@ export function LiveBridgeTable({
     const activeTableId = (tableId || urlParams.tableId || '').trim();
     if (!effectiveServerUrl || !activeTableId) return;
     let cancelled = false;
-    void fetchLiveTableInfo(activeTableId, { workerUrl: effectiveServerUrl }).then((res) => {
+    const tid = tournamentId.trim();
+    const resolvedParticipantToken =
+      participantTokenProp?.trim() ||
+      (tid ? (getStoredParticipantToken(tid)?.trim() ?? '') : '') ||
+      playerToken.trim();
+    void fetchLiveTableInfo(activeTableId, {
+      workerUrl: effectiveServerUrl,
+      ...(resolvedParticipantToken ? { participantToken: resolvedParticipantToken } : {}),
+    }).then((res) => {
       if (cancelled || !res.ok) return;
       setTableState((prev) => applyLiveTableInfo(prev, res.info));
     });
     return () => {
       cancelled = true;
     };
-  }, [initialPlayerSeatStatus, initialState, serverUrl, tableId, urlParams.tableId]);
+  }, [
+    initialPlayerSeatStatus,
+    initialState,
+    participantTokenProp,
+    playerToken,
+    serverUrl,
+    tableId,
+    tournamentId,
+    urlParams.tableId,
+  ]);
 
   // Automatisch verbinden bij openen via URL-parameters (tafel-token of vaste playerToken)
   useEffect(() => {
@@ -2448,7 +2465,7 @@ export function LiveBridgeTable({
       {/* Topbalk met exit, titel, eigen rol en Start bord (nooit voor spec) */}
       <header className="px-3 sm:px-5 py-2.5 bg-[#163E23] text-white border-b border-emerald-950 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          {onExit && !isManagedByTournament && (
+          {onExit && (!isManagedByTournament || isTdArbiterMode) && (
             <button
               type="button"
               data-testid="live-exit-btn"
@@ -2657,7 +2674,7 @@ export function LiveBridgeTable({
             </>
           )}
 
-          {isManagedByTournament && (
+          {isManagedByTournament && !isTdArbiterMode && (
             <button
               type="button"
               data-testid="live-call-td-btn"
@@ -2672,7 +2689,7 @@ export function LiveBridgeTable({
             </button>
           )}
 
-          {tableState.role !== 'spec' && (
+          {tableState.role !== 'spec' && requestedRole !== 'spec' && (
             <button
               type="button"
               data-testid="live-start-board-btn"

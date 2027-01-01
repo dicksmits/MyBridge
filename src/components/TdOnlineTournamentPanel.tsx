@@ -90,6 +90,7 @@ import {
   type OnlineSeatCode,
   type OnlineSeatingAssignment,
   type OnlineTournamentDetail,
+  type OnlineTournamentFlag,
   type OnlineTournamentFormat,
   type OnlineTournamentStatus,
   type OnlineTournamentSummary,
@@ -158,6 +159,7 @@ export interface TdOnlineTournamentPanelProps {
     tableId: string;
     boardNo?: number;
     flagId?: string;
+    flag?: OnlineTournamentFlag;
     url: string;
   }) => void;
 }
@@ -595,14 +597,14 @@ export function TdOnlineTournamentPanel({
   }, [initialDetail, refreshKey, loadDetail]);
 
   useEffect(() => {
-    if (status !== 'RUNNING' || isBusy) return;
+    if ((status !== 'RUNNING' && activeStep !== 5) || isBusy) return;
     if (!trimmedTournamentId || (!effectiveTdToken && !trimmedTdAuthToken)) return;
     if (typeof window === 'undefined') return;
     const timer = window.setInterval(() => {
       void refreshDetailSilent();
     }, 10000);
     return () => window.clearInterval(timer);
-  }, [status, isBusy, trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, refreshDetailSilent]);
+  }, [status, activeStep, isBusy, trimmedTournamentId, effectiveTdToken, trimmedTdAuthToken, refreshDetailSilent]);
 
   useEffect(() => {
     if (activeStep !== 5 && activeStep !== 6) return;
@@ -1892,6 +1894,7 @@ export function TdOnlineTournamentPanel({
                               tableId: flag.tableId!,
                               ...(flag.boardNo !== undefined ? { boardNo: flag.boardNo } : {}),
                               flagId: flag.flagId,
+                              flag,
                               url: goToUrl,
                             });
                           } else if (typeof window !== 'undefined' && goToUrl) {
@@ -3457,6 +3460,7 @@ export function TdOnlineTournamentPanel({
                                     tableId: flag.tableId!,
                                     ...(flag.boardNo !== undefined ? { boardNo: flag.boardNo } : {}),
                                     flagId: flag.flagId,
+                                    flag,
                                     url: goToUrl,
                                   });
                                 } else if (typeof window !== 'undefined' && goToUrl) {

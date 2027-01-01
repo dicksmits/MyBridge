@@ -42,6 +42,7 @@ import {
   saveStoredTdToken,
   subscribeOnlineClientResponse,
   type OnlineClientResponseLog,
+  type OnlineTournamentFlag,
 } from '../network/onlineTournamentClient';
 import {
   TD_ADDRESS_BOOK_UPDATED_EVENT,
@@ -296,6 +297,15 @@ export interface TdDashboardProps {
   initialMode?: TdTournamentMode;
   onOnlineTournamentStatusChanged?: () => void;
   onTdSessionChange?: (session: TdSession | null) => void;
+  onGoToTable?: (params: {
+    tournamentId: string;
+    tableId: string;
+    boardNo?: number;
+    flagId?: string;
+    flag?: OnlineTournamentFlag;
+    url: string;
+    tdToken?: string;
+  }) => void;
   onExit?: () => void;
 }
 
@@ -2052,6 +2062,7 @@ export function TdDashboard({
   initialLastResponse = null,
   onOnlineTournamentStatusChanged,
   onTdSessionChange,
+  onGoToTable,
   onExit,
 }: TdDashboardProps): ReactElement {
   const { t, taal } = useTranslation();
@@ -2600,6 +2611,17 @@ export function TdDashboard({
               }));
               onOnlineTournamentStatusChanged?.();
             }}
+            onGoToTable={
+              onGoToTable
+                ? (params) =>
+                    onGoToTable({
+                      ...params,
+                      ...(isTournamentTdToken(effectiveTournamentTdToken)
+                        ? { tdToken: effectiveTournamentTdToken }
+                        : {}),
+                    })
+                : undefined
+            }
           />
         ) : (
           <section

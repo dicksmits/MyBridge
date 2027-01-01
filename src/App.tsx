@@ -40,8 +40,10 @@ import {
 } from './network/casualTableClient';
 import {
   clearStoredParticipantPlayerSlot,
+  getStoredTdToken,
   isTournamentTdToken,
   saveStoredTdToken,
+  type OnlineTournamentFlag,
 } from './network/onlineTournamentClient';
 import {
   CasualTableModal,
@@ -823,6 +825,13 @@ export function App({
       heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
   );
   const [liveLaunchOverride, setLiveLaunchOverride] = useState<LiveSessionLaunchParams | null>(null);
+  const [tdLiveTableTarget, setTdLiveTableTarget] = useState<{
+    hash: string;
+    tournamentId: string;
+    tableId: string;
+    tdToken: string;
+    openTdCall: OnlineTournamentFlag | null;
+  } | null>(null);
   const [isCasualModalOpen, setIsCasualModalOpen] = useState<boolean>(() =>
     Boolean(initialCasualJoinTableId)
   );
@@ -1959,8 +1968,34 @@ export function App({
           initialMovement={importedLoopschema}
           onTdSessionChange={setActiveTdSession}
           onOnlineTournamentStatusChanged={() => setOnlineTournamentsRefreshKey((k) => k + 1)}
+          onGoToTable={(params) => {
+            const rawHashIdx = params.url.indexOf('#');
+            const safeHash = rawHashIdx >= 0 ? params.url.slice(rawHashIdx) : '';
+            const candidateTok =
+              params.tdToken?.trim() ||
+              tdLaunchTarget?.tdToken?.trim() ||
+              getStoredTdToken(params.tournamentId)?.trim() ||
+              '';
+            const resolvedTdToken = isTournamentTdToken(candidateTok) ? candidateTok : '';
+            setTdLaunchTarget((prev) => ({
+              tournamentId: params.tournamentId,
+              tdToken: resolvedTdToken || prev?.tdToken || '',
+              mode: 'online',
+            }));
+            setLiveLaunchOverride(null);
+            setTdLiveTableTarget({
+              hash: safeHash,
+              tournamentId: params.tournamentId,
+              tableId: params.tableId,
+              tdToken: resolvedTdToken,
+              openTdCall: params.flag ?? null,
+            });
+            setIsTdMode(false);
+            setIsLiveTableMode(true);
+          }}
           onExit={() => {
             setIsTdMode(false);
+            setTdLiveTableTarget(null);
             setTdLaunchTarget(null);
             setOnlineTournamentsRefreshKey((k) => k + 1);
           }}
@@ -1970,13 +2005,17 @@ export function App({
   }
 
   if (isLiveTableMode) {
-    const launchHash = liveLaunchOverride
-      ? buildLiveSessionHash(liveLaunchOverride)
-      : effectiveUrlHash;
-    const launchSearch = liveLaunchOverride ? '' : effectiveUrlSearch;
-    const launchKey = liveLaunchOverride
-      ? `${liveLaunchOverride.tableId}-${liveLaunchOverride.seat}`
-      : 'url';
+    const launchHash = tdLiveTableTarget
+      ? tdLiveTableTarget.hash
+      : liveLaunchOverride
+        ? buildLiveSessionHash(liveLaunchOverride)
+        : effectiveUrlHash;
+    const launchSearch = tdLiveTableTarget || liveLaunchOverride ? '' : effectiveUrlSearch;
+    const launchKey = tdLiveTableTarget
+      ? `td-${tdLiveTableTarget.tableId}`
+      : liveLaunchOverride
+        ? `${liveLaunchOverride.tableId}-${liveLaunchOverride.seat}`
+        : 'url';
     return (
       <I18nProvider initieleTaal={initieleAppTaal}>
         <I18nPreferencesSync />
@@ -1989,10 +2028,14 @@ export function App({
             userPreferencesStore.haalVoorkeurenOp().playerName?.trim() ||
             ''
           }
-          participantToken={liveLaunchOverride?.participantToken}
-          initialPlayerSeatRound={liveLaunchOverride?.round ?? null}
+          participantToken={tdLiveTableTarget ? undefined : liveLaunchOverride?.participantToken}
+          tdToken={tdLiveTableTarget?.tdToken || undefined}
+          initialOpenTdCall={tdLiveTableTarget?.openTdCall ?? null}
+          initialPlayerSeatRound={tdLiveTableTarget ? null : (liveLaunchOverride?.round ?? null)}
           onSwitchPlayer={
-            liveLaunchOverride?.tournamentId && liveLaunchOverride?.participantToken
+            !tdLiveTableTarget &&
+            liveLaunchOverride?.tournamentId &&
+            liveLaunchOverride?.participantToken
               ? () => {
                   const tid = liveLaunchOverride.tournamentId as string;
                   const tok = liveLaunchOverride.participantToken as string;
@@ -2018,6 +2061,12 @@ export function App({
               : undefined
           }
           onExit={() => {
+            if (tdLiveTableTarget) {
+              setTdLiveTableTarget(null);
+              setIsLiveTableMode(false);
+              setIsTdMode(true);
+              return;
+            }
             if (typeof window !== 'undefined' && window.history?.replaceState) {
               try {
                 window.history.replaceState(window.history.state, '', window.location.pathname);

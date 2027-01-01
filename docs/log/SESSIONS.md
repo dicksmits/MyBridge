@@ -499,5 +499,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 479 | "Sessie 479 (na Alpha 1.2.0) — Fallback voor optionele TD-weergavenaam" | tournaments | 2 | – |
 | 480 | "Sessie 480 (na Alpha 1.2.0) — Superadmin-knop Verwijder toernooi in overzicht" | tournaments | 6 | – |
 | 481 | "Sessie 481 (na Alpha 1.2.0) — UI voor TD / arbiter roepen + ingrijpen aan toernooitafels" | tournaments | 7 | – |
+| 482 | "Sessie 482 (na Alpha 1.2.0) — Voorkom onnodige join op bezette stoel na herconnect/restart" | tournaments | 5 | – |
 <!-- END GENERATED SESSIONS -->
 

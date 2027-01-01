@@ -682,11 +682,18 @@ export async function fetchCasualTableDetail(
   }
 }
 
+function inferTournamentIdFromTableId(tableId: string): string {
+  const clean = tableId.trim();
+  const match = clean.match(/^(.+)-T\d+$/i);
+  return match ? match[1].trim() : '';
+}
+
 function resolveFallbackTournamentParticipantToken(tournamentId: string): string {
   const cleanTournamentId = tournamentId.trim();
-  if (!cleanTournamentId || typeof window === 'undefined') return '';
+  if (!cleanTournamentId) return '';
   try {
-    const raw = window.localStorage?.getItem('mybridge_online_tournament_participant_tokens');
+    const storage = getSafeLocalStorage();
+    const raw = storage?.getItem('mybridge_online_tournament_participant_tokens');
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -699,13 +706,24 @@ function resolveFallbackTournamentParticipantToken(tournamentId: string): string
   } catch {
     // Opslag kan geblokkeerd zijn in private browsing / sandbox iframe
   }
+  if (typeof window === 'undefined') return '';
   try {
     if (window.location?.search) {
       const params = new URLSearchParams(window.location.search);
-      const urlTid = params.get('onlineTournament')?.trim() ?? '';
-      const urlTok = params.get('token')?.trim() ?? '';
+      const urlTid = (params.get('onlineTournament') ?? params.get('tournament') ?? '').trim();
+      const urlTok = (params.get('playerToken') ?? params.get('token') ?? '').trim();
       if (urlTid === cleanTournamentId && urlTok) {
         return urlTok;
+      }
+    }
+    if (window.location?.hash) {
+      const rawHash = window.location.hash.replace(/^#/, '');
+      const queryPart = rawHash.includes('?') ? rawHash.slice(rawHash.indexOf('?') + 1) : rawHash;
+      const hashParams = new URLSearchParams(queryPart);
+      const hashTid = (hashParams.get('tournament') ?? hashParams.get('tournamentId') ?? '').trim();
+      const hashTok = (hashParams.get('playerToken') ?? '').trim();
+      if (hashTid === cleanTournamentId && hashTok) {
+        return hashTok;
       }
     }
   } catch {
@@ -740,6 +758,7 @@ export async function joinCasualTable(
     return { ok: false, errorCode: 'NO_FETCH' };
   }
   const cleanTournamentId = payload.tournamentId?.trim() ?? '';
+  const effectiveTournamentId = cleanTournamentId || inferTournamentIdFromTableId(cleanId);
   const body: { name: string; seat?: CasualJoinRole; tournamentId?: string } = {
     name: cleanName,
     ...(payload.seat ? { seat: payload.seat } : {}),
@@ -748,7 +767,7 @@ export async function joinCasualTable(
   const cleanParticipantToken =
     opts?.participantToken?.trim() ||
     payload.participantToken?.trim() ||
-    (cleanTournamentId ? resolveFallbackTournamentParticipantToken(cleanTournamentId) : '');
+    (effectiveTournamentId ? resolveFallbackTournamentParticipantToken(effectiveTournamentId) : '');
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -764,7 +783,83 @@ export async function joinCasualTable(
     if (!res.ok) {
       const errInfo = extractErrorInfo(rawBody, res.status);
       if (errInfo.errorCode === 'TOURNAMENT_ID_MISMATCH') {
-        removeCasualSeatToken(cleanId, cleanTournamentId);
+        removeCasualSeatToken(cleanId, effectiveTournamentId);
+      }
+      // Herstel sessie via GET /tables/:tableId/info bij 409 wanneer er al een geldig ptk_-token aanwezig is.
+      if (
+        res.status === 409 &&
+        cleanParticipantToken &&
+        cleanParticipantToken.startsWith('ptk_')
+      ) {
+        try {
+          const infoRes = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/info`, {
+            method: 'GET',
+            headers: {
+              Accept: 'application/json',
+              'X-Participant-Token': cleanParticipantToken,
+            },
+          });
+          if (infoRes.ok) {
+            const rawInfo = await readJsonOrText(infoRes);
+            const infoObj =
+              rawInfo && typeof rawInfo === 'object' && !Array.isArray(rawInfo)
+                ? (rawInfo as Record<string, unknown>)
+                : null;
+            if (infoObj && infoObj.ok !== false) {
+              const infoTableId =
+                typeof infoObj.tableId === 'string' && infoObj.tableId.trim()
+                  ? infoObj.tableId.trim()
+                  : cleanId;
+              const serverSeat = isCasualSeat(infoObj.seat) ? infoObj.seat : undefined;
+              const serverToken =
+                typeof infoObj.token === 'string' && infoObj.token.trim()
+                  ? infoObj.token.trim()
+                  : typeof infoObj.seatToken === 'string' && infoObj.seatToken.trim()
+                    ? infoObj.seatToken.trim()
+                    : '';
+              const stored =
+                getStoredCasualSeatToken(infoTableId, Date.now(), effectiveTournamentId) ??
+                getStoredCasualSeatToken(cleanId, Date.now(), effectiveTournamentId);
+              const requestedSeat =
+                payload.seat && isCasualSeat(payload.seat) ? payload.seat : undefined;
+              const recoveredSeat = serverSeat ?? stored?.seat ?? requestedSeat;
+              const matchesStoredSeat =
+                !requestedSeat || !stored?.seat || stored.seat === requestedSeat;
+              const recoveredToken = serverToken || (matchesStoredSeat ? (stored?.token ?? '') : '');
+              if (recoveredSeat && recoveredToken) {
+                if (serverToken) {
+                  saveCasualSeatToken(
+                    infoTableId,
+                    { seat: recoveredSeat, token: recoveredToken, name: cleanName },
+                    Date.now(),
+                    effectiveTournamentId
+                  );
+                }
+                return {
+                  ok: true,
+                  tableId: infoTableId,
+                  seat: recoveredSeat,
+                  token: recoveredToken,
+                  title:
+                    typeof infoObj.title === 'string' && infoObj.title.trim()
+                      ? infoObj.title.trim()
+                      : infoTableId,
+                  isOpen: infoObj.isOpen !== false,
+                  managedByTournament: infoObj.managedByTournament !== false,
+                  boardNo:
+                    typeof infoObj.boardNo === 'number' &&
+                    Number.isInteger(infoObj.boardNo) &&
+                    infoObj.boardNo >= 1
+                      ? infoObj.boardNo
+                      : 1,
+                  seats: parseSeatsMap(infoObj.seats),
+                };
+              }
+            }
+          }
+        } catch {
+          // Laat de oorspronkelijke 409-foutmelding staan als herstel niet lukt.
+        }
       }
       return { ok: false, status: res.status, ...errInfo };
     }
@@ -929,9 +1024,16 @@ export async function fetchLiveTableInfo(
     return { ok: false, errorCode: 'NO_FETCH' };
   }
   try {
+    const inferredTid = inferTournamentIdFromTableId(cleanId);
+    const cleanParticipantToken =
+      opts?.participantToken?.trim() ||
+      (inferredTid ? resolveFallbackTournamentParticipantToken(inferredTid) : '');
     const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/info`, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(cleanParticipantToken ? { 'X-Participant-Token': cleanParticipantToken } : {}),
+      },
     });
     const rawBody = await readJsonOrText(res);
     if (!res.ok) {
