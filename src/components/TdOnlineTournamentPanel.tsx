@@ -62,6 +62,7 @@ import {
   regroupOnlineMovementAssignmentsForOnline,
   pauseOnlineRuntime,
   registerPairByTd,
+  registerRobotPairForBye,
   removeStoredTdPairToken,
   resetOnlineTable,
   restartOnlineTournament,
@@ -1295,6 +1296,42 @@ export function TdOnlineTournamentPanel({
       setSeatingDraft(saved);
       setDetail((prev) => (prev ? { ...prev, seating: saved } : prev));
       setNoticeMsg(t('onlineTournaments.indelingOpgeslagenMelding'));
+    } catch (err) {
+      setErrorMsg(translateErr(err));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleAddRobotPairForBye = async (): Promise<void> => {
+    if (!trimmedTournamentId || !effectiveTdToken) return;
+    setIsBusy(true);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      const robotReg = await registerRobotPairForBye(
+        trimmedTournamentId,
+        effectiveTdToken,
+        opts
+      );
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              approvedCount: prev.approvedCount + 1,
+              registrations: [...prev.registrations, robotReg],
+            }
+          : prev
+      );
+      setSeatingDraft((prev) => {
+        const base = prev.length > 0 ? prev : effectiveSeating;
+        const byeIdx = base.findIndex((s) => s.pairId === null);
+        if (byeIdx === -1) return base;
+        return base.map((s, idx) =>
+          idx === byeIdx ? { ...s, pairId: robotReg.pairId } : s
+        );
+      });
+      setNoticeMsg(t('onlineTournaments.robotPaarIngezetMelding'));
     } catch (err) {
       setErrorMsg(translateErr(err));
     } finally {
@@ -3214,6 +3251,17 @@ export function TdOnlineTournamentPanel({
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {canAddPairByTd && effectiveSeating.some((s) => s.pairId === null) && (
+                <button
+                  type="button"
+                  data-testid="td-step4-add-robot-bye-btn"
+                  disabled={isBusy}
+                  onClick={() => void handleAddRobotPairForBye()}
+                  className="px-2.5 py-1 rounded-lg border border-sky-700 text-sky-800 dark:text-sky-200 hover:bg-sky-50 dark:hover:bg-sky-950/40 font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {t('onlineTournaments.robotPaarInzettenStilzitKnop')}
+                </button>
+              )}
               {canAddPairByTd && (
                 <button
                   type="button"
@@ -3269,6 +3317,15 @@ export function TdOnlineTournamentPanel({
                     {t('onlineTournaments.byeLabel')}
                   </span>
                 )}
+                {slot.pairId !== null &&
+                  approvedRegistrations.some((r) => r.pairId === slot.pairId && r.isRobot) && (
+                    <span
+                      data-testid="td-robot-pair-badge"
+                      className="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-700 text-[10px] font-bold text-sky-900 dark:text-sky-200"
+                    >
+                      {t('onlineTournaments.robotPaarBadge')}
+                    </span>
+                  )}
               </div>
             ))}
           </div>

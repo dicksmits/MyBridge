@@ -811,5 +811,11 @@ Status: actief
 Bron: sessie 499
 Besluit: Stuur `buildTdAuthHeaders('', undefined, opts, false)` mee bij `fetchOnlineCompetition` en `fetchOnlineCompetitionDetail` —
 Reden: `GET /competitions/:id` vereist TD/admin-authenticatie en `TdCompetitionsPanel` roept dit direct na `POST /competitions` aan.
+
+### TRN-S500-1
+Status: actief
+Bron: sessie 500
+Besluit: Laat de TD via `registerRobotPairForBye` een robotpaar op de `BYE`-positie zetten; backend (`7df20a6`) speelt beide stoelen automatisch als robot en filtert het paar uit eindstand en competitiestanden —
+Reden: het oneven paar hoeft niet stil te zitten en speelt mee zonder de ranglijst te vervuilen.
 <!-- END GENERATED DECISIONS -->
 

@@ -89,6 +89,7 @@ export interface OnlineRegistration {
   playerName: string;
   partnerName?: string;
   status: OnlineRegistrationStatus;
+  isRobot?: boolean;
   createdAt?: number;
   updatedAt?: number;
 }
@@ -1130,6 +1131,7 @@ export function normalizeOnlineRegistration(raw: unknown): OnlineRegistration {
     playerName,
     ...(partnerName ? { partnerName } : {}),
     status: normalizeRegistrationStatus(obj.status),
+    ...(obj.isRobot === true ? { isRobot: true } : {}),
     ...(asFiniteNumber(obj.createdAt) !== undefined ? { createdAt: asFiniteNumber(obj.createdAt) } : {}),
     ...(asFiniteNumber(obj.updatedAt) !== undefined ? { updatedAt: asFiniteNumber(obj.updatedAt) } : {}),
   };
@@ -2840,6 +2842,35 @@ export async function registerPairByTd(
     recoveryCode,
     ...(participantLink ? { participantLink } : {}),
   };
+}
+
+/**
+ * Zet namens de TD een robotpaar (Robot 1 / Robot 2) in voor een stilzit (BYE).
+ * Backend sluit dit paar automatisch uit van eindstand en competitiestanden.
+ */
+export async function registerRobotPairForBye(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions,
+  names?: { player1Name?: string; player2Name?: string }
+): Promise<OnlineRegistration> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const baseUrl = resolveBaseUrl(opts);
+  const payload = {
+    isRobot: true,
+    player1Name: (names?.player1Name ?? '').trim() || 'Robot 1',
+    player2Name: (names?.player2Name ?? '').trim() || 'Robot 2',
+  };
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/registrations/by-td`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+      body: JSON.stringify(payload),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return normalizeOnlineRegistration(data.registration ?? data.pair ?? data);
 }
 
 export async function updateTournamentRegistration(
