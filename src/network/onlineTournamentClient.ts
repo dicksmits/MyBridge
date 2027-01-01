@@ -180,21 +180,31 @@ export interface OnlineStandingRow {
   boardsPlayed?: number;
 }
 
+export interface OnlineCompetitionTeam {
+  id: string;
+  label: string;
+  members: string[];
+}
+
 export interface OnlineCompetitionSummary {
   id: string;
   name: string;
   tournamentIds?: string[];
   url?: string;
+  minSessionsForRanking?: number;
+  missedSessionPercentage?: number;
+  teams?: OnlineCompetitionTeam[];
 }
 
 export interface OnlineCompetitionStandingRow {
-  rank: number;
+  rank: number | null;
   pairId: string;
   pairLabel: string;
   tournamentsPlayed: number;
   totalScore?: number;
   averagePercentage?: number;
   impTotal?: number;
+  qualified?: boolean;
 }
 
 export interface OnlineCompetitionDetail {
@@ -3450,11 +3460,30 @@ function normalizeCompetition(raw: unknown): OnlineCompetitionSummary {
     ? obj.tournamentIds.filter((v): v is string => typeof v === 'string')
     : undefined;
   const url = asNonEmptyString(obj.url);
+  const minSessions = asFiniteNumber(obj.minSessionsForRanking);
+  const missedPct = asFiniteNumber(obj.missedSessionPercentage);
+  const rawTeams = Array.isArray(obj.teams) ? obj.teams : [];
+  const teams: OnlineCompetitionTeam[] = rawTeams
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const tObj = item as Record<string, unknown>;
+      const tid = asNonEmptyString(tObj.id);
+      const tLabel = asNonEmptyString(tObj.label);
+      const members = Array.isArray(tObj.members)
+        ? tObj.members.map((m) => asNonEmptyString(m)).filter((m): m is string => Boolean(m))
+        : [];
+      if (!tid || !tLabel || members.length < 2) return null;
+      return { id: tid, label: tLabel, members };
+    })
+    .filter((t): t is OnlineCompetitionTeam => t !== null);
   return {
     id,
     name,
     ...(tournamentIds ? { tournamentIds } : {}),
     ...(url ? { url } : {}),
+    ...(minSessions !== undefined ? { minSessionsForRanking: minSessions } : {}),
+    ...(missedPct !== undefined ? { missedSessionPercentage: missedPct } : {}),
+    ...(teams.length > 0 ? { teams } : {}),
   };
 }
 
@@ -3990,18 +4019,60 @@ export async function finalizeOnlineTournament(
 /**
  * Maakt een lopende competitie aan via POST /competitions.
  */
+export interface OnlineCompetitionRulesInput {
+  scoringFormat?: OnlineTournamentFormat;
+  minSessionsForRanking?: number | null;
+  missedSessionPercentage?: number | null;
+  teams?: OnlineCompetitionTeam[] | null;
+}
+
 export async function createOnlineCompetition(
   name: string,
   tdToken: string,
-  opts?: OnlineTournamentClientOptions
+  opts?: OnlineTournamentClientOptions,
+  rules?: OnlineCompetitionRulesInput
 ): Promise<OnlineCompetitionSummary> {
   const baseUrl = resolveBaseUrl(opts);
+  const body: Record<string, unknown> = { name: name.trim() };
+  if (rules?.scoringFormat) body.scoringFormat = rules.scoringFormat;
+  if (rules?.minSessionsForRanking !== undefined) {
+    body.minSessionsForRanking = rules.minSessionsForRanking;
+  }
+  if (rules?.missedSessionPercentage !== undefined) {
+    body.missedSessionPercentage = rules.missedSessionPercentage;
+  }
+  if (rules?.teams !== undefined) {
+    body.teams = rules.teams;
+  }
   const data = (await requestJson(
     `${baseUrl}/competitions`,
     {
       method: 'POST',
       headers: buildTdAuthHeaders('', tdToken, opts, true),
-      body: JSON.stringify({ name: name.trim() }),
+      body: JSON.stringify(body),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return normalizeCompetition(data.competition ?? data);
+}
+
+/**
+ * Werkt de regels (minimum aantal zittingen, vaste score bij afwezigheid, driemanschappen/teams)
+ * van een bestaande competitie bij via `PATCH /competitions/:id`.
+ */
+export async function updateOnlineCompetitionRules(
+  competitionId: string,
+  rules: OnlineCompetitionRulesInput,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineCompetitionSummary> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}`,
+    {
+      method: 'PATCH',
+      headers: buildTdAuthHeaders('', tdToken, opts, true),
+      body: JSON.stringify(rules),
     },
     opts
   )) as Record<string, unknown>;
@@ -4074,14 +4145,21 @@ export async function fetchOnlineCompetitionDetail(
     const totalScore = asFiniteNumber(obj.totalScore) ?? asFiniteNumber(obj.score);
     const averagePercentage = asFiniteNumber(obj.averagePercentage) ?? asFiniteNumber(obj.percentage);
     const impTotal = asFiniteNumber(obj.impTotal) ?? asFiniteNumber(obj.imps);
+    const qualified = typeof obj.qualified === 'boolean' ? obj.qualified : undefined;
+    const rawRank = obj.rank;
+    const rank =
+      rawRank === null
+        ? null
+        : asFiniteNumber(rawRank) ?? (qualified === false ? null : idx + 1);
     return {
-      rank: asFiniteNumber(obj.rank) ?? idx + 1,
+      rank,
       pairId,
       pairLabel: asNonEmptyString(obj.pairLabel) ?? composed ?? pairId,
       tournamentsPlayed: asFiniteNumber(obj.tournamentsPlayed) ?? 0,
       ...(totalScore !== undefined ? { totalScore } : {}),
       ...(averagePercentage !== undefined ? { averagePercentage } : {}),
       ...(impTotal !== undefined ? { impTotal } : {}),
+      ...(qualified !== undefined ? { qualified } : {}),
     };
   });
   const tournamentCount =

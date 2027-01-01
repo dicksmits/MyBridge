@@ -2943,6 +2943,12 @@ Status: actief
 Bron: sessie 494
 Besluit: Herstarten van een lopend toernooi vereist altijd een niet-lege boodschap in `td-broadcast-panel` gevolgd door een 2e bevestigingsklik —
 Reden: voorkomt per ongeluk herstarten en informeert alle verbonden spelers direct.
+
+### UI-S497-1
+Status: actief
+Bron: sessie 497
+Besluit: Paren onder het minimum aantal zittingen blijven zichtbaar onderaan de tabel met rang `—` en badge `buiten mededinging` —
+Reden: transparant voor TD en spelers zonder het officiële eindklassement te verstoren.
 <!-- END GENERATED DECISIONS -->
 
 

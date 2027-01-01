@@ -799,5 +799,11 @@ Status: actief
 Bron: sessie 496
 Besluit: Competities staan als eigen zelfstandige kaart (`td-competitions-panel`) in `TdDashboard` —
 Reden: een competitie beslaat meerdere zittingen met wisselende opkomst en hoort niet alleen verstopt te zitten in Stap 6 van één losse zitting.
+
+### TRN-S497-1
+Status: actief
+Bron: sessie 497
+Besluit: Driemanschappen worden per competitie als `teams` opgeslagen via `PATCH /competitions/:id`, overneembaar met 1 klik uit het lokale TD-adresboek —
+Reden: ondersteunt clubs waar dezelfde spelers in de ene competitie als driemanschap en in een andere competitie als vaste paren spelen.
 <!-- END GENERATED DECISIONS -->
 
