@@ -187,6 +187,23 @@ export interface OnlineCompetitionSummary {
   url?: string;
 }
 
+export interface OnlineCompetitionStandingRow {
+  rank: number;
+  pairId: string;
+  pairLabel: string;
+  tournamentsPlayed: number;
+  totalScore?: number;
+  averagePercentage?: number;
+  impTotal?: number;
+}
+
+export interface OnlineCompetitionDetail {
+  competition: OnlineCompetitionSummary;
+  scoringFormat: OnlineTournamentFormat;
+  tournamentCount: number;
+  standings: OnlineCompetitionStandingRow[];
+}
+
 export interface OnlinePairResultDetail {
   pairId: string;
   pairLabel?: string;
@@ -4028,6 +4045,54 @@ export async function fetchOnlineCompetition(
     opts
   )) as Record<string, unknown>;
   return normalizeCompetition(data.competition ?? data);
+}
+
+/**
+ * Haalt een competitie inclusief opkomst en geaggregeerde totaalstand op via GET /competitions/:id.
+ */
+export async function fetchOnlineCompetitionDetail(
+  competitionId: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<OnlineCompetitionDetail> {
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}`,
+    { method: 'GET' },
+    opts
+  )) as Record<string, unknown>;
+  const compRaw = (data.competition ?? data) as Record<string, unknown>;
+  const competition = normalizeCompetition(compRaw);
+  const scoringFormat: OnlineTournamentFormat =
+    asNonEmptyString(compRaw.scoringFormat)?.toUpperCase() === 'IMP' ? 'IMP' : 'MP';
+  const rawStandings = Array.isArray(data.standings) ? data.standings : [];
+  const standings: OnlineCompetitionStandingRow[] = rawStandings.map((item, idx) => {
+    const obj = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    const p1 = asNonEmptyString(obj.player1Name);
+    const p2 = asNonEmptyString(obj.player2Name);
+    const composed = p1 ? (p2 ? `${p1} & ${p2}` : p1) : undefined;
+    const pairId = asNonEmptyString(obj.pairId) ?? `pair-${idx + 1}`;
+    const totalScore = asFiniteNumber(obj.totalScore) ?? asFiniteNumber(obj.score);
+    const averagePercentage = asFiniteNumber(obj.averagePercentage) ?? asFiniteNumber(obj.percentage);
+    const impTotal = asFiniteNumber(obj.impTotal) ?? asFiniteNumber(obj.imps);
+    return {
+      rank: asFiniteNumber(obj.rank) ?? idx + 1,
+      pairId,
+      pairLabel: asNonEmptyString(obj.pairLabel) ?? composed ?? pairId,
+      tournamentsPlayed: asFiniteNumber(obj.tournamentsPlayed) ?? 0,
+      ...(totalScore !== undefined ? { totalScore } : {}),
+      ...(averagePercentage !== undefined ? { averagePercentage } : {}),
+      ...(impTotal !== undefined ? { impTotal } : {}),
+    };
+  });
+  const tournamentCount =
+    competition.tournamentIds?.length ??
+    (Array.isArray(data.tournaments) ? data.tournaments.length : 0);
+  return {
+    competition,
+    scoringFormat,
+    tournamentCount,
+    standings,
+  };
 }
 
 /**

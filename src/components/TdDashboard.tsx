@@ -36,6 +36,7 @@ import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import { TdAddressBookPairsSection } from './TdAddressBookPairsSection';
 import { TdAddressBookGroupsSection } from './TdAddressBookGroupsSection';
+import { TdCompetitionsPanel } from './TdCompetitionsPanel';
 import {
   formatEuropeanDateTime,
   getStoredTdToken,
@@ -2862,6 +2863,12 @@ export function TdDashboard({
             </div>
           </div>
         </details>
+
+        <TdCompetitionsPanel
+          workerUrl={workerUrl}
+          tdToken={effectiveTournamentTdToken}
+          tdAuthToken={effectiveTdAuthToken}
+        />
 
         {/* 4. Standaard dichtgeklapt paneel Geavanceerd / Debug (URL's & gemaskeerde respons) */}
         <details

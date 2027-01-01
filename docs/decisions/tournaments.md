@@ -793,5 +793,11 @@ Status: actief
 Bron: sessie 495
 Besluit: `fetchOnlineTournamentDetail` normaliseert `data.results.standings` inclusief `player1Name`/`player2Name`, `totalScore` en `impTotal` —
 Reden: `MyBridge-tables` retourneert de eindstand onder `results.standings` met die veldnamen.
+
+### TRN-S496-1
+Status: actief
+Bron: sessie 496
+Besluit: Competities staan als eigen zelfstandige kaart (`td-competitions-panel`) in `TdDashboard` —
+Reden: een competitie beslaat meerdere zittingen met wisselende opkomst en hoort niet alleen verstopt te zitten in Stap 6 van één losse zitting.
 <!-- END GENERATED DECISIONS -->
 
