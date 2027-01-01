@@ -2901,6 +2901,12 @@ Status: actief
 Bron: sessie 484
 Besluit: TD-chatberichten krijgen een distincte amberkleurige `TD`-badge en de chathistorie blijft na het afhandelen van de oproep read-only zichtbaar —
 Reden: direct onderscheid tussen arbiter en spelers en behoud van context na afhandeling.
+
+### UI-S485-1
+Status: actief
+Bron: sessie 485
+Besluit: Arbiter- en TD-chatfoutmeldingen in `LiveBridgeTable` tonen het HTTP-statusnummer en de backend-foutcode achter de gelokaliseerde melding —
+Reden: maakt integratie- en netwerkfouten direct diagnoseerbaar voor TD en ontwikkelaar zonder DevTools.
 <!-- END GENERATED DECISIONS -->
 
 

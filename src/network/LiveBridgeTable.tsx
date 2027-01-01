@@ -118,6 +118,7 @@ import {
   resolveNetworkRobotTurn,
 } from './networkRobotExecutor';
 import {
+  OnlineTournamentApiError,
   callTournamentDirector,
   getStoredParticipantToken,
   getStoredTdToken,
@@ -1156,6 +1157,24 @@ export function LiveBridgeTable({
     ]
   );
 
+  const formatArbiterError = useCallback(
+    (err: unknown): string => {
+      const base = t('liveTable.arbiterActieFout');
+      if (err instanceof OnlineTournamentApiError) {
+        const statusPart = typeof err.status === 'number' && err.status > 0 ? `${err.status} ` : '';
+        const detail = err.code && err.code !== 'HTTP_ERROR' ? err.code : err.message;
+        if (detail) {
+          return `${base} (${statusPart}${detail})`;
+        }
+      }
+      if (err instanceof Error && err.message.trim()) {
+        return `${base} (${err.message.trim()})`;
+      }
+      return base;
+    },
+    [t]
+  );
+
   const handleArbiterUndoBid = useCallback(async (): Promise<void> => {
     const tid = tournamentId.trim();
     const activeTableId = (tableState.tableId || tableId).trim();
@@ -1170,8 +1189,8 @@ export function LiveBridgeTable({
           : {}),
       });
       setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
-    } catch {
-      setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+    } catch (err) {
+      setArbiterNotice({ kind: 'error', text: formatArbiterError(err) });
     } finally {
       setArbiterBusy(false);
     }
@@ -1180,6 +1199,7 @@ export function LiveBridgeTable({
     boardResultFetchImpl,
     canUndoBid,
     effectiveTdArbiterToken,
+    formatArbiterError,
     serverUrl,
     t,
     tableId,
@@ -1201,8 +1221,8 @@ export function LiveBridgeTable({
           : {}),
       });
       setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
-    } catch {
-      setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+    } catch (err) {
+      setArbiterNotice({ kind: 'error', text: formatArbiterError(err) });
     } finally {
       setArbiterBusy(false);
     }
@@ -1211,6 +1231,7 @@ export function LiveBridgeTable({
     boardResultFetchImpl,
     canUndoCard,
     effectiveTdArbiterToken,
+    formatArbiterError,
     serverUrl,
     t,
     tableId,
@@ -1239,8 +1260,8 @@ export function LiveBridgeTable({
       );
       updateOpenTdCall(null);
       setArbiterNotice({ kind: 'ok', text: t('liveTable.arbiterActieGeslaagd') });
-    } catch {
-      setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+    } catch (err) {
+      setArbiterNotice({ kind: 'error', text: formatArbiterError(err) });
     } finally {
       setArbiterBusy(false);
     }
@@ -1250,6 +1271,7 @@ export function LiveBridgeTable({
     canResolveTdCall,
     effectiveOpenTdCall,
     effectiveTdArbiterToken,
+    formatArbiterError,
     serverUrl,
     t,
     tableId,
@@ -1755,8 +1777,8 @@ export function LiveBridgeTable({
         ...(arbiterFetchImpl ?? boardResultFetchImpl
           ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
           : {}),
-      }).catch(() => {
-        setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+      }).catch((err) => {
+        setArbiterNotice({ kind: 'error', text: formatArbiterError(err) });
       });
       return;
     }
