@@ -787,5 +787,11 @@ Status: actief
 Bron: sessie 494
 Besluit: `src/network/protocol.ts` neemt `TdAnnouncement` en `td_announcement` rechtstreeks over uit `MyBridge-tables/src/protocol.ts` —
 Reden: backend is bron van waarheid voor het netwerkprotocol.
+
+### TRN-S495-1
+Status: actief
+Bron: sessie 495
+Besluit: `fetchOnlineTournamentDetail` normaliseert `data.results.standings` inclusief `player1Name`/`player2Name`, `totalScore` en `impTotal` —
+Reden: `MyBridge-tables` retourneert de eindstand onder `results.standings` met die veldnamen.
 <!-- END GENERATED DECISIONS -->
 

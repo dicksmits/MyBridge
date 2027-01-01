@@ -2198,7 +2198,11 @@ export async function fetchOnlineTournamentDetail(
     runtimeObj?.calls,
     tournamentObj?.calls,
   ]);
-  const standings = normalizeStandings(data.standings);
+  const resultsObj =
+    data.results && typeof data.results === 'object'
+      ? (data.results as Record<string, unknown>)
+      : null;
+  const standings = normalizeStandings(data.standings ?? resultsObj?.standings);
   const expiresAt = asNonEmptyString(data.expiresAt);
   const sessionPbn = asNonEmptyString(data.sessionPbn);
 
@@ -3395,11 +3399,18 @@ function normalizeStandings(raw: unknown): OnlineStandingRow[] {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
     const pairId = asNonEmptyString(obj.pairId) ?? asNonEmptyString(obj.id) ?? `pair-${i + 1}`;
-    const pairLabel = asNonEmptyString(obj.pairLabel) ?? asNonEmptyString(obj.name) ?? pairId;
+    const p1 = asNonEmptyString(obj.player1Name);
+    const p2 = asNonEmptyString(obj.player2Name);
+    const composedPairLabel = p1 ? (p2 ? `${p1} & ${p2}` : p1) : undefined;
+    const pairLabel =
+      asNonEmptyString(obj.pairLabel) ??
+      asNonEmptyString(obj.name) ??
+      composedPairLabel ??
+      pairId;
     const rank = asFiniteNumber(obj.rank) ?? i + 1;
-    const score = asFiniteNumber(obj.score);
+    const score = asFiniteNumber(obj.score) ?? asFiniteNumber(obj.totalScore);
     const percentage = asFiniteNumber(obj.percentage) ?? asFiniteNumber(obj.pct);
-    const imps = asFiniteNumber(obj.imps);
+    const imps = asFiniteNumber(obj.imps) ?? asFiniteNumber(obj.impTotal);
     const boardsPlayed = asFiniteNumber(obj.boardsPlayed);
     out.push({
       rank,

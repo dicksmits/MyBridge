@@ -4355,7 +4355,52 @@ export function TdOnlineTournamentPanel({
                 {t('onlineTournaments.tdGeenDeelnemers')}
               </p>
             ) : (
-              <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums">
+              <>
+                {detail?.standings && detail.standings.length > 0 && (
+                  <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <table
+                      data-testid="td-final-standings-table"
+                      className="w-full text-left border-collapse tabular-nums text-xs"
+                    >
+                      <thead className="bg-slate-50 dark:bg-slate-800/70 text-[11px] text-slate-600 dark:text-slate-300">
+                        <tr>
+                          <th className="px-3 py-1.5 font-semibold w-12">#</th>
+                          <th className="px-3 py-1.5 font-semibold">{t('onlineTournaments.kolomPaar')}</th>
+                          <th className="px-3 py-1.5 font-semibold text-right w-24">
+                            {(detail.format ?? format) === 'IMP' ? 'IMP' : '%'}
+                          </th>
+                          <th className="px-3 py-1.5 font-semibold text-right w-24">Score</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        {detail.standings.map((row) => (
+                          <tr key={row.pairId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                            <td className="px-3 py-1.5 font-mono font-bold text-slate-500 dark:text-slate-400">
+                              #{row.rank}
+                            </td>
+                            <td className="px-3 py-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                              {row.pairLabel}
+                            </td>
+                            <td className="px-3 py-1.5 font-mono font-bold text-right text-emerald-800 dark:text-emerald-300">
+                              {(detail.format ?? format) === 'IMP'
+                                ? row.imps !== undefined
+                                  ? `${row.imps > 0 ? '+' : ''}${row.imps}`
+                                  : '—'
+                                : row.percentage !== undefined
+                                  ? `${row.percentage}%`
+                                  : '—'}
+                            </td>
+                            <td className="px-3 py-1.5 font-mono text-right text-slate-700 dark:text-slate-300">
+                              {row.score !== undefined ? row.score : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg tabular-nums">
                 {resultRows.map((row) => {
                   const resUrl = buildOnlinePairResultUrl(tournamentId, row.pairId, playerBaseUrl);
                   const copyKey = `result-link-${row.pairId}`;
@@ -4416,6 +4461,7 @@ export function TdOnlineTournamentPanel({
                   );
                 })}
               </div>
+              </>
             )}
           </div>
         );
