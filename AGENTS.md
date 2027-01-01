@@ -16,7 +16,7 @@ Dit document bevat de vaste project- en ontwikkelafspraken voor alle sessies in 
   - **Volledige meertaligheid (B16):** elke UI-tekst en bridgeterm in NL, EN en FR bijhouden.
   - **Versienummer (B17):** werk aan het eind van elke sessie `src/config/version.ts` (`APP_SESSION`, `APP_VERSION`, `APP_BUILD_DATE`) en `test/version.test.ts` bij.
   - **Sessiedocumentatie (B1/B8):** schrijf `docs/sessions/S###.md` (inclusief het opgegeven release-label in zowel de H1-titel als de frontmatter-`titel`, bijv. `# Sessie 303 (na alpha v0.302.0) — ...`, vanaf Sessie 303) en draai `npm run docs && npm run docs:check`.
-  - **Poortwachters (B4):** `tsc --noEmit`, `npm test` en `npm run build` moeten foutloos slagen.
+  - **Poortwachters (B4):** `tsc --noEmit` moet altijd schoon zijn. Gebruik tijdens dagelijkse sessies een slimme teststrategie: `npm run test:changed` (plus het domein-script zoals `npm run test:network` en `npm run test:docs`) en `npm run build` bij codewijzigingen; draai de volledige `npm test` bij engine-wijzigingen of vóór een merge/release naar `main`.
 
 ## 3. Harde UI-architectuurregel & UI-Ontwerpstandaard (`docs/ui-standaard.md`)
 

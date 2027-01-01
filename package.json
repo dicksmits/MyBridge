@@ -13,6 +13,8 @@
     "test": "vitest run",
     "test:changed": "vitest run --changed",
     "test:fast": "vitest run --changed origin/develop",
+    "test:docs": "vitest run test/docs-sessions.test.ts test/docs-decisions.test.ts test/version.test.ts",
+    "test:network": "vitest run Tournament Td Live Casual Network Online",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
