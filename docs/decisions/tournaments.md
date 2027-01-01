@@ -805,5 +805,11 @@ Status: actief
 Bron: sessie 497
 Besluit: Driemanschappen worden per competitie als `teams` opgeslagen via `PATCH /competitions/:id`, overneembaar met 1 klik uit het lokale TD-adresboek —
 Reden: ondersteunt clubs waar dezelfde spelers in de ene competitie als driemanschap en in een andere competitie als vaste paren spelen.
+
+### TRN-S499-1
+Status: actief
+Bron: sessie 499
+Besluit: Stuur `buildTdAuthHeaders('', undefined, opts, false)` mee bij `fetchOnlineCompetition` en `fetchOnlineCompetitionDetail` —
+Reden: `GET /competitions/:id` vereist TD/admin-authenticatie en `TdCompetitionsPanel` roept dit direct na `POST /competitions` aan.
 <!-- END GENERATED DECISIONS -->
 

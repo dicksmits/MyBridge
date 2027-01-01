@@ -4114,7 +4114,10 @@ export async function fetchOnlineCompetition(
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
     `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}`,
-    { method: 'GET' },
+    {
+      method: 'GET',
+      headers: buildTdAuthHeaders('', undefined, opts, false),
+    },
     opts
   )) as Record<string, unknown>;
   return normalizeCompetition(data.competition ?? data);
@@ -4130,7 +4133,10 @@ export async function fetchOnlineCompetitionDetail(
   const baseUrl = resolveBaseUrl(opts);
   const data = (await requestJson(
     `${baseUrl}/competitions/${encodeURIComponent(competitionId.trim())}`,
-    { method: 'GET' },
+    {
+      method: 'GET',
+      headers: buildTdAuthHeaders('', undefined, opts, false),
+    },
     opts
   )) as Record<string, unknown>;
   const compRaw = (data.competition ?? data) as Record<string, unknown>;
