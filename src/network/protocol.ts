@@ -28,7 +28,7 @@ export interface TrickCard {
 
 export interface ChatMessage {
   id: string;
-  seat: Seat;
+  seat: Seat | "TD";
   name: string;
   text: string;
   ts: number;

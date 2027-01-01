@@ -4,6 +4,7 @@
  * (de backend bewaart alleen hashes en heeft geen gebruikersdatabase).
  */
 import { getWorkerBaseUrl } from '../config/network';
+import type { ChatMessage } from './protocol';
 export { formatDisplayTableId } from './liveTableState';
 import {
   generateSeating,
@@ -3731,6 +3732,48 @@ export async function resolveOnlineTableTdCall(
     },
     opts
   );
+}
+
+/**
+ * Verstuurt een TD-chatbericht naar een toernooitafel tijdens een actieve TD-oproep
+ * via `POST /tables/:tableId/td-chat` (header `X-TD-Token`).
+ */
+export async function sendOnlineTableTdChat(
+  tournamentId: string,
+  tableId: string,
+  tdToken: string,
+  text: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ message: ChatMessage; seq?: number }> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const fullTableId = normalizeFullTournamentTableId(trimmedId, tableId);
+  const cleanText = text.trim().slice(0, 240);
+  if (!fullTableId) {
+    throw new OnlineTournamentApiError('MISSING_TABLE_ID', 'Table ID is required', 400);
+  }
+  if (!cleanText) {
+    throw new OnlineTournamentApiError('EMPTY_CHAT_MESSAGE', 'Chat message cannot be empty', 400);
+  }
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tables/${encodeURIComponent(fullTableId)}/td-chat`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+      body: JSON.stringify({ text: cleanText }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const rawMsg = (data.message ?? data) as Record<string, unknown>;
+  const message: ChatMessage = {
+    id: asNonEmptyString(rawMsg.id) ?? '',
+    seat: rawMsg.seat === 'TD' ? 'TD' : ((asNonEmptyString(rawMsg.seat) as ChatMessage['seat']) ?? 'TD'),
+    name: asNonEmptyString(rawMsg.name) ?? 'TD',
+    text: asNonEmptyString(rawMsg.text) ?? cleanText,
+    ts: asFiniteNumber(rawMsg.ts) ?? Date.now(),
+  };
+  const seq = asFiniteNumber(data.seq);
+  return { message, ...(seq !== undefined ? { seq } : {}) };
 }
 
 /**

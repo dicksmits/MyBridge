@@ -501,5 +501,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 481 | "Sessie 481 (na Alpha 1.2.0) — UI voor TD / arbiter roepen + ingrijpen aan toernooitafels" | tournaments | 7 | – |
 | 482 | "Sessie 482 (na Alpha 1.2.0) — Voorkom onnodige join op bezette stoel na herconnect/restart" | tournaments | 5 | – |
 | 483 | "Sessie 483 (na Alpha 1.2.0) — Sync TD-arbiter endpoints, auto-join spec en tdCall/tdStatusMessage met MyBridge-tables" | tournaments | 5 | – |
+| 484 | "Sessie 484 (na Alpha 1.2.0) — TD-chat aan toernooitafels tijdens actieve oproep (Optie 1)" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

@@ -634,7 +634,11 @@ function normalizeChatMessage(raw: unknown): ChatMessage | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const id = typeof obj.id === "string" && obj.id.trim() ? obj.id.trim() : null;
-  const seat = isSeat(obj.seat) ? obj.seat : null;
+  const seat: ChatMessage["seat"] | null = isSeat(obj.seat)
+    ? obj.seat
+    : obj.seat === "TD"
+      ? "TD"
+      : null;
   const text =
     typeof obj.text === "string"
       ? obj.text.trim().slice(0, MAX_CHAT_TEXT_LENGTH)

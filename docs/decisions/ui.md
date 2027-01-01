@@ -2895,6 +2895,12 @@ Status: actief
 Bron: sessie 481
 Besluit: De **Ga naar tafel**-weergave in het TD-overzicht gebruikt `formatDisplayTableId` zodat tafels als `T1` worden getoond in plaats van `<tournamentId>-T1` —
 Reden: consistent met Sessie 476c.
+
+### UI-S484-1
+Status: actief
+Bron: sessie 484
+Besluit: TD-chatberichten krijgen een distincte amberkleurige `TD`-badge en de chathistorie blijft na het afhandelen van de oproep read-only zichtbaar —
+Reden: direct onderscheid tussen arbiter en spelers en behoud van context na afhandeling.
 <!-- END GENERATED DECISIONS -->
 
 

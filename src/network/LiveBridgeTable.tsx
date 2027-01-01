@@ -125,6 +125,7 @@ import {
   normalizeFullTournamentTableId,
   postBoardResult,
   resolveOnlineTableTdCall,
+  sendOnlineTableTdChat,
   undoOnlineTableBid,
   undoOnlineTableCard,
   type OnlineBoardResultAuth,
@@ -1726,13 +1727,39 @@ export function LiveBridgeTable({
     return Math.max(0, chatMessages.length - 1 - idx);
   }, [chatMessages, chatOpen, lastSeenChatId]);
 
-  const isChatVisible = !isManagedByTournament && (isPlayer || tableState.role === 'spec');
-  const canSendChat = !isManagedByTournament && isPlayer;
+  const hasActiveTdCall = Boolean(effectiveOpenTdCall);
+  const isChatVisible =
+    (!isManagedByTournament && (isPlayer || tableState.role === 'spec')) ||
+    (isManagedByTournament && (hasActiveTdCall || chatMessages.length > 0));
+  const canSendChat =
+    (!isManagedByTournament && isPlayer) ||
+    (isManagedByTournament && hasActiveTdCall && (isPlayer || isTdArbiterMode));
+
+  useEffect(() => {
+    if (isManagedByTournament && hasActiveTdCall) {
+      setChatOpen(true);
+    }
+  }, [hasActiveTdCall, isManagedByTournament]);
 
   const handleSendChat = () => {
     if (!canSendChat) return;
     const trimmed = chatDraft.trim().slice(0, 240);
     if (!trimmed) return;
+    if (isManagedByTournament && isTdArbiterMode) {
+      const tid = tournamentId.trim();
+      const activeTableId = (tableState.tableId || tableId).trim();
+      if (!tid || !activeTableId) return;
+      setChatDraft('');
+      void sendOnlineTableTdChat(tid, activeTableId, effectiveTdArbiterToken, trimmed, {
+        workerUrl: serverUrl.trim() || resolveWorkerUrl(),
+        ...(arbiterFetchImpl ?? boardResultFetchImpl
+          ? { fetchImpl: arbiterFetchImpl ?? boardResultFetchImpl }
+          : {}),
+      }).catch(() => {
+        setArbiterNotice({ kind: 'error', text: t('liveTable.arbiterActieFout') });
+      });
+      return;
+    }
     transportRef.current?.sendChatMessage?.(trimmed, nextReqId());
     setChatDraft('');
   };
@@ -4093,8 +4120,14 @@ export function LiveBridgeTable({
                           >
                             <div className="flex items-center justify-between gap-2 text-[10px]">
                               <span className="inline-flex items-center gap-1 min-w-0">
-                                <span className="px-1 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 font-mono font-bold shrink-0">
-                                  {getDisplaySeatLabel(msg.seat, taal)}
+                                <span
+                                  className={`px-1 py-0.5 rounded font-mono font-bold shrink-0 ${
+                                    msg.seat === 'TD'
+                                      ? 'bg-amber-200 dark:bg-amber-900 text-amber-950 dark:text-amber-100'
+                                      : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200'
+                                  }`}
+                                >
+                                  {msg.seat === 'TD' ? 'TD' : getDisplaySeatLabel(msg.seat, taal)}
                                 </span>
                                 <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">
                                   {msg.name}

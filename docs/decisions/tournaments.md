@@ -745,5 +745,11 @@ Status: actief
 Bron: sessie 483
 Besluit: Voor **Deel B (TD-chat aan toernooitafels)** is gekozen voor **Optie 1**: chat gaat alleen open tijdens een actieve TD-oproep (`activeTdCall !== null`) voor de 4 spelers én de geverifieerde TD (`X-TD-Token`, badge `TD`), en sluit weer zodra de oproep is afgehandeld; gewone toeschouwers kunnen nooit chatten —
 Reden: meest bridge-conforme werkwijze met minimale afleiding tijdens regulier spel.
+
+### TRN-S484-1
+Status: actief
+Bron: sessie 484
+Besluit: `src/network/protocol.ts` volgt `MyBridge-tables/src/protocol.ts` als bron van waarheid (`ChatMessage.seat: Seat | "TD"`) —
+Reden: voorkomt protocol-drift tussen frontend en Worker-backend.
 <!-- END GENERATED DECISIONS -->
 
