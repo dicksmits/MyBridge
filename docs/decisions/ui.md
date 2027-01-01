@@ -2961,6 +2961,12 @@ Status: actief
 Bron: sessie 498
 Besluit: Hergebruik bestaande `onlineTournaments.errorTdAuthRequired` en `onlineTournaments.errorGeneric` sleutels (NL/EN/FR reeds compleet) —
 Reden: geen dubbele vertaalsleutels nodig.
+
+### UI-S501-1
+Status: actief
+Bron: sessie 501
+Besluit: Toon het aantal goedgekeurde paren (`td-approved-count-badge`) in de bovenbalk van `TdOnlineTournamentPanel` en wachtende inschrijvingen op de toernooikaart in `OnlineTournamentsView` —
+Reden: de TD ziet zowel tijdens plannen/inschrijven als in het overzicht in één oogopslag de actuele bezetting zonder te hoeven scrollen.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -1881,6 +1881,24 @@ export function TdOnlineTournamentPanel({
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             {t('onlineTournaments.tdPaneelTitel')}
           </h3>
+          {detail && (
+            <span
+              data-testid="td-approved-count-badge"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold text-emerald-900 dark:text-emerald-200 tabular-nums"
+            >
+              <Users className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>
+                {detail.maxPairs && detail.maxPairs > 0
+                  ? t('onlineTournaments.parenTellerMetMax')
+                      .replace('{count}', String(approvedRegistrations.length))
+                      .replace('{max}', String(detail.maxPairs))
+                  : t('onlineTournaments.parenTeller').replace(
+                      '{count}',
+                      String(approvedRegistrations.length)
+                    )}
+              </span>
+            </span>
+          )}
           {pendingCount > 0 && (
             <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-[11px] font-bold text-amber-900 dark:text-amber-200 tabular-nums">
               {t('onlineTournaments.tdWachtendBadge').replace('{count}', String(pendingCount))}

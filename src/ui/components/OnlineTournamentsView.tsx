@@ -1411,6 +1411,17 @@ export function OnlineTournamentsView({
                       <Users className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                       <span>{pairsText}</span>
                     </span>
+                    {typeof item.pendingCount === 'number' && item.pendingCount > 0 && (
+                      <span
+                        data-testid={`online-tournament-pending-badge-${item.id}`}
+                        className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-[10px] font-bold text-amber-900 dark:text-amber-200 tabular-nums"
+                      >
+                        {t('onlineTournaments.tdWachtendBadge').replace(
+                          '{count}',
+                          String(item.pendingCount)
+                        )}
+                      </span>
+                    )}
                   </div>
                 </div>
 
