@@ -9,6 +9,7 @@ import type {
   ServerMessage,
   SnapshotRobotMeta,
   TablePhase,
+  TdAnnouncement,
   TdCallState,
   TdStatusMessage,
   TrickCard,
@@ -582,6 +583,7 @@ export interface LiveTableState {
   pbnBoardResult?: PbnBoardResult | null;
   tdCall?: TdCallState | null;
   tdStatusMessage?: TdStatusMessage | null;
+  tdAnnouncement?: TdAnnouncement | null;
   lastSeq: number;
   currentSeq: number | null;
   lastEventType: string | null;
@@ -623,6 +625,7 @@ export function createInitialLiveTableState(tableId = ""): LiveTableState {
     pbnBoardResult: null,
     tdCall: null,
     tdStatusMessage: null,
+    tdAnnouncement: null,
     lastSeq: 0,
     currentSeq: null,
     lastEventType: null,
@@ -1517,6 +1520,10 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         msg.tdStatusMessage !== undefined
           ? msg.tdStatusMessage
           : state.tdStatusMessage ?? null,
+      tdAnnouncement:
+        msg.tdAnnouncement !== undefined
+          ? msg.tdAnnouncement
+          : state.tdAnnouncement ?? null,
       currentSeq: incomingSeq ?? state.currentSeq,
       lastSeq: incomingSeq !== null ? incomingSeq : state.lastSeq,
       lastBoardResult: msg.phase === "BOARD_FINISHED" ? state.lastBoardResult : null,
@@ -2077,6 +2084,20 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         return withSeq({
           ...base,
           tdStatusMessage: sysMsg,
+        });
+      }
+
+      case "td_announcement": {
+        const id = typeof p.id === "string" && p.id.trim() ? p.id.trim() : null;
+        const text = typeof p.text === "string" ? p.text.trim() : "";
+        if (!id || !text) {
+          return withSeq(base);
+        }
+        const ts = typeof p.ts === "number" && Number.isFinite(p.ts) ? p.ts : Date.now();
+        const type: TdAnnouncement["type"] = p.type === "restart" ? "restart" : "broadcast";
+        return withSeq({
+          ...base,
+          tdAnnouncement: { id, text, ts, type },
         });
       }
 

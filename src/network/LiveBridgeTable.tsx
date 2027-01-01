@@ -478,6 +478,7 @@ export function LiveBridgeTable({
   const [arbiterNotice, setArbiterNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
     null
   );
+  const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState<string | null>(null);
 
   const debugEnabled = isNetworkDebugEnabled();
   const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
@@ -3127,6 +3128,37 @@ export function LiveBridgeTable({
             )}
           </div>
         )}
+
+        {isManagedByTournament &&
+          tableState.tdAnnouncement &&
+          tableState.tdAnnouncement.id !== dismissedAnnouncementId && (
+            <div
+              data-testid="live-td-announcement-banner"
+              role="status"
+              className={`px-3 py-2 rounded-lg border flex flex-wrap items-center justify-between gap-2 text-xs font-medium ${
+                tableState.tdAnnouncement.type === 'restart'
+                  ? 'border-amber-400 dark:border-amber-600 bg-amber-100/95 dark:bg-amber-950/70 text-amber-950 dark:text-amber-100'
+                  : 'border-sky-300 dark:border-sky-700 bg-sky-50/95 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100'
+              }`}
+            >
+              <span className="inline-flex flex-wrap items-center gap-2 min-w-0">
+                <span className="font-bold">
+                  {tableState.tdAnnouncement.type === 'restart'
+                    ? t('liveTable.tdHerstartMeldingTitel')
+                    : t('liveTable.tdMededelingTitel')}:
+                </span>
+                <span className="break-words">{tableState.tdAnnouncement.text}</span>
+              </span>
+              <button
+                type="button"
+                aria-label={t('liveTable.sluitMeldingKnop')}
+                onClick={() => setDismissedAnnouncementId(tableState.tdAnnouncement?.id ?? null)}
+                className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
         {isManagedByTournament && tableState.tdStatusMessage?.text && (
           <div

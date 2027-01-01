@@ -35,6 +35,7 @@ import {
   OnlineTournamentApiError,
   addTournamentToCompetition,
   advanceOnlineRound,
+  broadcastOnlineTournamentMessage,
   buildOnlinePairResultUrl,
   buildOnlinePairShareUrl,
   buildOnlineSeatingSlots,
@@ -63,6 +64,7 @@ import {
   registerPairByTd,
   removeStoredTdPairToken,
   resetOnlineTable,
+  restartOnlineTournament,
   resolveEffectiveTdToken,
   resolveOnlineFlag,
   resumeOnlineRuntime,
@@ -384,6 +386,8 @@ export function TdOnlineTournamentPanel({
   const [isBusy, setIsBusy] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
+  const [broadcastText, setBroadcastText] = useState<string>('');
+  const [confirmingRestart, setConfirmingRestart] = useState<boolean>(false);
 
   // Stap 1: Bewerkbare instellingen
   const [title, setTitle] = useState<string>(initialDetail?.title ?? '');
@@ -3481,6 +3485,103 @@ export function TdOnlineTournamentPanel({
                   <Play className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('onlineTournaments.hervatZaalKnop')}</span>
                 </button>
+              </div>
+            </div>
+
+            {/* Broadcast / mededeling en herstart met verplichte boodschap */}
+            <div
+              data-testid="td-broadcast-panel"
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 space-y-2 text-xs"
+            >
+              <div className="font-bold text-slate-800 dark:text-slate-100">
+                {t('onlineTournaments.tdBroadcastTitel')}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  maxLength={280}
+                  data-testid="td-broadcast-input"
+                  value={broadcastText}
+                  onChange={(e) => {
+                    setBroadcastText(e.target.value);
+                    if (confirmingRestart) setConfirmingRestart(false);
+                  }}
+                  placeholder={t('onlineTournaments.tdBroadcastPlaceholder')}
+                  className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <button
+                  type="button"
+                  data-testid="td-broadcast-send-btn"
+                  disabled={isBusy || !broadcastText.trim()}
+                  onClick={() => {
+                    const text = broadcastText.trim();
+                    if (!text) return;
+                    setIsBusy(true);
+                    setErrorMsg(null);
+                    setNoticeMsg(null);
+                    void broadcastOnlineTournamentMessage(trimmedTournamentId, text, effectiveTdToken, opts)
+                      .then((res) => {
+                        setBroadcastText('');
+                        setNoticeMsg(
+                          t('onlineTournaments.tdBroadcastVerstuurdMelding').replace(
+                            '{count}',
+                            String(res.deliveredTables)
+                          )
+                        );
+                      })
+                      .catch((err) => setErrorMsg(translateErr(err)))
+                      .finally(() => setIsBusy(false));
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  {t('onlineTournaments.tdBroadcastVerstuurKnop')}
+                </button>
+                {confirmingRestart ? (
+                  <button
+                    type="button"
+                    data-testid="td-restart-confirm-btn"
+                    disabled={isBusy || !broadcastText.trim()}
+                    onClick={() => {
+                      const msg = broadcastText.trim();
+                      if (!msg) {
+                        setErrorMsg(t('onlineTournaments.tdHerstartBerichtVereist'));
+                        return;
+                      }
+                      setIsBusy(true);
+                      setErrorMsg(null);
+                      setNoticeMsg(null);
+                      void restartOnlineTournament(trimmedTournamentId, msg, effectiveTdToken, opts)
+                        .then(async () => {
+                          setBroadcastText('');
+                          setConfirmingRestart(false);
+                          setNoticeMsg(t('onlineTournaments.tdHerstartGeslaagdMelding'));
+                          await loadDetail();
+                        })
+                        .catch((err) => setErrorMsg(translateErr(err)))
+                        .finally(() => setIsBusy(false));
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {t('onlineTournaments.tdHerstartBevestigKnop')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="td-restart-tournament-btn"
+                    disabled={isBusy}
+                    onClick={() => {
+                      if (!broadcastText.trim()) {
+                        setErrorMsg(t('onlineTournaments.tdHerstartBerichtVereist'));
+                        return;
+                      }
+                      setErrorMsg(null);
+                      setConfirmingRestart(true);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {t('onlineTournaments.tdHerstartKnop')}
+                  </button>
+                )}
               </div>
             </div>
 

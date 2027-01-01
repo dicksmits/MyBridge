@@ -781,5 +781,11 @@ Status: actief
 Bron: sessie 493
 Besluit: Automatische inschrijfsynchronisatie onderscheidt een tijdelijke 2-uit-3 opstelling (geen exact bestaand 2-spelerpaar) van een expliciet vast 2-spelerpaar (bestaat wel exact in het adresboek) —
 Reden: ondersteunt clubs waar dezelfde spelers in één groep als driemanschap en in een andere groep als vast paar spelen.
+
+### TRN-S494-1
+Status: actief
+Bron: sessie 494
+Besluit: `src/network/protocol.ts` neemt `TdAnnouncement` en `td_announcement` rechtstreeks over uit `MyBridge-tables/src/protocol.ts` —
+Reden: backend is bron van waarheid voor het netwerkprotocol.
 <!-- END GENERATED DECISIONS -->
 

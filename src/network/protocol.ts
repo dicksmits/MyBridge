@@ -101,6 +101,13 @@ export interface TdStatusMessage {
   type: "td_call" | "td_resolve" | "td_undo_bid" | "td_undo_card";
 }
 
+export interface TdAnnouncement {
+  id: string;
+  text: string;
+  ts: number;
+  type: "broadcast" | "restart";
+}
+
 export interface StoredEvent {
   seq: number;
   eventType:
@@ -124,7 +131,8 @@ export interface StoredEvent {
     | "td_call_created"
     | "td_call_resolved"
     | "td_undo_bid"
-    | "td_undo_card";
+    | "td_undo_card"
+    | "td_announcement";
   payload: Record<string, unknown>;
 }
 
@@ -213,6 +221,7 @@ export type ServerMessage =
       pbnBoardResult?: PbnBoardResult;
       tdCall?: TdCallState;
       tdStatusMessage?: TdStatusMessage;
+      tdAnnouncement?: TdAnnouncement;
     }
   | {
       v: 1;

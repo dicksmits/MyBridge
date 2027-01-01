@@ -4,7 +4,7 @@
  * (de backend bewaart alleen hashes en heeft geen gebruikersdatabase).
  */
 import { getWorkerBaseUrl } from '../config/network';
-import type { ChatMessage } from './protocol';
+import type { ChatMessage, TdAnnouncement } from './protocol';
 export { formatDisplayTableId } from './liveTableState';
 import {
   generateSeating,
@@ -3774,6 +3774,78 @@ export async function sendOnlineTableTdChat(
   };
   const seq = asFiniteNumber(data.seq);
   return { message, ...(seq !== undefined ? { seq } : {}) };
+}
+
+/**
+ * Verstuurt een TD-mededeling naar alle tafels van het toernooi via `POST /tournaments/:id/broadcast`.
+ */
+export async function broadcastOnlineTournamentMessage(
+  tournamentId: string,
+  text: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ announcement: TdAnnouncement; deliveredTables: number }> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const cleanText = text.trim().slice(0, 280);
+  if (!cleanText) {
+    throw new OnlineTournamentApiError('EMPTY_MESSAGE', 'Broadcast message is required', 400);
+  }
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/broadcast`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+      body: JSON.stringify({ text: cleanText }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const rawAnn = (data.announcement ?? data) as Record<string, unknown>;
+  return {
+    announcement: {
+      id: asNonEmptyString(rawAnn.id) ?? `ann_${Date.now()}`,
+      text: asNonEmptyString(rawAnn.text) ?? cleanText,
+      ts: asFiniteNumber(rawAnn.ts) ?? Date.now(),
+      type: rawAnn.type === 'restart' ? 'restart' : 'broadcast',
+    },
+    deliveredTables: asFiniteNumber(data.deliveredTables) ?? 0,
+  };
+}
+
+/**
+ * Herstart een lopend toernooi met een verplichte boodschap naar alle verbonden spelers
+ * via `POST /tournaments/:id/runtime/restart`.
+ */
+export async function restartOnlineTournament(
+  tournamentId: string,
+  message: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ announcement: TdAnnouncement }> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const cleanMessage = message.trim().slice(0, 280);
+  if (!cleanMessage) {
+    throw new OnlineTournamentApiError('MESSAGE_REQUIRED', 'Restart message is required', 400);
+  }
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/runtime/restart`,
+    {
+      method: 'POST',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
+      body: JSON.stringify({ message: cleanMessage }),
+    },
+    opts
+  )) as Record<string, unknown>;
+  const rawAnn = (data.announcement ?? data) as Record<string, unknown>;
+  return {
+    announcement: {
+      id: asNonEmptyString(rawAnn.id) ?? `ann_${Date.now()}`,
+      text: asNonEmptyString(rawAnn.text) ?? cleanMessage,
+      ts: asFiniteNumber(rawAnn.ts) ?? Date.now(),
+      type: 'restart',
+    },
+  };
 }
 
 /**

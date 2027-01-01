@@ -511,5 +511,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 491 | "Sessie 491 (na Alpha 1.2.0) — Begeleide 7-stappen TD-toernooiflow met ontbrekende-voorwaarde meldingen" | tournaments | 4 | – |
 | 492 | "Sessie 492 (na Alpha 1.2.0) — Voorkom dat 2-uit-3 opstelling uit een driemanschap als los paar wordt opgeslagen" | tournaments | 2 | – |
 | 493 | "Sessie 493 (na Alpha 1.2.0) — Praktijksituatie driemanschap naast vaste paren met overlappende spelers" | tournaments | 1 | – |
+| 494 | "Sessie 494 (na Alpha 1.2.0) — Toernooi-broadcast en herstart met verplichte boodschap" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

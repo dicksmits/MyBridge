@@ -2937,6 +2937,12 @@ Status: actief
 Bron: sessie 490
 Besluit: Legacy-paren zonder `id` gebruiken `pairDedupKey` als fallback voor beheeracties (`Bewerken`, `Verwijderen`) —
 Reden: ook oudere localStorage-/importbestanden moeten volledig beheerbaar blijven.
+
+### UI-S494-1
+Status: actief
+Bron: sessie 494
+Besluit: Herstarten van een lopend toernooi vereist altijd een niet-lege boodschap in `td-broadcast-panel` gevolgd door een 2e bevestigingsklik —
+Reden: voorkomt per ongeluk herstarten en informeert alle verbonden spelers direct.
 <!-- END GENERATED DECISIONS -->
 
 
