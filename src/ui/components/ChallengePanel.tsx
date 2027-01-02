@@ -74,11 +74,6 @@ export function ChallengeLaunchModal({
   onStartBoard,
 }: ChallengeLaunchModalProps): ReactElement | null {
   const { t } = useTranslation();
-  const [workerUrl, setWorkerUrl] = useState<string>(() =>
-    initialWorkerUrl?.trim()
-      ? resolveChallengeWorkerUrl(initialWorkerUrl)
-      : resolveChallengeWorkerUrl()
-  );
   const [challengeId, setChallengeId] = useState<string>(
     () => initialChallengeId ?? getDefaultChallengeId()
   );
@@ -91,11 +86,6 @@ export function ChallengeLaunchModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setWorkerUrl(
-      initialWorkerUrl?.trim()
-        ? resolveChallengeWorkerUrl(initialWorkerUrl)
-        : resolveChallengeWorkerUrl()
-    );
     setChallengeId(initialChallengeId ?? getDefaultChallengeId());
     setBoardNoInput(String(initialBoardNo));
     setPlayerId(initialPlayerId ?? getOrCreateChallengePlayerId());
@@ -109,7 +99,9 @@ export function ChallengeLaunchModal({
     ev.preventDefault();
     if (isLoading) return;
 
-    const normalizedUrl = resolveChallengeWorkerUrl(workerUrl);
+    const normalizedUrl = initialWorkerUrl?.trim()
+      ? resolveChallengeWorkerUrl(initialWorkerUrl)
+      : resolveChallengeWorkerUrl();
     if (!normalizedUrl) {
       setErrorText(t('challenge.foutInvalidUrl'));
       return;
@@ -186,21 +178,6 @@ export function ChallengeLaunchModal({
         </div>
 
         <form onSubmit={(ev) => void handleSubmit(ev)} className="space-y-3">
-          <label className="block space-y-1">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {t('challenge.workerUrlLabel')}
-            </span>
-            <input
-              type="url"
-              data-testid="challenge-worker-url-input"
-              value={workerUrl}
-              onChange={(ev) => setWorkerUrl(ev.target.value)}
-              placeholder={t('challenge.workerUrlPlaceholder')}
-              required
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </label>
-
           <div className="grid grid-cols-3 gap-2.5">
             <label className="col-span-2 block space-y-1">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">

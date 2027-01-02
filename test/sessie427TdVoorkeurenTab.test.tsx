@@ -35,8 +35,7 @@ describe('Sessie 427 (bijgewerkt) — Alleen VITE_TABLES_WORKER_URL / getWorkerB
     }
   });
 
-  it('2. gebruikt getWorkerBaseUrl() als standaard backend-URL in ChallengeLaunchModal (ook bij lege initialWorkerUrl)', () => {
-    const expectedUrl = getWorkerBaseUrl();
+  it('2. verbergt het backend-URL invoerveld in ChallengeLaunchModal zodat alleen getWorkerBaseUrl() / VITE_TABLES_WORKER_URL wordt gebruikt', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <ChallengeLaunchModal
@@ -47,8 +46,10 @@ describe('Sessie 427 (bijgewerkt) — Alleen VITE_TABLES_WORKER_URL / getWorkerB
         />
       </I18nProvider>
     );
-    expect(html).toContain('data-testid="challenge-worker-url-input"');
-    expect(html).toContain(`value="${expectedUrl}"`);
+    expect(html).not.toContain('data-testid="challenge-worker-url-input"');
+    expect(html).not.toContain('Backend-URL (Worker)');
+    expect(html).toContain('data-testid="challenge-id-input"');
+    expect(html).toContain('data-testid="challenge-player-id-input"');
   });
 
   it('3. gebruikt getWorkerBaseUrl() in TdDashboard i.p.v. de oude voorkeuren-tdWorkerUrl', () => {
