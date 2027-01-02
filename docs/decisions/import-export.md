@@ -201,5 +201,23 @@ Status: actief
 Bron: sessie 414
 Besluit: Standaard `15s` batch-timeout + `criteria`-stop met deelresultaat —
 Reden: voorkomt vastlopende UI bij onmogelijke criteria en behoudt al gevonden spellen.
+
+### IMP-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: `buildBoardsDdUploadPayload` mapt `TdBoardDdPayload[]` naar `{ results: Record<string, { optimumResultTable?, optimumScore?, engine? }> }`; `parseDdJsonImport` accepteert zowel `{ results }` als legacy array/`{ boards }` —
+Reden: sluit aan op het Worker-contract (`src/tournamentObject.ts` in `MyBridge-tables`) zonder breuk voor bestaande importdata; lokale DD-berekening hergebruikt `src/engine/double-dummy.ts`.
+
+### IMP-S432-1
+Status: actief
+Bron: sessie 432
+Besluit: Na `POST /boards/dd` wordt `sessionPbnText` altijd geïnvalideerd en direct opnieuw opgehaald via `GET /exports/session.pbn` —
+Reden: voorkomt dat `Download session.pbn` de verouderde PBN van vóór de DD-upload teruggeeft, terwijl een mislukte refresh de cache alsnog leegt zodat een volgende download vers ophaalt.
+
+### IMP-S517-1
+Status: actief
+Bron: sessie 517
+Besluit: Verrijk gedownloade Zittings- en Paar-PBN client-side met `[ScoreTable]` en paar-specifieke `[Contract]`/`[Declarer]`/`[Score]` tags uit `boardResults` —
+Reden: exports uit online toernooien zijn zo direct volledig bruikbaar voor analyse en naslag in bridgeprogramma's, zonder extra backend-belasting.
 <!-- END GENERATED DECISIONS -->
 

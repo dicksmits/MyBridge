@@ -9,6 +9,7 @@ export interface MultiplexNbb93TafelKoppeling {
   readonly spelSetNummer?: number;
   readonly serieLetter?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
   readonly isDoorgeeftafel?: boolean;
+  /** @deprecated Gebruik het canonieke veld `isDoorgeeftafel`. */
   readonly isDoorgeefTafel?: boolean;
 }
 

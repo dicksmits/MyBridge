@@ -121,7 +121,7 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
 
     expect(nlHtml).toContain('Toernooien &amp; Competitie');
     expect(nlHtml).toContain('Speel zittingen (Mitchell, Howell, Simultaan) met MP- of IMP-telling.');
-    expect(nlHtml).toContain('Naar Toernooien');
+    expect(nlHtml).toContain('Toernooien (tegen bots)');
 
     expect(nlHtml).toContain('Verder, Geschiedenis &amp; Spellen');
     expect(nlHtml).toContain('Hervat je spel, bekijk je geschiedenis of maak en bewerk eigen spellen.');
@@ -162,7 +162,7 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(enHtml).toContain('Practice, play tournaments, and analyze every deal.');
     expect(enHtml).toContain('Start Free Play');
     expect(enHtml).toContain('Import deal / deals');
-    expect(enHtml).toContain('Go to Tournaments');
+    expect(enHtml).toContain('Tournaments (vs bots)');
     expect(enHtml).toContain('Resume Game');
     expect(enHtml).toContain('History (27)');
     expect(enHtml).toContain('Create &amp; edit deals');
@@ -187,7 +187,7 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
     expect(frHtml).toContain('Entraînez-vous, jouez des tournois et analysez chaque donne.');
     expect(frHtml).toContain('Lancer une donne');
     expect(frHtml).toContain('Importer donne / donnes');
-    expect(frHtml).toContain('Voir les tournois');
+    expect(frHtml).toContain('Tournois (contre bots)');
     expect(frHtml).toContain('Reprendre');
     expect(frHtml).toContain('Historique (27)');
     expect(frHtml).toContain('Créer &amp; modifier des donnes');
@@ -330,7 +330,7 @@ describe('Sessie 260 — Strak Startscherm, Schone Bovenbalk & Alphatester-feedb
 
   it('6. Versienummer is minimaal Alpha 0.260 (B17)', () => {
     expect(APP_SESSION).toBeGreaterThanOrEqual(260);
-    expect(APP_VERSION).toBe('Alpha 1.2.0');
+    expect(APP_VERSION).toBe('Alpha 2.0.0');
   });
 
   it('7. Polish 260B: geen dubbele MyBridge-titel onder lg, geen truncate op Mobile Landscape, flex-1/mt-auto voettekstuitlijning en pb-24 onderaan op Mobile Portrait', () => {

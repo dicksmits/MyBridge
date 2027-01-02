@@ -25,7 +25,6 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Wifi,
 } from 'lucide-react';
 import { CreditsSection, KofiSupportLink } from './ui/components/SupportAndCredits';
 import { BRIDGEWIJS_URL, GITHUB_RELEASES_URL } from './config/support';
@@ -33,7 +32,46 @@ import { AlphaFeedbackModal } from './ui/components/AlphaFeedbackModal';
 import { PWAInstallButton } from './ui/components/PWAInstallButton';
 import { WebUserNoticeModal } from './ui/components/WebUserNoticeModal';
 import { UpdateNoticeModal } from './ui/components/UpdateNoticeModal';
-import { NetworkPanel } from './network/NetworkPanel';
+import { LiveBridgeTable } from './network/LiveBridgeTable';
+import { heeftLiveUrlParams, leesVerbindingsParamsUitUrl } from './network/liveTableState';
+import {
+  buildLiveSessionHash,
+  type LiveSessionLaunchParams,
+} from './network/casualTableClient';
+import {
+  clearStoredParticipantPlayerSlot,
+  getStoredTdToken,
+  isTournamentTdToken,
+  saveStoredTdToken,
+  type OnlineTournamentFlag,
+} from './network/onlineTournamentClient';
+import {
+  CasualTableModal,
+  type CasualModalView,
+} from './ui/components/CasualTableModal';
+import { TdDashboard, heeftTdRoute, type TdSession } from './components/TdDashboard';
+import {
+  clearSuperadminSessionKey,
+  isSuperadminQueryActive,
+  removeSuperadminFromSearch,
+} from './network/superadminClient';
+import { SuperadminTdPanel } from './ui/components/SuperadminTdPanel';
+import {
+  ChallengeLaunchModal,
+  type ChallengeSubmitStatus,
+} from './ui/components/ChallengePanel';
+import {
+  challengeBoardToLocalDeal,
+  fetchChallengeBoard,
+  fetchChallengeStandings,
+  finalContractToChallengePayload,
+  submitChallengeResult,
+  type ChallengeBoard,
+  type ChallengeErrorCode,
+  type ChallengeStandingEntry,
+  type ChallengeSubmitPayload,
+} from './network/challengeClient';
+import type { FinalContract } from './types/bidding';
 import type { SpelState } from './types/pbn';
 import {
   historicalBoardToCompletedGame,
@@ -76,7 +114,6 @@ import {
   bepaalVrijSpelBordConfiguratie,
 } from './utils/playerPreferences';
 import { abonneerOpSysteemThema, pasThemaToeOpRoot } from './utils/themeManager';
-import { useDevBiddingTraceEnabled } from './utils/devMode';
 import { parsePbnBiedreeksNaarBids } from './engine/composer/pbnWorkshop';
 import {
   handHistoryRecordToSpelState,
@@ -425,18 +462,45 @@ function OverMyBridgeView({
             {releaseNotes.previousVersions.length > 0 && (
               <div
                 data-testid="over-versiehistorie"
-                className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+                className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-xs text-slate-500 dark:text-slate-400"
               >
-                <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  {t('overScherm.versieHistorieTitel')}:
-                </span>
-                {releaseNotes.previousVersions.map((ver) => (
-                  <span
-                    key={ver}
-                    className="font-mono tabular-nums px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-                  >
-                    {ver}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    {t('overScherm.versieHistorieTitel')}:
                   </span>
+                  {releaseNotes.previousVersions.map((ver) => (
+                    <span
+                      key={ver}
+                      className="font-mono tabular-nums px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                    >
+                      {ver}
+                    </span>
+                  ))}
+                </div>
+                {releaseNotes.archivedChangelogs.map((arch) => (
+                  <details
+                    key={arch.version}
+                    data-testid={`over-archived-changelog-${arch.version.replace(/\s+/g, '-').toLowerCase()}`}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3"
+                  >
+                    <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                      {arch.version}
+                    </summary>
+                    <div className="mt-2.5 space-y-2.5">
+                      {arch.categories.map((cat) => (
+                        <div key={cat.id} className="space-y-1">
+                          <h4 className="font-bold text-slate-800 dark:text-slate-100">
+                            {cat.title}
+                          </h4>
+                          <ul className="space-y-1 list-disc pl-4 text-slate-600 dark:text-slate-300">
+                            {cat.items.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
                 ))}
               </div>
             )}
@@ -584,16 +648,10 @@ function OverMyBridgeView({
 function AppFooterContent({
   onOpenOver,
   onOpenFeedback,
-  onToggleNetworkPanel,
-  showNetworkToggle = false,
-  isNetworkPanelOpen = false,
   compact = false,
 }: {
   onOpenOver: () => void;
   onOpenFeedback: () => void;
-  onToggleNetworkPanel: () => void;
-  showNetworkToggle?: boolean;
-  isNetworkPanelOpen?: boolean;
   compact?: boolean;
 }): ReactElement {
   const { t } = useTranslation();
@@ -631,25 +689,6 @@ function AppFooterContent({
             <Info className="w-3.5 h-3.5 shrink-0" />
             <span>{t('header.overEnSpelregels')}</span>
           </button>
-
-          {showNetworkToggle && (
-            <button
-              type="button"
-              data-testid="network-test-toggle-btn"
-              aria-pressed={isNetworkPanelOpen}
-              onClick={onToggleNetworkPanel}
-              className={`inline-flex items-center gap-1 px-2.5 ${
-                compact ? 'py-1' : 'py-1.5'
-              } rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                isNetworkPanelOpen
-                  ? 'text-emerald-900 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/70'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <Wifi className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('networkPanel.toggleKnop')}</span>
-            </button>
-          )}
 
           <button
             type="button"
@@ -750,15 +789,85 @@ export interface AppProps {
   initieleTab?: ActieveTab;
   initieleSpeelModus?: 'hub' | 'tafel' | 'toernooi';
   initieleOverSubTab?: OverSubTab;
-  initieleNetworkPanelOpen?: boolean;
+  initieleUrlSearch?: string;
+  initieleUrlHash?: string;
 }
 
 export function App({
   initieleTab,
   initieleSpeelModus,
   initieleOverSubTab,
-  initieleNetworkPanelOpen = false,
+  initieleUrlSearch,
+  initieleUrlHash,
 }: AppProps = {}): ReactElement {
+  const effectiveUrlSearch =
+    initieleUrlSearch !== undefined
+      ? initieleUrlSearch
+      : typeof window !== 'undefined'
+        ? window.location?.search ?? ''
+        : '';
+  const effectiveUrlHash =
+    initieleUrlHash !== undefined
+      ? initieleUrlHash
+      : typeof window !== 'undefined'
+        ? window.location?.hash ?? ''
+        : '';
+  const initialUrlParams = leesVerbindingsParamsUitUrl(effectiveUrlSearch, effectiveUrlHash);
+  const initialCasualJoinTableId =
+    !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
+    initialUrlParams.tableId &&
+    !initialUrlParams.token &&
+    !initialUrlParams.playerToken &&
+    !initialUrlParams.debug
+      ? initialUrlParams.tableId
+      : null;
+  const [isSuperadminMode, setIsSuperadminMode] = useState<boolean>(() =>
+    isSuperadminQueryActive(effectiveUrlSearch)
+  );
+  const [isTdMode, setIsTdMode] = useState<boolean>(() =>
+    !isSuperadminQueryActive(effectiveUrlSearch) &&
+    heeftTdRoute(effectiveUrlSearch, effectiveUrlHash)
+  );
+  const [tdLaunchTarget, setTdLaunchTarget] = useState<{
+    tournamentId: string;
+    tdToken: string;
+    mode?: 'online' | 'physical';
+  } | null>(null);
+  const [onlineTournamentsRefreshKey, setOnlineTournamentsRefreshKey] = useState<number>(0);
+  // TD-sessie (Bearer token) uitsluitend in React-geheugen; nooit in opslag of back-up.
+  const [activeTdSession, setActiveTdSession] = useState<TdSession | null>(null);
+  const hasOnlineTournamentQuery = Boolean(
+    new URLSearchParams(
+      effectiveUrlSearch.startsWith('?') ? effectiveUrlSearch.slice(1) : effectiveUrlSearch
+    )
+      .get('onlineTournament')
+      ?.trim()
+  );
+  const [isLiveTableMode, setIsLiveTableMode] = useState<boolean>(
+    () =>
+      !isSuperadminQueryActive(effectiveUrlSearch) &&
+      !heeftTdRoute(effectiveUrlSearch, effectiveUrlHash) &&
+      !(hasOnlineTournamentQuery && !initialUrlParams.tableId) &&
+      !initialCasualJoinTableId &&
+      heeftLiveUrlParams(effectiveUrlSearch, effectiveUrlHash)
+  );
+  const [liveLaunchOverride, setLiveLaunchOverride] = useState<LiveSessionLaunchParams | null>(null);
+  const [tdLiveTableTarget, setTdLiveTableTarget] = useState<{
+    hash: string;
+    tournamentId: string;
+    tableId: string;
+    tdToken: string;
+    openTdCall: OnlineTournamentFlag | null;
+  } | null>(null);
+  const [isCasualModalOpen, setIsCasualModalOpen] = useState<boolean>(() =>
+    Boolean(initialCasualJoinTableId)
+  );
+  const [casualModalInitialView, setCasualModalInitialView] = useState<CasualModalView>(() =>
+    initialCasualJoinTableId ? 'join' : 'lobby'
+  );
+  const [casualModalTableId, setCasualModalTableId] = useState<string | null>(
+    initialCasualJoinTableId
+  );
   const hashInit = useMemo(() => {
     if (initieleTab !== undefined || initieleSpeelModus !== undefined) {
       return null;
@@ -773,16 +882,13 @@ export function App({
     initieleTab ?? hashInit?.actieveTab ?? 'spelen'
   );
   const [speelModus, setSpeelModus] = useState<'hub' | 'tafel' | 'toernooi'>(
-    initieleSpeelModus ?? hashInit?.speelModus ?? 'hub'
+    initieleSpeelModus ?? hashInit?.speelModus ?? (hasOnlineTournamentQuery ? 'toernooi' : 'hub')
   );
   const [analyseSubTab, setAnalyseSubTab] = useState<AnalyseSubTab>(
     hashInit?.analyseSubTab ?? 'kaartentafel'
   );
   const [overSubTab, setOverSubTab] = useState<OverSubTab>(
     initieleOverSubTab ?? 'overzicht'
-  );
-  const [isNetworkPanelOpen, setIsNetworkPanelOpen] = useState<boolean>(
-    initieleNetworkPanelOpen
   );
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [actueleSpelState, setActueleSpelState] = useState<SpelState>(() => maakDefaultSpelState());
@@ -792,12 +898,33 @@ export function App({
   } | null>(null);
   const [isPbnModalOpen, setIsPbnModalOpen] = useState<boolean>(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
-  const [devBiddingTraceEnabled] = useDevBiddingTraceEnabled();
-  const [isDevRolInVoorkeuren, setIsDevRolInVoorkeuren] = useState<boolean>(() => {
-    const prefs = userPreferencesStore.haalVoorkeurenOp();
-    return prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer';
-  });
-  const isDeveloperModus = devBiddingTraceEnabled || isDevRolInVoorkeuren;
+  const [isChallengeModalOpen, setIsChallengeModalOpen] = useState<boolean>(false);
+  const [activeChallengeSession, setActiveChallengeSession] = useState<{
+    board: ChallengeBoard;
+    workerUrl: string;
+    playerId: string;
+  } | null>(null);
+  const [challengeSubmitStatus, setChallengeSubmitStatus] =
+    useState<ChallengeSubmitStatus>('idle');
+  const [challengeServerScoreNs, setChallengeServerScoreNs] = useState<number | null>(null);
+  const [challengeSubmitError, setChallengeSubmitError] = useState<{
+    code: ChallengeErrorCode;
+    message?: string;
+  } | null>(null);
+  const [challengeStandings, setChallengeStandings] = useState<ChallengeStandingEntry[]>([]);
+  const [challengeFieldSize, setChallengeFieldSize] = useState<number | null>(null);
+  const [challengeStandingsLoading, setChallengeStandingsLoading] = useState<boolean>(false);
+  const [challengeStandingsError, setChallengeStandingsError] = useState<{
+    code: ChallengeErrorCode;
+    message?: string;
+  } | null>(null);
+  const [challengeNextBoardLoading, setChallengeNextBoardLoading] = useState<boolean>(false);
+  const [challengeNextBoardError, setChallengeNextBoardError] = useState<{
+    code: ChallengeErrorCode;
+    message?: string;
+  } | null>(null);
+  const challengeSubmitInFlightRef = useRef<boolean>(false);
+  const lastChallengePayloadRef = useRef<ChallengeSubmitPayload | null>(null);
 
   const { games, activeGameId } = useGameHistory();
   const persistedHistory = usePersistentHandHistory();
@@ -807,9 +934,6 @@ export function App({
     const pasHuidigeThemaToe = () => {
       const prefs = userPreferencesStore.haalVoorkeurenOp();
       pasThemaToeOpRoot(prefs.theme);
-      setIsDevRolInVoorkeuren(
-        prefs.inspectieModus === 'developer' || prefs.analyseModus === 'developer'
-      );
     };
 
     pasHuidigeThemaToe();
@@ -911,7 +1035,7 @@ export function App({
   const [historischAlleenZuid, setHistorischAlleenZuid] = useState<boolean>(false);
   const [activeTournamentBoard, setActiveTournamentBoard] = useState<HistoricalBoard | null>(null);
   const [activeTournamentSubTab, setActiveTournamentSubTab] = useState<ToernooiSubTab>(
-    hashInit?.toernooiSubTab ?? 'training'
+    hashInit?.toernooiSubTab ?? (hasOnlineTournamentQuery ? 'online' : 'training')
   );
   const [clubCompetitieState, setClubCompetitieState] = useState<ClubCompetitieState>(() =>
     laadClubCompetitieState()
@@ -1020,6 +1144,17 @@ export function App({
     setActiveClubBordContext(null);
     setActiveClubavondContext(null);
     setPbnSpeelReeks(null);
+    setActiveChallengeSession(null);
+    setChallengeSubmitStatus('idle');
+    setChallengeServerScoreNs(null);
+    setChallengeSubmitError(null);
+    setChallengeStandings([]);
+    setChallengeFieldSize(null);
+    setChallengeStandingsError(null);
+    setChallengeNextBoardLoading(false);
+    setChallengeNextBoardError(null);
+    lastChallengePayloadRef.current = null;
+    challengeSubmitInFlightRef.current = false;
   }, []);
 
   const handleGaTerug = useCallback(() => {
@@ -1032,7 +1167,7 @@ export function App({
   }, [pasNavigatieSnapshotToe]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || isLiveTableMode || isTdMode) {
       return;
     }
     vervangBrowserHistorie(huidigeNavigatieSnapshot);
@@ -1123,7 +1258,7 @@ export function App({
       window.removeEventListener('keydown', handleDesktopNavigatieSneltoets);
       window.removeEventListener('mybridge:navigate-back', handleExterneTerugActie);
     };
-  }, [handleGaTerug, pasNavigatieSnapshotToe]);
+  }, [handleGaTerug, isLiveTableMode, isTdMode, pasNavigatieSnapshotToe]);
 
   useEffect(() => {
     if (!hasMountedNavRef.current) {
@@ -1142,9 +1277,12 @@ export function App({
       );
       return;
     }
+    if (isLiveTableMode || isTdMode) {
+      return;
+    }
     setNavigatieStapel((prev) => duwOpNavigatieStapel(prev, huidigeNavigatieSnapshot));
     duwBrowserHistorie(huidigeNavigatieSnapshot);
-  }, [huidigeNavigatieSnapshot]);
+  }, [huidigeNavigatieSnapshot, isLiveTableMode, isTdMode]);
 
   const handleNieuwSpel = () => {
     const volgendBord =
@@ -1156,6 +1294,17 @@ export function App({
     setActiveClubavondContext(null);
     setAnalyseToernooiBronContext(null);
     setPbnSpeelReeks(null);
+    setActiveChallengeSession(null);
+    setChallengeSubmitStatus('idle');
+    setChallengeServerScoreNs(null);
+    setChallengeSubmitError(null);
+    setChallengeStandings([]);
+    setChallengeFieldSize(null);
+    setChallengeStandingsError(null);
+    setChallengeNextBoardLoading(false);
+    setChallengeNextBoardError(null);
+    lastChallengePayloadRef.current = null;
+    challengeSubmitInFlightRef.current = false;
     setActueleSpelState(maakDefaultSpelState(volgendBord));
     setSpeelModus('tafel');
     setActieveTab('spelen');
@@ -1259,8 +1408,7 @@ export function App({
   const handleImporteerLoopschema = (schema: LoopschemaData) => {
     setImportedLoopschema(schema);
     setTournamentSessionKey((prev) => prev + 1);
-    setActieveTab('spelen');
-    setSpeelModus('toernooi');
+    setIsTdMode(true);
   };
 
   const handleBekijkAnalyse = (gameId: string) => {
@@ -1370,13 +1518,138 @@ export function App({
     setRefreshKey((prev) => prev + 1);
   };
 
+  const verversChallengeTussenstand = useCallback(
+    async (session: { board: ChallengeBoard; workerUrl: string; playerId: string }) => {
+      setChallengeStandingsLoading(true);
+      setChallengeStandingsError(null);
+      const standingsRes = await fetchChallengeStandings(
+        session.board.challengeId,
+        session.board.boardNo,
+        { workerUrl: session.workerUrl }
+      );
+      setChallengeStandingsLoading(false);
+      if (!standingsRes.ok) {
+        setChallengeStandingsError({
+          code: standingsRes.errorCode,
+          message: standingsRes.errorMessage,
+        });
+        return;
+      }
+      setChallengeStandings(standingsRes.entries);
+      setChallengeFieldSize(standingsRes.fieldSize ?? null);
+    },
+    []
+  );
+
+  const verstuurChallengeResultaat = useCallback(
+    async (
+      session: { board: ChallengeBoard; workerUrl: string; playerId: string },
+      payload: ChallengeSubmitPayload
+    ) => {
+      if (challengeSubmitInFlightRef.current) return;
+      challengeSubmitInFlightRef.current = true;
+      lastChallengePayloadRef.current = payload;
+      setChallengeSubmitStatus('submitting');
+      setChallengeSubmitError(null);
+      try {
+        const res = await submitChallengeResult(
+          session.board.challengeId,
+          session.board.boardNo,
+          payload,
+          { workerUrl: session.workerUrl }
+        );
+        if (!res.ok) {
+          setChallengeSubmitStatus('error');
+          setChallengeSubmitError({ code: res.errorCode, message: res.errorMessage });
+          return;
+        }
+        setChallengeServerScoreNs(res.entry.scoreNS);
+        setChallengeSubmitStatus(res.duplicate ? 'duplicate' : 'submitted');
+        await verversChallengeTussenstand(session);
+      } finally {
+        challengeSubmitInFlightRef.current = false;
+      }
+    },
+    [verversChallengeTussenstand]
+  );
+
+  const handleStartChallengeBoard = useCallback(
+    (payload: { board: ChallengeBoard; workerUrl: string; playerId: string }) => {
+      wisActieveBordContexten();
+      const { deal, dealer, vulnerability } = challengeBoardToLocalDeal(payload.board);
+      setActiveChallengeSession(payload);
+      setChallengeSubmitStatus('idle');
+      setChallengeServerScoreNs(null);
+      setChallengeSubmitError(null);
+      setChallengeStandings([]);
+      setChallengeFieldSize(null);
+      setChallengeStandingsError(null);
+      lastChallengePayloadRef.current = null;
+      challengeSubmitInFlightRef.current = false;
+      setActueleSpelState({
+        event: `Daylong ${payload.board.challengeId}`,
+        site: 'MyBridge App',
+        board: payload.board.boardNo,
+        dealer,
+        vulnerable: vulnerability,
+        deal,
+      });
+      setIsChallengeModalOpen(false);
+      setActieveTab('spelen');
+      setSpeelModus('tafel');
+      setRefreshKey((prev) => prev + 1);
+    },
+    [wisActieveBordContexten]
+  );
+
+  const handleNextChallengeBoard = useCallback(async () => {
+    if (!activeChallengeSession || challengeNextBoardLoading) return;
+    setChallengeNextBoardLoading(true);
+    setChallengeNextBoardError(null);
+    const nextBoardNo = activeChallengeSession.board.boardNo + 1;
+    const res = await fetchChallengeBoard(
+      activeChallengeSession.board.challengeId,
+      nextBoardNo,
+      { workerUrl: activeChallengeSession.workerUrl }
+    );
+    setChallengeNextBoardLoading(false);
+    if (!res.ok) {
+      setChallengeNextBoardError({ code: res.errorCode, message: res.errorMessage });
+      return;
+    }
+    handleStartChallengeBoard({
+      board: res.board,
+      workerUrl: activeChallengeSession.workerUrl,
+      playerId: activeChallengeSession.playerId,
+    });
+  }, [activeChallengeSession, challengeNextBoardLoading, handleStartChallengeBoard]);
+
   const handleSpelVoltooid = (result: {
     scoreNs: number;
     contract?: string;
     declarer?: 'N' | 'S' | 'E' | 'W';
     tricks?: number;
     openingLead?: string;
+    finalContract?: FinalContract | null;
+    tricksWon?: { NS: number; EW: number };
+    isClaim?: boolean;
   }) => {
+    if (activeChallengeSession) {
+      if (!result.finalContract || !result.tricksWon) {
+        setChallengeSubmitStatus('passed_out');
+        void verversChallengeTussenstand(activeChallengeSession);
+        return;
+      }
+      const submitPayload = finalContractToChallengePayload(
+        result.finalContract,
+        result.tricksWon,
+        activeChallengeSession.playerId,
+        activeChallengeSession.board.verificationHash,
+        result.isClaim ? 'claim' : 'tricks'
+      );
+      void verstuurChallengeResultaat(activeChallengeSession, submitPayload);
+      return;
+    }
     if (activeClubBordContext) {
       setLaatstGespeeldClubBordNummer(activeClubBordContext.boardNumber);
       setClubCompetitieState((prev) =>
@@ -1682,6 +1955,160 @@ export function App({
     speelModus === 'hub';
   const terugDoel = actieveToernooiTerugBestemming.terugDoel;
 
+  if (isSuperadminMode) {
+    return (
+      <I18nProvider initieleTaal={initieleAppTaal}>
+        <I18nPreferencesSync />
+        <SuperadminTdPanel
+          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          onExit={() => {
+            clearSuperadminSessionKey();
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              try {
+                const nextSearch = removeSuperadminFromSearch(window.location.search ?? '');
+                window.history.replaceState(
+                  window.history.state,
+                  '',
+                  `${window.location.pathname}${nextSearch}${window.location.hash ?? ''}`
+                );
+              } catch {
+                // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+              }
+            }
+            setIsSuperadminMode(false);
+          }}
+        />
+      </I18nProvider>
+    );
+  }
+
+  if (isTdMode) {
+    return (
+      <I18nProvider initieleTaal={initieleAppTaal}>
+        <I18nPreferencesSync />
+        <TdDashboard
+          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          initialTournamentId={tdLaunchTarget?.tournamentId ?? ''}
+          initialTdToken={tdLaunchTarget?.tdToken ?? ''}
+          initialTdSession={activeTdSession}
+          initialMode={tdLaunchTarget?.mode}
+          initialMovement={importedLoopschema}
+          onTdSessionChange={setActiveTdSession}
+          onOnlineTournamentStatusChanged={() => setOnlineTournamentsRefreshKey((k) => k + 1)}
+          onGoToTable={(params) => {
+            const rawHashIdx = params.url.indexOf('#');
+            const safeHash = rawHashIdx >= 0 ? params.url.slice(rawHashIdx) : '';
+            const candidateTok =
+              params.tdToken?.trim() ||
+              tdLaunchTarget?.tdToken?.trim() ||
+              getStoredTdToken(params.tournamentId)?.trim() ||
+              '';
+            const resolvedTdToken = isTournamentTdToken(candidateTok) ? candidateTok : '';
+            setTdLaunchTarget((prev) => ({
+              tournamentId: params.tournamentId,
+              tdToken: resolvedTdToken || prev?.tdToken || '',
+              mode: 'online',
+            }));
+            setLiveLaunchOverride(null);
+            setTdLiveTableTarget({
+              hash: safeHash,
+              tournamentId: params.tournamentId,
+              tableId: params.tableId,
+              tdToken: resolvedTdToken,
+              openTdCall: params.flag ?? null,
+            });
+            setIsTdMode(false);
+            setIsLiveTableMode(true);
+          }}
+          onExit={() => {
+            setIsTdMode(false);
+            setTdLiveTableTarget(null);
+            setTdLaunchTarget(null);
+            setOnlineTournamentsRefreshKey((k) => k + 1);
+          }}
+        />
+      </I18nProvider>
+    );
+  }
+
+  if (isLiveTableMode) {
+    const launchHash = tdLiveTableTarget
+      ? tdLiveTableTarget.hash
+      : liveLaunchOverride
+        ? buildLiveSessionHash(liveLaunchOverride)
+        : effectiveUrlHash;
+    const launchSearch = tdLiveTableTarget || liveLaunchOverride ? '' : effectiveUrlSearch;
+    const launchKey = tdLiveTableTarget
+      ? `td-${tdLiveTableTarget.tableId}`
+      : liveLaunchOverride
+        ? `${liveLaunchOverride.tableId}-${liveLaunchOverride.seat}`
+        : 'url';
+    return (
+      <I18nProvider initieleTaal={initieleAppTaal}>
+        <I18nPreferencesSync />
+        <LiveBridgeTable
+          key={launchKey}
+          initialUrlSearch={launchSearch}
+          initialUrlHash={launchHash}
+          defaultClientName={
+            liveLaunchOverride?.name ||
+            userPreferencesStore.haalVoorkeurenOp().playerName?.trim() ||
+            ''
+          }
+          participantToken={tdLiveTableTarget ? undefined : liveLaunchOverride?.participantToken}
+          tdToken={tdLiveTableTarget?.tdToken || undefined}
+          initialOpenTdCall={tdLiveTableTarget?.openTdCall ?? null}
+          initialPlayerSeatRound={tdLiveTableTarget ? null : (liveLaunchOverride?.round ?? null)}
+          onSwitchPlayer={
+            !tdLiveTableTarget &&
+            liveLaunchOverride?.tournamentId &&
+            liveLaunchOverride?.participantToken
+              ? () => {
+                  const tid = liveLaunchOverride.tournamentId as string;
+                  const tok = liveLaunchOverride.participantToken as string;
+                  clearStoredParticipantPlayerSlot(tid, tok);
+                  if (typeof window !== 'undefined' && window.history?.replaceState) {
+                    try {
+                      const nextSearch = `?onlineTournament=${encodeURIComponent(tid)}&token=${encodeURIComponent(tok)}`;
+                      window.history.replaceState(
+                        window.history.state,
+                        '',
+                        `${window.location.pathname}${nextSearch}`
+                      );
+                    } catch {
+                      // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+                    }
+                  }
+                  setLiveLaunchOverride(null);
+                  setIsLiveTableMode(false);
+                  setActieveTab('spelen');
+                  setSpeelModus('toernooi');
+                  setActiveTournamentSubTab('online');
+                }
+              : undefined
+          }
+          onExit={() => {
+            if (tdLiveTableTarget) {
+              setTdLiveTableTarget(null);
+              setIsLiveTableMode(false);
+              setIsTdMode(true);
+              return;
+            }
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              try {
+                window.history.replaceState(window.history.state, '', window.location.pathname);
+              } catch {
+                // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+              }
+            }
+            setLiveLaunchOverride(null);
+            setIsLiveTableMode(false);
+          }}
+        />
+      </I18nProvider>
+    );
+  }
+
   return (
     <I18nProvider initieleTaal={initieleAppTaal}>
       <I18nPreferencesSync />
@@ -1754,22 +2181,6 @@ export function App({
             }}
           />
 
-          {isDeveloperModus && isNetworkPanelOpen && (
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t('networkPanel.titel')}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-3 sm:p-4"
-            >
-              <NetworkPanel
-                defaultClientName={
-                  userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || 'Dick'
-                }
-                onClose={() => setIsNetworkPanelOpen(false)}
-              />
-            </div>
-          )}
-
           <main
             className={
               isSpeeltafelActief
@@ -1804,7 +2215,20 @@ export function App({
                     setIsPbnModalOpen(true);
                   }}
                   onOpenToernooien={() => {
+                    setActiveTournamentSubTab((prev) => (prev === 'online' ? 'training' : prev));
                     setSpeelModus('toernooi');
+                  }}
+                  onOpenOnlineTournaments={() => {
+                    setActiveTournamentSubTab('online');
+                    setSpeelModus('toernooi');
+                  }}
+                  onOpenChallenge={() => {
+                    setIsChallengeModalOpen(true);
+                  }}
+                  onOpenCasualTables={() => {
+                    setCasualModalTableId(null);
+                    setCasualModalInitialView('lobby');
+                    setIsCasualModalOpen(true);
                   }}
                   onOpenHandwerkplaats={() => {
                     setActieveTab('analyse');
@@ -1886,13 +2310,15 @@ export function App({
                           : 'Vrij spel'
                     }
                     toernooiNaam={
-                      activeClubBordContext !== null
-                        ? activeClubBordContext.toernooiTitel
-                        : activeClubavondContext !== null
-                          ? activeClubavondContext.toernooiTitel
-                          : activeTournamentBoard !== null
-                            ? importedTournament?.title
-                            : undefined
+                      activeChallengeSession
+                        ? `Daylong #${activeChallengeSession.board.boardNo}`
+                        : activeClubBordContext !== null
+                          ? activeClubBordContext.toernooiTitel
+                          : activeClubavondContext !== null
+                            ? activeClubavondContext.toernooiTitel
+                            : activeTournamentBoard !== null
+                              ? importedTournament?.title
+                              : undefined
                     }
                     closedRoomScoreNs={
                       activeTournamentBoard !== null &&
@@ -1917,18 +2343,20 @@ export function App({
                             : undefined
                     }
                     mensPositie={
-                      activeClubBordContext !== null
-                        ? activeClubBordContext.spelerPositieNl
-                        : activeClubavondContext !== null
-                          ? activeClubavondContext.spelerPositieNl
-                          : activeTournamentBoard !== null
-                            ? historischAlleenZuid
-                              ? 'Zuid'
-                              : haalSpelerPositieVoorBord(
-                                  tournamentStanding?.spelerPaarNummer,
-                                  activeTournamentBoard.boardNumber
-                                ).spelerPositieNl
-                            : 'Zuid'
+                      activeChallengeSession
+                        ? 'Zuid'
+                        : activeClubBordContext !== null
+                          ? activeClubBordContext.spelerPositieNl
+                          : activeClubavondContext !== null
+                            ? activeClubavondContext.spelerPositieNl
+                            : activeTournamentBoard !== null
+                              ? historischAlleenZuid
+                                ? 'Zuid'
+                                : haalSpelerPositieVoorBord(
+                                    tournamentStanding?.spelerPaarNummer,
+                                    activeTournamentBoard.boardNumber
+                                  ).spelerPositieNl
+                              : 'Zuid'
                     }
                     onTerugNaarToernooi={
                       activeTournamentBoard !== null || activeClubBordContext !== null
@@ -1937,6 +2365,47 @@ export function App({
                     }
                     terugDoel={terugDoel}
                     clubavondContext={activeClubavondContext}
+                    challengeContext={
+                      activeChallengeSession
+                        ? {
+                            challengeId: activeChallengeSession.board.challengeId,
+                            boardNo: activeChallengeSession.board.boardNo,
+                            playerId: activeChallengeSession.playerId,
+                            submitStatus: challengeSubmitStatus,
+                            serverScoreNs: challengeServerScoreNs,
+                            submitErrorCode: challengeSubmitError?.code ?? null,
+                            submitErrorMessage: challengeSubmitError?.message,
+                            standings: challengeStandings,
+                            fieldSize: challengeFieldSize,
+                            standingsLoading: challengeStandingsLoading,
+                            standingsErrorCode: challengeStandingsError?.code ?? null,
+                            standingsErrorMessage: challengeStandingsError?.message,
+                            onRetrySubmit: () => {
+                              if (activeChallengeSession && lastChallengePayloadRef.current) {
+                                void verstuurChallengeResultaat(
+                                  activeChallengeSession,
+                                  lastChallengePayloadRef.current
+                                );
+                              }
+                            },
+                            onRefreshStandings: () => {
+                              if (activeChallengeSession) {
+                                void verversChallengeTussenstand(activeChallengeSession);
+                              }
+                            },
+                            onNextBoard: () => {
+                              void handleNextChallengeBoard();
+                            },
+                            nextBoardLoading: challengeNextBoardLoading,
+                            nextBoardErrorCode: challengeNextBoardError?.code ?? null,
+                            nextBoardErrorMessage: challengeNextBoardError?.message,
+                            onExitChallenge: () => {
+                              wisActieveBordContexten();
+                              setSpeelModus('hub');
+                            },
+                          }
+                        : null
+                    }
                     onTerugNaarOverzicht={handleGaTerug}
                     pbnReeks={
                       pbnSpeelReeks &&
@@ -2005,6 +2474,32 @@ export function App({
                     onReplayBoardInAnalysetafel={handleReplayBoardInAnalysetafel}
                     onReplayClubBordInAnalysetafel={handleReplayClubBordInAnalysetafel}
                     onReplayClubavondBordInAnalysetafel={handleReplayClubavondBordInAnalysetafel}
+                    onOpenTdDashboard={() => setIsTdMode(true)}
+                    tdSession={activeTdSession}
+                    onTdLoginSuccess={setActiveTdSession}
+                    onTdLogout={() => setActiveTdSession(null)}
+                    onOpenOnlineTd={(tournamentId, tdToken) => {
+                      const trimmedId = tournamentId.trim();
+                      const trimmedTok = tdToken.trim();
+                      if (trimmedId && isTournamentTdToken(trimmedTok)) {
+                        saveStoredTdToken(trimmedId, trimmedTok);
+                      }
+                      setTdLaunchTarget({
+                        tournamentId: trimmedId,
+                        tdToken: trimmedTok,
+                        mode: 'online',
+                      });
+                      setIsTdMode(true);
+                    }}
+                    onlineTournamentsRefreshKey={onlineTournamentsRefreshKey}
+                    onGoToPlayerTable={() => {
+                      setCasualModalInitialView('join');
+                      setIsCasualModalOpen(true);
+                    }}
+                    onLaunchTournamentTable={(params) => {
+                      setLiveLaunchOverride(params);
+                      setIsLiveTableMode(true);
+                    }}
                   />
                 </div>
               )}
@@ -2096,15 +2591,45 @@ export function App({
               compact={isSpeeltafelActief}
               onOpenOver={() => handleTabWissel('over')}
               onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-              showNetworkToggle={isDeveloperModus}
-              isNetworkPanelOpen={isNetworkPanelOpen}
-              onToggleNetworkPanel={() => setIsNetworkPanelOpen((prev) => !prev)}
             />
           </div>
         </AppShell>
         <VoorkeurenOpgeslagenToast
           zichtbaar={voorkeurenOpgeslagenToastOpen}
           onSluiten={() => setVoorkeurenOpgeslagenToastOpen(false)}
+        />
+        <ChallengeLaunchModal
+          isOpen={isChallengeModalOpen}
+          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          onClose={() => setIsChallengeModalOpen(false)}
+          onStartBoard={handleStartChallengeBoard}
+        />
+        <CasualTableModal
+          isOpen={isCasualModalOpen}
+          initialView={casualModalInitialView}
+          initialTableId={casualModalTableId}
+          initialPlayerName={userPreferencesStore.haalVoorkeurenOp().playerName?.trim() || ''}
+          onClose={() => {
+            setIsCasualModalOpen(false);
+            setCasualModalTableId(null);
+          }}
+          onEnterLiveTable={(params) => {
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              try {
+                window.history.replaceState(
+                  window.history.state,
+                  '',
+                  `${window.location.pathname}${buildLiveSessionHash(params)}`
+                );
+              } catch {
+                // Negeer in sandboxed webviews waar replaceState geblokkeerd is.
+              }
+            }
+            setIsCasualModalOpen(false);
+            setCasualModalTableId(null);
+            setLiveLaunchOverride(params);
+            setIsLiveTableMode(true);
+          }}
         />
       </div>
     </I18nProvider>

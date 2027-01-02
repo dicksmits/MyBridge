@@ -319,7 +319,7 @@ describe('Sessie 255 (Alpha 0.255) — Proportionele Kaartschaal, Dynamische Ove
   describe('C. Versienummer (Grondregel B17)', () => {
     it('staat op minimaal Alpha 0.255', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(255);
-      expect(APP_VERSION).toBe('Alpha 1.2.0');
+      expect(APP_VERSION).toBe('Alpha 2.0.0');
     });
   });
 });

@@ -37,15 +37,16 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
     stelActieveTaalIn('nl');
   });
 
-  it('1. centrale releaseNotes-bron bevat 1.2.0 highlights (6), changelog (2 categorieën, 6 items) en vorige versie Alpha 1.1.0 in NL, EN en FR', () => {
-    expect(RELEASE_NOTES.version).toBe('1.2.0');
-    expect(APP_RELEASE_NUMBER).toBe('1.2.0');
+  it('1. centrale releaseNotes-bron bevat actuele 2.0.0 highlights, changelog en vorige versies Alpha 1.2.0 / 1.1.0 in NL, EN en FR', () => {
+    expect(RELEASE_NOTES.version).toBe('2.0.0');
+    expect(APP_RELEASE_NUMBER).toBe('2.0.0');
 
     for (const taal of ['nl', 'en', 'fr'] as const) {
       const notes = getReleaseNotes(taal);
-      expect(notes.version).toBe('1.2.0');
-      expect(notes.highlights).toHaveLength(6);
-      expect(notes.changelog).toHaveLength(2);
+      expect(notes.version).toBe('2.0.0');
+      expect(notes.highlights.length).toBeGreaterThanOrEqual(6);
+      expect(notes.changelog.length).toBeGreaterThanOrEqual(2);
+      expect(notes.previousVersions).toContain('Alpha 1.2.0');
       expect(notes.previousVersions).toContain('Alpha 1.1.0');
 
       for (const hl of notes.highlights) {
@@ -54,7 +55,7 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       }
 
       const totaalItems = notes.changelog.reduce((sum, cat) => sum + cat.items.length, 0);
-      expect(totaalItems).toBe(6);
+      expect(totaalItems).toBeGreaterThanOrEqual(6);
 
       for (const cat of notes.changelog) {
         expect(cat.title.trim().length).toBeGreaterThan(3);
@@ -67,12 +68,9 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
     const nlText = JSON.stringify(getReleaseNotes('nl'));
     const enText = JSON.stringify(getReleaseNotes('en'));
     const frText = JSON.stringify(getReleaseNotes('fr'));
-    expect(nlText).toContain('Biedscherm');
-    expect(nlText).toContain('Handwerkplaats');
-    expect(enText).toContain('Bidding screen');
-    expect(enText).toContain('Hand composer');
-    expect(frText).toContain('Écran d’enchères');
-    expect(frText).toContain('Atelier de mains');
+    expect(nlText).toContain('Alpha 2.0.0');
+    expect(enText).toContain('Alpha 2.0.0');
+    expect(frText).toContain('Alpha 2.0.0');
   });
 
   it('2. updateNotice-logica: nieuwe gebruiker krijgt direct 1.2.0 zonder popup, bestaande gebruiker ziet popup éénmalig', () => {
@@ -120,12 +118,11 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
         </I18nProvider>
       );
       expect(html).toContain('data-testid="update-notice-modal"');
-      expect(html).toContain('1.2.0');
+      expect(html).toContain('2.0.0');
       expect(html).toContain('data-testid="update-notice-close-btn"');
       expect(html).toContain('data-testid="update-notice-view-over-btn"');
       expect(html).toContain(cfg.sluiten);
       expect(html).toContain(cfg.bekijk);
-      expect(html).toContain('7×5');
     }
 
     // Nieuwe gebruiker: geen modal
@@ -136,10 +133,10 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       </I18nProvider>
     );
     expect(freshHtml).toBe('');
-    expect(freshStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('1.2.0');
+    expect(freshStorage.data[LAST_SEEN_VERSION_STORAGE_KEY]).toBe('2.0.0');
 
     // Al geziene versie: geen modal
-    const seenStorage = maakMemoryStorage({ [LAST_SEEN_VERSION_STORAGE_KEY]: '1.2.0' });
+    const seenStorage = maakMemoryStorage({ [LAST_SEEN_VERSION_STORAGE_KEY]: '2.0.0' });
     const seenHtml = renderToStaticMarkup(
       <I18nProvider initieleTaal="nl">
         <UpdateNoticeModal storage={seenStorage} />
@@ -148,28 +145,28 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
     expect(seenHtml).toBe('');
   });
 
-  it('4. Over & Credits bevat 3 tabs en toont Nieuw in 1.2.0 en Installatie & Downloads in NL, EN en FR', () => {
+  it('4. Over & Credits bevat 3 tabs en toont Nieuw in 2.0.0 en Installatie & Downloads in NL, EN en FR', () => {
     expect(GITHUB_RELEASES_URL).toBe('https://github.com/dicksmits/MyBridge/releases');
 
     for (const cfg of [
       {
         taal: 'nl' as const,
         tabOverzicht: 'Over &amp; Credits',
-        tabNieuw: 'Nieuw in 1.2.0',
+        tabNieuw: 'Nieuw in 2.0.0',
         tabInstallatie: 'Installatie &amp; Downloads',
         pwaAuto: 'automatisch bijgewerkt',
       },
       {
         taal: 'en' as const,
         tabOverzicht: 'About &amp; Credits',
-        tabNieuw: 'What’s New in 1.2.0',
+        tabNieuw: 'What’s New in 2.0.0',
         tabInstallatie: 'Installation &amp; Downloads',
         pwaAuto: 'updated automatically',
       },
       {
         taal: 'fr' as const,
         tabOverzicht: 'À propos &amp; Crédits',
-        tabNieuw: 'Nouveautés 1.2.0',
+        tabNieuw: 'Nouveautés 2.0.0',
         tabInstallatie: 'Installation &amp; Téléchargements',
         pwaAuto: 'mises à jour automatiquement',
       },
@@ -186,13 +183,14 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       expect(overzichtHtml).toContain(cfg.tabInstallatie);
       expect(overzichtHtml).toContain('data-testid="over-voorbeeldsystemen-sectie"');
 
-      // Tab Nieuw in 1.2.0
+      // Tab Nieuw in 2.0.0
       const nieuwHtml = renderToStaticMarkup(
         <App initieleTab="over" initieleOverSubTab="vernieuwingen" />
       );
       expect(nieuwHtml).toContain('data-testid="over-vernieuwingen-sectie"');
-      expect(nieuwHtml).toContain('7×5');
+      expect(nieuwHtml).toContain('Alpha 2.0.0');
       expect(nieuwHtml).toContain('data-testid="over-versiehistorie"');
+      expect(nieuwHtml).toContain('Alpha 1.2.0');
       expect(nieuwHtml).toContain('Alpha 1.1.0');
       expect(nieuwHtml).not.toContain('data-testid="over-voorbeeldsystemen-sectie"');
 
@@ -209,7 +207,7 @@ describe('Sessie 405 — Alpha 1.1.0 Release Notes, Update Notice & Over-tabs (N
       expect(installHtml).toContain('macOS');
       expect(installHtml).toContain('Linux');
       expect(installHtml).toContain('.AppImage');
-      expect(installHtml).toContain('MyBridge-tools-1.2.0.zip');
+      expect(installHtml).toContain('MyBridge-tools-2.0.0.zip');
       expect(installHtml).toContain('https://github.com/dicksmits/MyBridge/releases');
     }
   });

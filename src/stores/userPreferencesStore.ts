@@ -25,6 +25,7 @@ import {
 import {
   DEFAULT_PREFERENCES,
   getStoredPreferences,
+  normaliseerTdWorkerUrl,
   registreerVoorkeurListener,
   savePreferences,
   type PlayerPreferences,
@@ -262,6 +263,7 @@ function normaliseerVoorkeuren(
       bron.robotSpeelPauze,
       basis.robotSpeelPauze ?? DEFAULT_ROBOT_SPEELPAUZE
     ),
+    tdWorkerUrl: normaliseerTdWorkerUrl(bron.tdWorkerUrl ?? basis.tdWorkerUrl),
   };
 }
 

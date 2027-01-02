@@ -576,5 +576,17 @@ Status: actief
 Bron: sessie 399
 Besluit: Leider-toewijzing bij claims in zowel `detecteerRobotClaim` als `bepaalRobotClaimWeergaveSpeler` (WBF Law 68A / Law 42 & 43) —
 Reden: garandeert dat claimteksten nooit de dummy noemen.
+
+### ENG-S448-1
+Status: actief
+Bron: sessie 448
+Besluit: In `PLAYING` bepaalt `robotMeta.executors[declarer]` wie de dummy van een bot-leider speelt; `dummyPlayState` in `test/sessie439NetworkRobotExecutor.test.ts` is aangepast naar `{ W: 'N' }` (B6) —
+Reden: backend laat dummy uit `executors`.
+
+### ENG-S458-1
+Status: actief
+Bron: sessie 458
+Besluit: Spellen voor `PUT /tournaments/:id/boards` worden client-side gegenereerd met de bestaande `generateDeal`, `bepaalGeverEnKwetsbaarheidVoorBord` en `formatHandNaarPbn` helpers en als volledige `boards`-array + `pbn`-string verstuurd —
+Reden: elimineert de kale `{ mode: "generate", count }` payload die HTTP 400 veroorzaakt zonder nieuwe generatorlogica te dupliceren.
 <!-- END GENERATED DECISIONS -->
 

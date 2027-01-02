@@ -543,5 +543,293 @@ Status: actief
 Bron: sessie 415
 Besluit: `src/network/*`, spel-/biedengine en release-YAML ongemoeid —
 Reden: buiten scope van Sessie 415.
+
+### PRC-S416-1
+Status: actief
+Bron: sessie 416
+Besluit: `test/sessie406NetworkPanel.test.tsx` en `test/sessie408TokenAuth.test.tsx` bijgewerkt (B6) —
+Reden: nieuwe protocol v1-statussen, altijd verzonden `lastSeq`, verwijderde `seat_claim`/testknoppen en standaard ingeklapt panel.
+
+### PRC-S416-2
+Status: actief
+Bron: sessie 416
+Besluit: `APP_SESSION = 416` (`test/version.test.ts`) en `sessie415` regel 54 naar `toBeGreaterThanOrEqual(415)` (B6/B17) —
+Reden: consistent met alle andere sessietests.
+
+### PRC-S417-1
+Status: actief
+Bron: sessie 417
+Besluit: `APP_SESSION` verhoogd naar `417` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S418-1
+Status: actief
+Bron: sessie 418
+Besluit: `APP_SESSION` verhoogd naar `418` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S419-1
+Status: actief
+Bron: sessie 419
+Besluit: `APP_SESSION` verhoogd naar `419` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S419-2
+Status: actief
+Bron: sessie 419
+Besluit: `test/readme-locales.test.ts` bewust verwijderd (B6) —
+Reden: `README.md`, `README.en.md` en `README.fr.md` zijn handmatig verwijderd omdat ze buiten AI Studio worden onderhouden.
+
+### PRC-S420-1
+Status: actief
+Bron: sessie 420
+Besluit: `APP_SESSION` verhoogd naar `420` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S421-1
+Status: actief
+Bron: sessie 421
+Besluit: `APP_SESSION` verhoogd naar `421` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S422-1
+Status: actief
+Bron: sessie 422
+Besluit: `APP_SESSION` verhoogd naar `422` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S423-1
+Status: actief
+Bron: sessie 423
+Besluit: `APP_SESSION` verhoogd naar `423` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S424-1
+Status: actief
+Bron: sessie 424
+Besluit: `APP_SESSION` verhoogd naar `424` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S425-1
+Status: actief
+Bron: sessie 425
+Besluit: `APP_SESSION` verhoogd naar `425` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S426-1
+Status: actief
+Bron: sessie 426
+Besluit: `APP_SESSION` verhoogd naar `426` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S427-1
+Status: actief
+Bron: sessie 427
+Besluit: `APP_SESSION` verhoogd naar `427` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S428-1
+Status: actief
+Bron: sessie 428
+Besluit: `APP_SESSION` verhoogd naar `428` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S429-1
+Status: actief
+Bron: sessie 429
+Besluit: `APP_SESSION` verhoogd naar `429` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S430-1
+Status: actief
+Bron: sessie 430
+Besluit: `APP_SESSION` verhoogd naar `430` (`test/version.test.ts` bijgewerkt, B17) —
+Reden: vaste sessie-administratie.
+
+### PRC-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: Bewuste update van zeven bestaande TD-testbestanden (`sessie273`, `sessie421`, `sessie426`, `sessie428`, `sessie428PairsAutoSync`, `sessie429`, `sessie431TdAccessBoardsExports`, B6) van `adminKey`/`X-Admin-Key` naar `tdToken`/`Authorization: Bearer` met `initialTdToken` en typefoutcorrectie `AHBV` → `AHVB` (Aas-Heer-Vrouw-Boer) in `sessie431TdAuthAndBoards.test.tsx` —
+Reden: `X-Admin-Key` is bewust uit de frontend verwijderd; URL-stripping- en publieke `/player-seat`-checks bleven onaangetast.
+
+### PRC-S432-1
+Status: actief
+Bron: sessie 432
+Besluit: Bewuste update van `test/sessie406NetworkPanel.test.tsx` (test 4) en `test/sessie415DevNetwerkEnRelease120.test.tsx` (sectie 1, B6) —
+Reden: beide tests verwachtten nog de verwijderde `network-test-toggle-btn` en `initieleNetworkPanelOpen`-modal op het hoofdscherm.
+
+### PRC-S432-2
+Status: actief
+Bron: sessie 432
+Besluit: `APP_SESSION = 432` (`2026-12-23`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S433-1
+Status: actief
+Bron: sessie 433
+Besluit: `src/network/protocol.ts` blijft ongewijzigd gelijk aan de backend; frontend-only types staan in `src/network/clientTypes.ts` —
+Reden: directe sync zonder drift.
+
+### PRC-S433-2
+Status: actief
+Bron: sessie 433
+Besluit: Claim-tests in `test/sessie433VervolgLiveTableUx.test.tsx` (B6) bijgewerkt naar `claim_proposed`, `explanation` en `claim_response` zonder `claimId` —
+Reden: exact backend-contract.
+
+### PRC-S433-3
+Status: actief
+Bron: sessie 433
+Besluit: `APP_SESSION = 433` (`2026-12-24`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S434-1
+Status: actief
+Bron: sessie 434
+Besluit: Challenge-endpoints worden uitsluitend via publieke `GET`/`POST` zonder `ADMIN_KEY` aangeroepen; `tdWorkerUrl` / `VITE_TABLES_WORKER_URL` is bron voor `<WORKER_URL>` —
+Reden: veiligheid en bestaande configuratie.
+
+### PRC-S434-2
+Status: actief
+Bron: sessie 434
+Besluit: `APP_SESSION = 434` (`2026-12-26`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S435-1
+Status: actief
+Bron: sessie 435
+Besluit: `APP_SESSION = 435` (`2026-12-27`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S436-1
+Status: actief
+Bron: sessie 436
+Besluit: `APP_SESSION = 436` (`2026-12-27`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S437-1
+Status: actief
+Bron: sessie 437
+Besluit: `test/sessie426TdSetup.test.tsx` isoleert `VITE_TABLES_WORKER_URL` met `vi.stubEnv('', ...)` in de missing-worker-URL-test (B6) —
+Reden: door directe `import.meta.env`-toegang laadt Vitest nu lokaal `.env.local` in, wat de ontbrekende-URL-situatie anders maskeert.
+
+### PRC-S437-2
+Status: actief
+Bron: sessie 437
+Besluit: `APP_SESSION = 437` (`2026-12-27`, B17) —
+Reden: vervolg binnen dezelfde sessie.
+
+### PRC-S438-1
+Status: actief
+Bron: sessie 438
+Besluit: `APP_SESSION = 438` (`2026-12-27`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S439-1
+Status: actief
+Bron: sessie 439
+Besluit: `APP_SESSION = 439` (`2026-12-27`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S440-1
+Status: actief
+Bron: sessie 440
+Besluit: `APP_SESSION = 440` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S441-1
+Status: actief
+Bron: sessie 441
+Besluit: `APP_SESSION = 441` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S442-1
+Status: actief
+Bron: sessie 442
+Besluit: `APP_SESSION = 442` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S443-1
+Status: actief
+Bron: sessie 443
+Besluit: `APP_SESSION = 443` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S444-1
+Status: actief
+Bron: sessie 444
+Besluit: `APP_SESSION = 444` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S445-1
+Status: actief
+Bron: sessie 445
+Besluit: `APP_SESSION = 445` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S446-1
+Status: actief
+Bron: sessie 446
+Besluit: `APP_SESSION = 446` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S447-1
+Status: actief
+Bron: sessie 447
+Besluit: `APP_SESSION = 447` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S448-1
+Status: actief
+Bron: sessie 448
+Besluit: `APP_SESSION = 448` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S449-1
+Status: actief
+Bron: sessie 449
+Besluit: `APP_SESSION = 449` (`2026-12-28`, B17) —
+Reden: sessie-administratie.
+
+### PRC-S450-1
+Status: actief
+Bron: sessie 450
+Besluit: Verouderde asserties op `footer-td-dashboard-btn` in `test/sessie432DdCacheAndNetworkCleanup.test.tsx`, `test/sessie415DevNetwerkEnRelease120.test.tsx` en `test/sessie406NetworkPanel.test.tsx` bijgewerkt naar `.not.toContain(...)` (B6) —
+Reden: de footer-TD-knop is in Sessie 450 bewust verwijderd.
+
+### PRC-S457-1
+Status: actief
+Bron: sessie 457
+Besluit: De centrale JSON-export bundelt alle `mybridge_*`-sleutels behalve de twee back-upmetadata-sleutels (`mybridge_last_backup_at`, `mybridge_backup_snoozed_until`) met `schemaVersion` en `exportedAt` —
+Reden: import zet alle lokale voorkeuren, tokens en het adresboek veilig terug zonder back-upmeta te overschrijven.
+
+### PRC-S459-1
+Status: actief
+Bron: sessie 459
+Besluit: Bestaande tests in `test/sessie458OnlineBoardsPayload.test.tsx` zijn bewust aangepast van de oude `{ boards, pbn }` aanname naar `{ source, count, pbnText, ddResults? }` en `StoredBoards` responsverwerking —
+Reden: in Sessie 458 ontbrak de Worker-broncode; in Sessie 459 is het exacte `tournamentDo.ts`-contract aangeleverd (B6).
+
+### PRC-S461-1
+Status: actief
+Bron: sessie 461
+Besluit: De weergave-assertie in `test/sessie460ByTdTrioAndSubstitute.test.tsx` voor `formatTdAddressBookPairLabel` is bewust bijgewerkt van `'Anna Jansen & Ben Pieters / Cora Smit'` naar `'Anna Jansen · Ben Pieters · Cora Smit'` —
+Reden: het driemanschap is een pool van drie gelijkwaardige spelers en mag geen vaste `"B / C"`-koppeling suggereren (B6).
+
+### PRC-S468-1
+Status: actief
+Bron: sessie 468
+Besluit: Test 4 in `test/sessie435TdSetupEnDdPbn.test.tsx` verwijderd (B6) —
+Reden: `saveMovementAndRefresh` is bewust als ongebruikte legacy-helper verwijderd.
+
+### PRC-S472-1
+Status: actief
+Bron: sessie 472
+Besluit: Test 9 in `test/sessie471SuperadminEnLinkDistributie.test.tsx` is bewust bijgewerkt (Protocol B6.3) —
+Reden: de gebruiker heeft in Sessie 472 expliciet de nieuwe tekst `"Wachtwoord vergeten? Neem contact op met de beheerder voor een nieuwe code."` voorgeschreven in plaats van `"superadmin"`.
+
+### PRC-S521-1
+Status: actief
+Bron: sessie 521
+Besluit: Werk de 2 aantoonbaar verouderde assertions in `sessie453TdSteps567.test.tsx` en `sessie445TableChat.test.tsx` bij conform `B6` —
+Reden: de implementatie volgt bewust het nieuwere backendcontract (`board` i.p.v. `boardNo`) en het read-only behoud van TD-chatgeschiedenis (Sessie 484).
 <!-- END GENERATED DECISIONS -->
 

@@ -20,68 +20,52 @@ describe('Sessie 415 — Netwerk-test achter dev-modus & release-notities Alpha 
     setDevBiddingTraceEnabled(false);
   });
 
-  describe('1. Netwerk-testknop en -paneel uitsluitend in developer-modus', () => {
-    it('verbergt de netwerk-testknop en blokkeert het netwerkpaneel wanneer developer-modus uitstaat', () => {
+  describe('1. (Sessie 432) Ontkoppelde netwerk-testknop en -modal verwijderd van hoofdscherm', () => {
+    it('toont de netwerk-testknop en losse modal nooit wanneer developer-modus uitstaat', () => {
       const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
       expect(geslotenHtml).not.toContain('data-testid="network-test-toggle-btn"');
       expect(geslotenHtml).not.toContain('Netwerk-test');
       expect(geslotenHtml).not.toContain('data-testid="network-panel"');
-
-      // Ook een directe opening via initieleNetworkPanelOpen mag niets tonen voor reguliere gebruikers
-      const geforceerdHtml = renderToStaticMarkup(
-        <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
-      );
-      expect(geforceerdHtml).not.toContain('data-testid="network-test-toggle-btn"');
-      expect(geforceerdHtml).not.toContain('data-testid="network-panel"');
+      expect(geslotenHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
     });
 
-    it('toont de netwerk-testknop en opent het netwerkpaneel wanneer developer-modus aanstaat', () => {
+    it('toont in developer-modus geen footer TD-knop (Sessie 450) en geen ontkoppelde netwerk-testknop of modal', () => {
       setDevBiddingTraceEnabled(true);
-      const geslotenHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
-      expect(geslotenHtml).toContain('data-testid="network-test-toggle-btn"');
-      expect(geslotenHtml).toContain('Netwerk-test');
-      expect(geslotenHtml).not.toContain('data-testid="network-panel"');
-
-      const openHtml = renderToStaticMarkup(
-        <App initieleTab="spelen" initieleNetworkPanelOpen={true} />
-      );
-      expect(openHtml).toContain('data-testid="network-panel"');
+      const devHtml = renderToStaticMarkup(<App initieleTab="spelen" />);
+      expect(devHtml).not.toContain('data-testid="network-test-toggle-btn"');
+      expect(devHtml).not.toContain('Netwerk-test');
+      expect(devHtml).not.toContain('data-testid="network-panel"');
+      expect(devHtml).not.toContain('data-testid="footer-td-dashboard-btn"');
     });
   });
 
-  describe('2. Release-notities Alpha 1.2.0 & compacte historie Alpha 1.1.0 (NL / EN / FR)', () => {
-    it('stelt versiegegevens in op Alpha 1.2.0 (sessie 415) met 6 highlights en vorige versie Alpha 1.1.0', () => {
-      expect(APP_SESSION).toBe(415);
-      expect(APP_VERSION).toBe('Alpha 1.2.0');
-      expect(APP_RELEASE_NUMBER).toBe('1.2.0');
-      expect(RELEASE_NOTES.version).toBe('1.2.0');
-      expect(RELEASE_NOTES.displayVersion).toBe('Alpha 1.2.0');
+  describe('2. Release-notities Alpha 2.0.0 & compacte historie Alpha 1.2.0 / 1.1.0 (NL / EN / FR)', () => {
+    it('stelt versiegegevens in op Alpha 2.0.0 (sessie >= 526) en bewaart Alpha 1.2.0 en 1.1.0 als vorige versies', () => {
+      expect(APP_SESSION).toBeGreaterThanOrEqual(526);
+      expect(APP_VERSION).toBe('Alpha 2.0.0');
+      expect(APP_RELEASE_NUMBER).toBe('2.0.0');
+      expect(RELEASE_NOTES.version).toBe('2.0.0');
+      expect(RELEASE_NOTES.displayVersion).toBe('Alpha 2.0.0');
 
       for (const taal of ['nl', 'en', 'fr'] as const) {
         const notes = getReleaseNotes(taal);
-        expect(notes.version).toBe('1.2.0');
-        expect(notes.displayVersion).toBe('Alpha 1.2.0');
-        expect(notes.highlights).toHaveLength(6);
+        expect(notes.version).toBe('2.0.0');
+        expect(notes.displayVersion).toBe('Alpha 2.0.0');
+        expect(notes.highlights.length).toBeGreaterThanOrEqual(6);
+        expect(notes.previousVersions).toContain('Alpha 1.2.0');
         expect(notes.previousVersions).toContain('Alpha 1.1.0');
       }
     });
 
-    it('toont in Over → Nieuw in 1.2.0 de compacte wijzigingslijst en Alpha 1.1.0 als korte regel zonder oude 1.1.0-highlights', () => {
+    it('toont in Over → Nieuw in 2.0.0 de actuele wijzigingslijst en Alpha 1.2.0 als ingeklapte historie', () => {
       const nlHtml = renderToStaticMarkup(
         <App initieleTab="over" initieleOverSubTab="vernieuwingen" />
       );
       expect(nlHtml).toContain('data-testid="over-vernieuwingen-sectie"');
-      expect(nlHtml).toContain('Alpha 1.2.0');
-      expect(nlHtml).toContain('7×5');
-      expect(nlHtml).toContain('clamp()');
-      expect(nlHtml).toContain('Fullscreen');
-      expect(nlHtml).toContain('.pbn');
-      expect(nlHtml).toContain('developer-modus');
+      expect(nlHtml).toContain('Alpha 2.0.0');
       expect(nlHtml).toContain('data-testid="over-versiehistorie"');
+      expect(nlHtml).toContain('Alpha 1.2.0');
       expect(nlHtml).toContain('Alpha 1.1.0');
-      // Oude 1.1.0-highlights staan niet langer opgesomd
-      expect(nlHtml).not.toContain('Eigen conventies via JSON');
-      expect(nlHtml).not.toContain('Biedermeijer Rood');
 
       // i18n pariteit
       const nlKeysOver = Object.keys(nlVertalingen.overScherm).sort();

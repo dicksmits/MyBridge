@@ -2295,6 +2295,732 @@ Status: actief
 Bron: sessie 415
 Besluit: `previousVersions: ['Alpha 1.1.0']` in `releaseNotes.ts` met compacte regel `over-versiehistorie` en i18n-sleutel `overScherm.versieHistorieTitel` (NL/EN/FR) —
 Reden: houdt de versiehistorie overzichtelijk zonder de oude 1.1.0-highlights te herhalen.
+
+### UI-S416-1
+Status: actief
+Bron: sessie 416
+Besluit: Bestaande offline schermen blijven intact; live protocol v1-modus opent via URL-params (`?server`/`tableId`/`token`/`debug=1`) —
+Reden: houdt offline/AI-spelen en bestaande tests stabiel.
+
+### UI-S416-2
+Status: actief
+Bron: sessie 416
+Besluit: `4008`/`INVALID_TOKEN` behouden naast `4001`/`REPLACED` —
+Reden: voorkomt reconnect-loops bij zowel ongeldig token als overgenomen stoel.
+
+### UI-S416-3
+Status: actief
+Bron: sessie 416
+Besluit: Frontend normaliseert Unicode/NL-kaarten (`♠A`, `♥B`, `♣V`, `♦H`) puur voor weergave/sortering en accepteert server `seq`-resets op `snapshot`/`board_started` —
+Reden: directe compatibiliteit met de live Cloudflare Durable Object server zonder eigen spelregels.
+
+### UI-S417-1
+Status: actief
+Bron: sessie 417
+Besluit: Eén centrale `resolveNextTurn`-helper voor alle live protocol v1 events (`nextTurn` → `turn` → fallback) —
+Reden: voorkomt dat beurtoverdracht bij latere events (`card_played`, `dummy_shown`, `trick_won`) opnieuw vastloopt.
+
+### UI-S418-1
+Status: actief
+Bron: sessie 418
+Besluit: Fallback van `dummySeat` op de partner van `declarer` alleen bij `dummy_shown` wanneer `payload.dummySeat` ontbreekt —
+Reden: expliciete serverwaarde houdt altijd voorrang, maar ontbrekend veld blokkeert dummy-bediening en kaartverwijdering niet langer.
+
+### UI-S418-2
+Status: actief
+Bron: sessie 418
+Besluit: `canPlayDummyCards` geëxporteerd vanuit `liveTableState.ts` en hergebruikt in `LiveBridgeTable.tsx` —
+Reden: voorkomt duplicatie en maakt de leider-/verdediger-check direct unit-testbaar.
+
+### UI-S419-1
+Status: actief
+Bron: sessie 419
+Besluit: Offline routering (`vervangBrowserHistorie`/`duwBrowserHistorie`) geblokkeerd terwijl `isLiveTableMode` actief is —
+Reden: anders overschrijft `#spelen` bij mount het live `#table=...&token=...`-fragment en breekt refresh/`lastSeq`-herstel.
+
+### UI-S419-2
+Status: actief
+Bron: sessie 419
+Besluit: Dubbele token-redactie in zowel `RemoteTableTransport.emitLog` als `NetworkPanel` —
+Reden: ruwe stoeltokens mogen nooit in debug-overlays verschijnen, ook niet onder `?debug=1`.
+
+### UI-S419-3
+Status: actief
+Bron: sessie 419
+Besluit: Tijdelijke `?`-fallback gemarkeerd met `@deprecated` en eenmalige `history.replaceState`-migratie —
+Reden: bestaande links blijven werken zonder dat tokens onnodig in de adresbalk of in nieuwe navigaties blijven hangen.
+
+### UI-S420-1
+Status: actief
+Bron: sessie 420
+Besluit: `onCloseNotice` via `TableTransportEvents` i.p.v. uitbreiding van `ConnectionStatus` —
+Reden: `protocol.ts` blijft 100% ongemoeid conform opdracht.
+
+### UI-S420-2
+Status: actief
+Bron: sessie 420
+Besluit: Alert-markering in biedverloop gewijzigd van `!` naar `*` en slagenstand in NL naar `NZ / OW` —
+Reden: sluit aan bij Nederlandse bridge-conventies en Sessie 420.
+
+### UI-S420-3
+Status: actief
+Bron: sessie 420
+Besluit: `Dbl (K)` / `Rdbl (RK)` in NL —
+Reden: toont zowel Nederlandse conventie (`K`/`RK`) als bestaande `Rdbl`-herkenning uit eerdere regressietest (B6).
+
+### UI-S421-1
+Status: actief
+Bron: sessie 421
+Besluit: Afgebakende TD-route via `#td` / `#/td` / `?td=1` naast dev-only footerknop —
+Reden: houdt het reguliere spelersmenu rustig en laat de standaard spelersflow ongemoeid.
+
+### UI-S421-2
+Status: actief
+Bron: sessie 421
+Besluit: `redactTdResponse` maskeert `token`, `seatToken`, `newToken`, `adminKey` en `x-admin-key` binnen `<details>` —
+Reden: het verse token verschijnt alleen in de tijdelijke kopieer-/wisbox en blijft niet hangen in de debug-respons.
+
+### UI-S422-1
+Status: actief
+Bron: sessie 422
+Besluit: Pure helperfuncties (`buildAssignPayload`, `parseTableAssignmentResponse`, `upsertTableAssignment`, `updateAssignmentStatus`) geëxporteerd uit `TdDashboard.tsx` —
+Reden: directe, snelle testbaarheid van payload-opbouw en statussync zonder DOM-afhankelijkheden.
+
+### UI-S422-2
+Status: actief
+Bron: sessie 422
+Besluit: `updateAssignmentStatus` laat `completed` ongemoeid bij `pause-all`/`resume-all` —
+Reden: een reeds voltooide tafel mag door een zaalpauze of -hervatting niet terugspringen naar `paused` of `assigned`.
+
+### UI-S423-1
+Status: actief
+Bron: sessie 423
+Besluit: Zero-dependency pure-TypeScript ISO/IEC 18004 QR-encoder (`TdQrCode.tsx`) i.p.v. extern `qrcode`-pakket (B3) —
+Reden: voorkomt `TS2307` bij ZIP-exports naar de lokale repo zonder extra dependency; V1–V14 matrices incl. lange en UTF-8 URL's zijn bit-voor-bit geverifieerd tegen de standaard.
+
+### UI-S423-2
+Status: actief
+Bron: sessie 423
+Besluit: `applyReplacedSeatInvite` toont na `replace-seat` uitsluitend de vervangen stoel —
+Reden: voorkomt dat oude of onbedoelde links per ongeluk opnieuw worden gedeeld.
+
+### UI-S423-3
+Status: actief
+Bron: sessie 423
+Besluit: `redactTdResponse` maskeert volledige `tokens`-maps —
+Reden: `tables/assign` retourneert meerdere tokens tegelijk en die mogen nooit leesbaar in `<details>` blijven hangen.
+
+### UI-S424-1
+Status: actief
+Bron: sessie 424
+Besluit: Inline bevestiging voor **Toernooi afronden** in plaats van `window.confirm` —
+Reden: compatibel met iframe-omgeving, mobiel en SSR zonder blokkerende browserdialogen.
+
+### UI-S424-2
+Status: actief
+Bron: sessie 424
+Besluit: `parseTournamentTablesFromStatus` gebruikt `parseTableAssignmentResponse` en negeert tokenvelden —
+Reden: herstelt tafelstatus en `N`/`O`/`Z`/`W`-namen zonder risico dat ooit tokens in `assignments` belanden.
+
+### UI-S426-1
+Status: actief
+Bron: sessie 426
+Besluit: Pure payload-, normalisatie- en vrijgave-logica in `src/components/tdTournamentSetup.ts` —
+Reden: testbaar buiten React zonder extra dependencies.
+
+### UI-S426-2
+Status: actief
+Bron: sessie 426
+Besluit: Voorbeeld-eindstand weg; loopbriefje/tafelschema pas bij complete spelernamen —
+Reden: rustiger TD-scherm; `loopschema-importer`, `sessie273`, `sessie211` bijgewerkt (B6).
+
+### UI-S426-3
+Status: actief
+Bron: sessie 426
+Besluit: `buildPairsPayload` stuurt `player1`/`player2` —
+Reden: backend `TournamentObject`-schema; test 2 in `sessie426TdSetup` bijgewerkt (B6).
+
+### UI-S426-4
+Status: actief
+Bron: sessie 426
+Besluit: `tournament`/`role`/`server` in hash, compacte verbindingsstatus en `mySeat`-fallback —
+Reden: verbindt direct met Worker i.p.v. Vite HMR zonder `protocol.ts` te wijzigen; tests 16–17 bijgewerkt (B6).
+
+### UI-S426-5
+Status: actief
+Bron: sessie 426
+Besluit: Na `POST /rounds/<n>/generate` direct `GET /status` verversen —
+Reden: `pairCount`, `movement`, `currentRound` en `tables` blijven synchroon.
+
+### UI-S427-1
+Status: actief
+Bron: sessie 427
+Besluit: TD-tab alleen zichtbaar bij `inspectieModus === 'developer'` —
+Reden: gewone spelers en trainers hebben geen wedstrijdserverconfiguratie nodig; voorkomt verwarring en houdt de voorkeuren rustig.
+
+### UI-S427-2
+Status: actief
+Bron: sessie 427
+Besluit: Voorkeurslabel `Wedstrijdserver (Worker-URL)` / `Tournament server (Worker URL)` / `Serveur de tournoi (URL Worker)` —
+Reden: herkenbare, compacte naam in alle drie de talen.
+
+### UI-S427-3
+Status: actief
+Bron: sessie 427
+Besluit: `normaliseerTdWorkerUrl` weigert niet-HTTP(S)-schema's en URL's met credentials; `X-Admin-Key` en tokens worden nooit opgeslagen —
+Reden: veilige lokale opslag en schone profielback-ups.
+
+### UI-S427-4
+Status: actief
+Bron: sessie 427
+Besluit: `TdDashboard` gebruikt `initialWorkerUrl` met fallback op `getStoredPreferences().tdWorkerUrl` —
+Reden: bestaande tests en directe overrides blijven werken terwijl het TD-scherm automatisch voorgevuld opent.
+
+### UI-S428-1
+Status: actief
+Bron: sessie 428
+Besluit: Tweestaps-bevestiging voor **Volgende ronde** i.p.v. directe klik of `window.confirm` —
+Reden: voorkomt per ongeluk dubbelklikken en blijft veilig in het iFrame.
+
+### UI-S428-2
+Status: actief
+Bron: sessie 428
+Besluit: Pre-flight `GET /status` + automatische `POST /pairs` vóór `POST /rounds/:n/generate` —
+Reden: voorkomt lege `pairs` op de backend voor zowel Howell als Mitchell en houdt `/generate` geblokkeerd als `/pairs` faalt.
+
+### UI-S428-3
+Status: actief
+Bron: sessie 428
+Besluit: Scheiding tussen mismatch-blokkade en placeholder-waarschuwing —
+Reden: een sleutelmismatch leidt tot lege stoelen, terwijl ontbrekende spelernamen veilig voor of na het genereren aangevuld kunnen worden.
+
+### UI-S428-4
+Status: actief
+Bron: sessie 428
+Besluit: `applyHallStatusAfterAction`, flexibele `results`/`flags`-parsers —
+Reden: consistente statusupdates en weergave zonder verzonnen data.
+
+### UI-S429-1
+Status: actief
+Bron: sessie 429
+Besluit: Persoonlijke spelerlinks gebruiken `?tournament=<id>&playerToken=<token>` met optionele `#server=...` —
+Reden: voldoet aan het backend-contract, vermijdt `X-Admin-Key` in URL's en zorgt dat online clients direct de juiste Worker kennen.
+
+### UI-S429-2
+Status: actief
+Bron: sessie 429
+Besluit: Publieke `/player-seat` lookup via aparte helper zonder `X-Admin-Key` en zonder `console`-logging —
+Reden: beschermt beheersleutels en speler-tokens.
+
+### UI-S429-3
+Status: actief
+Bron: sessie 429
+Besluit: Polling elke 4s tijdens `waiting` en na `BOARD_FINISHED`, plus her-lookup bij rondewissel-events en onverwachte WS-sluiting —
+Reden: automatisch doorschuiven werkt ongeacht of de backend de oude socket sluit of een event stuurt.
+
+### UI-S429-4
+Status: actief
+Bron: sessie 429
+Besluit: Bestaande tafel-QR-links (`tokensByTable`) behouden naast persoonlijke links —
+Reden: fysiek spelen op locatie blijft onveranderd ondersteund.
+
+### UI-S430-1
+Status: actief
+Bron: sessie 430
+Besluit: Top-level `round_changed` afvangen vóór de `v !== 1` guard in `RemoteTableTransport` —
+Reden: het backend-bericht `{ type: "round_changed", tournamentId, round, ts }` bevat geen `v: 1`-veld en zou anders stil worden genegeerd.
+
+### UI-S430-2
+Status: actief
+Bron: sessie 430
+Besluit: `src/network/protocol.ts` ongewijzigd gelaten via `RoundChangedMessage` in `TableTransport.ts` —
+Reden: minimale impact en volledige compatibiliteit met bestaand v1-protocol.
+
+### UI-S430-3
+Status: actief
+Bron: sessie 430
+Besluit: Centrale `hasPlayerSeatChanged`-check op `activeSeatBindingRef` —
+Reden: voorkomt onnodige reconnects bij ongewijzigde indeling en wist oude tafelstate bij wissel van tafel of ronde.
+
+### UI-S431-1
+Status: actief
+Bron: sessie 431
+Besluit: Vervanging van `X-Admin-Key` / `localStorage` door in-memory `tdToken` via `POST /td/login` en `Authorization: Bearer <tdToken>` —
+Reden: expliciete veiligheidseis uit vervolg Sessie 431; voorkomt langdurige opslag van beheersleutels in de browser en maskeert `tdToken`/`authorization`/`password` in de respons-preview.
+
+### UI-S431-2
+Status: actief
+Bron: sessie 431
+Besluit: Automatische uitlog naar het inlogscherm bij elke HTTP `401` —
+Reden: verlopen of ingetrokken TD-sessies worden direct en eenduidig afgehandeld.
+
+### UI-S432-1
+Status: actief
+Bron: sessie 432
+Besluit: Ontkoppelde netwerk-testknop en modal uit `src/App.tsx` verwijderd zonder `src/network/NetworkPanel.tsx` aan te raken —
+Reden: de modal in `App.tsx` had geen live WebSocket-koppeling en alle actieknoppen stonden permanent uit; `LiveBridgeTable` gebruikt `NetworkPanel` wel actief.
+
+### UI-S432-2
+Status: actief
+Bron: sessie 432
+Besluit: Per-paar PBN-exports expliciet gelabeld als hand-records / DD-overzichten zonder gespeelde biedingen of kaarten —
+Reden: voorkomt verkeerde verwachtingen bij de wedstrijdleider; de frontend geeft puur het Worker-exportbestand door.
+
+### UI-S432-3
+Status: actief
+Bron: sessie 432
+Besluit: Auto-`boards/generate` alleen bij ronde 1 met bevestigd `boardCount === 0` en PBN-import met inline `409`-bevestiging (`replace: false` → `replace: true`) —
+Reden: voorkomt overschrijven van bestaande deals/DD-data en vermijdt `window.confirm`.
+
+### UI-S433-1
+Status: actief
+Bron: sessie 433
+Besluit: Rotatie valt bij `'spec'`/`null` terug op Zuid onderin —
+Reden: standaard kompasperspectief voor kijkers.
+
+### UI-S433-2
+Status: actief
+Bron: sessie 433
+Besluit: Voltooide slag staat in aparte velden `completedTrick`/`completedTrickWinner` (`trick` wordt direct `[]` op `trick_won`) —
+Reden: server blijft leidend.
+
+### UI-S433-3
+Status: actief
+Bron: sessie 433
+Besluit: Alert-uitleg en `declarerHand` worden clientzijds strikt per rol afgeschermd —
+Reden: partner ziet geen alert-uitleg; tegenstanders zien geen leider-hand.
+
+### UI-S434-1
+Status: actief
+Bron: sessie 434
+Besluit: Daylong-knop staat in de 3e subgrid-rij van Kaart 2 in `StartHub` —
+Reden: directe vindbaarheid zonder extra kaart of hoogteverschuiving.
+
+### UI-S434-2
+Status: actief
+Bron: sessie 434
+Besluit: Rondgepast bord toont een duidelijke melding zonder ongeldig contract naar `/submit` te sturen —
+Reden: het API-contract vereist `contract` en `declarer`.
+
+### UI-S435-1
+Status: actief
+Bron: sessie 435
+Besluit: `boardsGenerateCount` wordt via `berekenAantalSpellenVoorLoopschema` vooringevuld maar blijft bewerkbaar —
+Reden: direct gemak voor de TD met behoud van handmatige controle.
+
+### UI-S435-2
+Status: actief
+Bron: sessie 435
+Besluit: `enrichPbnWithDdResults` schrijft `[OptimumResultTable]` idempotent en behoudt het bestaande `buildBoardsDdUploadPayload`-contract (`optimumScore`) —
+Reden: volledige PBN 2.0/2.1-compatibiliteit zonder backend-regressie.
+
+### UI-S436-1
+Status: actief
+Bron: sessie 436
+Besluit: Nieuwe velden `fieldSize`, `mpPct` en `imp` worden optioneel geparsed en direct uit de backend-response getoond —
+Reden: achterwaartse compatibiliteit met oudere server-responses.
+
+### UI-S436-2
+Status: actief
+Bron: sessie 436
+Besluit: `formatChallengeDate` gebruikt UTC-componenten —
+Reden: deterministische datumweergave in alle tijdzones en tests.
+
+### UI-S436-3
+Status: actief
+Bron: sessie 436
+Besluit: `resolveChallengeFieldSize` gebruikt `entries.length` alleen als fallback —
+Reden: server blijft source of truth zodra `fieldSize` meegeleverd wordt.
+
+### UI-S436-4
+Status: actief
+Bron: sessie 436
+Besluit: Compacte tablet/mobiel-overlay toont `ChallengeCompactOverlayHint` en hernoemt de drawer-knop naar `Tussenstand` bij een actieve Daily Challenge —
+Reden: spelers op kleine schermen zien direct waar de ranglijst staat zonder dat de tafel-overlay volloopt.
+
+### UI-S437-1
+Status: actief
+Bron: sessie 437
+Besluit: `?table=<tableId>` zonder token opent direct `CasualTableModal` in `join`-modus; host gebruikt `tokens.N` direct —
+Reden: naadloze uitnodigingsflow zonder extra `/join`.
+
+### UI-S439-1
+Status: actief
+Bron: sessie 439
+Besluit: `live-executor-hand` verwijderd en `test/sessie438LiveRobotsAndInfo.test.tsx` (test 7, B6) aangepast —
+Reden: robothanden blijven verborgen zodra automatisch bieden werkt.
+
+### UI-S442-1
+Status: actief
+Bron: sessie 442
+Besluit: Verouderde asserties bewust bijgewerkt (B6) in `test/sessie420LiveBridgeTableUpgrade.test.tsx` (`X`/`XX` op spelerweergave i.p.v. `Dbl (K)`/`Rdbl (RK)` en niet op `spec`), `test/sessie438LiveRobotsAndInfo.test.tsx` en `test/sessie441PrivacyAuthAndDebug.test.tsx` (`seatToken` meegegeven op robot-routes) —
+Reden: volgt direct uit het aangescherpte `spec`- en auth-contract en gelijktrekken met `BiddingBox`.
+
+### UI-S443-1
+Status: actief
+Bron: sessie 443
+Besluit: Alert-uitlegveld in de biedbox is optioneel (`maxLength={140}`) i.p.v. blokkerend —
+Reden: spelers kunnen nu snel alerteren zonder verplicht typen, of optioneel tot 140 tekens uitleg meesturen.
+
+### UI-S443-2
+Status: actief
+Bron: sessie 443
+Besluit: Neutrale alert-vlag in biedverloop blijft `*` binnen een amber badge —
+Reden: behoudt compatibiliteit met bestaande regressietests zonder visuele drukte (Sessie 420).
+
+### UI-S444-1
+Status: actief
+Bron: sessie 444
+Besluit: Timeout-meldingen gebruiken het bestaande `min-h-[44px]`-meldingsslot met `tabular-nums` —
+Reden: waarborgt Zero Layout Shift conform `docs/ui-standaard.md`.
+
+### UI-S445-1
+Status: actief
+Bron: sessie 445
+Besluit: Chatpaneel is standaard ingeklapt met een ongelezen-teller (`tabular-nums`) en gebruikt een vaste `h-[180px]`-scrollcontainer wanneer open —
+Reden: stoort de biedbox/kaarten niet en houdt de layout rustig (Zero Layout Shift).
+
+### UI-S446-1
+Status: actief
+Bron: sessie 446
+Besluit: In-app bevestigingsdialoog (`role="dialog"`) gebruikt i.p.v. `window.confirm` —
+Reden: werkt betrouwbaar in iframe-omgevingen en sluit visueel aan op de bestaande claim-dialoog.
+
+### UI-S449-1
+Status: actief
+Bron: sessie 449
+Besluit: De knop **Overzicht** is beschikbaar voor zowel spelers als toeschouwers (`spec`) op casual tafels (`!isManagedByTournament`), maar verborgen op toernooitafels —
+Reden: backend staat `GET /tables/:tableId/summary` met speler- én spec-token toe voor casual tafels.
+
+### UI-S449-2
+Status: actief
+Bron: sessie 449
+Besluit: De kolom **Clubzitting** wordt alleen gerenderd wanneer minstens één bord `pbnBoardResult` heeft en hergebruikt `formatPbnBoardResultText` zonder dubbel prefix —
+Reden: houdt het overzicht compact en consistent met `BOARD_FINISHED`.
+
+### UI-S450-1
+Status: actief
+Bron: sessie 450
+Besluit: Footer-TD-knop (`footer-td-dashboard-btn`) volledig verwijderd uit `App.tsx` en TD-toegang verplaatst naar de `TD`-knop per online toernooi —
+Reden: expliciete opdracht dat de huidige TD-knop in de footer helemaal vervalt.
+
+### UI-S450-2
+Status: actief
+Bron: sessie 450
+Besluit: Knop `Online toernooien` verplaatst van de `TournamentView`-subtabbalk naar het middelste vak (`start-hub-card-toernooi`) op de hoofdpagina; offline subtabbalk blijft verborgen bij `activeSubTab === 'online'` —
+Reden: online toernooien horen direct op de hoofdpagina naast Toernooien en Daylong.
+
+### UI-S450-3
+Status: actief
+Bron: sessie 450
+Besluit: TD-beheer voor online toernooien ondergebracht in `TdOnlineTournamentPanel` en gekoppeld in `TdDashboard` —
+Reden: houdt `TdDashboard.tsx` overzichtelijk en maakt het paneel zelfstandig testbaar.
+
+### UI-S451-1
+Status: actief
+Bron: sessie 451
+Besluit: `TdOnlineTournamentPanel` is strikt beperkt tot `isOnlineTournamentMode` —
+Reden: behoudt de bestaande fysieke "in de zaal"-modus met QR-codes ongewijzigd.
+
+### UI-S451-2
+Status: actief
+Bron: sessie 451
+Besluit: Delen van spelerslinks gebeurt met kopieerbare URL's en standaard `<a href="https://wa.me/...">`-links zonder `window.open` of e-mailopslag —
+Reden: blijft privacyvriendelijk en compatibel met sandbox-iframes.
+
+### UI-S451-3
+Status: actief
+Bron: sessie 451
+Besluit: Kalender- en 24-uurs tijdhulp op zowel aanmaak- als wijzigingsformulier uitgevoerd als `EuropeanDateTimePicker` —
+Reden: geeft een visuele kalender in Europees `dd-mm-jjjj` / 24u-formaat zonder US AM/PM-weergave.
+
+### UI-S452-1
+Status: actief
+Bron: sessie 452
+Besluit: In `TdDashboard.tsx` zijn `td-worker-url-input`, `td-player-base-url-input` en `td-last-response-json` verplaatst naar één standaard dichtgeklapt `<details data-testid="td-debug-panel">` —
+Reden: ruimt de technische rommel visueel op terwijl bestaande SSR-checks en inspectiemogelijkheden intact blijven.
+
+### UI-S452-2
+Status: actief
+Bron: sessie 452
+Besluit: Stappen 5 t/m 7 zijn bewust compact gehouden als statuspanelen (inclusief `Definitief afronden` in Stap 6) —
+Reden: scope van Deel 1/3; live rondebeheer en uitgebreide uitslagen volgen in Deel 2/3 en 3/3.
+
+### UI-S453-1
+Status: actief
+Bron: sessie 453
+Besluit: Destructieve of risicovolle TD-acties (`Reset tafel` en `Volgende ronde starten` bij onvoltooide tafels) gebruiken inline bevestigingen in plaats van `window.confirm` —
+Reden: consistent met sandbox-iframe restricties en zero layout clutter.
+
+### UI-S454-1
+Status: actief
+Bron: sessie 454
+Besluit: In `TdDashboard.tsx` wordt de oude zaalsectie bij `isOnlineFlowchartActive` niet langer via CSS `hidden` verborgen maar volledig uit de DOM weggelaten —
+Reden: voorkomt dubbele samenvattingen, losse spellenbalken en achterliggende QR-markup in online toernooien terwijl bestaande unit tests zonder `initialMode` groen blijven.
+
+### UI-S454-2
+Status: actief
+Bron: sessie 454
+Besluit: QR-panelen (`td-invites-panel` en `td-invites-by-table-panel`) worden expliciet gegate op `explicitTournamentMode !== 'online'` —
+Reden: garandeert dat QR-cards per tafel/windrichting nooit zichtbaar zijn bij online toernooien.
+
+### UI-S455-1
+Status: actief
+Bron: sessie 455
+Besluit: `TdOnlineTournamentPanel` toont bij elke HTTP `400`-response de foutcode plus eventuele `message`/`details` uit de backend-JSON —
+Reden: maakt schema-validatiefouten zoals `INVALID_MOVEMENT` direct diagnosticeerbaar voor de TD.
+
+### UI-S456-1
+Status: actief
+Bron: sessie 456
+Besluit: Het lokale TD-adresboek draait uitsluitend in `localStorage` en gebruikt een custom window-event (`mybridge:td-addressbook-updated`) voor synchronisatie tussen `TdDashboard` en `TdOnlineTournamentPanel` —
+Reden: houdt bestaande component-props compatibel en waarborgt dat er nul extra persoonsgegevens naar Cloudflare worden verstuurd.
+
+### UI-S456-2
+Status: actief
+Bron: sessie 456
+Besluit: `Wis lokaal adresboek` gebruikt een inline bevestiging in plaats van `window.confirm` —
+Reden: consistent met sandbox-iframe beperkingen en zero layout clutter.
+
+### UI-S457-1
+Status: actief
+Bron: sessie 457
+Besluit: Bij normale overschrijding (`>= 10` records of `>= 50 KB`) verschijnt uitsluitend een zachte banner bovenin het TD-overzicht; de modal opent alleen bij `> 250 KB` of `> 25` paren zonder ooit gemaakte back-up —
+Reden: voorkomt opdringerige popups terwijl grote lokale opslag toch tijdig beschermd wordt.
+
+### UI-S460-1
+Status: actief
+Bron: sessie 460
+Besluit: Wanneer `Eenmalig / invaller` is aangevinkt slaat de TD-aanmelding het paar en de losse namen niet op in het lokale `tdAddressBook` —
+Reden: voorkomt vervuiling van het adresboek door eenmalige combiparen en invallers.
+
+### UI-S461-1
+Status: actief
+Bron: sessie 461
+Besluit: Bij een driemanschap kiest de TD met één klik exact 2 van de 3 spelers (`A & B`, `A & C` of `B & C`) voor de inschrijving, terwijl de 3e speler als reserve behouden blijft voor Stap 5 —
+Reden: voorkomt samengevoegde `"B / C"`-namen op het schema en de uitslag.
+
+### UI-S463-1
+Status: actief
+Bron: sessie 463
+Besluit: Het ronde-overzicht is ondergebracht in een zelfstandige module `RoundScheduleOverview.tsx` die puur lokaal uit `movement` en `seatingDraft` rekent —
+Reden: directe live feedback tijdens het aanpassen van de indeling in Stap 4 zonder extra API-verzoeken en met hergebruik in Stap 5.
+
+### UI-S463-2
+Status: actief
+Bron: sessie 463
+Besluit: Print-opmaak gebruikt Tailwind `print:`-klassen (`print:hidden`, `print:bg-white`, `print:border-slate-400`) zonder apart CSS-bestand —
+Reden: houdt de styling conform projectconventies volledig in Tailwind CSS.
+
+### UI-S465-1
+Status: actief
+Bron: sessie 465
+Besluit: Spellenoverzicht in Stap 3 hergebruikt een lokale hand-formatter zonder import uit `TdDashboard.tsx` —
+Reden: voorkomt circulaire imports tussen `TdDashboard` en `TdOnlineTournamentPanel`.
+
+### UI-S465-2
+Status: actief
+Bron: sessie 465
+Besluit: De preflight-check is bewust niet-blokkerend —
+Reden: de TD ziet directe waarschuwingen vóór start/volgende ronde zonder het testen of noodingrepen te blokkeren.
+
+### UI-S468-1
+Status: actief
+Bron: sessie 468
+Besluit: `LiveBoardResultsOverview` staat zowel in Stap 5 als direct boven `POST /finalize` in Stap 6 —
+Reden: TD ziet live én vóór afsluiten of alle verwachte borden compleet zijn.
+
+### UI-S469-1
+Status: actief
+Bron: sessie 469
+Besluit: Bestaande `data-testid="td-online-copy-link-${pairId}"` behouden —
+Reden: achterwaartse compatibiliteit met `test/sessie451OnlineTournamentsFixes.test.tsx`.
+
+### UI-S470-1
+Status: actief
+Bron: sessie 470
+Besluit: In toernooi-modus is `live-exit-btn` verborgen en blijft uitsluitend `live-switch-player-btn` zichtbaar in de kop —
+Reden: voorkomt dat toernooideelnemers per ongeluk naar de vrije-tafel-lobby gaan of robots/stoelen wijzigen, terwijl een foutieve partnerkeuze direct te herstellen blijft.
+
+### UI-S471-1
+Status: actief
+Bron: sessie 471
+Besluit: `Mail paar` gebruikt het lokale TD-adresboek en blijft uitgeschakeld als er geen geldig e-mailadres bekend is; `buildSafeMailtoUrl` stript CR/LF-tekens —
+Reden: voorkomt lege e-mailacties en header-injectie in `mailto:`-links.
+
+### UI-S474-1
+Status: actief
+Bron: sessie 474
+Besluit: Popovers bij het `?`-icoontje worden `absolute` gepositioneerd en met `invisible opacity-0` geschakeld in plaats van conditioneel renderen —
+Reden: voldoet strikt aan Zero Layout Shift uit `docs/ui-standaard.md` en houdt de drie kaarten op alle viewports visueel rustig zonder subtitels.
+
+### UI-S474-2
+Status: actief
+Bron: sessie 474
+Besluit: Bestaande test `test/sessie260StartschermEnFeedback.test.tsx` (regels voor `kaart2Knop` in NL/EN/FR) bewust bijgewerkt van `Naar Toernooien` / `Go to Tournaments` / `Voir les tournois` naar `Toernooien (tegen bots)` / `Tournaments (vs bots)` / `Tournois (contre bots)` (Protocol B6.3) —
+Reden: expliciete tekstwijziging uit Sessie 474 om onderscheid met online toernooien te verduidelijken.
+
+### UI-S477-1
+Status: actief
+Bron: sessie 477
+Besluit: De knop `Opnieuw willekeurig indelen` wordt alleen getoond vóór aanvang van ronde 1 —
+Reden: voorkomt onbedoeld herindelen van een lopend of afgerond toernooi.
+
+### UI-S478-1
+Status: actief
+Bron: sessie 478
+Besluit: Elke toernooikaart toont exact één passende speler-CTA of neutrale melding per status (`OPEN`, `CLOSED`, `RUNNING`, `FINISHED`) —
+Reden: voorkomt dat spelers zich proberen in te schrijven op een gesloten, lopend of afgesloten toernooi.
+
+### UI-S478-2
+Status: actief
+Bron: sessie 478
+Besluit: TD-beheer blijft in een apart afgescheiden rechterblok met scheidingslijn —
+Reden: voorkomt status- en rolverwarring tussen speler- en TD-acties.
+
+### UI-S480-1
+Status: actief
+Bron: sessie 480
+Besluit: De bevestigingsdialoog toont een extra waarschuwing bij status `RUNNING` —
+Reden: verkleint het risico dat een actief toernooi tijdens een echte zitting per ongeluk wordt verwijderd.
+
+### UI-S481-1
+Status: actief
+Bron: sessie 481
+Besluit: Het **Arbiter-paneel** wordt uitsluitend getoond als een geldig `tdk_...`-token actief is (`isTournamentTdToken`) en `buildTdGoToTableUrl` zet nooit een `tdk_...`-token in de URL —
+Reden: voorkomt dat spelers arbiteracties zien of geheimen via URL's lekken.
+
+### UI-S481-2
+Status: actief
+Bron: sessie 481
+Besluit: De **Ga naar tafel**-weergave in het TD-overzicht gebruikt `formatDisplayTableId` zodat tafels als `T1` worden getoond in plaats van `<tournamentId>-T1` —
+Reden: consistent met Sessie 476c.
+
+### UI-S484-1
+Status: actief
+Bron: sessie 484
+Besluit: TD-chatberichten krijgen een distincte amberkleurige `TD`-badge en de chathistorie blijft na het afhandelen van de oproep read-only zichtbaar —
+Reden: direct onderscheid tussen arbiter en spelers en behoud van context na afhandeling.
+
+### UI-S485-1
+Status: actief
+Bron: sessie 485
+Besluit: Arbiter- en TD-chatfoutmeldingen in `LiveBridgeTable` tonen het HTTP-statusnummer en de backend-foutcode achter de gelokaliseerde melding —
+Reden: maakt integratie- en netwerkfouten direct diagnoseerbaar voor TD en ontwikkelaar zonder DevTools.
+
+### UI-S486-1
+Status: actief
+Bron: sessie 486
+Besluit: `LiveBridgeTable` hergebruikt `isFullscreenOndersteund` en de bestaande `speeltafel.volledigScherm*`-vertalingen uit `GameTable` —
+Reden: geen duplicatie van browser-ondersteuningschecks of vertalingen tussen offline en online tafels.
+
+### UI-S487-1
+Status: actief
+Bron: sessie 487
+Besluit: Verwijderacties in het TD-adresboek gebruiken een inline 2-staps bevestiging (`Trash2` → `Bevestig` / annuleren) in plaats van browser-`confirm` —
+Reden: sneller, rustiger en werkt consistent in web én desktop/Electron.
+
+### UI-S488-1
+Status: actief
+Bron: sessie 488
+Besluit: Het lokale TD-adresboek staat als eigen inklapbare kaart (`td-addressbook-panel`) direct boven `⚙ Geavanceerd / Debug` in `TdDashboard` —
+Reden: het adresboek is een zelfstandige TD-werktool los van individuele toernooien en hoort niet verstopt te zitten in Debug.
+
+### UI-S489-1
+Status: actief
+Bron: sessie 489
+Besluit: De spelerskeuze in `TdAddressBookPairsSection` gebruikt een native `<datalist>` op de drie spelersvelden —
+Reden: directe keuze uit bestaande spelers én vrij typen van nieuwe namen zonder extra modal of layout-shift.
+
+### UI-S490-1
+Status: actief
+Bron: sessie 490
+Besluit: Legacy-paren zonder `id` gebruiken `pairDedupKey` als fallback voor beheeracties (`Bewerken`, `Verwijderen`) —
+Reden: ook oudere localStorage-/importbestanden moeten volledig beheerbaar blijven.
+
+### UI-S494-1
+Status: actief
+Bron: sessie 494
+Besluit: Herstarten van een lopend toernooi vereist altijd een niet-lege boodschap in `td-broadcast-panel` gevolgd door een 2e bevestigingsklik —
+Reden: voorkomt per ongeluk herstarten en informeert alle verbonden spelers direct.
+
+### UI-S497-1
+Status: actief
+Bron: sessie 497
+Besluit: Paren onder het minimum aantal zittingen blijven zichtbaar onderaan de tabel met rang `—` en badge `buiten mededinging` —
+Reden: transparant voor TD en spelers zonder het officiële eindklassement te verstoren.
+
+### UI-S498-1
+Status: actief
+Bron: sessie 498
+Besluit: Vervang `formatOnlineTournamentApiError(err, taal)` in `TdCompetitionsPanel.tsx` door `formatCompetitionApiError(err, translate)` met `getOnlineTournamentErrorKey` —
+Reden: `baseLabel` moet een vertaalde foutmelding zijn in plaats van de ISO-taalcode `nl`/`en`/`fr`, consistent met `TdOnlineTournamentPanel.tsx`.
+
+### UI-S498-2
+Status: actief
+Bron: sessie 498
+Besluit: Hergebruik bestaande `onlineTournaments.errorTdAuthRequired` en `onlineTournaments.errorGeneric` sleutels (NL/EN/FR reeds compleet) —
+Reden: geen dubbele vertaalsleutels nodig.
+
+### UI-S501-1
+Status: actief
+Bron: sessie 501
+Besluit: Toon het aantal goedgekeurde paren (`td-approved-count-badge`) in de bovenbalk van `TdOnlineTournamentPanel` en wachtende inschrijvingen op de toernooikaart in `OnlineTournamentsView` —
+Reden: de TD ziet zowel tijdens plannen/inschrijven als in het overzicht in één oogopslag de actuele bezetting zonder te hoeven scrollen.
+
+### UI-S502-1
+Status: actief
+Bron: sessie 502
+Besluit: Tel robotparen apart van echte paren in `td-approved-count-badge` met een eigen `+1 robot`-badge en directe verwijderknop in Stap 4 —
+Reden: de TD ziet zo meteen of er nog plek is voor een last-minute echt paar en kan de robots voor de start direct weghalen.
+
+### UI-S504-1
+Status: actief
+Bron: sessie 504
+Besluit: Koppel `canReshuffleSeating` uitsluitend aan `status !== 'RUNNING' && status !== 'FINISHED'` —
+Reden: ook nadat een toernooi is teruggezet van `RUNNING` naar `CLOSED`/`OPEN` moet de TD de indeling opnieuw willekeurig kunnen schudden.
+
+### UI-S507-1
+Status: actief
+Bron: sessie 507
+Besluit: Toon de tafelchat in `LiveBridgeTable` altijd in `isTdArbiterMode` en start hem open bij een actieve `initialOpenTdCall` —
+Reden: tijdens het afhandelen van een oproep moet de TD de chat direct en zonder extra klik zien.
+
+### UI-S509-1
+Status: actief
+Bron: sessie 509
+Besluit: Gebruik `el.scrollTop = el.scrollHeight` op de chatcontainer (`live-chat-messages`) in plaats van `scrollIntoView` —
+Reden: houdt het nieuwste bericht direct zichtbaar zonder ongewenste verticale scroll/layout shift van de speeltafel.
+
+### UI-S511-1
+Status: actief
+Bron: sessie 511
+Besluit: Bewaar het laatst weggeklikte `tdAnnouncement.id` per toernooi in `localStorage` —
+Reden: voorkomt dat oude TD-broadcastberichten bij elke refresh of tafelwissel opnieuw op het speelscherm verschijnen.
+
+### UI-S524-1
+Status: actief
+Bron: sessie 524
+Besluit: Verrijk `runtimeTables` client-side met paarlabels uit het loopschema, de indeling en de inschrijvingen wanneer de backend alleen status/currentBoard meestuurt —
+Reden: geeft de TD in Stap 5 direct volledig tafeloverzicht zonder extra backend-wijziging.
+
+### UI-S525-1
+Status: actief
+Bron: sessie 525
+Besluit: Bouw het TD-handboek als interactieve `TdHandbookModal` met contextuele stap-hulp, klikbare checklist en printbare naslagwerk-tab (NL/EN/FR) —
+Reden: geeft zowel beginnende als ervaren wedstrijdleiders direct hulp bij de knoppen zonder externe documentatie te hoeven opzoeken.
+
+### UI-S526-1
+Status: actief
+Bron: sessie 526
+Besluit: Zet de huidige release op `Alpha 2.0.0` en toon eerdere changelogs (`Alpha 1.2.0`) ingeklapt onderaan het Over-tabblad `Nieuw in 2.0.0` —
+Reden: houdt het scherm overzichtelijk zonder eerdere release-historie kwijt te raken.
+
+### UI-S526-2
+Status: actief
+Bron: sessie 526
+Besluit: Voeg compacte, inklapbare `?`-helpblokjes toe in Online toernooien (speler), Competities en TD-adresboek —
+Reden: geeft directe houvast zonder de interface druk te maken.
 <!-- END GENERATED DECISIONS -->
 
 

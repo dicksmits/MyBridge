@@ -433,5 +433,116 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 413 | "Sessie 413 (na Alpha 1.1.0) — Fijnslijpen biedscherm, grotere kaarten & fullscreen-tip" | ui | 9 | – |
 | 414 | "Sessie 414 (na Alpha 1.1.0) — Handwerkplaats: batch-generatie (1–100 spellen) & PBN-export" | ui | 8 | – |
 | 415 | "Sessie 415 (na Alpha 1.2.0) — Netwerk-test achter dev-modus & release-notities Alpha 1.2.0" | ui | 4 | – |
+| 416 | "Sessie 416 (na Alpha 1.2.0) — Dunne Cloudflare Durable Object WebSocket-client (protocol v1)" | ui | 8 | – |
+| 417 | "Sessie 417 (na Alpha 1.2.0) — Beurtoverdracht via payload.nextTurn bij live events" | ui | 2 | – |
+| 418 | "Sessie 418 (na Alpha 1.2.0) — Open dummy besturen door de leider" | ui | 2 | – |
+| 419 | "Sessie 419 (na Alpha 1.2.0) — URL-tokens verplaatsen van ? naar # en token-redactie" | ui | 6 | – |
+| 420 | "Sessie 420 (na Alpha 1.2.0) — UI-upgrade van LiveBridgeTable.tsx" | ui | 4 | – |
+| 421 | "Sessie 421 (na Alpha 1.2.0) — TD- & Beheerdersoverzicht (TdDashboard.tsx)" | ui | 5 | – |
+| 422 | "Sessie 422 (na Alpha 1.2.0) — Overzicht tafeltoewijzingen & stoelnamen in TdDashboard.tsx" | ui | 2 | – |
+| 423 | "Sessie 423 (na Alpha 1.2.0) — Uitnodigingslinks & QR-codes per stoel in TdDashboard.tsx" | ui | 3 | – |
+| 424 | "Sessie 424 (na Alpha 1.2.0) — Toernooi-overzicht, laden van bestaande tafels & afronden in TdDashboard.tsx" | ui | 4 | – |
+| 425 | "Sessie 425 (na Alpha 1.2.0) — Mitchell-sleutels & isDoorgeeftafel-normalisatie" | tournaments | 3 | – |
+| 426 | "Sessie 426 (na Alpha 1.2.0) — TdDashboard koppeling aan /pairs, /movement en /rounds/:n/generate" | ui | 8 | – |
+| 427 | "Sessie 427 (na Alpha 1.2.0) — TD (Wedstrijdleider)-tab in Voorkeuren voor wedstrijdserver (Worker-URL)" | ui | 5 | – |
+| 428 | "Sessie 428 (na Alpha 1.2.0) — Ronde-overgang, pauzeren/hervatten, uitslagen/flags & automatische paren-sync in TdDashboard.tsx" | ui | 13 | – |
+| 429 | "Sessie 429 (na Alpha 1.2.0) — Vaste spelerlinks (playerToken) & automatisch doorschuiven via /player-seat" | ui | 7 | – |
+| 430 | "Sessie 430 (na Alpha 1.2.0) — Automatisch doorschuiven op WebSocket-event round_changed" | ui | 4 | – |
+| 431 | "Sessie 431 (na Alpha 1.2.0) — TD-login (Bearer), ownerTdId, spelhash/audit, DD-analyse & PBN-exports" | ui | 13 | – |
+| 432 | "Sessie 432 (na Alpha 1.2.0) — DD cache-invalidatie, dode netwerk-modal weg & paar-PBN labels" | ui | 10 | – |
+| 433 | "Sessie 433 (na Alpha 1.2.0) — Live speeltafel rotatie, dummy, highlights, sortering & taal" | ui | 15 | – |
+| 434 | "Sessie 434 (na Alpha 1.2.0) — Daylong / Challenge-modus (Z tegen lokale bots)" | ui | 7 | – |
+| 435 | "Sessie 435 (na Alpha 1.2.0) — TD spellen voorinvullen, online spelgroepsortering & PBN DD-matrix" | ui | 6 | – |
+| 436 | "Sessie 436 (na Alpha 1.2.0) — Daily Challenge-ranglijst met datum, fieldSize, MP% en IMP" | ui | 6 | – |
+| 437 | "Sessie 437 (na Alpha 1.2.0) — Self-service 4p netwerktafels (lobby, aanmaken & join)" | ui | 11 | – |
+| 438 | "Sessie 438 (na Alpha 1.2.0) — Live tafel-info, robotstoelen en actingSeat" | tournaments | 8 | – |
+| 439 | "Sessie 439 (na Alpha 1.2.0) — Automatische bot-executor op netwerktafels" | tournaments | 9 | – |
+| 440 | "Sessie 440 (na Alpha 1.2.0) — Centrale Worker-URL configuratie" | tournaments | 5 | – |
+| 441 | "Sessie 441 (na Alpha 1.2.0) — Privacy, auth-grenzen en build-time debug flag" | tournaments | 5 | – |
+| 442 | "Sessie 442 (na Alpha 1.2.0) — Toeschouwer in lobby, Open/Privé-toggle en X-Seat-Token" | tournaments | 6 | – |
+| 443 | "Sessie 443 (na Alpha 1.2.0) — Sync protocol.ts + Alerts & uitleg in de UI" | tournaments | 4 | – |
+| 444 | "Sessie 444 (na Alpha 1.2.0) — Alerts & uitleg fixes, POST /leave en timeout-banners" | tournaments | 5 | – |
+| 445 | "Sessie 445 (na Alpha 1.2.0) — Tafelchat op casual netwerktafels" | tournaments | 4 | – |
+| 446 | "Sessie 446 (na Alpha 1.2.0) — Losgekoppelde stoel vrijgeven (POST /release)" | tournaments | 6 | – |
+| 447 | "Sessie 447 (na Alpha 1.2.0) — Menselijke dummy speelt beide handen bij robot-leider" | tournaments | 3 | – |
+| 448 | "Sessie 448 (na Alpha 1.2.0) — Clubzitting-PBN's met paarselectie en rotatie naar NZ op casual tafels" | tournaments | 12 | – |
+| 449 | "Sessie 449 (na Alpha 1.2.0) — Sessieoverzicht-modal voor casual netwerktafels" | ui | 4 | – |
+| 450 | "Sessie 450 (na Alpha 1.2.0) — Online toernooien, inschrijvingen, herstelcodes & TD-koppeling" | ui | 5 | – |
+| 451 | "Sessie 451 (na Alpha 1.2.0) — Online toernooien fixes, echt statusbeheer, QR-modus & spelerslinks" | ui | 5 | – |
+| 452 | "Sessie 452 (na Alpha 1.2.0) — 7-stappen TD-flowchart, rol-afscherming & voorbereiding (Deel 1/3)" | ui | 5 | – |
+| 453 | "Sessie 453 (na Alpha 1.2.0) — 7-stappen TD-flowchart Deel 2/3: spelen, afsluiten & resultaten" | ui | 4 | – |
+| 454 | "Sessie 454 (na Alpha 1.2.0) — Herontwerp TD-dashboard Deel 3/3: fysieke modus scheiden & opruimen" | ui | 3 | – |
+| 455 | "Sessie 455 (na Alpha 1.2.0) — PUT /tournaments/:id/movement backend-contract & foutdetails (INVALID_MOVEMENT)" | tournaments | 5 | – |
+| 456 | "Sessie 456 (na Alpha 1.2.0) — TD handmatig paren inschrijven (by-td) & lokaal TD-adresboek" | tournaments | 5 | – |
+| 457 | "Sessie 457 (na Alpha 1.2.0) — Back-upwaarschuwing voor lokale data & centrale export" | ui | 5 | – |
+| 458 | "Sessie 458 (na Alpha 1.2.0) — Volledige boards- en PBN-payload voor PUT /tournaments/:id/boards" | tournaments | 4 | – |
+| 459 | "Sessie 459 (na Alpha 1.2.0) — PUT /tournaments/:id/boards uitgelijnd op TournamentDO StoredBoards" | tournaments | 1 | – |
+| 460 | "Sessie 460 (na Alpha 1.2.0) — Ontbrekende i18n-sleutels, invallers & driemanschap in + Paar toevoegen" | ui | 4 | – |
+| 461 | "Sessie 461 (na Alpha 1.2.0) — Driemanschap 2-uit-3 paarselectie & reserve bij Stoel vervangen" | ui | 4 | – |
+| 462 | "Sessie 462 (na Alpha 1.2.0) — PUT /tournaments/:id/seating uitgelijnd op pairSeating-contract" | tournaments | 4 | – |
+| 463 | "Sessie 463 (na Alpha 1.2.0) — Overzicht ronden (Tafel × Ronde-matrix & Per paar) in Stap 4 en Stap 5" | ui | 4 | – |
+| 464 | "Sessie 464 (na Alpha 1.2.0) — Conflict-vrije spelgroep-herberekening in online 7-stappen flowchart" | tournaments | 5 | – |
+| 465 | "Sessie 465 (na Alpha 1.2.0) — Fysieke zaalmodus uitfaseren & online 7-stappen tools verbeteren" | tournaments | 5 | – |
+| 466 | "Sessie 466 (na Alpha 1.2.0) — Oude fysieke TD-flow definitief opruimen" | tournaments | 0 | – |
+| 467 | "Sessie 467 (na Alpha 1.2.0) — Simulatiescript & board-results client-contract" | tournaments | 3 | – |
+| 468 | "Sessie 468 (na Alpha 1.2.0) — Legacy helpers opruimen & board-results UI aansluiten" | tournaments | 5 | – |
+| 469 | "Sessie 469 (na Alpha 1.2.0) — TD-adresboek groepen, bulk inschrijven, unieke paar-links & vaste stoelkeuze" | tournaments | 10 | – |
+| 470 | "Sessie 470 (na Alpha 1.2.0) — Toernooideelnemer direct op juiste stoel aan tafel (bypass vrije lobby)" | tournaments | 12 | – |
+| 471 | "Sessie 471 (na Alpha 1.2.0) — Superadmin TD-beheer (?superadmin=1) & distributie van paar-links" | tournaments | 15 | – |
+| 472 | "Sessie 472 (na Alpha 1.2.0) — Superadmin wachtwoord-reset & toernooi-overdracht" | tournaments | 9 | – |
+| 473 | "Sessie 473 (na Alpha 1.2.0) — Eigen loopschema’s in localStorage, JSON-backup/delen & NBB-import" | tournaments | 4 | – |
+| 474 | "Sessie 474 (na Alpha 1.2.0) — Spelmodi verduidelijken op de hoofdpagina" | ui | 5 | – |
+| 475 | "Sessie 475 (na Alpha 1.2.0) — Frontend DD-berekening, cache, PBN round-trip & PUT /boards" | tournaments | 4 | – |
+| 476 | "Sessie 476 (na Alpha 1.2.0) — Fix tournamentId, X-TD-Token & tableId-scheiding" | tournaments | 12 | – |
+| 477 | "Sessie 477 (na Alpha 1.2.0) — Willekeurig indelen & datamodel competitie-ontmoetingen" | tournaments | 6 | – |
+| 478 | "Sessie 478 (na Alpha 1.2.0) — Statusafhankelijke knoppen in Toernooioverzicht" | ui | 5 | – |
+| 479 | "Sessie 479 (na Alpha 1.2.0) — Fallback voor optionele TD-weergavenaam" | tournaments | 2 | – |
+| 480 | "Sessie 480 (na Alpha 1.2.0) — Superadmin-knop Verwijder toernooi in overzicht" | tournaments | 6 | – |
+| 481 | "Sessie 481 (na Alpha 1.2.0) — UI voor TD / arbiter roepen + ingrijpen aan toernooitafels" | tournaments | 7 | – |
+| 482 | "Sessie 482 (na Alpha 1.2.0) — Voorkom onnodige join op bezette stoel na herconnect/restart" | tournaments | 5 | – |
+| 483 | "Sessie 483 (na Alpha 1.2.0) — Sync TD-arbiter endpoints, auto-join spec en tdCall/tdStatusMessage met MyBridge-tables" | tournaments | 5 | – |
+| 484 | "Sessie 484 (na Alpha 1.2.0) — TD-chat aan toernooitafels tijdens actieve oproep (Optie 1)" | tournaments | 4 | – |
+| 485 | "Sessie 485 (na Alpha 1.2.0) — Toon exacte backend-foutcodes bij TD-arbiter en TD-chat acties" | tournaments | 0 | – |
+| 486 | "Sessie 486 (na Alpha 1.2.0) — Fullscreen-knop op alle netwerktafels" | ui | 3 | – |
+| 487 | "Sessie 487 (na Alpha 1.2.0) — Strak TD-adresboekbeheer: CRUD en verwijderen voor spelers, paren/driemanschappen en groepen" | tournaments | 4 | – |
+| 488 | "Sessie 488 (na Alpha 1.2.0) — Lokaal TD-adresboek als zelfstandige kaart buiten Geavanceerd / Debug" | ui | 1 | – |
+| 489 | "Sessie 489 (na Alpha 1.2.0) — Spelers kiezen uit adresboek bij aanmaken/bewerken van paren" | ui | 1 | – |
+| 490 | "Sessie 490 (na Alpha 1.2.0) — TD-adresboek lifecycle: paren verwijderen (ook legacy), cascades en verhuizen tussen groepen" | tournaments | 5 | – |
+| 491 | "Sessie 491 (na Alpha 1.2.0) — Begeleide 7-stappen TD-toernooiflow met ontbrekende-voorwaarde meldingen" | tournaments | 4 | – |
+| 492 | "Sessie 492 (na Alpha 1.2.0) — Voorkom dat 2-uit-3 opstelling uit een driemanschap als los paar wordt opgeslagen" | tournaments | 2 | – |
+| 493 | "Sessie 493 (na Alpha 1.2.0) — Praktijksituatie driemanschap naast vaste paren met overlappende spelers" | tournaments | 1 | – |
+| 494 | "Sessie 494 (na Alpha 1.2.0) — Toernooi-broadcast en herstart met verplichte boodschap" | tournaments | 4 | – |
+| 495 | "Sessie 495 (na Alpha 1.2.0) — Totaalstand in Stap 7 (results.standings)" | tournaments | 2 | – |
+| 496 | "Sessie 496 (na Alpha 1.2.0) — Zelfstandige Competities-kaart in TD-dashboard" | tournaments | 3 | – |
+| 497 | "Sessie 497 (na Alpha 1.2.0) — Competitieregels, driemanschappen (teams) en buiten mededinging" | tournaments | 4 | – |
+| 498 | "Sessie 498 (na Alpha 1.2.0) — Vertaalde foutmeldingen in Competities-paneel" | tournaments | 2 | – |
+| 499 | "Sessie 499 (na Alpha 1.2.0) — Auth-headers meesturen op GET /competitions/:id" | tournaments | 2 | – |
+| 500 | "Sessie 500 (na Alpha 1.2.0) — Robotpaar inzetten bij stilzit (BYE) zonder eindstand" | tournaments | 4 | – |
+| 501 | "Sessie 501 (na Alpha 1.2.0) — Aantal ingeschreven en wachtende paren direct zichtbaar" | ui | 2 | – |
+| 502 | "Sessie 502 (na Alpha 1.2.0) — Onderscheid echte paren en robotparen in tellers" | ui | 2 | – |
+| 503 | "Sessie 503 (na Alpha 1.2.0) — Alle goedgekeurde paren tonen in Stap 4" | tournaments | 1 | – |
+| 504 | "Sessie 504 (na Alpha 1.2.0) — Willekeurig indelen weer zichtbaar na terugzetten naar Gesloten" | ui | 2 | – |
+| 505 | "Sessie 505 (na Alpha 1.2.0) — Review-flag board-payload afgestemd op backend" | tournaments | 1 | – |
+| 506 | "Sessie 506 (na Alpha 1.2.0) — Fallback tableId GENERAL bij aanmaken review-flag" | tournaments | 1 | – |
+| 507 | "Sessie 507 (na Alpha 1.2.0) — TD-chat altijd zichtbaar en direct open bij oproep" | ui | 2 | – |
+| 508 | "Sessie 508 (na Alpha 1.2.0) — X-TD-Token meesturen bij TD spec-join op toernooitafel" | tournaments | 1 | – |
+| 509 | "Sessie 509 (na Alpha 1.2.0) — Tafelchat scrolt automatisch naar nieuwste bericht" | ui | 1 | – |
+| 510 | "Sessie 510 (na Alpha 1.2.0) — Flag oplossen in Stap 5 sluit oproep op spelerstafel" | tournaments | 1 | – |
+| 511 | "Sessie 511 (na Alpha 1.2.0) — Gesloten TD-broadcastbericht persistent onthouden" | ui | 1 | – |
+| 512 | "Sessie 512 (na Alpha 1.2.0) — Broadcast-bericht wissen op alle tafels" | tournaments | 4 | – |
+| 513 | "Sessie 513 (na Alpha 1.2.0) — Frequentietabellen (travellers) per spel in Stap 6 en 7" | tournaments | 3 | – |
+| 514 | "Sessie 514 (na Alpha 1.2.0) — Frequentietabellen voor spelers na afloop" | tournaments | 1 | – |
+| 515 | "Sessie 515 (na Alpha 1.2.0) — finalizeOnlineTournament leest results.standings" | tournaments | 1 | – |
+| 516 | "Sessie 516 (na Alpha 1.2.0) — Paar-PBN download in Stap 7 leest pbnExport.pbnText" | tournaments | 1 | – |
+| 517 | "Sessie 517 (na Alpha 1.2.0) — Verrijk Zittings- en Paar-PBN met ScoreTable en paarresultaten" | import-export | 2 | – |
+| 518 | "Sessie 518 (na Alpha 1.2.0) — Lichte anti-cheat helper (apparaat-hash & focusverlies)" | tournaments | 2 | – |
+| 519 | "Sessie 519 (na Alpha 1.2.0) — TD-only integriteitssignalen in Stap 5 en client" | tournaments | 3 | – |
+| 520 | "Sessie 520 (na Alpha 1.2.0) — Live integriteitssignalen vanuit LiveBridgeTable" | tournaments | 1 | – |
+| 521 | "Sessie 521 (na Alpha 1.2.0) — Verouderde testassertions bijgewerkt na volledige testrun (B6)" | process | 0 | – |
+| 522 | "Sessie 522 (na Alpha 1.2.0) — Stuur seatLabel mee bij integriteitssignalen" | tournaments | 1 | – |
+| 523 | "Sessie 523 (na Alpha 1.2.0) — Actieve tafels normaliseren uit runtime.tables object-map & tafelKolom i18n" | tournaments | 2 | – |
+| 524 | "Sessie 524 (na Alpha 1.2.0) — Vul paarlabels in bij actieve tafels in Stap 5" | ui | 1 | – |
+| 525 | "Sessie 525 (na Alpha 1.2.0) — Interactief TD-handboek & Stap 3 DD-tekst" | ui | 4 | – |
+| 526 | "Sessie 526 (Alpha 2.0.0) — Over & Credits, release-changelog en contextuele helps" | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

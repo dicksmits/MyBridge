@@ -39,6 +39,12 @@ import {
   maakClubavondReferentie,
   type ClubavondSpeelContext,
 } from '../../engine/tournament/clubavondReplay';
+import {
+  ChallengeCompactOverlayHint,
+  ChallengeStandingsCard,
+  type ChallengeSubmitStatus,
+} from './ChallengePanel';
+import type { ChallengeErrorCode, ChallengeStandingEntry } from '../../network/challengeClient';
 import { RotateCcw, Eye, Flag, Lightbulb, Undo2, ShieldCheck, Check, Terminal, X, ArrowLeft, Settings, BarChart3, Trophy, ChevronsLeftRight, ChevronsRightLeft, Maximize2, Minimize2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface FullscreenDocumentLike {
@@ -214,6 +220,9 @@ export interface GameTableProps {
     declarer?: 'N' | 'S' | 'E' | 'W';
     tricks?: number;
     openingLead?: string;
+    finalContract?: FinalContract | null;
+    tricksWon?: { NS: number; EW: number };
+    isClaim?: boolean;
   }) => void;
   onTerugNaarToernooi?: () => void;
   onTerugNaarOverzicht?: () => void;
@@ -246,7 +255,30 @@ export interface GameTableProps {
     height: number;
   };
   clubavondContext?: ClubavondSpeelContext | null;
+  challengeContext?: GameTableChallengeContext | null;
   pbnReeks?: PbnReeksNavigatie;
+}
+
+export interface GameTableChallengeContext {
+  challengeId: string;
+  boardNo: number;
+  playerId: string;
+  submitStatus: ChallengeSubmitStatus;
+  serverScoreNs: number | null;
+  submitErrorCode: ChallengeErrorCode | null;
+  submitErrorMessage?: string;
+  standings: readonly ChallengeStandingEntry[];
+  fieldSize?: number | null;
+  standingsLoading: boolean;
+  standingsErrorCode: ChallengeErrorCode | null;
+  standingsErrorMessage?: string;
+  onRetrySubmit: () => void;
+  onRefreshStandings: () => void;
+  onNextBoard?: () => void;
+  nextBoardLoading?: boolean;
+  nextBoardErrorCode?: ChallengeErrorCode | null;
+  nextBoardErrorMessage?: string;
+  onExitChallenge?: () => void;
 }
 
 export interface PbnReeksNavigatie {
@@ -653,6 +685,7 @@ export function GameTable({
   onBoardNumberChange,
   viewportOverride,
   clubavondContext = null,
+  challengeContext = null,
   pbnReeks,
 }: GameTableProps): ReactElement {
   const kanTerugNaarToernooi = Boolean(onTerugNaarToernooi) && isToernooiModus !== false;
@@ -852,6 +885,10 @@ export function GameTable({
 
   const { t, taal } = useTranslation();
   const eindscorePrimaireActie = () => {
+    if (challengeContext?.onNextBoard) {
+      challengeContext.onNextBoard();
+      return;
+    }
     if (pbnReeks && pbnReeks.totaal > 1) {
       if (heeftVolgendPbnSpel) {
         pbnReeks.onVolgend();
@@ -862,8 +899,11 @@ export function GameTable({
     }
     handleNieuwSpel();
   };
-  const eindscorePrimaireLabel =
-    pbnReeks && pbnReeks.totaal > 1
+  const eindscorePrimaireLabel = challengeContext?.onNextBoard
+    ? challengeContext.nextBoardLoading
+      ? t('challenge.volgendBordLaden', { boardNo: challengeContext.boardNo + 1 })
+      : t('challenge.volgendBordKnop', { boardNo: challengeContext.boardNo + 1 })
+    : pbnReeks && pbnReeks.totaal > 1
       ? heeftVolgendPbnSpel
         ? t('speeltafel.pbnReeksVolgendSpelKnop', {
             nr: pbnReeks.huidigIndex + 2,
@@ -2050,6 +2090,10 @@ export function GameTable({
   };
 
   const handleNieuwSpel = () => {
+    if (challengeContext?.onNextBoard) {
+      challengeContext.onNextBoard();
+      return;
+    }
     if (pbnReeks) {
       pbnReeks.onNieuweDeal();
       return;
@@ -2500,6 +2544,9 @@ export function GameTable({
       declarer: declarerLetter,
       tricks: slagenVoorLeider,
       openingLead,
+      finalContract: effectiefContract,
+      tricksWon: { NS: slagenStand.nz, EW: slagenStand.ow },
+      isClaim: isClaimVoltooid,
     });
 
     const geverIdx = SPELERS_NL.indexOf(gever);
@@ -4199,6 +4246,14 @@ export function GameTable({
                                 {t('speeltafel.paarNZ')}: {eindScore.nsScore >= 0 ? `+${eindScore.nsScore}` : eindScore.nsScore} · {t('speeltafel.paarOW')}: {eindScore.ewScore >= 0 ? `+${eindScore.ewScore}` : eindScore.ewScore}
                               </span>
                             </div>
+                            {challengeContext && (
+                              <ChallengeCompactOverlayHint
+                                submitStatus={challengeContext.submitStatus}
+                                serverScoreNs={challengeContext.serverScoreNs}
+                                fieldSize={challengeContext.fieldSize}
+                                standings={challengeContext.standings}
+                              />
+                            )}
                             <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
                               <button
                                 type="button"
@@ -4241,13 +4296,23 @@ export function GameTable({
                                 type="button"
                                 data-testid="eindscore-scoreverloop-drawer-btn"
                                 onClick={() => setIsScoreverloopDrawerOpen(true)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-semibold text-xs cursor-pointer shadow-2xs transition-colors border ${
+                                  challengeContext
+                                    ? 'bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-950 dark:text-amber-100 border-amber-300 dark:border-amber-700'
+                                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600'
+                                }`}
                               >
-                                <BarChart3 className="w-3.5 h-3.5" />
+                                {challengeContext ? (
+                                  <Trophy className="w-3.5 h-3.5 text-[#8A6D14] dark:text-amber-300" />
+                                ) : (
+                                  <BarChart3 className="w-3.5 h-3.5" />
+                                )}
                                 <span>
-                                  {isSpelerProfiel
-                                    ? t('scoreScreen.slagenoverzichtTitel')
-                                    : t('speeltafel.detailsEnScoreverloop')}
+                                  {challengeContext
+                                    ? t('challenge.tussenstandKnop')
+                                    : isSpelerProfiel
+                                      ? t('scoreScreen.slagenoverzichtTitel')
+                                      : t('speeltafel.detailsEnScoreverloop')}
                                 </span>
                               </button>
                             </div>
@@ -4258,9 +4323,11 @@ export function GameTable({
                         isOpen={isScoreverloopDrawerOpen}
                         onClose={() => setIsScoreverloopDrawerOpen(false)}
                         titel={
-                          isSpelerProfiel
-                            ? t('scoreScreen.slagenoverzichtTitel')
-                            : t('speeltafel.detailsEnScoreverloop')
+                          challengeContext
+                            ? t('challenge.resultaatTitel')
+                            : isSpelerProfiel
+                              ? t('scoreScreen.slagenoverzichtTitel')
+                              : t('speeltafel.detailsEnScoreverloop')
                         }
                         maxWidthClass="max-w-2xl"
                         testId="scoreverloop-drawer"
@@ -4340,6 +4407,29 @@ export function GameTable({
                               />
                             );
                           })()}
+                          {challengeContext && (
+                            <ChallengeStandingsCard
+                              challengeId={challengeContext.challengeId}
+                              boardNo={challengeContext.boardNo}
+                              playerId={challengeContext.playerId}
+                              submitStatus={challengeContext.submitStatus}
+                              serverScoreNs={challengeContext.serverScoreNs}
+                              submitErrorCode={challengeContext.submitErrorCode}
+                              submitErrorMessage={challengeContext.submitErrorMessage}
+                              standings={challengeContext.standings}
+                              fieldSize={challengeContext.fieldSize}
+                              standingsLoading={challengeContext.standingsLoading}
+                              standingsErrorCode={challengeContext.standingsErrorCode}
+                              standingsErrorMessage={challengeContext.standingsErrorMessage}
+                              onRetrySubmit={challengeContext.onRetrySubmit}
+                              onRefreshStandings={challengeContext.onRefreshStandings}
+                              onNextBoard={challengeContext.onNextBoard}
+                              nextBoardLoading={challengeContext.nextBoardLoading}
+                              nextBoardErrorCode={challengeContext.nextBoardErrorCode}
+                              nextBoardErrorMessage={challengeContext.nextBoardErrorMessage}
+                              onExitChallenge={challengeContext.onExitChallenge}
+                            />
+                          )}
                           {isSpelerProfiel ? (
                             <ResultaatSlagenOverzicht
                               slagen={resultaatSlagen}
@@ -4435,6 +4525,29 @@ export function GameTable({
                         />
                       );
                     })()}
+                    {challengeContext && (
+                      <ChallengeStandingsCard
+                        challengeId={challengeContext.challengeId}
+                        boardNo={challengeContext.boardNo}
+                        playerId={challengeContext.playerId}
+                        submitStatus={challengeContext.submitStatus}
+                        serverScoreNs={challengeContext.serverScoreNs}
+                        submitErrorCode={challengeContext.submitErrorCode}
+                        submitErrorMessage={challengeContext.submitErrorMessage}
+                        standings={challengeContext.standings}
+                        fieldSize={challengeContext.fieldSize}
+                        standingsLoading={challengeContext.standingsLoading}
+                        standingsErrorCode={challengeContext.standingsErrorCode}
+                        standingsErrorMessage={challengeContext.standingsErrorMessage}
+                        onRetrySubmit={challengeContext.onRetrySubmit}
+                        onRefreshStandings={challengeContext.onRefreshStandings}
+                        onNextBoard={challengeContext.onNextBoard}
+                        nextBoardLoading={challengeContext.nextBoardLoading}
+                        nextBoardErrorCode={challengeContext.nextBoardErrorCode}
+                        nextBoardErrorMessage={challengeContext.nextBoardErrorMessage}
+                        onExitChallenge={challengeContext.onExitChallenge}
+                      />
+                    )}
                   </div>
                   <div className="w-full">
                     {isSpelerProfiel ? (
@@ -4760,6 +4873,30 @@ export function GameTable({
               </button>
             )}
           </div>
+          {challengeContext && (
+            <div className="max-w-xl mx-auto text-left pt-2">
+              <ChallengeStandingsCard
+                challengeId={challengeContext.challengeId}
+                boardNo={challengeContext.boardNo}
+                playerId={challengeContext.playerId}
+                submitStatus="passed_out"
+                serverScoreNs={null}
+                submitErrorCode={null}
+                standings={challengeContext.standings}
+                fieldSize={challengeContext.fieldSize}
+                standingsLoading={challengeContext.standingsLoading}
+                standingsErrorCode={challengeContext.standingsErrorCode}
+                standingsErrorMessage={challengeContext.standingsErrorMessage}
+                onRetrySubmit={challengeContext.onRetrySubmit}
+                onRefreshStandings={challengeContext.onRefreshStandings}
+                onNextBoard={challengeContext.onNextBoard}
+                nextBoardLoading={challengeContext.nextBoardLoading}
+                nextBoardErrorCode={challengeContext.nextBoardErrorCode}
+                nextBoardErrorMessage={challengeContext.nextBoardErrorMessage}
+                onExitChallenge={challengeContext.onExitChallenge}
+              />
+            </div>
+          )}
         </div>
       )}
 

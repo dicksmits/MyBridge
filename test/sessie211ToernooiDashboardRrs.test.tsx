@@ -77,7 +77,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     expect(htmlNl).toContain('Paren (%)');
     expect(htmlNl).toContain('Butler (IMP)');
     expect(htmlNl).toContain('Viertallen (IMP)');
-    expect(renderToStaticMarkup(<TournamentView isDeveloper={true} />)).toContain(
+    expect(renderToStaticMarkup(<TournamentView isDeveloper={true} />)).not.toContain(
       'Competitie Simulator'
     );
 
@@ -90,7 +90,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     expect(htmlEn).toContain('Pairs (%)');
     expect(htmlEn).toContain('Butler (IMP)');
     expect(htmlEn).toContain('Teams (IMP)');
-    expect(renderToStaticMarkup(<TournamentView isDeveloper={true} />)).toContain(
+    expect(renderToStaticMarkup(<TournamentView isDeveloper={true} />)).not.toContain(
       'Competition Simulator'
     );
 
@@ -103,7 +103,7 @@ describe('Sessie 211 — Rustig Toernooidashboard, Compacte Bord-navigatie & Str
     expect(htmlFr).toContain('Paires (%)');
     expect(htmlFr).toContain('Butler (IMP)');
     expect(htmlFr).toContain('Quatre (IMP)');
-    expect(renderToStaticMarkup(<TournamentView isDeveloper={true} />)).toContain(
+    expect(renderToStaticMarkup(<TournamentView isDeveloper={true} />)).not.toContain(
       'Simulateur de compétition'
     );
   });

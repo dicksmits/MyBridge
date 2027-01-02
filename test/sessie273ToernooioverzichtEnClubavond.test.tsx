@@ -331,7 +331,7 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
       }
     });
 
-    it('toont de Competitie Simulator wél in de Developer-rol en ondersteunt directe route /#toernooi/simulator', () => {
+    it('is verhuisd uit TournamentView (ook in Developer-rol) en staat nu in TdDashboard (Sessie 426)', () => {
       userPreferencesStore.werkVoorkeurenBij({
         inspectieModus: 'developer',
         analyseModus: 'developer',
@@ -343,11 +343,10 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         </I18nProvider>
       );
 
-      expect(devHtml).toContain('data-testid="subtab-simulator-dev-btn"');
-      expect(devHtml).toContain('Competitie Simulator');
+      expect(devHtml).not.toContain('data-testid="subtab-simulator-dev-btn"');
       expect(devHtml).not.toContain('Naar Loopschema Simulator');
 
-      // Directe hash-routes /#toernooi/simulator en /#toernooi/clubavond
+      // Directe hash-routes /#toernooi/simulator en /#toernooi/clubavond blijven herkend
       const simSnap = parseSnapshotUitHash('#toernooi/simulator');
       expect(simSnap).toEqual({
         actieveTab: 'spelen',
@@ -364,20 +363,21 @@ describe('Sessie 273 — Toernooioverzicht Herontwerpen, Competitie Simulator Ve
         bordActief: null,
       });
 
-      // Simulator blijft ook direct renderbaar via initialSubTab="simulator"
+      // Oude deep link toont een nette verwijzing naar het TD-scherm
       const directSimHtml = renderToStaticMarkup(
         <I18nProvider initieleTaal="nl">
-          <TournamentView initialSubTab="simulator" />
+          <TournamentView initialSubTab="simulator" onOpenTdDashboard={() => {}} />
         </I18nProvider>
       );
-      expect(directSimHtml).toContain('data-testid="loopschema-importer-paneel"');
+      expect(directSimHtml).toContain('data-testid="simulator-verhuisd-melding"');
+      expect(directSimHtml).toContain('data-testid="open-td-vanuit-toernooi-btn"');
     });
   });
 
   describe('5. Versienummer & UI-standaard documentatie (Alpha 0.273)', () => {
     it('heeft APP_SESSION >= 273 en documenteert Sessie 273 in docs/ui-standaard.md', () => {
       expect(APP_SESSION).toBeGreaterThanOrEqual(273);
-      expect(APP_VERSION).toBe('Alpha 1.2.0');
+      expect(APP_VERSION).toBe('Alpha 2.0.0');
 
       const uiStandaard = fs.readFileSync(
         path.resolve(process.cwd(), 'docs/ui-standaard.md'),
