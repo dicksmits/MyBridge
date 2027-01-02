@@ -883,5 +883,11 @@ Status: actief
 Bron: sessie 518
 Besluit: Laat tempo-variatie buiten de Alpha 2.0.0 MVP en beperk anti-cheat tot zachte TD-signalen op basis van `deviceId`/`deviceSignature`-overlap en focusverlies tijdens eigen beurt —
 Reden: hoge signaal/ruis-verhouding, privacy-vriendelijk en nooit automatisch bestraffend.
+
+### TRN-S519-1
+Status: actief
+Bron: sessie 519
+Besluit: Toon integriteitssignalen uitsluitend in een standaard dichtgeklapt TD-paneel in Stap 5 zonder automatische blokkades of meldingen aan spelers —
+Reden: geeft de TD rustig en objectief inzicht zonder de speelervaring voor normale clubspelers te verstoren.
 <!-- END GENERATED DECISIONS -->
 

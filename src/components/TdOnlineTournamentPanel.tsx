@@ -4175,6 +4175,63 @@ export function TdOnlineTournamentPanel({
               </div>
             </div>
 
+            {/* Lichte TD-only integriteitssignalen (standaard dichtgeklapt) */}
+            <details
+              data-testid="td-integrity-alerts-panel"
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30 p-3 text-xs"
+            >
+              <summary className="flex flex-wrap items-center justify-between gap-2 font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none tabular-nums">
+                <span>
+                  {t('onlineTournaments.tdIntegriteitTitel')} ({(detail?.integrityAlerts ?? []).length})
+                </span>
+              </summary>
+              <div className="mt-2 space-y-1.5">
+                {(detail?.integrityAlerts ?? []).length === 0 ? (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {t('onlineTournaments.tdIntegriteitGeenMeldingen')}
+                  </p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {(detail?.integrityAlerts ?? []).map((alert) => {
+                      const label =
+                        alert.code === 'SAME_BROWSER'
+                          ? t('onlineTournaments.tdIntegriteitZelfdeBrowser')
+                          : alert.code === 'SIMILAR_DEVICE'
+                            ? t('onlineTournaments.tdIntegriteitVergelijkbaarApparaat')
+                            : t('onlineTournaments.tdIntegriteitFocusverlies');
+                      const playersText = alert.players
+                        .map((p) => (p.name ? `${p.name} (${p.seatLabel})` : p.seatLabel || p.pairId))
+                        .join(' / ');
+                      return (
+                        <li
+                          key={alert.id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                alert.severity === 'high'
+                                  ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
+                              }`}
+                            >
+                              {label}
+                            </span>
+                            <span className="text-slate-800 dark:text-slate-100 truncate">
+                              {playersText}
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                            {alert.count}×
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </details>
+
             {renderPreflightWarning()}
 
             {/* Volgende ronde starten + inline bevestiging */}

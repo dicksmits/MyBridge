@@ -225,6 +225,37 @@ export interface OnlinePairResultDetail {
   pbn?: string;
 }
 
+export type IntegrityAlertSeverity = 'low' | 'high';
+export type IntegrityAlertCode = 'SAME_BROWSER' | 'SIMILAR_DEVICE' | 'FOCUS_LOSS';
+
+export interface OnlineIntegrityAlert {
+  id: string;
+  code: IntegrityAlertCode;
+  severity: IntegrityAlertSeverity;
+  players: Array<{
+    pairId: string;
+    seatLabel: string;
+    name?: string;
+  }>;
+  tableId?: string;
+  boardNo?: number;
+  awayCount?: number;
+  awayMs?: number;
+  count: number;
+  firstSeenAt: number;
+  lastSeenAt: number;
+}
+
+export interface OnlineIntegritySignalPayload {
+  type: 'device' | 'focus_loss';
+  tableId?: string;
+  boardNo?: number;
+  deviceId?: string;
+  deviceSignature?: string;
+  awayCount?: number;
+  awayMs?: number;
+}
+
 export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   registrations: OnlineRegistration[];
   pendingCount?: number;
@@ -242,6 +273,7 @@ export interface OnlineTournamentDetail extends OnlineTournamentSummary {
   currentAssignment?: OnlineMovementAssignment | null;
   tables?: OnlineRuntimeTable[];
   flags?: OnlineTournamentFlag[];
+  integrityAlerts?: OnlineIntegrityAlert[];
   standings?: OnlineStandingRow[];
   expiresAt?: string;
   sessionPbn?: string;
@@ -2235,6 +2267,40 @@ export async function fetchOnlineTournamentDetail(
   const expiresAt = asNonEmptyString(data.expiresAt);
   const sessionPbn = asNonEmptyString(data.sessionPbn);
 
+  const rawIntegrityAlerts = Array.isArray(data.integrityAlerts)
+    ? data.integrityAlerts
+    : [];
+  const integrityAlerts: OnlineIntegrityAlert[] = rawIntegrityAlerts
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((obj) => ({
+      id: asNonEmptyString(obj.id) ?? '',
+      code: (
+        obj.code === 'SAME_BROWSER' || obj.code === 'SIMILAR_DEVICE' || obj.code === 'FOCUS_LOSS'
+          ? obj.code
+          : 'FOCUS_LOSS'
+      ) as IntegrityAlertCode,
+      severity: (obj.severity === 'high' ? 'high' : 'low') as IntegrityAlertSeverity,
+      players: Array.isArray(obj.players)
+        ? obj.players
+            .filter((p): p is Record<string, unknown> => Boolean(p && typeof p === 'object'))
+            .map((p) => ({
+              pairId: asNonEmptyString(p.pairId) ?? '',
+              seatLabel: asNonEmptyString(p.seatLabel) ?? '',
+              ...(asNonEmptyString(p.name) ? { name: asNonEmptyString(p.name) } : {}),
+            }))
+        : [],
+      ...(asNonEmptyString(obj.tableId) ? { tableId: asNonEmptyString(obj.tableId) } : {}),
+      ...(asFiniteNumber(obj.boardNo) !== undefined ? { boardNo: asFiniteNumber(obj.boardNo) } : {}),
+      ...(asFiniteNumber(obj.awayCount) !== undefined
+        ? { awayCount: asFiniteNumber(obj.awayCount) }
+        : {}),
+      ...(asFiniteNumber(obj.awayMs) !== undefined ? { awayMs: asFiniteNumber(obj.awayMs) } : {}),
+      count: asFiniteNumber(obj.count) ?? 1,
+      firstSeenAt: asFiniteNumber(obj.firstSeenAt) ?? 0,
+      lastSeenAt: asFiniteNumber(obj.lastSeenAt) ?? 0,
+    }))
+    .filter((a) => Boolean(a.id));
+
   return {
     ...summary,
     role,
@@ -2253,6 +2319,7 @@ export async function fetchOnlineTournamentDetail(
     ...(currentAssignment !== null ? { currentAssignment } : {}),
     ...(tables.length > 0 ? { tables } : {}),
     ...(flags.length > 0 ? { flags } : {}),
+    ...(integrityAlerts.length > 0 ? { integrityAlerts } : {}),
     ...(standings.length > 0 ? { standings } : {}),
     ...(expiresAt ? { expiresAt } : {}),
     ...(sessionPbn ? { sessionPbn } : {}),
@@ -4377,6 +4444,34 @@ function buildBoardResultAuthHeaders(
  * Stuurt altijd `Idempotency-Key` mee (standaard `${tableId}:${round}:${boardNo}`),
  * zodat herhalingen/dubbelklikken `deduplicated: true` opleveren.
  */
+/**
+ * Stuurt een licht, privacy-vriendelijk integriteitssignaal (`device` of `focus_loss`)
+ * naar de backend (`POST /tournaments/:id/integrity-signal`) voor TD-inzage.
+ */
+export async function sendOnlineIntegritySignal(
+  tournamentId: string,
+  participantToken: string,
+  payload: OnlineIntegritySignalPayload,
+  opts?: OnlineTournamentClientOptions
+): Promise<void> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const cleanToken = participantToken.trim();
+  if (!cleanToken) return;
+  const baseUrl = resolveBaseUrl(opts);
+  await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/integrity-signal`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Participant-Token': cleanToken,
+      },
+      body: JSON.stringify(payload),
+    },
+    opts
+  );
+}
+
 export async function postBoardResult(
   tournamentId: string,
   payload: OnlineBoardResultPayload,
