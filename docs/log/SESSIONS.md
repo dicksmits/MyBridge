@@ -540,5 +540,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 520 | "Sessie 520 (na Alpha 1.2.0) — Live integriteitssignalen vanuit LiveBridgeTable" | tournaments | 1 | – |
 | 521 | "Sessie 521 (na Alpha 1.2.0) — Verouderde testassertions bijgewerkt na volledige testrun (B6)" | process | 0 | – |
 | 522 | "Sessie 522 (na Alpha 1.2.0) — Stuur seatLabel mee bij integriteitssignalen" | tournaments | 1 | – |
+| 523 | "Sessie 523 (na Alpha 1.2.0) — Actieve tafels normaliseren uit runtime.tables object-map & tafelKolom i18n" | tournaments | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

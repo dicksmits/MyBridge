@@ -901,5 +901,11 @@ Status: actief
 Bron: sessie 522
 Besluit: Stuur altijd de eigen stoel (`seatLabel`) mee in `POST /tournaments/:id/integrity-signal` —
 Reden: zonder `seatLabel` vielen beide partners van één paar samen op dezelfde `playerKey` in `TournamentDO` en werd `SAME_BROWSER` overgeslagen.
+
+### TRN-S523-1
+Status: actief
+Bron: sessie 523
+Besluit: Normaliseer `runtime.tables` zowel als array als als `Record<tableId, state>` object-map —
+Reden: sluit exact aan op `TournamentDO` zodat de hele rij met **Acties** / **Stoel vervangen** in Stap 5 weer live zichtbaar en bruikbaar is.
 <!-- END GENERATED DECISIONS -->
 

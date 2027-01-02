@@ -3363,16 +3363,26 @@ function normalizeTableStatus(value: unknown): OnlineRuntimeTableStatus {
 }
 
 function normalizeRuntimeTables(raw: unknown): OnlineRuntimeTable[] {
-  if (!Array.isArray(raw)) return [];
+  const entries: Array<[string | undefined, unknown]> = Array.isArray(raw)
+    ? raw.map((item) => [undefined, item])
+    : raw && typeof raw === 'object'
+      ? Object.entries(raw as Record<string, unknown>).sort(([a], [b]) =>
+          a.localeCompare(b, undefined, { numeric: true })
+        )
+      : [];
+  if (entries.length === 0) return [];
   const out: OnlineRuntimeTable[] = [];
-  for (const item of raw) {
+  for (const [mapKey, item] of entries) {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
-    const tableId = asNonEmptyString(obj.tableId) ?? asNonEmptyString(obj.id);
+    const tableId = asNonEmptyString(obj.tableId) ?? asNonEmptyString(obj.id) ?? asNonEmptyString(mapKey);
     if (!tableId) continue;
     const nsPair = asNonEmptyString(obj.nsPair) ?? asNonEmptyString(obj.ns) ?? '—';
     const ewPair = asNonEmptyString(obj.ewPair) ?? asNonEmptyString(obj.ew) ?? '—';
-    const boardProgress = asNonEmptyString(obj.boardProgress);
+    const currentBoardNum = asFiniteNumber(obj.currentBoard);
+    const boardProgress =
+      asNonEmptyString(obj.boardProgress) ??
+      (currentBoardNum !== undefined ? `#${currentBoardNum}` : undefined);
     out.push({
       tableId,
       nsPair,
