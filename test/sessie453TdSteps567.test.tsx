@@ -66,7 +66,7 @@ describe('Sessie 453 — TD-flowchart Deel 2/3: Spelen, Afsluiten & Resultaten',
     expect(calls[1]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/runtime/resume', method: 'POST', header: 'td-tok' });
     expect(calls[2]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/runtime/substitute', method: 'POST', header: 'td-tok', body: { tableId: 'T1', seat: 'E', newName: 'Karel' } });
     expect(calls[3]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/runtime/reset-table', method: 'POST', header: 'td-tok', body: { tableId: 'T1' } });
-    expect(calls[4]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/flags', method: 'POST', header: 'td-tok', body: { tableId: 'T1', boardNo: 3, reason: 'Verzaking' } });
+    expect(calls[4]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/flags', method: 'POST', header: 'td-tok', body: { tableId: 'T1', board: 3, reason: 'Verzaking' } });
     expect(calls[5]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/flags/f-1', method: 'PATCH', header: 'td-tok', body: { status: 'RESOLVED', resolution: '1 slag' } });
     expect(calls[6]).toMatchObject({ url: 'https://worker.test/tournaments/t-1/rounds/1/advance', method: 'POST', header: 'td-tok' });
   });

@@ -229,8 +229,9 @@ describe('Sessie 445 — Tafelchat op casual netwerktafels', () => {
         />
       </I18nProvider>
     );
-    expect(html).not.toContain('data-testid="live-chat-toggle-btn"');
-    expect(html).not.toContain('data-testid="live-chat-panel"');
+    // Sinds Sessie 484 blijft bestaande TD-chatgeschiedenis read-only zichtbaar op toernooitafels (zonder inputveld).
+    expect(html).toContain('data-testid="live-chat-panel"');
+    expect(html).toContain('data-testid="live-chat-readonly-notice"');
     expect(html).not.toContain('data-testid="live-chat-input"');
   });
 

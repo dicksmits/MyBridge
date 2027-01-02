@@ -825,5 +825,11 @@ Status: actief
 Bron: sessie 472
 Besluit: Test 9 in `test/sessie471SuperadminEnLinkDistributie.test.tsx` is bewust bijgewerkt (Protocol B6.3) —
 Reden: de gebruiker heeft in Sessie 472 expliciet de nieuwe tekst `"Wachtwoord vergeten? Neem contact op met de beheerder voor een nieuwe code."` voorgeschreven in plaats van `"superadmin"`.
+
+### PRC-S521-1
+Status: actief
+Bron: sessie 521
+Besluit: Werk de 2 aantoonbaar verouderde assertions in `sessie453TdSteps567.test.tsx` en `sessie445TableChat.test.tsx` bij conform `B6` —
+Reden: de implementatie volgt bewust het nieuwere backendcontract (`board` i.p.v. `boardNo`) en het read-only behoud van TD-chatgeschiedenis (Sessie 484).
 <!-- END GENERATED DECISIONS -->
 
