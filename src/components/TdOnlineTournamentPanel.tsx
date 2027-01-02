@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactElement, type ChangeEvent } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   Copy,
@@ -130,6 +131,7 @@ import {
   computeExpectedTournamentBoards,
 } from './LiveBoardResultsOverview';
 import { BoardFrequencyTables } from './BoardFrequencyTables';
+import { TdHandbookModal } from './TdHandbookModal';
 import { enrichPbnWithBoardResults } from '../utils/onlinePbnExport';
 import { GroupBulkRegistrationSection } from './GroupBulkRegistrationSection';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
@@ -387,6 +389,7 @@ export function TdOnlineTournamentPanel({
 
   const [detail, setDetail] = useState<OnlineTournamentDetail | null>(initialDetail ?? null);
   const [activeStep, setActiveStep] = useState<TdFlowStep>(initialStep);
+  const [handbookOpen, setHandbookOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(!initialDetail);
   const [isBusy, setIsBusy] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1989,9 +1992,19 @@ export function TdOnlineTournamentPanel({
             </button>
           )}
         </div>
-        <button
-          type="button"
-          data-testid="td-online-refresh-btn"
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="td-handbook-open-btn"
+            onClick={() => setHandbookOpen(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-xs font-semibold cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t('onlineTournaments.tdHandleidingKnop')}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="td-online-refresh-btn"
           onClick={() => void loadDetail()}
           disabled={isLoading || isBusy}
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold cursor-pointer disabled:opacity-50"
@@ -2002,6 +2015,7 @@ export function TdOnlineTournamentPanel({
           />
           <span>{t('onlineTournaments.verversenKnop')}</span>
         </button>
+        </div>
       </div>
 
       {/* Zichtbare oproepbanner op andere stappen dan Stap 5 */}
@@ -4809,6 +4823,12 @@ export function TdOnlineTournamentPanel({
           </div>
         );
       })()}
+      <TdHandbookModal
+        open={handbookOpen}
+        initialTab="stappen"
+        initialStep={activeStep}
+        onClose={() => setHandbookOpen(false)}
+      />
     </section>
   );
 }

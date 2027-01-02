@@ -3003,6 +3003,12 @@ Status: actief
 Bron: sessie 524
 Besluit: Verrijk `runtimeTables` client-side met paarlabels uit het loopschema, de indeling en de inschrijvingen wanneer de backend alleen status/currentBoard meestuurt —
 Reden: geeft de TD in Stap 5 direct volledig tafeloverzicht zonder extra backend-wijziging.
+
+### UI-S525-1
+Status: actief
+Bron: sessie 525
+Besluit: Bouw het TD-handboek als interactieve `TdHandbookModal` met contextuele stap-hulp, klikbare checklist en printbare naslagwerk-tab (NL/EN/FR) —
+Reden: geeft zowel beginnende als ervaren wedstrijdleiders direct hulp bij de knoppen zonder externe documentatie te hoeven opzoeken.
 <!-- END GENERATED DECISIONS -->
 
 
