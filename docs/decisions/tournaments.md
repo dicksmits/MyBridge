@@ -871,5 +871,11 @@ Status: actief
 Bron: sessie 515
 Besluit: Laat `finalizeOnlineTournament` zowel `data.standings` als `data.results.standings` uitlezen —
 Reden: consistent met `fetchOnlineTournamentDetail` (Sessie 495) en het werkelijke backendcontract van `POST /finalize`.
+
+### TRN-S516-1
+Status: actief
+Bron: sessie 516
+Besluit: Laat `fetchOnlinePairResult` ook `data.pbnExport.pbnText` en `data.result` uitlezen —
+Reden: sluit exact aan op het werkelijke backendcontract van `GET /tournaments/:id/results/:pairId`.
 <!-- END GENERATED DECISIONS -->
 

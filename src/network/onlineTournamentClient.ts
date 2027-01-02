@@ -4259,12 +4259,29 @@ export async function fetchOnlinePairResult(
     { method: 'GET', headers },
     opts
   )) as Record<string, unknown>;
-  const pairLabel = asNonEmptyString(data.pairLabel);
-  const rank = asFiniteNumber(data.rank);
-  const score = asFiniteNumber(data.score);
-  const percentage = asFiniteNumber(data.percentage);
-  const imps = asFiniteNumber(data.imps);
-  const pbn = asNonEmptyString(data.pbn);
+  const resultObj =
+    data.result && typeof data.result === 'object'
+      ? (data.result as Record<string, unknown>)
+      : null;
+  const pbnExportObj =
+    data.pbnExport && typeof data.pbnExport === 'object'
+      ? (data.pbnExport as Record<string, unknown>)
+      : null;
+  const p1 = asNonEmptyString(resultObj?.player1Name);
+  const p2 = asNonEmptyString(resultObj?.player2Name);
+  const composedPairLabel = p1 ? (p2 ? `${p1} & ${p2}` : p1) : undefined;
+  const pairLabel = asNonEmptyString(data.pairLabel) ?? composedPairLabel;
+  const rank = asFiniteNumber(data.rank) ?? asFiniteNumber(resultObj?.rank);
+  const score =
+    asFiniteNumber(data.score) ??
+    asFiniteNumber(resultObj?.score) ??
+    asFiniteNumber(resultObj?.totalScore);
+  const percentage = asFiniteNumber(data.percentage) ?? asFiniteNumber(resultObj?.percentage);
+  const imps =
+    asFiniteNumber(data.imps) ??
+    asFiniteNumber(resultObj?.imps) ??
+    asFiniteNumber(resultObj?.impTotal);
+  const pbn = asNonEmptyString(data.pbn) ?? asNonEmptyString(pbnExportObj?.pbnText);
   return {
     pairId: asNonEmptyString(data.pairId) ?? pairId,
     ...(pairLabel ? { pairLabel } : {}),

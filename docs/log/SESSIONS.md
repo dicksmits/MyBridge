@@ -533,5 +533,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 513 | "Sessie 513 (na Alpha 1.2.0) — Frequentietabellen (travellers) per spel in Stap 6 en 7" | tournaments | 3 | – |
 | 514 | "Sessie 514 (na Alpha 1.2.0) — Frequentietabellen voor spelers na afloop" | tournaments | 1 | – |
 | 515 | "Sessie 515 (na Alpha 1.2.0) — finalizeOnlineTournament leest results.standings" | tournaments | 1 | – |
+| 516 | "Sessie 516 (na Alpha 1.2.0) — Paar-PBN download in Stap 7 leest pbnExport.pbnText" | tournaments | 1 | – |
 <!-- END GENERATED SESSIONS -->
 
