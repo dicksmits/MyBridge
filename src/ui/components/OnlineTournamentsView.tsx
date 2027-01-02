@@ -29,6 +29,7 @@ import {
   formatDisplayTableId,
   formatEuropeanDateTime,
   generateJoinCode,
+  getBoardResults,
   getOnlineTournamentErrorKey,
   getStoredParticipantPairId,
   getStoredParticipantPlayerSlot,
@@ -50,6 +51,7 @@ import {
   updateTournamentRegistration,
   type DirectTournamentJoinDiagnostic,
   type OnlineAdmissionMode,
+  type OnlineBoardResultRecord,
   type OnlineParticipantResult,
   type OnlineRecoveryRole,
   type OnlineRegistration,
@@ -74,6 +76,7 @@ import {
 } from '../../network/superadminClient';
 import { SuperadminDeleteTournamentModal } from './SuperadminDeleteTournamentModal';
 import { EuropeanDateTimePicker } from './EuropeanDateTimePicker';
+import { BoardFrequencyTables } from '../../components/BoardFrequencyTables';
 
 export type OnlineTournamentFilter = 'open' | 'running' | 'finished';
 
@@ -208,6 +211,7 @@ export function OnlineTournamentsView({
   const [regStatus, setRegStatus] = useState<OnlineRegistration['status'] | null>(null);
   const [regApprovedList, setRegApprovedList] = useState<OnlineRegistration[]>([]);
   const [regMyResult, setRegMyResult] = useState<OnlineParticipantResult | null>(null);
+  const [regBoardResults, setRegBoardResults] = useState<OnlineBoardResultRecord[]>([]);
   const [regError, setRegError] = useState<string | null>(null);
   const [regNotice, setRegNotice] = useState<string | null>(null);
   const [isRegBusy, setIsRegBusy] = useState<boolean>(false);
@@ -872,6 +876,16 @@ export function OnlineTournamentsView({
     const existingPairId = getStoredParticipantPairId(tournament.id);
     setRegApprovedList([]);
     setRegMyResult(null);
+    setRegBoardResults([]);
+    if (tournament.status === 'FINISHED') {
+      void getBoardResults(
+        tournament.id,
+        existingToken ? { participantToken: existingToken } : {},
+        clientOpts
+      )
+        .then((res) => setRegBoardResults(res.boardResults))
+        .catch(() => undefined);
+    }
     if (existingToken) {
       setRegMode('manage');
       setRegPairId(existingPairId);
@@ -1964,6 +1978,12 @@ export function OnlineTournamentsView({
                         {t('onlineTournaments.geenResultatenBeschikbaarMelding')}
                       </div>
                     )}
+                    <div data-testid="online-player-frequency-tables">
+                      <BoardFrequencyTables
+                        boardResults={regBoardResults}
+                        scoringFormat={activeRegisterTournament.format}
+                      />
+                    </div>
                     <div className="flex justify-end">
                       <button
                         type="button"

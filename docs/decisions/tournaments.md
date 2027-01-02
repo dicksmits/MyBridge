@@ -859,5 +859,11 @@ Status: actief
 Bron: sessie 513
 Besluit: Bouw `BoardFrequencyTables` als herbruikbaar component op basis van `OnlineBoardResultRecord` —
 Reden: kan na een kleine backend-uitbreiding (`GET /board-results` open bij `status === 'FINISHED'`) ook direct op de spelers-resultatenpagina getoond worden zonder spoilers tijdens het spelen.
+
+### TRN-S514-1
+Status: actief
+Bron: sessie 514
+Besluit: Haal `getBoardResults` in `OnlineTournamentsView` uitsluitend op wanneer `tournament.status === 'FINISHED'` en toon `BoardFrequencyTables` in de resultatenmodal —
+Reden: spelers zien alle frequentietabellen (travellers) na afloop zonder enig risico op spoilers tijdens het spelen.
 <!-- END GENERATED DECISIONS -->
 
