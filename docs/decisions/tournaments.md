@@ -853,5 +853,11 @@ Status: actief
 Bron: sessie 512
 Besluit: Synchroniseer `td_announcement_cleared` en koppel `DELETE /tournaments/:id/broadcast` aan een **Bericht wissen** knop in Stap 5 —
 Reden: de TD kan een actief bericht naar alle tafels in één keer intrekken zonder een leeg bericht te hoeven sturen.
+
+### TRN-S513-1
+Status: actief
+Bron: sessie 513
+Besluit: Bouw `BoardFrequencyTables` als herbruikbaar component op basis van `OnlineBoardResultRecord` —
+Reden: kan na een kleine backend-uitbreiding (`GET /board-results` open bij `status === 'FINISHED'`) ook direct op de spelers-resultatenpagina getoond worden zonder spoilers tijdens het spelen.
 <!-- END GENERATED DECISIONS -->
 

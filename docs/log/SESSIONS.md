@@ -530,5 +530,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 510 | "Sessie 510 (na Alpha 1.2.0) — Flag oplossen in Stap 5 sluit oproep op spelerstafel" | tournaments | 1 | – |
 | 511 | "Sessie 511 (na Alpha 1.2.0) — Gesloten TD-broadcastbericht persistent onthouden" | ui | 1 | – |
 | 512 | "Sessie 512 (na Alpha 1.2.0) — Broadcast-bericht wissen op alle tafels" | tournaments | 4 | – |
+| 513 | "Sessie 513 (na Alpha 1.2.0) — Frequentietabellen (travellers) per spel in Stap 6 en 7" | tournaments | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

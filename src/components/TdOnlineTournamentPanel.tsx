@@ -129,6 +129,7 @@ import {
   LiveBoardResultsOverview,
   computeExpectedTournamentBoards,
 } from './LiveBoardResultsOverview';
+import { BoardFrequencyTables } from './BoardFrequencyTables';
 import { GroupBulkRegistrationSection } from './GroupBulkRegistrationSection';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
@@ -4490,6 +4491,21 @@ export function TdOnlineTournamentPanel({
                 </div>
               )}
             </div>
+
+            <details
+              data-testid="td-frequency-tables-panel-6"
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30 p-3"
+            >
+              <summary className="text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer select-none">
+                {t('onlineTournaments.frequentietabellenTitel')}
+              </summary>
+              <div className="mt-2.5">
+                <BoardFrequencyTables
+                  boardResults={boardResults}
+                  scoringFormat={detail?.format ?? format}
+                />
+              </div>
+            </details>
           </div>
         );
       })()}
@@ -4653,6 +4669,21 @@ export function TdOnlineTournamentPanel({
               </div>
               </>
             )}
+
+            <details
+              data-testid="td-frequency-tables-panel-7"
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30 p-3"
+            >
+              <summary className="text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer select-none">
+                {t('onlineTournaments.frequentietabellenTitel')}
+              </summary>
+              <div className="mt-2.5">
+                <BoardFrequencyTables
+                  boardResults={boardResults}
+                  scoringFormat={detail?.format ?? format}
+                />
+              </div>
+            </details>
           </div>
         );
       })()}
