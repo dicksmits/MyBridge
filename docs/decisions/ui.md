@@ -2997,6 +2997,12 @@ Status: actief
 Bron: sessie 511
 Besluit: Bewaar het laatst weggeklikte `tdAnnouncement.id` per toernooi in `localStorage` —
 Reden: voorkomt dat oude TD-broadcastberichten bij elke refresh of tafelwissel opnieuw op het speelscherm verschijnen.
+
+### UI-S524-1
+Status: actief
+Bron: sessie 524
+Besluit: Verrijk `runtimeTables` client-side met paarlabels uit het loopschema, de indeling en de inschrijvingen wanneer de backend alleen status/currentBoard meestuurt —
+Reden: geeft de TD in Stap 5 direct volledig tafeloverzicht zonder extra backend-wijziging.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -3469,7 +3469,47 @@ export function TdOnlineTournamentPanel({
       {activeStep === 5 && (() => {
         const currentRoundNum = detail?.currentRound ?? (status === 'RUNNING' ? 1 : 0);
         const totalRoundsNum = detail?.rounds ?? (Number(rounds) || 1);
-        const runtimeTables: OnlineRuntimeTable[] = detail?.tables ?? [];
+        const formatAssignmentPairLabel = (rawPairRef: string): string => {
+          const ref = rawPairRef.trim();
+          if (!ref || ref.toUpperCase() === 'BYE') return ref || '—';
+          const seats = detail?.seating ?? seatingDraft;
+          const regs = detail?.registrations ?? [];
+          const byNum = /^\d+$/.test(ref) ? Number.parseInt(ref, 10) : null;
+          const seatMatch =
+            byNum !== null
+              ? seats.find((s) => s.pairNo === byNum)
+              : seats.find((s) => s.pairId === ref);
+          const reg = regs.find(
+            (r) => r.pairId === (seatMatch?.pairId ?? ref)
+          );
+          const pairNo = seatMatch?.pairNo ?? byNum;
+          if (reg) {
+            const names = reg.partnerName
+              ? `${reg.playerName} & ${reg.partnerName}`
+              : reg.playerName;
+            return pairNo !== null ? `#${pairNo} ${names}` : names;
+          }
+          return pairNo !== null ? `#${pairNo}` : ref;
+        };
+        const runtimeTables: OnlineRuntimeTable[] = (detail?.tables ?? []).map((tb) => {
+          if (tb.nsPair !== '—' && tb.ewPair !== '—') return tb;
+          const shortId = formatDisplayTableId(tb.tableId, trimmedTournamentId);
+          const assignment = (detail?.movement?.assignments ?? []).find((a) => {
+            if (a.round !== currentRoundNum) return false;
+            return (
+              a.tableId === tb.tableId ||
+              formatDisplayTableId(a.tableId, trimmedTournamentId) === shortId
+            );
+          });
+          if (!assignment) return tb;
+          return {
+            ...tb,
+            nsPair:
+              tb.nsPair !== '—' ? tb.nsPair : formatAssignmentPairLabel(assignment.nsPairId),
+            ewPair:
+              tb.ewPair !== '—' ? tb.ewPair : formatAssignmentPairLabel(assignment.ewPairId),
+          };
+        });
         const flags = detail?.flags ?? [];
         const openTdCalls = flags.filter((f) => f.status !== 'RESOLVED');
         const selectedTable = runtimeTables.find((tb) => tb.tableId === selectedTableId) ?? null;
