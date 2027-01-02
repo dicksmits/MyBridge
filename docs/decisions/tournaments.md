@@ -835,5 +835,11 @@ Status: actief
 Bron: sessie 506
 Besluit: Gebruik fallback `tableId: "GENERAL"` in `createOnlineFlag` wanneer `input.tableId` leeg is —
 Reden: voorkomt `400 INVALID_FLAG` bij algemene TD-notities zonder eerst een tafel aan te klikken, zonder onterecht een echte tafel te markeren.
+
+### TRN-S508-1
+Status: actief
+Bron: sessie 508
+Besluit: Stuur `X-TD-Token` mee op `POST /tables/:tableId/join` bij TD `spec`-join en toon een zichtbare foutmelding bij falen —
+Reden: zonder `X-TD-Token` weigerde de backend de join (`403 MISSING_PARTICIPANT_TOKEN`), waardoor de TD-WebSocket op `CLOSED (3)` bleef en geen live tafelstatus of chatberichten ontving.
 <!-- END GENERATED DECISIONS -->
 

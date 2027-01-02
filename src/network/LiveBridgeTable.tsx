@@ -947,6 +947,14 @@ export function LiveBridgeTable({
         urlParams.tournamentId ?? '',
         urlParams.tableId
       );
+      const specTdToken = (() => {
+        const propTok = tdTokenProp?.trim() ?? '';
+        if (isTournamentTdToken(propTok)) return propTok;
+        const tid = urlParams.tournamentId?.trim() ?? '';
+        if (!tid) return '';
+        const stored = getStoredTdToken(tid)?.trim() ?? '';
+        return isTournamentTdToken(stored) ? stored : '';
+      })();
       void joinCasualTable(
         fullTableId,
         {
@@ -954,9 +962,19 @@ export function LiveBridgeTable({
           name: urlParams.name || defaultClientName || 'TD',
           ...(urlParams.tournamentId ? { tournamentId: urlParams.tournamentId } : {}),
         },
-        { workerUrl: effectiveServerUrl }
+        {
+          workerUrl: effectiveServerUrl,
+          ...(specTdToken ? { tdToken: specTdToken } : {}),
+        }
       ).then((res) => {
-        if (cancelled || !res.ok) return;
+        if (cancelled) return;
+        if (!res.ok) {
+          setArbiterNotice({
+            kind: 'error',
+            text: `Kon niet als TD met tafel verbinden (${res.status ?? ''} ${res.errorCode})`.trim(),
+          });
+          return;
+        }
         setTableId(res.tableId);
         setToken(res.token);
         connectWith(

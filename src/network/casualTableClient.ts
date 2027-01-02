@@ -82,6 +82,8 @@ export interface CasualRequestOptions {
   seatToken?: string;
   /** Optioneel deelnemerstoken voor toernooitafels (`X-Participant-Token`). */
   participantToken?: string;
+  /** Optioneel TD-token voor beveiligde toernooi-spec joins (`X-TD-Token`). */
+  tdToken?: string;
 }
 
 export type FetchOpenCasualTablesResult =
@@ -768,10 +770,12 @@ export async function joinCasualTable(
     opts?.participantToken?.trim() ||
     payload.participantToken?.trim() ||
     (effectiveTournamentId ? resolveFallbackTournamentParticipantToken(effectiveTournamentId) : '');
+  const cleanTdToken = opts?.tdToken?.trim() ?? '';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
     ...(cleanParticipantToken ? { 'X-Participant-Token': cleanParticipantToken } : {}),
+    ...(cleanTdToken ? { 'X-TD-Token': cleanTdToken } : {}),
   };
   try {
     const res = await fetcher(`${base}/tables/${encodeURIComponent(cleanId)}/join`, {
