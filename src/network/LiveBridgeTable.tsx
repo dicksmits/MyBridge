@@ -478,7 +478,29 @@ export function LiveBridgeTable({
   const [arbiterNotice, setArbiterNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
     null
   );
-  const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState<string | null>(null);
+  const dismissedAnnouncementKey = tournamentId.trim()
+    ? `mybridge_dismissed_td_announcement_${tournamentId.trim()}`
+    : '';
+  const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState<string | null>(() => {
+    if (!dismissedAnnouncementKey || typeof window === 'undefined') return null;
+    try {
+      return window.localStorage.getItem(dismissedAnnouncementKey);
+    } catch {
+      return null;
+    }
+  });
+  const handleDismissAnnouncement = (id: string | undefined): void => {
+    const cleanId = id?.trim() ?? '';
+    if (!cleanId) return;
+    setDismissedAnnouncementId(cleanId);
+    if (dismissedAnnouncementKey && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(dismissedAnnouncementKey, cleanId);
+      } catch {
+        // opslag kan geblokkeerd zijn
+      }
+    }
+  };
 
   const debugEnabled = isNetworkDebugEnabled();
   const [isDebugOpen, setIsDebugOpen] = useState<boolean>(
@@ -3181,7 +3203,7 @@ export function LiveBridgeTable({
               <button
                 type="button"
                 aria-label={t('liveTable.sluitMeldingKnop')}
-                onClick={() => setDismissedAnnouncementId(tableState.tdAnnouncement?.id ?? null)}
+                onClick={() => handleDismissAnnouncement(tableState.tdAnnouncement?.id)}
                 className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer shrink-0"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />

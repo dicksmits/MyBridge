@@ -2991,6 +2991,12 @@ Status: actief
 Bron: sessie 509
 Besluit: Gebruik `el.scrollTop = el.scrollHeight` op de chatcontainer (`live-chat-messages`) in plaats van `scrollIntoView` —
 Reden: houdt het nieuwste bericht direct zichtbaar zonder ongewenste verticale scroll/layout shift van de speeltafel.
+
+### UI-S511-1
+Status: actief
+Bron: sessie 511
+Besluit: Bewaar het laatst weggeklikte `tdAnnouncement.id` per toernooi in `localStorage` —
+Reden: voorkomt dat oude TD-broadcastberichten bij elke refresh of tafelwissel opnieuw op het speelscherm verschijnen.
 <!-- END GENERATED DECISIONS -->
 
 
