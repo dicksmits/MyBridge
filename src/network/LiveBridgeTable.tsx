@@ -27,6 +27,10 @@ import {
 import { useTranslation } from '../i18n';
 import { isNetworkDebugEnabled } from '../config/network';
 import {
+  getDeviceIntegrityPayload,
+  shouldReportFocusLoss,
+} from '../utils/deviceSignature';
+import {
   getOpgeslagenTaalVoorkeur,
   getStoredPreferences,
   registreerVoorkeurListener,
@@ -128,6 +132,7 @@ import {
   normalizeFullTournamentTableId,
   postBoardResult,
   resolveOnlineTableTdCall,
+  sendOnlineIntegritySignal,
   sendOnlineTableTdChat,
   undoOnlineTableBid,
   undoOnlineTableCard,
@@ -1852,6 +1857,105 @@ export function LiveBridgeTable({
       setChatOpen(true);
     }
   }, [hasActiveTdCall, isManagedByTournament]);
+
+  // Lichte, privacy-vriendelijke integriteitssignalen (uitsluitend voor TD-inzage in Stap 5).
+  const deviceSignalSentRef = useRef<string>('');
+  const focusLossStateRef = useRef<{
+    boardNo: number;
+    awayCount: number;
+    awayMs: number;
+    hiddenAt: number | null;
+    reported: boolean;
+  }>({ boardNo: 0, awayCount: 0, awayMs: 0, hiddenAt: null, reported: false });
+
+  useEffect(() => {
+    if (!isManagedByTournament || !isPlayer) return;
+    const tid = tournamentId.trim();
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const participantTok =
+      participantTokenProp?.trim() || (tid ? getStoredParticipantToken(tid) ?? '' : '');
+    if (!tid || !activeTableId || !participantTok) return;
+    const key = `${tid}:${activeTableId}:${participantTok}`;
+    if (deviceSignalSentRef.current === key) return;
+    deviceSignalSentRef.current = key;
+    const { deviceId, deviceSignature } = getDeviceIntegrityPayload();
+    void sendOnlineIntegritySignal(
+      tid,
+      participantTok,
+      {
+        type: 'device',
+        tableId: activeTableId,
+        deviceId,
+        deviceSignature,
+      },
+      { workerUrl: serverUrl.trim() || resolveWorkerUrl() }
+    ).catch(() => undefined);
+  }, [isManagedByTournament, isPlayer, participantTokenProp, serverUrl, tableId, tableState.tableId, tournamentId]);
+
+  useEffect(() => {
+    if (!isManagedByTournament || !isPlayer || typeof document === 'undefined') return;
+    const tid = tournamentId.trim();
+    const activeTableId = (tableState.tableId || tableId).trim();
+    const participantTok =
+      participantTokenProp?.trim() || (tid ? getStoredParticipantToken(tid) ?? '' : '');
+    if (!tid || !activeTableId || !participantTok) return;
+
+    const currentBoard = tableState.boardNo ?? 1;
+    if (focusLossStateRef.current.boardNo !== currentBoard) {
+      focusLossStateRef.current = {
+        boardNo: currentBoard,
+        awayCount: 0,
+        awayMs: 0,
+        hiddenAt: null,
+        reported: false,
+      };
+    }
+
+    const onVisibilityChange = () => {
+      const tracker = focusLossStateRef.current;
+      if (document.hidden) {
+        if (isMyTurn && tracker.hiddenAt === null) {
+          tracker.hiddenAt = Date.now();
+          tracker.awayCount += 1;
+        }
+        return;
+      }
+      if (tracker.hiddenAt !== null) {
+        tracker.awayMs += Math.max(0, Date.now() - tracker.hiddenAt);
+        tracker.hiddenAt = null;
+        if (!tracker.reported && shouldReportFocusLoss(tracker.awayCount, tracker.awayMs)) {
+          tracker.reported = true;
+          void sendOnlineIntegritySignal(
+            tid,
+            participantTok,
+            {
+              type: 'focus_loss',
+              tableId: activeTableId,
+              boardNo: currentBoard,
+              awayCount: tracker.awayCount,
+              awayMs: tracker.awayMs,
+            },
+            { workerUrl: serverUrl.trim() || resolveWorkerUrl() }
+          ).catch(() => undefined);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [
+    isManagedByTournament,
+    isMyTurn,
+    isPlayer,
+    participantTokenProp,
+    serverUrl,
+    tableId,
+    tableState.boardNo,
+    tableState.tableId,
+    tournamentId,
+  ]);
 
   const handleSendChat = () => {
     if (!canSendChat) return;

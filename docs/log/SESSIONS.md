@@ -537,5 +537,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 517 | "Sessie 517 (na Alpha 1.2.0) — Verrijk Zittings- en Paar-PBN met ScoreTable en paarresultaten" | import-export | 2 | – |
 | 518 | "Sessie 518 (na Alpha 1.2.0) — Lichte anti-cheat helper (apparaat-hash & focusverlies)" | tournaments | 2 | – |
 | 519 | "Sessie 519 (na Alpha 1.2.0) — TD-only integriteitssignalen in Stap 5 en client" | tournaments | 3 | – |
+| 520 | "Sessie 520 (na Alpha 1.2.0) — Live integriteitssignalen vanuit LiveBridgeTable" | tournaments | 1 | – |
 <!-- END GENERATED SESSIONS -->
 

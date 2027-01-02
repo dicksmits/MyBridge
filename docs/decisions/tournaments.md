@@ -889,5 +889,11 @@ Status: actief
 Bron: sessie 519
 Besluit: Toon integriteitssignalen uitsluitend in een standaard dichtgeklapt TD-paneel in Stap 5 zonder automatische blokkades of meldingen aan spelers —
 Reden: geeft de TD rustig en objectief inzicht zonder de speelervaring voor normale clubspelers te verstoren.
+
+### TRN-S520-1
+Status: actief
+Bron: sessie 520
+Besluit: Stuur `device` 1× per tafel en `focus_loss` maximaal 1× per spel tijdens `isMyTurn` met best-effort error handling —
+Reden: geeft de TD bruikbare signalen in Stap 5 zonder spelonderbrekingen of netwerk-spam.
 <!-- END GENERATED DECISIONS -->
 
