@@ -2979,6 +2979,12 @@ Status: actief
 Bron: sessie 504
 Besluit: Koppel `canReshuffleSeating` uitsluitend aan `status !== 'RUNNING' && status !== 'FINISHED'` —
 Reden: ook nadat een toernooi is teruggezet van `RUNNING` naar `CLOSED`/`OPEN` moet de TD de indeling opnieuw willekeurig kunnen schudden.
+
+### UI-S507-1
+Status: actief
+Bron: sessie 507
+Besluit: Toon de tafelchat in `LiveBridgeTable` altijd in `isTdArbiterMode` en start hem open bij een actieve `initialOpenTdCall` —
+Reden: tijdens het afhandelen van een oproep moet de TD de chat direct en zonder extra klik zien.
 <!-- END GENERATED DECISIONS -->
 
 

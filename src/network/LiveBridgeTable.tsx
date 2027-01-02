@@ -514,7 +514,9 @@ export function LiveBridgeTable({
   const [visibilityUpdating, setVisibilityUpdating] = useState<boolean>(false);
   const [leavingTable, setLeavingTable] = useState<boolean>(false);
   const [timeoutTickNow, setTimeoutTickNow] = useState<number>(() => Date.now());
-  const [chatOpen, setChatOpen] = useState<boolean>(initialChatOpen);
+  const [chatOpen, setChatOpen] = useState<boolean>(
+    initialChatOpen || Boolean(initialOpenTdCall)
+  );
   const [chatDraft, setChatDraft] = useState<string>('');
   const isFullscreenSupported = isFullscreenOndersteund();
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() =>
@@ -1791,7 +1793,7 @@ export function LiveBridgeTable({
   const hasActiveTdCall = Boolean(effectiveOpenTdCall);
   const isChatVisible =
     (!isManagedByTournament && (isPlayer || tableState.role === 'spec')) ||
-    (isManagedByTournament && (hasActiveTdCall || chatMessages.length > 0));
+    (isManagedByTournament && (isTdArbiterMode || hasActiveTdCall || chatMessages.length > 0));
   const canSendChat =
     (!isManagedByTournament && isPlayer) ||
     (isManagedByTournament && hasActiveTdCall && (isPlayer || isTdArbiterMode));

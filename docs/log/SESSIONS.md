@@ -524,5 +524,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 504 | "Sessie 504 (na Alpha 1.2.0) — Willekeurig indelen weer zichtbaar na terugzetten naar Gesloten" | ui | 2 | – |
 | 505 | "Sessie 505 (na Alpha 1.2.0) — Review-flag board-payload afgestemd op backend" | tournaments | 1 | – |
 | 506 | "Sessie 506 (na Alpha 1.2.0) — Fallback tableId GENERAL bij aanmaken review-flag" | tournaments | 1 | – |
+| 507 | "Sessie 507 (na Alpha 1.2.0) — TD-chat altijd zichtbaar en direct open bij oproep" | ui | 2 | – |
 <!-- END GENERATED SESSIONS -->
 
