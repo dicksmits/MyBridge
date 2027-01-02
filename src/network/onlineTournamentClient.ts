@@ -4065,10 +4065,14 @@ export async function finalizeOnlineTournament(
   )) as Record<string, unknown>;
   const expiresAt = asNonEmptyString(data.expiresAt);
   const sessionPbn = asNonEmptyString(data.sessionPbn);
+  const resultsObj =
+    data.results && typeof data.results === 'object'
+      ? (data.results as Record<string, unknown>)
+      : null;
   return {
     status: normalizeStatus(data.status ?? 'FINISHED'),
     ...(expiresAt ? { expiresAt } : {}),
-    standings: normalizeStandings(data.standings),
+    standings: normalizeStandings(data.standings ?? resultsObj?.standings),
     ...(sessionPbn ? { sessionPbn } : {}),
   };
 }

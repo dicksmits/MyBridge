@@ -865,5 +865,11 @@ Status: actief
 Bron: sessie 514
 Besluit: Haal `getBoardResults` in `OnlineTournamentsView` uitsluitend op wanneer `tournament.status === 'FINISHED'` en toon `BoardFrequencyTables` in de resultatenmodal —
 Reden: spelers zien alle frequentietabellen (travellers) na afloop zonder enig risico op spoilers tijdens het spelen.
+
+### TRN-S515-1
+Status: actief
+Bron: sessie 515
+Besluit: Laat `finalizeOnlineTournament` zowel `data.standings` als `data.results.standings` uitlezen —
+Reden: consistent met `fetchOnlineTournamentDetail` (Sessie 495) en het werkelijke backendcontract van `POST /finalize`.
 <!-- END GENERATED DECISIONS -->
 
