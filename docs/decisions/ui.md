@@ -3009,6 +3009,18 @@ Status: actief
 Bron: sessie 525
 Besluit: Bouw het TD-handboek als interactieve `TdHandbookModal` met contextuele stap-hulp, klikbare checklist en printbare naslagwerk-tab (NL/EN/FR) —
 Reden: geeft zowel beginnende als ervaren wedstrijdleiders direct hulp bij de knoppen zonder externe documentatie te hoeven opzoeken.
+
+### UI-S526-1
+Status: actief
+Bron: sessie 526
+Besluit: Zet de huidige release op `Alpha 2.0.0` en toon eerdere changelogs (`Alpha 1.2.0`) ingeklapt onderaan het Over-tabblad `Nieuw in 2.0.0` —
+Reden: houdt het scherm overzichtelijk zonder eerdere release-historie kwijt te raken.
+
+### UI-S526-2
+Status: actief
+Bron: sessie 526
+Besluit: Voeg compacte, inklapbare `?`-helpblokjes toe in Online toernooien (speler), Competities en TD-adresboek —
+Reden: geeft directe houvast zonder de interface druk te maken.
 <!-- END GENERATED DECISIONS -->
 
 

@@ -238,6 +238,15 @@ export function TdCompetitionsPanel({
       </summary>
 
       <div className="mt-3 space-y-3 text-xs">
+        <details
+          data-testid="td-competitions-help"
+          className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/30 px-2.5 py-1.5 text-[11px] text-sky-950 dark:text-sky-100"
+        >
+          <summary className="font-semibold cursor-pointer select-none">
+            ? {t('onlineTournaments.helpCompetitiesTitel')}
+          </summary>
+          <p className="mt-1 leading-relaxed">{t('onlineTournaments.helpCompetitiesTekst')}</p>
+        </details>
         <p className="text-[11px] text-slate-600 dark:text-slate-400">
           {t('onlineTournaments.tdCompetitiesUitleg')}
         </p>

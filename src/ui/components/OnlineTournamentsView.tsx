@@ -1343,6 +1343,17 @@ export function OnlineTournamentsView({
         ))}
       </div>
 
+      {/* Korte contextuele speler-help */}
+      <details
+        data-testid="online-player-help"
+        className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/30 px-3 py-2 text-xs text-sky-950 dark:text-sky-100"
+      >
+        <summary className="font-semibold cursor-pointer select-none">
+          ? {t('onlineTournaments.helpOnlineSpelerTitel')}
+        </summary>
+        <p className="mt-1 leading-relaxed">{t('onlineTournaments.helpOnlineSpelerTekst')}</p>
+      </details>
+
       {/* Foutmelding */}
       <div className="min-h-[20px]">
         {listError && (

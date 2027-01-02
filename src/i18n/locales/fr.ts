@@ -1503,16 +1503,16 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
   overScherm: {
     titel: 'À propos de MyBridge & Crédits',
     introductie:
-      'MyBridge est un environnement de bridge gratuit et sans publicité permettant de s\'entraîner en toute autonomie, de rejouer des tournois et d\'analyser pas à pas vos enchères et vos plans de jeu.',
+      'MyBridge est une plateforme de bridge gratuite et sans publicité pour s’entraîner, analyser, jouer en direct entre amis et organiser des tournois de club complets avec arbitre.',
     punt1Titel: 'Systèmes d\'enchères & Conventions flexibles',
     punt1Tekst:
       'Jouez avec les systèmes standards NBB, des systèmes internationaux ou composez votre propre système et vos conventions — avec feuille de conventions PDF instantanée.',
     punt2Titel: 'Analyse intelligente & Meilleur résultat (DDS)',
     punt2Tekst:
       'Consultez après chaque donne le plan de jeu optimal, le meilleur contrat réalisable et les défenses rentables pour chaque orientation.',
-    punt3Titel: 'Expérience de tournoi & Vos propres fichiers',
+    punt3Titel: 'Tables en direct & Tournois en ligne',
     punt3Tekst:
-      'Jouez des tournois sur plusieurs tours avec calcul officiel des points MP et IMP, ou importez facilement vos propres fichiers .pbn, .rrs et .lin.',
+      'Jouez sur une table réseau à 4 joueurs (avec chat et robots) ou dirigez des tournois MP/IMP, compétitions et tables de fréquences depuis le tableau de bord TD.',
     punt4Titel: 'Respectueux de la vie privée & Indépendant',
     punt4Tekst:
       'Fonctionne entièrement en local dans votre navigateur sans compte obligatoire, pistage ni publicité, avec prise en charge du néerlandais, de l\'anglais et du français.',
@@ -1538,7 +1538,7 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     tabInstallatie: 'Installation & Téléchargements',
     vernieuwingenTitel: 'Nouveautés d’Alpha {versie}',
     vernieuwingenIntro:
-      'Aperçu des principales améliorations de l’écran d’enchères, de la table de jeu, des commandes et de l’atelier de mains dans cette version.',
+      'Notre plus grande mise à jour : jouez en direct en ligne — d’une table libre à 4 joueurs jusqu’à un tournoi de club complet avec arbitre, compétitions et tables de fréquences.',
     vernieuwingenHighlightsTitel: 'Points forts',
     vernieuwingenChangelogTitel: 'Journal complet des modifications',
     versieHistorieTitel: 'Versions précédentes',
@@ -3130,6 +3130,15 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     tdIntegriteitVergelijkbaarApparaat: 'Appareil similaire',
     tdIntegriteitFocusverlies: 'Perte de focus pendant le tour',
     tdHandleidingKnop: 'Manuel',
+    helpOnlineSpelerTitel: 'Comment jouer en ligne ?',
+    helpOnlineSpelerTekst:
+      'Inscrivez-vous à un tournoi ouvert (ou saisissez le code du club). Ouvrez votre lien personnel pour rejoindre directement votre siège. Lien perdu ? Utilisez « J’ai un code de récupération ». Une fois terminé, toutes les tables de fréquences s’affichent ici.',
+    helpCompetitiesTitel: 'Comment fonctionnent les compétitions ?',
+    helpCompetitiesTekst:
+      'Créez d’abord une compétition (MP ou IMP), puis rattachez les séances terminées via leur ID. Configurez en option le nombre minimum de séances, le score d’absence (%) et les trios.',
+    helpAdresboekTitel: 'Astuces carnet d’adresses TD',
+    helpAdresboekTekst:
+      'Ajoutez d’abord les joueurs individuellement, puis formez des paires ou trios. La suppression d’un joueur encore lié affiche un avertissement sécurisé. Exportez régulièrement une sauvegarde JSON.',
     tdHerstartKnop: 'Redémarrer le tournoi',
     tdHerstartBevestigKnop: 'Confirmer le redémarrage',
     tdHerstartGeslaagdMelding: 'Tournoi redémarré et message envoyé à toutes les tables.',

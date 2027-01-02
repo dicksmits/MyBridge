@@ -2651,6 +2651,15 @@ export function TdDashboard({
             </span>
           </summary>
           <div className="mt-3 space-y-2.5 text-xs">
+            <details
+              data-testid="td-addressbook-help"
+              className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/30 px-2.5 py-1.5 text-[11px] text-sky-950 dark:text-sky-100"
+            >
+              <summary className="font-semibold cursor-pointer select-none">
+                ? {t('onlineTournaments.helpAdresboekTitel')}
+              </summary>
+              <p className="mt-1 leading-relaxed">{t('onlineTournaments.helpAdresboekTekst')}</p>
+            </details>
             <div
               role="tablist"
               className="inline-flex flex-wrap rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80"

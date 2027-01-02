@@ -1499,16 +1499,16 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
   overScherm: {
     titel: 'About MyBridge & Credits',
     introductie:
-      'MyBridge is a free, ad-free bridge environment where you can practice independently, replay tournaments, and analyze both auctions and play plans step by step.',
+      'MyBridge is a free, ad-free bridge platform for solo practice, analysis, live casual tables, and complete online club tournaments with a Tournament Director.',
     punt1Titel: 'Flexible Bidding Systems & Conventions',
     punt1Tekst:
       'Play with standard NBB systems, international systems, or customize your own bidding system and conventions — including an instant PDF convention card.',
     punt2Titel: 'Smart Analysis & Best Result (DDS)',
     punt2Tekst:
       'Review the optimal play plan, highest makeable contract, and profitable sacrifices for every seat after each deal.',
-    punt3Titel: 'True Tournament Experience & Own Files',
+    punt3Titel: 'Live Casual Play & Online Tournaments',
     punt3Tekst:
-      'Play multi-round tournaments with official MP and IMP scoring, or easily import your own .pbn, .rrs, and .lin files.',
+      'Join a 4-player network table (with chat and robots) or direct full MP/IMP tournaments, multi-session competitions, and frequency tables from the 7-step TD dashboard.',
     punt4Titel: 'Privacy-Friendly & Independent',
     punt4Tekst:
       'Runs entirely locally in your browser without mandatory accounts, tracking, or ads, with full support for Dutch, English, and French.',
@@ -1534,7 +1534,7 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     tabInstallatie: 'Installation & Downloads',
     vernieuwingenTitel: 'What’s New in Alpha {versie}',
     vernieuwingenIntro:
-      'Summary of the main improvements to the bidding screen, play table, controls, and hand composer in this release.',
+      'Our biggest release yet: play live online together — from a casual 4-player table to a full club tournament with a Tournament Director, competitions, and frequency tables.',
     vernieuwingenHighlightsTitel: 'Key Highlights',
     vernieuwingenChangelogTitel: 'Full Changelog',
     versieHistorieTitel: 'Previous versions',
@@ -3124,6 +3124,15 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     tdIntegriteitVergelijkbaarApparaat: 'Similar device',
     tdIntegriteitFocusverlies: 'Focus loss during turn',
     tdHandleidingKnop: 'Handbook',
+    helpOnlineSpelerTitel: 'How does playing online work?',
+    helpOnlineSpelerTekst:
+      'Register for an open tournament (or enter your club’s join code). Open your personal link to go straight to your seat. Lost your link? Use "I have a recovery code". After the tournament finishes, you’ll also find every board’s frequency table here.',
+    helpCompetitiesTitel: 'How do competitions work?',
+    helpCompetitiesTekst:
+      'Create a competition (MP or IMP) first, then attach finished sessions by tournament ID. Optionally configure minimum sessions, missed-session percentage, and trios/teams.',
+    helpAdresboekTitel: 'TD address book tips',
+    helpAdresboekTekst:
+      'Add individual players first, then combine them into pairs or trios. Deleting a player who belongs to a pair or group shows a safe cascade warning first. Export a JSON backup regularly.',
     tdHerstartKnop: 'Restart tournament',
     tdHerstartBevestigKnop: 'Confirm restart',
     tdHerstartGeslaagdMelding: 'Tournament restarted and message sent to all tables.',

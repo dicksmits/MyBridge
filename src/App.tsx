@@ -462,18 +462,45 @@ function OverMyBridgeView({
             {releaseNotes.previousVersions.length > 0 && (
               <div
                 data-testid="over-versiehistorie"
-                className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+                className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-xs text-slate-500 dark:text-slate-400"
               >
-                <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  {t('overScherm.versieHistorieTitel')}:
-                </span>
-                {releaseNotes.previousVersions.map((ver) => (
-                  <span
-                    key={ver}
-                    className="font-mono tabular-nums px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-                  >
-                    {ver}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    {t('overScherm.versieHistorieTitel')}:
                   </span>
+                  {releaseNotes.previousVersions.map((ver) => (
+                    <span
+                      key={ver}
+                      className="font-mono tabular-nums px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                    >
+                      {ver}
+                    </span>
+                  ))}
+                </div>
+                {releaseNotes.archivedChangelogs.map((arch) => (
+                  <details
+                    key={arch.version}
+                    data-testid={`over-archived-changelog-${arch.version.replace(/\s+/g, '-').toLowerCase()}`}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3"
+                  >
+                    <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                      {arch.version}
+                    </summary>
+                    <div className="mt-2.5 space-y-2.5">
+                      {arch.categories.map((cat) => (
+                        <div key={cat.id} className="space-y-1">
+                          <h4 className="font-bold text-slate-800 dark:text-slate-100">
+                            {cat.title}
+                          </h4>
+                          <ul className="space-y-1 list-disc pl-4 text-slate-600 dark:text-slate-300">
+                            {cat.items.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
                 ))}
               </div>
             )}

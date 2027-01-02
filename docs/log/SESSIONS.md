@@ -543,5 +543,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 523 | "Sessie 523 (na Alpha 1.2.0) — Actieve tafels normaliseren uit runtime.tables object-map & tafelKolom i18n" | tournaments | 2 | – |
 | 524 | "Sessie 524 (na Alpha 1.2.0) — Vul paarlabels in bij actieve tafels in Stap 5" | ui | 1 | – |
 | 525 | "Sessie 525 (na Alpha 1.2.0) — Interactief TD-handboek & Stap 3 DD-tekst" | ui | 4 | – |
+| 526 | "Sessie 526 (Alpha 2.0.0) — Over & Credits, release-changelog en contextuele helps" | ui | 3 | – |
 <!-- END GENERATED SESSIONS -->
 

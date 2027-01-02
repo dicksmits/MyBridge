@@ -1493,16 +1493,16 @@ export const nlVertalingen = {
   overScherm: {
     titel: 'Over MyBridge & Credits',
     introductie:
-      'MyBridge is een gratis, advertentievrije bridge-omgeving waarmee je zelfstandig kunt oefenen, toernooien kunt naspelen en zowel biedingen als speelplannen stap voor stap kunt analyseren.',
+      'MyBridge is een gratis, advertentievrije bridge-omgeving voor solospel, analyse, live vrijspelen en complete online clubtoernooien met wedstrijdleider.',
     punt1Titel: 'Flexibele Biedsystemen & Conventies',
     punt1Tekst:
       'Speel met standaard NBB-systemen, internationale systemen of stel je eigen biedsysteem en conventies samen — inclusief directe PDF-systeemkaart.',
     punt2Titel: 'Slimme Analyse & Beste Resultaat (DDS)',
     punt2Tekst:
       'Bekijk na afloop het optimale speelplan, het hoogst haalbare contract en winstgevende offers voor elke windrichting.',
-    punt3Titel: 'Echte Toernooi-ervaring & Eigen Bestanden',
+    punt3Titel: 'Live Vrijspelen & Online Toernooien',
     punt3Tekst:
-      'Speel meer-rondige toernooien met officiële MP- en IMP-puntentelling, of importeer eenvoudig je eigen .pbn-, .rrs- en .lin-bestanden.',
+      'Speel vrij aan een 4-persoons netwerktafel (met chat en robots) of leid complete MP/IMP-toernooien, competities en frequentietabellen vanuit het 7-stappen TD-dashboard.',
     punt4Titel: 'Privacyvriendelijk & Onafhankelijk',
     punt4Tekst:
       'Draait volledig lokaal in je eigen browser zonder verplichte accounts, tracking of advertenties, met ondersteuning voor Nederlands, Engels en Frans.',
@@ -1528,7 +1528,7 @@ export const nlVertalingen = {
     tabInstallatie: 'Installatie & Downloads',
     vernieuwingenTitel: 'Nieuw in Alpha {versie}',
     vernieuwingenIntro:
-      'Overzicht van de belangrijkste verbeteringen aan het biedscherm, de speeltafel, de bediening en de handwerkplaats in deze release.',
+      'De grootste update tot nu toe: speel nu samen live online — van een losse 4-persoonstafel tot een compleet clubtoernooi met wedstrijdleider, competities en frequentietabellen.',
     vernieuwingenHighlightsTitel: 'Belangrijkste hoogtepunten',
     vernieuwingenChangelogTitel: 'Volledige changelog',
     versieHistorieTitel: 'Eerdere versies',
@@ -3117,6 +3117,15 @@ export const nlVertalingen = {
     tdIntegriteitVergelijkbaarApparaat: 'Vergelijkbaar apparaat',
     tdIntegriteitFocusverlies: 'Focusverlies tijdens beurt',
     tdHandleidingKnop: 'Handleiding',
+    helpOnlineSpelerTitel: 'Hoe werkt online meespelen?',
+    helpOnlineSpelerTekst:
+      'Schrijf je in via een open toernooi (of met de toegangscode van je club). Open je persoonlijke link om direct op je stoel te gaan zitten. Link kwijt? Gebruik "Ik heb een herstelcode". Na afloop vind je hier naast je eigen uitslag ook alle frequentietabellen per spel.',
+    helpCompetitiesTitel: 'Hoe werkt een competitie?',
+    helpCompetitiesTekst:
+      'Maak eerst een competitie (MP of IMP) aan en koppel daarna afgeronde zittingen via hun toernooi-ID. Stel optioneel een minimum aantal zittingen, een vaste score bij afwezigheid (%) en driemanschappen/teams in.',
+    helpAdresboekTitel: 'Tips voor het TD-adresboek',
+    helpAdresboekTekst:
+      'Voeg eerst losse spelers toe en combineer ze daarna tot paren of driemanschappen. Bij verwijderen van een speler die nog in een paar of groep zit krijg je eerst een veilige waarschuwing. Maak regelmatig een JSON-export als back-up.',
     tdHerstartKnop: 'Herstart toernooi',
     tdHerstartBevestigKnop: 'Bevestig herstart',
     tdHerstartGeslaagdMelding: 'Toernooi herstart en boodschap naar alle tafels verstuurd.',
