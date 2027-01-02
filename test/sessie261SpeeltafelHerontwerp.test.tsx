@@ -475,7 +475,7 @@ describe('Sessie 261 — Herontwerp Speeltafel (Desktop, Tablet & Mobile)', () =
       expect(uiStandaard).toContain('Systeemkaart');
       expect(uiStandaard).toContain('ring-2 ring-amber-400/75');
       expect(APP_SESSION).toBeGreaterThanOrEqual(261);
-      expect(APP_VERSION).toBe('Alpha 1.2.0');
+      expect(APP_VERSION).toBe('Alpha 2.0.0');
     });
   });
 

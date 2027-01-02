@@ -535,6 +535,6 @@ describe('Sessie 384 — Bieduitleg van robotpartner zichtbaar in oefenmodus (we
     expect(noordKnopGameWedstrijd).toContain('data-uitleg-beschikbaar="false"');
 
     expect(APP_SESSION).toBeGreaterThanOrEqual(384);
-    expect(APP_VERSION).toBe('Alpha 1.2.0');
+    expect(APP_VERSION).toBe('Alpha 2.0.0');
   });
 });

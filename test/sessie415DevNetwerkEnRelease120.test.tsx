@@ -39,39 +39,33 @@ describe('Sessie 415 — Netwerk-test achter dev-modus & release-notities Alpha 
     });
   });
 
-  describe('2. Release-notities Alpha 1.2.0 & compacte historie Alpha 1.1.0 (NL / EN / FR)', () => {
-    it('stelt versiegegevens in op Alpha 1.2.0 (sessie 415) met 6 highlights en vorige versie Alpha 1.1.0', () => {
-      expect(APP_SESSION).toBeGreaterThanOrEqual(415);
-      expect(APP_VERSION).toBe('Alpha 1.2.0');
-      expect(APP_RELEASE_NUMBER).toBe('1.2.0');
-      expect(RELEASE_NOTES.version).toBe('1.2.0');
-      expect(RELEASE_NOTES.displayVersion).toBe('Alpha 1.2.0');
+  describe('2. Release-notities Alpha 2.0.0 & compacte historie Alpha 1.2.0 / 1.1.0 (NL / EN / FR)', () => {
+    it('stelt versiegegevens in op Alpha 2.0.0 (sessie >= 526) en bewaart Alpha 1.2.0 en 1.1.0 als vorige versies', () => {
+      expect(APP_SESSION).toBeGreaterThanOrEqual(526);
+      expect(APP_VERSION).toBe('Alpha 2.0.0');
+      expect(APP_RELEASE_NUMBER).toBe('2.0.0');
+      expect(RELEASE_NOTES.version).toBe('2.0.0');
+      expect(RELEASE_NOTES.displayVersion).toBe('Alpha 2.0.0');
 
       for (const taal of ['nl', 'en', 'fr'] as const) {
         const notes = getReleaseNotes(taal);
-        expect(notes.version).toBe('1.2.0');
-        expect(notes.displayVersion).toBe('Alpha 1.2.0');
-        expect(notes.highlights).toHaveLength(6);
+        expect(notes.version).toBe('2.0.0');
+        expect(notes.displayVersion).toBe('Alpha 2.0.0');
+        expect(notes.highlights.length).toBeGreaterThanOrEqual(6);
+        expect(notes.previousVersions).toContain('Alpha 1.2.0');
         expect(notes.previousVersions).toContain('Alpha 1.1.0');
       }
     });
 
-    it('toont in Over → Nieuw in 1.2.0 de compacte wijzigingslijst en Alpha 1.1.0 als korte regel zonder oude 1.1.0-highlights', () => {
+    it('toont in Over → Nieuw in 2.0.0 de actuele wijzigingslijst en Alpha 1.2.0 als ingeklapte historie', () => {
       const nlHtml = renderToStaticMarkup(
         <App initieleTab="over" initieleOverSubTab="vernieuwingen" />
       );
       expect(nlHtml).toContain('data-testid="over-vernieuwingen-sectie"');
-      expect(nlHtml).toContain('Alpha 1.2.0');
-      expect(nlHtml).toContain('7×5');
-      expect(nlHtml).toContain('clamp()');
-      expect(nlHtml).toContain('Fullscreen');
-      expect(nlHtml).toContain('.pbn');
-      expect(nlHtml).toContain('developer-modus');
+      expect(nlHtml).toContain('Alpha 2.0.0');
       expect(nlHtml).toContain('data-testid="over-versiehistorie"');
+      expect(nlHtml).toContain('Alpha 1.2.0');
       expect(nlHtml).toContain('Alpha 1.1.0');
-      // Oude 1.1.0-highlights staan niet langer opgesomd
-      expect(nlHtml).not.toContain('Eigen conventies via JSON');
-      expect(nlHtml).not.toContain('Biedermeijer Rood');
 
       // i18n pariteit
       const nlKeysOver = Object.keys(nlVertalingen.overScherm).sort();

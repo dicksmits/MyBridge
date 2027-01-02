@@ -142,7 +142,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(nlOverHtml).toContain('Over MyBridge &amp; Credits');
       expect(nlOverHtml).toContain('Flexibele Biedsystemen &amp; Conventies');
       expect(nlOverHtml).toContain('Slimme Analyse &amp; Beste Resultaat (DDS)');
-      expect(nlOverHtml).toContain('Echte Toernooi-ervaring &amp; Eigen Bestanden');
+      expect(nlOverHtml).toContain('Live Vrijspelen &amp; Online Toernooien');
       expect(nlOverHtml).toContain('Privacyvriendelijk &amp; Onafhankelijk');
       expect(nlOverHtml).toContain('C.C. Wei');
       expect(nlOverHtml).toContain('Ko Vijn');
@@ -175,7 +175,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(enOverHtml).toContain('About MyBridge &amp; Credits');
       expect(enOverHtml).toContain('Flexible Bidding Systems &amp; Conventions');
       expect(enOverHtml).toContain('Smart Analysis &amp; Best Result (DDS)');
-      expect(enOverHtml).toContain('True Tournament Experience &amp; Own Files');
+      expect(enOverHtml).toContain('Live Casual Play &amp; Online Tournaments');
       expect(enOverHtml).toContain('Privacy-Friendly &amp; Independent');
       expect(enOverHtml).toContain('Credits &amp; Sources');
       expect(enOverHtml).toContain('C.C. Wei');
@@ -198,7 +198,7 @@ describe('Sessie 209 — Uitnodigend Hoofdscherm & Helder "Over MyBridge & Credi
       expect(frOverHtml).toContain('À propos de MyBridge &amp; Crédits');
       expect(frOverHtml).toContain('Systèmes d&#x27;enchères &amp; Conventions flexibles');
       expect(frOverHtml).toContain('Analyse intelligente &amp; Meilleur résultat (DDS)');
-      expect(frOverHtml).toContain('Expérience de tournoi &amp; Vos propres fichiers');
+      expect(frOverHtml).toContain('Tables en direct &amp; Tournois en ligne');
       expect(frOverHtml).toContain('Respectueux de la vie privée &amp; Indépendant');
       expect(frOverHtml).toContain('Crédits &amp; Sources');
       expect(frOverHtml).toContain('C.C. Wei');
