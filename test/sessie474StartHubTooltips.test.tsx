@@ -57,10 +57,10 @@ describe('Sessie 474 — Spelmodi verduidelijken op de hoofdpagina (NL / EN / FR
     const expectedTooltips: Array<[string, string]> = [
       ['start-hub-vrij-spel-btn', 'Direct oefenen tegen bots, zonder tijdslimiet.'],
       ['start-hub-importeer-btn', 'Open een bestaand PBN- of spelbestand om direct te spelen.'],
-      ['start-hub-casual-tables-btn', 'Losse tafel met 3 vrienden, zonder toernooi, schema of TD.'],
+      ['start-hub-casual-tables-btn', 'Speel live met vrienden (via tafelcode) of vul lege stoelen met bots. Geen toernooi of wedstrijdleider nodig.'],
       ['start-hub-toernooi-btn', 'Speel een toernooi met 3 bots en vergelijk je score met echte resultaten.'],
-      ['start-hub-online-tournaments-btn', 'Geleide drive met echte paren, paar-links en een TD.'],
-      ['start-hub-daylong-btn', 'Speel dezelfde spellen in je eigen tempo en vergelijk je score.'],
+      ['start-hub-online-tournaments-btn', 'Speel live tegen andere paren onder leiding van een wedstrijdleider (TD). Schrijf je in via een open toernooi of clubcode en open je persoonlijke link.'],
+      ['start-hub-daylong-btn', 'Speel dagelijks dezelfde set spellen tegen bots in je eigen tempo en vergelijk je score met andere spelers.'],
     ];
 
     for (const [testId, tooltip] of expectedTooltips) {
@@ -140,13 +140,13 @@ describe('Sessie 474 — Spelmodi verduidelijken op de hoofdpagina (NL / EN / FR
     expect(popover1).toContain('opacity-0');
     expect(popover1).toContain('Direct oefenen tegen bots, zonder tijdslimiet.');
     expect(popover1).toContain('Open een bestaand PBN- of spelbestand om direct te spelen.');
-    expect(popover1).toContain('Losse tafel met 3 vrienden, zonder toernooi, schema of TD.');
+    expect(popover1).toContain('Speel live met vrienden (via tafelcode) of vul lege stoelen met bots. Geen toernooi of wedstrijdleider nodig.');
 
     expect(popover2).toContain('absolute');
     expect(popover2).toContain('opacity-0');
     expect(popover2).toContain('Speel een toernooi met 3 bots en vergelijk je score met echte resultaten.');
-    expect(popover2).toContain('Geleide drive met echte paren, paar-links en een TD.');
-    expect(popover2).toContain('Speel dezelfde spellen in je eigen tempo en vergelijk je score.');
+    expect(popover2).toContain('Speel live tegen andere paren onder leiding van een wedstrijdleider (TD). Schrijf je in via een open toernooi of clubcode en open je persoonlijke link.');
+    expect(popover2).toContain('Speel dagelijks dezelfde set spellen tegen bots in je eigen tempo en vergelijk je score met andere spelers.');
 
     // Geen help-icoon nodig op kaart 3
     expect(nlHtml).not.toContain('data-testid="start-hub-card-verder-help-btn"');
