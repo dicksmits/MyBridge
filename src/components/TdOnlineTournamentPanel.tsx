@@ -68,6 +68,7 @@ import {
   restartOnlineTournament,
   resolveEffectiveTdToken,
   resolveOnlineFlag,
+  resolveOnlineTableTdCall,
   resumeOnlineRuntime,
   saveOnlineTournamentBoards,
   saveOnlineTournamentMovement,
@@ -3556,6 +3557,7 @@ export function TdOnlineTournamentPanel({
           setIsBusy(true);
           setErrorMsg(null);
           try {
+            const targetFlag = (detail?.flags ?? []).find((f) => f.flagId === flagId);
             await resolveOnlineFlag(
               trimmedTournamentId,
               flagId,
@@ -3563,6 +3565,16 @@ export function TdOnlineTournamentPanel({
               effectiveTdToken,
               opts
             );
+            const targetTableId = targetFlag?.tableId?.trim() ?? '';
+            if (targetTableId && targetTableId !== 'GENERAL') {
+              await resolveOnlineTableTdCall(
+                trimmedTournamentId,
+                targetTableId,
+                effectiveTdToken,
+                { flagId },
+                opts
+              ).catch(() => undefined);
+            }
             setDetail((prev) =>
               prev
                 ? {

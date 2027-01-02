@@ -841,5 +841,11 @@ Status: actief
 Bron: sessie 508
 Besluit: Stuur `X-TD-Token` mee op `POST /tables/:tableId/join` bij TD `spec`-join en toon een zichtbare foutmelding bij falen —
 Reden: zonder `X-TD-Token` weigerde de backend de join (`403 MISSING_PARTICIPANT_TOKEN`), waardoor de TD-WebSocket op `CLOSED (3)` bleef en geen live tafelstatus of chatberichten ontving.
+
+### TRN-S510-1
+Status: actief
+Bron: sessie 510
+Besluit: Laat `handleResolveFlag` best-effort `resolveOnlineTableTdCall` aanroepen voor flags met een echte `tableId` —
+Reden: `PATCH /flags/:flagId` in de backend werkt alleen `runtime.reviewFlags` bij en broadcast nog geen `td_call_resolved` naar het `TableObject`.
 <!-- END GENERATED DECISIONS -->
 

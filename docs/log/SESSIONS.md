@@ -527,5 +527,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 507 | "Sessie 507 (na Alpha 1.2.0) — TD-chat altijd zichtbaar en direct open bij oproep" | ui | 2 | – |
 | 508 | "Sessie 508 (na Alpha 1.2.0) — X-TD-Token meesturen bij TD spec-join op toernooitafel" | tournaments | 1 | – |
 | 509 | "Sessie 509 (na Alpha 1.2.0) — Tafelchat scrolt automatisch naar nieuwste bericht" | ui | 1 | – |
+| 510 | "Sessie 510 (na Alpha 1.2.0) — Flag oplossen in Stap 5 sluit oproep op spelerstafel" | tournaments | 1 | – |
 <!-- END GENERATED SESSIONS -->
 
