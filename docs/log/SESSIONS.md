@@ -535,5 +535,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 515 | "Sessie 515 (na Alpha 1.2.0) — finalizeOnlineTournament leest results.standings" | tournaments | 1 | – |
 | 516 | "Sessie 516 (na Alpha 1.2.0) — Paar-PBN download in Stap 7 leest pbnExport.pbnText" | tournaments | 1 | – |
 | 517 | "Sessie 517 (na Alpha 1.2.0) — Verrijk Zittings- en Paar-PBN met ScoreTable en paarresultaten" | import-export | 2 | – |
+| 518 | "Sessie 518 (na Alpha 1.2.0) — Lichte anti-cheat helper (apparaat-hash & focusverlies)" | tournaments | 2 | – |
 <!-- END GENERATED SESSIONS -->
 

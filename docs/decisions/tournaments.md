@@ -877,5 +877,11 @@ Status: actief
 Bron: sessie 516
 Besluit: Laat `fetchOnlinePairResult` ook `data.pbnExport.pbnText` en `data.result` uitlezen —
 Reden: sluit exact aan op het werkelijke backendcontract van `GET /tournaments/:id/results/:pairId`.
+
+### TRN-S518-1
+Status: actief
+Bron: sessie 518
+Besluit: Laat tempo-variatie buiten de Alpha 2.0.0 MVP en beperk anti-cheat tot zachte TD-signalen op basis van `deviceId`/`deviceSignature`-overlap en focusverlies tijdens eigen beurt —
+Reden: hoge signaal/ruis-verhouding, privacy-vriendelijk en nooit automatisch bestraffend.
 <!-- END GENERATED DECISIONS -->
 
