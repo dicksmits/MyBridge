@@ -847,5 +847,11 @@ Status: actief
 Bron: sessie 510
 Besluit: Laat `handleResolveFlag` best-effort `resolveOnlineTableTdCall` aanroepen voor flags met een echte `tableId` —
 Reden: `PATCH /flags/:flagId` in de backend werkt alleen `runtime.reviewFlags` bij en broadcast nog geen `td_call_resolved` naar het `TableObject`.
+
+### TRN-S512-1
+Status: actief
+Bron: sessie 512
+Besluit: Synchroniseer `td_announcement_cleared` en koppel `DELETE /tournaments/:id/broadcast` aan een **Bericht wissen** knop in Stap 5 —
+Reden: de TD kan een actief bericht naar alle tafels in één keer intrekken zonder een leeg bericht te hoeven sturen.
 <!-- END GENERATED DECISIONS -->
 

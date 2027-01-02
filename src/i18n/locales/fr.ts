@@ -3113,6 +3113,8 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     tdBroadcastPlaceholder: 'Saisissez un court message pour tous les joueurs (max 280 car.)...',
     tdBroadcastVerstuurKnop: 'Envoyer à toutes les tables',
     tdBroadcastVerstuurdMelding: 'Message envoyé à {count} table(s).',
+    tdBroadcastWissenKnop: 'Effacer le message',
+    tdBroadcastGewistMelding: 'Message effacé sur toutes les tables.',
     tdHerstartKnop: 'Redémarrer le tournoi',
     tdHerstartBevestigKnop: 'Confirmer le redémarrage',
     tdHerstartGeslaagdMelding: 'Tournoi redémarré et message envoyé à toutes les tables.',

@@ -3904,6 +3904,29 @@ export async function broadcastOnlineTournamentMessage(
 }
 
 /**
+ * Wist de actieve TD-mededeling op alle tafels via `DELETE /tournaments/:id/broadcast`.
+ */
+export async function clearOnlineTournamentBroadcast(
+  tournamentId: string,
+  tdToken: string,
+  opts?: OnlineTournamentClientOptions
+): Promise<{ clearedTables: number }> {
+  const trimmedId = requireTournamentId(tournamentId);
+  const baseUrl = resolveBaseUrl(opts);
+  const data = (await requestJson(
+    `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/broadcast`,
+    {
+      method: 'DELETE',
+      headers: buildTdAuthHeaders(trimmedId, tdToken, opts, false),
+    },
+    opts
+  )) as Record<string, unknown>;
+  return {
+    clearedTables: asFiniteNumber(data.clearedTables) ?? 0,
+  };
+}
+
+/**
  * Herstart een lopend toernooi met een verplichte boodschap naar alle verbonden spelers
  * via `POST /tournaments/:id/runtime/restart`.
  */

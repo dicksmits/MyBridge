@@ -2101,6 +2101,13 @@ export function applyLiveServerMessage(state: LiveTableState, msg: ServerMessage
         });
       }
 
+      case "td_announcement_cleared": {
+        return withSeq({
+          ...base,
+          tdAnnouncement: null,
+        });
+      }
+
       default:
         return withSeq(base);
     }

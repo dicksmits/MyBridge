@@ -529,5 +529,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 509 | "Sessie 509 (na Alpha 1.2.0) — Tafelchat scrolt automatisch naar nieuwste bericht" | ui | 1 | – |
 | 510 | "Sessie 510 (na Alpha 1.2.0) — Flag oplossen in Stap 5 sluit oproep op spelerstafel" | tournaments | 1 | – |
 | 511 | "Sessie 511 (na Alpha 1.2.0) — Gesloten TD-broadcastbericht persistent onthouden" | ui | 1 | – |
+| 512 | "Sessie 512 (na Alpha 1.2.0) — Broadcast-bericht wissen op alle tafels" | tournaments | 4 | – |
 <!-- END GENERATED SESSIONS -->
 

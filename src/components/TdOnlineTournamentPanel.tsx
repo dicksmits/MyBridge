@@ -36,6 +36,7 @@ import {
   addTournamentToCompetition,
   advanceOnlineRound,
   broadcastOnlineTournamentMessage,
+  clearOnlineTournamentBroadcast,
   buildOnlinePairResultUrl,
   buildOnlinePairShareUrl,
   buildOnlineSeatingSlots,
@@ -3701,6 +3702,29 @@ export function TdOnlineTournamentPanel({
                   className="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   {t('onlineTournaments.tdBroadcastVerstuurKnop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="td-broadcast-clear-btn"
+                  disabled={isBusy}
+                  onClick={() => {
+                    setIsBusy(true);
+                    setErrorMsg(null);
+                    setNoticeMsg(null);
+                    void clearOnlineTournamentBroadcast(
+                      trimmedTournamentId,
+                      effectiveTdToken,
+                      opts
+                    )
+                      .then(() => {
+                        setNoticeMsg(t('onlineTournaments.tdBroadcastGewistMelding'));
+                      })
+                      .catch((err) => setErrorMsg(translateErr(err)))
+                      .finally(() => setIsBusy(false));
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  {t('onlineTournaments.tdBroadcastWissenKnop')}
                 </button>
                 {confirmingRestart ? (
                   <button

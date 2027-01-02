@@ -3100,6 +3100,8 @@ export const nlVertalingen = {
     tdBroadcastPlaceholder: 'Typ een korte mededeling voor alle spelers (max. 280 tekens)...',
     tdBroadcastVerstuurKnop: 'Stuur naar alle tafels',
     tdBroadcastVerstuurdMelding: 'Mededeling verstuurd naar {count} tafel(s).',
+    tdBroadcastWissenKnop: 'Bericht wissen',
+    tdBroadcastGewistMelding: 'Mededeling gewist op alle tafels.',
     tdHerstartKnop: 'Herstart toernooi',
     tdHerstartBevestigKnop: 'Bevestig herstart',
     tdHerstartGeslaagdMelding: 'Toernooi herstart en boodschap naar alle tafels verstuurd.',

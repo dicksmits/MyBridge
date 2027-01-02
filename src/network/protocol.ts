@@ -132,7 +132,8 @@ export interface StoredEvent {
     | "td_call_resolved"
     | "td_undo_bid"
     | "td_undo_card"
-    | "td_announcement";
+    | "td_announcement"
+    | "td_announcement_cleared";
   payload: Record<string, unknown>;
 }
 

@@ -3107,6 +3107,8 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     tdBroadcastPlaceholder: 'Type a short message for all players (max 280 chars)...',
     tdBroadcastVerstuurKnop: 'Send to all tables',
     tdBroadcastVerstuurdMelding: 'Message sent to {count} table(s).',
+    tdBroadcastWissenKnop: 'Clear message',
+    tdBroadcastGewistMelding: 'Message cleared on all tables.',
     tdHerstartKnop: 'Restart tournament',
     tdHerstartBevestigKnop: 'Confirm restart',
     tdHerstartGeslaagdMelding: 'Tournament restarted and message sent to all tables.',
