@@ -1792,6 +1792,7 @@ export function LiveBridgeTable({
   };
 
   const chatMessages = tableState.chat ?? [];
+  const chatMessagesContainerRef = useRef<HTMLDivElement | null>(null);
   const lastChatId = chatMessages.length > 0 ? chatMessages[chatMessages.length - 1].id : null;
 
   useEffect(() => {
@@ -1799,6 +1800,14 @@ export function LiveBridgeTable({
       setLastSeenChatId(lastChatId);
     }
   }, [chatOpen, lastChatId]);
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    const el = chatMessagesContainerRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [chatOpen, chatMessages.length]);
 
   const unreadChatCount = useMemo(() => {
     if (chatOpen || chatMessages.length === 0) return 0;
@@ -4241,6 +4250,7 @@ export function LiveBridgeTable({
                     className="border-t border-slate-200 dark:border-slate-800 p-2.5 space-y-2"
                   >
                     <div
+                      ref={chatMessagesContainerRef}
                       data-testid="live-chat-messages"
                       className="h-[180px] overflow-y-auto space-y-1.5 pr-1 text-xs"
                     >

@@ -2985,6 +2985,12 @@ Status: actief
 Bron: sessie 507
 Besluit: Toon de tafelchat in `LiveBridgeTable` altijd in `isTdArbiterMode` en start hem open bij een actieve `initialOpenTdCall` —
 Reden: tijdens het afhandelen van een oproep moet de TD de chat direct en zonder extra klik zien.
+
+### UI-S509-1
+Status: actief
+Bron: sessie 509
+Besluit: Gebruik `el.scrollTop = el.scrollHeight` op de chatcontainer (`live-chat-messages`) in plaats van `scrollIntoView` —
+Reden: houdt het nieuwste bericht direct zichtbaar zonder ongewenste verticale scroll/layout shift van de speeltafel.
 <!-- END GENERATED DECISIONS -->
 
 
