@@ -829,5 +829,11 @@ Status: actief
 Bron: sessie 505
 Besluit: Stuur `board` (i.p.v. `boardNo`) in `createOnlineFlag` naar `POST /tournaments/:id/flags` —
 Reden: de backend negeerde `boardNo` en las uitsluitend `body.board` uit bij het opslaan van review-flags.
+
+### TRN-S506-1
+Status: actief
+Bron: sessie 506
+Besluit: Gebruik fallback `tableId: "GENERAL"` in `createOnlineFlag` wanneer `input.tableId` leeg is —
+Reden: voorkomt `400 INVALID_FLAG` bij algemene TD-notities zonder eerst een tafel aan te klikken, zonder onterecht een echte tafel te markeren.
 <!-- END GENERATED DECISIONS -->
 

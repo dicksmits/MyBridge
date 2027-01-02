@@ -3621,13 +3621,14 @@ export async function createOnlineFlag(
 ): Promise<OnlineTournamentFlag> {
   const trimmedId = requireTournamentId(tournamentId);
   const baseUrl = resolveBaseUrl(opts);
+  const effectiveTableId = (input.tableId ?? '').trim() || 'GENERAL';
   const data = (await requestJson(
     `${baseUrl}/tournaments/${encodeURIComponent(trimmedId)}/flags`,
     {
       method: 'POST',
       headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({
-        ...(input.tableId ? { tableId: input.tableId } : {}),
+        tableId: effectiveTableId,
         ...(input.boardNo !== undefined ? { board: input.boardNo } : {}),
         reason: input.reason.trim(),
       }),
@@ -3639,7 +3640,7 @@ export async function createOnlineFlag(
     asFiniteNumber(flagObj.board) ?? asFiniteNumber(flagObj.boardNo) ?? input.boardNo;
   return {
     flagId: asNonEmptyString(flagObj.flagId) ?? asNonEmptyString(flagObj.id) ?? '',
-    ...(input.tableId ? { tableId: input.tableId } : {}),
+    tableId: asNonEmptyString(flagObj.tableId) ?? effectiveTableId,
     ...(resolvedBoard !== undefined ? { boardNo: resolvedBoard } : {}),
     reason: input.reason.trim(),
     status: asNonEmptyString(flagObj.status)?.toUpperCase() ?? 'OPEN',
