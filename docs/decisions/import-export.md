@@ -213,5 +213,11 @@ Status: actief
 Bron: sessie 432
 Besluit: Na `POST /boards/dd` wordt `sessionPbnText` altijd geïnvalideerd en direct opnieuw opgehaald via `GET /exports/session.pbn` —
 Reden: voorkomt dat `Download session.pbn` de verouderde PBN van vóór de DD-upload teruggeeft, terwijl een mislukte refresh de cache alsnog leegt zodat een volgende download vers ophaalt.
+
+### IMP-S517-1
+Status: actief
+Bron: sessie 517
+Besluit: Verrijk gedownloade Zittings- en Paar-PBN client-side met `[ScoreTable]` en paar-specifieke `[Contract]`/`[Declarer]`/`[Score]` tags uit `boardResults` —
+Reden: exports uit online toernooien zijn zo direct volledig bruikbaar voor analyse en naslag in bridgeprogramma's, zonder extra backend-belasting.
 <!-- END GENERATED DECISIONS -->
 

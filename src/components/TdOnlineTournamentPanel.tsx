@@ -130,6 +130,7 @@ import {
   computeExpectedTournamentBoards,
 } from './LiveBoardResultsOverview';
 import { BoardFrequencyTables } from './BoardFrequencyTables';
+import { enrichPbnWithBoardResults } from '../utils/onlinePbnExport';
 import { GroupBulkRegistrationSection } from './GroupBulkRegistrationSection';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import { heeftPlaceholderSpelersNaam } from './tdTournamentSetup';
@@ -4410,7 +4411,11 @@ export function TdOnlineTournamentPanel({
                 disabled={!exportableFinalPbn}
                 onClick={() => {
                   if (exportableFinalPbn) {
-                    triggerPbnDownload(`${tournamentId}.pbn`, exportableFinalPbn);
+                    const enriched = enrichPbnWithBoardResults(exportableFinalPbn, boardResults, {
+                      scoringFormat: detail?.format ?? format,
+                      tournamentId: trimmedTournamentId,
+                    });
+                    triggerPbnDownload(`${tournamentId}.pbn`, enriched);
                   }
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer disabled:opacity-50"
@@ -4530,7 +4535,27 @@ export function TdOnlineTournamentPanel({
           try {
             const res = await fetchOnlinePairResult(trimmedTournamentId, pairId, effectiveTdToken, opts);
             if (res.pbn) {
-              triggerPbnDownload(`${tournamentId}-${pairId}.pbn`, res.pbn);
+              const pairSeat = (detail?.seating ?? seatingDraft).find((s) => s.pairId === pairId);
+              const pairNoStr = pairSeat ? String(pairSeat.pairNo) : null;
+              const assignments = detail?.movement?.assignments ?? [];
+              const enriched = enrichPbnWithBoardResults(res.pbn, boardResults, {
+                scoringFormat: detail?.format ?? format,
+                tournamentId: trimmedTournamentId,
+                pairBoardMatcher: (rec) => {
+                  const recShort = formatDisplayTableId(rec.tableId, trimmedTournamentId);
+                  return assignments.some((a) => {
+                    if (a.round !== rec.round) return false;
+                    const aShort = formatDisplayTableId(a.tableId, trimmedTournamentId);
+                    if (aShort !== recShort && a.tableId !== rec.tableId) return false;
+                    const isNs =
+                      a.nsPairId === pairId || (pairNoStr !== null && a.nsPairId === pairNoStr);
+                    const isEw =
+                      a.ewPairId === pairId || (pairNoStr !== null && a.ewPairId === pairNoStr);
+                    return isNs || isEw;
+                  });
+                },
+              });
+              triggerPbnDownload(`${tournamentId}-${pairId}.pbn`, enriched);
             }
           } catch (err) {
             setErrorMsg(translateErr(err));
