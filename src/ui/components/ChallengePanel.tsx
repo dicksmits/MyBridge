@@ -75,7 +75,9 @@ export function ChallengeLaunchModal({
 }: ChallengeLaunchModalProps): ReactElement | null {
   const { t } = useTranslation();
   const [workerUrl, setWorkerUrl] = useState<string>(() =>
-    resolveChallengeWorkerUrl(initialWorkerUrl)
+    initialWorkerUrl?.trim()
+      ? resolveChallengeWorkerUrl(initialWorkerUrl)
+      : resolveChallengeWorkerUrl()
   );
   const [challengeId, setChallengeId] = useState<string>(
     () => initialChallengeId ?? getDefaultChallengeId()
@@ -89,7 +91,11 @@ export function ChallengeLaunchModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setWorkerUrl(resolveChallengeWorkerUrl(initialWorkerUrl));
+    setWorkerUrl(
+      initialWorkerUrl?.trim()
+        ? resolveChallengeWorkerUrl(initialWorkerUrl)
+        : resolveChallengeWorkerUrl()
+    );
     setChallengeId(initialChallengeId ?? getDefaultChallengeId());
     setBoardNoInput(String(initialBoardNo));
     setPlayerId(initialPlayerId ?? getOrCreateChallengePlayerId());

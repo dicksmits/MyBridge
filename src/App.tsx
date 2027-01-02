@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback, type ReactElement } from 'react';
+import { getWorkerBaseUrl } from './config/network';
 import { Header, type ActieveTab } from './ui/Header';
 import { TournamentView } from './ui/TournamentView';
 import { GameTable } from './ui/components/GameTable';
@@ -1960,7 +1961,7 @@ export function App({
       <I18nProvider initieleTaal={initieleAppTaal}>
         <I18nPreferencesSync />
         <SuperadminTdPanel
-          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          initialWorkerUrl={getWorkerBaseUrl()}
           onExit={() => {
             clearSuperadminSessionKey();
             if (typeof window !== 'undefined' && window.history?.replaceState) {
@@ -1987,7 +1988,7 @@ export function App({
       <I18nProvider initieleTaal={initieleAppTaal}>
         <I18nPreferencesSync />
         <TdDashboard
-          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          initialWorkerUrl={getWorkerBaseUrl()}
           initialTournamentId={tdLaunchTarget?.tournamentId ?? ''}
           initialTdToken={tdLaunchTarget?.tdToken ?? ''}
           initialTdSession={activeTdSession}
@@ -2600,7 +2601,7 @@ export function App({
         />
         <ChallengeLaunchModal
           isOpen={isChallengeModalOpen}
-          initialWorkerUrl={userPreferencesStore.haalVoorkeurenOp().tdWorkerUrl ?? ''}
+          initialWorkerUrl={getWorkerBaseUrl()}
           onClose={() => setIsChallengeModalOpen(false)}
           onStartBoard={handleStartChallengeBoard}
         />

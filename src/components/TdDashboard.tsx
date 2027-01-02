@@ -31,7 +31,7 @@ import type { Seat } from '../network/protocol';
 import { Kleur } from '../types/cards';
 import type { Vulnerability } from '../types/dealer';
 import type { LoopschemaData } from '../utils/importers/loopschemaImporter';
-import { getStoredPreferences } from '../utils/playerPreferences';
+import { getWorkerBaseUrl } from '../config/network';
 import { TdOnlineTournamentPanel } from './TdOnlineTournamentPanel';
 import { TdAddressBookPlayersSection } from './TdAddressBookPlayersSection';
 import { TdAddressBookPairsSection } from './TdAddressBookPairsSection';
@@ -2073,7 +2073,7 @@ export function TdDashboard({
   // Sessietoken (tdSession.tdToken) uitsluitend in React-geheugen; nooit in storage, URL of console.
   // Toernooitoken (tdk_...) blijft strikt gescheiden van de login-sessie.
   const [workerUrl, setWorkerUrl] = useState<string>(
-    () => initialWorkerUrl || getStoredPreferences().tdWorkerUrl || ''
+    () => initialWorkerUrl?.trim() || getWorkerBaseUrl()
   );
   const [tournamentId, setTournamentId] = useState<string>(() => initialTournamentId.trim());
   const [playerBaseUrl, setPlayerBaseUrl] = useState<string>(
