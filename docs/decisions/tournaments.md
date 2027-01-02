@@ -895,5 +895,11 @@ Status: actief
 Bron: sessie 520
 Besluit: Stuur `device` 1× per tafel en `focus_loss` maximaal 1× per spel tijdens `isMyTurn` met best-effort error handling —
 Reden: geeft de TD bruikbare signalen in Stap 5 zonder spelonderbrekingen of netwerk-spam.
+
+### TRN-S522-1
+Status: actief
+Bron: sessie 522
+Besluit: Stuur altijd de eigen stoel (`seatLabel`) mee in `POST /tournaments/:id/integrity-signal` —
+Reden: zonder `seatLabel` vielen beide partners van één paar samen op dezelfde `playerKey` in `TournamentDO` en werd `SAME_BROWSER` overgeslagen.
 <!-- END GENERATED DECISIONS -->
 

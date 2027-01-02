@@ -1872,10 +1872,11 @@ export function LiveBridgeTable({
     if (!isManagedByTournament || !isPlayer) return;
     const tid = tournamentId.trim();
     const activeTableId = (tableState.tableId || tableId).trim();
+    const seatRole = tableState.role && tableState.role !== 'spec' ? tableState.role : '';
     const participantTok =
       participantTokenProp?.trim() || (tid ? getStoredParticipantToken(tid) ?? '' : '');
-    if (!tid || !activeTableId || !participantTok) return;
-    const key = `${tid}:${activeTableId}:${participantTok}`;
+    if (!tid || !activeTableId || !seatRole || !participantTok) return;
+    const key = `${tid}:${activeTableId}:${seatRole}:${participantTok}`;
     if (deviceSignalSentRef.current === key) return;
     deviceSignalSentRef.current = key;
     const { deviceId, deviceSignature } = getDeviceIntegrityPayload();
@@ -1884,13 +1885,23 @@ export function LiveBridgeTable({
       participantTok,
       {
         type: 'device',
+        seatLabel: seatRole,
         tableId: activeTableId,
         deviceId,
         deviceSignature,
       },
       { workerUrl: serverUrl.trim() || resolveWorkerUrl() }
     ).catch(() => undefined);
-  }, [isManagedByTournament, isPlayer, participantTokenProp, serverUrl, tableId, tableState.tableId, tournamentId]);
+  }, [
+    isManagedByTournament,
+    isPlayer,
+    participantTokenProp,
+    serverUrl,
+    tableId,
+    tableState.role,
+    tableState.tableId,
+    tournamentId,
+  ]);
 
   useEffect(() => {
     if (!isManagedByTournament || !isPlayer || typeof document === 'undefined') return;
@@ -1925,11 +1936,13 @@ export function LiveBridgeTable({
         tracker.hiddenAt = null;
         if (!tracker.reported && shouldReportFocusLoss(tracker.awayCount, tracker.awayMs)) {
           tracker.reported = true;
+          const seatRole = tableState.role && tableState.role !== 'spec' ? tableState.role : '';
           void sendOnlineIntegritySignal(
             tid,
             participantTok,
             {
               type: 'focus_loss',
+              ...(seatRole ? { seatLabel: seatRole } : {}),
               tableId: activeTableId,
               boardNo: currentBoard,
               awayCount: tracker.awayCount,

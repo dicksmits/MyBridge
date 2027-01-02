@@ -248,6 +248,7 @@ export interface OnlineIntegrityAlert {
 
 export interface OnlineIntegritySignalPayload {
   type: 'device' | 'focus_loss';
+  seatLabel?: string;
   tableId?: string;
   boardNo?: number;
   deviceId?: string;
