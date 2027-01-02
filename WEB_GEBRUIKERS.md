@@ -6,7 +6,7 @@
 
 ## 1. Lokale opslag van spelgegevens (`localStorage`)
 
-Wanneer je MyBridge in de browser gebruikt, worden je gegevens **lokaal op je eigen apparaat** opgeslagen in de **`localStorage`** van je browser. Er worden geen spelgegevens of voorkeuren naar een externe server verstuurd.
+Wanneer je MyBridge in de browser gebruikt, worden je lokale gegevens **op je eigen apparaat** opgeslagen in de **`localStorage`** van je browser. Bij solo spelen, oefenen en analyseren worden geen spelgegevens of voorkeuren naar een externe server verstuurd. Alleen wanneer je bewust kiest voor online functies (4-persoons netwerktafels, online toernooien/competities of Daylong/Challenge) worden de benodigde spel- en inschrijfgegevens via de `MyBridge-tables`-backend uitgewisseld.
 
 Het gaat onder andere om:
 - gespeelde en lopende spellen (spelgeschiedenis);

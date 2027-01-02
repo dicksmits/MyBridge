@@ -8,23 +8,24 @@ Een modern, professioneel bridge-systeem in zuiver TypeScript, ontworpen als gea
 
 ## Status
 
-In actieve ontwikkeling (`Alpha 1.2.0`). Momenteel voorzien van een volledig geteste core-engine, WASM-gebaseerde Double Dummy Solver (DDS), PBN- en RRS-ondersteuning, configureerbare JSON-biedsystemen, PWA-ondersteuning en een gelaagde AI-pipeline voor bieden en afspel.
+In actieve ontwikkeling (`Alpha 2.0.0`). Voorzien van een volledig geteste core-engine, WASM-gebaseerde Double Dummy Solver (DDS), PBN- en RRS-ondersteuning, configureerbare JSON-biedsystemen, PWA-ondersteuning, een gelaagde AI-pipeline én live netwerkspelen (4-persoons netwerktafels, TD-geleide online toernooien, competities en Daylong/Challenge).
 
 ## Wat het is
 
-Een client-side bridgeplatform dat de kloof overbrugt tussen een technische engine en een volwaardige trainingsomgeving:
+Een modern bridgeplatform dat een strikte regels-engine combineert met zowel offline training als live online spelen:
 
-- **Zuivere Core-Engine:** Volledige reglementaire afhandeling van het bieden, de speelfase, kleurenbekennen en scoretelling.
+- **Zuivere Core-Engine:** Volledige reglementaire afhandeling van het bieden, de speelfase, kleurenbekennen en scoretelling (MP/IMP).
+- **Live Netwerktafels & Online Toernooien:** Speel met vrienden aan losse 4-persoons tafels (met optionele bots), neem deel aan door een wedstrijdleider (TD) geleide toernooien en competities (incl. frequentietabellen, paar-/zitting-PBN en TD-oproep/chat), of speel de dagelijkse Daylong/Challenge.
 - **WASM Double Dummy Solver (DDS):** Integratie van de C++ Bo Haglund solver voor mathematisch perfect af- en tegenspel.
 - **PBN- & RRS-ondersteuning + Voorbeeldtoernooien:** Naadloos in- en uitlezen van spellen en clubzittingen (o.a. PBN en RRS), inclusief voorgebundelde voorbeeldtoernooien.
 - **Web, PWA & Desktop:** Draait in de browser (ook op GitHub Pages-subpaden), is te installeren als PWA op smartphone/tablet met basis-offlineondersteuning en is beschikbaar als desktop-app voor Linux, Windows en macOS.
 - **Gelaagde AI & Speler-Abstractie:** Uniforme ondersteuning voor mensen en robots, waarbij de robot-AI werkt via een gelaagde pipeline (wettelijke regels, klassieke bridge-heuristieken en diepe DDS-analyse).
-- **Geen Backend Vereist:** Volledig client-side uitgevoerd in TypeScript met WebAssembly.
+- **Offline-first met optionele netwerk-backend:** Solo spelen, oefenen, handwerkplaats en analyse draaien 100% client-side. Alleen voor online tafels, toernooien, competities en Daylong/Challenge wordt de lichtgewicht `MyBridge-tables` Cloudflare Worker backend gebruikt (zie `mybridge_frontend_readme_koppeling.md`).
 
 ## Wat het niet is
 
-- Geen commerciële online bridge-dienst (zoals BBO of Stepbridge, hoewel de architectuur hierop is voorbereid).
-- Geen ondersteunde productiesoftware met garanties; primair gebouwd voor educatieve en serieuze trainingsdoeleinden.
+- Geen commerciële online bridge-dienst (zoals BBO of Stepbridge).
+- Geen ondersteunde productiesoftware met garanties; primair gebouwd voor clubs, educatie en serieuze training.
 
 ## Snelstart, PWA & Desktop
 
@@ -45,3 +46,5 @@ Alle ontwerpbeslissingen en richtlijnen zijn gedocumenteerd in de projectdocumen
 
 - `docs/protocol/PROTOCOL.md` — Bindende grondregels en test-first protocollen.
 - `docs/architecture/` — Systeemarchitectuur, netwerkvisie en de gelaagde opzet voor afspel en AI.
+- `docs/handleiding/TD-HANDBOEK.md` — Handleiding voor wedstrijdleiders (TD) bij online toernooien.
+- `docs/handleiding/ALPHA-2.0.0-CHANGELOG.md` — Release-overzicht van Alpha 2.0.0.
