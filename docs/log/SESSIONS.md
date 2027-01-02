@@ -522,5 +522,6 @@ Niet handmatig bewerken: wordt gegenereerd uit docs/sessions/ met npm run docs.
 | 502 | "Sessie 502 (na Alpha 1.2.0) — Onderscheid echte paren en robotparen in tellers" | ui | 2 | – |
 | 503 | "Sessie 503 (na Alpha 1.2.0) — Alle goedgekeurde paren tonen in Stap 4" | tournaments | 1 | – |
 | 504 | "Sessie 504 (na Alpha 1.2.0) — Willekeurig indelen weer zichtbaar na terugzetten naar Gesloten" | ui | 2 | – |
+| 505 | "Sessie 505 (na Alpha 1.2.0) — Review-flag board-payload afgestemd op backend" | tournaments | 1 | – |
 <!-- END GENERATED SESSIONS -->
 

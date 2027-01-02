@@ -3628,17 +3628,19 @@ export async function createOnlineFlag(
       headers: buildTdAuthHeaders(trimmedId, tdToken, opts, true),
       body: JSON.stringify({
         ...(input.tableId ? { tableId: input.tableId } : {}),
-        ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
+        ...(input.boardNo !== undefined ? { board: input.boardNo } : {}),
         reason: input.reason.trim(),
       }),
     },
     opts
   )) as Record<string, unknown>;
   const flagObj = (data.flag ?? data) as Record<string, unknown>;
+  const resolvedBoard =
+    asFiniteNumber(flagObj.board) ?? asFiniteNumber(flagObj.boardNo) ?? input.boardNo;
   return {
     flagId: asNonEmptyString(flagObj.flagId) ?? asNonEmptyString(flagObj.id) ?? '',
     ...(input.tableId ? { tableId: input.tableId } : {}),
-    ...(input.boardNo !== undefined ? { boardNo: input.boardNo } : {}),
+    ...(resolvedBoard !== undefined ? { boardNo: resolvedBoard } : {}),
     reason: input.reason.trim(),
     status: asNonEmptyString(flagObj.status)?.toUpperCase() ?? 'OPEN',
   };

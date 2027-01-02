@@ -823,5 +823,11 @@ Status: actief
 Bron: sessie 503
 Besluit: Laat Stap 4 (`effectiveSeating` en `handleAutoAssignSeating`) altijd uitgaan van `Math.max(movement.pairCount, approvedRegistrations.length)` —
 Reden: extra paren na het opslaan van een kleiner loopschema mogen nooit verdwijnen uit de indeling of bij willekeurig schudden.
+
+### TRN-S505-1
+Status: actief
+Bron: sessie 505
+Besluit: Stuur `board` (i.p.v. `boardNo`) in `createOnlineFlag` naar `POST /tournaments/:id/flags` —
+Reden: de backend negeerde `boardNo` en las uitsluitend `body.board` uit bij het opslaan van review-flags.
 <!-- END GENERATED DECISIONS -->
 
