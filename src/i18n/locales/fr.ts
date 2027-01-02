@@ -1455,10 +1455,13 @@ export const frVertalingen: DeepPartial<VertalingenSchema> = {
     kaart2Knop: 'Tournois (contre bots)',
     tooltipStartVrijSpel: 'Entraînez-vous directement contre des bots, sans limite de temps.',
     tooltipImporteerSpel: 'Ouvrez un fichier PBN ou de donnes existant pour jouer immédiatement.',
-    tooltipNetwerktafel: 'Table libre avec 3 amis, sans tournoi, mouvement ni arbitre.',
+    tooltipNetwerktafel:
+      'Jouez en direct avec des amis (via un code de table) ou complétez avec des robots. Sans tournoi ni arbitre.',
     tooltipToernooienBots: 'Jouez un tournoi avec 3 bots et comparez votre score aux vrais résultats.',
-    tooltipOnlineToernooien: 'Tournoi encadré avec de vraies paires, des liens par paire et un arbitre.',
-    tooltipDaylong: 'Jouez les mêmes donnes à votre rythme et comparez votre score.',
+    tooltipOnlineToernooien:
+      'Jouez en direct contre d’autres paires sous la conduite d’un arbitre (TD). Inscrivez-vous via un tournoi ouvert ou un code club et ouvrez votre lien personnel.',
+    tooltipDaylong:
+      'Jouez chaque jour la même série de donnes contre des robots à votre rythme et comparez votre score avec d’autres joueurs.',
     kaart1HelpLabel: 'Explication des options de Donne libre',
     kaart2HelpLabel: 'Explication des options de Tournois & Compétition',
     kaart3Titel: 'Reprendre, Historique & Donnes',

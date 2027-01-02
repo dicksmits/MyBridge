@@ -1445,10 +1445,13 @@ export const nlVertalingen = {
     kaart2Knop: 'Toernooien (tegen bots)',
     tooltipStartVrijSpel: 'Direct oefenen tegen bots, zonder tijdslimiet.',
     tooltipImporteerSpel: 'Open een bestaand PBN- of spelbestand om direct te spelen.',
-    tooltipNetwerktafel: 'Losse tafel met 3 vrienden, zonder toernooi, schema of TD.',
+    tooltipNetwerktafel:
+      'Speel live met vrienden (via tafelcode) of vul lege stoelen met bots. Geen toernooi of wedstrijdleider nodig.',
     tooltipToernooienBots: 'Speel een toernooi met 3 bots en vergelijk je score met echte resultaten.',
-    tooltipOnlineToernooien: 'Geleide drive met echte paren, paar-links en een TD.',
-    tooltipDaylong: 'Speel dezelfde spellen in je eigen tempo en vergelijk je score.',
+    tooltipOnlineToernooien:
+      'Speel live tegen andere paren onder leiding van een wedstrijdleider (TD). Schrijf je in via een open toernooi of clubcode en open je persoonlijke link.',
+    tooltipDaylong:
+      'Speel dagelijks dezelfde set spellen tegen bots in je eigen tempo en vergelijk je score met andere spelers.',
     kaart1HelpLabel: 'Uitleg bij opties in Vrij Spel',
     kaart2HelpLabel: 'Uitleg bij opties in Toernooien & Competitie',
     kaart3Titel: 'Verder, Geschiedenis & Spellen',

@@ -1451,10 +1451,13 @@ export const enVertalingen: DeepPartial<VertalingenSchema> = {
     kaart2Knop: 'Tournaments (vs bots)',
     tooltipStartVrijSpel: 'Practice directly against bots, with no time limit.',
     tooltipImporteerSpel: 'Open an existing PBN or deal file to play right away.',
-    tooltipNetwerktafel: 'Casual table with 3 friends, no tournament, movement, or TD.',
+    tooltipNetwerktafel:
+      'Play live with friends (via table code) or fill empty seats with bots. No tournament or director needed.',
     tooltipToernooienBots: 'Play a tournament with 3 bots and compare your score with real results.',
-    tooltipOnlineToernooien: 'Hosted drive with real pairs, pair links, and a TD.',
-    tooltipDaylong: 'Play the same deals at your own pace and compare your score.',
+    tooltipOnlineToernooien:
+      'Play live against other pairs hosted by a tournament director (TD). Register via an open tournament or club code and open your personal link.',
+    tooltipDaylong:
+      'Play the same daily set of deals against bots at your own pace and compare your score with other players.',
     kaart1HelpLabel: 'Explanation of Free Play options',
     kaart2HelpLabel: 'Explanation of Tournaments & Club Play options',
     kaart3Titel: 'Continue, History & Deals',
